@@ -198,10 +198,10 @@ installed, run from the repository root:
 ```sh
 landclim_python="$PWD/.venv/bin/python"
 landclim_profile="$PWD/artifacts/worktrees/landclim-pft-source-profile"
-git worktree add --detach "$landclim_profile" HEAD
+git worktree add --detach "$landclim_profile" HEAD &&
 cp "$landclim_profile/data/landclim/provenance/landclim-raw-predecessor.json" \
-  "$landclim_profile/data/landclim/raw/landclim_sources.json"
-export PYTHONPATH="$landclim_profile/packages/bijux-pollenomics-dev/src:$landclim_profile/packages/bijux-pollenomics/src:$landclim_profile/packages/bijux-pollenomics-lra/src"
+  "$landclim_profile/data/landclim/raw/landclim_sources.json" &&
+export PYTHONPATH="$landclim_profile/packages/bijux-pollenomics-dev/src:$landclim_profile/packages/bijux-pollenomics/src:$landclim_profile/packages/bijux-pollenomics-lra/src" &&
 cd "$landclim_profile"
 ```
 
