@@ -3564,3 +3564,35 @@ def test_common_chronology_sources_trigger_formal_workflow() -> None:
         "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py::test_checked_maintained_common_support"
         in gate.CONSUMER_ARGS
     )
+
+
+def test_synthetic_onset_lags_are_selected_and_routed() -> None:
+    """Changes to the source-owned synthetic roster trigger its checker."""
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/test_synthetic_onset_lags.py"
+    assert selected in gate.CONSUMER_ARGS
+    assert any(
+        checker.binary == "onset-lag-checker"
+        and checker.tests
+        == (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_synthetic_onset_lags",
+                "test_compiled_onset_lags_match_synthetic_consumers",
+            ),
+        )
+        for checker in gate.CHECKERS
+    )
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "formal/Pollenomics/Propagation/OnsetLag.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/propagation/onset_lags.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/propagation_challenge.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/change_time_challenge.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/event_estimation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/network/__init__.py",
+        "docs/report/synthetic-validation/propagation/report.json",
+        "docs/report/synthetic-validation/change-time/report.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

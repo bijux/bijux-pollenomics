@@ -56,6 +56,31 @@ AUDITS = (
         "grouped-simplex-check-axioms.txt",
     ),
     Audit(
+        "Tests/Propagation/IndependentSampleAgesAudit.lean",
+        "Pollenomics.OnsetLag.independent_sample_ages",
+        "independentsampleages-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/OnsetLagSoundAudit.lean",
+        "Pollenomics.OnsetLag.check_sound",
+        "onsetlagsound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/OnsetLagReversalAudit.lean",
+        "Pollenomics.OnsetLag.checked_reversal",
+        "onsetlagreversal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/OnsetLagGuaranteeAudit.lean",
+        "Pollenomics.OnsetLag.checked_guarantee",
+        "onsetlagguarantee-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/OnsetLagBatchAudit.lean",
+        "Pollenomics.OnsetLag.batch_sound",
+        "onsetlagbatch-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/TwoTaxonCountBiasPositiveAudit.lean",
         "Pollenomics.TwoTaxonCountBiasWitness.binomial_bias_nonnegative_exists",
         "reveals-count-bias-nonnegative-axioms.txt",
@@ -2232,6 +2257,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_synthetic_onset_lags.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_count_score_targets.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_aadr_evidence_witness.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py",
@@ -2530,6 +2556,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_grouped_simplex",
                 "test_compiled_grouped_witness_binds_exact_cells",
+            ),
+        ),
+    ),
+    Checker(
+        "onset-lag-checker",
+        "Pollenomics.Commands.Propagation.OnsetLag",
+        "BIJUX_LRA_ONSET_LAG_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_synthetic_onset_lags",
+                "test_compiled_onset_lags_match_synthetic_consumers",
             ),
         ),
     ),

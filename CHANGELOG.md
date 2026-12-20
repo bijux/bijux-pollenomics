@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2086](https://github.com/bijux/bijux-pollenomics/pull/2086) — synthetic onset lag support
+
+- Prove and check represented synthetic onset brackets, attainable lag support and reversal or guarantee witnesses.
+- Complete [#1335](https://github.com/bijux/bijux-pollenomics/issues/1335); retain independent-age, detection and source-decoding qualifications.
+
 ### [#2085](https://github.com/bijux/bijux-pollenomics/pull/2085) — Hellinger donor sensitivity
 
 - Derive conditional Gaussian scale, donor deletion and panel-reweighting behavior with maintained-producer controls.
