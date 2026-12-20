@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from http.client import IncompleteRead
 from inspect import signature
 import re
 import time
@@ -183,7 +184,7 @@ def fetch_sead_chunk(
                 timeout=request_timeout_seconds,
                 **({"insecure": True} if insecure_retry else {}),
             )
-        except (TimeoutError, URLError, HTTPError) as exc:
+        except (TimeoutError, URLError, IncompleteRead) as exc:
             if not sead_retryable_error(exc) or attempt + 1 >= request_retries:
                 raise
             delay = sead_retry_delay(exc, attempt + 1)
@@ -240,7 +241,7 @@ def sead_retryable_error(exc: Exception) -> bool:
     """Return whether one SEAD transport failure is worth retrying."""
     if isinstance(exc, HTTPError):
         return exc.code == 429 or 500 <= exc.code <= 599
-    return isinstance(exc, (TimeoutError, URLError))
+    return isinstance(exc, (TimeoutError, URLError, IncompleteRead))
 
 
 def sead_retry_delay(exc: Exception, attempt: int) -> float | None:

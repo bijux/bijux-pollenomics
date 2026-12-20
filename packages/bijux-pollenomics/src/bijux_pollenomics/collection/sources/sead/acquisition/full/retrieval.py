@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
+from http.client import IncompleteRead
 import time
 from typing import TypedDict
 from urllib.error import HTTPError, URLError
@@ -137,7 +138,7 @@ def acquire_sead_table(
                 return raise_acquisition_error(
                     **result_arguments(), reason="invalid_page_payload"
                 )
-            except (TimeoutError, URLError, HTTPError) as exc:
+            except (TimeoutError, URLError, IncompleteRead) as exc:
                 if (
                     isinstance(exc, HTTPError)
                     and exc.code == 416
@@ -177,7 +178,11 @@ def acquire_sead_table(
                         "range": range_text,
                         "attempt": attempt,
                         "error_type": type(exc).__name__,
-                        "message": str(exc)
+                        "message": (
+                            "Incomplete response body"
+                            if isinstance(exc, IncompleteRead)
+                            else str(exc)
+                        )
                         + (
                             "; TLS fallback refused: callback does not support insecure keyword"
                             if unsupported
