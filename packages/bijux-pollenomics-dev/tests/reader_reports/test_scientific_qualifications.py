@@ -5,8 +5,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import re
 from pathlib import Path
+import re
 from typing import Any
 
 import pytest
