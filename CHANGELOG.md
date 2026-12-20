@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2080](https://github.com/bijux/bijux-pollenomics/pull/2080) — GPM scaling and lake annuli
+
+- Derive GPM scaling and point-annulus extrema, and bound the represented historical lake-annulus functional.
+- Complete [#1610](https://github.com/bijux/bijux-pollenomics/issues/1610); retain numerical, cutoff and empirical-model qualifications.
+
 ### [#2079](https://github.com/bijux/bijux-pollenomics/pull/2079) — pollen count scoring targets
 
 - Prove the finite integer-scaled median criterion and reproduce source-bound count-score and chronology sensitivities.
