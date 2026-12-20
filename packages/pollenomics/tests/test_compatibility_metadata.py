@@ -11,8 +11,10 @@ import pytest
 
 
 @pytest.mark.parametrize("order", ("canonical", "alias"))
+@pytest.mark.parametrize("sequence", ("forward", "reverse"))
 def test_runtime_alias_preserves_canonical_metadata_in_fresh_process(
     order: str,
+    sequence: str,
 ) -> None:
     repository = Path(__file__).resolve().parents[3]
     probe = Path(__file__).with_name("compatibility_metadata_probe.py")
@@ -21,7 +23,7 @@ def test_runtime_alias_preserves_canonical_metadata_in_fresh_process(
         repository / "packages/bijux-pollenomics/src",
     )
     result = subprocess.run(
-        [sys.executable, "-B", str(probe), order],
+        [sys.executable, "-B", str(probe), order, sequence],
         cwd=repository,
         env={
             **os.environ,
