@@ -41,6 +41,31 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/SharedProductivityAudit.lean",
+        "Pollenomics.SharedProductivity.check_sound",
+        "shared-productivity-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SharedProductivityExclusionAudit.lean",
+        "Pollenomics.SharedProductivity.excludes",
+        "shared-productivity-exclusion-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SharedProductivityDenominatorAudit.lean",
+        "Pollenomics.SharedProductivity.checked_upper_denominator",
+        "shared-productivity-denominator-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SharedTransportAudit.lean",
+        "Pollenomics.TransportObstruction.check_sound",
+        "shared-transport-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SharedTransportRatioAudit.lean",
+        "Pollenomics.TransportObstruction.shared_ratio",
+        "shared-transport-ratio-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/CerealScreenCensusAudit.lean",
         "Pollenomics.CerealScreen.checked_census",
         "cereal-screen-census-axioms.txt",
@@ -2466,6 +2491,8 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_certificate.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_transport.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim_cereal_screen/test_source.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py",
@@ -2769,6 +2796,28 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "shared-productivity-checker",
+        "Pollenomics.Commands.Statistics.SharedProductivity",
+        "BIJUX_LRA_SHARED_PRODUCTIVITY_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.shared_productivity.test_certificate",
+                "test_retained_source_rosters_and_compiled_certificates",
+            ),
+        ),
+    ),
+    Checker(
+        "shared-transport-checker",
+        "Pollenomics.Commands.Statistics.SharedTransport",
+        "BIJUX_LRA_SHARED_TRANSPORT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.shared_productivity.test_transport",
+                "test_synthetic_transport_source_and_compiled_obstruction",
+            ),
+        ),
+    ),
     Checker(
         "cereal-screen-checker",
         "Pollenomics.Commands.Data.CerealScreen",

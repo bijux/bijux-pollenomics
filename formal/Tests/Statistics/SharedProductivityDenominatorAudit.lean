@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.SharedProductivity
+
+#print axioms Pollenomics.SharedProductivity.checked_upper_denominator

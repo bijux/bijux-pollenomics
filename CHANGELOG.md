@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2102](https://github.com/bijux/bijux-pollenomics/pull/2102) — shared productivity reconciliation
+
+- Certify represented shared-productivity bounds and a synthetic transport obstruction against qualified source accounts.
+- Complete [#1313](https://github.com/bijux/bijux-pollenomics/issues/1313); retain source-epoch, rational-domain and floating-runtime limitations.
+
 ### [#2101](https://github.com/bijux/bijux-pollenomics/pull/2101) — LandClim edition group evidence
 
 - Preserve release-specific group membership, partial constituents and units, with a declared Juniperus alternative and conditional monotone calibration diagnostic.

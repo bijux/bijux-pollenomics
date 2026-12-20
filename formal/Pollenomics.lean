@@ -211,3 +211,6 @@ import Pollenomics.Data.ConditionalOwnerIncidence
 
 import Pollenomics.Data.SwedishPollenPhase
 import Pollenomics.Data.CerealScreen
+
+import Pollenomics.Statistics.SharedProductivity
+import Pollenomics.Statistics.SharedTransport
