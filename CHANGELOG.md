@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2089](https://github.com/bijux/bijux-pollenomics/pull/2089) — spatial score enclosures
+
+- Enclose both represented prediction axes and propagate directed bounds through score means and pairwise comparisons.
+- Complete [#1199](https://github.com/bijux/bijux-pollenomics/issues/1199); retain floating-point assumptions and historical-packet limitations.
+
 ### [#2088](https://github.com/bijux/bijux-pollenomics/pull/2088) — sample owner deletion sensitivity
 
 - Prove and check occurrence and owner deletion contrasts against source-bound BÖKE sample inputs.
