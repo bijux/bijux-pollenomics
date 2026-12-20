@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2084](https://github.com/bijux/bijux-pollenomics/pull/2084) — shared binary landscape channels
+
+- Decide source-bound shared binary transition channels with feasible witnesses, separating certificates and declared error bounds.
+- Complete [#1625](https://github.com/bijux/bijux-pollenomics/issues/1625) for the specified binary axes; retain five-category and source-model qualifications.
+
 ### [#2083](https://github.com/bijux/bijux-pollenomics/pull/2083) — grouped cover feasibility
 
 - Prove integer-scaled grouped interval feasibility and check represented joint allocations against a compiled Lean checker.
