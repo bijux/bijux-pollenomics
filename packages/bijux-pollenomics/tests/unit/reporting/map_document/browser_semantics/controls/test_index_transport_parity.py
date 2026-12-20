@@ -790,3 +790,69 @@ def test_recovered_search_retains_exact_source_join(mutation: str) -> None:
         sources["nodes:0"]["features"][0][mutation] = "foreign-source-value"
     with pytest.raises(ValueError):
         validate_search_membership(sources, expected, None)
+
+
+@pytest.mark.parametrize("mode", ["legacy", "signed", "components"])
+@pytest.mark.parametrize("mismatch", ["other_index", "unknown_index", "unknown_part"])
+def test_version_matrix_refuses_mismatched_physical_declarations(
+    mode: str, mismatch: str
+) -> None:
+    packet = packets(mode)
+    compatibility = packet["manifest"]["compatibility"]
+    if mismatch == "other_index":
+        compatibility["index_schema"] = (
+            "atlas-static-indexes.v3" if mode != "legacy" else "atlas-static-indexes.v5"
+        )
+    elif mismatch == "unknown_index":
+        compatibility["index_schema"] = "atlas-static-indexes.v99"
+    else:
+        compatibility["index_transport_schema"] = "atlas-static-index-part.v99"
+
+    with pytest.raises(ValueError):
+        decode_index_payloads(
+            packet["rows"], packet["payloads"], manifest=packet["manifest"]
+        )
+    assert "refusal" in browser(packet)
+
+
+@pytest.mark.parametrize("bootstrap", ["v1", "v2"])
+@pytest.mark.parametrize("index", ["v1", "v2"])
+def test_legacy_singletons_keep_logical_queries_across_bootstrap_generations(
+    bootstrap: str, index: str
+) -> None:
+    packet = packets("legacy", split=False)
+    logical = logical_fields()
+    logical["schema_version"] = f"atlas-static-indexes.{index}"
+    asset_key = packet["rows"][0]["asset_key"]
+    packet["payloads"][asset_key] = {**logical, "asset_key": asset_key}
+    packet["manifest"]["schema_version"] = f"atlas-static-bootstrap.{bootstrap}"
+    packet["manifest"]["compatibility"]["index_schema"] = logical["schema_version"]
+    decoded = decode_index_payloads(
+        packet["rows"], packet["payloads"], manifest=packet["manifest"]
+    )
+    assert (
+        decoded["time_interval_feature_indexes"]
+        == logical["time_interval_feature_indexes"]
+    )
+    observed = browser(packet)
+    assert "refusal" not in observed
+    assert observed["searches"] == {"a": ["site:1"], "b": ["site:2"], "absent": []}
+
+
+@pytest.mark.parametrize("bootstrap", ["v1", "v2"])
+@pytest.mark.parametrize("mode", ["legacy", "components"])
+def test_unsigned_sharded_indexes_keep_queries_across_bootstrap_generations(
+    bootstrap: str, mode: str
+) -> None:
+    packet = packets(mode)
+    packet["manifest"]["schema_version"] = f"atlas-static-bootstrap.{bootstrap}"
+    decoded = decode_index_payloads(
+        packet["rows"], packet["payloads"], manifest=packet["manifest"]
+    )
+    assert (
+        decoded["time_interval_feature_indexes"]
+        == packet["expected"]["time_interval_feature_indexes"]
+    )
+    observed = browser(packet)
+    assert "refusal" not in observed
+    assert observed["searches"] == {"a": ["site:1"], "b": ["site:2"], "absent": []}

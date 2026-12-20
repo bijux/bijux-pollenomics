@@ -472,3 +472,21 @@ async function refusal(payload,count){
     )
     assert "decoded payload exceeds its byte budget" in observed["actualOverBudget"]
     assert "gzip decoding support is unavailable" in observed["absentStream"]
+
+
+def test_unknown_bootstrap_is_refused_before_index_dispatch() -> None:
+    validator = template_block(
+        "function validateStaticAtlasBootstrap", "async function staticAtlasSha256"
+    )
+    observed = run_node_json(
+        """
+const STATIC_ATLAS_BOOTSTRAP={schema_version:'atlas-static-bootstrap.v99'};
+function staticAtlasFailure(message){throw Error(message)}
+"""
+        + validator
+        + """
+try{validateStaticAtlasBootstrap();console.log(JSON.stringify({refused:false}));}
+catch(error){console.log(JSON.stringify({refused:true,message:error.message}));}
+"""
+    )
+    assert observed == {"refused": True, "message": "bootstrap schema mismatch"}
