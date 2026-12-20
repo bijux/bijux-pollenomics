@@ -121,6 +121,22 @@ not a claim that every sample contributes to every prediction. A recorded
 thickness alone does not establish the duration, mixing or chronology of a
 donor slice; those source-specific quantities remain unqualified.
 
+As one bounded donor-source check, the frozen nearest-site calculation for
+bin 0 selects Morttjern, Neotoma site `26123`, dataset `45329` and EPD E#2538.
+Its two profile samples `389420` and `389421` have source depths 1166 and
+1174 cm and null thickness. The retained collection unit `32175` identifies
+`OTTMOR`, collected on 12 August 1999 with a modified 5 cm piston corer.
+Its three recorded chronology identities are distinct; the two selected
+samples have no younger/older bounds in the six retained claims inspected.
+[Birks and Peglar's PANGAEA profile 894105](https://doi.org/10.1594/PANGAEA.894105)
+also names `OTTMOR`, the same collection date and a nearby listed coordinate,
+and exposes three chronology columns under CC BY 3.0. Both records cite EPD,
+so they are not independent field evidence. Their shared source identifiers
+do not prove that their rows or chronology columns are identical. Neither these metadata nor
+the corer diameter establish slice durations, mixing or hiatus. This example
+and the retained-profile census above do not constitute a primary-publication
+review of all donors; unsearched donor sources remain unqualified.
+
 A retrospective sensitivity compares each bin's usual pooled closed-axis
 counts with the mean of the individual sample fractions, on the same frozen
 predictions and the same 23 bins. It does not change the fixed primary score:

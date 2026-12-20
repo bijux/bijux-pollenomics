@@ -121,3 +121,93 @@ def test_retained_frozen_support_and_donor_owners() -> None:
         0.02000035045203762, abs=1e-15
     )
     assert max(result["bins"], key=lambda row: row["target_tv"])["bin_id"] == 18
+
+
+def test_nearest_bin_zero_donor_keeps_source_claims_distinct() -> None:
+    from bijux_pollenomics.analysis.lra_validation.spatial.configuration import (
+        distance_km,
+    )
+    from bijux_pollenomics_dev.source_completion.lilla_gloppsjon_direct_pollen import (
+        RELATIONAL,
+        _protocol,
+        _training,
+    )
+    from bijux_pollenomics_dev.source_completion.lilla_gloppsjon_direct_pollen_scoring import (
+        _verify_scoring_inputs,
+    )
+    from bijux_pollenomics_dev.source_completion.nordic.lilla_gloppsjon_horizon_sensitivity import (
+        FREEZE_SHA256,
+        STUDY,
+    )
+    from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import _read_rows
+    from bijux_pollenomics_dev.source_completion.sambosjon_direct_pollen import (
+        _coordinate,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    study = root / STUDY
+    _, metadata, predictions, manifest = _verify_scoring_inputs(
+        root, study / "inputs", study / "frozen", FREEZE_SHA256
+    )
+    protocol, _ = _protocol(root)
+    training = _training(root, protocol)
+    eligible = {
+        name: row
+        for name, row in training.items()
+        if "0" in row["bins"] and row["bins"]["0"]["closed_nisp"] > 0
+    }
+    target = _coordinate(metadata["coordinate"])
+    nearest = min(
+        eligible,
+        key=lambda name: distance_km(_coordinate(eligible[name]["coordinate"]), target),
+    )
+    assert nearest == "NO:neotoma:site:26123"
+    donor = eligible[nearest]
+    assert donor["dataset_ids"] == ["neotoma:dataset:45329"]
+    bin_zero = donor["bins"]["0"]
+    sample_ids = set(bin_zero["sample_ids"])
+    assert sample_ids == {"neotoma:sample:389420", "neotoma:sample:389421"}
+    prediction = next(
+        row
+        for row in predictions["predictions"]
+        if row["bin_id"] == 0 and row["method"] == "nearest_site"
+    )
+    assert prediction["fractions"] == {
+        taxon: count / bin_zero["closed_nisp"]
+        for taxon, count in bin_zero["counts"].items()
+    }
+    sample_rows = [
+        row
+        for part in manifest["surfaces"]["samples"]["parts"]
+        for row in _read_rows(root / RELATIONAL / part["path"])
+        if row["sample_id"] in sample_ids
+    ]
+    assert {row["sample_id"] for row in sample_rows} == sample_ids
+    assert {row["source_depth"] for row in sample_rows} == {1166, 1174}
+    assert all(row["source_thickness"] is None for row in sample_rows)
+    assert {row["collection_unit_id"] for row in sample_rows} == {
+        "neotoma:collection-unit:32175"
+    }
+    units = [
+        row
+        for part in manifest["surfaces"]["collection_units"]["parts"]
+        for row in _read_rows(root / RELATIONAL / part["path"])
+        if row["collection_unit_id"] == "neotoma:collection-unit:32175"
+    ]
+    assert len(units) == 1
+    assert units[0]["source_payload"]["handle"] == "OTTMOR"
+    assert units[0]["source_payload"]["colldate"] == "1999-08-12"
+    claims = [
+        row
+        for part in manifest["surfaces"]["age_claims"]["parts"]
+        for row in _read_rows(root / RELATIONAL / part["path"])
+        if row["subject_id"] in sample_ids
+    ]
+    assert len(claims) == 6
+    assert {row["chronology_id"] for row in claims} == {
+        f"neotoma:chronology:32175:{number}" for number in (29542, 29543, 29544)
+    }
+    assert all(
+        row["source_age_younger"] is None and row["source_age_older"] is None
+        for row in claims
+    )
