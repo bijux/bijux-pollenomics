@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2047](https://github.com/bijux/bijux-pollenomics/pull/2047) — LandClim grid source support
+
+- Record the retained GC-17 workbook rows and compare their metadata with the published one-degree grid overview.
+- Complete [#1711](https://github.com/bijux/bijux-pollenomics/issues/1711) with the exact polygon, CRS and site-to-cell crosswalk explicitly unresolved.
+
 ### [#2046](https://github.com/bijux/bijux-pollenomics/pull/2046) — Neotoma taxon status evidence
 
 - Qualify the captured Garryidae status against dated current provider documentation while preserving the historical source record.

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
 from bijux_pollenomics.collection.sources.landclim.time_windows import (
     marquer,
     marquer_inventory,
@@ -20,6 +21,57 @@ ROOT = Path(
     )
 )
 WORKBOOK = ROOT / "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx"
+
+
+def test_retained_metadata_coordinate_groups_are_not_a_cell_crosswalk() -> None:
+    rows = read_xlsx_sheet_rows(WORKBOOK, "Metadata")
+    assert rows[83][:5] == [
+        "GC-17",
+        "Nida-27",
+        "Balakauskas",
+        "55.17.39N",
+        "20.59.53E",
+    ]
+    assert rows[84][:5] == [
+        "",
+        "Juodkranté-29",
+        "Balakauskas",
+        "55.33.35N",
+        "21.07.26E",
+    ]
+    assert rows[141][:2] == ["GC-33", "Badsjön"]
+    assert [row[0] for row in rows[142:145]] == ["", "", ""]
+
+    inventory = inventory_marquer_workbook(WORKBOOK)
+    grids = inventory["grids"]
+    multi = [grid for grid in grids if len(grid["metadata_rows"]) > 1]
+    assert len(grids) == 36
+    assert len(multi) == 28
+    assert all(
+        len(
+            {
+                (item["latitude"], item["longitude"])
+                for item in grid["source_coordinates"]
+            }
+        )
+        > 1
+        for grid in multi
+    )
+    gc17 = next(grid for grid in grids if grid["cell_id"] == "17")
+    assert gc17["metadata_rows"] == [84, 85]
+    assert gc17["geometry_status"] == "refused"
+    assert gc17["inferred_geometry"] is None
+    gc33 = next(grid for grid in grids if grid["cell_id"] == "33")
+    assert gc33["metadata_rows"] == [142, 143, 144, 145]
+    assert (
+        len(
+            {
+                (item["latitude"], item["longitude"])
+                for item in gc33["source_coordinates"]
+            }
+        )
+        == 3
+    )
 
 
 def test_retained_source_accounts_for_every_grid_and_pair() -> None:
