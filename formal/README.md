@@ -1054,6 +1054,12 @@ not treated as observations. These are represented-input statements; binary64
 rounding can break exact closure or PSD in emitted matrices, and numerical
 refusals remain unresolved. No sampling-law or ecological claim follows.
 
+`Pollenomics.PairedRadius` proves the integer common-scale paired contrast
+identity and the selection-shift identity. The paired LOVE source test sends
+the represented common-draw joint matrix and contrast to the existing finite
+Gram checker. The host owns repeat identity, selection and encoding; these
+algebraic theorems are not themselves a runtime proof of that host.
+
 The following mathematical extension uses the integer-weight result proved by
 `Pollenomics.FiniteCovariance.finiteCovariance_psd`; it is not itself
 formalized in Lean. Let `G` be the finite exact integer Gram numerator and

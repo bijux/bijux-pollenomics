@@ -1979,6 +1979,16 @@ AUDITS = (
         "love-finite-covariance-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/PairedRadiusContrastAudit.lean",
+        "Pollenomics.PairedRadius.contrast_identity",
+        "love-paired-radius-contrast-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/PairedRadiusSelectionAudit.lean",
+        "Pollenomics.PairedRadius.selection_identity",
+        "love-paired-radius-selection-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/LOVE/FiniteCovarianceGramAudit.lean",
         "Pollenomics.FiniteCovariance.finiteCovariance_psd",
         "love-finite-covariance-gram-axioms.txt",
@@ -2704,6 +2714,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_finite_panel_normalization.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_diagonal.py",
     "packages/bijux-pollenomics-lra/tests/regression/workflows/test_checked_finite_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_paired_radius.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_coarsening.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_robustness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_angular_ratio.py",
@@ -3830,6 +3841,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_actual_conditioned_finite_covariance_witness",
+            ),
+            (
+                "packages.bijux-pollenomics-lra.tests.unit.reconstruction.test_paired_radius",
+                "test_actual_shared_love_result_and_real_gram_checker",
             ),
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",

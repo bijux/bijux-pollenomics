@@ -61,6 +61,7 @@ import Pollenomics.Statistics.WeightedCancellation
 import Pollenomics.Methods.LOVE.FiniteDiagonal
 import Pollenomics.Methods.LOVE.FiniteCovariance
 import Pollenomics.Methods.LOVE.FiniteCovarianceWeights
+import Pollenomics.Methods.LOVE.PairedRadius
 
 import Pollenomics.Data.ConditionalUnion
 import Pollenomics.Data.ConditionalUnionSharp
