@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2050](https://github.com/bijux/bijux-pollenomics/pull/2050) — Lilla Gloppsjön temporal support
+
+- Compare pooled-count and equal-sample pollen targets on frozen prediction support and qualify target and donor source records.
+- Complete [#1765](https://github.com/bijux/bijux-pollenomics/issues/1765); donor durations and period-average interpretation remain unresolved.
+
 ### [#2049](https://github.com/bijux/bijux-pollenomics/pull/2049) — McColl journal and preprint metadata
 
 - Compare published journal supplements with the retained preprint workbooks and qualify selected AADR v66 source labels.

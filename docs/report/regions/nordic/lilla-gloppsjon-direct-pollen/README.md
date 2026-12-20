@@ -85,6 +85,81 @@ predictions and scores the 20 bins supported by samples whose full reported age
 bounds stay within their point-age bin. It preserves all source counts and the
 three unsupported-bin refusals separately from this 23-bin result.
 
+## Temporal support and weighting sensitivity
+
+The retained Neotoma sample surface supplies no thickness for any of the 86
+source samples. [Neotoma specifies analysis-unit depth and thickness in
+centimetres](https://open.neotomadb.org/system_documentation/database/tables/analysisunits/);
+a missing thickness does not identify slice endpoints. In the selected 0–500 cal-BP bin, the three point ages are
+94, 147 and 200 years BP; these points do not establish continuous coverage of
+the bin or the duration represented by any sample.
+
+Almquist-Jacobson's [1994 thesis, sections 3.2.1 and 4.3.1](https://epic.awi.de/id/eprint/29750/1/Alm1994a.pdf)
+describes separate surface cores, subsampled at 2 cm intervals, and 0.5 cm³
+pollen subsamples from complete cores. It describes a likely gap between the
+10 cm surface core and the long core, and assumes a 10 cm hiatus in the
+original age model. These are distinct source observations: a spacing is not
+necessarily a slice thickness or a duration. The author locates the sediment
+surface at 2580 cm in that model, and section 5.1 gives five surface-zone
+samples from 2580–2588 cm. The Neotoma values at 2584, 2586 and 2588 cm are
+consistent with that reported range, but a depth match alone does not bind an
+individual Neotoma sample to a particular physical slice or transfer the
+thesis chronology to the selected MADCAP claims. Mixing and unsampled intervals
+remain unresolved. The thesis was consulted as a publicly indexed source; its
+full text and figures are not redistributed here. The separate [PANGAEA pollen
+profile](https://doi.org/10.1594/PANGAEA.711916) is labelled CC BY-NC 3.0;
+that licence is not inferred for the separate Neotoma source or this thesis.
+
+The frozen donor profile has 84 profile keys and 5,162 distinct sample tokens
+in the 23 candidate bins. Matching each token to the retained relational
+sample and its declared owner identifies 4,940 qualified sample identifiers
+and 222 bare identifiers under three Swedish dataset keys; 4,317 of the matched
+records have no source thickness and 81 have no source depth. The profile
+records per-profile age extrema and bin membership, but these do not provide a
+source-qualified duration for each sample. These are eligible profile samples,
+not a claim that every sample contributes to every prediction. A recorded
+thickness alone does not establish the duration, mixing or chronology of a
+donor slice; those source-specific quantities remain unqualified.
+
+As one bounded donor-source check, the frozen nearest-site calculation for
+bin 0 selects Morttjern, Neotoma site `26123`, dataset `45329` and EPD E#2538.
+Its two profile samples `389420` and `389421` have source depths 1166 and
+1174 cm and null thickness. The retained collection unit `32175` identifies
+`OTTMOR`, collected on 12 August 1999 with a modified 5 cm piston corer.
+Its three recorded chronology identities are distinct; the two selected
+samples have no younger/older bounds in the six retained claims inspected.
+[Birks and Peglar's PANGAEA profile 894105](https://doi.org/10.1594/PANGAEA.894105)
+also names `OTTMOR`, the same collection date and a nearby listed coordinate,
+and exposes three chronology columns under CC BY 3.0. Both records cite EPD,
+so they are not independent field evidence. Their shared source identifiers
+do not prove that their rows or chronology columns are identical. Neither these metadata nor
+the corer diameter establish slice durations, mixing or hiatus. This example
+and the retained-profile census above do not constitute a primary-publication
+review of all donors; unsearched donor sources remain unqualified.
+
+A retrospective sensitivity compares each bin's usual pooled closed-axis
+counts with the mean of the individual sample fractions, on the same frozen
+predictions and the same 23 bins. It does not change the fixed primary score:
+
+| Frozen method | Pooled mean MAE | Equal-sample mean MAE |
+| --- | ---: | ---: |
+| Training mean | 0.016272 | 0.016234 |
+| Nearest site | 0.020000 | 0.019864 |
+| Inverse distance squared | 0.017295 | 0.017339 |
+
+The largest total-variation difference between the two target compositions is
+0.018415 in bin 18. Both weightings describe observed grains on the 16-label
+axis; neither is a duration-weighted estimate or a period-average vegetation
+measurement. The comparison uses exposed outcomes, not new confirmation.
+
+The source-bound calculation checks the declared source parts and freeze before
+and after reading and refuses empty sample support. It can be reproduced with
+`python -m bijux_pollenomics_dev.source_completion.nordic.lilla_gloppsjon_horizon_sensitivity --repository .`.
+Its constant-composition and unequal-count controls distinguish the two
+weightings without assigning temporal weights. Resolving a period average would
+require source-qualified slice/age support and a defensible treatment of mixing,
+gaps and the donor sampling processes.
+
 The retained primary-publication response identifies Almquist-Jacobson, H.
 (1994), *Interaction of the Holocene climate, water balance, vegetation, fire,
 and cultural land-use in the Swedish Borderland*, Lund University doctoral
