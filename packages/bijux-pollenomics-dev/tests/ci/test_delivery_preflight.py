@@ -1317,3 +1317,30 @@ def test_workflow_routes_nordic_joint_cover_faces() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_gpm_scaling_annulus() -> None:
+    """Route the maintained GPM and historical receiver consumers."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/gpm_scaling"
+    for changed in (
+        f"{selected}/test_gpm_sensitivity.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/gpm_scaling/historical.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/receiver_annulus.py",
+        "docs/development/gpm-scaling-annulus.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
