@@ -31,7 +31,10 @@ def _source_pythonpath(root: Path) -> str:
     """Resolve the approved workspace membership in deterministic order."""
     try:
         workspace = tomllib.loads((root / "pyproject.toml").read_text())
-        members = workspace["tool"]["uv"]["workspace"]["members"]
+        workspace_policy = workspace["tool"]["uv"]["workspace"]
+        members = workspace_policy["members"]
+        if workspace_policy.get("exclude", []) != []:
+            raise ReleaseEvidenceError("workspace exclusions are not approved")
         if members != ["packages/*"]:
             raise ReleaseEvidenceError(
                 "workspace member patterns differ from the approved set"

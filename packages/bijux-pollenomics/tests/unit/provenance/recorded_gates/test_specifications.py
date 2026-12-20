@@ -348,6 +348,12 @@ def test_recorded_gate_checks_workspace_membership_before_source_paths(
     )
     with pytest.raises(ReleaseEvidenceError, match="member patterns differ"):
         _source_pythonpath(tmp_path)
+    root_project.write_text(
+        '[tool.uv.workspace]\nmembers = ["packages/*"]\n'
+        'exclude = ["packages/bijux-pollenomics-lra"]\n'
+    )
+    with pytest.raises(ReleaseEvidenceError, match="exclusions are not approved"):
+        _source_pythonpath(tmp_path)
 
 
 def test_recorded_gate_specification_keeps_each_regression_path(
