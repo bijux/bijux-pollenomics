@@ -1,6 +1,7 @@
 """Characterize request, allocation and source-draw endpoint contracts."""
 
 from dataclasses import replace
+from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,6 +23,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from ..support import regional_draw_love_fixture, request_fixture
 from ..test_publication_draws import _bundle, _pin
 from ..uncertainty.test_contracts import fixture as joint_fixture
+from ..uncertainty.test_contracts import update_base
 from .test_point_age_request import point_request
 
 
@@ -92,6 +94,18 @@ def test_joint_allocation_keeps_closed_source_endpoints_distinct(
     tmp_path: Path,
 ) -> None:
     base, plan = joint_fixture(tmp_path)
+    for role in ("regional", "local"):
+        base[role]["samples"][0]["age_support_bp"] = [[100, 100]]
+        base[role]["samples"][1]["age_support_bp"] = [[150, 200]]
+    update_base(tmp_path, base, plan)
+    plan["bins"].append(
+        {
+            "bin_id": "older",
+            "younger_bp": 200,
+            "older_bp": 300,
+            "membership": "younger_closed_older_open",
+        }
+    )
     for draw in plan["realizations"]:
         draw["ages_by_sample_id"] = {
             "regional1": 100,
@@ -104,7 +118,40 @@ def test_joint_allocation_keeps_closed_source_endpoints_distinct(
     assert row["selected_samples"] == {"regional": ["regional1"], "local": ["local1"]}
     assert child is not None
     assert child["regional"]["samples"][0]["age_support_bp"] == [[100, 100]]
-    assert base["regional"]["samples"][1]["age_support_bp"] == [[150, 250]]
+    assert child["temporal_matching"]["bins"] == [
+        {"bin_id": "target", "younger_bp": 100, "older_bp": 200}
+    ]
+    assert base["regional"]["samples"][1]["age_support_bp"] == [[150, 200]]
+    older_row, older_child, _ = project(
+        admitted, base, plan["realizations"][0], plan["bins"][1]
+    )
+    assert older_row["selected_samples"] == {
+        "regional": ["regional2"],
+        "local": ["local2"],
+    }
+    assert older_child is not None
+    assert older_child["temporal_matching"]["bins"] == [
+        {"bin_id": "older", "younger_bp": 200, "older_bp": 300}
+    ]
+    assert older_child["regional"]["samples"][0]["age_support_bp"] == [[200, 200]]
+
+
+def test_joint_realization_outside_closed_source_support_refuses(
+    tmp_path: Path,
+) -> None:
+    _, plan = joint_fixture(tmp_path)
+    for draw in plan["realizations"]:
+        draw["ages_by_sample_id"] = {
+            "regional1": 100,
+            "local1": 100,
+            "regional2": 251,
+            "local2": 251,
+        }
+    with pytest.raises(
+        LRARefusal, match="outside its original closed support"
+    ) as error:
+        admit(JointLRAPlan.from_dict(plan), tmp_path)
+    assert error.value.reason_code == "invalid_joint_plan"
 
 
 def test_joint_allocation_rejects_zero_width_bin(tmp_path: Path) -> None:
@@ -130,7 +177,17 @@ def test_regional_draw_source_matches_authenticated_bin_bounds(
     assert (source.bin_id, source.younger_bp, source.older_bp) == ("recent", 0, 100)
     with pytest.raises(ValidationError, match="younger < older"):
         replace(source, older_bp=source.younger_bp)
-    request["temporal_matching"]["bins"][0]["older_bp"] = 101
-    with pytest.raises(LRARefusal) as error:
-        validate_regional_draw_love_request(request, input_root=tmp_path)
-    assert error.value.reason_code == "regional_draw_time_mismatch"
+    for difference in ("younger", "older", "bin_id"):
+        changed = deepcopy(request)
+        band = changed["temporal_matching"]["bins"][0]
+        if difference == "younger":
+            band["younger_bp"] = 1
+            changed["local"]["samples"][0]["age_support_bp"] = [[1, 100]]
+        elif difference == "older":
+            band["older_bp"] = 101
+        else:
+            band["bin_id"] = "different"
+            changed["local"]["samples"][0]["bin_id"] = "different"
+        with pytest.raises(LRARefusal) as error:
+            validate_regional_draw_love_request(changed, input_root=tmp_path)
+        assert error.value.reason_code == "regional_draw_time_mismatch"
