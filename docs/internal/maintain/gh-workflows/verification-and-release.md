@@ -90,6 +90,31 @@ revision. Repository-owned scientific and browser workflows retain their own
 execution contracts. Local generated test-shard and release-builder exceptions
 are superseded by the accepted canonical workflow and artifact guards.
 
+## Scientific change and shard evidence
+
+The scientific verification workflow writes its changed-path list and passes
+it to the path selector. Manual dispatch selects all declared gates; unknown,
+invalid or empty unqualified paths also select all. The selector records the
+contract digest and normalized paths, and emits gate IDs for the workflow.
+A declared gate must belong to at least one surface. The workflow's static
+execution jobs must also be updated when a new gate needs an execution owner.
+The path receipt does not itself authenticate Git history or the event revision.
+
+The selection contract uses slash-aware changed-path patterns to choose gates;
+recorded gate input inventories instead expand their own repository globs to
+bind execution inputs. These serve different purposes and are not assumed to
+have identical pattern grammars. A core Python source is checked through the
+workflow selector and the science gate inventory in the regression controls.
+Recorded gate test paths preserve their individual unit or regression names;
+source roots are admitted only for the explicitly approved workspace members.
+
+The shard plugin writes each receipt with its configured index and count and
+the workflow revision string. The reconciliation command compares execution
+receipts with an independent collection plan and the expected revision; this
+checks their represented consistency, not the authenticity of the runner or
+the supplied revision. The separate formal consumer gate has its own checker
+and is not verified by this generic shard reconciler.
+
 ## Release Surface
 
 Release workflows consume an already accepted revision and immutable staged
