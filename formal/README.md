@@ -2072,3 +2072,9 @@ lag support, possible reversal and universal scenario-limit claims for supplied
 brackets. The source consumer and its assumptions are described in
 `docs/development/synthetic-onset-lags.md`; Python remains responsible for
 source identity, sample-age reduction and request transport.
+
+The owner-deletion checker binds a finite represented owner word to source-row
+multiplicities and proves the signed closure contrast after deleting one
+occurrence or an entire owner. The host and the separate equal-owner and
+corrected-mass weighting assumptions are described in
+`docs/development/bokesjon-owner-deletion.md`.
