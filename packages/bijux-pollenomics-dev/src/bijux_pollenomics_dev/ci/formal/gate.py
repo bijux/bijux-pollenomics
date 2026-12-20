@@ -41,6 +41,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/SpatialSeparationSoundAudit.lean",
+        "Pollenomics.SpatialSeparation.check_sound",
+        "spatial-separation-sound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SpatialSeparationOptimalAudit.lean",
+        "Pollenomics.SpatialSeparation.checked_optimal",
+        "spatial-separation-optimal-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SharedProductivityAudit.lean",
         "Pollenomics.SharedProductivity.check_sound",
         "shared-productivity-axioms.txt",
@@ -2491,6 +2501,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/nordic_spatial_separation/test_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_transport.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim_cereal_screen/test_source.py",
@@ -2796,6 +2807,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "spatial-separation-checker",
+        "Pollenomics.Commands.Statistics.SpatialSeparation",
+        "BIJUX_LRA_SPATIAL_SEPARATION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.nordic_spatial_separation.test_certificate",
+                "test_retained_source_with_compiled_checker",
+            ),
+        ),
+    ),
     Checker(
         "shared-productivity-checker",
         "Pollenomics.Commands.Statistics.SharedProductivity",
