@@ -117,12 +117,16 @@ missing vegetation data added; this does not establish that all other values
 are unchanged. The separate tall-shrub/tree record was not accessible in this
 screen, so its observation access and terms remain unverified.
 
-An indexed rendering of the [associated article](https://doi.org/10.1016/j.revpalbo.2026.105682)
-describes vegetation-PCA selection of ten samples per year from 71 collected;
-the directly checked pollen metadata states 70. The article page could not be
-opened in this screen, so the discrepancy and selection description remain
-provisional pending the full source and deposited inventory. Existing study
-exposure prevents assuming an untouched confirmation cohort. A defensible
+The [associated article](https://doi.org/10.1016/j.revpalbo.2026.105682),
+section 2.2.1, reports collecting 71 samples: 32 in 2022, 24 in 2023 and 15
+in 2024. It describes visually selecting ten per year to span the first two
+axes of a vegetation-cover PCA for that year. The pollen deposit instead
+reports 70 samples, with 23 in 2023; the one-sample discrepancy remains
+unresolved. This account identifies the reported selection method, not a
+verified selected-row inventory or a complete pollen-to-plot crosswalk. The
+article is available under CC BY 4.0. Using vegetation in selection and the
+subsequent published analyses precludes assuming an untouched confirmation
+cohort. A defensible
 numerical development comparison is not yet qualified. It would first require
 pinned authorised source bytes,
 complete sample-to-plot identities and selection history, taxon and
