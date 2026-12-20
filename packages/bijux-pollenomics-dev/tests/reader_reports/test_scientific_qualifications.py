@@ -67,6 +67,25 @@ def test_unseparated_quantity_screen_preserves_named_identifiers() -> None:
     ]
 
 
+def test_reviewed_scientific_prose_keeps_code_names_separate() -> None:
+    fused = (
+        "ageuncertainty",
+        "calibrationmodel",
+        "fullrun_lra_cached",
+        "negativeBP",
+        "scientificmainreturn",
+    )
+    for route in load_routes().values():
+        if route.qualification is None:
+            continue
+        for label, value in route.qualification.fields:
+            assert not any(token in value for token in fused), (
+                route.reader_path,
+                label,
+            )
+    assert not any(token in "full run_lra_cached" for token in fused)
+
+
 def test_reviewed_qualification_quantity_screen() -> None:
     for route in load_routes().values():
         if route.qualification is None:

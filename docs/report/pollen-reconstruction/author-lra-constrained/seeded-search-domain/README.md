@@ -45,9 +45,9 @@ Expose one complete bounded seeded differential-evolution setting, including all
 
 **Precise next acceptance route.** Use only separately frozen scientific candidates and source-qualified convergence admission before prediction or train-only selection; preserve these recorded failures unchanged.
 
-**Negative or refused result.** 78of78 attempted rings refused after 16000 search evaluations/nit 52 each;1248000 search evaluations plus 78 separate certifications.0 accepted rings,0 admissible predictions or scores. Original nominalnative 1/recovery 0 and unobserved scientificmainreturn remain literal.
+**Negative or refused result.** 78of78 attempted rings refused after 16000 search evaluations/nit 52 each;1248000 search evaluations plus 78 separate certifications.0 accepted rings,0 admissible predictions or scores. Original nominalnative 1/recovery 0 and unobserved scientific main return remain literal.
 
-**Matched denominator.** 39 request pairs/78 rings;15 previously exposed development sites/30 taxa/225 contexts/2715 logical references on source-declared 1250–1750 calibrated BP TW5 support. Referenceepoch/calibration/ageuncertainty unqualified; no observation multiplication.
+**Matched denominator.** 39 request pairs/78 rings;15 previously exposed development sites/30 taxa/225 contexts/2715 logical references on source-declared 1250–1750 calibrated BP TW5 support. Referenceepoch/calibration/age uncertainty unqualified; no observation multiplication.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/seeded-search-domain/report.json](report.json) (SHA-256 `a085d8ea5854da50a4eb58f6ade3794948b3a746d2caacd056f1441dc927a286`).
 

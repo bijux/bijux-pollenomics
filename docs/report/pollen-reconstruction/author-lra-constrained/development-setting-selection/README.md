@@ -68,9 +68,9 @@ Expose complete training-only setting/spatial choices and saved-outcome reuse on
 
 **Precise next acceptance route.** Keep the frozen full-coverage/mean-TV/ID rule and complete candidate denominator when evaluating any separately admitted population; do not tune the rule from these outer scores.
 
-**Negative or refused result.** All 8 prerequisite-refused pairs and 3 source-equivalent aliases remain explicit; no incomplete pair is ranked. All 15 selected slots predicted with 0 selected refusals. Originalnominalnative1/recovery 0 and scientificmainreturnunobserved are unchanged.
+**Negative or refused result.** All 8 prerequisite-refused pairs and 3 source-equivalent aliases remain explicit; no incomplete pair is ranked. All 15 selected slots predicted with 0 selected refusals. Originalnominalnative1/recovery 0 and scientific main returnunobserved are unchanged.
 
-**Matched denominator.** 15 exposed TW5 identity groups/30 taxa/32 pairs/480 rankings; 4410 physicalinner rows, 315 outer slots, 15 chosen outcomes; logical 6720 inner/480 outer include aliases/prerequisites. Source-declared 1250–1750 calibrated BP; epoch/calibrationmodel/ageuncertainty unqualified.
+**Matched denominator.** 15 exposed TW5 identity groups/30 taxa/32 pairs/480 rankings; 4410 physical inner rows, 315 outer slots, 15 chosen outcomes; logical 6720 inner/480 outer include aliases/prerequisites. Source-declared 1250–1750 calibrated BP; epoch/calibration model/age uncertainty unqualified.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/development-setting-selection/report.json](report.json) (SHA-256 `a7d320143996c5830bda8b0a5a21547003e8f770b356c74ea8d18e6ad76727ac`).
 

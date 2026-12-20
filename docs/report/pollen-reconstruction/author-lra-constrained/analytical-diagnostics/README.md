@@ -36,7 +36,7 @@ Expose the actual current analytical raw negative result as a separate source-bo
 
 **Supported claim.** The named current thirty-taxon source-compatible deterministic analytical profile returned 39 requests / 78 geometry-supported raw ring estimates on exposed English TW5 inputs. All 78 contain negative values, 25 also exceed one, and 0 are closed compositions; retain this negative diagnostic.
 
-**Unsupported claim.** Generic analytical LOVE failure, a fullrun_lra_cached request replay, new predictions/scores/method choice, calibrated uncertainty, independent vegetation/untouched accuracy, physical adequacy, rights/human decisions or whole scientific/release acceptance.
+**Unsupported claim.** Generic analytical LOVE failure, a full run_lra_cached request replay, new predictions/scores/method choice, calibrated uncertainty, independent vegetation/untouched accuracy, physical adequacy, rights/human decisions or whole scientific/release acceptance.
 
 **Actual verification performed.** Genuine native 0 at source 23ea with 39 direct LOVE calls / 0 new REVEALS, optimizer, forward or score calls. Independent review 5157 admits source, identity, raw values and 78 dispositions and 2340 saved-kernel equation 6 scalar comparisons, maximum absolute difference 2.6645352591003757e-15; kernels were not independently recomputed. New publication source 15 cases / strict 4 / style 4 / format 4 passes without models or private trace access in the callback.
 

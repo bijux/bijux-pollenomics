@@ -38,9 +38,9 @@ Expose the named source-compatible legacy optimized-wrapper domain refusal as a 
 
 **Precise next acceptance route.** Run only the separately declared ring-preserving diagnostic under its frozen source/budget, preserve convergence refusals and qualify any later forward/scoring handoff before comparison.
 
-**Negative or refused result.** 39of39 requests refused unsupported_source_ring_dimensions.78 ring placeholders were never executed. Original nominalnative 1/separate recovery 0 remain literal; current scientificmainreturn unobserved. Downstream zero counts are source-qualified, not instrumented.
+**Negative or refused result.** 39of39 requests refused unsupported_source_ring_dimensions.78 ring placeholders were never executed. Original nominalnative 1/separate recovery 0 remain literal; current scientific main return unobserved. Downstream zero counts are source-qualified, not instrumented.
 
-**Matched denominator.** 39 unique paired requests;15 exposed development sites;30 taxa;225 fold contexts;2715 logical references;source-declared 1250–1750 calibrated BP TW5 support with referenceepoch/calibration/ageuncertainty unqualified. No independent observation multiplication.
+**Matched denominator.** 39 unique paired requests;15 exposed development sites;30 taxa;225 fold contexts;2715 logical references;source-declared 1250–1750 calibrated BP TW5 support with referenceepoch/calibration/age uncertainty unqualified. No independent observation multiplication.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/legacy-wrapper-domain/report.json](report.json) (SHA-256 `508b0d253b113983f93fe0c8ad015c16a2569a5a5ffed54d6cb65aa802897fe5`).
 

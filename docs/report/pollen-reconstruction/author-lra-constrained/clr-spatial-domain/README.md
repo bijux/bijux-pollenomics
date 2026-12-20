@@ -30,7 +30,7 @@ Dataset-specific applicability limit of the maintained positive-only CLR source 
 
 **Precise next acceptance route.** Preserve zeros and review a justified model-domain alternative with train-only selection and complete refusal accounting before making comparative accuracy claims.
 
-**Negative or refused result.** All 450 calls returned spatial_zero_composition_unsupported. No imputation/clamp/taxon removal; original nominal native 1 remains separate from saved recovery 0, and consumer scientificmainreturn is not captured. Source control-flow zeros are not direct arbitrary numerical instrumentation.
+**Negative or refused result.** All 450 calls returned spatial_zero_composition_unsupported. No imputation/clamp/taxon removal; original nominal native 1 remains separate from saved recovery 0, and consumer scientific main return is not captured. Source control-flow zeros are not direct arbitrary numerical instrumentation.
 
 **Matched denominator.** 39 exact admitted nominal request vectors;26 contain 80 zeros.225 nested contexts (15 outer+210 inner) ×2 scales=450API refusals,420inner30 outer candidates;15 null outer selections and 0 eligible scales.
 
