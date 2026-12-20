@@ -6,7 +6,9 @@ nonnegative integer number of grains from one taxon to another at one site.
 Every site/bin total, bin assignment, fixed geometry and nearest-donor choice
 is preserved. Each changed site is recomputed in both its target and donor
 roles. Each method's score is the mean absolute error across the same three
-sites, 13 bins and 16 named taxa. Exact-distance donor ties are refused.
+sites, 13 bins and 16 named taxa. Equal computed binary64 donor distances
+are refused. Near ties and uncertainty in coordinates or geodesic calculations
+remain unresolved.
 
 The finite dynamic program maximizes the change to nearest-minus-training-mean
 MAE at each cost and bin. The first strict reversal in the retained represented
