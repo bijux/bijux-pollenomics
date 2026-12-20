@@ -191,7 +191,7 @@ def acquire(output, private, source, **limits):
     )
 
 
-def test_exact_approved_plan_matches_configured_external_authority():
+def approved_context_plan():
     location = os.environ.get("SEAD_CONTEXT_APPROVED_PLAN")
     if not location:
         pytest.skip("external approved SEAD context plan not configured")
@@ -201,7 +201,11 @@ def test_exact_approved_plan_matches_configured_external_authority():
         sha256(raw).hexdigest()
         == "15cd5ce47fd5db19ed2ec1a1b955c951b7e478e3b63461db8764542a7509846e"
     )
-    expected = json.loads(raw)["tables"]
+    return json.loads(raw)["tables"]
+
+
+def test_exact_approved_plan_matches_configured_external_authority():
+    expected = approved_context_plan()
     assert [
         (
             p.table,
@@ -221,6 +225,18 @@ def test_exact_approved_plan_matches_configured_external_authority():
         )
         for r in expected
     ]
+
+
+@pytest.mark.parametrize("present", [False, True])
+def test_configured_approved_plan_rejects_unavailable_or_changed_authority(
+    tmp_path, monkeypatch, present
+):
+    authority = tmp_path / "authority.json"
+    if present:
+        authority.write_text('{"tables": []}', encoding="utf-8")
+    monkeypatch.setenv("SEAD_CONTEXT_APPROVED_PLAN", str(authority))
+    with pytest.raises(AssertionError if present else FileNotFoundError):
+        approved_context_plan()
 
 
 def test_generated_graph_roundtrip(tmp_path):
