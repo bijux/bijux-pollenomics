@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2106](https://github.com/bijux/bijux-pollenomics/pull/2106) — Nordic pollen site correspondence
+
+- Compare retained Dags Mosse and Gilltjärnen site coordinates, source descriptions, datums and precision.
+- Complete [#1722](https://github.com/bijux/bijux-pollenomics/issues/1722); preserve unresolved physical-core crosswalk and source-rights boundaries.
+
 ### [#2105](https://github.com/bijux/bijux-pollenomics/pull/2105) — Nordic spatial selection separation
 
 - Certify the represented quota-constrained separation and replay keyed trial predictions under both fold designs.

@@ -119,6 +119,76 @@ or redistributed here. The associated numerical tests check source identity and
 refuse treating a null lab ID as a match; they do not verify the source paper or
 prove physical sample identity.
 
+## Dags Mosse and Gilltjärnen location claims
+
+The laboratory reports describe Series I–III as samples from the southern part
+of Dags Mosse, southwest of Lake Tåkern, at **58°19.5′ N, 14°42′ E**; they do
+not state a geodetic datum or a coordinate for each core. The recorded angular
+precision is 0.1′ latitude and 1′ longitude; neither is a measured error bound.
+The retained Neotoma download for dataset 4011 identifies site 3077 at
+**58.32288° N, 14.70652° E**, with EPSG:4326 as its site-point CRS. Unit 3884
+(`DAGSMOO`) describes a 1980 collection in the middle of the southern part; its
+separate collection-unit GPS coordinates are null. The displayed five decimal
+places are representation, not a measured coordinate-error bound. These shared
+location and campaign descriptions are leads, not a source-owned specimen crosswalk.
+[Series I](https://doi.org/10.1017/S0033822200006263),
+[Series II](https://doi.org/10.1017/S0033822200006767),
+[Series III](https://doi.org/10.1017/S0033822200060057),
+[Neotoma dataset 4011](https://doi.org/10.21233/2c89-ct63).
+
+The June 2021 LandClim II metadata instead records `DAG` (worksheet row 979)
+at **58° N, 14.7° E**. Its explanation sheet identifies the decimal-degree
+coordinate convention as WGS84, without giving a location-error bound. The
+retained Neotoma and LandClim point labels are approximately **35.9 km** apart
+under the existing spherical-distance calculation. This is a comparison of
+reported coordinates, not a measured core separation or proof of a typo. The
+laboratory coordinates convert to 58.325°, 14.7°, approximately 0.45 km from
+the Neotoma point under the same illustrative calculation; unknown datum,
+rounding convention and geographic reference prevent a core-location claim.
+
+For Gilltjärnen, [Antonsson et al. (2006), p. 832](https://doi.org/10.1002/jqs.1004)
+describe Stora Gilltjärnen at **60°05′ N, 15°50′ E** and a lake-centre sediment
+core sampled in April 2001. The printed coordinates have 1′ angular precision;
+the consulted description does not specify a geodetic datum or a separately
+measured core coordinate. Neotoma dataset **53991**, site **28866**, gives the
+EPSG:4326 site point **60.08333° N, 15.83333° E** and unit **39235** (`GILL`)
+reports an April 2001 lake-centre collection; its separate GPS point is null.
+The coordinates agree at the paper's displayed minute precision if compared
+under the same datum. Common location and date do not establish a shared
+physical core or prove the unreported datum. The [published LandClim II metadata](https://doi.org/10.1594/PANGAEA.937075)
+records `GIL` at **60.083333° N, 15.083333° E** (row 994), approximately
+**41.6 km** from the Neotoma site point under the same spherical calculation.
+The workbook does not identify the core by these coordinates. No correction,
+core correspondence or radius transfer follows. [Neotoma dataset](https://doi.org/10.21233/FPF4-A449);
+[existing workbook and site comparison](../../docs/report/source-relations/neotoma/landclim-site-identity/site-comparison.csv).
+
+The [source-byte comparison](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_correspondence.py)
+reads the retained 1 April 2026 Neotoma download parts and pinned LandClim II
+metadata workbook, preserving source identity, EPSG:4326 labels and missing
+unit GPS coordinates. From the repository root, the retained-source comparison
+can be repeated without altering the inputs:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src \
+  .venv/bin/python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.site_correspondence \
+  --repository . > artifacts/jobs/pollen-site-correspondence.json
+```
+
+Create `artifacts/jobs/` first if necessary. The laboratory and journal sources
+were inspected separately; their contents and datum are not authenticated by
+that program. Input digests bind the three represented byte streams, not the
+loaded workbook helper or Python runtime. `--repository` may name a different
+checkout from the imported helper; no runtime-to-source refinement is claimed.
+Fyfe et al. (2021), PANGAEA 937075, releases the metadata dataset under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); this does not grant
+rights to underlying pollen counts; the workbook labels `GIL` as `R` in its
+input-count availability column. The applicable count-reuse terms remain unresolved.
+Neotoma/EPD data remain subject to their [attribution and use policy](https://www.neotomadb.org/data/data-use-and-embargo-policy).
+The cited laboratory and journal papers retain their publishers' copyright; no
+full text is redistributed. Authoritative site/core crosswalks, original map or
+survey references, coordinate datum and appropriate use rights remain needed
+before harmonizing these records or moving source-specific geometry.
+
 ## Replayed source visits preserve normalized observations
 
 We checked one authentic Bökesjön (`BOKE`) download, dataset **54001**, site
