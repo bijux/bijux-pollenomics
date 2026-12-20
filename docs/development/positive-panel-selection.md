@@ -24,18 +24,30 @@ its probability conditional on admission is
 [n! / ((n-m)! product(k_i!))] p_0^(n-m) product(p_i^k_i) / A.
 ```
 
-Conditional on the positive panel total `m`, the panel vector is multinomial
-with `m` trials and probabilities `p_i/q`. Its expected within-panel fraction
-is `p_i/q`, also after mixing over positive `m`. These statements follow by
-partitioning the fixed-length categorical sequences; the implementation uses
-exact rational arithmetic and tests the complete finite outcome law on small
-independently enumerated cases. They do not establish a confidence interval,
-empirical model fit or any consequence of an outcome-dependent stopping rule.
-When `n = 0` or `q = 0`, admission has probability zero and the conditional
-law is undefined.
+To derive the factorization for arbitrary fixed `n`, first choose which `m`
+of the `n` positions fall in the panel. Their total has binomial mass
+`choose(n,m) q^m p_0^(n-m)`. For each positive `m`, distribute those positions
+across the panel taxa: the conditional vector has mass
+`[m! / product(k_i!)] product((p_i/q)^k_i)`. Multiplying these two factors
+recovers the unconditioned count-vector mass above. Removing `m = 0` and
+dividing by the sum of the remaining binomial masses, `A = 1 - p_0^n`, gives
+the admitted vector law.
 
-For a caller-declared mixture with prior weights `w_s`, the source weights
-among admitted outcomes are `w_s A_s / sum_t(w_t A_t)`. Thus differing panel
+For each taxon, write its count as the sum of `m` categorical indicators. Each
+indicator has expectation `p_i/q`; linearity therefore gives
+`E[K_i/m | M=m] = p_i/q` for every `m > 0`. Averaging this constant over the
+admitted distribution of `M` leaves the same conditional composition mean.
+This derivation assumes `q > 0` and fixed, independent, identically distributed
+grain draws. The implementation uses exact rational arithmetic and tests the
+complete finite outcome law on small independently enumerated cases. These
+statements do not establish a confidence interval, empirical model fit or any
+consequence of an outcome-dependent stopping rule. When `n = 0` or `q = 0`,
+admission has probability zero and the conditional law is undefined.
+
+For a caller-declared mixture with prior weights `w_s`, the joint probability
+of source `s` and admission is `w_s A_s`. Summing these joint probabilities
+gives `P(admission) = sum_t(w_t A_t)`; dividing each joint probability by that
+positive total gives the admitted source weight `w_s A_s / sum_t(w_t A_t)`. Thus differing panel
 mass or effort changes source representation even when within-panel fractions
 have the same conditional expectation. The model reports those posterior
 weights and their weighted conditional composition. Priors, full categorical
