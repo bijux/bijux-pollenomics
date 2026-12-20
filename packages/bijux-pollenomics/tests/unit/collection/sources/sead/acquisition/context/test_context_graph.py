@@ -5,6 +5,7 @@ from email.message import Message
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
@@ -190,10 +191,11 @@ def acquire(output, private, source, **limits):
     )
 
 
-def test_exact_approved_plan_and_generated_graph_roundtrip(tmp_path):
-    authority = Path(
-        "/Users/bijan/bijux/bijux-pollenomics/artifacts/data-collection-audit/sead-context-source-review/reconciliation/review-context-packet-plan.json"
-    )
+def test_exact_approved_plan_matches_configured_external_authority():
+    location = os.environ.get("SEAD_CONTEXT_APPROVED_PLAN")
+    if not location:
+        pytest.skip("external approved SEAD context plan not configured")
+    authority = Path(location)
     raw = authority.read_bytes()
     assert (
         sha256(raw).hexdigest()
@@ -219,6 +221,9 @@ def test_exact_approved_plan_and_generated_graph_roundtrip(tmp_path):
         )
         for r in expected
     ]
+
+
+def test_generated_graph_roundtrip(tmp_path):
     source = Source()
     path = acquire(tmp_path / "output", tmp_path / "private", source)
     manifest = read_sead_context(
