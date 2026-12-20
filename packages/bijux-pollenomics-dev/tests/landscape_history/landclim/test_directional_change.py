@@ -101,16 +101,16 @@ def test_directional_prevalence_uses_area_not_cell_count() -> None:
     assert Fraction(area["unchanged"]["fraction_exact"]) == 0
 
 
+@pytest.mark.parametrize("bad", [0.0, -1.0, float("nan"), float("inf")])
 def test_directional_prevalence_refuses_invalid_area_weights(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, bad: float
 ) -> None:
     from bijux_pollenomics_dev.landscape_history.landclim import directional_change
 
     cells = tuple(cell("a", 59.5, window, 50, 50) for window in WINDOWS[:8])
-    for bad in (0.0, -1.0, float("nan"), float("inf")):
-        monkeypatch.setattr(directional_change, "cell_area_km2", lambda _: bad)
-        with pytest.raises(ValueError, match="finite and positive"):
-            summarize_directions(cells, WINDOWS[1], WINDOWS[0])
+    monkeypatch.setattr(directional_change, "cell_area_km2", lambda _: bad)
+    with pytest.raises(ValueError, match="finite and positive"):
+        summarize_directions(cells, WINDOWS[1], WINDOWS[0])
 
 
 def test_signed_residual_survives_rounded_directional_cancellation() -> None:
