@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2066](https://github.com/bijux/bijux-pollenomics/pull/2066) — parameter correspondence margins
+
+- Certify represented parameter comparisons with exact rational bounds and report inclusion and excluded-competitor margins with units and ties.
+- Complete [#1619](https://github.com/bijux/bijux-pollenomics/issues/1619); preserve retained reports and qualify source and taxonomic interpretation.
+
 ### [#2065](https://github.com/bijux/bijux-pollenomics/pull/2065) — positive pollen-panel selection
 
 - Derive the fixed-count positive-panel selection law and conditional mixture weights, with source-bound scenarios and pooled site/bin controls.
