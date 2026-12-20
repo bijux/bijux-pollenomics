@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2107](https://github.com/bijux/bijux-pollenomics/pull/2107) — shared propagation age scenarios
+
+- Certify finite common-age path witnesses and replay the retained synthetic scenario and policy roster.
+- Complete [#1227](https://github.com/bijux/bijux-pollenomics/issues/1227); retain finite-scenario, geometry and apparent-speed qualifications.
+
 ### [#2106](https://github.com/bijux/bijux-pollenomics/pull/2106) — Nordic pollen site correspondence
 
 - Compare retained Dags Mosse and Gilltjärnen site coordinates, source descriptions, datums and precision.
