@@ -3538,3 +3538,29 @@ def test_weighted_cancellation_consumers_remain_selected() -> None:
     scale_test = (module, "test_retained_cohort_has_one_exact_weight_and_taxon_scale")
     assert checker_test in gate.REQUIRED_CHECKER_TESTS
     assert scale_test in gate.REQUIRED_CONSUMER_TESTS
+
+
+def test_common_chronology_sources_trigger_formal_workflow() -> None:
+    """Route the represented atlas roster, checker bridge and scored owner."""
+    paths = _workflow_paths()
+    for changed in (
+        "formal/Pollenomics/Time/SeadCommonSupport.lean",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/common_support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/scoring.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/adna/atlas_evidence_rows/localities.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/governance/atlas_candidates/point_inputs.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/species/definitions.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/workflow/paths.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/adna/common_chronology_support.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py",
+        "data/adna/species/bos_taurus/normalized/locality_summaries.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py::test_checked_maintained_common_support"
+        in gate.CONSUMER_ARGS
+    )

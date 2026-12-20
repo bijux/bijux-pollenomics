@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 import json
@@ -34,6 +35,30 @@ class GroupedCoverageCredit:
     credit: Fraction
 
 
+def _snapshot_accounts(inputs: list[CoverageAccount]) -> list[CoverageAccount]:
+    """Own represented account containers before validation and serialization.
+
+    Acquisition is sequential, so callers must avoid concurrent mutation while
+    the snapshot is taken. Validation checks the resulting represented state.
+    """
+    result = []
+    for account in inputs:
+        if not isinstance(account.phases, list) or any(
+            not isinstance(owners, (set, frozenset))
+            for owners in account.support.values()
+        ):
+            raise ValueError("Coverage credit differs from the source claim roster")
+        result.append(
+            CoverageAccount(
+                tuple(account.claims),
+                {tick: set(owners) for tick, owners in account.support.items()},
+                list(account.phases),
+                dict(account.credit),
+            )
+        )
+    return result
+
+
 def _prepare_accounts(
     inputs: list[CoverageAccount], *, include_bounds: bool
 ) -> tuple[list[dict[str, object]], list[dict[str, tuple[int, int]]]]:
@@ -48,7 +73,7 @@ def _prepare_accounts(
         )
     requests: list[dict[str, object]] = []
     bounds: list[dict[str, tuple[int, int]]] = []
-    for account in inputs:
+    for account in _snapshot_accounts(inputs):
         native = diagnostics(account.claims)
         if (
             any(type(tick) is not int for tick in account.support)
@@ -136,6 +161,7 @@ def check_grouped_coverage_credits(
         _check_interval_batch,
     )
 
+    inputs = _snapshot_accounts(inputs)
     requests, _ = _prepare_accounts(inputs, include_bounds=False)
     results: list[tuple[GroupedCoverageCredit, ...]] = []
     for account, request in zip(inputs, requests, strict=True):
@@ -176,6 +202,10 @@ def check_joint_coverage_allocation(
     continuous occupation. The caller supplies the source account and witness.
     Common-denominator construction has no resource bound for untrusted input.
     """
+    account = _snapshot_accounts([account])[0]
+    if any(not isinstance(row, Mapping) for row in allocations.values()):
+        raise ValueError("Allocation rows require nonnegative exact claim credits")
+    allocations = {tick: dict(row) for tick, row in allocations.items()}
     requests, _ = _prepare_accounts([account], include_bounds=False)
     request = requests[0]
     if set(allocations) != set(account.support) or any(
@@ -229,6 +259,12 @@ def check_joint_credit_conservation(
     Source support is not event probability or evidence of occupation. The
     common-denominator construction is unbounded and requires trusted input.
     """
+    account = _snapshot_accounts([account])[0]
+    if not isinstance(totals, Mapping):
+        raise ValueError(
+            "Claim totals require the complete roster and nonnegative fractions"
+        )
+    totals = dict(totals)
     requests, _ = _prepare_accounts([account], include_bounds=False)
     request = requests[0]
     ordered = sorted(account.claims, key=lambda c: (c.start, c.end, c.identity))

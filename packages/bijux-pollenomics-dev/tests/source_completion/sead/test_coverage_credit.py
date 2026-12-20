@@ -4,6 +4,8 @@ from fractions import Fraction
 import json
 import os
 from pathlib import Path
+import subprocess
+from typing import Any
 
 import pytest
 
@@ -230,3 +232,129 @@ def test_checked_retained_grouped_coverage_credit() -> None:
                 checker,
                 "refused",
             )
+
+
+def test_prepared_request_owns_source_phases() -> None:
+    """Mutating a caller list after preparation cannot change the request."""
+    from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
+        _prepare_accounts,
+    )
+
+    claims = (Claim("a", 1, 2),)
+    native = diagnostics(claims)
+    account = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    requests, _ = _prepare_accounts([account], include_bounds=False)
+    account.phases.append((10, 11))
+    account.support[1].clear()
+    account.credit["a"] = Fraction(0)
+    assert requests[0]["phases"] == [(1, 2)]
+    assert requests[0]["reported"] == [2]
+
+
+def test_snapshot_does_not_coerce_invalid_support_containers() -> None:
+    """Snapshotting must not turn unsupported containers into valid evidence."""
+    from typing import cast
+
+    from bijux_pollenomics_dev.source_completion.sead.coverage_credit import (
+        check_joint_coverage_allocation,
+        check_joint_credit_conservation,
+    )
+
+    claims = (Claim("a", 1, 2),)
+    native = diagnostics(claims)
+    malformed = CoverageAccount(
+        claims,
+        cast(dict[int, set[str]], {1: ["a"], 2: ["a"]}),
+        native["phases"],
+        native["credit"],
+    )
+    with pytest.raises(ValueError, match="source claim roster"):
+        check_coverage_credits([malformed], Path("unused"))
+    account = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    with pytest.raises(ValueError, match="Allocation rows"):
+        check_joint_coverage_allocation(
+            account,
+            cast(dict[int, dict[str, Fraction]], {1: [("a", Fraction(1))]}),
+            Path("unused"),
+        )
+    with pytest.raises(ValueError, match="Claim totals"):
+        check_joint_credit_conservation(
+            account, cast(dict[str, Fraction], [("a", Fraction(2))]), Path("unused")
+        )
+
+
+def test_grouped_result_uses_one_captured_account(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Group totals remain bound to the same account as the checker request."""
+    from bijux_pollenomics_dev.source_completion.sead import (
+        coverage_credit,
+        temporal_support,
+    )
+
+    claims = (Claim("a", 1, 2),)
+    native = diagnostics(claims)
+    account = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    prepare = coverage_credit._prepare_accounts
+
+    def mutate_after_prepare(*args: Any, **kwargs: Any) -> Any:
+        result = prepare(*args, **kwargs)
+        account.credit["a"] = Fraction(0)
+        account.phases.clear()
+        return result
+
+    seen = []
+    monkeypatch.setattr(coverage_credit, "_prepare_accounts", mutate_after_prepare)
+    monkeypatch.setattr(
+        temporal_support,
+        "_check_interval_batch",
+        lambda request, *_args: seen.append(request),
+    )
+    grouped = coverage_credit.check_grouped_coverage_credits([account], Path("unused"))
+    assert grouped[0][0].credit == 2
+    assert seen[0]["requests"][0]["phases"] == [(1, 2)]
+    assert seen[0]["requests"][0]["totals"] == [2]
+
+
+def test_joint_result_uses_captured_account_and_allocation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Later caller mutations do not enter the represented joint request."""
+    from types import SimpleNamespace
+
+    from bijux_pollenomics_dev.source_completion.sead import coverage_credit
+
+    claims = (Claim("a", 1, 2),)
+    native = diagnostics(claims)
+    account = CoverageAccount(
+        claims, native["support"], native["phases"], native["credit"]
+    )
+    allocation = {1: {"a": Fraction(1)}, 2: {"a": Fraction(1)}}
+    prepare = coverage_credit._prepare_accounts
+
+    def mutate_after_prepare(*args: Any, **kwargs: Any) -> Any:
+        result = prepare(*args, **kwargs)
+        account.credit["a"] = Fraction(0)
+        account.phases.clear()
+        allocation[1]["a"] = Fraction(0)
+        return result
+
+    requests = []
+
+    def run(*_args: Any, **kwargs: Any) -> SimpleNamespace:
+        requests.append(json.loads(kwargs["input"]))
+        return SimpleNamespace(returncode=0, stdout=b"joint-accepted\n")
+
+    monkeypatch.setattr(coverage_credit, "_prepare_accounts", mutate_after_prepare)
+    monkeypatch.setattr(subprocess, "run", run)
+    assert coverage_credit.check_joint_coverage_allocation(
+        account, allocation, Path("unused")
+    ) == {"a": Fraction(2)}
+    assert requests[0]["requests"][0]["phases"] == [[1, 2]]
+    assert requests[0]["requests"][0]["totals"] == [2]

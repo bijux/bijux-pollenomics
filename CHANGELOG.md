@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2068](https://github.com/bijux/bijux-pollenomics/pull/2068) — common chronology support
+
+- Check represented species interval intersections with the existing Lean checker and distinguish complete, partial and unavailable comparisons.
+- Complete [#1590](https://github.com/bijux/bijux-pollenomics/issues/1590); snapshot coverage accounts before checking and preserve source and biological interpretation limits.
+
 ### [#2067](https://github.com/bijux/bijux-pollenomics/pull/2067) — SEAD method and bibliography context
 
 - Qualify the retained Troitski method and imported bibliography record, preserving unresolved edition and calendar conventions.

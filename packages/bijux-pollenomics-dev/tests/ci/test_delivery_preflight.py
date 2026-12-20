@@ -1099,3 +1099,40 @@ def test_workflow_routes_sead_method_context() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_common_chronology_support() -> None:
+    """Run represented chronology and borrowed-account controls on owner changes."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = (
+        "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_common_support.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py",
+    )
+    for changed in (
+        *selected,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/common_support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/candidates/scoring.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/adna/domain/locality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py",
+        "packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/support.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/coverage_credit.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/temporal_support.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/adna/common_chronology_support.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py",
+        "docs/development/chronology-common-support.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    for test_path in selected:
+        assert any(
+            test_path in step.get("run", "")
+            for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+        )
