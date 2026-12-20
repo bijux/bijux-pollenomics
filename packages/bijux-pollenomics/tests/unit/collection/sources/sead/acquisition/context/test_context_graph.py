@@ -5,7 +5,9 @@ from email.message import Message
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
+from typing import Any, cast
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
@@ -190,16 +192,21 @@ def acquire(output, private, source, **limits):
     )
 
 
-def test_exact_approved_plan_and_generated_graph_roundtrip(tmp_path):
-    authority = Path(
-        "/Users/bijan/bijux/bijux-pollenomics/artifacts/data-collection-audit/sead-context-source-review/reconciliation/review-context-packet-plan.json"
-    )
+def approved_context_plan() -> list[dict[str, Any]]:
+    location = os.environ.get("SEAD_CONTEXT_APPROVED_PLAN")
+    if not location:
+        pytest.skip("external approved SEAD context plan not configured")
+    authority = Path(location)
     raw = authority.read_bytes()
     assert (
         sha256(raw).hexdigest()
         == "15cd5ce47fd5db19ed2ec1a1b955c951b7e478e3b63461db8764542a7509846e"
     )
-    expected = json.loads(raw)["tables"]
+    return cast(list[dict[str, Any]], json.loads(raw)["tables"])
+
+
+def test_exact_approved_plan_matches_configured_external_authority() -> None:
+    expected = approved_context_plan()
     assert [
         (
             p.table,
@@ -219,6 +226,21 @@ def test_exact_approved_plan_and_generated_graph_roundtrip(tmp_path):
         )
         for r in expected
     ]
+
+
+@pytest.mark.parametrize("present", [False, True])
+def test_configured_approved_plan_rejects_unavailable_or_changed_authority(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, present: bool
+) -> None:
+    authority = tmp_path / "authority.json"
+    if present:
+        authority.write_text('{"tables": []}', encoding="utf-8")
+    monkeypatch.setenv("SEAD_CONTEXT_APPROVED_PLAN", str(authority))
+    with pytest.raises(AssertionError if present else FileNotFoundError):
+        approved_context_plan()
+
+
+def test_generated_graph_roundtrip(tmp_path: Path) -> None:
     source = Source()
     path = acquire(tmp_path / "output", tmp_path / "private", source)
     manifest = read_sead_context(

@@ -126,7 +126,27 @@ def readiness_reference() -> dict[str, Any]:
         },
         "denominators": {"refused": 256, "events": 0, "estimator_invocations": 0},
         "claims": {"first_observed_events_admitted": False},
-        "attempts": [{"count": 4}],
+        "sites": [
+            {
+                "feature_sample_inventories": [
+                    {
+                        "sample_inventory_ref": "inventory-1",
+                        "rows": [
+                            {"sample_id": "sample-b", "observation": None},
+                            {"sample_id": "sample-a", "observation": None},
+                            {"sample_id": "sample-c", "observation": 2},
+                        ],
+                    }
+                ]
+            }
+        ],
+        "attempts": [
+            {
+                "count": 4,
+                "sample_inventory_ref": "inventory-1",
+                "complete_sample_observation_coverage": False,
+            }
+        ],
     }
 
 
@@ -135,11 +155,28 @@ def readiness_current() -> dict[str, Any]:
     row["source_identity"]["export_sha256"] = {
         site: after for site, _, after in module().EXPECTED_EXPORTS
     }
+    row["attempts"][0]["missing_sample_ids"] = ["sample-a", "sample-b"]
     return row
 
 
 def test_only_two_named_readiness_digest_changes_are_permitted() -> None:
     module().validate_readiness_transition(readiness_reference(), readiness_current())
+
+
+@pytest.mark.parametrize(
+    "ids",
+    [
+        ["sample-a"],
+        ["sample-a", "invented"],
+        ["sample-b", "sample-a"],
+        ["sample-a", "sample-a", "sample-b"],
+    ],
+)
+def test_missing_sample_ids_must_match_the_source_inventory(ids: list[str]) -> None:
+    row = readiness_current()
+    row["attempts"][0]["missing_sample_ids"] = ids
+    with pytest.raises(ValueError, match="outside the two export digests"):
+        module().validate_readiness_transition(readiness_reference(), row)
 
 
 @pytest.mark.parametrize(

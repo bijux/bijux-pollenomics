@@ -300,11 +300,11 @@ def test_country_mode_refuses_inconsistent_grid_identity(
     )
     if drift == "duplicate":
         changed.append(changed[selected])
-        message = "Duplicate source cell/window"
+        message = "duplicate study cell while checking published source"
     else:
         value = getattr(changed[selected], drift)
         changed[selected] = replace(changed[selected], **{drift: value + 0.01})
-        message = "Source grid center changes"
+        message = "published source location or quality differs"
     monkeypatch.setattr(paired_sensitivity, "load_cells", lambda _: tuple(changed))
     with pytest.raises(ValueError, match=message):
         paired_sensitivity.diagnostic(root, country_weights=True)

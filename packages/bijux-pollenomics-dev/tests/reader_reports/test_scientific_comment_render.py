@@ -2,6 +2,7 @@
 
 import importlib.util
 from pathlib import Path
+import subprocess
 import sys
 from types import ModuleType
 
@@ -21,7 +22,7 @@ def load(name: str, relative: str) -> ModuleType:
 
 def setup(
     root: Path, base: bytes = b"# Source\n\nOriginal scientific statement.\n"
-) -> tuple[ModuleType, Path, dict[str, str], bytes]:
+) -> tuple[ModuleType, Path, dict[str, str], bytes, str]:
     limits = load(
         "bijux_pollenomics_dev.reader_reports.scientific_limits",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/reader_reports/scientific_limits.py",
@@ -47,14 +48,33 @@ def setup(
     )
     raw: bytes = limits.render_report(base, claim)
     source.write_bytes(raw)
-    return renderer, source, claim, raw
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "reports/science/account.md"], cwd=root, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "test report",
+        ],
+        cwd=root,
+        check=True,
+    )
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
+    return renderer, source, claim, raw, revision
 
 
 def test_pdf_token_renderer_keeps_all_scientific_text_and_only_suppresses_verified_metadata(
     tmp_path: Path,
 ) -> None:
-    renderer, source, claim, raw = setup(tmp_path)
-    result = renderer.ReportRenderer(tmp_path, source, "a" * 40).render(raw.decode())
+    renderer, source, claim, raw, revision = setup(tmp_path)
+    result = renderer.ReportRenderer(tmp_path, source, revision).render(raw.decode())
     assert "Original scientific statement." in result.latex
     assert "Scientific verification and limits" in result.latex
     for value in claim.values():
@@ -81,7 +101,7 @@ def test_pdf_renderer_refuses_unverified_comments_or_unexpected_markup(
         if change == "arbitrary_html"
         else b"# Source\n\nOriginal prose.\n"
     )
-    renderer, source, claim, raw = setup(tmp_path, base)
+    renderer, source, claim, raw, revision = setup(tmp_path, base)
     if change == "missing_comment":
         raw = raw.replace(b"<!-- scientific-verification-and-limits:end -->\n", b"")
     elif change == "malformed_marker":
@@ -91,17 +111,17 @@ def test_pdf_renderer_refuses_unverified_comments_or_unexpected_markup(
     elif change == "unowned_comment":
         raw = b"<!-- unowned scientific text -->\n" + raw
     with pytest.raises(renderer.RenderError):
-        renderer.ReportRenderer(tmp_path, source, "a" * 40).render(raw.decode())
+        renderer.ReportRenderer(tmp_path, source, revision).render(raw.decode())
 
 
 def test_renderer_uses_visible_report_without_private_claim_authority(
     tmp_path: Path,
 ) -> None:
-    renderer, source, _, raw = setup(tmp_path)
+    renderer, source, _, raw, revision = setup(tmp_path)
     changed = raw.replace(
         b"Exact unsupported claim source statement.", b"A reviewed visible limitation."
     )
-    result = renderer.ReportRenderer(tmp_path, source, "a" * 40).render(
+    result = renderer.ReportRenderer(tmp_path, source, revision).render(
         changed.decode()
     )
     assert "A reviewed visible limitation." in result.latex

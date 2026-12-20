@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
@@ -201,11 +202,79 @@ def test_optional_producer_refuses_wrong_wheel_before_output(
         command, capture_output=True, text=True, timeout=30, check=False
     )
     assert result.returncode != 0
-    assert (
-        'hashlib.sha256(wheel.read_bytes()).hexdigest() == protocol["wheel_sha256"]'
-        in result.stderr
-    )
+    if platform.machine() == "arm64":
+        assert (
+            'hashlib.sha256(wheel.read_bytes()).hexdigest() == protocol["wheel_sha256"]'
+            in result.stderr
+        )
+    else:
+        assert 'platform.machine() == "arm64"' in result.stderr
     assert not output.exists()
+
+
+def _assert_simulated_machine_refusal(
+    tmp_path: Path, producer: str, machine: str, expected: str
+) -> None:
+    root = tmp_path / "input"
+    artifacts = root / "artifacts"
+    artifacts.mkdir(parents=True)
+    wheel = tmp_path / "wrong.whl"
+    wheel.write_bytes(b"not the pinned wheel")
+    output = artifacts / "result.json"
+    harness = (
+        "import platform,runpy,sys; "
+        "machine=sys.argv.pop(1); platform.machine=lambda:machine; "
+        "script=sys.argv.pop(1); sys.argv[0]=script; "
+        "runpy.run_path(script,run_name='__main__')"
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            harness,
+            machine,
+            str(HERE / producer),
+            "--input-root",
+            str(root),
+            "--wheel",
+            str(wheel),
+            "--flint-root",
+            str(tmp_path),
+            "--output",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert expected in result.stderr
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
+def test_optional_producer_refuses_a_simulated_unsupported_machine(
+    tmp_path: Path, producer: str
+) -> None:
+    _assert_simulated_machine_refusal(
+        tmp_path, producer, "x86_64", 'platform.machine() == "arm64"'
+    )
+
+
+@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
+def test_optional_producer_rejects_wrong_wheel_on_simulated_arm64(
+    tmp_path: Path, producer: str
+) -> None:
+    _assert_simulated_machine_refusal(
+        tmp_path,
+        producer,
+        "arm64",
+        'hashlib.sha256(wheel.read_bytes()).hexdigest() == protocol["wheel_sha256"]',
+    )
 
 
 @pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
