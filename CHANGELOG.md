@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2074](https://github.com/bijux/bijux-pollenomics/pull/2074) — Bussjösjön inflow sensitivity
+
+- Evaluate conditional count-removal scenarios against the retained point-REVEALS request and fixed response factors.
+- Complete [#1763](https://github.com/bijux/bijux-pollenomics/issues/1763); preserve unresolved core identity, drainage applicability and waterborne flux.
+
 ### [#2073](https://github.com/bijux/bijux-pollenomics/pull/2073) — grouped pollen response bounds
 
 - Derive attaining grouped-cover bounds and separate minimax responses for declared absolute and relative losses.
