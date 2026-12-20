@@ -43,9 +43,9 @@ This result is **local Linux ARM64 numerical evidence**. The locked release job 
 
 Numerical/method correspondence reader: source assumptions and historical/independent accuracy acceptance remain separate.
 
-**Supported claim.** Actual source-closed localLinuxARM64 R4.6/DISQOVER execution passed 43 core and 23 source-domain cases with complete 2148 executable source files,3 source provisioning files and independentDecimal50 original-tolerance comparison. The exact 137 current report outputs are transported by an authenticated retained-source capture.
+**Supported claim.** Actual source-closed local Linux ARM64 R4.6/DISQOVER execution passed 43 core and 23 source-domain cases with complete 2148 executable source files,3 source provisioning files and independent Decimal50 original-tolerance comparison. The exact 137 current report outputs are transported by an authenticated retained-source capture.
 
-**Unsupported claim.** No lockedUbuntu24.04x86_64 hosted run/attempt/artifact, in-containerGitHEAD observation, stochasticoptimizer trajectory, independent vegetation/ecological accuracy, rights or qualifiedhuman release acceptance is supplied.
+**Unsupported claim.** No locked Ubuntu 24.04 x86_64 hosted run/attempt/artifact, in-container Git HEAD observation, stochastic optimizer trajectory, independent vegetation/ecological accuracy, rights or qualified human release acceptance is supplied.
 
 **Actual verification performed.** Actual native 43+23 execution and independent numerical observer both exited 0 at source commit 6d8f1c5beffc2627b14e3330f8567e60f0fc8c36, with host Git and protected inputs stable before/after. The original metadata assembly authenticated 2311 logical members and 137 current report outputs. The current retained reader uses exact original 109 Git source bodies and declared current-source correspondences; transporting those saved outputs performs no R execution.
 

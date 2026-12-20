@@ -86,6 +86,26 @@ def test_reviewed_scientific_prose_keeps_code_names_separate() -> None:
     assert not any(token in "full run_lra_cached" for token in fused)
 
 
+def test_reviewed_compounds_keep_source_and_platform_identifiers_intact() -> None:
+    fused = (
+        "linksSOLSOE81",
+        "totalNISP128653",
+        "independentDecimal50",
+        "lockedUbuntu24.04x86_64",
+        "sevenCElabels",
+    )
+    for route in load_routes().values():
+        if route.qualification is None:
+            continue
+        for label, value in route.qualification.fields:
+            assert not any(token in value for token in fused), (
+                route.reader_path,
+                label,
+            )
+    valid = "PRJEB31613 SOLSOE81 WGS84 Decimal50 x86_64"
+    assert not any(token in valid for token in fused)
+
+
 def test_reviewed_qualification_quantity_screen() -> None:
     for route in load_routes().values():
         if route.qualification is None:

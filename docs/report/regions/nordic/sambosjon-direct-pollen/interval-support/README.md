@@ -42,7 +42,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Supported claim.** The retained sensitivity keeps 53 wholly contained samples and fixed predictions, comparing the same 21 supported bins against the original full-bin response.
 
-**Unsupported claim.** It is not an age posterior, refit, independent confirmation, NordicLRA or measured vegetation comparison; the original 22-bin score answers a different support question.
+**Unsupported claim.** It is not an age posterior, refit, independent confirmation, Nordic LRA or measured vegetation comparison; the original 22-bin score answers a different support question.
 
 **Actual verification performed.** Executed the maintained source-owned contained-age replay without refitting on the frozen source candidate. All 111 native sample IDs and 66 frozen predictions were reaggregated; all three CSV files and every report scientific value match the retained account exactly. Only the producer identity changed. The maintained verifier accepted the fresh result and refused a 1e-9 summary alteration and incorrect producer hash. No chronology model, fit, ecological validation or human scientific review was performed.
 
@@ -56,7 +56,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** 58 crossing samples remain excluded; bin 1 has three refused/null method rows, rather than zero error or omitted failure.
 
-**Matched denominator.** 53of111 samples in 21of22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primaryMAE0.023054versus0.022881 on the same bins.
+**Matched denominator.** 53of111 samples in 21of22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sambosjon-direct-pollen/interval-support/report.json](report.json) (SHA-256 `89d33e6a2a0f5a352764093972c02e29f4c7d9eef1988fbff3fb3029a71326dc`).
 

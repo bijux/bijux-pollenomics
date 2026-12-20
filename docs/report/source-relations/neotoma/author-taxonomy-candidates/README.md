@@ -139,7 +139,7 @@ Native source hierarchy, chronology, units, taxon/count/parameter correspondence
 
 **Precise next acceptance route.** Return a qualified decision bound to native concept/population, lookup/parameter revision and rights before changing mappings.
 
-**Negative or refused result.** 668 excluded and 202 unmatched concepts remain; Hordeum/Secale cannot be narrowed toSecale; Rhododendron is still literal-unmatched.
+**Negative or refused result.** 668 excluded and 202 unmatched concepts remain; Hordeum/Secale cannot be narrowed to Secale; Rhododendron is still literal-unmatched.
 
 **Matched denominator.** 1,006 concepts/228,323 priority observations: 136 author-target, 668 excluded, 202 unmatched; native NISP and NISP digitized are separate.
 

@@ -75,7 +75,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay its 31-target freeze/score consumer and verify all 22 nominal bins against source-assigned/excluded/unmapped mass while retaining the two-bin matched comparison.
 
-**Negative or refused result.** 70of72 samples are refused and20of22 bins lack supported samples; no unsupported bin becomes a zero-error observation.
+**Negative or refused result.** 70of72 samples are refused and 20 of 22 bins lack supported samples; no unsupported bin becomes a zero-error observation.
 
 **Matched denominator.** One site,72 samples,71 exact-depth joins,two contained samples,two supported bins,31 targets and three methods/six selected prediction rows.
 

@@ -63,7 +63,7 @@ Native DNA specimen/publication/chronology scope and unsupported ecological or p
 
 **Unsupported claim.** The project-wide Bos taurus label does not identify all sample species, and identifying the paper does not admit site or chronology.
 
-**Actual verification performed.** Read the paper-review JSON, its eleven alias crosswalks, specimen counts and author-name-only correction scope; no paper recapture or dating calculation. Current default report from988d1ff12 passes 2.126s/RSS88096768B; only seven typed metadata leaves change, eleven-row CSV and all 16 source pins remain exact. Catalogue linkage is source curation, not sample context admission.
+**Actual verification performed.** Read the paper-review JSON, its eleven alias crosswalks, specimen counts and author-name-only correction scope; no paper recapture or dating calculation. Current default report from 988d1ff12 passes 2.126s/RSS88096768B; only seven typed metadata leaves change, eleven-row CSV and all 16 source pins remain exact. Catalogue linkage is source curation, not sample context admission.
 
 **Remaining input or review.** Current catalogue linkage is encoded. Sample-owned locality, chronology, whole-project deposition scope, scientific use and independent qualified interpretation remain unresolved.
 

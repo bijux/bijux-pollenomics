@@ -67,7 +67,7 @@ that execution evidence nor scientific admission.
 
 Published-product versus released-author-example correspondence, not authenticated original input reconstruction.
 
-**Supported claim.** On the exact shared window, all 62 pairs of reported mean±oneSE envelopes overlap under the declared separation criterion; current maintained envelope execution and separate metadata custody retain distinct evidence roles.
+**Supported claim.** On the exact shared window, all 62 pairs of reported mean±one SE envelopes overlap under the declared separation criterion; current maintained envelope execution and separate metadata custody retain distinct evidence roles.
 
 **Unsupported claim.** Envelope overlap is not a significance test, equivalence, calibrated confidence coverage, historical source identity, ecological accuracy or reproduction of the full study. A custody manifest cannot substitute numerical execution.
 

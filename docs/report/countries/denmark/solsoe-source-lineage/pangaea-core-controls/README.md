@@ -72,9 +72,9 @@ or admit the historical author chronology or any LRA sample.
 
 Solsø two-core native counts/ages, source lineage and unresolved historical79 versus current92 selection.
 
-**Supported claim.** The retained 1981 primary-control account linksSOLSOE81 area 2.5 ha and 30 distinct radiocarbon controls to 54 Neotoma chronology-view rows with exact source values.
+**Supported claim.** The retained 1981 primary-control account links SOLSOE81 area 2.5 ha and 30 distinct radiocarbon controls to 54 Neotoma chronology-view rows with exact source values.
 
-**Unsupported claim.** Matching radiocarbon material and a static event area do not select the LandClimIIauthor chronology, identify 79 input samples or supply age-specific lake extent.
+**Unsupported claim.** Matching radiocarbon material and a static event area do not select the LandClim II author chronology, identify 79 input samples or supply age-specific lake extent.
 
 **Actual verification performed.** Read the report and qualified-source descriptor; checked 34 primary controls,30 matched identities and four missing lab labels, retaining uncalibrated versus calibrated chronology roles. No private primary table replay was run.
 
@@ -82,7 +82,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Cause category.** Primary core/control correspondence with historical-model and basin prerequisites unresolved.
 
-**Consequence.** The 1981 core lineage is supported, but 65 selected calibrated samples followMADCAP rather than the collection-unit EPDdefault uncalibrated chronology.
+**Consequence.** The 1981 core lineage is supported, but 65 selected calibrated samples follow MADCAP rather than the collection-unit EPDdefault uncalibrated chronology.
 
 **Precise next acceptance route.** Resolve the exact qualified primary-age-controls descriptor and its five lineage inputs, execute configured reference/replay, then separately review author chronology and historical physical support.
 

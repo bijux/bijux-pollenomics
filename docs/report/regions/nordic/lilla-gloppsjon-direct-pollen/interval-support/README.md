@@ -72,7 +72,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** 42 boundary-crossing and two originally age-refused samples remain visible; three unsupported bins retain refusals and null scores.
 
-**Matched denominator.** 86 samples=42 contained+42 crossing+two age-refused;20of23 supported bins,60 scored of 69 method/bin rows;28,310 contained closed-axis NISP from 61,647 native; primary paired MAE0.019316versus0.018367.
+**Matched denominator.** 86 samples=42 contained+42 crossing+two age-refused;20of23 supported bins,60 scored of 69 method/bin rows;28,310 contained closed-axis NISP from 61,647 native; primary paired MAE 0.019316 versus 0.018367.
 
 - [Retained qualification evidence: docs/report/regions/nordic/lilla-gloppsjon-direct-pollen/interval-support/report.json](report.json) (SHA-256 `b72ce5bc316171a87635685a0f5a30ceefccc8a0eeab68c7df9ef1e46466b87f`).
 

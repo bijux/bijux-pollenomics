@@ -67,7 +67,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Precise next acceptance route.** Reproduce the exact source-bound six-target product,retain refused/no-data windows and contextroles,then qualify independent matched measurements before historical accuracy or causal inference.
 
-**Negative or refused result.** Gullåkra andVesums mossar remain excluded from lake ranking while retained as archaeological wetlands;cross-proxy causal inference and crop-acreage interpretation remain refused.
+**Negative or refused result.** Gullåkra and Vesums mossar remain excluded from lake ranking while retained as archaeological wetlands;cross-proxy causal inference and crop-acreage interpretation remain refused.
 
 **Matched denominator.** 6 targets=4 registered lakes+2 wetland contexts;25 published windows each=150 target-window rows,6/6 gridcovered,0 uncovered;20 km context requires numeric interval overlap,not mere proximity.
 

@@ -151,7 +151,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay prepare/predict/score with the retained freeze and source identities, retain every source count/refusal, and qualify a genuinely untouched new target separately.
 
-**Negative or refused result.** Two negative-bound age samples stay refused. PrimaryIDW MAE0.017295 exceeds training mean 0.016272, while nearest site has lower Hellinger; no outcome-selected method switch follows.
+**Negative or refused result.** Two negative-bound age samples stay refused. Primary IDW MAE0.017295 exceeds training mean 0.016272, while nearest site has lower Hellinger; no outcome-selected method switch follows.
 
 **Matched denominator.** One core 4071/dataset 4200 at site 3234;86 source samples,84 age-selected,23 bins,three methods/69 rows;127,027 native NISP,55,638 closed-axis,71,389 outside-axis.
 

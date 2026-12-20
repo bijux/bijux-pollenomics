@@ -40,7 +40,7 @@ Swedish observed pollen/modeled land use/archaeological context has separate pro
 
 **Actual verification performed.** Read the report and machine profile declarations; checked candidate_count 0,emptyrows and null maximum rank shift. No ranking or sensitivity run was performed.
 
-**Remaining input or review.** The governingSVARregistry must be authenticated before candidate admission; archaeology source authority and temporal compatibility need separate review before weighting.
+**Remaining input or review.** The governing SVAR registry must be authenticated before candidate admission; archaeology source authority and temporal compatibility need separate review before weighting.
 
 **Cause category.** Missing governing candidate authority with refused archaeology scoring.
 

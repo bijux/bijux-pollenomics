@@ -66,7 +66,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Unsupported claim.** It supplies no historical source-R parity, calibrated field coverage, scientific admission of all 31 author targets or independent vegetation accuracy; shared author lineage is not independent evidence.
 
-**Actual verification performed.** Executed the maintained author-site uncertainty replay on local main1180a97d7d7356d0f7a6b05d116f342587861997 and an independent complete three-product observer; both native stages exited zero. All 13 original private input identities, six sites, ten taxa, selected counts and 1,024 joint draw rows were authenticated. Every typed scientific value matched the retained result, and draws.json plus cover-draws.csv were byte-identical. Only replay-code byte/hash metadata and the moved joint-draw module path changed.
+**Actual verification performed.** Executed the maintained author-site uncertainty replay on local main 1180a97d7d7356d0f7a6b05d116f342587861997 and an independent complete three-product observer; both native stages exited zero. All 13 original private input identities, six sites, ten taxa, selected counts and 1,024 joint draw rows were authenticated. Every typed scientific value matched the retained result, and draws.json plus cover-draws.csv were byte-identical. Only replay-code byte/hash metadata and the moved joint-draw module path changed.
 
 **Remaining input or review.** Current-source replay and the stale report reference are reconciled. Scientific use still needs source parameter, age-specific geometry and chronology justification, rights and independent scientific review; this replay supplies no historical source-R parity or ecological accuracy.
 
