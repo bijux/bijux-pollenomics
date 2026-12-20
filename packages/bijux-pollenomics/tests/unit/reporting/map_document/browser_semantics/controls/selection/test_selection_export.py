@@ -430,6 +430,7 @@ def test_reopened_export_matches_full_published_selection_across_partitions(
 ) -> None:
     """Compare actual reopened exports with all published source rows as multisets."""
     from collections import Counter
+
     from bijux_pollenomics.reporting.map_document.static_assets import nodes
 
     (tmp_path / "whole").mkdir()
