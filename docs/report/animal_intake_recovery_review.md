@@ -73,7 +73,7 @@ Actual normalized animal entity/map populations and distinct chronology/event ac
 
 **Negative or refused result.** 23 projects remain blocked; PRJEB31613 retains a chronology gap despite minimum floor met. Zero implausibly-low-recovery flags does not mean zero source gaps.
 
-**Matched denominator.** 40 tracked projects: 11 ready for publication review and 23 blocked are named statuses, not an asserted exhaustive two-way partition.1468 samples=0 identity-only+789 site-only+356 site/chronology+323 with coordinate text.
+**Matched denominator.** 40 tracked projects: 11 ready for publication review and 23 blocked are named statuses, not an asserted exhaustive two-way partition. 1468 samples=0 identity-only+789 site-only+356 site/chronology+323 with coordinate text.
 
 - [Retained qualification evidence: docs/report/animal_intake_recovery_review.json](animal_intake_recovery_review.json) (SHA-256 `b18e3340a62396e03a13a2232ec984160569706d69c6228237ff713aacf99db0`).
 

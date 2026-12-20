@@ -187,7 +187,7 @@ Retrospective saved-score comparison of combined fixed-start/unrounded and unifo
 
 **Precise next acceptance route.** Review descriptive paired evidence without selecting or claiming superiority from it; prespecify an independently admitted physical-support and untouched-outcome protocol before confirmatory accuracy claims.
 
-**Negative or refused result.** Original uniform method refused BECKHAM; no old score is invented.31 of 42 paired rows worsen at least one nonbias metric; mean TV differences are positive for all three baselines. All 210 actual paired metric comparisons are finite.
+**Negative or refused result.** Original uniform method refused BECKHAM; no old score is invented. 31 of 42 paired rows worsen at least one nonbias metric; mean TV differences are positive for all three baselines. All 210 actual paired metric comparisons are finite.
 
 **Matched denominator.** 14 matched folds per baseline;42 paired rows and 210 metric differences. All 15 original/cohort dispositions and three separate unpaired cohort BECKHAM scores remain visible; no 15-fold paired delta.
 

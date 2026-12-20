@@ -84,7 +84,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Precise next acceptance route.** Obtain source-specific denominator/depth/age semantics and authentic core/sample linkage before stronger source or LRA claims; admit age-specific basin/parameters and measured vegetation separately. Verify atlas integration as its own consumer rather than infer it from this coordinate overview.
 
-**Negative or refused result.** Unreported taxa are not filled with zero.8 metadata leads across the 3 lakes have point gaps below 0.45 m but do not prove identical original cores/samples. No continuous trajectory, predictive accuracy or LRA result is established.
+**Negative or refused result.** Unreported taxa are not filled with zero. 8 metadata leads across the 3 lakes have point gaps below 0.45 m but do not prove identical original cores/samples. No continuous trajectory, predictive accuracy or LRA result is established.
 
 **Matched denominator.** 3 native datasets 19913/53995/54001;228 source samples;5,464 reported native NISP pollen rows;46 source chronology controls. ABBO’s separate unit/count comparison covers 107 depths and 5 taxa; those are not additional independent samples.
 

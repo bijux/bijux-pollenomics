@@ -92,7 +92,7 @@ Retrospective nested transport comparison on fifteen previously exposed author s
 
 **Negative or refused result.** All five original fit native exits remain 1 from the post-body origin guard; original final return and later full module-origin admission remain unqualified. Separate new recovery/evaluation statuses do not rewrite these failures. Of 10,752 new starts, 543 were refused; all 45 selected outer slots were scored with no selected refusals.
 
-**Matched denominator.** Fifteen outer sites, fourteen inner sites per outer fold, five transport candidates and three spatial baselines:3,150 inner and 225 outer candidate slots;45 selected outer scores.10,752 new plus 1,728 reused attempts yield 12,480 unique attempts, not independent observations.
+**Matched denominator.** Fifteen outer sites, fourteen inner sites per outer fold, five transport candidates and three spatial baselines:3,150 inner and 225 outer candidate slots;45 selected outer scores. 10,752 new plus 1,728 reused attempts yield 12,480 unique attempts, not independent observations.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/nested-transport/report.json](report.json) (SHA-256 `7416e0a72b901ce3f4344c24ca44c76fb13da5abd734eb9d8fc9068461c6e5ab`).
 

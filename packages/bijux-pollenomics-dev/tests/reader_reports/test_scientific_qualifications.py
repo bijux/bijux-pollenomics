@@ -139,6 +139,28 @@ def test_scientific_proportions_and_method_names_remain_readable() -> None:
     assert not re.search(r"(?<!\w)\d+of\d+(?!\w)", "native_id_268of273")
 
 
+def test_sentence_boundary_screen_preserves_decimals_and_identifiers() -> None:
+    boundary = re.compile(r"(?<=[A-Za-z_])\.(?=\d)")
+    assert boundary.search("unsupported_source_ring_dimensions.78 ring placeholders")
+    assert boundary.search("certifications.0 accepted rings")
+    assert not boundary.search(
+        "unsupported_source_ring_dimensions. 78 ring placeholders"
+    )
+    assert not boundary.search("retained 0.78; SOLSOE81; PRJEB31613")
+    assert "nominalnative" in "Original nominalnative 1"
+    assert "nominalnative" not in "Original nominal native 1"
+
+
+def test_reviewed_qualification_sentence_boundaries() -> None:
+    boundary = re.compile(r"(?<=[A-Za-z_])\.(?=\d)")
+    for route in load_routes().values():
+        if route.qualification is None:
+            continue
+        for label, value in route.qualification.fields:
+            assert not boundary.search(value), (route.reader_path, label)
+            assert "nominalnative" not in value, (route.reader_path, label)
+
+
 def test_comma_boundary_screen_keeps_thousands_and_accessions() -> None:
     pattern = re.compile(
         r"(?<=[A-Za-z]),(?=\d)|(?<=\d),(?=[A-Za-z])|(?<=\d),(?=\d{1,2}(?!\d))"

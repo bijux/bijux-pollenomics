@@ -70,7 +70,7 @@ The law's normalization and these geometric identities establish the bounded con
 
 Source-bound conditional reconstruction or exposed pollen development wrapper; own source assumptions and exact scored/refused populations must be preserved alongside account links.
 
-**Supported claim.** A declared uniformly receiving 80 m disk changes local transport for one exposed English training pair while retaining its regional historical-lake factor.64 conditional likelihood fits and independent kernel/objective/gap checks establish bounded mathematical behavior under these explicit assumptions.
+**Supported claim.** A declared uniformly receiving 80 m disk changes local transport for one exposed English training pair while retaining its regional historical-lake factor. 64 conditional likelihood fits and independent kernel/objective/gap checks establish bounded mathematical behavior under these explicit assumptions.
 
 **Unsupported claim.** Original historical reproduction, a measured paleobasin or empirically validated GPM law, independent vegetation accuracy, held-out model selection, calibrated PPE confidence coverage or source-rights admission.
 

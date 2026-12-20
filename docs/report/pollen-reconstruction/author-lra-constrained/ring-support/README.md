@@ -45,7 +45,7 @@ Exact saved-source GPM zero-shell and equal-cover support congruence; distinguis
 
 **Precise next acceptance route.** Review the exact source operator/geometry assumptions and provide independently admitted nondegenerate physical-support evidence before broader ecological interpretation.
 
-**Negative or refused result.** Original nominal native 1 and separate saved-product recovery 0 remain distinct; first ring consumer native 1 remains immutable, corrected consumer 0 admits only scoped source-derived equality. Original pure-function scientific_acceptance:not_evaluated/native_reuse_admitted:false and unadmitted-by-pure-function authority remain literal.98 of 1248 original ring-zero attempts were refused.
+**Negative or refused result.** Original nominal native 1 and separate saved-product recovery 0 remain distinct; first ring consumer native 1 remains immutable, corrected consumer 0 admits only scoped source-derived equality. Original pure-function scientific_acceptance:not_evaluated/native_reuse_admitted:false and unadmitted-by-pure-function authority remain literal. 98 of 1248 original ring-zero attempts were refused.
 
 **Matched denominator.** 39 exact requests with 32 saved ring-zero starts each:1248 attempts 1150 accepted 98 refused;39 equal selected covers, 15 site geometries, 675 conditional nominal probability projections 630 inner/45 outer and zero new fits/kernel/forward/score calls.
 
