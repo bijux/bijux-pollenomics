@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.WeightedCancellation
+
+#print axioms Pollenomics.normalized_source_residual

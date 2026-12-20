@@ -53,6 +53,7 @@ import Pollenomics.Methods.REVEALS.PPEBox
 
 import Pollenomics.Statistics.StandardErrorTriangle
 import Pollenomics.Statistics.DirectionalCancellation
+import Pollenomics.Statistics.WeightedCancellation
 
 import Pollenomics.Methods.LOVE.FiniteDiagonal
 import Pollenomics.Methods.LOVE.FiniteCovariance

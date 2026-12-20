@@ -1044,6 +1044,43 @@ The represented group changes retain nonzero closure residuals where present;
 this identity does not silently normalize the source compositions or establish
 that their changes sum exactly to zero.
 
+The two resolutions can also be attributed jointly on one keyed cohort. For
+cell `c`, group `g`, and taxon changes `Δ`, define `p_cg = Σ max(Δ,0)` and
+`n_cg = Σ max(−Δ,0)` over the group's taxa. With positive area weights `w_c`
+and `W = Σ w_c`, the area-weighted taxon L1 minus the L1 after grouping and
+then pooling equals twice the sum of within-group cancellation
+`Σ_cg w_c min(p_cg,n_cg)/W` and spatial cancellation
+`Σ_g min(Σ_c w_c max(p_cg−n_cg,0), Σ_c w_c max(n_cg−p_cg,0))/W`.
+The [finite integer-scaled theorem](../../../formal/Pollenomics/Statistics/WeightedCancellation.lean)
+proves both stages for arbitrary finite lists and a positive common denominator.
+The declared weights, taxon partition and cell identity are supplied inputs;
+the theorem does not establish them.
+
+For the 55–58°N 100–350 to 0–100 BP transition, the maintained owner selects
+eight matched cells. On its represented taxon values and represented area weights,
+within-group and spatial cancellation are approximately 5.924547 and 5.948268
+percentage points, respectively. The signed closure residual is approximately
+`1.96 × 10⁻¹³` percentage points. If `L` is the pooled grouped L1 and `R` the
+signed closure residual, the paired positive/negative exchange is
+`(L − |R|)/2`; interpreting `L/2` as exchange overstates it by `|R|/2`.
+Here that correction is approximately `9.78 × 10⁻¹⁴` percentage points. The
+[matched attribution](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/cancellation_source.py)
+reuses the maintained cohort and verifies the retained source identities. Its
+[tests](../../../packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cancellation_attribution.py)
+check the identified cell/group terms with the compiled directional checker;
+they are not a machine-checked Python-to-Lean refinement. Their observed
+agreement with rounded owner output is not a general binary64 error bound.
+
+Attribution depends on operation order: two equally weighted cells with
+opposite `(+1,−1)` and `(−1,+1)` changes in two taxa of one group have one
+unit of within-group cancellation per cell if taxa are grouped first, but
+zero within-group cancellation after pooling each taxon first. For unequal
+closure, a positive change of two in one cell and negative change of two in a
+cell with three times the weight has pooled L1 one and closure residual −1;
+its half-L1 is 1/2 while its paired exchange is zero. Neither example implies
+physical conversion or validates source rounding, area geometry or the
+underlying ecological model.
+
 Directional outputs are computed from represented group covers and areas with
 exact rational accumulation before binary64 rounding. Subtracting the separately
 rounded positive and negative magnitudes can lose a small signed residual; an

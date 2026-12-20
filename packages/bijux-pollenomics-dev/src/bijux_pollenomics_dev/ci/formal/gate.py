@@ -1659,6 +1659,16 @@ AUDITS = (
         "se-triangle-disposition-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/WeightedCancellationAudit.lean",
+        "Pollenomics.normalized_and_signed",
+        "weighted-cancellation-attribution-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/WeightedCancellationResidualAudit.lean",
+        "Pollenomics.normalized_source_residual",
+        "weighted-cancellation-source-residual-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/DirectionalCancellationAudit.lean",
         "Pollenomics.directionalCancellationCheck_sound",
         "directional-cancellation-axioms.txt",
@@ -2337,6 +2347,7 @@ CONSUMER_ARGS = (
     "bijux_pollenomics_dev.ci.formal.checker_observation",
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
+    "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cancellation_attribution.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_trajectory_sensitivity.py",
@@ -3501,6 +3512,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_directional_witness",
                 "test_retained_directional_cancellation_checker",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
+                "test_retained_matched_cancellation_with_compiled_checker",
+            ),
         ),
     ),
     Checker(
@@ -3901,6 +3916,10 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
+        "test_retained_cohort_has_one_exact_weight_and_taxon_scale",
+    ),
     (
         "packages.bijux-pollenomics-dev.tests.source_completion.sead.test_site_support",
         "test_retained_site_gap_and_claim_credit",
