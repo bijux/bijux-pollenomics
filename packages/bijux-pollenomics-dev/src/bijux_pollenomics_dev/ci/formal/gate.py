@@ -41,6 +41,26 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Propagation/JointAgeWitnessAudit.lean",
+        "Pollenomics.JointAge.witness_iff",
+        "joint-age-witness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/JointAgeMiddleAudit.lean",
+        "Pollenomics.JointAge.middleAge",
+        "joint-age-middle-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/JointAgeCensusAudit.lean",
+        "Pollenomics.JointAge.census_sound",
+        "joint-age-census-axioms.txt",
+    ),
+    Audit(
+        "Tests/Propagation/JointAgeRequestAudit.lean",
+        "Pollenomics.JointAge.request_sound",
+        "joint-age-request-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SpatialSeparationSoundAudit.lean",
         "Pollenomics.SpatialSeparation.check_sound",
         "spatial-separation-sound-axioms.txt",
@@ -2501,6 +2521,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_source.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic_spatial_separation/test_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_transport.py",
@@ -2807,6 +2828,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "joint-age-scenario-checker",
+        "Pollenomics.Commands.Propagation.JointAgeScenarios",
+        "BIJUX_LRA_JOINT_AGE_SCENARIO_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
+                "test_synthetic_source_joint_scenarios_with_compiled_checker",
+            ),
+        ),
+    ),
     Checker(
         "spatial-separation-checker",
         "Pollenomics.Commands.Statistics.SpatialSeparation",
