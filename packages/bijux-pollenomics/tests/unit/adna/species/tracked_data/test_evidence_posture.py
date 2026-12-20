@@ -191,5 +191,5 @@ def test_sample_rows_require_matching_coordinate_provenance_for_mapping(
                 assert coordinates["confidence"]
             if provenance and provenance["mapping_posture"] == "refused_region_only":
                 assert not has_coordinates
-    assert admitted_sample_count == 1464
+    assert admitted_sample_count == 1482
     assert refused_sample_count == 29
