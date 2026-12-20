@@ -41,6 +41,31 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/SwedishPollenPhaseCutAudit.lean",
+        "Pollenomics.SwedishPollenPhase.checked_phase_cut",
+        "swedish-pollen-phase-cut-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/SwedishPollenPhaseCoverageAudit.lean",
+        "Pollenomics.SwedishPollenPhase.checked_phase",
+        "swedish-pollen-phase-coverage-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/SwedishPollenPhaseSamplesAudit.lean",
+        "Pollenomics.SwedishPollenPhase.checked_all_samples",
+        "swedish-pollen-phase-samples-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/SwedishPollenPhaseIncreaseAudit.lean",
+        "Pollenomics.SwedishPollenPhase.positive_sign_sound",
+        "swedish-pollen-phase-increase-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/SwedishPollenPhaseDecreaseAudit.lean",
+        "Pollenomics.SwedishPollenPhase.negative_sign_sound",
+        "swedish-pollen-phase-decrease-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/OwnerIncidenceBoundAudit.lean",
         "Pollenomics.ConditionalOwnerIncidence.certified_incidence_bound",
         "owner-incidence-bound-axioms.txt",
@@ -2366,6 +2391,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_bussjosjon_binomial.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_denominator_support.py",
@@ -2665,6 +2691,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "swedish-pollen-phase-checker",
+        "Pollenomics.Commands.Data.SwedishPollenPhase",
+        "BIJUX_LRA_SWEDISH_POLLEN_PHASE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_pollen_phase",
+                "test_native_source_common_phase_partition_with_compiled_checker",
+            ),
+        ),
+    ),
     Checker(
         "conditional-owner-incidence-checker",
         "Pollenomics.Commands.Data.ConditionalOwnerIncidence",

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2095](https://github.com/bijux/bijux-pollenomics/pull/2095) — Swedish pollen window shifts
+
+- Certify common bin-origin partitions and represented two-lake denominator decisions across the declared shift domain.
+- Complete [#1349](https://github.com/bijux/bijux-pollenomics/issues/1349); retain source-age, classifier-bridge and scientific qualifications.
+
 ### [#2094](https://github.com/bijux/bijux-pollenomics/pull/2094) — grouped contrast attenuation
 
 - Check the retained native-to-grouped partition and bound all six contrast attenuations.
