@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2040](https://github.com/bijux/bijux-pollenomics/pull/2040) — scientific account verification diagnostics
+
+- Identify the relative path of an invalid scientific-limits account while retaining the underlying validation error.
+- Complete [#1708](https://github.com/bijux/bijux-pollenomics/issues/1708); the earlier account corrections remain attributed to [#1937](https://github.com/bijux/bijux-pollenomics/pull/1937).
+
 ### [#2039](https://github.com/bijux/bijux-pollenomics/pull/2039) — readable scientific qualifications
 
 - Repair merged prose in canonical qualifications and their published readers, preserving scientific values and source references.

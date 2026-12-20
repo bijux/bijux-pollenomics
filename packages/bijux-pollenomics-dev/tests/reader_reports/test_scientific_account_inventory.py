@@ -132,3 +132,37 @@ def test_verifier_refuses_tampered_solsoe_source_claims(
     with pytest.raises(ValueError, match="Scientific route is absent or unqualified"):
         verifier().verify_scientific_accounts(tmp_path)
     assert page.read_bytes() == changed
+
+
+@pytest.mark.parametrize("damage", ["missing", "duplicate", "partial", "nonterminal"])
+def test_invalid_scientific_account_reports_its_relative_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_accounts,
+    )
+
+    monkeypatch.setattr(scientific_accounts, "load_routes", dict)
+    relative = "reports/science/context/invalid-account.md"
+    page = tmp_path / relative
+    page.parent.mkdir(parents=True)
+    valid = (
+        ROOT / "reports/science/chronology/abborrtjarnen-bacon/intcal-bracketing.md"
+    ).read_bytes()
+    page.write_bytes(valid)
+    assert verifier().verify_scientific_accounts(tmp_path) == (1, 0)
+    if damage == "missing":
+        changed = b"# Source account without a limits block\n"
+    elif damage == "duplicate":
+        changed = valid + valid
+    elif damage == "partial":
+        changed = valid.replace(b"**Matched denominator.**", b"**Other field.**")
+    else:
+        changed = valid + b"Unowned trailing prose\n"
+    assert changed != valid
+    page.write_bytes(changed)
+    with pytest.raises(ValueError) as caught:
+        verifier().verify_scientific_accounts(tmp_path)
+    assert str(caught.value).startswith(f"Scientific account {relative}: ")
+    assert isinstance(caught.value.__cause__, ValueError)
+    assert page.read_bytes() == changed
