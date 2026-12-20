@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2104](https://github.com/bijux/bijux-pollenomics/pull/2104) — LandClim directional area prevalence
+
+- Report eligible-area fractions for increasing, decreasing and unchanged represented cells alongside directional change magnitudes.
+- Complete [#1079](https://github.com/bijux/bijux-pollenomics/issues/1079); retain fixed-support, modeled-source and rounding qualifications.
+
 ### [#2103](https://github.com/bijux/bijux-pollenomics/pull/2103) — Dags Mosse chronology controls
 
 - Compare the unit-referenced chronology controls and document the laboratory series' separate depth references.
