@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2038](https://github.com/bijux/bijux-pollenomics/pull/2038) — portable source-adapter regression contracts
+
+- Restore portable SEAD graph tests and align source-adapter, reader and replay fixtures with their current admission contracts.
+- Complete [#1573](https://github.com/bijux/bijux-pollenomics/issues/1573); the approved SEAD plan remains an explicitly configured, digest-checked integration input.
+
 ### [#2037](https://github.com/bijux/bijux-pollenomics/pull/2037) — observation plot keyboard traversal
 
 - Provide bounded keyboard navigation for individually labelled observation marks while retaining source-table access.
