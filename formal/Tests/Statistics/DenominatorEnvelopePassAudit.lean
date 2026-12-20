@@ -1,0 +1,3 @@
+import Pollenomics.Statistics.DenominatorEnvelope
+
+#print axioms Pollenomics.DenominatorEnvelope.passCheck_sound

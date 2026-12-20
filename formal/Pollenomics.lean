@@ -199,3 +199,5 @@ import Pollenomics.Statistics.GroupedSimplex
 import Pollenomics.Propagation.OnsetLag
 
 import Pollenomics.Methods.REVEALS.OwnerDeletion
+
+import Pollenomics.Statistics.DenominatorEnvelope
