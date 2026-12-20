@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2052](https://github.com/bijux/bijux-pollenomics/pull/2052) — Dalmutladdo local pine evidence
+
+- Bind reported Neotoma pine stomata to their source sample owners, chronology and conditional regional panel windows.
+- Complete [#1760](https://github.com/bijux/bijux-pollenomics/issues/1760); unreported observations do not establish absence or independent regional validation.
+
 ### [#2051](https://github.com/bijux/bijux-pollenomics/pull/2051) — CI shard and gate evidence
 
 - Validate shard plan and receipt identities, reject ambiguous contract keys and bind gate selection to an immutable policy.
