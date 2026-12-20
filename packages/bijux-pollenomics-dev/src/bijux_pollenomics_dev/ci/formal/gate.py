@@ -656,6 +656,11 @@ AUDITS = (
         "pollen-categorical-formula-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/FiniteMedianAudit.lean",
+        "Pollenomics.FiniteMedian.finite_median_minimizes",
+        "finite-median-loss-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/FixedCoverIdentityAudit.lean",
         "Pollenomics.FixedCoverIdentity.check_sound",
         "fixed-cover-identity-axioms.txt",
