@@ -98,6 +98,24 @@ complementary missing panel evidence and equivalent numeric pairs with different
 raw tokens; competing usable pairs or invalid nonmissing claims refuse. These
 guarded branches are tested, not asserted to occur in the selected population.
 
+In `decisions.csv`, each `source_rows` entry is a dataset name and one-based
+CSV record ordinal, separated by `:`; entries are separated by `;`. The bound
+release manifest maps each dataset to one source file, and `source_inputs`
+records the manifest and panel paths, byte counts and digests. The report
+refuses duplicate or delimiter-ambiguous dataset names. A reader with access to
+the unchanged, identity-checked inputs can resolve each ordinal with a tabular
+CSV parser and recover every original field, including missing and invalid
+tokens. The ordinal counts records after the header, not physical text lines;
+quoted fields can span lines. This source reference does not grant reuse rights
+or turn a compatible chronology into an admitted date.
+
+A separate [bounded observer](verify_claims.py) can check the represented
+coordinate and chronology conflicts against a compiled formal checker. It
+verifies the report's source and decision identities, row references and
+serialized evidence decisions, but trusts the supplied checker and the Python
+decoder. It does not validate spatial geometry or arbitrary report metadata,
+authenticate acquisition or source truth, or confer scientific admission.
+
 The actual command ran on 26 October 2026 with the consumed reader, helper and
 country classifier committed at `0e780fcea0a979ae5a135128f2c0ff367ea47ae9`:
 

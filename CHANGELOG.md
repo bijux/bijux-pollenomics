@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2064](https://github.com/bijux/bijux-pollenomics/pull/2064) — AADR semantic evidence reconciliation
+
+- Reconcile coordinate and chronology claims by their evidence semantics while preserving source-row references and the separate chronology review state.
+- Complete [#1705](https://github.com/bijux/bijux-pollenomics/issues/1705); formally check represented evidence decisions without claiming source authenticity or scientific acceptance.
+
 ### [#2063](https://github.com/bijux/bijux-pollenomics/pull/2063) — Swedish count-transfer sensitivity
 
 - Bound the nearest-site versus training-mean MAE order under a declared count-conserving transfer model and verify the attaining witness.

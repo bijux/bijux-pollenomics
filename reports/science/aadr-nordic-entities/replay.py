@@ -15,6 +15,7 @@ from bijux_pollenomics.adna.species.homo_sapiens.materialization.models import (
     AadrCoordinateEvidence,
 )
 from bijux_pollenomics.adna.species.homo_sapiens.materialization.reconciliation import (
+    AadrReconciledRecord,
     reconcile_aadr_panels,
 )
 from bijux_pollenomics.collection.sources.aadr.materialization.accountability.political_entities import (
@@ -83,7 +84,36 @@ def _published_ids(
     return ids, _identity(path, root)
 
 
+def _coordinate_status(record: AadrReconciledRecord) -> str:
+    """Project semantic evidence without discarding complementary source rows."""
+    if record.coordinate_status == "conflict":
+        return "conflict"
+    substantive = {
+        group.evidence.status
+        for group in record.coordinate_groups
+        if group.evidence.status != "missing"
+    }
+    if not substantive:
+        return "missing"
+    if len(substantive) != 1:
+        return "conflict"
+    return next(iter(substantive))
+
+
+def _chronology_status(record: AadrReconciledRecord) -> tuple[str, str]:
+    """Retain conflicts and invalid evidence without admitting a date policy."""
+    if record.chronology_status == "conflict":
+        return "conflict", "conflict"
+    evidence = tuple(group.evidence for group in record.chronology_groups)
+    if any(item.refusal_reason_code == "invalid_numeric_evidence" for item in evidence):
+        return "refused", "invalid_numeric_evidence"
+    if any(item.evaluation_status == "review_required" for item in evidence):
+        return "review_required", "method_specific_policy_required"
+    return "refused", "source_chronology_missing"
+
+
 def run(root: Path, output: Path, *, country_support: bool = False) -> None:
+    """Reconcile source IDs against country products and optional boundary support."""
     if output.exists():
         raise ValueError(f"Output directory already exists: {output}")
     receipt_path = (
@@ -98,6 +128,13 @@ def run(root: Path, output: Path, *, country_support: bool = False) -> None:
     ):
         raise ValueError("AADR source-accountability admission posture changed")
     inputs = load_aadr_release_inputs(root / "data", "v66")
+    dataset_names = [table.source.dataset_name for table in inputs.source_tables]
+    if len(dataset_names) != len(set(dataset_names)) or any(
+        ":" in name or ";" in name for name in dataset_names
+    ):
+        raise ValueError(
+            "AADR source row references require unique unambiguous dataset names"
+        )
     boundary_inputs: list[dict[str, object]] = []
     boundaries = (
         load_repository_country_boundaries(root / "data") if country_support else {}
@@ -154,16 +191,8 @@ def run(root: Path, output: Path, *, country_support: bool = False) -> None:
         country = dispositions[record.genetic_id]
         if country not in COUNTRIES:
             continue
-        coordinate_status = (
-            record.coordinate_groups[0].evidence.status
-            if len(record.coordinate_groups) == 1
-            else "conflict"
-        )
-        chronology = (
-            record.chronology_groups[0].evidence
-            if len(record.chronology_groups) == 1
-            else None
-        )
+        coordinate_status = _coordinate_status(record)
+        chronology_status, chronology_reason = _chronology_status(record)
         included = record.genetic_id in published[country]
         if included and coordinate_status != "admitted":
             raise ValueError(
@@ -182,12 +211,8 @@ def run(root: Path, output: Path, *, country_support: bool = False) -> None:
                 if included
                 else "coordinate_missing",
                 "coordinate_status": coordinate_status,
-                "chronology_status": (
-                    chronology.evaluation_status if chronology else "conflict"
-                ),
-                "chronology_reason": (
-                    chronology.refusal_reason_code if chronology else "conflict"
-                ),
+                "chronology_status": chronology_status,
+                "chronology_reason": chronology_reason,
                 "source_rows": ";".join(
                     f"{link.dataset_name}:{link.source_record_number}"
                     for link in record.source_rows
