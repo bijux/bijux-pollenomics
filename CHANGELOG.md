@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2110](https://github.com/bijux/bijux-pollenomics/pull/2110) — atlas viewport selection scope
+
+- Make viewport counts and search independent of cached chunks, qualify loaded-selection fit and validate publication identity.
+- Complete [#1500](https://github.com/bijux/bijux-pollenomics/issues/1500); retain the controlled-harness and bounded export-evidence limits.
+
 ### [#2109](https://github.com/bijux/bijux-pollenomics/pull/2109) — frozen spatial score intervals
 
 - Recompute keyed score intervals from the recovered, hash-matched prediction ranges and supersede the historical interval conclusions.
