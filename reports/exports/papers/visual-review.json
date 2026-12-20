@@ -9,18 +9,18 @@
     {
       "paper_id": "landclim-regional-reconstruction",
       "input_pdf": "landclim-regional-reconstruction.pdf",
-      "input_pdf_sha256": "7a229e259dc73f32094ca72092bbb047ba7bba944519e8453abd9da587047430",
-      "source_sha256": "b767ceffdcfd648786ddae6bbc2a5cd988c4ff5f1b2d0291799fca24354cf9ce",
-      "source_revision": "6d9bb3501b54b3e61c30a5f02c509948bcc1c3b9",
-      "input_receipt_sha256": "462506934d703a008e17f4d589e88c3248c2e03e5d669cf828a8328eed2f89ff",
+      "input_pdf_sha256": "24a1ca37f5b61f8a17c59ff63a17697b26973a66544558d6753cca6888743330",
+      "source_sha256": "4d1c8ba5f1feee08c3832b0ec5ea0b8be7041f6be7c9d77d66fd2f7a26702b74",
+      "source_revision": "da95036f517685f1241032b646b27571ebd58268",
+      "input_receipt_sha256": "d4d7ef7797f64d48e8fe00b8939671e8b5aca0345296f2c25cb28b500673fffd",
       "review_status": "layout_pass",
       "page_count": 12,
       "pages": [
         {
           "page": 1,
           "image": "page-01.png",
-          "png_sha256": "51a21e9501a5d4738d93f1f6b5e3a0fdd10868e677715e21e1834bc0d0436cc4",
-          "text_sha256": "26d4c522ef402bd9aab196271e7e1237fdc7f99353edccfe93acf53b3b0370d9",
+          "png_sha256": "b31ce5be8d510835fe469dbeb84659b8e8dc823ae116727266d9ed7589a1b5a9",
+          "text_sha256": "50085f7ae8ebae74c56177fbc902d4c1add578bc7715d929ce877a090ff38426",
           "nonempty_word_count": 459,
           "width_pt": 595.28,
           "height_pt": 841.89,
@@ -32,7 +32,7 @@
         {
           "page": 2,
           "image": "page-02.png",
-          "png_sha256": "4686748e6cf787217bde82785c543fa4483f29913f466f3014ac0bf025fac79c",
+          "png_sha256": "db6827a18459ff304c5faf11cae26e1dbfc70196dc92650e4e52344ca9deeb2d",
           "text_sha256": "ee0bebc211f1a60ef5524e0c51eb2262a25a422f70075582d355d6b4a58fc5f0",
           "nonempty_word_count": 392,
           "width_pt": 595.28,
@@ -45,7 +45,7 @@
         {
           "page": 3,
           "image": "page-03.png",
-          "png_sha256": "6533f0a67c651f233780b822de78ce64d4ad8913158a39091eb2d549c9785b95",
+          "png_sha256": "4abb5a718b7480f71da192a1bcf6e170669d6b8a4bca98b15b876c33b7507b2e",
           "text_sha256": "7edc985c54793e46f705545657fcb35e16f52b2f6a110366aac784cb1cf4573d",
           "nonempty_word_count": 683,
           "width_pt": 595.28,
@@ -58,7 +58,7 @@
         {
           "page": 4,
           "image": "page-04.png",
-          "png_sha256": "dbf7fb8dc7aea1d8d15c1ac0b0acf51ade58fe7e22a9dbe88bb7ef84f9dc1fee",
+          "png_sha256": "4f6b4ae19bb79edd0492dd3c51c0ebc99350a8775edd334ee0dbdf3418859cc0",
           "text_sha256": "37302a71ad303d062962366493c79a32e511ceda9fc0ba052cf76602d47d9851",
           "nonempty_word_count": 565,
           "width_pt": 595.28,
@@ -71,7 +71,7 @@
         {
           "page": 5,
           "image": "page-05.png",
-          "png_sha256": "92fac091b072d17fbee1ecc28037818df8383dbc40b7d6ce324a47d79261290f",
+          "png_sha256": "1a3d6e344ce50876134944ec12a67bc94c5b0d36ecb1e895d2f74a27ecb66baf",
           "text_sha256": "55da982a071f0a2cea75ab8b98a159057e5c5e9a5fcb44276464f3671f87c999",
           "nonempty_word_count": 532,
           "width_pt": 595.28,
@@ -84,7 +84,7 @@
         {
           "page": 6,
           "image": "page-06.png",
-          "png_sha256": "cb3b72f016929aeb5c0299afa7d1ee736e87a5b0f7e31c9124909b211182f20f",
+          "png_sha256": "ef3ea2bb52978e411947260757f944681f36c479b1182d28a319d1774eee46da",
           "text_sha256": "a48192e95a42b715bd7b2cc5a281eda9a3777b6e725f87e09ff290b9f13e9a10",
           "nonempty_word_count": 623,
           "width_pt": 595.28,
@@ -97,7 +97,7 @@
         {
           "page": 7,
           "image": "page-07.png",
-          "png_sha256": "31ec007cc960e9c4ee8dbfbd2f51dad7c2894b1f5e16998e9630c2419560ec6f",
+          "png_sha256": "e4ca619095d6dc3f169011fdf78d22273de358e3c8a6934fb814fec41f0a0cd0",
           "text_sha256": "54ba227c3e8e6d74aa54d07e33b5147fd59ad88ee64c565d7b6d06125c854c32",
           "nonempty_word_count": 578,
           "width_pt": 595.28,
@@ -110,9 +110,9 @@
         {
           "page": 8,
           "image": "page-08.png",
-          "png_sha256": "7bd061139294e697ead98ab6697bb64744b44acbf0a30bef25354cb9f7ccf0f3",
-          "text_sha256": "95aaa9b97617dfb6983fcd1566b8fd7eb18752e7f66743b239d291e8ac008481",
-          "nonempty_word_count": 462,
+          "png_sha256": "b529dde8c81e11dfa1f54453aba2d28fe86b87739cad635a6077f02f443cedfc",
+          "text_sha256": "4ef37b14dd359fac3cc70ac73474b4e8874f83a40cc746dcb55ea6c5bbd077d5",
+          "nonempty_word_count": 455,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
@@ -123,9 +123,9 @@
         {
           "page": 9,
           "image": "page-09.png",
-          "png_sha256": "386abe3bd79eff227928b1b5f5ab21f3ae04f011ce87f08d182f6c0281852b0c",
-          "text_sha256": "f7c4bfe8b06e23617af535f0006fb13acfe387cee3ed0ad005c0b4459b638d32",
-          "nonempty_word_count": 530,
+          "png_sha256": "0d5760709d02a1bf7b640d85a3764ec26fc6a165d8dc7fb5de0711355f5d8e50",
+          "text_sha256": "12b7aa7c6c9775b45aa9a7d8c7836d7e3b79d0731c506c9ea33920a31d759827",
+          "nonempty_word_count": 496,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
@@ -136,9 +136,9 @@
         {
           "page": 10,
           "image": "page-10.png",
-          "png_sha256": "4551a5c71da2c02cef22fd83219e083a10173c2c4297b83d74c1e7d1a0f89796",
-          "text_sha256": "9d50a83be2642419c58ec990bf66bfa4faa94da9a33caf62b7abf32de8b0850e",
-          "nonempty_word_count": 487,
+          "png_sha256": "19af145706b96acd513ea5d488094ca2e6c52c7f10ac81dae0153d254a4bb848",
+          "text_sha256": "134c31301a5e8648ca2ddec9bc6c43460059d244359f17013e38697a1ead4796",
+          "nonempty_word_count": 531,
           "width_pt": 595.28,
           "height_pt": 841.89,
           "physical_page_bounds_pass": true,
@@ -149,7 +149,7 @@
         {
           "page": 11,
           "image": "page-11.png",
-          "png_sha256": "a81b3df7a419c5aa14f832f9ad48b56551c496072443a62ad4513aff08260a06",
+          "png_sha256": "a67bd2975d939a1a159918bc46474daeeb24d2fe99a39b46ff49cacc06b77818",
           "text_sha256": "6c9056e8ef2edd8eefe2f2d9aef1b71f22e058e08c6e0f3d98cebe608a5ad208",
           "nonempty_word_count": 495,
           "width_pt": 595.28,
@@ -162,7 +162,7 @@
         {
           "page": 12,
           "image": "page-12.png",
-          "png_sha256": "57f2d22baa37d5b2dec4d17c6e7f0c66dc11b9bf0ec6b360c7048aa0969ca2f1",
+          "png_sha256": "6c6457d70512aa541a8f943e0dea10b3d9189761ede08fbe8a6f3b474434f9e0",
           "text_sha256": "758f86f2b1830c88661a5de90aed633ceb250a8d0f020ac9303ef9c7eafdc0db",
           "nonempty_word_count": 35,
           "width_pt": 595.28,
@@ -181,7 +181,7 @@
       "citation_annotation_count": 118,
       "repository_citation_annotation_count": 105,
       "citation_scope": "Exact commit/path Git metadata existence and encoded PDF annotations; no linked source-body reads or online availability verification.",
-      "inspection_scope": "All pages inspected; source, text, font, annotation and physical bounds checked. This does not establish accessibility or scientific acceptance.",
+      "inspection_scope": "All 12 pages inspected at 60 dpi; extracted text, font embedding, annotations and physical text bounds checked. This does not establish accessibility or scientific acceptance.",
       "fonts": [
         {
           "name": "ZNOIMV+STIXTwoText-Regular-Identity-H",
@@ -226,7 +226,7 @@
           "unicode_map": true
         }
       ],
-      "page_evidence_sha256": "77f637c77daf73227d81f76eda3d8db9f6fe97965309d54ce42f472bdb0b31a8",
+      "page_evidence_sha256": "875405d54271415e03f11bb1d7e1a432644bcbae157489d3754ad34da2c2ae2c",
       "replacement_characters": 0,
       "repository_revision_in_annotations": true
     },
@@ -1211,7 +1211,7 @@
           "physical_page_bounds_pass": true,
           "source_footer_visible": true,
           "visual_status": "readable",
-          "observation": "Parameter table and scoped T1\u2013T5 imagery statement are readable."
+          "observation": "Parameter table and scoped T1–T5 imagery statement are readable."
         },
         {
           "page": 4,

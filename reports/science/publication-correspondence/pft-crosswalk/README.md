@@ -184,19 +184,34 @@ per-window populations and 8,080 diagnostics. It derives the unique three-LCT
 zero-row-sum covariance and checks its principal minors directly, without
 calling the new tree algorithm. That confirmation agrees exactly.
 
-From the repository root, choose an absent output directory:
-
-```sh
-python -B -m bijux_pollenomics_dev.essd_reproduction.pft_covariance.archive \
-  --repository "$PWD" --output "$PWD/artifacts/science/pft-joint-covariance"
-```
+The joint-covariance replay uses the authenticated predecessor profile below.
 
 ## Reproduce
 
-From the repository root with the development package available, choose an absent output directory:
+These consumers require the exact predecessor source receipt, while the current
+raw-source receipt records a later source epoch. Use a separate Git worktree so
+the receipt for the current checkout remains unchanged. The mapping and archive
+must match the consumers' pinned hashes; the source verifier refuses any changed
+input before producing output. With the repository's development environment
+installed, run from the repository root:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
+landclim_python="$PWD/.venv/bin/python"
+landclim_profile="$PWD/artifacts/worktrees/landclim-pft-source-profile"
+git worktree add --detach "$landclim_profile" HEAD &&
+cp "$landclim_profile/data/landclim/provenance/landclim-raw-predecessor.json" \
+  "$landclim_profile/data/landclim/raw/landclim_sources.json" &&
+export PYTHONPATH="$landclim_profile/packages/bijux-pollenomics-dev/src:$landclim_profile/packages/bijux-pollenomics/src:$landclim_profile/packages/bijux-pollenomics-lra/src" &&
+cd "$landclim_profile"
+```
+
+The predecessor receipt is an intentionally modified tracked file in this
+isolated worktree. It does not change the historical producer, authenticate
+unavailable production inputs, or establish new source-use rights. Select absent
+output directories for each command:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 "$landclim_python" -B \
   -m bijux_pollenomics_dev.essd_reproduction.pft_crosswalk \
   --repository . \
   --output artifacts/jobs/landclim-pft-crosswalk/replay
@@ -207,7 +222,7 @@ The producer refuses changed input hashes, a missing or duplicated window, misma
 To replay the taxon arithmetic into another absent destination:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
+PYTHONDONTWRITEBYTECODE=1 "$landclim_python" -B \
   -m bijux_pollenomics_dev.essd_reproduction.pft_crosswalk \
   --repository . \
   --output artifacts/jobs/landclim-tbs-taxon-arithmetic/replay \
@@ -219,7 +234,7 @@ private source capsule; the producer authenticates its manifest, crosswalk and
 source-name LUT bytes before comparing source names:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
+PYTHONDONTWRITEBYTECODE=1 "$landclim_python" -B \
   -m bijux_pollenomics_dev.essd_reproduction.pft_crosswalk \
   --repository . \
   --output artifacts/jobs/landclim-author-tbs-name-review/replay \
@@ -230,10 +245,22 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
 To replay the necessary archived SE bounds:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
+PYTHONDONTWRITEBYTECODE=1 "$landclim_python" -B \
   -m bijux_pollenomics_dev.essd_reproduction.pft_uncertainty_bounds \
   --repository . --output artifacts/jobs/landclim-pft-se-bounds-replay
 ```
+
+To replay the joint-covariance consumer from the same physical checkout:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 "$landclim_python" -B \
+  -m bijux_pollenomics_dev.essd_reproduction.pft_covariance.archive \
+  --repository "$PWD" --output "$PWD/artifacts/jobs/landclim-pft-joint-covariance"
+```
+
+Retain any needed replay evidence before retiring this worktree. Restore only
+its receipt to the checked-out version before using Git's worktree removal;
+the original checkout and its current receipt were not changed.
 
 
 <!-- scientific-verification-and-limits:begin -->

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2058](https://github.com/bijux/bijux-pollenomics/pull/2058) — LandClim PFT replay profile
+
+- Document the authenticated predecessor profile for the four PFT replay consumers and correct the paper inventory command.
+- Complete [#1706](https://github.com/bijux/bijux-pollenomics/issues/1706); preserve exact input checks and qualify runtime-sensitive diagnostic differences.
+
 ### [#2057](https://github.com/bijux/bijux-pollenomics/pull/2057) — finite-count inverse bias
 
 - Prove the direction of two-taxon inverse bias for represented rational binomial inputs and check the retained Bussjösjön example with exact arithmetic.

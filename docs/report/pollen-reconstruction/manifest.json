@@ -3371,8 +3371,8 @@
     },
     {
       "path": "reports/exports/papers/landclim-regional-reconstruction.pdf",
-      "sha256": "7a229e259dc73f32094ca72092bbb047ba7bba944519e8453abd9da587047430",
-      "bytes": 119186
+      "sha256": "24a1ca37f5b61f8a17c59ff63a17697b26973a66544558d6753cca6888743330",
+      "bytes": 119225
     },
     {
       "path": "reports/exports/papers/local-love-theory.pdf",
@@ -3386,8 +3386,8 @@
     },
     {
       "path": "reports/exports/papers/manifest.json",
-      "sha256": "f3bf70dd68aed78e527dbd16ffe454a170d62ddb23b7344c4166cd76435c969a",
-      "bytes": 29767
+      "sha256": "37379ae56f13335fd3b5ba9938c2ce4de4ace17ff925ce7bee7d5fb1208583dd",
+      "bytes": 29740
     },
     {
       "path": "reports/exports/papers/namibia-modern-pollen-vegetation-reference.pdf",
@@ -3421,8 +3421,8 @@
     },
     {
       "path": "reports/exports/papers/visual-review.json",
-      "sha256": "0225f835d3c2376960641ef8f2537841e19ddfa5295d82dc52ff1e2072c75b34",
-      "bytes": 55143
+      "sha256": "c155e50ab3c575680eccbdea449d2f2786aed7e905d8d764ac43afd5902321af",
+      "bytes": 55171
     },
     {
       "path": "reports/science/aadr-nordic-entities/decisions.csv",

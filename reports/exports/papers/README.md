@@ -101,6 +101,11 @@ payloads. It does not verify their contents or online availability. Developer
 lint now refuses stale canonical Markdown bindings before its Python checks;
 the full paper verifier remains authoritative for the PDF and provenance.
 
+The LandClim paper was subsequently re-exported to correct the published
+inventory replay's predecessor-receipt argument. Its twelve pages were inspected
+with text bounds, font embedding and citation checks. This corrects the replay
+route; it does not establish historical production or independent validation.
+
 The Hellman regional account was re-exported after its published cereal-reference
 contrast was added. The five pages were inspected with their text, fonts, links
 and bounds; the source paper and datasets are not included. The exported contrast
