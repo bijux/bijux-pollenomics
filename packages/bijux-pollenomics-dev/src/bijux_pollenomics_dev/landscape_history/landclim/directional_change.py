@@ -5,6 +5,7 @@ from __future__ import annotations
 from fractions import Fraction
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any, cast
 
@@ -12,6 +13,11 @@ from .aggregation import cell_area_km2
 from .classification import GROUPS, classify_means
 from .inputs import WINDOWS, CellWindow
 from .turnover import calculation_pins, summarize_turnover
+
+
+def _direction(change: Fraction) -> str:
+    """Classify the exact difference of represented group values."""
+    return "increase" if change > 0 else "decrease" if change < 0 else "unchanged"
 
 
 def summarize_directions(
@@ -26,6 +32,8 @@ def summarize_directions(
             row["groups"] = None
             continue
         weights = [cell_area_km2(lookup[g, first].latitude) for g in grids]
+        if any(not math.isfinite(weight) or weight <= 0 for weight in weights):
+            raise ValueError("Directional area weights must be finite and positive")
         exact_weights = [Fraction(w) for w in weights]
         vectors = [
             (
@@ -70,10 +78,35 @@ def summarize_directions(
                     raise ValueError("Directional change is not representable")
                 return result
 
+            area_prevalence = {}
+            directions = [_direction(change) for change in changes]
+            for label in ("increase", "decrease", "unchanged"):
+                members = [
+                    grid
+                    for grid, direction in zip(grids, directions, strict=True)
+                    if direction == label
+                ]
+                area = sum(
+                    (
+                        weight
+                        for weight, direction in zip(
+                            exact_weights, directions, strict=True
+                        )
+                        if direction == label
+                    ),
+                    zero,
+                )
+                fraction = area / total
+                area_prevalence[label] = {
+                    "grid_ids": members,
+                    "fraction": represented(fraction),
+                    "fraction_exact": str(fraction),
+                }
             groups[group] = {
                 "positive_pp": represented(positive_exact),
                 "negative_pp": represented(negative_exact),
                 "signed_pp": represented(positive_exact - negative_exact),
+                "area_prevalence": area_prevalence,
             }
         row["groups"] = groups
     return rows

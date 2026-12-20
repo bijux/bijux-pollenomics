@@ -1123,6 +1123,20 @@ rounded positive and negative magnitudes can lose a small signed residual; an
 unrepresentable nonzero change is refused. This does not bound source-cover or
 geometric-area error.
 
+For each group and transition, the directional output also partitions the fixed
+eligible cells by the sign of the represented group-cover difference and gives
+their grid IDs and shares of eligible cell area. `fraction_exact` is the exact
+rational share of the represented positive binary64 area weights; `fraction`
+is its rounded binary64 value. Equality means equality of the represented group
+covers, not a tolerance-based judgment of ecological change. A small nonzero
+difference can reflect input or arithmetic rounding. For example, in 55–58°N
+over 100–350 → 0–100 BP, cereals increase on 0.125839 of the eligible area,
+decrease on 0.874161, and are unchanged on zero; their corresponding positive
+and negative magnitudes are 0.069 and 3.187 percentage points. Area prevalence
+and magnitude answer different questions. These shares describe the selected
+eight-window Swedish-centre cohort, not all of Sweden or a probability of
+physical conversion; an empty band has no area fractions.
+
 The values derive from Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0; this license does not establish rights to the underlying pollen records. These are modeled cover changes, not observed conversions between specific groups.
 
 | Band | Group | 100–350 → 0–100 BP | 350–700 → 100–350 BP | 700–1200 → 350–700 BP | 1200–1700 → 700–1200 BP | 1700–2200 → 1200–1700 BP | 2200–2700 → 1700–2200 BP | 2700–3200 → 2200–2700 BP |
