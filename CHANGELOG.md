@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2077](https://github.com/bijux/bijux-pollenomics/pull/2077) — pollen owner and core resampling
+
+- Derive and exercise finite clumped-grain, nonuniform owner and physical-core block sensitivity laws.
+- Complete [#1595](https://github.com/bijux/bijux-pollenomics/issues/1595); retain sampling, physical identity, source and field-validity qualifications.
+
 ### [#2076](https://github.com/bijux/bijux-pollenomics/pull/2076) — finite spatial counting mixtures
 
 - Compose identified spatial atoms with conditional counting laws and preserve refused probability mass.
