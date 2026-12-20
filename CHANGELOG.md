@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2069](https://github.com/bijux/bijux-pollenomics/pull/2069) — normal PPE proposal rejection
+
+- Derive whole-vector acceptance and finite-budget failure under explicit proposal assumptions, with source-connected sampler and LOVE controls.
+- Complete [#1608](https://github.com/bijux/bijux-pollenomics/issues/1608); distinguish ideal positivity from represented zero and nonfinite output.
+
 ### [#2068](https://github.com/bijux/bijux-pollenomics/pull/2068) — common chronology support
 
 - Check represented species interval intersections with the existing Lean checker and distinguish complete, partial and unavailable comparisons.
