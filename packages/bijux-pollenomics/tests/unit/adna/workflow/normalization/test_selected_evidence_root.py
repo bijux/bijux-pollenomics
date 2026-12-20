@@ -198,8 +198,8 @@ def test_public_refresh_invalidates_same_root_locality_cache(tmp_path: Path) -> 
 def test_refresh_invalidates_same_stat_workbook_and_nested_member(
     tmp_path: Path,
 ) -> None:
-    import os
     from io import BytesIO
+    import os
     from zipfile import ZIP_STORED
 
     from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (

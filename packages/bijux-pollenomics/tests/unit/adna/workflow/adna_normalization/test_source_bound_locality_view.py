@@ -16,7 +16,7 @@ from bijux_pollenomics.adna.workflow.normalization.source_bound import (
     build_source_bound_locality_view,
 )
 
-from .test_project_locality_chronology import _construct, _samples
+from .test_project_locality_chronology import _construct, _project, _samples
 
 
 def test_actual_locality_consumer_keeps_sample_policy_and_restores_legacy(
@@ -45,7 +45,7 @@ def test_actual_locality_consumer_keeps_sample_policy_and_restores_legacy(
         ),
         *legacy_samples[1:],
     )
-    project = localities.build_species_archive_projects("Ovis aries")[0]
+    project = _project()
     observed: list[tuple[str, bool]] = []
 
     def sample_records(*_args: object, **_kwargs: object) -> tuple[Any, tuple[()]]:
@@ -165,7 +165,7 @@ def test_real_sample_builder_and_locality_consumer_share_source_policy(
 
     # The fixture configures the real locality producer's nonchronology inputs.
     _construct(monkeypatch, _samples())
-    project = localities.build_species_archive_projects("Ovis aries")[0]
+    project = _project()
     source_rows = []
     for key in ("young", "old"):
         values: dict[str, Any] = {

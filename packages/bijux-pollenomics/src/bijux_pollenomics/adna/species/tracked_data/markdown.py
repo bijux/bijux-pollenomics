@@ -39,7 +39,9 @@ def _render_species_root_readme(
     review = build_species_dataset_review(species_name)
     curation = build_species_curation_manifest(species_name)
     if normalization_bundle is None:
-        normalization_bundle = build_species_normalization_bundle(species_name, output_root=output_root)
+        normalization_bundle = build_species_normalization_bundle(
+            species_name, output_root=output_root
+        )
     sample_rows = normalization_bundle.sample_records
     site_rows = normalization_bundle.site_evidence_records
     coordinate_rows = normalization_bundle.coordinate_provenance_records

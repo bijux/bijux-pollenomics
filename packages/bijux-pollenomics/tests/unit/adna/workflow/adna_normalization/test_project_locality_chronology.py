@@ -87,13 +87,8 @@ def _samples(*, censored: bool = False) -> tuple[AdnaSampleRecord, ...]:
     return tuple(result)
 
 
-def _construct(
-    monkeypatch: pytest.MonkeyPatch,
-    samples: tuple[AdnaSampleRecord, ...],
-    *,
-    aggregate: AdnaChronology | None = None,
-) -> AdnaLocalitySummary:
-    project = SimpleNamespace(
+def _project() -> SimpleNamespace:
+    return SimpleNamespace(
         project_accession="PRJEB41594",
         species_latin_name="Ovis aries",
         species_common_name="sheep",
@@ -106,6 +101,15 @@ def _construct(
         evidence_strength="source_bound",
         summary_token="source-project",
     )
+
+
+def _construct(
+    monkeypatch: pytest.MonkeyPatch,
+    samples: tuple[AdnaSampleRecord, ...],
+    *,
+    aggregate: AdnaChronology | None = None,
+) -> AdnaLocalitySummary:
+    project = _project()
     curated = tuple(
         SimpleNamespace(
             stable_sample_id=sample.master_id,

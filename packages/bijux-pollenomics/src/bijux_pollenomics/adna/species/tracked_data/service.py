@@ -57,10 +57,10 @@ def materialize_tracked_species_adna(
     species_names: tuple[str, ...] = TRACKED_ADNA_SPECIES,
 ) -> None:
     """Write the tracked species-owned animal aDNA files under one data root."""
-    from ...projects.sample_master.tables.workbook import clear_workbook_caches
     from ...projects.evidence.localities.cache_control import (
         clear_locality_evidence_caches,
     )
+    from ...projects.sample_master.tables.workbook import clear_workbook_caches
 
     clear_locality_evidence_caches()
     clear_workbook_caches()
