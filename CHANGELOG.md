@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2042](https://github.com/bijux/bijux-pollenomics/pull/2042) — LRA temporal boundary semantics
+
+- Document legacy stationarity, point allocation and authenticated regional-draw endpoint semantics without changing the v1 request contract.
+- Complete [#1934](https://github.com/bijux/bijux-pollenomics/issues/1934); boundary controls use synthetic inputs and do not establish changes to published results.
+
 ### [#2041](https://github.com/bijux/bijux-pollenomics/pull/2041) — atlas playback and capture ownership
 
 - Prevent superseded playback and capture operations from claiming a current frame; restore deterministic preset and selection state.

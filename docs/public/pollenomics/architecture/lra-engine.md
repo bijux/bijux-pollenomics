@@ -225,6 +225,24 @@ establish chronological compatibility. This is a declared modeling assumption,
 not a chronology review verdict. Included/excluded sample identities must be
 disjoint and unique.
 
+The legacy interval request and the point-REVEALS request use different
+boundary rules. An interval in `age_support_bp` is closed and every component
+must fit in the declared envelope, including its older endpoint. A point in
+`age_points_bp` instead belongs to `younger_bp <= age < older_bp`.
+Consequently, an interval singleton at the older endpoint can be admitted while
+a point at the same value is refused. Equal envelope bounds are accepted for
+interval support only when every interval is that singleton; no point can fit.
+This compatibility behavior does not assert that a zero-duration stationarity
+assumption is scientifically justified.
+
+The explicit joint-realization profile uses positive-width, nonoverlapping
+half-open allocation bins. Its modeled point must also belong to the original
+closed source support; allocation does not turn that support into a uniform
+distribution. Authenticated multisite regional draws have positive-width typed
+BP bounds, and the draw-fed LOVE request must name the same bin and exactly
+the same bounds. The legacy envelope, modeled allocation and source draw bin
+therefore cannot be interchanged solely because they share endpoint values.
+
 Standalone REVEALS retains numeric sample coordinates as output labels, not
 inferred ages or source sample IDs. It refuses a known integer coordinate that
 is not exactly representable as binary64 and distinct known source values that
