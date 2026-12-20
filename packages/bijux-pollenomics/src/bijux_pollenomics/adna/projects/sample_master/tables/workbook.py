@@ -105,6 +105,12 @@ def _cached_xlsx_rows(
     return tuple(rows)
 
 
+def clear_workbook_caches() -> None:
+    """Discard decoded source workbooks after an acquisition refresh."""
+    _cached_xlsx_rows.cache_clear()
+    _cached_xlsx_member_rows.cache_clear()
+
+
 def _xlsx_shared_strings(workbook: zipfile.ZipFile) -> tuple[str, ...]:
     if "xl/sharedStrings.xml" not in workbook.namelist():
         return ()

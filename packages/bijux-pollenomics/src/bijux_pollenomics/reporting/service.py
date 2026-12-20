@@ -453,11 +453,13 @@ def refresh_animal_adna_foundation(
     if source_downloader is not None:
         refresh_kwargs["downloader"] = source_downloader
     refresh_source_library(data_root, **refresh_kwargs)
+    from ..adna.projects.sample_master.tables.workbook import clear_workbook_caches
     from ..adna.projects.evidence.localities.cache_control import (
         clear_locality_evidence_caches,
     )
 
     clear_locality_evidence_caches()
+    clear_workbook_caches()
     materialize_tracked_species_adna(data_root, species_names=normalized_species)
     materialize_animal_publication_artifacts(data_root)
     generate_published_reports(

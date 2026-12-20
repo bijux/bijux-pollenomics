@@ -193,3 +193,66 @@ def test_public_refresh_invalidates_same_root_locality_cache(tmp_path: Path) -> 
     assert sample["coordinates"]["latitude"] == 46.363
     assert row()["chronology_text"] == "4409 BP"
     assert "46.363 N" in str(row()["location_evidence_text"])
+
+
+def test_refresh_invalidates_same_stat_workbook_and_nested_member(
+    tmp_path: Path,
+) -> None:
+    import os
+    from io import BytesIO
+    from zipfile import ZIP_STORED
+
+    from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
+        _read_xlsx_member_rows,
+        _read_xlsx_rows,
+        clear_workbook_caches,
+    )
+
+    def workbook(value: str) -> bytes:
+        result = BytesIO()
+        with ZipFile(result, "w", compression=ZIP_STORED) as archive:
+            archive.writestr(
+                "xl/workbook.xml",
+                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" r:id="r1"/></sheets></workbook>',
+            )
+            archive.writestr(
+                "xl/_rels/workbook.xml.rels",
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+            )
+            archive.writestr(
+                "xl/worksheets/sheet1.xml",
+                f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row><c><v>{value}</v></c></row></sheetData></worksheet>',
+            )
+        return result.getvalue()
+
+    direct = tmp_path / "source.xlsx"
+    nested = tmp_path / "bundle.zip"
+
+    def write(value: str) -> None:
+        payload = workbook(value)
+        direct.write_bytes(payload)
+        with ZipFile(nested, "w", compression=ZIP_STORED) as archive:
+            archive.writestr("source.xlsx", payload)
+
+    write("4408")
+    assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4408",),)
+    assert _read_xlsx_member_rows(
+        nested, member_name="source.xlsx", sheet_name="Sheet1"
+    ) == (("4408",),)
+    before = [
+        (p.stat().st_size, p.stat().st_atime_ns, p.stat().st_mtime_ns)
+        for p in (direct, nested)
+    ]
+    write("4409")
+    for path, (size, atime, mtime) in zip((direct, nested), before, strict=True):
+        assert path.stat().st_size == size
+        os.utime(path, ns=(atime, mtime))
+    assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4408",),)
+    assert _read_xlsx_member_rows(
+        nested, member_name="source.xlsx", sheet_name="Sheet1"
+    ) == (("4408",),)
+    clear_workbook_caches()
+    assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4409",),)
+    assert _read_xlsx_member_rows(
+        nested, member_name="source.xlsx", sheet_name="Sheet1"
+    ) == (("4409",),)

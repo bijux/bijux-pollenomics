@@ -26,7 +26,11 @@ def build_species_normalization_bundle(
     *,
     output_root: Path | None = None,
 ) -> AdnaSpeciesNormalizationBundle:
-    """Build the deterministic non-human normalization bundle for one species."""
+    """Build a bundle from the selected data root or the checkout default.
+
+    Callers that do not accept a source root, including the runtime and artifact
+    plan, read the checkout default; tracked materialization passes its root.
+    """
     species_manifest = build_species_manifest(species_name)
     if species_manifest.species.latin_name == "Homo sapiens":
         raise ValueError(
