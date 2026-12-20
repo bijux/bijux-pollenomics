@@ -1406,3 +1406,32 @@ def test_workflow_routes_bacon_energy() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_shared_ppe_correlation() -> None:
+    """Route certificate code and the synthetic maintained-consumer control."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/shared_ppe"
+    for changed in (
+        f"{selected}/test_correlation.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/shared_ppe/correlation.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/moments.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_ppe_dependence/calculation.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_ppe_dependence/sources.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
+        "docs/development/shared-ppe-correlation-certificates.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )

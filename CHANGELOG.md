@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2100](https://github.com/bijux/bijux-pollenomics/pull/2100) — shared PPE correlation certificates
+
+- Check rational primal and dual certificates for represented age-state objectives under one shared correlation, including simultaneous standardized perturbations.
+- Complete [#1299](https://github.com/bijux/bijux-pollenomics/issues/1299); retain the conditional witness and unavailable private-source limitations.
+
 ### [#2099](https://github.com/bijux/bijux-pollenomics/pull/2099) — paired LOVE radius covariance
 
 - Preserve shared repeat identities and common valid populations when calculating cross-radius covariance and paired contrast uncertainty.
