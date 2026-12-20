@@ -247,7 +247,7 @@ def certify_law(
         "strictTail": sum(integers[observed + 1 :]),
     }
     result = subprocess.run(
-        [str(checker)],
+        [str(checker.resolve(strict=True))],
         input=json.dumps(request),
         text=True,
         capture_output=True,
@@ -293,6 +293,7 @@ def source_calibration(repository: Path, checker: Path) -> Calibration:
     """
     root = repository.resolve()
     runtime = _runtime_receipt(root)
+    checker = checker.resolve(strict=True)
     checker_sha256 = sha256(checker.read_bytes()).hexdigest()
     panel, samples = source_panel(root)
     if samples != ((20, 5), (32, 3)) or panel.counts != (52, 8):

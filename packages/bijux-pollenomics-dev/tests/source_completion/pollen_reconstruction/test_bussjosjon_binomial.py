@@ -131,6 +131,27 @@ def test_compiled_checker_accepts_source_law_and_refuses_tampering(
         certify_law(60, probability, 52, wrong)
 
 
+def test_relative_checker_identity_cannot_be_redirected_by_path(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Hash and execute the same resolved file when PATH contains a namesake."""
+    from hashlib import sha256
+
+    chosen = tmp_path / "checker"
+    chosen.write_text("#!/bin/sh\nprintf 'bus-binomial-accepted\\n'\n")
+    chosen.chmod(0o700)
+    shadow_dir = tmp_path / "shadow"
+    shadow_dir.mkdir()
+    shadow = shadow_dir / "checker"
+    shadow.write_text("#!/bin/sh\nprintf 'rejected\\n'\nexit 1\n")
+    shadow.chmod(0o700)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", str(shadow_dir))
+
+    account = source_calibration(ROOT, Path("checker"))
+    assert account.checker_sha256 == sha256(chosen.read_bytes()).hexdigest()
+
+
 def test_changed_native_source_refuses(tmp_path: Path) -> None:
     destination = tmp_path / SOURCE
     destination.parent.mkdir(parents=True)
