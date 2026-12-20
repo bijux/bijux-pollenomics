@@ -10,6 +10,7 @@ import sys
 
 
 def main() -> None:
+    """Check shared import identity and canonical metadata in one interpreter."""
     order = sys.argv[1]
     suffixes: tuple[str, ...] = (
         "config",
