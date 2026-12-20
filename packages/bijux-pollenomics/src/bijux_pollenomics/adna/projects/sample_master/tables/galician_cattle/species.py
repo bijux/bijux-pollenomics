@@ -231,7 +231,9 @@ def build_galician_sample_species_review(
         raise ValueError(
             "Galician curated sample consumer differs from native taxonomy"
         )
-    normalized_bundle = build_species_normalization_bundle("cattle")
+    normalized_bundle = build_species_normalization_bundle(
+        "cattle", output_root=repository / "data"
+    )
     normalized = tuple(
         row for row in normalized_bundle.sample_records if row.group_id == PROJECT
     )

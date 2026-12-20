@@ -54,31 +54,39 @@ class AdnaProjectLocalityLead:
 
 def resolve_project_locality_leads(
     project_accession: str,
+    *,
+    output_root: Path | None = None,
 ) -> tuple[AdnaProjectLocalityLead, ...]:
     """Return the curated locality leads for one project accession."""
+    data_root = _default_data_root() if output_root is None else Path(output_root)
     return _lead_rows(
-        sample_site_rows=build_project_sample_site_rows(
-            _default_data_root(), project_accession
+        sample_site_rows=build_project_sample_site_rows(data_root, project_accession),
+        coordinate_rows=resolve_project_coordinate_provenance(
+            project_accession, output_root=data_root
         ),
-        coordinate_rows=resolve_project_coordinate_provenance(project_accession),
     )
 
 
 def build_species_project_locality_leads(
     project_accessions: tuple[str, ...],
+    *,
+    output_root: Path | None = None,
 ) -> tuple[AdnaProjectLocalityLead, ...]:
     """Collect all curated locality leads for one species in stable accession order."""
+    data_root = _default_data_root() if output_root is None else Path(output_root)
     sample_site_rows: list[AdnaProjectSampleSiteRow] = []
     for accession in project_accessions:
         try:
             sample_site_rows.extend(
-                build_project_sample_site_rows(_default_data_root(), accession)
+                build_project_sample_site_rows(data_root, accession)
             )
         except KeyError:
             continue
     return _lead_rows(
         sample_site_rows=tuple(sample_site_rows),
-        coordinate_rows=build_species_coordinate_provenance_rows(project_accessions),
+        coordinate_rows=build_species_coordinate_provenance_rows(
+            project_accessions, output_root=data_root
+        ),
     )
 
 

@@ -453,6 +453,11 @@ def refresh_animal_adna_foundation(
     if source_downloader is not None:
         refresh_kwargs["downloader"] = source_downloader
     refresh_source_library(data_root, **refresh_kwargs)
+    from ..adna.workflow.normalization.cache_control import (
+        clear_normalization_source_caches,
+    )
+
+    clear_normalization_source_caches()
     materialize_tracked_species_adna(data_root, species_names=normalized_species)
     materialize_animal_publication_artifacts(data_root)
     generate_published_reports(

@@ -87,13 +87,8 @@ def _samples(*, censored: bool = False) -> tuple[AdnaSampleRecord, ...]:
     return tuple(result)
 
 
-def _construct(
-    monkeypatch: pytest.MonkeyPatch,
-    samples: tuple[AdnaSampleRecord, ...],
-    *,
-    aggregate: AdnaChronology | None = None,
-) -> AdnaLocalitySummary:
-    project = SimpleNamespace(
+def _project() -> SimpleNamespace:
+    return SimpleNamespace(
         project_accession="PRJEB41594",
         species_latin_name="Ovis aries",
         species_common_name="sheep",
@@ -106,6 +101,15 @@ def _construct(
         evidence_strength="source_bound",
         summary_token="source-project",
     )
+
+
+def _construct(
+    monkeypatch: pytest.MonkeyPatch,
+    samples: tuple[AdnaSampleRecord, ...],
+    *,
+    aggregate: AdnaChronology | None = None,
+) -> AdnaLocalitySummary:
+    project = _project()
     curated = tuple(
         SimpleNamespace(
             stable_sample_id=sample.master_id,
@@ -147,13 +151,13 @@ def _construct(
         localities, "build_species_archive_projects", lambda *_: (project,)
     )
     monkeypatch.setattr(
-        localities, "build_species_curated_sample_rows", lambda *_: curated
+        localities, "build_species_curated_sample_rows", lambda *_, **__: curated
     )
     monkeypatch.setattr(
         localities, "build_project_sample_chronology_rows", lambda *_: claims
     )
     monkeypatch.setattr(
-        localities, "build_species_project_locality_leads", lambda *_: (lead,)
+        localities, "build_species_project_locality_leads", lambda *_, **__: (lead,)
     )
     monkeypatch.setattr(
         localities,
@@ -164,6 +168,10 @@ def _construct(
         monkeypatch.setattr(
             localities, "_aggregate_locality_chronology", lambda **_: aggregate
         )
+    monkeypatch.setattr(
+        localities, "_build_sample_records", lambda *_, **__: (samples, ())
+    )
+    monkeypatch.setattr(localities, "validate_project_summaries", lambda *_, **__: None)
     result, refusals = localities.build_species_project_locality_records(
         "Ovis aries",
         (cast(AdnaProjectSummary, project),),
