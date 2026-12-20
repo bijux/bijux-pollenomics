@@ -129,20 +129,46 @@ def _encode(window: int, mean: list[Fraction], error: list[Fraction]) -> dict[st
     )
 
 
-def _runtime_sources() -> dict[str, str]:
+def _runtime_sources(root: Path) -> dict[str, str]:
     functions = (
-        read_xlsx_sheet_rows_bytes,
-        build_external_polygon_layer,
-        build_modeled_context_manifest,
-        project_modeled_context_layers,
-        landclim_modeled_panels.derive,
+        (
+            read_xlsx_sheet_rows_bytes,
+            "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
+        ),
+        (
+            build_external_polygon_layer,
+            "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/context/polygons/external.py",
+        ),
+        (
+            build_modeled_context_manifest,
+            "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/manifest.py",
+        ),
+        (
+            project_modeled_context_layers,
+            "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/publication_projection.py",
+        ),
+        (
+            landclim_modeled_panels.derive,
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim_modeled_panels.py",
+        ),
     )
-    paths = {Path(__file__).resolve()}
-    for function in functions:
+    host = Path(__file__).resolve(strict=True)
+    expected_host = (
+        root
+        / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/landclim_cereal_screen/source.py"
+    ).resolve()
+    if not expected_host.is_relative_to(root) or host != expected_host:
+        raise ValueError("Loaded source owner differs from the selected repository")
+    paths = {host}
+    for function, expected in functions:
         name = sys.modules[function.__module__].__file__
         if not name:
             raise ValueError("Source owner path is unavailable")
-        paths.add(Path(name).resolve(strict=True))
+        path = Path(name).resolve(strict=True)
+        expected_path = (root / expected).resolve()
+        if not expected_path.is_relative_to(root) or path != expected_path:
+            raise ValueError("Loaded source owner differs from the selected repository")
+        paths.add(path)
     return {str(path): sha256(path.read_bytes()).hexdigest() for path in paths}
 
 
@@ -152,7 +178,7 @@ def inspect_source(repository: Path, checker: Path) -> dict[str, Any]:
     executable = checker.resolve(strict=True)
     before = _snapshot(root)
     executable_hash = sha256(executable.read_bytes()).hexdigest()
-    runtime = _runtime_sources()
+    runtime = _runtime_sources(root)
     geojson = json.loads(before[SOURCE])
     layer = build_external_polygon_layer(geojson, source_path=root / SOURCE)
     manifest = build_modeled_context_manifest([layer])
@@ -314,7 +340,7 @@ def inspect_source(repository: Path, checker: Path) -> dict[str, Any]:
     if (
         _snapshot(root) != before
         or sha256(executable.read_bytes()).hexdigest() != executable_hash
-        or _runtime_sources() != runtime
+        or _runtime_sources(root) != runtime
     ):
         raise ValueError("Cereal source or checker changed during analysis")
     return {

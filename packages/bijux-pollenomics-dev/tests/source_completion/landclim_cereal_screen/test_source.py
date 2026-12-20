@@ -236,6 +236,27 @@ def test_source_digest_mutation_refused(monkeypatch: pytest.MonkeyPatch) -> None
         source.inspect_source(ROOT, _checker())
 
 
+def test_loaded_source_owner_must_belong_to_selected_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Do not bind one checkout's inputs to another checkout's consumer code."""
+    with pytest.raises(ValueError, match="differs from the selected repository"):
+        source._runtime_sources(tmp_path.resolve())
+    monkeypatch.setattr(source, "_snapshot", lambda _root: {})
+    with pytest.raises(ValueError, match="differs from the selected repository"):
+        source.inspect_source(tmp_path, _checker())
+
+
+def test_wrong_owner_inside_repository_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A different repository file cannot stand in for the projection owner."""
+    module = sys.modules[project_modeled_context_layers.__module__]
+    monkeypatch.setattr(module, "__file__", str(Path(source.__file__).resolve()))
+    with pytest.raises(ValueError, match="differs from the selected repository"):
+        source.inspect_source(ROOT, _checker())
+
+
 def test_checker_path_is_resolved_and_rechecked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -280,6 +301,7 @@ def test_changed_keyed_publication_projection_is_refused(
                 return result
         raise AssertionError("No available represented cell")
 
+    altered.__module__ = project.__module__
     monkeypatch.setattr(source, "project_modeled_context_layers", altered)
     with pytest.raises(ValueError, match="projection differs"):
         source.inspect_source(ROOT, _checker())

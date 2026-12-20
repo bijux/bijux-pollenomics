@@ -92,9 +92,11 @@ CC BY 4.0, in the context of Githumbi et al. (2022),
 Underlying pollen-input rights, source correctness and ecological validity
 remain separate. Lean checks decoded integers, not source parsing, JSON
 transport or binary64 computation. The host resolves and hashes the checker,
-checks pinned source bytes and selected consumer modules before and after
-execution, and checks the resulting keyed projection; these endpoint checks
-are not atomic and cannot detect a change followed by restoration. No retained
+checks pinned source bytes and requires the loaded host and selected consumer
+modules to match their owner paths in the requested checkout before and after
+execution, and checks the resulting keyed projection. These endpoint checks
+are not atomic and cannot detect a change followed by restoration or prove
+in-memory code equivalence. No retained
 published figure is rewritten.
 
 ## Finite cereal-category owner overlap
