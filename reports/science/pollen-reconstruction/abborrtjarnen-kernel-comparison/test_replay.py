@@ -7,8 +7,8 @@ import hashlib
 import importlib.util
 import json
 import os
-import platform
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
