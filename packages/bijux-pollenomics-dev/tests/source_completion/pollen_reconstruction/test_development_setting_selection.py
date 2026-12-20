@@ -364,7 +364,7 @@ def test_synthetic_reader_refuses_changed_maintained_source_digest(
     source["sha256"] = "0" * 64
     with pytest.raises(ValueError, match="Declared saved input changed"):
         READER["load"](ROOT, protocol)
-    assert POLICY == original_policy
+    assert original_policy == POLICY
 
 
 def test_complete_saved_reader_and_fifteen_freezes_precede_outer_decode(
