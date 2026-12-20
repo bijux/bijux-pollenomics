@@ -200,10 +200,20 @@ Before executing the post-merge publication sequence:
 
 After those conditions are met, the release operator can dispatch the existing
 workflows. Dispatch release workflows **from `v0.1.8`**, not from a later moving
-`main`, and supply `release_tag=v0.1.8` and `enabled=true`. The generated
-configuration selects the host, alias and engine for artifact builds and PyPI,
-and the host and alias for GHCR. Keep `bijux-pollenomics-dev` out of the public
-package set. The individual dispatches
+`main`, and supply `release_tag=v0.1.8` and `enabled=true`. The tagged workflow
+uses the configuration committed at that tag, not the current matrix above:
+
+| Historical release surface | Configured distributions |
+| --- | --- |
+| v0.1.8 artifact build | `bijux-pollenomics`, `pollenomics` |
+| v0.1.8 PyPI | `bijux-pollenomics`, `pollenomics` |
+| v0.1.8 GHCR | `bijux-pollenomics`, `pollenomics` |
+
+That tag does not configure the engine or its source-verification command. An
+engine release requires an eligible tag whose own committed configuration
+includes the engine and its source gate, and the required same-revision
+evidence. Keep `bijux-pollenomics-dev` out of the public package set. The
+individual dispatches
 are `release-pypi.yml` (with `mode=artifact`), `release-ghcr.yml`, and
 `release-github.yml`. Record each
 run and its built wheel, source distribution, SBOM, and destination identities.
