@@ -26,9 +26,9 @@ Expose the named source-compatible legacy optimized-wrapper domain refusal as a 
 
 **Supported claim.** The named DISQOVER0.9.14 optimized source-wrapper profile refused all 39 current nominal thirty-taxon TW5 local/regional pairs with the exact supported source-dimension reason, before kernel or optimizer work.
 
-**Unsupported claim.** Generic optimized LOVE failure, successful78ringfits/reconstruction/prediction/scoring/ranked selection, full cached-LRA execution, calibrated uncertainty, untouched or ecological accuracy, human/rights or whole scientific acceptance.
+**Unsupported claim.** Generic optimized LOVE failure, successful 78 ringfits/reconstruction/prediction/scoring/ranked selection, full cached-LRA execution, calibrated uncertainty, untouched or ecological accuracy, human/rights or whole scientific acceptance.
 
-**Actual verification performed.** Genuine af76native/stage/collector0 and independenta659 saved-output admission authenticate39identities/configurations/derivedseeds/raw regional vectors/typed refusals and 78 nonexecuted placeholders. Exact output observer0 also refused8mutations. No reconstruction or score rerun by publication callback.
+**Actual verification performed.** Genuine af76 native/stage/collector 0 and independent a659 saved-output admission authenticate 39 identities/configurations/derivedseeds/raw regional vectors/typed refusals and 78 nonexecuted placeholders. Exact output observer 0 also refused 8 mutations. No reconstruction or score rerun by publication callback.
 
 **Remaining input or review.** A separately frozen ring-preserving search is a different source profile. Any later comparative prediction/selection requires its own complete source/admission and matched target support; this diagnostic supplies none.
 
@@ -38,9 +38,9 @@ Expose the named source-compatible legacy optimized-wrapper domain refusal as a 
 
 **Precise next acceptance route.** Run only the separately declared ring-preserving diagnostic under its frozen source/budget, preserve convergence refusals and qualify any later forward/scoring handoff before comparison.
 
-**Negative or refused result.** 39of39 requests refused unsupported_source_ring_dimensions.78ring placeholders were never executed. Original nominalnative1/separate recovery0 remain literal; current scientificmainreturn unobserved. Downstream zero counts are source-qualified, not instrumented.
+**Negative or refused result.** 39of39 requests refused unsupported_source_ring_dimensions.78 ring placeholders were never executed. Original nominalnative 1/separate recovery 0 remain literal; current scientificmainreturn unobserved. Downstream zero counts are source-qualified, not instrumented.
 
-**Matched denominator.** 39 unique paired requests;15exposed development sites;30 taxa;225fold contexts;2715logical references;source-declared1250–1750calibratedBP TW5 support with referenceepoch/calibration/ageuncertainty unqualified. No independent observation multiplication.
+**Matched denominator.** 39 unique paired requests;15 exposed development sites;30 taxa;225 fold contexts;2715 logical references;source-declared 1250–1750 calibrated BP TW5 support with referenceepoch/calibration/ageuncertainty unqualified. No independent observation multiplication.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/legacy-wrapper-domain/report.json](report.json) (SHA-256 `508b0d253b113983f93fe0c8ad015c16a2569a5a5ffed54d6cb65aa802897fe5`).
 

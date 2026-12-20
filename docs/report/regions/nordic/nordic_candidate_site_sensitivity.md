@@ -460,7 +460,7 @@ fieldwork-triage weighting.
 
 Cross-domain map/evidence wrapper; country/source entity accounting and explicit ecological/chronological limits remain separate.
 
-**Supported claim.** The retained nordic comparison exposes how the same447 locality anchors change order across four explicit heuristic weight profiles.
+**Supported claim.** The retained nordic comparison exposes how the same 447 locality anchors change order across four explicit heuristic weight profiles.
 
 **Unsupported claim.** Rank stability or a small shift does not validate historical biology, chronological accuracy, lake suitability or sampling benefit.
 
@@ -476,7 +476,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Recommendation-ready profiles remain absent for the displayed leading localities; unchanged rank is not acceptance.
 
-**Matched denominator.** 447 locality rows and four profiles; the rows share source anchors across profiles and are not1,788 independent sites.
+**Matched denominator.** 447 locality rows and four profiles; the rows share source anchors across profiles and are not 1,788 independent sites.
 
 - [Retained qualification evidence: docs/report/regions/nordic/nordic_candidate_site_sensitivity.json](nordic_candidate_site_sensitivity.json) (SHA-256 `eb5b2a11f2f0aff3b5a9baf9171b984a6b9e0e183a4e4dcc170c8af2e1e5cad7`).
 

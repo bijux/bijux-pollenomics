@@ -161,7 +161,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Approximate locations and comparator/wild-progenitor animals remain cautioned; unsupported species and sampling recommendations remain refused.
 
-**Matched denominator.** Four-country display:1,231 human samples (SE416/NO130/FI32/DK653), eight animal locality points across three species; these are publication populations, not independent ecological samples.
+**Matched denominator.** Four-country display:1,231 human samples (SE416/NO 130/FI32/DK653), eight animal locality points across three species; these are publication populations, not independent ecological samples.
 
 - [Retained qualification evidence: docs/report/regions/europe-plus/europe-plus_summary.json](europe-plus_summary.json) (SHA-256 `493634c266a23ad0431e0f62f39315d26ee2f3f3c277342790348e8afe3630ff`).
 

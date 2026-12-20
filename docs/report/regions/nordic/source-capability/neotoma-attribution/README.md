@@ -177,9 +177,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Use the exact retained provider/registry packets to resolve each named core/publication/DOIpair, preserve original strings and obtain claim-scoped source-owner citation decisions.
 
-**Negative or refused result.** Skogstjern245published spectra versus236Neotoma samples remains unreconciled; VasikkasuoII1991report cannot stand in for coreI's1990original source.
+**Negative or refused result.** Skogstjern245published spectra versus 236 Neotoma samples remains unreconciled; VasikkasuoII1991report cannot stand in for coreI's1990original source.
 
-**Matched denominator.** 85used datasets;79single provider primaries and six primary-link cases;16multi-stringDOIcases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not;18dataset union of review cases.
+**Matched denominator.** 85 used datasets;79 single provider primaries and six primary-link cases;16 multi-stringDOIcases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not;18 dataset union of review cases.
 
 - [Retained qualification evidence: docs/report/regions/nordic/source-capability/neotoma-attribution/report.json](report.json) (SHA-256 `983286a711b37be4db3dccac200fe24f814ff2b350a906e1a0fd99717104142d`).
 

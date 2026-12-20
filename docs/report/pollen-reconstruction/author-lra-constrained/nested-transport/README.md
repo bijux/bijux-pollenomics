@@ -80,7 +80,7 @@ Retrospective nested transport comparison on fifteen previously exposed author s
 
 **Unsupported claim.** Untouched or unbiased ecological accuracy, independent vegetation truth, universal transport superiority, other PPE/RSAP/spatial/temporal/forward settings, optimizer global optimality, source rights, human acceptance or release approval.
 
-**Actual verification performed.** Actual corrected evaluation native/stage exit0 on70dd58ce28071d3b4ef34af2c800370a52d42bf9; separate no-fit observer and independent saved-output review approved118,125 numeric cells,3,375 candidate dispositions,3,150 inner scores and 45 selected outer scores. No fits or forward scoring are rerun by this public reader.
+**Actual verification performed.** Actual corrected evaluation native/stage exit 0 on70dd58ce28071d3b4ef34af2c800370a52d42bf9; separate no-fit observer and independent saved-output review approved 118,125 numeric cells,3,375 candidate dispositions,3,150 inner scores and 45 selected outer scores. No fits or forward scoring are rerun by this public reader.
 
 **Remaining input or review.** Other model-setting axes, independently compatible vegetation/support, untouched outcomes and qualified scientific/human review remain separate requirements. The previously exposed cohort cannot supply an untouched accuracy claim.
 
@@ -90,9 +90,9 @@ Retrospective nested transport comparison on fifteen previously exposed author s
 
 **Precise next acceptance route.** Review the admitted transport-only development evidence with exact fixed-profile and source-convention limits; complete other declared model settings and independently admitted physical-support and outcome protocols before broader scientific claims.
 
-**Negative or refused result.** All five original fit native exits remain1 from the post-body origin guard; original final return and later full module-origin admission remain unqualified. Separate new recovery/evaluation statuses do not rewrite these failures. Of 10,752 new starts,543 were refused; all 45 selected outer slots were scored with no selected refusals.
+**Negative or refused result.** All five original fit native exits remain 1 from the post-body origin guard; original final return and later full module-origin admission remain unqualified. Separate new recovery/evaluation statuses do not rewrite these failures. Of 10,752 new starts,543 were refused; all 45 selected outer slots were scored with no selected refusals.
 
-**Matched denominator.** Fifteen outer sites, fourteen inner sites per outer fold, five transport candidates and three spatial baselines:3,150 inner and 225 outer candidate slots;45 selected outer scores.10,752 new plus1,728 reused attempts yield12,480 unique attempts, not independent observations.
+**Matched denominator.** Fifteen outer sites, fourteen inner sites per outer fold, five transport candidates and three spatial baselines:3,150 inner and 225 outer candidate slots;45 selected outer scores.10,752 new plus 1,728 reused attempts yield 12,480 unique attempts, not independent observations.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/nested-transport/report.json](report.json) (SHA-256 `7416e0a72b901ce3f4344c24ca44c76fb13da5abd734eb9d8fc9068461c6e5ab`).
 

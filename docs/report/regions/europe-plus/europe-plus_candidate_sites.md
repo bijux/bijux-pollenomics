@@ -464,7 +464,7 @@ Species-aware evidence boundary: mapped Homo sapiens localities are direct atlas
 
 Cross-domain map/evidence wrapper; country/source entity accounting and explicit ecological/chronological limits remain separate.
 
-**Supported claim.** The retained europe-plus atlas ranking orders447 locality anchors under explicit evidence, chronology, species, contextual and missingness weights.
+**Supported claim.** The retained europe-plus atlas ranking orders 447 locality anchors under explicit evidence, chronology, species, contextual and missingness weights.
 
 **Unsupported claim.** An exploratory weighted score is not scientific certainty, fieldwork authorization, ecological accuracy, genotype inference or a species-resolved historical event.
 

@@ -47,7 +47,7 @@ Native DNA specimen/publication/chronology scope and unsupported ecological or p
 
 **Unsupported claim.** Species resolution does not resolve locality, calibrated sample chronology, Nordic relevance or point eligibility.
 
-**Actual verification performed.** The opted-in consumer ran at 85de3133f, exit zero in 2.30 s, preserving 110 literal cells for eleven BioSamples. An independent original-workbook DOM check confirms all cells, headers, types, values, blank/formula states and crosswalk rows. Fifty controlled cases and one native original-writer test pass with configured lint/types. The earlier default-byte preservation belongs to its original source epoch. Current default report from988d1ff12 passes2.126s/RSS88096768B; only seven typed metadata leaves change, eleven-row CSV and all 16 source pins remain exact. Catalogue linkage is source curation, not sample context admission.
+**Actual verification performed.** The opted-in consumer ran at 85de3133f, exit zero in 2.30 s, preserving 110 literal cells for eleven BioSamples. An independent original-workbook DOM check confirms all cells, headers, types, values, blank/formula states and crosswalk rows. Fifty controlled cases and one native original-writer test pass with configured lint/types. The earlier default-byte preservation belongs to its original source epoch. Current default report from988d1ff12 passes 2.126s/RSS88096768B; only seven typed metadata leaves change, eleven-row CSV and all 16 source pins remain exact. Catalogue linkage is source curation, not sample context admission.
 
 **Remaining input or review.** Current catalogue linkage is encoded. Sample-owned locality, chronology, whole-project deposition scope, scientific use and independent qualified interpretation remain unresolved.
 
@@ -55,7 +55,7 @@ Native DNA specimen/publication/chronology scope and unsupported ecological or p
 
 **Consequence.** All eleven remain outside atlas points despite their resolved sample species.
 
-**Precise next acceptance route.** Use the retained primary/supplement/ENA crosswalk and unchanged110literal cells to resolve specimen-owned site, selected chronology and use scope; keep all unresolved context refused.
+**Precise next acceptance route.** Use the retained primary/supplement/ENA crosswalk and unchanged 110 literal cells to resolve specimen-owned site, selected chronology and use scope; keep all unresolved context refused.
 
 **Negative or refused result.** Three aurochs remain distinct from the domestic-cattle project label; all eleven sample locality/date/point decisions remain unresolved or refused. The original paper review identified_not_promoted state is historical; current catalogue linkage is encoded.
 

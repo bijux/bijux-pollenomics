@@ -80,7 +80,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Thin species support remains refused and approximate/inferred mapped animals retain visible caution.
 
-**Matched denominator.** 16 species rows, four country profiles and 21 refusal entries; contribution rows are not16 independently validated ecological species effects.
+**Matched denominator.** 16 species rows, four country profiles and 21 refusal entries; contribution rows are not 16 independently validated ecological species effects.
 
 - [Retained qualification evidence: docs/report/regions/europe-plus/europe-plus_evidence_surface.json](europe-plus_evidence_surface.json) (SHA-256 `d68d271a3b393e7bbca758ac37a2554896419323c621e0968ff1132b30409911`).
 

@@ -86,7 +86,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** 1,555 sites lack linked numeric chronology, and present-day activity is not captured by the repository sources.
 
-**Matched denominator.** 1,925 sites=370chronology-resolved+1,555unresolved;1,074bibliography-linked;8,799mapfeatures=7,244numeric temporal+1,555unresolved, not8,799independent sites.
+**Matched denominator.** 1,925 sites=370 chronology-resolved+1,555 unresolved;1,074 bibliography-linked;8,799 mapfeatures=7,244 numeric temporal+1,555 unresolved, not 8,799 independent sites.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sweden_archaeology_site_discovery.json](sweden_archaeology_site_discovery.json) (SHA-256 `1d1c3389b805c08d7ae449865361cc6dd145c8697c6f659a5bd9043a7d80f52f`).
 

@@ -207,7 +207,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Qualify source-specific scientific admission independently. Re-execute the source-country owner only when its own governed country/source inputs change; preserve its captured 198-cell population and the distinct current DNA source account.
 
-**Negative or refused result.** All 1,128historical primary LandClim inputs remain unauthenticated; no measured vegetation target or LRA cohort is created by source availability.
+**Negative or refused result.** All 1,128 historical primary LandClim inputs remain unauthenticated; no measured vegetation target or LRA cohort is created by source availability.
 
 **Matched denominator.** Eleven families by six partitions by three dimensions = 198 cells/66 family-partition entries; 187 capability-audit rows remain the retained capture. The current linked animal accounting has 167 features/335 mapped records, separate from eight Nordic localities/twelve mapped records.
 

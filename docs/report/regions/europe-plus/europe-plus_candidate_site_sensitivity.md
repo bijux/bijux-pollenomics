@@ -460,7 +460,7 @@ fieldwork-triage weighting.
 
 Cross-domain map/evidence wrapper; country/source entity accounting and explicit ecological/chronological limits remain separate.
 
-**Supported claim.** The retained europe-plus comparison exposes how the same447 locality anchors change order across four explicit heuristic weight profiles.
+**Supported claim.** The retained europe-plus comparison exposes how the same 447 locality anchors change order across four explicit heuristic weight profiles.
 
 **Unsupported claim.** Rank stability or a small shift does not validate historical biology, chronological accuracy, lake suitability or sampling benefit.
 
@@ -476,7 +476,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Recommendation-ready profiles remain absent for the displayed leading localities; unchanged rank is not acceptance.
 
-**Matched denominator.** 447 locality rows and four profiles; the rows share source anchors across profiles and are not1,788 independent sites.
+**Matched denominator.** 447 locality rows and four profiles; the rows share source anchors across profiles and are not 1,788 independent sites.
 
 - [Retained qualification evidence: docs/report/regions/europe-plus/europe-plus_candidate_site_sensitivity.json](europe-plus_candidate_site_sensitivity.json) (SHA-256 `9069fb4e77add09717ed14ee3690fd12811eb281276c7922f6df5b3302c6120f`).
 

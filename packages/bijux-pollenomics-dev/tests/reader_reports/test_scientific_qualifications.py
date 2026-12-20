@@ -50,6 +50,31 @@ def test_scientific_identifiers_are_not_treated_as_fused_prose() -> None:
     assert not _merged_prose_numbers("BER11_L, TW5 and PRJEB30282; 30 taxa")
 
 
+def _unseparated_quantity_tokens(value: str) -> list[str]:
+    """Screen prose for a bounded class of fused words and quantities."""
+    matches = re.findall(r"\b[a-z]{3,}\d+[a-z]{0,20}\b|\b\d+[a-z]{3,}\b", value)
+    protected = {"binary64", "observed147", "aff389"}
+    return [token for token in matches if token not in protected]
+
+
+def test_unseparated_quantity_screen_preserves_named_identifiers() -> None:
+    assert (
+        _unseparated_quantity_tokens("binary64 observed147 aff389 SOURCE3331 TW5") == []
+    )
+    assert _unseparated_quantity_tokens("recover79 samples and 42bins") == [
+        "recover79",
+        "42bins",
+    ]
+
+
+def test_reviewed_qualification_quantity_screen() -> None:
+    for route in load_routes().values():
+        if route.qualification is None:
+            continue
+        for label, value in route.qualification.fields:
+            assert not _unseparated_quantity_tokens(value), (route.reader_path, label)
+
+
 def test_named_qualification_fields_separate_quantities_and_prose() -> None:
     routes = load_routes()
     for name in (
