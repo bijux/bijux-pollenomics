@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2056](https://github.com/bijux/bijux-pollenomics/pull/2056) — LandClim spatial cancellation
+
+- Compute cancellation from weighted signed contributions in turnover and latitude-sensitivity consumers.
+- Complete [#1194](https://github.com/bijux/bijux-pollenomics/issues/1194); preserve historical receipts and avoid inferring a material ecological effect.
+
 ### [#2055](https://github.com/bijux/bijux-pollenomics/pull/2055) — SEAD bounded chronology ownership
 
 - Validate whole-product native identities, bundle policy and optional native-row correspondence.

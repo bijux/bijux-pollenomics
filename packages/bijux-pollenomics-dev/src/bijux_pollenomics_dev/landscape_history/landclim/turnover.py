@@ -12,6 +12,28 @@ from .classification import GROUPS, classify_means
 from .inputs import WINDOWS, CellWindow
 
 
+def _spatial_cancellation(
+    vectors: list[list[float]], weights: list[float], total: float
+) -> float | None:
+    """Compute cancellation without subtracting separately rounded summaries."""
+    if not total:
+        return None
+    # For each component, (sum |x| - |sum x|) / 2 equals the
+    # smaller of its positive and negative weighted totals.
+    return (
+        fsum(
+            min(
+                fsum(w * max(v[i], 0.0) for w, v in zip(weights, vectors, strict=True)),
+                fsum(
+                    w * max(-v[i], 0.0) for w, v in zip(weights, vectors, strict=True)
+                ),
+            )
+            for i in range(len(GROUPS))
+        )
+        / total
+    )
+
+
 def summarize_turnover(
     cells: tuple[CellWindow, ...], first: tuple[int, int], second: tuple[int, int]
 ) -> list[dict[str, Any]]:
@@ -67,6 +89,7 @@ def summarize_turnover(
             if total
             else None
         )
+        cancellation = _spatial_cancellation(vectors, weights, total)
         rows.append(
             {
                 "south_latitude": 55 + 3 * index,
@@ -76,9 +99,7 @@ def summarize_turnover(
                 "selected_area_km2": total,
                 "within_cell_pp": within,
                 "band_mean_pp": between,
-                "cancellation_pp": within - between
-                if within is not None and between is not None
-                else None,
+                "cancellation_pp": cancellation,
                 "reason": "" if selected else "no_common_valid_cohort",
             }
         )

@@ -8,6 +8,7 @@ from typing import Any, cast
 from .aggregation import cell_area_km2
 from .classification import GROUPS, classify_means
 from .inputs import WINDOWS, CellWindow
+from .turnover import _spatial_cancellation
 
 SHIFTS = (-0.5, -0.25, 0.0, 0.25, 0.5)
 
@@ -84,9 +85,7 @@ def sensitivity(cells: tuple[CellWindow, ...]) -> list[dict[str, Any]]:
                 "selected_area_km2": total,
                 "within_cell_pp": within,
                 "band_mean_pp": between,
-                "cancellation_pp": within - between
-                if within is not None and between is not None
-                else None,
+                "cancellation_pp": _spatial_cancellation(vectors, weights, total),
                 "reason": "" if selected else "no_common_valid_cohort",
             }
         )
