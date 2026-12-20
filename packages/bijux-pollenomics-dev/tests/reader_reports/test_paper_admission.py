@@ -62,9 +62,12 @@ def test_actual_owner_refuses_body_or_pdf_changes_without_mutating_sources(
         )
 
     monkeypatch.setattr(Path, "read_bytes", changed)
-    with pytest.raises(
-        ValueError, match="Canonical report changed|Retained PDF changed"
-    ):
+    expected = (
+        "retained PDF canonical source is stale"
+        if path.endswith(".md")
+        else "Retained PDF changed"
+    )
+    with pytest.raises(ValueError, match=expected):
         HOOK.download_bytes(ROOT)
 
 

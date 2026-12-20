@@ -61,4 +61,6 @@ def test_heading_and_table_formulas_keep_inline_context(tmp_path: Path) -> None:
     markdown = f"## `{value}`\n\n| Loss | Scope |\n| --- | --- |\n| `{value}` | conditional |\n"
     result = renderer(tmp_path).render(markdown)
     assert r"\linebreak[4]" not in result.latex
-    assert result.latex.count(_inline_code(value)) == 2
+    measurement, rendered = result.latex.split(r"\begin{longtable}", 1)
+    assert measurement.count(_inline_code(value)) == 2
+    assert rendered.count(_inline_code(value)) == 2
