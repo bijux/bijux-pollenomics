@@ -401,6 +401,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cancellation_attribution.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_sample_support.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/window_sample_support.py'

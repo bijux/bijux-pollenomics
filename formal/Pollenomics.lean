@@ -193,3 +193,5 @@ import Pollenomics.Methods.REVEALS.TwoTaxonCountBias
 import Pollenomics.Methods.REVEALS.TwoTaxonCountBiasWitness
 
 import Pollenomics.Statistics.FiniteMedian
+
+import Pollenomics.Statistics.GroupedSimplex
