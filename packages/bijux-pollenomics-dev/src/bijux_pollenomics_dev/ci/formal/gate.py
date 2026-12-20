@@ -1541,6 +1541,26 @@ AUDITS = (
         "native-measure-disposition-axioms.txt",
     ),
     Audit(
+        "Tests/Data/AadrEvidencePermutationAudit.lean",
+        "Pollenomics.AadrEvidence.conflicts_permutation",
+        "aadr-evidence-permutation-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/AadrEvidenceMissingComplementAudit.lean",
+        "Pollenomics.AadrEvidence.missing_complement",
+        "aadr-evidence-missing-complement-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/AadrEvidenceEquivalentClaimsAudit.lean",
+        "Pollenomics.AadrEvidence.same_decoded_claims",
+        "aadr-evidence-equivalent-claims-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/AadrEvidenceCheckerAudit.lean",
+        "Pollenomics.AadrEvidence.check_sound",
+        "aadr-evidence-checker-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/DispositionMassAudit.lean",
         "Pollenomics.Disposition.mass_conservation",
         "disposition-mass-axioms.txt",
@@ -2171,6 +2191,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_aadr_evidence_witness.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_hellinger_panel_reweighting.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py",
@@ -3444,6 +3465,25 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_native_measure_dispositions",
                 "test_compiled_native_measure_first_failure_on_pinned_rows",
+            ),
+        ),
+    ),
+    Checker(
+        "aadr-evidence-checker",
+        "Pollenomics.Commands.Data.AadrEvidence",
+        "BIJUX_LRA_AADR_EVIDENCE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.adna.test_aadr_evidence_witness",
+                "test_checked_aadr_report_claims_and_source_witnesses",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.adna.test_aadr_evidence_witness",
+                "test_checked_aadr_retained_population",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.adna.test_aadr_evidence_witness",
+                "test_checker_rejects_contradictory_claims",
             ),
         ),
     ),

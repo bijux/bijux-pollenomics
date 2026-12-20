@@ -2319,6 +2319,8 @@
     "reports/exports/site-downloads.json",
     "reports/science/aadr-nordic-entities/README.md",
     "reports/science/aadr-nordic-entities/replay.py",
+    "reports/science/aadr-nordic-entities/test_replay.py",
+    "reports/science/aadr-nordic-entities/verify_claims.py",
     "reports/science/abborrtjarnen-source-method.md",
     "reports/science/adna-source-lifecycle/produce.py",
     "reports/science/adna-source-lifecycle/source_view.py",

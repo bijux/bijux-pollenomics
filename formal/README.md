@@ -2045,3 +2045,22 @@ unknown sampling bias or a confirmation of ecological accuracy. It does not
 establish independent physical observations, response-factor truth, source
 correctness or a Python-to-Lean refinement. The conditional null calibration
 and the joint counting-set analysis address different questions.
+
+## AADR source-evidence conflicts
+
+The AADR evidence checker receives bounded, already-decoded canonical claims.
+It checks pairwise coordinate and chronology conflict flags; the accompanying
+Lean results establish permutation invariance, show that missing complements
+cannot create conflict, and show that one shared decoded value has no conflict.
+The host observer reads the actual source panels through the maintained decoder
+and reconciler, binds their identities to the saved report, compares source-row
+references and serialized coordinate/chronology decisions, then passes exact
+rational representations to the checker. The checked retained population is
+1,325 source IDs; synthetic controls include both panel orders, equivalent
+spellings, missing and invalid evidence, and a genuine decimal conflict.
+
+The observer trusts the supplied checker executable. It does not prove the
+Python decoder correct, authenticate original acquisition or source truth,
+validate spatial geometry or arbitrary report metadata, or confer scientific,
+chronology, geographic or rights admission. A claim outside the documented
+bounded representation is refused, not certified.
