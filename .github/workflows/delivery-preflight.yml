@@ -8,6 +8,16 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/fixtures/predictive_uncertainty/**'
       - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/observation.py'
       - 'docs/development/finite-pollen-counting-mixtures.md'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/**'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/**'
+      - 'data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv'
+      - 'docs/report/pollen-reconstruction/swedish-static-basin-scenarios/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/resampling_laws/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/resampling_laws/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/**'
+      - 'data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json'
+      - 'reports/science/pollen-reconstruction/bokesjon-pilot/**'
+      - 'docs/development/pollen-owner-core-resampling.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/grouped_response_bounds.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/grouped_response.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/rounding_correspondence.py'
@@ -172,6 +182,7 @@ jobs:
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
           packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty
+          packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/resampling_laws
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grouped_response_bounds.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_taxon_partition_scores.py
           packages/bijux-pollenomics-dev/tests/essd_reproduction/test_paired_figure_sensitivity.py

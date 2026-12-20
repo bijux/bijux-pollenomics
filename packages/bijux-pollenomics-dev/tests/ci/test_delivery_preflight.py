@@ -1256,3 +1256,36 @@ def test_workflow_routes_finite_pollen_counting() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_pollen_owner_core_resampling() -> None:
+    """Route the actual source, pooled consumer and declared sensitivity laws."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/resampling_laws"
+    for changed in (
+        f"{selected}/test_finite_resampling.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/resampling_laws/finite.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/sample_weighting.py",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+        "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
+        "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json",
+        "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/assumptions/protocol.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/execution/service.py",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
+        "docs/development/pollen-owner-core-resampling.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
