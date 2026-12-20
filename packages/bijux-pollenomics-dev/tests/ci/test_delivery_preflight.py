@@ -1226,3 +1226,33 @@ def test_workflow_routes_taxon_partition_scores() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_finite_pollen_counting() -> None:
+    """Route the spatial result, counting owner, fixture, and exact mixture tests."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = (
+        "packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty"
+    )
+    for changed in (
+        f"{selected}/test_finite_counting.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/predictive_uncertainty/spatial_counting.py",
+        "packages/bijux-pollenomics-dev/tests/fixtures/predictive_uncertainty/paired-law.json",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/uncertainty/workflow.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/observation.py",
+        "docs/development/finite-pollen-counting-mixtures.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
