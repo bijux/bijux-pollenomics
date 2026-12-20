@@ -164,8 +164,11 @@ def test_capture_resets_prior_obscuring_ui_and_concentration_state() -> None:
     )
     observed = run_node_json(
         """
+let atlasCaptureGeneration=0,staticAtlasLoadGeneration=0;
 let sourceRecordConcentrationActive=true;
 let sourceRecordConcentrationSnapshot={status:'available'};
+let activeEvidenceDisplay={mode:'edges'};
+function resetEvidenceDisplay(){return {mode:'both'}}
 let atlasCapturePresentation={stale:true};
 let activeCountries=new Set();
 let activeLayerKeys=new Set();
@@ -198,6 +201,7 @@ async function renderMapState(){}
 function atlasCaptureSnapshot(){return {
   sourceRecordConcentrationActive,
   sourceRecordConcentrationSnapshot,
+  evidenceMode:activeEvidenceDisplay.mode,
   helpOpen,
   searchOpen,
   focusOpen,
@@ -218,6 +222,7 @@ async function awaitAtlasCaptureReady(){return atlasCaptureSnapshot();}
     assert observed == {
         "sourceRecordConcentrationActive": False,
         "sourceRecordConcentrationSnapshot": None,
+        "evidenceMode": "both",
         "helpOpen": False,
         "searchOpen": False,
         "focusOpen": False,
@@ -454,4 +459,56 @@ function atlasCaptureSnapshot(){snapshots++;return {complete:true}}
         "snapshots": 1,
         "unavailableRefused": True,
         "fontAndFrameRacesRefused": True,
+    }
+
+
+def test_overlapping_capture_frames_refuse_superseded_and_failed_renders() -> None:
+    apply_frame = template_block(
+        "async function applyAtlasCaptureFrame",
+        "globalThis.BijuxPollenomicsAtlasCapture",
+    )
+    observed = run_node_json(
+        """
+let atlasCaptureGeneration=0,staticAtlasLoadGeneration=0,sourceRecordConcentrationActive=false,sourceRecordConcentrationSnapshot=null;
+let activeEvidenceDisplay=null,atlasCapturePresentation=null,activeCountries=new Set(),activeLayerKeys=new Set();
+let activeSourceChronologyCode='',activeSourceChronologyTaxon='',sourceChronologyTaxonSearch='';
+let timeStartBp=0,timeIntervalYears=0,modeledContextFamilyKey='',modeledContextMetricKey='';
+const MODELED_CONTEXT={layer_key:'model'};const document={documentElement:{classList:{add(){}}}};
+const window={scrollTo(){}};const map={closePopup(){},invalidateSize(){},setView(){}};
+function normalizeAtlasCaptureFrame(x){return x}function resetEvidenceDisplay(){return {mode:'both'}}
+function stopTimePlayback(){}function stopModeledContextPlayback(){}function closeHelpDialog(){}
+function setSearchOpen(){}function setFocusState(){}function setBasemap(){}function deactivateModeledContext(){}
+function selectSourceChronologyLevel(){}function sourceChronologyLayerForLevel(){return {key:'source'}}
+function atlasCaptureOrientationKeys(){return []}function setPanelCollapsed(){}function setLegendCollapsed(){}
+let selected=[];let renders=[];function selectModeledContextWindow(){return new Promise(resolve=>selected.push(resolve))}
+function renderMapState(){return new Promise(resolve=>renders.push(resolve))}
+function atlasCaptureSnapshot(){return {timeStartBp}}function renderAtlasCaptureOverlay(){}
+let delayReady=false,readyResolve=null;
+function awaitAtlasCaptureReady(){return delayReady ? new Promise(resolve=>{readyResolve=resolve}) : Promise.resolve(atlasCaptureSnapshot())}
+"""
+        + apply_frame
+        + """
+const frame=(kind,start)=>({storyKind:kind,countries:['SE'],basemap:'none',sourceLevel:'sample',
+  frameWindow:{youngerBp:start,olderBp:start+10},sourceWindowIndex:0,familyKey:'f',metricKey:'m',view:null});
+(async()=>{
+ const sourceA=applyAtlasCaptureFrame(frame('source_chronology',10)).then(()=>false,()=>true);
+ const sourceB=applyAtlasCaptureFrame(frame('source_chronology',20));renders[0](true);renders[1](true);
+ const sourceRefused=await sourceA, sourceResult=await sourceB;
+ const modelA=applyAtlasCaptureFrame(frame('model',0)).then(()=>false,()=>true);
+ const modelB=applyAtlasCaptureFrame(frame('model',0));selected[0](true);selected[1](true);
+ const modelRefused=await modelA;await Promise.resolve();renders[2](true);await modelB;
+ const failed=applyAtlasCaptureFrame(frame('model',0)).then(()=>false,()=>true);selected[2](false);
+ const failedRefused=await failed;
+ delayReady=true;const external=applyAtlasCaptureFrame(frame('source_chronology',30)).then(()=>false,()=>true);
+ renders[3](true);await Promise.resolve();staticAtlasLoadGeneration+=1;readyResolve(atlasCaptureSnapshot());
+ console.log(JSON.stringify({sourceRefused,sourceTime:sourceResult.timeStartBp,modelRefused,failed:failedRefused,externalRefused:await external}));
+})();
+"""
+    )
+    assert observed == {
+        "sourceRefused": True,
+        "sourceTime": 20,
+        "modelRefused": True,
+        "failed": True,
+        "externalRefused": True,
     }

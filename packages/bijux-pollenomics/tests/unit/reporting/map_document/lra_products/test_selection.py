@@ -117,3 +117,22 @@ def test_signed_python_and_browser_refuse_outside_or_malformed_windows(
         context=context,
     )
     assert observed is True
+
+
+def test_native_selection_reset_restores_all_declared_values_after_refusal() -> None:
+    view = view_fixture()
+    observed = run_controller(
+        view,
+        """
+const original=controller.snapshot();
+controller.setSelection({...original.selection,taxa:[]});
+const narrowed=controller.snapshot();
+try{controller.setSelection({...original.selection,taxa:['unknown']});}catch(error){}
+const refused=controller.snapshot();
+controller.setSelection(original.selection);const restored=controller.snapshot();
+console.log(JSON.stringify({original,narrowed,refused,restored}));
+""",
+    )
+    assert observed["narrowed"]["counts"]["selected_rows"] == 0
+    assert observed["refused"]["refusal"]
+    assert observed["restored"] == observed["original"]

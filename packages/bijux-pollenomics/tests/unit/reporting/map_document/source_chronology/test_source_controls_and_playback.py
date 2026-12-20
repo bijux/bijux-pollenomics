@@ -419,3 +419,136 @@ console.log(JSON.stringify({
     assert "toggleLayerSelection(checkbox.value, checkbox.checked)" in layer_controls
     presets = template_block("function applyLayerPreset", "function renderLegend")
     assert "if (activeSourceLayerCount > 1)" in presets
+
+
+def test_superseded_playback_start_never_schedules_an_extra_timer() -> None:
+    controls = template_block("function finiteControlNumber", "const initialState")
+    observed = run_node_json(
+        """
+const TIME_MIN_BP=0, TIME_MAX_BP=1000, TIME_HAS_DATA=true;
+const DEFAULT_TIME_START_BP=0, DEFAULT_TIME_INTERVAL_YEARS=100;
+const TIME_INTERVAL_MAX=1000;
+const reducedMotionQuery={matches:false};
+const timePlaybackToggle={setAttribute(){},textContent:'',disabled:false,title:''};
+const timeStartSlider={},timeIntervalSlider={},dockTimeSummary={};
+const timeStartValue={},timeIntervalValue={};
+const timeStepOlder={},timeStepNewer={},timeStepperStatus={};
+let scheduled=0; const window={clearTimeout(){},setTimeout(){return ++scheduled},location:{hash:''}};
+const mobileLayoutQuery={matches:false};
+let timeStartBp=200,timeIntervalYears=100;
+function sourceChronologyPlaybackSelection(){return {time_min_bp:100,time_max_bp:900,selection_key:'taxon'}}
+function deactivateModeledContext(){}
+const pending=[];function renderMapState(){return new Promise(resolve=>pending.push(resolve))}
+"""
+        + controls
+        + """
+(async()=>{const first=startTimePlayback();stopTimePlayback();const second=startTimePlayback();
+pending[0](true);await first;pending[1](true);await second;
+console.log(JSON.stringify({scheduled,timer:timePlaybackTimer}));})();
+"""
+    )
+    assert observed == {"scheduled": 1, "timer": 1}
+
+
+def test_playback_stops_when_its_frame_is_refused() -> None:
+    controls = template_block("function finiteControlNumber", "const initialState")
+    observed = run_node_json(
+        """
+const TIME_MIN_BP=0, TIME_MAX_BP=1000, TIME_HAS_DATA=true;
+const DEFAULT_TIME_START_BP=0, DEFAULT_TIME_INTERVAL_YEARS=100;
+const TIME_INTERVAL_MAX=1000;
+const reducedMotionQuery={matches:false};
+const timePlaybackToggle={setAttribute(){},textContent:'',disabled:false,title:''};
+const timeStartSlider={},timeIntervalSlider={},dockTimeSummary={};
+const timeStartValue={},timeIntervalValue={};
+const timeStepOlder={},timeStepNewer={},timeStepperStatus={};
+let scheduled=0; const window={clearTimeout(){},setTimeout(){return ++scheduled},location:{hash:''}};
+const mobileLayoutQuery={matches:false};
+let timeStartBp=200,timeIntervalYears=100;
+function sourceChronologyPlaybackSelection(){return {time_min_bp:100,time_max_bp:900,selection_key:'taxon'}}
+function deactivateModeledContext(){}
+async function renderMapState(){return false}
+"""
+        + controls
+        + """
+(async()=>{await startTimePlayback();console.log(JSON.stringify({scheduled,timer:timePlaybackTimer}));})();
+"""
+    )
+    assert observed == {"scheduled": 0, "timer": None}
+
+
+def test_modeled_playback_cancels_superseded_starts_and_refused_frames() -> None:
+    stop = template_block(
+        "let modeledContextPlaybackGeneration", "function deactivateModeledContext"
+    )
+    playback = template_block(
+        "async function advanceModeledContextPlayback",
+        "function modeledContextFrameFeatures",
+    )
+    observed = run_node_json(
+        """
+let modeledContextPlaybackTimer=null,modeledContextWindowIndex=0;
+const MODELED_CONTEXT_WINDOWS=[0,1,2],reducedMotionQuery={matches:false};
+const modeledContextPlayback={setAttribute(){},textContent:''};
+let scheduled=0;const window={clearTimeout(){},setTimeout(){return ++scheduled}};
+function modeledContextAvailable(){return true}function stopTimePlayback(){}
+const pending=[];function selectModeledContextWindow(){return new Promise(resolve=>pending.push(resolve))}
+"""
+        + stop
+        + playback
+        + """
+(async()=>{const first=startModeledContextPlayback();stopModeledContextPlayback();
+const second=startModeledContextPlayback();pending[0](true);await first;pending[1](true);await second;
+const afterRace={scheduled,timer:modeledContextPlaybackTimer};stopModeledContextPlayback();
+const refused=startModeledContextPlayback();pending[2](false);await refused;
+console.log(JSON.stringify({afterRace,afterRefusal:{scheduled,timer:modeledContextPlaybackTimer}}));})();
+"""
+    )
+    assert observed == {
+        "afterRace": {"scheduled": 1, "timer": 1},
+        "afterRefusal": {"scheduled": 1, "timer": None},
+    }
+
+
+def test_evidence_preset_deactivates_modeled_overlay_and_restores_time() -> None:
+    preset = template_block("function applyLayerPreset", "function renderLegend")
+    observed = run_node_json(
+        """
+const ALL_LAYERS=[{key:'source',group:'primary-evidence'},{key:'modeled',group:'environmental-context'}];
+const MODELED_CONTEXT={layer_key:'modeled'};let activeLayerKeys=new Set(['source','modeled']);
+let modeledContextActive=true,modeledContextWindowIndex=4,timeStartBp=400,timeIntervalYears=50;
+let activeSourceChronologyLevel='sample',sourceRecordConcentrationActive=false;
+function deactivateModeledContext(){modeledContextActive=false;timeStartBp=100;timeIntervalYears=200}
+function sourceChronologyLayerForLevel(){return {key:'source'}}
+function sourceChronologyLayers(){return [{key:'source'}]}
+function renderLayerControls(){}function renderMapState(){}
+"""
+        + preset
+        + """
+applyLayerPreset('evidence');const evidence={modeledContextActive,timeStartBp,timeIntervalYears,layers:[...activeLayerKeys]};
+modeledContextActive=true;timeStartBp=400;timeIntervalYears=50;applyLayerPreset('context');
+const context={modeledContextActive,timeStartBp,timeIntervalYears,layers:[...activeLayerKeys]};
+modeledContextActive=true;timeStartBp=400;timeIntervalYears=50;applyLayerPreset('all');
+console.log(JSON.stringify({evidence,context,all:{modeledContextActive,timeStartBp,timeIntervalYears,layers:[...activeLayerKeys]}}));
+"""
+    )
+    assert observed == {
+        "evidence": {
+            "modeledContextActive": False,
+            "timeStartBp": 100,
+            "timeIntervalYears": 200,
+            "layers": ["source"],
+        },
+        "context": {
+            "modeledContextActive": False,
+            "timeStartBp": 100,
+            "timeIntervalYears": 200,
+            "layers": ["source", "modeled"],
+        },
+        "all": {
+            "modeledContextActive": False,
+            "timeStartBp": 100,
+            "timeIntervalYears": 200,
+            "layers": ["source", "modeled"],
+        },
+    }
