@@ -879,6 +879,9 @@ def test_workflow_routes_spatial_normalization_bounds() -> None:
     selected = (
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_predictions.py",
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_producer.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_score_correction.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_published_score_correction.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_metric_enclosures.py",
     )
     for changed in (
         *selected,
@@ -893,6 +896,21 @@ def test_workflow_routes_spatial_normalization_bounds() -> None:
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/validation.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
         "reports/science/pollen-reconstruction/spatial-field-forward/protocol.json",
+        "reports/science/pollen-reconstruction/spatial-field-forward/README.md",
+        "reports/science/pollen-reconstruction/spatial-field-forward/result.json",
+        "reports/science/pollen-reconstruction/spatial-field-forward/scores.csv",
+        "reports/science/pollen-reconstruction/spatial-field-forward/corrected-scores.csv",
+        "reports/science/pollen-reconstruction/spatial-field-forward/corrected-summary.json",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/manifest.json",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-003.json",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+        "data/neotoma/review/relational_baseline.json",
+        "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
+        "docs/report/regions/nordic/author-target-pollen/inputs/metadata-DK.json.gz",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/landclim_parameters.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_static_basin/sources.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py",
     ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
     steps = document["jobs"]["delivery-preflight-tests"]["steps"]
