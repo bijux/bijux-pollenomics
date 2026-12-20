@@ -139,26 +139,31 @@ function atlasSearchDeclared() {
   if (compatibility.search_index_abi !== ATLAS_SEARCH_ABI) staticAtlasFailure('unsupported search ABI');
   return true;
 }
-function preparePublishedSearch() {
+function preparePublishedSearch(entries = visiblePointEntries) {
   if (STATIC_ATLAS_INLINE || !atlasSearchDeclared()) {
     atlasVisibleSearch = null; return;
   }
-  const published = atlasPublishedSearch(STATIC_ATLAS_CHUNKS.indexes, STATIC_ATLAS_CHUNKS.provenance.layers);
-  atlasVisibleSearch = atlasPrepareVisibleSearch(published, visiblePointEntries, feature => staticAtlasSearchFeatureKeys.get(feature), featureTimeLabel);
+  atlasVisibleSearch = null;
+  const index = STATIC_ATLAS_CHUNKS.indexes;
+  for (const field of ['scope_slug', 'version', 'build_id']) {
+    if (typeof STATIC_ATLAS_BOOTSTRAP[field] !== 'string' || index?.[field] !== STATIC_ATLAS_BOOTSTRAP[field] || STATIC_ATLAS_CHUNKS.provenance?.[field] !== STATIC_ATLAS_BOOTSTRAP[field]) staticAtlasFailure(`search ${field} differs from the selected publication`);
+  }
+  const published = atlasPublishedSearch(index, STATIC_ATLAS_CHUNKS.provenance.layers);
+  atlasVisibleSearch = atlasPrepareVisibleSearch(published, entries, feature => staticAtlasSearchFeatureKeys.get(feature), featureTimeLabel);
   searchCount.dataset.normalizationFallbackCount = String(atlasVisibleSearch.normalizationFallbackCount);
   searchCount.dataset.runtimeRepresentationCount = String(atlasVisibleSearch.runtimeRepresentationCount);
 }
-function publishedSearchResults(query) {
-  if (STATIC_ATLAS_INLINE || !atlasSearchDeclared()) return visiblePointEntries.filter(({layer, feature}) => atlasSearchText(layer, feature, featureTimeLabel).includes(query)).slice(0, 12);
+function publishedSearchResults(query, entries = visiblePointEntries) {
+  if (STATIC_ATLAS_INLINE || !atlasSearchDeclared()) return entries.filter(({layer, feature}) => atlasSearchText(layer, feature, featureTimeLabel).includes(query)).slice(0, 12);
   if (!atlasVisibleSearch && !visiblePointEntries.length) return [];
   if (!atlasVisibleSearch) staticAtlasFailure('published search selection is not prepared');
   return atlasLookupSearch(atlasVisibleSearch, query);
 }
 
-function publishedSearchCounts() {
+function publishedSearchCounts(entries = visiblePointEntries) {
   if (STATIC_ATLAS_INLINE || !atlasSearchDeclared()) {
-    const focalCount = visiblePointEntries.filter(({neighborContext}) => !neighborContext).length;
-    return {focalCount, neighborCount:visiblePointEntries.length - focalCount};
+    const focalCount = entries.filter(({neighborContext}) => !neighborContext).length;
+    return {focalCount, neighborCount:entries.length - focalCount};
   }
   if (!atlasVisibleSearch && !visiblePointEntries.length) return {focalCount:0,neighborCount:0};
   if (!atlasVisibleSearch) staticAtlasFailure('published search selection is not prepared');

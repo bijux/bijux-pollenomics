@@ -201,8 +201,8 @@ def test_real_writer_codec_and_search_renderer_preserve_visible_substrings(
         + r"""
 const assert=require('node:assert/strict');
 function staticAtlasFailure(message){throw new Error(message)}
-const STATIC_ATLAS_INLINE=false, STATIC_ATLAS_BOOTSTRAP=data.bootstrap;
-const STATIC_ATLAS_CHUNKS={indexes:data.index,edges:data.edges,provenance:{layers:data.points.map((layer,layer_index)=>({layer_kind:'point',layer_index,layer,feature_count:layer.features.length}))}};
+let STATIC_ATLAS_INLINE=false; const STATIC_ATLAS_BOOTSTRAP=data.bootstrap;
+const STATIC_ATLAS_CHUNKS={indexes:data.index,edges:data.edges,provenance:{scope_slug:data.index.scope_slug,version:data.index.version,build_id:data.index.build_id,layers:data.points.map((layer,layer_index)=>({layer_kind:'point',layer_index,layer,feature_count:layer.features.length}))}};
 function visibleGovernedEdges(){return STATIC_ATLAS_CHUNKS.edges.records;}
 const staticAtlasSearchFeatureKeys=new WeakMap(),staticAtlasLoadedAssets=new Set(),ALL_LAYERS=data.points,activeLayerKeys=new Set();
 let visiblePointEntries=data.points.flatMap((layer,i)=>layer.features.map((feature,j)=>{staticAtlasSearchFeatureKeys.set(feature,`d:${i}:${j}`);return {layer,feature,neighborContext:j===1}}));
@@ -212,7 +212,7 @@ function featureTimeDescriptor(feature){return {label:'Chronology context',value
 function escapeHtml(value){return String(value)}
 function featureCoordinatePair(feature){return feature}
 function focusPointAtVisibleIndex(index){focused=index};function setSearchOpen(){};
-const map={flyTo(){},getZoom(){return 5}},window={setTimeout(){}},reducedMotionQuery={matches:false};
+const map={_loaded:true,getBounds(){return {contains(){return true}}},flyTo(){},getZoom(){return 5}},window={setTimeout(){}},reducedMotionQuery={matches:false};
 const mapElement={busy:'false',getAttribute(){return this.busy}},emptyState={dataset:{reason:'not_empty'}};
 const document={getElementById(){return mapElement}};
 """
@@ -242,9 +242,23 @@ assert.match(searchCount.textContent,/pending/);assert.equal(searchResults.hidde
 mapElement.busy='false';emptyState.dataset.reason='loading_unavailable';buildSearchResults();
 assert.match(searchCount.textContent,/unavailable/);assert.equal(searchResults.hidden,true);
 visiblePointEntries=initialEntries;emptyState.dataset.reason='not_empty';preparePublishedSearch();buildSearchResults();
-assert.doesNotMatch(searchCount.textContent,/pending|unavailable/);atlasVisibleSearch=null;
+assert.doesNotMatch(searchCount.textContent,/pending|unavailable/);
+const originalBuild=STATIC_ATLAS_BOOTSTRAP.build_id;
+STATIC_ATLAS_BOOTSTRAP.build_id='another-publication';
+assert.throws(()=>preparePublishedSearch(),/publication/);assert.equal(atlasVisibleSearch,null);
+buildSearchResults();assert.match(searchCount.textContent,/unavailable/);assert.equal(searchResults.hidden,true);
+STATIC_ATLAS_BOOTSTRAP.build_id=originalBuild;
+STATIC_ATLAS_CHUNKS.provenance.build_id='another-publication';
+assert.throws(()=>preparePublishedSearch(),/selected publication/);
+assert.equal(atlasVisibleSearch,null);
+STATIC_ATLAS_CHUNKS.provenance.build_id=originalBuild;preparePublishedSearch();buildSearchResults();
+assert.doesNotMatch(searchCount.textContent,/unavailable/);atlasVisibleSearch=null;
 const restoredPublished=atlasPublishedSearch(STATIC_ATLAS_CHUNKS.indexes,STATIC_ATLAS_CHUNKS.provenance.layers);
 for(const [key,posting] of restoredPublished.postings){assert.equal(posting instanceof Set,false);assert.equal(Object.isFrozen(posting),true);assert.deepEqual([...posting],data.index.text_search_index[key]);}
+searchInput.value='a';buildSearchResults();
+assert.ok(visiblePointEntries.filter(({layer,feature})=>`${feature.title||''} ${feature.subtitle||''} ${feature.country||''} ${layer.label||''} ${featureTimeLabel(feature)}`.toLowerCase().includes('a')).length>12);
+assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 displayed results \(maximum 12\)/);
+STATIC_ATLAS_INLINE=true;buildSearchResults();assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 displayed results \(maximum 12\)/);STATIC_ATLAS_INLINE=false;atlasVisibleSearch=null;
 const completeVisible=visiblePointEntries;visiblePointEntries=[];assert.deepEqual(publishedSearchCounts(),{focalCount:0,neighborCount:0});assert.deepEqual(publishedSearchResults('early'),[]);visiblePointEntries=completeVisible;
 let cases=0;
 for(const subset of [visiblePointEntries,visiblePointEntries.filter((_,i)=>i%2===1),[...visiblePointEntries].reverse(),[visiblePointEntries[29],visiblePointEntries[10]]]){

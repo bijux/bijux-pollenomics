@@ -678,6 +678,7 @@ console.log(JSON.stringify({values,saturated,arity:helper.length,frozen:Object.i
     assert observed["arity"] == 1
     assert observed["privateKeys"] == [
         "acceptPart",
+        "activeNodeAssets",
         "consume",
         "mergeShards",
         "planNodeAssets",

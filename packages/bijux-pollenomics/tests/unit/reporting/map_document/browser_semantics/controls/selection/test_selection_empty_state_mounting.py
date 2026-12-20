@@ -173,8 +173,9 @@ def test_loading_and_failure_do_not_read_stale_ready_populations() -> None:
     )
     assert observed["loading"]["reason"] == "loading"
     assert observed["failed"]["reason"] == "loading_unavailable"
+    assert observed["loading"]["points"] == 7 and observed["loading"]["renders"] == 0
+    assert observed["failed"]["points"] == 0 and observed["failed"]["renders"] == 1
     for state in observed.values():
-        assert state["points"] == 7 and state["renders"] == 0
         assert state["untimedReads"] == 0
         assert "20 display" not in state["html"]
         assert "7 eligible" not in state["html"]

@@ -180,6 +180,7 @@ const searchInput={value:'Exact source'},searchClearButton={},searchCount={};
 const searchResults={querySelectorAll:()=>[{addEventListener(type,fn){click=fn}}]};
 const document={getElementById:()=>({getAttribute:()=> 'false'})};
 const emptyState={dataset:{reason:'not_empty'}};
+const viewportSearchEntries=()=>visiblePointEntries,preparePublishedSearch=()=>{};
 const publishedSearchCounts=()=>({focalCount:2,neighborCount:0});
 const publishedSearchResults=()=>[match];
 const featureTimeDescriptor=()=>null,escapeHtml=String;
@@ -218,7 +219,7 @@ def test_fit_and_reset_navigation_preserve_bounds_and_motion_preference(
         """
 const INITIAL_BOUNDS=[[54,10],[70,32]],calls=[];
 let mapViewReady=true,initialMapFitPending=false;
-const document={getElementById:()=>({getBoundingClientRect:()=>({left:0,top:0,right:1280,bottom:800})}),querySelector:()=>null};
+const document={getElementById:()=>({getAttribute:()=> 'false',getBoundingClientRect:()=>({left:0,top:0,right:1280,bottom:800})}),querySelector:()=>null};
 const topbarStatePill={textContent:'',setAttribute(){}};
 const selected=boundsKind==='missing'?null:{isValid:()=>boundsKind==='valid'};
 let reads=0;

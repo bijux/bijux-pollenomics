@@ -57,6 +57,7 @@ const first=loadIndexTransport(),second=loadIndexTransport();
         "crossOrigin": "anonymous",
         "methods": [
             "acceptPart",
+            "activeNodeAssets",
             "consume",
             "mergeShards",
             "planNodeAssets",

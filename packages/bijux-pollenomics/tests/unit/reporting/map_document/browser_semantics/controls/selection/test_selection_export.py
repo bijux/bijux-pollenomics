@@ -423,3 +423,108 @@ def test_malformed_transport_overhead_refuses_before_node_requests(
     )
     assert "transport overhead" in actual["error"]
     assert actual["requests"] == []
+
+
+def test_reopened_export_matches_full_published_selection_across_partitions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Compare actual reopened exports with all published source rows as multisets."""
+    from collections import Counter
+    from bijux_pollenomics.reporting.map_document.static_assets import nodes
+
+    (tmp_path / "whole").mkdir()
+    (tmp_path / "split").mkdir()
+    whole = publish(tmp_path / "whole", duplicate=True)
+    monkeypatch.setattr(nodes, "ATLAS_COMPRESSED_CHUNK_TARGET_BYTES", 1)
+    split = publish(tmp_path / "split", duplicate=True)
+    assert sum(r["domain"] == "nodes" for r in split["bootstrap"]["assets"]) > sum(
+        r["domain"] == "nodes" for r in whole["bootstrap"]["assets"]
+    )
+    action = r"""
+const exported=await exportResult(), expected=[];
+for(const row of STATIC_ATLAS_BOOTSTRAP.assets.filter(r=>r.domain==='nodes')){
+ if(!owner.isLoaded(row))await owner.loadAsset(row);
+ const data=owner.readAsset(row),layer=owner.layerForAsset(row);
+ data.features.forEach((feature,i)=>{
+  if(owner.featureSelected(layer,feature,row.layer_kind))expected.push({kind:row.layer_kind,key:row.layer_key,index:data.feature_indexes[i],feature});
+ });
+}
+const actual=exported.payload.layers.flatMap(layer=>layer.records.map(row=>({kind:layer.layer_kind,key:layer.layer_key,index:row.feature_index,feature:row.feature})));
+console.log(JSON.stringify({actual,expected}));
+"""
+
+    def counts(rows: list[dict[str, Any]]) -> Counter[str]:
+        return Counter(
+            json.dumps(row, sort_keys=True, ensure_ascii=False) for row in rows
+        )
+
+    first = observe(whole, action)
+    second = observe(split, action)
+    assert counts(first["actual"]) == counts(first["expected"])
+    assert counts(second["actual"]) == counts(second["expected"])
+    assert counts(first["actual"]) == counts(second["actual"])
+
+
+def test_reopened_retained_publication_export_matches_selected_source_roster() -> None:
+    """Reopen one bounded selection and compare every native source representation."""
+    from collections import Counter
+    import hashlib
+
+    root = Path(__file__).resolve().parents[9] / "docs/report/regions/nordic"
+    manifest_bytes = (root / "nordic_map_assets.json").read_bytes()
+    assert (
+        hashlib.sha256(manifest_bytes).hexdigest()
+        == "925faff2988d8e0fb8f8e297dbe3b2ff4b9a258062ec1bc71158d46bc965e542"
+    )
+    manifest = json.loads(manifest_bytes)
+    rows = cast(list[dict[str, Any]], normalize_asset_inventory(manifest["assets"]))
+    selected = [
+        row
+        for row in rows
+        if row["domain"] == "nodes" and row.get("layer_key") == "neotoma-pollen"
+    ]
+    context = [row for row in rows if row["domain"] in {"provenance", "edges"}]
+    assert selected and len(context) == 2
+    scripts = {}
+    decoded = {}
+    for row in [*selected, *context]:
+        raw = (root / row["path"]).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == row["sha256"]
+        if row["domain"] == "nodes":
+            scripts[row["asset_key"]] = raw.decode()
+        else:
+            decoded[row["domain"]] = decode_chunk_script(
+                raw,
+                expected_asset_key=row["asset_key"],
+                expected_payload_sha256=row["payload_sha256"],
+                expected_payload_encoding=row["payload_encoding"],
+                expected_decoded_byte_count=row["decoded_byte_count"],
+            )
+    retained = {
+        "bootstrap": {**manifest, "assets": rows},
+        "provenance": decoded["provenance"],
+        "edges": decoded["edges"]["records"],
+        "scripts": scripts,
+    }
+    result = observe(
+        retained,
+        r"""
+activeLayerKeys.clear();activeLayerKeys.add('neotoma-pollen');
+const exported=await exportResult(), expected=[];
+for(const row of STATIC_ATLAS_BOOTSTRAP.assets.filter(r=>r.domain==='nodes'&&r.layer_key==='neotoma-pollen')){
+ if(!owner.isLoaded(row))await owner.loadAsset(row);
+ const data=owner.readAsset(row),layer=owner.layerForAsset(row);
+ data.features.forEach((feature,i)=>{if(owner.featureSelected(layer,feature,row.layer_kind))expected.push({kind:row.layer_kind,key:row.layer_key,index:data.feature_indexes[i],feature})});
+}
+const actual=exported.payload.layers.flatMap(layer=>layer.records.map(row=>({kind:layer.layer_kind,key:layer.layer_key,index:row.feature_index,feature:row.feature})));
+console.log(JSON.stringify({actual,expected}));
+""",
+    )
+
+    def canonical(values: list[dict[str, Any]]) -> Counter[str]:
+        return Counter(
+            json.dumps(row, sort_keys=True, ensure_ascii=False) for row in values
+        )
+
+    assert result["actual"]
+    assert canonical(result["actual"]) == canonical(result["expected"])
