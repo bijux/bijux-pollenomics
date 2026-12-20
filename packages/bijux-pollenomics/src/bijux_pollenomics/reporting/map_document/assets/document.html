@@ -2074,7 +2074,7 @@
               <p class="topbar-note">__SCOPE_NOTE__</p>
             </div>
             <div class="map-actions">
-              <button id="fit-active" class="toolbar-button is-primary" type="button">Fit active</button>
+              <button id="fit-active" class="toolbar-button is-primary" type="button" title="Fit selected viewport-intersecting chunks and crossing-edge endpoints; this is not the complete selection.">Fit loaded selection</button>
               <button id="search-toggle" class="toolbar-button" type="button" aria-controls="topbar-search" aria-expanded="false">Search</button>
               <button id="panel-toggle" class="toolbar-button" type="button" aria-controls="sidebar" aria-expanded="false">← Show controls</button>
             </div>
@@ -2088,10 +2088,10 @@
           <div id="topbar-search" class="topbar-search" hidden>
             <label class="sr-only" for="search-input">Search points and sites</label>
             <div class="search-shell">
-              <input id="search-input" class="search-input" type="search" placeholder="Search points and sites by sample, locality, source, or country" aria-describedby="search-count">
+              <input id="search-input" class="search-input" type="search" placeholder="Search this map view by sample, locality, source, or country" aria-describedby="search-count">
               <button id="search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
             </div>
-            <div id="search-count" class="search-meta topbar-search-meta" aria-live="polite">Search points and sites</div>
+            <div id="search-count" class="search-meta topbar-search-meta" aria-live="polite">Search points and sites in this map view</div>
             <div id="search-results" class="search-results search-results--floating" hidden></div>
           </div>
         </div>
@@ -2609,6 +2609,7 @@ __NATIVE_LRA_SCRIPT_TAG__
       const staticAtlasInFlightAssets = new Map();
       let staticAtlasIndexTransport = null;
       let staticAtlasIndexTransportRequest = null;
+      let staticAtlasSelectedNodeKeys = new Set();
       const staticAtlasSearchFeatureKeys = new WeakMap();
       const STATIC_ATLAS_SCHEMAS = {
         provenance: ['atlas-provenance-chunk.v2', 'atlas-provenance-chunk.v3'],
@@ -3137,7 +3138,7 @@ __NATIVE_LRA_SCRIPT_TAG__
       function hydrateStaticAtlasLayers(layerKind) {
         const partsByLayer = new Map();
         STATIC_ATLAS_CHUNKS.nodes
-          .filter((part) => part.layer_kind === layerKind)
+          .filter((part) => part.layer_kind === layerKind && staticAtlasSelectedNodeKeys.has(part.asset_key))
           .forEach((part) => {
             const current = partsByLayer.get(part.layer_index) || [];
             part.features.forEach((feature, index) => {
@@ -4880,14 +4881,17 @@ __URL_STATE_CONTROLLER__
       }
       function requiredStaticAtlasNodeAssets(overhead) {
         if (STATIC_ATLAS_INLINE) return [];
-        return staticAtlasIndexTransport.planNodeAssets({edgeSelection: {STATIC_ATLAS_INLINE, STATIC_ATLAS_CHUNKS,
+        const options = {edgeSelection: {STATIC_ATLAS_INLINE, STATIC_ATLAS_CHUNKS,
             validateStaticAtlasEdgeAssets, visibleGovernedEdges, staticAtlasNodeSelectionNeeded,
             map, featureCoordinatePair, atlasEdgeIntersectsViewport},
           nodeNeeded: staticAtlasNodeSelectionNeeded, viewportNeeded: staticAtlasViewportNeeded,
           layerForRow: staticAtlasLayerForRow, isLoaded: key => staticAtlasLoadedAssets.has(key),
           indexes: staticAtlasIndexRows, overhead: overhead || staticAtlasIndexOverhead(staticAtlasIndexRows()),
           sourceSelection: layer => ({code: activeSourceChronologyCode, taxon: activeSourceChronologyTaxon,
-            preset: sourceChronologyPresetForSelection(layer, activeSourceChronologyPreset)})});
+            preset: sourceChronologyPresetForSelection(layer, activeSourceChronologyPreset)})};
+        const required = staticAtlasIndexTransport.planNodeAssets(options);
+        staticAtlasSelectedNodeKeys = new Set(staticAtlasIndexTransport.activeNodeAssets(options).map(row => row.asset_key));
+        return required;
       }
       function refreshStaticAtlasLayers() {
         if (STATIC_ATLAS_INLINE) return;
@@ -5752,10 +5756,24 @@ __URL_STATE_CONTROLLER__
           : true;
         if (!focusState || !activeLayerKeys.has(focusState.layerKey) || (focusState.kind === 'point' && !pointEntry) || !edgeVisible) {
           if (focusState?.kind === 'edge') {
-            focusState = null;
-            pendingEdgeFocus = null;
+            const relations = visibleGovernedEdges().filter(edge => edge.edge_id === focusState.edgeId);
+            const endpointStatus = relations.length === 1 ? ['source_record_id', 'target_record_id'].map(key => {
+              const recordId = relations[0][key];
+              const visible = visiblePointEntries.filter(entry => entry.feature.record_id === recordId).length;
+              const hints = STATIC_ATLAS_CHUNKS.edges?.endpoint_node_geometry?.[recordId];
+              const eligibleHints = Array.isArray(hints) ? hints.map(hint => STATIC_ATLAS_BOOTSTRAP.assets.find(row => row.domain === 'nodes' && row.asset_key === hint.asset_key)).filter(asset => asset && staticAtlasNodeSelectionNeeded(asset)) : [];
+              return {visible, deferred: visible === 0 && eligibleHints.length > 0
+                && eligibleHints.every(asset => !staticAtlasViewportNeeded(asset) && !staticAtlasSelectedNodeKeys.has(asset.asset_key))};
+            }) : [];
+            const deferredEndpoint = !STATIC_ATLAS_INLINE && activeLayerKeys.has(focusState.layerKey)
+              && endpointStatus.some(endpoint => endpoint.deferred)
+              && endpointStatus.every(endpoint => endpoint.visible === 1 || endpoint.deferred);
+            if (!deferredEndpoint) {
+              focusState = null;
+              pendingEdgeFocus = null;
+              activeFocusTab = 'overview';
+            }
             edgeFocusLoadState.request++;
-            activeFocusTab = 'overview';
             focusCopyLinkButton.disabled = true;
             focusExportButton.disabled = true;
           }
@@ -7473,8 +7491,9 @@ async function openSourceResources(selection = {}) {
       }
       function updateStats() {
         const enabledLayers = ALL_LAYERS.filter((layer) => activeLayerKeys.has(layer.key)).length;
-        const focalPoints = visiblePointEntries.filter(({ neighborContext }) => !neighborContext);
-        const neighborCount = visiblePointEntries.length - focalPoints.length;
+        const viewportEntries = viewportSearchEntries();
+        const focalPoints = viewportEntries.filter(({ neighborContext }) => !neighborContext);
+        const neighborCount = viewportEntries.length - focalPoints.length;
         const visibleAnimalCount = focalPoints.filter(({ layer }) => isAnimalLayer(layer)).length;
         const timedVisiblePoints = focalPoints.filter(({ layer, feature }) => layer.applies_time_filter && featureTimeWindow(feature)).length;
         const timedVisiblePolygons = POLYGON_LAYERS.reduce((count, layer) => {
@@ -7485,9 +7504,8 @@ async function openSourceResources(selection = {}) {
             return featureTimeWindow(properties) && polygonFeatureVisible(layer, properties);
           }).length;
         }, 0);
-        const timedVisibleCount = timedVisiblePoints + timedVisiblePolygons;
         let timeRecordSummary = TIME_HAS_DATA
-          ? `${timedVisibleCount} time-aware records are visible in the active BP window.`
+          ? `${timedVisiblePoints} time-aware points in this view and ${timedVisiblePolygons} loaded time-aware polygon records match the active BP window.`
           : 'No time-aware records are available for BP filtering.';
         if (TIME_HAS_DATA && !timeFilterUsesFullExtent()) {
           const untimedExclusion = genericUntimedExclusion();
@@ -7503,14 +7521,22 @@ async function openSourceResources(selection = {}) {
           : timeRecordSummary;
         const visiblePolygonLayers = renderedPolygonLayers.length;
         selectionReadout.textContent = neighborCount
-          ? `${focalPoints.length} focal ${focalPoints.length === 1 ? 'point' : 'points'} · ${neighborCount} labeled neighbor context · ${visibleAnimalCount} animal · ${visiblePolygonLayers} overlays`
-          : `${focalPoints.length} points · ${visibleAnimalCount} animal · ${visiblePolygonLayers} overlays`;
+          ? `${focalPoints.length} focal ${focalPoints.length === 1 ? 'point' : 'points'} · ${neighborCount} labeled neighbor context · ${visibleAnimalCount} animal · ${visiblePolygonLayers} loaded overlay layers`
+          : `${focalPoints.length} points · ${visibleAnimalCount} animal · ${visiblePolygonLayers} loaded overlay layers`;
         selectionReadout.dataset.governedEdgeEligibility = String(GOVERNED_EDGE_ELIGIBILITY_COUNT);
         selectionReadout.dataset.visibleGovernedEdges = String(renderedEdgeLayers.length);
         topbarStatePill.textContent = `${activeCountries.size} countries · ${enabledLayers} layers · ${focalPoints.length} visible ${focalPoints.length === 1 ? 'point' : 'points'}`;
         countrySummary.textContent = activeCountries.size === COUNTRIES.length ? 'All countries visible' : activeCountries.size ? `${activeCountries.size} countries active` : 'No countries active';
       }
       __SEARCH_INDEX_CONTROLLER__
+      function viewportSearchEntries() {
+        if (!map._loaded) return [];
+        const bounds = map.getBounds();
+        return visiblePointEntries.filter(({feature}) => {
+          const point = featureCoordinatePair(feature);
+          return point && bounds.contains([point.latitude, point.longitude]);
+        });
+      }
       function buildSearchResults() {
         const query = searchInput.value.trim().toLowerCase();
         searchClearButton.hidden = !query;
@@ -7523,19 +7549,28 @@ async function openSourceResources(selection = {}) {
           searchResults.innerHTML = '';
           return;
         }
-        const {focalCount, neighborCount} = publishedSearchCounts();
-        if (!query) {
-          searchCount.textContent = neighborCount
-            ? `${focalCount} focal ${focalCount === 1 ? 'point' : 'points'} and sites · ${neighborCount} labeled neighbor context`
-            : `${focalCount} visible points and sites`;
+        const entries = viewportSearchEntries();
+        try {
+          preparePublishedSearch(entries);
+        } catch (_error) {
+          searchCount.textContent = 'Search is unavailable because its publication identity could not be verified.';
           searchResults.hidden = true;
           searchResults.innerHTML = '';
           return;
         }
-        const matches = publishedSearchResults(query);
+        const {focalCount, neighborCount} = publishedSearchCounts(entries);
+        if (!query) {
+          searchCount.textContent = neighborCount
+            ? `${focalCount} focal ${focalCount === 1 ? 'point' : 'points'} and sites in this map view · ${neighborCount} labeled neighbor context`
+            : `${focalCount} points and sites in this map view`;
+          searchResults.hidden = true;
+          searchResults.innerHTML = '';
+          return;
+        }
+        const matches = publishedSearchResults(query, entries);
         searchCount.textContent = neighborCount
-          ? `${matches.length} matches · ${focalCount} focal visible · ${neighborCount} neighbor context`
-          : `${matches.length} matches · ${focalCount} visible`;
+          ? `${matches.length} displayed results (maximum 12) · ${focalCount} focal visible · ${neighborCount} neighbor context`
+          : `${matches.length} displayed results (maximum 12) · ${focalCount} visible`;
         searchResults.hidden = false;
         searchResults.innerHTML = matches.map(({ layer, feature, neighborContext }, index) => {
           const timeDescriptor = featureTimeDescriptor(feature);
@@ -7582,6 +7617,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
         edgeFocusLoadState.generation = generation;
         retainedNeighborRecordCountries = atlasRetainedNeighborRecordCountries(visibleGovernedEdges(), activeCountries);
         topbarStatePill.textContent = 'Loading selected evidence…';
+        selectionReadout.textContent = 'Selected evidence loading…';
         topbarStatePill.setAttribute('aria-live', 'polite');
         document.getElementById('map').setAttribute('aria-busy', 'true');
         renderSelectionEmptyStatePanel('loading');
@@ -7610,6 +7646,8 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
           if (pendingEdgeFocus) await restoreEdgeFocus(pendingEdgeFocus);
         } catch (error) {
           if (generation !== staticAtlasLoadGeneration) return false;
+          removeRenderedLayers();
+          selectionReadout.textContent = 'Selected evidence unavailable';
           topbarStatePill.textContent = error instanceof Error ? error.message : 'Static atlas selection failed to load.';
           topbarStatePill.setAttribute('role', 'alert');
           renderSelectionEmptyStatePanel('unavailable');
@@ -7641,7 +7679,6 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
         renderControlPanelSummary();
         updateStats();
         renderEvidenceDisplayPanel();
-        preparePublishedSearch();
         buildSearchResults();
         renderFocusCard();
         syncPresetButtons();
@@ -8245,6 +8282,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
         if (topbarStatePill.textContent === 'Fit unavailable: the map has no usable area.') topbarStatePill.textContent = 'Map view fitted.';
       }
       function fitToActive() {
+        if (document.getElementById('map').getAttribute('aria-busy') === 'true') return;
         const bounds = activeBounds();
         if (bounds && bounds.isValid()) fitMapBounds(bounds);
       }

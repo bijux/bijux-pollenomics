@@ -467,16 +467,20 @@ globalThis.BijuxPollenomicsIndexTransport = Object.freeze({
       }
       return result;
     }
-    function planNodeAssets({endpointKeys, edgeSelection, nodeNeeded, viewportNeeded, layerForRow, isLoaded, indexes, overhead, sourceSelection}) {
+    function activeNodeAssets({endpointKeys, edgeSelection, nodeNeeded, viewportNeeded, layerForRow, sourceSelection}) {
       if (edgeSelection !== undefined) endpointKeys = requiredStaticAtlasEdgeNodeKeys(edgeSelection);
       const routes = new Map();
-      const required = STATIC_ATLAS_BOOTSTRAP.assets.filter(row => {
-        if (row.domain !== 'nodes' || isLoaded(row.asset_key) || !nodeNeeded(row)) return false;
+      return STATIC_ATLAS_BOOTSTRAP.assets.filter(row => {
+        if (row.domain !== 'nodes' || !nodeNeeded(row)) return false;
         const layer = layerForRow(row);
         if (!routes.has(layer.key)) routes.set(layer.key, sourceFacetAssets(layer, layer.semantic_role === 'source_chronology_context' ? sourceSelection(layer) : null));
         const selected = routes.get(layer.key);
         return endpointKeys.has(row.asset_key) || ((selected === null || selected.has(row.asset_key)) && viewportNeeded(row));
       });
+    }
+    function planNodeAssets(options) {
+      const {isLoaded, indexes, overhead} = options;
+      const required = activeNodeAssets(options).filter(row => !isLoaded(row.asset_key));
       if (Object.hasOwn(STATIC_ATLAS_BOOTSTRAP.compatibility || {}, 'search_index_abi')) {
         if (STATIC_ATLAS_BOOTSTRAP.compatibility.search_index_abi !== 'atlas-substring-postings.v1') staticAtlasFailure('unsupported search ABI');
         const rows = indexes();
@@ -489,6 +493,6 @@ globalThis.BijuxPollenomicsIndexTransport = Object.freeze({
       if (bytes > staticAtlasNonnegativeInteger(STATIC_ATLAS_BOOTSTRAP.budgets.interaction_max_bytes, 'interaction byte budget')) staticAtlasFailure(`selection requires ${bytes} bytes, above the interaction budget`);
       return required;
     }
-    return Object.freeze({searchGrams, validatePayload, mergeShards: staticAtlasMergeIndexShards, acceptPart, consume, planNodeAssets});
+    return Object.freeze({searchGrams, validatePayload, mergeShards: staticAtlasMergeIndexShards, acceptPart, consume, activeNodeAssets, planNodeAssets});
   }
 });

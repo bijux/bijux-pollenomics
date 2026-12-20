@@ -32,7 +32,7 @@ const topbar={hidden:fixture.topbarHidden??false,
  getBoundingClientRect:()=>topbarRect,
  getClientRects:()=>fixture.topbarLayout===false?[]:[topbarRect]};
 const document={querySelectorAll:()=>[],
- getElementById:()=>({getBoundingClientRect:()=>mapRect}),
+ getElementById:()=>({getBoundingClientRect:()=>mapRect,getAttribute:()=>fixture.busy?'true':'false'}),
  querySelector:selector=>selector==='.map-topbar'?(fixture.topbar?topbar:null):(fixture.absent?null:status)};
 function getComputedStyle(element){return {display:'grid',visibility:'visible',opacity:'1',...(element===topbar?fixture.topbarStyle:fixture.style)}}
 const currentBasemap='none',INITIAL_BOUNDS=[[54,10],[70,32]],calls=[];
@@ -312,3 +312,9 @@ snapshots.push({calls:calls.slice(),pending:initialMapFitPending});visible=true;
         "calls": [initialize, invalidate, invalidate, fit, invalidate],
         "message": "Map view fitted.",
     }
+
+
+def test_fit_refuses_previous_bounds_while_new_selection_is_loading() -> None:
+    observed = _fit(geometry={"busy": True})
+    assert observed["calls"] == []
+    assert observed["unchanged"] is True
