@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2053](https://github.com/bijux/bijux-pollenomics/pull/2053) — animal normalization cohort identities
+
+- Align stale materialization expectations with the source cohort and compare regenerated stable IDs with retained species projections.
+- Complete [#1412](https://github.com/bijux/bijux-pollenomics/issues/1412); source-row identities do not establish independent animals or scientific admission.
+
 ### [#2052](https://github.com/bijux/bijux-pollenomics/pull/2052) — Dalmutladdo local pine evidence
 
 - Bind reported Neotoma pine stomata to their source sample owners, chronology and conditional regional panel windows.
