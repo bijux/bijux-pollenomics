@@ -3527,3 +3527,14 @@ def test_ordered_love_support_runs_with_its_source_inputs() -> None:
     for path in (*selected, *inputs):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
     assert all(path in gate.CONSUMER_ARGS for path in selected)
+
+
+def test_weighted_cancellation_consumers_remain_selected() -> None:
+    """Require both the compiled witness and independent common-scale control."""
+    module = "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution"
+    path = module.replace(".", "/") + ".py"
+    assert path in gate.CONSUMER_ARGS
+    checker_test = (module, "test_retained_matched_cancellation_with_compiled_checker")
+    scale_test = (module, "test_retained_cohort_has_one_exact_weight_and_taxon_scale")
+    assert checker_test in gate.REQUIRED_CHECKER_TESTS
+    assert scale_test in gate.REQUIRED_CONSUMER_TESTS
