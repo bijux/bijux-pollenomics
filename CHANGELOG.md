@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2045](https://github.com/bijux/bijux-pollenomics/pull/2045) — covariance certification budget ordering
+
+- Document and test ring and taxon traversal under shared covariance certification budgets while preserving numerical policy and limits.
+- Complete [#1939](https://github.com/bijux/bijux-pollenomics/issues/1939); controlled synthetic results do not establish historical or biological effects.
+
 ### [#2044](https://github.com/bijux/bijux-pollenomics/pull/2044) — animal atlas export semantics
 
 - Define the candidate CSV as display-only and its versioned JSON companion as the structured representation, with identity and non-atomic publication checks.
