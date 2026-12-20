@@ -1,7 +1,7 @@
 """Characterize request, allocation and source-draw endpoint contracts."""
 
-from dataclasses import replace
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
