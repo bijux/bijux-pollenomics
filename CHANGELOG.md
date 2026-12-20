@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2103](https://github.com/bijux/bijux-pollenomics/pull/2103) — Dags Mosse chronology controls
+
+- Compare the unit-referenced chronology controls and document the laboratory series' separate depth references.
+- Complete [#1128](https://github.com/bijux/bijux-pollenomics/issues/1128); retain unavailable ages, source crosswalk and datum qualifications.
+
 ### [#2102](https://github.com/bijux/bijux-pollenomics/pull/2102) — shared productivity reconciliation
 
 - Certify represented shared-productivity bounds and a synthetic transport obstruction against qualified source accounts.
