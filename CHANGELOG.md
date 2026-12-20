@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2088](https://github.com/bijux/bijux-pollenomics/pull/2088) — sample owner deletion sensitivity
+
+- Prove and check occurrence and owner deletion contrasts against source-bound BÖKE sample inputs.
+- Complete [#1226](https://github.com/bijux/bijux-pollenomics/issues/1226); retain represented-input, source and floating-point qualifications.
+
 ### [#2087](https://github.com/bijux/bijux-pollenomics/pull/2087) — laminar covariance feasibility
 
 - Prove conditional real-vector forest feasibility and exercise constructive, retained-row and finite-draw controls.
