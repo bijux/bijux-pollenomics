@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ import pytest
 
 from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
     authored_reader,
+    load_routes,
     parse_routes,
     render_route,
     verified_authored_reader,
@@ -21,6 +23,44 @@ from bijux_pollenomics.reporting.presentation.report_portal.scientific_qualifica
     parse_qualification,
     validate_evidence,
 )
+
+
+def _merged_prose_numbers(value: str) -> bool:
+    """Detect the observed fused quantifiers without splitting native identifiers."""
+    return (
+        re.search(
+            r"\b(?:partitions|into|across|all|and|current)\d"
+            r"|\b\d+(?:normalized|mapped|excluded|geometry|raw|taxon|request|negative)",
+            value,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["partitions1482 normalized records", "all78 raw rings", "605negative taxon cells"],
+)
+def test_known_fused_scientific_prose_is_detected(value: str) -> None:
+    assert _merged_prose_numbers(value)
+
+
+def test_scientific_identifiers_are_not_treated_as_fused_prose() -> None:
+    assert not _merged_prose_numbers("BER11_L, TW5 and PRJEB30282; 30 taxa")
+
+
+def test_named_qualification_fields_separate_quantities_and_prose() -> None:
+    routes = load_routes()
+    for name in (
+        "docs/report/animal_atlas_exclusion_report.md",
+        "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/README.md",
+    ):
+        qualification = routes[name].qualification
+        assert qualification is not None
+        assert all(
+            not _merged_prose_numbers(value) for _, value in qualification.fields
+        )
 
 
 def record(root: Path) -> tuple[bytes, dict[str, Any]]:
