@@ -1,0 +1,2794 @@
+{
+  "schema_version": "sambosjon-published-age-correspondence.v1",
+  "published_event": "SAMBOTOT",
+  "published_id": "573",
+  "published_source_doi": "10.1594/PANGAEA.804596",
+  "published_license": "CC-BY-3.0",
+  "published_acquisition_custody": "not_established",
+  "selected_samples": 111,
+  "samples_with_all_fields_within_half_year": 111,
+  "rows": [
+    {
+      "sample_id": "neotoma:sample:398352",
+      "source_depth_cm": "2.5",
+      "selected_age_claim_id": "neotoma:age-claim:153330ba56ec2b3fc28aa8eb:1",
+      "published_table_line": 18105,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "0.96422",
+        "Age min [ka]": "0.81264",
+        "Age max [ka]": "1.12764"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "964",
+        "younger_cal_bp": "813",
+        "older_cal_bp": "1128"
+      },
+      "nominal_bin_id": "1",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "11/50",
+        "younger_cal_bp": "9/25",
+        "older_cal_bp": "9/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398353",
+      "source_depth_cm": "7.5",
+      "selected_age_claim_id": "neotoma:age-claim:7b00ab9952b928a9f4e22603:1",
+      "published_table_line": 18106,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "0.97725",
+        "Age min [ka]": "0.83928",
+        "Age max [ka]": "1.13028"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "977",
+        "younger_cal_bp": "839",
+        "older_cal_bp": "1130"
+      },
+      "nominal_bin_id": "1",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/4",
+        "younger_cal_bp": "7/25",
+        "older_cal_bp": "7/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398354",
+      "source_depth_cm": "12.5",
+      "selected_age_claim_id": "neotoma:age-claim:5e62cbd8a86f069f8cee153b:1",
+      "published_table_line": 18107,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "0.99029",
+        "Age min [ka]": "0.86573",
+        "Age max [ka]": "1.13273"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "990",
+        "younger_cal_bp": "866",
+        "older_cal_bp": "1133"
+      },
+      "nominal_bin_id": "1",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "29/100",
+        "younger_cal_bp": "27/100",
+        "older_cal_bp": "27/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398355",
+      "source_depth_cm": "17.5",
+      "selected_age_claim_id": "neotoma:age-claim:5e5cd1b8a825c7eeec70c1bb:1",
+      "published_table_line": 18108,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.00332",
+        "Age min [ka]": "0.89093",
+        "Age max [ka]": "1.13693"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1003",
+        "younger_cal_bp": "891",
+        "older_cal_bp": "1137"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "8/25",
+        "younger_cal_bp": "7/100",
+        "older_cal_bp": "7/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398356",
+      "source_depth_cm": "22.5",
+      "selected_age_claim_id": "neotoma:age-claim:5727efac58d37d170bc3020d:1",
+      "published_table_line": 18109,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.01636",
+        "Age min [ka]": "0.91482",
+        "Age max [ka]": "1.13982"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1016",
+        "younger_cal_bp": "915",
+        "older_cal_bp": "1140"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/25",
+        "younger_cal_bp": "9/50",
+        "older_cal_bp": "9/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398357",
+      "source_depth_cm": "27.5",
+      "selected_age_claim_id": "neotoma:age-claim:53597ede95e2d3d7d277dc4c:1",
+      "published_table_line": 18110,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.02939",
+        "Age min [ka]": "0.93730",
+        "Age max [ka]": "1.14530"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1029",
+        "younger_cal_bp": "937",
+        "older_cal_bp": "1145"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "39/100",
+        "younger_cal_bp": "3/10",
+        "older_cal_bp": "3/10"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398358",
+      "source_depth_cm": "32.5",
+      "selected_age_claim_id": "neotoma:age-claim:f3d60594d274fdab5bda9dae:1",
+      "published_table_line": 18111,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.04249",
+        "Age min [ka]": "0.95729",
+        "Age max [ka]": "1.15029"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1042",
+        "younger_cal_bp": "957",
+        "older_cal_bp": "1150"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "49/100",
+        "younger_cal_bp": "29/100",
+        "older_cal_bp": "29/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398359",
+      "source_depth_cm": "37.5",
+      "selected_age_claim_id": "neotoma:age-claim:9b5f6751d0bc622942db4c95:1",
+      "published_table_line": 18112,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.05596",
+        "Age min [ka]": "0.97488",
+        "Age max [ka]": "1.15788"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1056",
+        "younger_cal_bp": "975",
+        "older_cal_bp": "1158"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/25",
+        "younger_cal_bp": "3/25",
+        "older_cal_bp": "3/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398360",
+      "source_depth_cm": "42.5",
+      "selected_age_claim_id": "neotoma:age-claim:89dfa9f6ae65869cec44897e:1",
+      "published_table_line": 18113,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.07018",
+        "Age min [ka]": "0.99112",
+        "Age max [ka]": "1.16612"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1070",
+        "younger_cal_bp": "991",
+        "older_cal_bp": "1166"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "1;2",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/50",
+        "younger_cal_bp": "3/25",
+        "older_cal_bp": "3/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398361",
+      "source_depth_cm": "47.5",
+      "selected_age_claim_id": "neotoma:age-claim:4f2b7bb6d238004f539c10fd:1",
+      "published_table_line": 18114,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.08553",
+        "Age min [ka]": "1.00687",
+        "Age max [ka]": "1.17587"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1086",
+        "younger_cal_bp": "1007",
+        "older_cal_bp": "1176"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "47/100",
+        "younger_cal_bp": "13/100",
+        "older_cal_bp": "13/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398362",
+      "source_depth_cm": "52.5",
+      "selected_age_claim_id": "neotoma:age-claim:e62debacdddfb15e1dd003de:1",
+      "published_table_line": 18115,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.10238",
+        "Age min [ka]": "1.02303",
+        "Age max [ka]": "1.18703"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1102",
+        "younger_cal_bp": "1023",
+        "older_cal_bp": "1187"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/50",
+        "younger_cal_bp": "3/100",
+        "older_cal_bp": "3/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398363",
+      "source_depth_cm": "57.5",
+      "selected_age_claim_id": "neotoma:age-claim:4fcc4b834f6dae1ef292ea51:1",
+      "published_table_line": 18116,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.12110",
+        "Age min [ka]": "1.04225",
+        "Age max [ka]": "1.20325"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1121",
+        "younger_cal_bp": "1042",
+        "older_cal_bp": "1203"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/10",
+        "younger_cal_bp": "1/4",
+        "older_cal_bp": "1/4"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398364",
+      "source_depth_cm": "62.5",
+      "selected_age_claim_id": "neotoma:age-claim:7a1865dfd1a50370ef75332b:1",
+      "published_table_line": 18117,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.14208",
+        "Age min [ka]": "1.06199",
+        "Age max [ka]": "1.22499"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1142",
+        "younger_cal_bp": "1062",
+        "older_cal_bp": "1225"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "2/25",
+        "younger_cal_bp": "1/100",
+        "older_cal_bp": "1/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398365",
+      "source_depth_cm": "67.5",
+      "selected_age_claim_id": "neotoma:age-claim:dd3cf9da26c22d0e901a499e:1",
+      "published_table_line": 18118,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.16567",
+        "Age min [ka]": "1.08461",
+        "Age max [ka]": "1.25061"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1166",
+        "younger_cal_bp": "1085",
+        "older_cal_bp": "1251"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "33/100",
+        "younger_cal_bp": "39/100",
+        "older_cal_bp": "39/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398366",
+      "source_depth_cm": "72.5",
+      "selected_age_claim_id": "neotoma:age-claim:f7407f86226199fc10c4003e:1",
+      "published_table_line": 18119,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.19215",
+        "Age min [ka]": "1.11238",
+        "Age max [ka]": "1.28038"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1192",
+        "younger_cal_bp": "1112",
+        "older_cal_bp": "1280"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "3/20",
+        "younger_cal_bp": "19/50",
+        "older_cal_bp": "19/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398367",
+      "source_depth_cm": "77.5",
+      "selected_age_claim_id": "neotoma:age-claim:eecfe3da8fc61286c9b86c66:1",
+      "published_table_line": 18120,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.22177",
+        "Age min [ka]": "1.14314",
+        "Age max [ka]": "1.31314"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1222",
+        "younger_cal_bp": "1143",
+        "older_cal_bp": "1313"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "23/100",
+        "younger_cal_bp": "7/50",
+        "older_cal_bp": "7/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398368",
+      "source_depth_cm": "82.5",
+      "selected_age_claim_id": "neotoma:age-claim:540e66cd08dd654ec93df848:1",
+      "published_table_line": 18121,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.25481",
+        "Age min [ka]": "1.17749",
+        "Age max [ka]": "1.34649"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1255",
+        "younger_cal_bp": "1177",
+        "older_cal_bp": "1346"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/100",
+        "younger_cal_bp": "49/100",
+        "older_cal_bp": "49/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398369",
+      "source_depth_cm": "87.5",
+      "selected_age_claim_id": "neotoma:age-claim:b07b741db03d3c7eaa6e797a:1",
+      "published_table_line": 18122,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.29151",
+        "Age min [ka]": "1.21669",
+        "Age max [ka]": "1.38469"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1292",
+        "younger_cal_bp": "1217",
+        "older_cal_bp": "1385"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "49/100",
+        "younger_cal_bp": "31/100",
+        "older_cal_bp": "31/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398370",
+      "source_depth_cm": "92.5",
+      "selected_age_claim_id": "neotoma:age-claim:436309e929be13f3e5f31806:1",
+      "published_table_line": 18123,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.33213",
+        "Age min [ka]": "1.25970",
+        "Age max [ka]": "1.42570"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1332",
+        "younger_cal_bp": "1260",
+        "older_cal_bp": "1426"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "13/100",
+        "younger_cal_bp": "3/10",
+        "older_cal_bp": "3/10"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398371",
+      "source_depth_cm": "97.5",
+      "selected_age_claim_id": "neotoma:age-claim:99f81b6cbb9011f3f9bf75dc:1",
+      "published_table_line": 18124,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.37694",
+        "Age min [ka]": "1.30613",
+        "Age max [ka]": "1.47013"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1377",
+        "younger_cal_bp": "1306",
+        "older_cal_bp": "1470"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "3/50",
+        "younger_cal_bp": "13/100",
+        "older_cal_bp": "13/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398372",
+      "source_depth_cm": "102.5",
+      "selected_age_claim_id": "neotoma:age-claim:50a34e4aac5a9a9ea396f642:1",
+      "published_table_line": 18125,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.42619",
+        "Age min [ka]": "1.35702",
+        "Age max [ka]": "1.51902"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1426",
+        "younger_cal_bp": "1357",
+        "older_cal_bp": "1519"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2;3",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/100",
+        "younger_cal_bp": "1/50",
+        "older_cal_bp": "1/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398373",
+      "source_depth_cm": "107.5",
+      "selected_age_claim_id": "neotoma:age-claim:0a3aeab7491af6dab40d6721:1",
+      "published_table_line": 18126,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.47999",
+        "Age min [ka]": "1.41061",
+        "Age max [ka]": "1.57261"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1480",
+        "younger_cal_bp": "1411",
+        "older_cal_bp": "1573"
+      },
+      "nominal_bin_id": "2",
+      "interval_overlap_bin_ids": "2;3",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/100",
+        "younger_cal_bp": "39/100",
+        "older_cal_bp": "39/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398374",
+      "source_depth_cm": "112.5",
+      "selected_age_claim_id": "neotoma:age-claim:00a7e941677272b9549738af:1",
+      "published_table_line": 18127,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.53786",
+        "Age min [ka]": "1.46521",
+        "Age max [ka]": "1.62921"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1538",
+        "younger_cal_bp": "1465",
+        "older_cal_bp": "1629"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "2;3",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/50",
+        "younger_cal_bp": "21/100",
+        "older_cal_bp": "21/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398375",
+      "source_depth_cm": "117.5",
+      "selected_age_claim_id": "neotoma:age-claim:2458ff45f9769e8a13c502c1:1",
+      "published_table_line": 18128,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.59915",
+        "Age min [ka]": "1.52285",
+        "Age max [ka]": "1.68885"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1599",
+        "younger_cal_bp": "1523",
+        "older_cal_bp": "1689"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "3",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "3/20",
+        "younger_cal_bp": "3/20",
+        "older_cal_bp": "3/20"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398376",
+      "source_depth_cm": "122.5",
+      "selected_age_claim_id": "neotoma:age-claim:2b4dcd8b75326f46ae371c99:1",
+      "published_table_line": 18129,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.66323",
+        "Age min [ka]": "1.58215",
+        "Age max [ka]": "1.75015"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1663",
+        "younger_cal_bp": "1582",
+        "older_cal_bp": "1750"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "3",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "23/100",
+        "younger_cal_bp": "3/20",
+        "older_cal_bp": "3/20"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398377",
+      "source_depth_cm": "127.5",
+      "selected_age_claim_id": "neotoma:age-claim:fd3dd1f2fd30ed80b795a50b:1",
+      "published_table_line": 18130,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.72945",
+        "Age min [ka]": "1.64129",
+        "Age max [ka]": "1.81229"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1729",
+        "younger_cal_bp": "1641",
+        "older_cal_bp": "1812"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "3",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/20",
+        "younger_cal_bp": "29/100",
+        "older_cal_bp": "29/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398378",
+      "source_depth_cm": "132.5",
+      "selected_age_claim_id": "neotoma:age-claim:47358f033294a485d5910b0f:1",
+      "published_table_line": 18131,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.79717",
+        "Age min [ka]": "1.70406",
+        "Age max [ka]": "1.87906"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1797",
+        "younger_cal_bp": "1704",
+        "older_cal_bp": "1879"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "3",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "17/100",
+        "younger_cal_bp": "3/50",
+        "older_cal_bp": "3/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398379",
+      "source_depth_cm": "137.5",
+      "selected_age_claim_id": "neotoma:age-claim:fa658b3d7412e0fecf259d42:1",
+      "published_table_line": 18132,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.86576",
+        "Age min [ka]": "1.76918",
+        "Age max [ka]": "1.94818"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1866",
+        "younger_cal_bp": "1769",
+        "older_cal_bp": "1948"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "3",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "6/25",
+        "younger_cal_bp": "9/50",
+        "older_cal_bp": "9/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398380",
+      "source_depth_cm": "142.5",
+      "selected_age_claim_id": "neotoma:age-claim:779111f5e42118730ad5cd71:1",
+      "published_table_line": 18133,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "1.93457",
+        "Age min [ka]": "1.83616",
+        "Age max [ka]": "2.02016"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "1935",
+        "younger_cal_bp": "1836",
+        "older_cal_bp": "2020"
+      },
+      "nominal_bin_id": "3",
+      "interval_overlap_bin_ids": "3;4",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "43/100",
+        "younger_cal_bp": "4/25",
+        "older_cal_bp": "4/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398381",
+      "source_depth_cm": "147.5",
+      "selected_age_claim_id": "neotoma:age-claim:86823d3ffd369340405b69aa:1",
+      "published_table_line": 18134,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.00318",
+        "Age min [ka]": "1.90088",
+        "Age max [ka]": "2.09088"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2003",
+        "younger_cal_bp": "1901",
+        "older_cal_bp": "2091"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "3;4",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/50",
+        "younger_cal_bp": "3/25",
+        "older_cal_bp": "3/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398382",
+      "source_depth_cm": "152.5",
+      "selected_age_claim_id": "neotoma:age-claim:9a4845674e38efe7a2a87268:1",
+      "published_table_line": 18135,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.07207",
+        "Age min [ka]": "1.96561",
+        "Age max [ka]": "2.16561"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2072",
+        "younger_cal_bp": "1966",
+        "older_cal_bp": "2166"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "3;4",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/100",
+        "younger_cal_bp": "39/100",
+        "older_cal_bp": "39/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398383",
+      "source_depth_cm": "157.5",
+      "selected_age_claim_id": "neotoma:age-claim:3c70a6c6fe66ae2bc2642a27:1",
+      "published_table_line": 18136,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.14193",
+        "Age min [ka]": "2.03340",
+        "Age max [ka]": "2.24340"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2142",
+        "younger_cal_bp": "2033",
+        "older_cal_bp": "2243"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "4",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/100",
+        "younger_cal_bp": "2/5",
+        "older_cal_bp": "2/5"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398384",
+      "source_depth_cm": "162.5",
+      "selected_age_claim_id": "neotoma:age-claim:f4e2de969c4d62cd14901dc3:1",
+      "published_table_line": 18137,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.21344",
+        "Age min [ka]": "2.10269",
+        "Age max [ka]": "2.32269"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2213",
+        "younger_cal_bp": "2103",
+        "older_cal_bp": "2323"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "4",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "11/25",
+        "younger_cal_bp": "31/100",
+        "older_cal_bp": "31/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398385",
+      "source_depth_cm": "167.5",
+      "selected_age_claim_id": "neotoma:age-claim:a94da00505bbd9bd8b91e53d:1",
+      "published_table_line": 18138,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.28729",
+        "Age min [ka]": "2.17601",
+        "Age max [ka]": "2.40301"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2287",
+        "younger_cal_bp": "2176",
+        "older_cal_bp": "2403"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "4",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "29/100",
+        "younger_cal_bp": "1/100",
+        "older_cal_bp": "1/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398386",
+      "source_depth_cm": "172.5",
+      "selected_age_claim_id": "neotoma:age-claim:2f4c774c7e1cb9f3574d3359:1",
+      "published_table_line": 18139,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.36418",
+        "Age min [ka]": "2.25173",
+        "Age max [ka]": "2.48473"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2364",
+        "younger_cal_bp": "2252",
+        "older_cal_bp": "2485"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "4",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/50",
+        "younger_cal_bp": "27/100",
+        "older_cal_bp": "27/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398387",
+      "source_depth_cm": "177.5",
+      "selected_age_claim_id": "neotoma:age-claim:f9c78fc0236967f886877b47:1",
+      "published_table_line": 18140,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.44479",
+        "Age min [ka]": "2.33031",
+        "Age max [ka]": "2.56731"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2445",
+        "younger_cal_bp": "2330",
+        "older_cal_bp": "2567"
+      },
+      "nominal_bin_id": "4",
+      "interval_overlap_bin_ids": "4;5",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "21/100",
+        "younger_cal_bp": "31/100",
+        "older_cal_bp": "31/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398388",
+      "source_depth_cm": "182.5",
+      "selected_age_claim_id": "neotoma:age-claim:e41323439e671c1501114c24:1",
+      "published_table_line": 18141,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.52981",
+        "Age min [ka]": "2.41423",
+        "Age max [ka]": "2.65223"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2530",
+        "younger_cal_bp": "2414",
+        "older_cal_bp": "2652"
+      },
+      "nominal_bin_id": "5",
+      "interval_overlap_bin_ids": "4;5",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/100",
+        "younger_cal_bp": "23/100",
+        "older_cal_bp": "23/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398389",
+      "source_depth_cm": "187.5",
+      "selected_age_claim_id": "neotoma:age-claim:fda6c4e5b0ae6eca4ad70bc2:1",
+      "published_table_line": 18142,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.61990",
+        "Age min [ka]": "2.50464",
+        "Age max [ka]": "2.74264"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2620",
+        "younger_cal_bp": "2505",
+        "older_cal_bp": "2743"
+      },
+      "nominal_bin_id": "5",
+      "interval_overlap_bin_ids": "5",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/10",
+        "younger_cal_bp": "9/25",
+        "older_cal_bp": "9/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398390",
+      "source_depth_cm": "192.5",
+      "selected_age_claim_id": "neotoma:age-claim:d16349471c51887a868a98b3:1",
+      "published_table_line": 18143,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.71559",
+        "Age min [ka]": "2.60273",
+        "Age max [ka]": "2.83973"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2716",
+        "younger_cal_bp": "2603",
+        "older_cal_bp": "2840"
+      },
+      "nominal_bin_id": "5",
+      "interval_overlap_bin_ids": "5",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "41/100",
+        "younger_cal_bp": "27/100",
+        "older_cal_bp": "27/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398391",
+      "source_depth_cm": "197.5",
+      "selected_age_claim_id": "neotoma:age-claim:67b81e08beaa3ea2afdfe7ac:1",
+      "published_table_line": 18144,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.81735",
+        "Age min [ka]": "2.70572",
+        "Age max [ka]": "2.94172"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2817",
+        "younger_cal_bp": "2706",
+        "older_cal_bp": "2942"
+      },
+      "nominal_bin_id": "5",
+      "interval_overlap_bin_ids": "5",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/20",
+        "younger_cal_bp": "7/25",
+        "older_cal_bp": "7/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398392",
+      "source_depth_cm": "202.5",
+      "selected_age_claim_id": "neotoma:age-claim:c628e22e6f38a0405bd67665:1",
+      "published_table_line": 18145,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "2.92568",
+        "Age min [ka]": "2.81601",
+        "Age max [ka]": "3.05001"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "2926",
+        "younger_cal_bp": "2816",
+        "older_cal_bp": "3050"
+      },
+      "nominal_bin_id": "5",
+      "interval_overlap_bin_ids": "5;6",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "8/25",
+        "younger_cal_bp": "1/100",
+        "older_cal_bp": "1/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398393",
+      "source_depth_cm": "207.5",
+      "selected_age_claim_id": "neotoma:age-claim:db68b8938ffa0bdeede2989a:1",
+      "published_table_line": 18146,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.04106",
+        "Age min [ka]": "2.93249",
+        "Age max [ka]": "3.16449"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3041",
+        "younger_cal_bp": "2932",
+        "older_cal_bp": "3164"
+      },
+      "nominal_bin_id": "6",
+      "interval_overlap_bin_ids": "5;6",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "3/50",
+        "younger_cal_bp": "49/100",
+        "older_cal_bp": "49/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398394",
+      "source_depth_cm": "212.5",
+      "selected_age_claim_id": "neotoma:age-claim:eefb0ca57e7bd1983a5c9ccc:1",
+      "published_table_line": 18147,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.16398",
+        "Age min [ka]": "3.05375",
+        "Age max [ka]": "3.28375"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3164",
+        "younger_cal_bp": "3054",
+        "older_cal_bp": "3284"
+      },
+      "nominal_bin_id": "6",
+      "interval_overlap_bin_ids": "6",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/50",
+        "younger_cal_bp": "1/4",
+        "older_cal_bp": "1/4"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398395",
+      "source_depth_cm": "217.5",
+      "selected_age_claim_id": "neotoma:age-claim:de7151defd5148aefe4cb2e4:1",
+      "published_table_line": 18148,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.29493",
+        "Age min [ka]": "3.18303",
+        "Age max [ka]": "3.41303"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3295",
+        "younger_cal_bp": "3183",
+        "older_cal_bp": "3413"
+      },
+      "nominal_bin_id": "6",
+      "interval_overlap_bin_ids": "6",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/100",
+        "younger_cal_bp": "3/100",
+        "older_cal_bp": "3/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398396",
+      "source_depth_cm": "222.5",
+      "selected_age_claim_id": "neotoma:age-claim:411428ce492a4eb8aba0d2a0:1",
+      "published_table_line": 18149,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.43440",
+        "Age min [ka]": "3.32206",
+        "Age max [ka]": "3.55206"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3434",
+        "younger_cal_bp": "3322",
+        "older_cal_bp": "3552"
+      },
+      "nominal_bin_id": "6",
+      "interval_overlap_bin_ids": "6;7",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "2/5",
+        "younger_cal_bp": "3/50",
+        "older_cal_bp": "3/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398397",
+      "source_depth_cm": "227.5",
+      "selected_age_claim_id": "neotoma:age-claim:fee094970dc4caeebf0217a3:1",
+      "published_table_line": 18150,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.58254",
+        "Age min [ka]": "3.46792",
+        "Age max [ka]": "3.69792"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3583",
+        "younger_cal_bp": "3468",
+        "older_cal_bp": "3698"
+      },
+      "nominal_bin_id": "7",
+      "interval_overlap_bin_ids": "6;7",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "23/50",
+        "younger_cal_bp": "2/25",
+        "older_cal_bp": "2/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398398",
+      "source_depth_cm": "232.5",
+      "selected_age_claim_id": "neotoma:age-claim:742d54b8ba8c50503fb2aded:1",
+      "published_table_line": 18151,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.73821",
+        "Age min [ka]": "3.61897",
+        "Age max [ka]": "3.84997"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3738",
+        "younger_cal_bp": "3619",
+        "older_cal_bp": "3850"
+      },
+      "nominal_bin_id": "7",
+      "interval_overlap_bin_ids": "7",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "21/100",
+        "younger_cal_bp": "3/100",
+        "older_cal_bp": "3/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398399",
+      "source_depth_cm": "237.5",
+      "selected_age_claim_id": "neotoma:age-claim:fd73ee467315000425582e3e:1",
+      "published_table_line": 18152,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "3.89993",
+        "Age min [ka]": "3.77490",
+        "Age max [ka]": "4.00890"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "3900",
+        "younger_cal_bp": "3775",
+        "older_cal_bp": "4009"
+      },
+      "nominal_bin_id": "7",
+      "interval_overlap_bin_ids": "7;8",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/100",
+        "younger_cal_bp": "1/10",
+        "older_cal_bp": "1/10"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398400",
+      "source_depth_cm": "242.5",
+      "selected_age_claim_id": "neotoma:age-claim:c95ac61e5e3eba568d789434:1",
+      "published_table_line": 18153,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "4.06622",
+        "Age min [ka]": "3.93347",
+        "Age max [ka]": "4.17347"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "4066",
+        "younger_cal_bp": "3933",
+        "older_cal_bp": "4173"
+      },
+      "nominal_bin_id": "8",
+      "interval_overlap_bin_ids": "7;8",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "11/50",
+        "younger_cal_bp": "47/100",
+        "older_cal_bp": "47/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398401",
+      "source_depth_cm": "247.5",
+      "selected_age_claim_id": "neotoma:age-claim:1a8f057ae9df17b3cd0e5f68:1",
+      "published_table_line": 18154,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "4.23561",
+        "Age min [ka]": "4.09675",
+        "Age max [ka]": "4.34175"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "4236",
+        "younger_cal_bp": "4097",
+        "older_cal_bp": "4342"
+      },
+      "nominal_bin_id": "8",
+      "interval_overlap_bin_ids": "8",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "39/100",
+        "younger_cal_bp": "1/4",
+        "older_cal_bp": "1/4"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398402",
+      "source_depth_cm": "252.5",
+      "selected_age_claim_id": "neotoma:age-claim:77b27735c87749e3b09afd1c:1",
+      "published_table_line": 18155,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "4.40663",
+        "Age min [ka]": "4.26434",
+        "Age max [ka]": "4.51134"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "4407",
+        "younger_cal_bp": "4264",
+        "older_cal_bp": "4511"
+      },
+      "nominal_bin_id": "8",
+      "interval_overlap_bin_ids": "8;9",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "37/100",
+        "younger_cal_bp": "17/50",
+        "older_cal_bp": "17/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398403",
+      "source_depth_cm": "257.5",
+      "selected_age_claim_id": "neotoma:age-claim:5d20297ace7ceb4f0bd1d583:1",
+      "published_table_line": 18156,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "4.57780",
+        "Age min [ka]": "4.43574",
+        "Age max [ka]": "4.68174"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "4578",
+        "younger_cal_bp": "4436",
+        "older_cal_bp": "4682"
+      },
+      "nominal_bin_id": "9",
+      "interval_overlap_bin_ids": "8;9",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/5",
+        "younger_cal_bp": "13/50",
+        "older_cal_bp": "13/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398404",
+      "source_depth_cm": "262.5",
+      "selected_age_claim_id": "neotoma:age-claim:656a34de30db8edb978c4412:1",
+      "published_table_line": 18157,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "4.74763",
+        "Age min [ka]": "4.60743",
+        "Age max [ka]": "4.85143"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "4748",
+        "younger_cal_bp": "4607",
+        "older_cal_bp": "4851"
+      },
+      "nominal_bin_id": "9",
+      "interval_overlap_bin_ids": "9",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "37/100",
+        "younger_cal_bp": "43/100",
+        "older_cal_bp": "43/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398405",
+      "source_depth_cm": "267.5",
+      "selected_age_claim_id": "neotoma:age-claim:39475c2e1327a069454254aa:1",
+      "published_table_line": 18158,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "4.91490",
+        "Age min [ka]": "4.77789",
+        "Age max [ka]": "5.02189"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "4915",
+        "younger_cal_bp": "4778",
+        "older_cal_bp": "5022"
+      },
+      "nominal_bin_id": "9",
+      "interval_overlap_bin_ids": "9;10",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/10",
+        "younger_cal_bp": "11/100",
+        "older_cal_bp": "11/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398406",
+      "source_depth_cm": "272.5",
+      "selected_age_claim_id": "neotoma:age-claim:43cab28a9eaef197f4a213d5:1",
+      "published_table_line": 18159,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "5.07930",
+        "Age min [ka]": "4.94545",
+        "Age max [ka]": "5.19145"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "5079",
+        "younger_cal_bp": "4945",
+        "older_cal_bp": "5191"
+      },
+      "nominal_bin_id": "10",
+      "interval_overlap_bin_ids": "9;10",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "3/10",
+        "younger_cal_bp": "9/20",
+        "older_cal_bp": "9/20"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398407",
+      "source_depth_cm": "277.5",
+      "selected_age_claim_id": "neotoma:age-claim:2eee0b952b56e979a6adab1c:1",
+      "published_table_line": 18160,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "5.24074",
+        "Age min [ka]": "5.11225",
+        "Age max [ka]": "5.35925"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "5241",
+        "younger_cal_bp": "5112",
+        "older_cal_bp": "5359"
+      },
+      "nominal_bin_id": "10",
+      "interval_overlap_bin_ids": "10",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "13/50",
+        "younger_cal_bp": "1/4",
+        "older_cal_bp": "1/4"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398408",
+      "source_depth_cm": "282.5",
+      "selected_age_claim_id": "neotoma:age-claim:705192f23b48ccecdbfabd30:1",
+      "published_table_line": 18161,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "5.39917",
+        "Age min [ka]": "5.27586",
+        "Age max [ka]": "5.52186"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "5399",
+        "younger_cal_bp": "5276",
+        "older_cal_bp": "5522"
+      },
+      "nominal_bin_id": "10",
+      "interval_overlap_bin_ids": "10;11",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "17/100",
+        "younger_cal_bp": "7/50",
+        "older_cal_bp": "7/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398409",
+      "source_depth_cm": "287.5",
+      "selected_age_claim_id": "neotoma:age-claim:b81917db5d4d06316d8013e1:1",
+      "published_table_line": 18162,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "5.55451",
+        "Age min [ka]": "5.43753",
+        "Age max [ka]": "5.68253"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "5555",
+        "younger_cal_bp": "5438",
+        "older_cal_bp": "5683"
+      },
+      "nominal_bin_id": "11",
+      "interval_overlap_bin_ids": "10;11",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "49/100",
+        "younger_cal_bp": "47/100",
+        "older_cal_bp": "47/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398410",
+      "source_depth_cm": "292.5",
+      "selected_age_claim_id": "neotoma:age-claim:0ee6cca6967a55c909a375aa:1",
+      "published_table_line": 18163,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "5.70669",
+        "Age min [ka]": "5.59525",
+        "Age max [ka]": "5.83825"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "5707",
+        "younger_cal_bp": "5595",
+        "older_cal_bp": "5838"
+      },
+      "nominal_bin_id": "11",
+      "interval_overlap_bin_ids": "11",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "31/100",
+        "younger_cal_bp": "1/4",
+        "older_cal_bp": "1/4"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398411",
+      "source_depth_cm": "297.5",
+      "selected_age_claim_id": "neotoma:age-claim:e85addaa0125222511f4ffaa:1",
+      "published_table_line": 18164,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "5.85563",
+        "Age min [ka]": "5.74740",
+        "Age max [ka]": "5.98940"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "5856",
+        "younger_cal_bp": "5747",
+        "older_cal_bp": "5989"
+      },
+      "nominal_bin_id": "11",
+      "interval_overlap_bin_ids": "11",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "37/100",
+        "younger_cal_bp": "2/5",
+        "older_cal_bp": "2/5"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398412",
+      "source_depth_cm": "302.5",
+      "selected_age_claim_id": "neotoma:age-claim:f12d19f28324281c2a1ef93b:1",
+      "published_table_line": 18165,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.00127",
+        "Age min [ka]": "5.89421",
+        "Age max [ka]": "6.13721"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6001",
+        "younger_cal_bp": "5894",
+        "older_cal_bp": "6137"
+      },
+      "nominal_bin_id": "12",
+      "interval_overlap_bin_ids": "11;12",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "27/100",
+        "younger_cal_bp": "21/100",
+        "older_cal_bp": "21/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398413",
+      "source_depth_cm": "307.5",
+      "selected_age_claim_id": "neotoma:age-claim:393315f5b029f12b40c8b5fc:1",
+      "published_table_line": 18166,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.14347",
+        "Age min [ka]": "6.03270",
+        "Age max [ka]": "6.28270"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6143",
+        "younger_cal_bp": "6033",
+        "older_cal_bp": "6283"
+      },
+      "nominal_bin_id": "12",
+      "interval_overlap_bin_ids": "12",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "47/100",
+        "younger_cal_bp": "3/10",
+        "older_cal_bp": "3/10"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398414",
+      "source_depth_cm": "312.5",
+      "selected_age_claim_id": "neotoma:age-claim:5106c2edca55498282d3dae9:1",
+      "published_table_line": 18167,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.28179",
+        "Age min [ka]": "6.16532",
+        "Age max [ka]": "6.42432"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6282",
+        "younger_cal_bp": "6165",
+        "older_cal_bp": "6424"
+      },
+      "nominal_bin_id": "12",
+      "interval_overlap_bin_ids": "12",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "21/100",
+        "younger_cal_bp": "8/25",
+        "older_cal_bp": "8/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398415",
+      "source_depth_cm": "317.5",
+      "selected_age_claim_id": "neotoma:age-claim:02af7c725d8637cbd40545b6:1",
+      "published_table_line": 18168,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.41573",
+        "Age min [ka]": "6.29249",
+        "Age max [ka]": "6.56049"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6416",
+        "younger_cal_bp": "6292",
+        "older_cal_bp": "6560"
+      },
+      "nominal_bin_id": "12",
+      "interval_overlap_bin_ids": "12;13",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "27/100",
+        "younger_cal_bp": "49/100",
+        "older_cal_bp": "49/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398416",
+      "source_depth_cm": "322.5",
+      "selected_age_claim_id": "neotoma:age-claim:f5b55a60b3f18e9bf68ed926:1",
+      "published_table_line": 18169,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.54481",
+        "Age min [ka]": "6.41344",
+        "Age max [ka]": "6.68944"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6545",
+        "younger_cal_bp": "6413",
+        "older_cal_bp": "6689"
+      },
+      "nominal_bin_id": "13",
+      "interval_overlap_bin_ids": "12;13",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/100",
+        "younger_cal_bp": "11/25",
+        "older_cal_bp": "11/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398417",
+      "source_depth_cm": "327.5",
+      "selected_age_claim_id": "neotoma:age-claim:af0f41af0c176b83511409bb:1",
+      "published_table_line": 18170,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.66851",
+        "Age min [ka]": "6.52680",
+        "Age max [ka]": "6.81080"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6669",
+        "younger_cal_bp": "6527",
+        "older_cal_bp": "6811"
+      },
+      "nominal_bin_id": "13",
+      "interval_overlap_bin_ids": "13",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "49/100",
+        "younger_cal_bp": "1/5",
+        "older_cal_bp": "1/5"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398418",
+      "source_depth_cm": "332.5",
+      "selected_age_claim_id": "neotoma:age-claim:4a2b732ab6052340ff09f301:1",
+      "published_table_line": 18171,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.78635",
+        "Age min [ka]": "6.63773",
+        "Age max [ka]": "6.92673"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6786",
+        "younger_cal_bp": "6638",
+        "older_cal_bp": "6927"
+      },
+      "nominal_bin_id": "13",
+      "interval_overlap_bin_ids": "13",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/20",
+        "younger_cal_bp": "27/100",
+        "older_cal_bp": "27/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398419",
+      "source_depth_cm": "337.5",
+      "selected_age_claim_id": "neotoma:age-claim:033fb6138ce74a9660df7a75:1",
+      "published_table_line": 18172,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "6.89781",
+        "Age min [ka]": "6.74329",
+        "Age max [ka]": "7.03629"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "6898",
+        "younger_cal_bp": "6743",
+        "older_cal_bp": "7036"
+      },
+      "nominal_bin_id": "13",
+      "interval_overlap_bin_ids": "13;14",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/100",
+        "younger_cal_bp": "29/100",
+        "older_cal_bp": "29/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398420",
+      "source_depth_cm": "342.5",
+      "selected_age_claim_id": "neotoma:age-claim:c3ca0a65d59bf537d2f94c38:1",
+      "published_table_line": 18173,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.00241",
+        "Age min [ka]": "6.84210",
+        "Age max [ka]": "7.14010"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7002",
+        "younger_cal_bp": "6842",
+        "older_cal_bp": "7140"
+      },
+      "nominal_bin_id": "14",
+      "interval_overlap_bin_ids": "13;14",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "41/100",
+        "younger_cal_bp": "1/10",
+        "older_cal_bp": "1/10"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398421",
+      "source_depth_cm": "347.5",
+      "selected_age_claim_id": "neotoma:age-claim:95272555d28a8f4d483e6d3d:1",
+      "published_table_line": 18174,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.09999",
+        "Age min [ka]": "6.93578",
+        "Age max [ka]": "7.23678"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7100",
+        "younger_cal_bp": "6936",
+        "older_cal_bp": "7237"
+      },
+      "nominal_bin_id": "14",
+      "interval_overlap_bin_ids": "13;14",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/100",
+        "younger_cal_bp": "11/50",
+        "older_cal_bp": "11/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398422",
+      "source_depth_cm": "352.5",
+      "selected_age_claim_id": "neotoma:age-claim:110b8a27c7c99dcd4acd8f14:1",
+      "published_table_line": 18175,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.19174",
+        "Age min [ka]": "7.02801",
+        "Age max [ka]": "7.33201"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7192",
+        "younger_cal_bp": "7028",
+        "older_cal_bp": "7332"
+      },
+      "nominal_bin_id": "14",
+      "interval_overlap_bin_ids": "14",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "13/50",
+        "younger_cal_bp": "1/100",
+        "older_cal_bp": "1/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398423",
+      "source_depth_cm": "357.5",
+      "selected_age_claim_id": "neotoma:age-claim:6d4f7823340e0ee64becc7e4:1",
+      "published_table_line": 18176,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.27922",
+        "Age min [ka]": "7.11820",
+        "Age max [ka]": "7.42220"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7279",
+        "younger_cal_bp": "7118",
+        "older_cal_bp": "7422"
+      },
+      "nominal_bin_id": "14",
+      "interval_overlap_bin_ids": "14",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "11/50",
+        "younger_cal_bp": "1/5",
+        "older_cal_bp": "1/5"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398424",
+      "source_depth_cm": "362.5",
+      "selected_age_claim_id": "neotoma:age-claim:cf5eccc670e563a2906f8617:1",
+      "published_table_line": 18177,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.36396",
+        "Age min [ka]": "7.20909",
+        "Age max [ka]": "7.51009"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7364",
+        "younger_cal_bp": "7209",
+        "older_cal_bp": "7510"
+      },
+      "nominal_bin_id": "14",
+      "interval_overlap_bin_ids": "14;15",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/25",
+        "younger_cal_bp": "9/100",
+        "older_cal_bp": "9/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398425",
+      "source_depth_cm": "367.5",
+      "selected_age_claim_id": "neotoma:age-claim:5430aa9a801c4cac3aa6f809:1",
+      "published_table_line": 18178,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.44751",
+        "Age min [ka]": "7.30076",
+        "Age max [ka]": "7.59776"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7448",
+        "younger_cal_bp": "7301",
+        "older_cal_bp": "7598"
+      },
+      "nominal_bin_id": "14",
+      "interval_overlap_bin_ids": "14;15",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "49/100",
+        "younger_cal_bp": "6/25",
+        "older_cal_bp": "6/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398426",
+      "source_depth_cm": "372.5",
+      "selected_age_claim_id": "neotoma:age-claim:22f44b0388957a92a4a9dd34:1",
+      "published_table_line": 18179,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.53142",
+        "Age min [ka]": "7.39724",
+        "Age max [ka]": "7.72524"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7531",
+        "younger_cal_bp": "7397",
+        "older_cal_bp": "7725"
+      },
+      "nominal_bin_id": "15",
+      "interval_overlap_bin_ids": "14;15",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "21/50",
+        "younger_cal_bp": "6/25",
+        "older_cal_bp": "6/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398427",
+      "source_depth_cm": "377.5",
+      "selected_age_claim_id": "neotoma:age-claim:f8e3f1ae0ef5aed779e8cf8a:1",
+      "published_table_line": 18180,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.61722",
+        "Age min [ka]": "7.49754",
+        "Age max [ka]": "7.82254"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7617",
+        "younger_cal_bp": "7498",
+        "older_cal_bp": "7823"
+      },
+      "nominal_bin_id": "15",
+      "interval_overlap_bin_ids": "14;15",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "11/50",
+        "younger_cal_bp": "23/50",
+        "older_cal_bp": "23/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398428",
+      "source_depth_cm": "382.5",
+      "selected_age_claim_id": "neotoma:age-claim:d507ccf16c95f5690d1bfee2:1",
+      "published_table_line": 18181,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.70647",
+        "Age min [ka]": "7.59472",
+        "Age max [ka]": "7.91872"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7706",
+        "younger_cal_bp": "7595",
+        "older_cal_bp": "7919"
+      },
+      "nominal_bin_id": "15",
+      "interval_overlap_bin_ids": "15",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "47/100",
+        "younger_cal_bp": "7/25",
+        "older_cal_bp": "7/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398429",
+      "source_depth_cm": "387.5",
+      "selected_age_claim_id": "neotoma:age-claim:813032e514324d6bf33390ec:1",
+      "published_table_line": 18182,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.80030",
+        "Age min [ka]": "7.69123",
+        "Age max [ka]": "8.01523"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7800",
+        "younger_cal_bp": "7691",
+        "older_cal_bp": "8015"
+      },
+      "nominal_bin_id": "15",
+      "interval_overlap_bin_ids": "15;16",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "3/10",
+        "younger_cal_bp": "23/100",
+        "older_cal_bp": "23/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398430",
+      "source_depth_cm": "392.5",
+      "selected_age_claim_id": "neotoma:age-claim:2c0f081b5c4c1b884936df65:1",
+      "published_table_line": 18183,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.89820",
+        "Age min [ka]": "7.78450",
+        "Age max [ka]": "8.10750"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7898",
+        "younger_cal_bp": "7785",
+        "older_cal_bp": "8108"
+      },
+      "nominal_bin_id": "15",
+      "interval_overlap_bin_ids": "15;16",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/5",
+        "younger_cal_bp": "1/2",
+        "older_cal_bp": "1/2"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398431",
+      "source_depth_cm": "397.5",
+      "selected_age_claim_id": "neotoma:age-claim:414513e64189ad3fe0f9573a:1",
+      "published_table_line": 18184,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "7.99927",
+        "Age min [ka]": "7.87958",
+        "Age max [ka]": "8.19358"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "7999",
+        "younger_cal_bp": "7880",
+        "older_cal_bp": "8194"
+      },
+      "nominal_bin_id": "15",
+      "interval_overlap_bin_ids": "15;16",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "27/100",
+        "younger_cal_bp": "21/50",
+        "older_cal_bp": "21/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398432",
+      "source_depth_cm": "402.5",
+      "selected_age_claim_id": "neotoma:age-claim:3827d1bdf33069035058f12d:1",
+      "published_table_line": 18185,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.10259",
+        "Age min [ka]": "7.98129",
+        "Age max [ka]": "8.27229"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8103",
+        "younger_cal_bp": "7981",
+        "older_cal_bp": "8272"
+      },
+      "nominal_bin_id": "16",
+      "interval_overlap_bin_ids": "15;16",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "41/100",
+        "younger_cal_bp": "29/100",
+        "older_cal_bp": "29/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398433",
+      "source_depth_cm": "407.5",
+      "selected_age_claim_id": "neotoma:age-claim:c39d817e9da4c2138372b461:1",
+      "published_table_line": 18186,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.20726",
+        "Age min [ka]": "8.07924",
+        "Age max [ka]": "8.35624"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8207",
+        "younger_cal_bp": "8079",
+        "older_cal_bp": "8356"
+      },
+      "nominal_bin_id": "16",
+      "interval_overlap_bin_ids": "16",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "13/50",
+        "younger_cal_bp": "6/25",
+        "older_cal_bp": "6/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398434",
+      "source_depth_cm": "412.5",
+      "selected_age_claim_id": "neotoma:age-claim:46556ab1b4d81bd49837c7f3:1",
+      "published_table_line": 18187,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.31236",
+        "Age min [ka]": "8.17786",
+        "Age max [ka]": "8.45086"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8312",
+        "younger_cal_bp": "8178",
+        "older_cal_bp": "8451"
+      },
+      "nominal_bin_id": "16",
+      "interval_overlap_bin_ids": "16",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/25",
+        "younger_cal_bp": "7/50",
+        "older_cal_bp": "7/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398435",
+      "source_depth_cm": "417.5",
+      "selected_age_claim_id": "neotoma:age-claim:01657ee3dc7c372fd6f57fa8:1",
+      "published_table_line": 18188,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.41699",
+        "Age min [ka]": "8.27735",
+        "Age max [ka]": "8.54835"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8417",
+        "younger_cal_bp": "8277",
+        "older_cal_bp": "8548"
+      },
+      "nominal_bin_id": "16",
+      "interval_overlap_bin_ids": "16;17",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/100",
+        "younger_cal_bp": "7/20",
+        "older_cal_bp": "7/20"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398436",
+      "source_depth_cm": "422.5",
+      "selected_age_claim_id": "neotoma:age-claim:64a99951db7ab8e0fe54e052:1",
+      "published_table_line": 18189,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.52023",
+        "Age min [ka]": "8.37681",
+        "Age max [ka]": "8.64581"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8520",
+        "younger_cal_bp": "8377",
+        "older_cal_bp": "8646"
+      },
+      "nominal_bin_id": "17",
+      "interval_overlap_bin_ids": "16;17",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "23/100",
+        "younger_cal_bp": "19/100",
+        "older_cal_bp": "19/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398437",
+      "source_depth_cm": "427.5",
+      "selected_age_claim_id": "neotoma:age-claim:53d35418252558288e763887:1",
+      "published_table_line": 18190,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.62141",
+        "Age min [ka]": "8.47659",
+        "Age max [ka]": "8.74559"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8621",
+        "younger_cal_bp": "8477",
+        "older_cal_bp": "8746"
+      },
+      "nominal_bin_id": "17",
+      "interval_overlap_bin_ids": "16;17",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "41/100",
+        "younger_cal_bp": "41/100",
+        "older_cal_bp": "41/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398438",
+      "source_depth_cm": "432.5",
+      "selected_age_claim_id": "neotoma:age-claim:4cc107c93b3261a8400b0af1:1",
+      "published_table_line": 18191,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.72074",
+        "Age min [ka]": "8.57656",
+        "Age max [ka]": "8.84656"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8721",
+        "younger_cal_bp": "8577",
+        "older_cal_bp": "8847"
+      },
+      "nominal_bin_id": "17",
+      "interval_overlap_bin_ids": "17",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "13/50",
+        "younger_cal_bp": "11/25",
+        "older_cal_bp": "11/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398439",
+      "source_depth_cm": "437.5",
+      "selected_age_claim_id": "neotoma:age-claim:36680e26108d348395a33586:1",
+      "published_table_line": 18192,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.81868",
+        "Age min [ka]": "8.67675",
+        "Age max [ka]": "8.94675"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8819",
+        "younger_cal_bp": "8677",
+        "older_cal_bp": "8947"
+      },
+      "nominal_bin_id": "17",
+      "interval_overlap_bin_ids": "17",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "8/25",
+        "younger_cal_bp": "1/4",
+        "older_cal_bp": "1/4"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398440",
+      "source_depth_cm": "442.5",
+      "selected_age_claim_id": "neotoma:age-claim:ce18834171e75e7988221d56:1",
+      "published_table_line": 18193,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "8.91569",
+        "Age min [ka]": "8.77624",
+        "Age max [ka]": "9.04624"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "8916",
+        "younger_cal_bp": "8776",
+        "older_cal_bp": "9046"
+      },
+      "nominal_bin_id": "17",
+      "interval_overlap_bin_ids": "17;18",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "31/100",
+        "younger_cal_bp": "6/25",
+        "older_cal_bp": "6/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398441",
+      "source_depth_cm": "447.5",
+      "selected_age_claim_id": "neotoma:age-claim:eb00e7b76c397d5c63469be9:1",
+      "published_table_line": 18194,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.01220",
+        "Age min [ka]": "8.87420",
+        "Age max [ka]": "9.14520"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9012",
+        "younger_cal_bp": "8874",
+        "older_cal_bp": "9145"
+      },
+      "nominal_bin_id": "18",
+      "interval_overlap_bin_ids": "17;18",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/5",
+        "younger_cal_bp": "1/5",
+        "older_cal_bp": "1/5"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398442",
+      "source_depth_cm": "452.5",
+      "selected_age_claim_id": "neotoma:age-claim:83460cf4235c802516bc1212:1",
+      "published_table_line": 18195,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.10869",
+        "Age min [ka]": "8.97143",
+        "Age max [ka]": "9.24143"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9109",
+        "younger_cal_bp": "8971",
+        "older_cal_bp": "9241"
+      },
+      "nominal_bin_id": "18",
+      "interval_overlap_bin_ids": "17;18",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "31/100",
+        "younger_cal_bp": "43/100",
+        "older_cal_bp": "43/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398443",
+      "source_depth_cm": "457.5",
+      "selected_age_claim_id": "neotoma:age-claim:8f3202ccf0f8e3433c74b8d2:1",
+      "published_table_line": 18196,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.20559",
+        "Age min [ka]": "9.06876",
+        "Age max [ka]": "9.33876"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9206",
+        "younger_cal_bp": "9069",
+        "older_cal_bp": "9339"
+      },
+      "nominal_bin_id": "18",
+      "interval_overlap_bin_ids": "18",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "41/100",
+        "younger_cal_bp": "6/25",
+        "older_cal_bp": "6/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398444",
+      "source_depth_cm": "462.5",
+      "selected_age_claim_id": "neotoma:age-claim:4467b1a0af301cd3443756ab:1",
+      "published_table_line": 18197,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.30337",
+        "Age min [ka]": "9.16628",
+        "Age max [ka]": "9.43528"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9303",
+        "younger_cal_bp": "9166",
+        "older_cal_bp": "9435"
+      },
+      "nominal_bin_id": "18",
+      "interval_overlap_bin_ids": "18",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "37/100",
+        "younger_cal_bp": "7/25",
+        "older_cal_bp": "7/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398445",
+      "source_depth_cm": "467.5",
+      "selected_age_claim_id": "neotoma:age-claim:ebae56964822e770477409aa:1",
+      "published_table_line": 18198,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.40239",
+        "Age min [ka]": "9.26534",
+        "Age max [ka]": "9.53334"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9402",
+        "younger_cal_bp": "9265",
+        "older_cal_bp": "9533"
+      },
+      "nominal_bin_id": "18",
+      "interval_overlap_bin_ids": "18;19",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "39/100",
+        "younger_cal_bp": "17/50",
+        "older_cal_bp": "17/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398446",
+      "source_depth_cm": "472.5",
+      "selected_age_claim_id": "neotoma:age-claim:46bc91e560c44e2bbe5d26b5:1",
+      "published_table_line": 18199,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.50272",
+        "Age min [ka]": "9.36594",
+        "Age max [ka]": "9.63294"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9503",
+        "younger_cal_bp": "9366",
+        "older_cal_bp": "9633"
+      },
+      "nominal_bin_id": "19",
+      "interval_overlap_bin_ids": "18;19",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/25",
+        "younger_cal_bp": "3/50",
+        "older_cal_bp": "3/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398447",
+      "source_depth_cm": "477.5",
+      "selected_age_claim_id": "neotoma:age-claim:d239204343ec45e8295aa0ad:1",
+      "published_table_line": 18200,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.60434",
+        "Age min [ka]": "9.46897",
+        "Age max [ka]": "9.73397"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9604",
+        "younger_cal_bp": "9469",
+        "older_cal_bp": "9734"
+      },
+      "nominal_bin_id": "19",
+      "interval_overlap_bin_ids": "18;19",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "17/50",
+        "younger_cal_bp": "3/100",
+        "older_cal_bp": "3/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398448",
+      "source_depth_cm": "482.5",
+      "selected_age_claim_id": "neotoma:age-claim:73159b99351ab5fec62129ee:1",
+      "published_table_line": 18201,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.70723",
+        "Age min [ka]": "9.57190",
+        "Age max [ka]": "9.83490"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9707",
+        "younger_cal_bp": "9572",
+        "older_cal_bp": "9835"
+      },
+      "nominal_bin_id": "19",
+      "interval_overlap_bin_ids": "19",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "23/100",
+        "younger_cal_bp": "1/10",
+        "older_cal_bp": "1/10"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398449",
+      "source_depth_cm": "487.5",
+      "selected_age_claim_id": "neotoma:age-claim:a6084f161aef3e940c07478f:1",
+      "published_table_line": 18202,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.81138",
+        "Age min [ka]": "9.67869",
+        "Age max [ka]": "9.93869"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9811",
+        "younger_cal_bp": "9679",
+        "older_cal_bp": "9939"
+      },
+      "nominal_bin_id": "19",
+      "interval_overlap_bin_ids": "19",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "19/50",
+        "younger_cal_bp": "31/100",
+        "older_cal_bp": "31/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398450",
+      "source_depth_cm": "492.5",
+      "selected_age_claim_id": "neotoma:age-claim:9f50494692a556458ca0473b:1",
+      "published_table_line": 18203,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "9.91676",
+        "Age min [ka]": "9.78638",
+        "Age max [ka]": "10.04138"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "9917",
+        "younger_cal_bp": "9786",
+        "older_cal_bp": "10041"
+      },
+      "nominal_bin_id": "19",
+      "interval_overlap_bin_ids": "19;20",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "6/25",
+        "younger_cal_bp": "19/50",
+        "older_cal_bp": "19/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398451",
+      "source_depth_cm": "497.5",
+      "selected_age_claim_id": "neotoma:age-claim:1ad04b4501f0c04d64272623:1",
+      "published_table_line": 18204,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.02336",
+        "Age min [ka]": "9.89697",
+        "Age max [ka]": "10.14597"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10023",
+        "younger_cal_bp": "9897",
+        "older_cal_bp": "10146"
+      },
+      "nominal_bin_id": "20",
+      "interval_overlap_bin_ids": "19;20",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/25",
+        "younger_cal_bp": "3/100",
+        "older_cal_bp": "3/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398452",
+      "source_depth_cm": "502.5",
+      "selected_age_claim_id": "neotoma:age-claim:58b86ce0b01c6b80af2f67c9:1",
+      "published_table_line": 18205,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.13116",
+        "Age min [ka]": "10.00837",
+        "Age max [ka]": "10.25237"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10131",
+        "younger_cal_bp": "10008",
+        "older_cal_bp": "10252"
+      },
+      "nominal_bin_id": "20",
+      "interval_overlap_bin_ids": "20",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "4/25",
+        "younger_cal_bp": "37/100",
+        "older_cal_bp": "37/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398453",
+      "source_depth_cm": "507.5",
+      "selected_age_claim_id": "neotoma:age-claim:ccb02b96b95c6e6b076cc7bf:1",
+      "published_table_line": 18206,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.24014",
+        "Age min [ka]": "10.11961",
+        "Age max [ka]": "10.35961"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10240",
+        "younger_cal_bp": "10120",
+        "older_cal_bp": "10360"
+      },
+      "nominal_bin_id": "20",
+      "interval_overlap_bin_ids": "20",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/50",
+        "younger_cal_bp": "39/100",
+        "older_cal_bp": "39/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398454",
+      "source_depth_cm": "512.5",
+      "selected_age_claim_id": "neotoma:age-claim:5f59932d672f8d4343cb1826:1",
+      "published_table_line": 18207,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.35029",
+        "Age min [ka]": "10.23241",
+        "Age max [ka]": "10.46941"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10350",
+        "younger_cal_bp": "10232",
+        "older_cal_bp": "10469"
+      },
+      "nominal_bin_id": "20",
+      "interval_overlap_bin_ids": "20",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "29/100",
+        "younger_cal_bp": "41/100",
+        "older_cal_bp": "41/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398455",
+      "source_depth_cm": "517.5",
+      "selected_age_claim_id": "neotoma:age-claim:4c841a4f12f8f7180b0ebd51:1",
+      "published_table_line": 18208,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.46164",
+        "Age min [ka]": "10.34693",
+        "Age max [ka]": "10.58193"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10462",
+        "younger_cal_bp": "10347",
+        "older_cal_bp": "10582"
+      },
+      "nominal_bin_id": "20",
+      "interval_overlap_bin_ids": "20;21",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/25",
+        "younger_cal_bp": "7/100",
+        "older_cal_bp": "7/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398456",
+      "source_depth_cm": "522.5",
+      "selected_age_claim_id": "neotoma:age-claim:f4bc9db2d9d9871d0858aaaf:1",
+      "published_table_line": 18209,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.57447",
+        "Age min [ka]": "10.46138",
+        "Age max [ka]": "10.69638"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10574",
+        "younger_cal_bp": "10461",
+        "older_cal_bp": "10696"
+      },
+      "nominal_bin_id": "21",
+      "interval_overlap_bin_ids": "20;21",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "47/100",
+        "younger_cal_bp": "19/50",
+        "older_cal_bp": "19/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398457",
+      "source_depth_cm": "527.5",
+      "selected_age_claim_id": "neotoma:age-claim:ab22f4cc67e029b8f3c5cc72:1",
+      "published_table_line": 18210,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.68910",
+        "Age min [ka]": "10.57644",
+        "Age max [ka]": "10.81844"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10689",
+        "younger_cal_bp": "10576",
+        "older_cal_bp": "10818"
+      },
+      "nominal_bin_id": "21",
+      "interval_overlap_bin_ids": "21",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "1/10",
+        "younger_cal_bp": "11/25",
+        "older_cal_bp": "11/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398458",
+      "source_depth_cm": "532.5",
+      "selected_age_claim_id": "neotoma:age-claim:e22e22c88f93a206c4c7e3fe:1",
+      "published_table_line": 18211,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.80574",
+        "Age min [ka]": "10.68468",
+        "Age max [ka]": "10.94368"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10806",
+        "younger_cal_bp": "10685",
+        "older_cal_bp": "10944"
+      },
+      "nominal_bin_id": "21",
+      "interval_overlap_bin_ids": "21",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "13/50",
+        "younger_cal_bp": "8/25",
+        "older_cal_bp": "8/25"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398459",
+      "source_depth_cm": "537.5",
+      "selected_age_claim_id": "neotoma:age-claim:25bd7bb3e4356d29c2d268b4:1",
+      "published_table_line": 18212,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "10.92408",
+        "Age min [ka]": "10.79794",
+        "Age max [ka]": "11.08294"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "10924",
+        "younger_cal_bp": "10798",
+        "older_cal_bp": "11083"
+      },
+      "nominal_bin_id": "21",
+      "interval_overlap_bin_ids": "21;22",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "2/25",
+        "younger_cal_bp": "3/50",
+        "older_cal_bp": "3/50"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398460",
+      "source_depth_cm": "542.5",
+      "selected_age_claim_id": "neotoma:age-claim:5c5df6407a23766d88ac6f89:1",
+      "published_table_line": 18213,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "11.04371",
+        "Age min [ka]": "10.90193",
+        "Age max [ka]": "11.21693"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "11044",
+        "younger_cal_bp": "10902",
+        "older_cal_bp": "11217"
+      },
+      "nominal_bin_id": "22",
+      "interval_overlap_bin_ids": "21;22",
+      "crosses_bin_boundary": "True",
+      "absolute_difference_years": {
+        "point_cal_bp": "29/100",
+        "younger_cal_bp": "7/100",
+        "older_cal_bp": "7/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398461",
+      "source_depth_cm": "547.5",
+      "selected_age_claim_id": "neotoma:age-claim:0eee4cbe785bc746b4e5e3b0:1",
+      "published_table_line": 18214,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "11.16418",
+        "Age min [ka]": "11.00401",
+        "Age max [ka]": "11.35301"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "11164",
+        "younger_cal_bp": "11004",
+        "older_cal_bp": "11353"
+      },
+      "nominal_bin_id": "22",
+      "interval_overlap_bin_ids": "22",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "9/50",
+        "younger_cal_bp": "1/100",
+        "older_cal_bp": "1/100"
+      },
+      "within_half_year": true
+    },
+    {
+      "sample_id": "neotoma:sample:398462",
+      "source_depth_cm": "552.5",
+      "selected_age_claim_id": "neotoma:age-claim:ba1e32f49408b86edafc6d04:1",
+      "published_table_line": 18215,
+      "published_ages_ka": {
+        "Age dated [ka BP]": "11.28507",
+        "Age min [ka]": "11.11220",
+        "Age max [ka]": "11.49820"
+      },
+      "selected_ages_years": {
+        "point_cal_bp": "11285",
+        "younger_cal_bp": "11112",
+        "older_cal_bp": "11498"
+      },
+      "nominal_bin_id": "22",
+      "interval_overlap_bin_ids": "22",
+      "crosses_bin_boundary": "False",
+      "absolute_difference_years": {
+        "point_cal_bp": "7/100",
+        "younger_cal_bp": "1/5",
+        "older_cal_bp": "1/5"
+      },
+      "within_half_year": true
+    }
+  ],
+  "limits": "Depth and numerical correspondence do not authenticate sample identity, rounding policy, confidence semantics or joint age realizations.",
+  "inputs": {
+    "published_table_sha256": "d332d5c7921b914e84da689c918607befdb162f5c68bbcce9cd3534d1f5e58e0",
+    "source_descriptor_sha256": "a73baa17709b0f849611a673b36414b91a67b2334c48636f095822ba3fbc06f2",
+    "selected_samples_sha256": "2a6596d6ac83e3e2aa5f1a1efc2874c9d5ddc80f168db576d1da032ddf31f372",
+    "selected_age_report_sha256": "6635c81d545db1114736814e1efcadc8f62c1ce0d6400f1d7f92de685b9a6223"
+  }
+}

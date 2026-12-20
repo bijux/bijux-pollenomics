@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2048](https://github.com/bijux/bijux-pollenomics/pull/2048) — Sämbosjön published age correspondence
+
+- Compare 111 retained age-ledger rows with qualified published depth and age values, preserving per-sample correspondence and source limits.
+- Complete [#1724](https://github.com/bijux/bijux-pollenomics/issues/1724); the current exact fixed-support replay refuses and a joint age law remains unestablished.
+
 ### [#2047](https://github.com/bijux/bijux-pollenomics/pull/2047) — LandClim grid source support
 
 - Record the retained GC-17 workbook rows and compare their metadata with the published one-degree grid overview.

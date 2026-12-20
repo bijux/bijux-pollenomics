@@ -80,7 +80,7 @@ def test_all_retained_method_means_are_equal_or_adjacent() -> None:
     ("change", "message"),
     [
         ("metric", "interval method summaries differ"),
-        ("producer", "contained-age scope differs"),
+        ("producer", "declared producer identity lacks source correspondence"),
     ],
 )
 def test_retained_scope_passes_and_material_change_refuses(
