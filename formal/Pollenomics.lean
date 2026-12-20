@@ -215,3 +215,5 @@ import Pollenomics.Data.CerealScreen
 import Pollenomics.Statistics.SharedProductivity
 import Pollenomics.Statistics.SharedTransport
 import Pollenomics.Statistics.SpatialSeparation
+
+import Pollenomics.Propagation.JointAgeScenarios

@@ -3912,3 +3912,28 @@ def test_nordic_spatial_separation_routes_source_and_checker() -> None:
         "packages.bijux-pollenomics-dev.tests.source_completion.nordic_spatial_separation.test_certificate",
         "test_retained_source_with_compiled_checker",
     ) in checker.tests
+
+
+def test_joint_age_scenarios_route_synthetic_sources_and_checker() -> None:
+    """Keep the finite shared-age consumer and its source roster in the gate."""
+    from bijux_pollenomics_dev.lra_validation.joint_age_scenarios import PINS
+
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_source.py"
+    paths = _workflow_paths()
+    for path in (
+        *PINS,
+        selected,
+        "formal/Pollenomics/Propagation/JointAgeScenarios.lean",
+        "formal/Pollenomics/Commands/Propagation/JointAgeScenarios.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_age_scenarios.py",
+        "docs/development/synthetic-joint-age-scenarios.md",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert selected in gate.CONSUMER_ARGS
+    checker = next(
+        item for item in gate.CHECKERS if item.binary == "joint-age-scenario-checker"
+    )
+    assert (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
+        "test_synthetic_source_joint_scenarios_with_compiled_checker",
+    ) in checker.tests

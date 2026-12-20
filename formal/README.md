@@ -2303,3 +2303,9 @@ use crossing constraints, endpoint shares or an open-domain endpoint.
 identity and its strict two-landscape error obstruction. Source identities,
 Python conversion and the extension to real parameters remain host arguments;
 these theorems do not establish native floating-point error or ecological truth.
+
+The joint-age scenario checker verifies finite path witnesses and edge-census
+counts over one shared represented age vector per scenario. Source eligibility,
+geometry and the completeness of the caller's finite scenario roster remain
+host premises; the source-bound synthetic scope is documented in
+[`synthetic-joint-age-scenarios.md`](../docs/development/synthetic-joint-age-scenarios.md).
