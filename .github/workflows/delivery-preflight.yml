@@ -10,6 +10,9 @@ on:
       - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py'
       - 'reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/**'
       - 'docs/development/grouped-response-bounds.md'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/taxon_partition_scores.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_taxon_partition_scores.py'
+      - 'docs/development/taxon-partition-scores.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/paired_figure_sensitivity.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py'
       - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/test_paired_figure_sensitivity.py'
@@ -164,6 +167,7 @@ jobs:
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grouped_response_bounds.py
+          packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_taxon_partition_scores.py
           packages/bijux-pollenomics-dev/tests/essd_reproduction/test_paired_figure_sensitivity.py
           packages/bijux-pollenomics/tests/unit/analysis/propagation/candidates/test_common_support.py
           packages/bijux-pollenomics-dev/tests/source_completion/sead/test_coverage_credit.py

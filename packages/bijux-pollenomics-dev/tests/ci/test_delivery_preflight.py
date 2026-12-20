@@ -1195,3 +1195,34 @@ def test_workflow_routes_grouped_response_bounds() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_taxon_partition_scores() -> None:
+    """Run source, denominator and score controls on partition-owner changes."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_taxon_partition_scores.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/taxon_partition_scores.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/rounding_correspondence.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/numerical/deposition_factors.csv",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/numerical/reconstruction.csv",
+        "docs/development/taxon-partition-scores.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
