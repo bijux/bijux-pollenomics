@@ -201,3 +201,5 @@ import Pollenomics.Propagation.OnsetLag
 import Pollenomics.Methods.REVEALS.OwnerDeletion
 
 import Pollenomics.Statistics.DenominatorEnvelope
+
+import Pollenomics.Methods.REVEALS.BusBinomial
