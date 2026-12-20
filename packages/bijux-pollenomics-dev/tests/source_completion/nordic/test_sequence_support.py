@@ -227,8 +227,11 @@ def test_extreme_admitted_depth_gaps_remain_exact() -> None:
         assert Decimal(result["maximum_adjacent_depth_gap_native"]) == Decimal(value)
 
 
+@pytest.mark.parametrize(
+    "relative", [Path("cohort.json.gz"), Path("relational.json"), Path("raw.json")]
+)
 def test_json_snapshot_binds_hash_to_parsed_bytes_when_file_changes(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: Path
 ) -> None:
     import gzip
     import hashlib
@@ -237,32 +240,31 @@ def test_json_snapshot_binds_hash_to_parsed_bytes_when_file_changes(
     from bijux_pollenomics_dev.source_completion.nordic import sequence_support as owner
 
     original_read = Path.read_bytes
-    for relative in (Path("cohort.json.gz"), Path("relational.json"), Path("raw.json")):
-        body = json.dumps({"depth": 1}).encode()
-        if relative.suffix == ".gz":
-            body = gzip.compress(body)
-        source = tmp_path / relative
-        source.write_bytes(body)
-        digest = hashlib.sha256(body).hexdigest()
-        reads = []
+    body = json.dumps({"depth": 1}).encode()
+    if relative.suffix == ".gz":
+        body = gzip.compress(body)
+    source = tmp_path / relative
+    source.write_bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    reads = []
 
-        def change_after_read(path: Path) -> bytes:
-            data = original_read(path)
-            if path == source:
-                reads.append(path)
-                path.write_bytes(b'{"depth": 2}')
-            return data
+    def change_after_read(path: Path) -> bytes:
+        data = original_read(path)
+        if path == source:
+            reads.append(path)
+            path.write_bytes(b'{"depth": 2}')
+        return data
 
-        monkeypatch.setattr(Path, "read_bytes", change_after_read)
-        inputs: dict[str, str] = {}
-        assert owner._read_json(
-            tmp_path, relative, inputs, digest, "wrong identity"
-        ) == {"depth": 1}
-        assert inputs == {str(relative): digest}
-        assert reads == [source]
-        monkeypatch.setattr(Path, "read_bytes", original_read)
-        with pytest.raises(ValueError, match="wrong identity"):
-            owner._read_json(tmp_path, relative, {}, digest, "wrong identity")
+    monkeypatch.setattr(Path, "read_bytes", change_after_read)
+    inputs: dict[str, str] = {}
+    assert owner._read_json(tmp_path, relative, inputs, digest, "wrong identity") == {
+        "depth": 1
+    }
+    assert inputs == {str(relative): digest}
+    assert reads == [source]
+    monkeypatch.setattr(Path, "read_bytes", original_read)
+    with pytest.raises(ValueError, match="wrong identity"):
+        owner._read_json(tmp_path, relative, {}, digest, "wrong identity")
 
 
 def test_relational_manifest_and_parts_parse_verified_snapshots(
@@ -310,7 +312,7 @@ def test_relational_manifest_and_parts_parse_verified_snapshots(
 
     def replace_after_read(path: Path) -> bytes:
         body = original_read(path)
-        if path == manifest_path or path == part:
+        if path in (manifest_path, part):
             path.write_bytes(b"{}")
         return body
 
