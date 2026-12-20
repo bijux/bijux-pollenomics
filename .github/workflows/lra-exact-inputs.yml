@@ -457,6 +457,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_crosswalk.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_uncertainty_bounds.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/**'
+      - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_group_identification.py'
+      - 'reports/science/publication-correspondence/pft-crosswalk/group-identification/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/nordic_coupled/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/physical_forward/inputs.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/count_bias.py'

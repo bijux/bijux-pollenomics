@@ -481,6 +481,16 @@ AUDITS = (
         "angular-mask-minimum-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/BinaryGroupingAudit.lean",
+        "Pollenomics.BinaryGrouping.unique_binary_grouping",
+        "binary-grouping-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/BinaryGroupingCheckerAudit.lean",
+        "checked_batch_group_unique",
+        "binary-grouping-checker-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/FiniteMomentAudit.lean",
         "Pollenomics.FiniteMoment.checked_finite_below_95",
         "finite-moment-checked-axioms.txt",
@@ -2442,6 +2452,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_nearest_even.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_finite_direction.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_group_identification.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_finite_draw_variance.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_bounded_population.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_pairwise_covariance.py",
@@ -2709,6 +2720,21 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.spatial_field_forward.test_checked_angular_mask",
                 "test_checked_mass_score_curves",
+            ),
+        ),
+    ),
+    Checker(
+        "binary-grouping-checker",
+        "Pollenomics.Commands.Statistics.BinaryGrouping",
+        "BIJUX_LRA_BINARY_GROUPING_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.pft_covariance.test_group_identification",
+                "test_source_certificates_and_printed_error_squares",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.pft_covariance.test_group_identification",
+                "test_checker_rejects_changed_bits_duplicate_columns_and_missing_support",
             ),
         ),
     ),
