@@ -37,6 +37,7 @@ class InverseExpectation:
 
     @property
     def bias(self) -> Fraction:
+        """Return expected inverse cover minus the plug-in inverse."""
         return self.expectation - self.plugin
 
 
