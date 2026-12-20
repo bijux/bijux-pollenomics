@@ -78,7 +78,8 @@ def inspect(repository: Path) -> dict[str, Any]:
             for _, row in sheet_rows(archive, "xl/worksheets/sheet1.xml")
         }
         if (
-            definitions.get("londd") != "decimal degrees longitute (WGS84)"
+            definitions.get("londd")
+            != "decimal degrees longitute (WGS84)"  # codespell:ignore longitute
             or definitions.get("latdd") != "decimal degrees latitude (WGS84)"
         ):
             raise ValueError("LandClim coordinate convention differs")
