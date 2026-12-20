@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2033](https://github.com/bijux/bijux-pollenomics/pull/2033) — animal selected-evidence roots
+
+- Bind animal sample, chronology, locality and coordinate normalization to the selected source root and refresh source-dependent caches.
+- Complete [#1487](https://github.com/bijux/bijux-pollenomics/issues/1487); the offline publication replay remains refused by a qualification mismatch also reproduced on clean main.
+
 ### [#2032](https://github.com/bijux/bijux-pollenomics/pull/2032) — SEAD incomplete-response receipts
 
 - Retry incomplete SEAD response bodies within the existing request budget and retain completed-page evidence in partial receipts.
