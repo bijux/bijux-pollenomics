@@ -56,13 +56,23 @@ intervals do not supply continuous support across the 850–950 BP gap. They do 
 overlap the BOKE pilot's 2700–3200 calendar-BP support.
 
 Method 128 is named **Archaeological period calendar years**, with abbreviation
-`ArchPerCal`, while its description concerns pollen-zone comparison. That ambiguity prevents treating the label as a verified dating
-procedure. Bibliography record 6606 is a source lead whose precise work and
-edition remain unresolved; the captured record supplies neither DOI nor URL.
-The bibliography is a comparative ceramic lead mentioning Sigtuna. That title
-does not relocate Troitski to Sigtuna or Sweden and does not authenticate an exact
-edition. These are limits on interpretation, not a reason to rewrite source
-statements or admit Swedish model inputs.
+`ArchPerCal`, while its description concerns pollen-zone comparison. The
+[provider's method record](https://browser.sead.se/postgrest/tbl_methods?method_id=eq.128&select=method_id,method_name,method_abbrev_or_alt_name,description,date_updated)
+observed on 20 December 2026 retains that mismatch and a 2014 update timestamp.
+Neither the shared description nor the label establishes which procedure was
+actually applied to these contexts.
+
+The source's bibliography record 6606 names a Birgitta Hulthén ceramic study
+of early medieval Sigtuna and records **2000**. In the pinned
+[SEAD ceramic lookup migration](https://github.com/humlab-sead/sead_change_control/blob/f9b05766cd2b6c93608256f69350828c63c0e1f5/ceramics/deploy/20191213_DML_CERAMICS_LOOKUP.sql),
+the bibliography base 6297 plus entry 309 identifies that same stored record
+and year. The [current provider record](https://browser.sead.se/postgrest/tbl_biblio?biblio_id=eq.6606&select=biblio_id,title,year,doi,url)
+observed on 20 December 2026 also says 2000, with no DOI or URL. This identifies
+the source's imported reference; it does not establish the exact publication
+edition or its relationship to a separately reported 2001 publication. No year
+is silently corrected. A title mentioning Sigtuna does not relocate Troitski
+to Sigtuna or Sweden. These qualifications do not supply a calendar convention,
+a dating procedure, a pollen measurement or authority to admit model inputs.
 
 This context does not establish a pollen-count denominator or an independently
 verified age model. Measurement values were outside the selected projections.
@@ -121,9 +131,9 @@ license or scientific applicability is inferred from an accessible endpoint.
 
 **Unsupported claim.** No Swedish or other country assignment, independent dating, authenticated period interpretation, pollen-count denominator, ecological event, LRA input admission or BOKE 2700–3200 calendar-BP applicability.
 
-**Actual verification performed.** Finite acquisition completed 25 one-attempt requests. Separate saved-output byte/namespace/native-identity/EOF checks retained exact scalar/null correspondence; six source-pinned payloads supported 59 arithmetic/ownership checks and five refused semantic alterations. No qualification reran acquisition or models.
+**Actual verification performed.** Finite acquisition completed 25 one-attempt requests. Separate saved-output byte/namespace/native-identity/EOF checks retained exact scalar/null correspondence; six source-pinned payloads supported 59 arithmetic/ownership checks and five refused semantic alterations. The cited migration and current lookup records identify the recorded method and bibliography fields without resolving their interpretation. A separate synthetic acquisition-to-evidence control preserves shared method/date/source identities and refuses ceramic values as events, including conflicting and missing calendar bounds; its boundary authority is stubbed and it is not a replay of Troitski. The SEAD source-native evidence owner currently refuses every event pending governed source classification, including a synthetic positive taxon-linked count; the separate Neotoma pollen-label control is not a SEAD admission. No qualification reran the original acquisition or models.
 
-**Remaining input or review.** Method 128 name/description, bibliography 6606 exact work/edition, and the 50-year label/numeric convention remain unresolved. Source notes and full descriptions are not included in this public summary. Resolver: source-method and bibliographic maintainer Reopen when: An authenticated method/edition and explicit calendar convention establish the intended interpretation for this exact source packet.
+**Remaining input or review.** Method 128 name/description, the exact edition and 2000/2001 publication relationship, and the 50-year label/numeric convention remain unresolved. Source notes and full descriptions are not included in this public summary. Resolver: source-method and bibliographic maintainer Reopen when: An authenticated method/edition and explicit calendar convention establish the intended interpretation for this exact source packet.
 
 **Cause category.** Source-context qualification with repeated assertions and unresolved calendar/method/bibliography meaning.
 
