@@ -81,12 +81,32 @@ publishing individual rows. It requires `BIJUX_MCCOLL_GERMANIC_V2`,
 `BIJUX_MCCOLL_GERMANIC_FINAL`, `BIJUX_MCCOLL_CELTIC_V3` and
 `BIJUX_MCCOLL_CELTIC_FINAL` to name the four local files.
 
+The existing AADR **v66** source account below compares two selected genetic
+IDs with Germanic source context; it does not establish a historical release
+or a versioned Celtic citation. Its retained annotation files are
+`data/aadr/v66/1240k/v66.1240K.aadr.PUB.anno` and
+`data/aadr/v66/ho/v66.HO.aadr.PUB.anno`, with respective SHA-256 identities
+`a2b204a4d1bedb9d2e2930c1402f8414c1176afb2a1634ad3d6c7b38aaf288b3`
+and `3f571288de0578478d91126d46c30e80bd06193769ffa3e7cf50bd2885e8fdbe`;
+their paths and selected annotation fields are recorded in [the existing
+source report](report.json). The five distinct native sample or combined labels
+already recorded there each occur once in both Germanic `S1.1. New Ancient
+Samples metad` sheets. Of 46 shared, uniquely named fields, all five differ
+in `hgYMajor` and `hgYMinor`; three of the five have a type change in each.
+The final sheet has two columns named `flag`: neither is treated as the other
+or silently selected in this comparison. Differently named or ambiguous fields
+are not compared. These facts qualify the existing v66 source context; they do
+not establish a direct laboratory or museum-subrecord crosswalk.
+
 The journal articles identify themselves as CC BY 4.0; that does not settle the
 rights or conditions for all contributing source material. No source workbook,
 genomic data or individual workbook row is redistributed by this comparison.
 Shared labels and metadata do not prove identical genomes or independent
-cohorts. The historical AADR annotation and its version-specific source remain
-unverified, and no date, coordinate or specimen identity is corrected here.
+cohorts. Only the retained v66 annotation was used for the existing case
+comparison; no earlier AADR annotation or version-specific source mapping was
+authenticated. Identifying the relevant historical release and its source
+edition remains necessary before a historical-version comparison. No date,
+coordinate or specimen identity is corrected here.
 
 ## Cited study and supplied companion
 

@@ -1,9 +1,11 @@
 """Reproduce aggregate differences without publishing source workbook records."""
 
 from collections import Counter
+import csv
 import hashlib
 import importlib
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -221,3 +223,112 @@ def test_journal_and_preprint_metadata_when_selected() -> None:
     for name, (_, expected) in zip(selected, specs, strict=True):
         assert name is not None
         assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected
+
+
+def test_journal_known_specimen_metadata_when_selected() -> None:
+    preprint = os.environ.get("BIJUX_MCCOLL_GERMANIC_V2")
+    final = os.environ.get("BIJUX_MCCOLL_GERMANIC_FINAL")
+    if final is None:
+        pytest.skip("Germanic journal metadata workbook not selected")
+    if preprint is None:
+        raise ValueError("Select the Germanic preprint workbook as well")
+    openpyxl = importlib.import_module("openpyxl")
+    root = Path(__file__).resolve().parents[5]
+    context = json.loads(
+        (
+            root
+            / "reports/science/aadr-nordic-entities/country-support/mccoll-source-context.json"
+        ).read_bytes()
+    )
+    targets = {
+        item["owner_literal"]
+        for item in context["worksheet_context"]
+        if item["sheet_name"] == "S1.1. New Ancient Samples metad"
+    }
+    assert len(targets) == 5
+    assert {item["genetic_id"] for item in context["aadr_context"]} == {
+        "CGG_2_105915.SG",
+        "CGG_2_105916.SG",
+    }
+    aadr_ids = {item["genetic_id"] for item in context["aadr_context"]}
+    source_report = json.loads(
+        (
+            root / "reports/science/aadr-nordic-entities/country-support/report.json"
+        ).read_bytes()
+    )
+    assert source_report["source_release"] == "v66"
+    panel_sources = [
+        item
+        for item in source_report["source_inputs"]
+        if item["path"].endswith(".anno")
+    ]
+    assert {item["sha256"] for item in panel_sources} == {
+        "a2b204a4d1bedb9d2e2930c1402f8414c1176afb2a1634ad3d6c7b38aaf288b3",
+        "3f571288de0578478d91126d46c30e80bd06193769ffa3e7cf50bd2885e8fdbe",
+    }
+    for source in panel_sources:
+        raw = (root / source["path"]).read_bytes()
+        assert len(raw) == source["bytes"]
+        assert hashlib.sha256(raw).hexdigest() == source["sha256"]
+        rows = csv.reader(raw.decode("utf-8").splitlines(), delimiter="\t")
+        next(rows)
+        found = Counter(row[0] for row in rows if row and row[0] in aadr_ids)
+        assert found == Counter({identity: 1 for identity in aadr_ids})
+    specs = (
+        (
+            Path(preprint),
+            "b94c214e2b018c0446d718bab910505df3b4fb7ce4cd128c7f021edea2e75bf3",
+        ),
+        (
+            Path(final),
+            "bdf377f064e7775a01b6fbd52a2a0ae893291b3e9f8e7a1514d8cbac8b24937f",
+        ),
+    )
+    tables = []
+    for path, expected in specs:
+        raw = path.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == expected
+        workbook = openpyxl.load_workbook(BytesIO(raw), read_only=True, data_only=True)
+        try:
+            values = iter(workbook["S1.1. New Ancient Samples metad"].values)
+            header = next(values)
+            counts = Counter(
+                value for value in header if isinstance(value, str) and value
+            )
+            unique = {name for name, count in counts.items() if count == 1}
+            duplicates = {name: count for name, count in counts.items() if count > 1}
+            selected: dict[str, dict[str, object]] = {}
+            for row in values:
+                record = {
+                    name: value
+                    for name, value in zip(header, row, strict=True)
+                    if name in unique
+                }
+                identity = record["GeoGenetics_ID"]
+                if identity in targets:
+                    if identity in selected:
+                        raise ValueError("Duplicate source-owned specimen label")
+                    selected[identity] = record
+            tables.append((unique, duplicates, selected))
+        finally:
+            workbook.close()
+    (left_fields, left_duplicates, left), (right_fields, right_duplicates, right) = (
+        tables
+    )
+    assert left_duplicates == {}
+    assert right_duplicates == {"flag": 2}
+    assert left.keys() == right.keys() == targets
+    assert len(left_fields & right_fields) == 46
+    changed: Counter[str] = Counter()
+    changed_types: Counter[str] = Counter()
+    for identity in targets:
+        for field in left_fields & right_fields:
+            a, b = left[identity][field], right[identity][field]
+            if type(a) is not type(b):
+                changed_types[field] += 1
+            if type(a) is not type(b) or a != b:
+                changed[field] += 1
+    assert dict(changed) == {"hgYMajor": 5, "hgYMinor": 5}
+    assert dict(changed_types) == {"hgYMajor": 3, "hgYMinor": 3}
+    for path, expected in specs:
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
