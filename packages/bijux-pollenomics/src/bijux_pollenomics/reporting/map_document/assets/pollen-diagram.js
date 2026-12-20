@@ -210,6 +210,7 @@ function navigateSourceObservations(event) {
   if (target !== plot && index < 0) return;
   if (event.key === 'Escape' && index >= 0) {
     event.preventDefault();
+    event.stopPropagation();
     plot.focus();
     return;
   }
@@ -224,5 +225,5 @@ function navigateSourceObservations(event) {
 }
 
 if (typeof globalThis.document?.addEventListener === 'function') {
-  globalThis.document.addEventListener('keydown', navigateSourceObservations);
+  globalThis.document.addEventListener('keydown', navigateSourceObservations, true);
 }

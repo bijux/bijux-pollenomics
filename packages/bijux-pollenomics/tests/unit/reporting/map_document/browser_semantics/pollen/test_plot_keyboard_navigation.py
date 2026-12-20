@@ -27,9 +27,9 @@ const marks = Array.from({length: 449}, () => new FakeElement(plot));
 plot.querySelectorAll = () => marks;
 const states = [];
 function press(target, key) {
-  let prevented = false;
-  navigateSourceObservations({target, key, preventDefault(){prevented = true;}});
-  states.push([focused === plot ? 'plot' : marks.indexOf(focused), prevented]);
+  let prevented = false, stopped = false;
+  navigateSourceObservations({target, key, preventDefault(){prevented = true;}, stopPropagation(){stopped = true;}});
+  states.push([focused === plot ? 'plot' : marks.indexOf(focused), prevented, stopped]);
 }
 press(plot, 'ArrowRight');
 press(marks[0], 'ArrowDown');
@@ -44,11 +44,20 @@ console.log(JSON.stringify(states));
 """
     )
     assert result == [
-        [0, True],
-        [1, True],
-        [448, True],
-        [0, True],
-        ["plot", True],
-        ["plot", False],
-        ["plot", False],
+        [0, True, False],
+        [1, True, False],
+        [448, True, False],
+        [0, True, False],
+        ["plot", True, True],
+        ["plot", False, False],
+        ["plot", False, False],
     ]
+
+
+def test_navigation_is_installed_before_drawer_escape_handlers() -> None:
+    source = (Path(template.__file__).parent / "assets/pollen-diagram.js").read_text()
+    result = run_node_json(
+        "globalThis.document={addEventListener:(type,handler,capture)=>"
+        "console.log(JSON.stringify([type,capture,typeof handler]))};\n" + source
+    )
+    assert result == ["keydown", True, "function"]
