@@ -86,3 +86,30 @@ def test_donor_tokens_keep_site_and_dataset_ownership(
     rows[1]["dataset_id"] = "neotoma:dataset:8"
     with pytest.raises(ValueError, match="owner differ"):
         module.donor_thickness_inventory(tmp_path, manifest, {0})
+
+
+def test_retained_frozen_support_and_donor_owners() -> None:
+    from bijux_pollenomics_dev.source_completion.nordic.lilla_gloppsjon_horizon_sensitivity import (
+        compare,
+    )
+
+    repository = Path(__file__).resolve().parents[5]
+    result = compare(repository)
+    assert result["sample_count"] == 84
+    assert result["bin_count"] == 23
+    assert result["target_source_thickness_missing"] == 86
+    assert result["donor_profile"] == {
+        "profile_keys": 84,
+        "sample_tokens": 5162,
+        "qualified_sample_tokens": 4940,
+        "bare_sample_tokens": 222,
+        "missing_source_thickness": 4317,
+        "missing_source_depth": 81,
+    }
+    assert result["mean_mae"]["training_mean"]["equal_sample"] == pytest.approx(
+        0.016234284003060845, abs=1e-15
+    )
+    assert result["mean_mae"]["nearest_site"]["pooled"] == pytest.approx(
+        0.02000035045203762, abs=1e-15
+    )
+    assert max(result["bins"], key=lambda row: row["target_tv"])["bin_id"] == 18
