@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2091](https://github.com/bijux/bijux-pollenomics/pull/2091) — Bussjösjön binomial calibration
+
+- Certify the conditional 60-grain law and compare retained and current fixed-response reconstruction inputs.
+- Complete [#1272](https://github.com/bijux/bijux-pollenomics/issues/1272); retain sampling, source and historical-execution qualifications.
+
 ### [#2090](https://github.com/bijux/bijux-pollenomics/pull/2090) — Swedish common denominator sensitivity
 
 - Certify represented shared-label denominator thresholds and attaining counterexamples against the retained lake rosters.

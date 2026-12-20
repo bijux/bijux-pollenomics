@@ -41,6 +41,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/BusBinomialLawAudit.lean",
+        "Pollenomics.BusBinomial.law_is_independent_tree",
+        "bus-binomial-law-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/BusBinomialCheckAudit.lean",
+        "Pollenomics.BusBinomial.check_sound",
+        "bus-binomial-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/DenominatorEnvelopePassAudit.lean",
         "Pollenomics.DenominatorEnvelope.passCheck_sound",
         "denominator-envelope-pass-axioms.txt",
@@ -2311,6 +2321,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_bussjosjon_binomial.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_denominator_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_deletion.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py",
@@ -2606,6 +2617,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "bus-binomial-checker",
+        "Pollenomics.Commands.Methods.REVEALS.BusBinomial",
+        "BIJUX_LRA_BUS_BINOMIAL_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_bussjosjon_binomial",
+                "test_compiled_checker_accepts_source_law_and_refuses_tampering",
+            ),
+        ),
+    ),
     Checker(
         "denominator-envelope-checker",
         "Pollenomics.Commands.Statistics.DenominatorEnvelope",
