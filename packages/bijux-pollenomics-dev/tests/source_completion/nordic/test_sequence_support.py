@@ -225,3 +225,240 @@ def test_extreme_admitted_depth_gaps_remain_exact() -> None:
             result = scope_support([_sample("a", 0, 0), _sample("b", value, 1)], {})
         assert result["depth_boundary_status"] == "resolved_native_depth_order"
         assert Decimal(result["maximum_adjacent_depth_gap_native"]) == Decimal(value)
+
+
+@pytest.mark.parametrize(
+    "relative", [Path("cohort.json.gz"), Path("relational.json"), Path("raw.json")]
+)
+def test_json_snapshot_binds_hash_to_parsed_bytes_when_file_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: Path
+) -> None:
+    import gzip
+    import hashlib
+    import json
+
+    from bijux_pollenomics_dev.source_completion.nordic import sequence_support as owner
+
+    original_read = Path.read_bytes
+    body = json.dumps({"depth": 1}).encode()
+    if relative.suffix == ".gz":
+        body = gzip.compress(body)
+    source = tmp_path / relative
+    source.write_bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    reads = []
+
+    def change_after_read(path: Path) -> bytes:
+        data = original_read(path)
+        if path == source:
+            reads.append(path)
+            path.write_bytes(b'{"depth": 2}')
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", change_after_read)
+    inputs: dict[str, str] = {}
+    assert owner._read_json(tmp_path, relative, inputs, digest, "wrong identity") == {
+        "depth": 1
+    }
+    assert inputs == {str(relative): digest}
+    assert reads == [source]
+    monkeypatch.setattr(Path, "read_bytes", original_read)
+    with pytest.raises(ValueError, match="wrong identity"):
+        owner._read_json(tmp_path, relative, {}, digest, "wrong identity")
+
+
+def test_relational_manifest_and_parts_parse_verified_snapshots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+    import json
+
+    from bijux_pollenomics_dev.source_completion.nordic import sequence_support as owner
+    from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import (
+        RELATIONAL_BUILD,
+        SOURCE_SNAPSHOT,
+    )
+
+    root = tmp_path / owner.RELATIONAL
+    root.mkdir(parents=True)
+    part = root / "samples.json"
+    part_bytes = json.dumps({"rows": [{"depth": 1}]}).encode()
+    part.write_bytes(part_bytes)
+    manifest = {
+        "source_snapshot_id": SOURCE_SNAPSHOT,
+        "build_id": RELATIONAL_BUILD,
+        "surfaces": {
+            "samples": {
+                "parts": [
+                    {
+                        "path": "samples.json",
+                        "sha256": hashlib.sha256(part_bytes).hexdigest(),
+                        "row_count": 1,
+                    }
+                ],
+                "row_count": 1,
+            }
+        },
+    }
+    manifest_bytes = json.dumps(manifest).encode()
+    manifest_path = root / "manifest.json"
+    manifest_path.write_bytes(manifest_bytes)
+    parent = {
+        "neotoma_relational_sha256": {
+            "manifest.json": hashlib.sha256(manifest_bytes).hexdigest()
+        }
+    }
+    original_read = Path.read_bytes
+
+    def replace_after_read(path: Path) -> bytes:
+        body = original_read(path)
+        if path in (manifest_path, part):
+            path.write_bytes(b"{}")
+        return body
+
+    monkeypatch.setattr(Path, "read_bytes", replace_after_read)
+    inputs: dict[str, str] = {}
+    _, rows = owner._surfaces(tmp_path, parent, inputs)
+    assert list(rows("samples")) == [{"depth": 1}]
+    assert (
+        inputs[str(owner.RELATIONAL / "manifest.json")]
+        == hashlib.sha256(manifest_bytes).hexdigest()
+    )
+    assert (
+        inputs[str(owner.RELATIONAL / "samples.json")]
+        == hashlib.sha256(part_bytes).hexdigest()
+    )
+    with pytest.raises(ValueError, match="Relational cohort closure differs"):
+        owner._surfaces(tmp_path, parent, {})
+
+
+def test_cohort_lineage_uses_the_bytes_that_were_hashed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import gzip
+    import hashlib
+    import json
+
+    from bijux_pollenomics_dev.source_completion.nordic import sequence_support as owner
+
+    monkeypatch.setattr(owner, "COUNTS", {"SE": (1, 1), "DK": (1, 1)})
+    nordic = tmp_path / owner.NORDIC
+    swedish = tmp_path / owner.SWEDISH
+    for root in (nordic, swedish):
+        (root / "inputs").mkdir(parents=True)
+    relative = "inputs/metadata-{}.json.gz"
+    dk = gzip.compress(
+        json.dumps(
+            {
+                "country": "DK",
+                "sites": [
+                    {
+                        "site_id": "neotoma:site:1",
+                        "candidate_sample_ids": ["neotoma:sample:10"],
+                    }
+                ],
+                "selected_age_claim_ids": {"neotoma:sample:10": "claim"},
+            }
+        ).encode()
+    )
+    se = gzip.compress(
+        json.dumps(
+            {"country": "SE", "sites": [{"site_id": 2, "candidate_sample_ids": [20]}]}
+        ).encode()
+    )
+    (nordic / relative.format("DK")).write_bytes(dk)
+    (swedish / relative.format("SE")).write_bytes(se)
+    parent = json.dumps(
+        {
+            "produced_file_sha256": {
+                relative.format("DK"): hashlib.sha256(dk).hexdigest()
+            }
+        }
+    ).encode()
+    (nordic / "input-manifest.json").write_bytes(parent)
+    child = json.dumps(
+        {
+            "parent_input_manifest_sha256": hashlib.sha256(parent).hexdigest(),
+            "produced_file_sha256": {
+                relative.format("SE"): hashlib.sha256(se).hexdigest()
+            },
+        }
+    ).encode()
+    (swedish / "input-manifest.json").write_bytes(child)
+    original_read = Path.read_bytes
+    touched: set[Path] = set()
+
+    def replace_after_read(path: Path) -> bytes:
+        body = original_read(path)
+        if path in {
+            nordic / "input-manifest.json",
+            swedish / "input-manifest.json",
+            nordic / relative.format("DK"),
+            swedish / relative.format("SE"),
+        }:
+            touched.add(path)
+            path.write_bytes(b"{}")
+        return body
+
+    monkeypatch.setattr(Path, "read_bytes", replace_after_read)
+    inputs: dict[str, str] = {}
+    selected, _, _ = owner._cohort(tmp_path, inputs)
+    assert set(selected) == {"neotoma:sample:10", "neotoma:sample:20"}
+    assert len(touched) == 4
+    assert (
+        inputs[str(owner.NORDIC / "input-manifest.json")]
+        == hashlib.sha256(parent).hexdigest()
+    )
+    assert (
+        inputs[str(owner.SWEDISH / "input-manifest.json")]
+        == hashlib.sha256(child).hexdigest()
+    )
+
+
+def test_publish_swedish_raw_uses_the_verified_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+    import json
+
+    from bijux_pollenomics_dev.source_completion.nordic import sequence_support as owner
+
+    raw = tmp_path / owner.RAW / "swedish.json"
+    raw.parent.mkdir(parents=True)
+    body = json.dumps({"rows": [{"site": {}}]}).encode()
+    raw.write_bytes(body)
+    expected = hashlib.sha256(body).hexdigest()
+    inputs_seen: dict[str, str] = {}
+
+    def cohort(
+        _repository: Path, inputs: dict[str, str]
+    ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        nonlocal inputs_seen
+        inputs_seen = inputs
+        return {}, {}, {"swedish_source_sha256": {raw.name: expected}}
+
+    monkeypatch.setattr(owner, "_cohort", cohort)
+    monkeypatch.setattr(owner, "_surfaces", lambda *_: ({}, lambda _name: iter(())))
+    monkeypatch.setattr(owner, "_revision", lambda _: "revision")
+    monkeypatch.setattr(
+        owner, "require_absent_artifact_output", lambda _, output: output
+    )
+    original_read = Path.read_bytes
+    reads = []
+
+    def replace_after_read(path: Path) -> bytes:
+        data = original_read(path)
+        if path == raw:
+            reads.append(path)
+            path.write_bytes(b"{}")
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", replace_after_read)
+    with pytest.raises(
+        ValueError, match="Swedish source-age sample membership differs"
+    ):
+        owner.publish(tmp_path, tmp_path / "output")
+    assert reads == [raw]
+    assert inputs_seen[str(owner.RAW / raw.name)] == expected
+    with pytest.raises(ValueError, match="Swedish raw source differs"):
+        owner.publish(tmp_path, tmp_path / "output")
