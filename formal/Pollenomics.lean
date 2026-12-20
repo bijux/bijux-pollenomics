@@ -191,3 +191,5 @@ import Pollenomics.Statistics.RadialOrder
 
 import Pollenomics.Methods.REVEALS.TwoTaxonCountBias
 import Pollenomics.Methods.REVEALS.TwoTaxonCountBiasWitness
+
+import Pollenomics.Statistics.FiniteMedian

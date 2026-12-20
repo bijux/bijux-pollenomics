@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2079](https://github.com/bijux/bijux-pollenomics/pull/2079) — pollen count scoring targets
+
+- Prove the finite integer-scaled median criterion and reproduce source-bound count-score and chronology sensitivities.
+- Complete [#1616](https://github.com/bijux/bijux-pollenomics/issues/1616); retain source, observation-law and formal-encoding qualifications.
+
 ### [#2078](https://github.com/bijux/bijux-pollenomics/pull/2078) — Nordic joint-cover optimizer faces
 
 - Characterize optimizer weight and support uniqueness, and evaluate declared weight constraints and input envelopes.

@@ -1,0 +1,643 @@
+{
+  "inputs": {
+    "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-004.json": "d96046c88b497ba07082120e446fecacad0d9b5533d8960bdbc03811976ea435",
+    "docs/report/pollen-reconstruction/age-interval-sensitivity/age-bin-support.csv": "26ca6dc862790c71a3a7821b027413307dd2334856080a1b07e186177cfb8e01",
+    "docs/report/pollen-reconstruction/age-interval-sensitivity/config.json": "7488562b4878de2eb7ac14466c0732ce455711edb01ec80181aff91d74bbef9a",
+    "docs/report/pollen-reconstruction/age-interval-sensitivity/predictions/site-13338.json": "46235c8db2bfe6b0fefc3932a468556a978e28209267bb11f0276a9ff1deecd3",
+    "docs/report/pollen-reconstruction/swedish-direct-pollen/cohort.csv": "f37cd64cfe3799a92d5492a558e58b4ce81888e25dcf53025ca94df301e65349",
+    "docs/report/pollen-reconstruction/swedish-direct-pollen/predictions-scored.csv": "b5d10daa3884e21981625b037c23b4357c58af09892bdd42ee34ac6b2f4b5665"
+  },
+  "scope": "Represented binary64 predictions treated exactly; same ordered chronology and positive-count bins; omitted score terms are not reclosed. Exposed development inputs, not scientific validation.",
+  "shared_chronology": {
+    "all_single_minima_positive": true,
+    "feasible_paths": 123480,
+    "omit_alnus_betula": {
+      "competitor_minus_nearest_at_path": {
+        "clr_rbf_ridge": {
+          "denominator": 3233224829686335482681815465984,
+          "numerator": -12234689434712662083745636103
+        },
+        "inverse_distance_squared": {
+          "denominator": 2329538489789004715272248043241472,
+          "numerator": 2560595319188675215636876110085
+        },
+        "training_mean": {
+          "denominator": 9318153959156018861088992172965888,
+          "numerator": 10608352468346226154590929122869
+        }
+      },
+      "path": [
+        8,
+        7,
+        0,
+        57
+      ],
+      "ridge_minus_nearest": {
+        "denominator": 3233224829686335482681815465984,
+        "numerator": -12234689434712662083745636103
+      }
+    },
+    "scored_positive_count_paths": 123480,
+    "single_taxon_minima": [
+      {
+        "competitor": "training_mean",
+        "denominator": 61277519715436884840677376000,
+        "numerator": 439009206943835667378446237,
+        "omitted_taxon": "Alnus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 183832559146310654522032128000,
+        "numerator": 1802948326194933335042394331,
+        "omitted_taxon": "Amaranthaceae",
+        "path": [
+          7,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 20425839905145628280225792000,
+        "numerator": 79209898892328782971814879,
+        "omitted_taxon": "Betula",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 3247708544918154896555900928000,
+        "numerator": 31542642147833679844903314079,
+        "omitted_taxon": "Cichorioideae",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 1141630769068163423323291648,
+        "numerator": 7525022819098145469389147,
+        "omitted_taxon": "Cyperaceae",
+        "path": [
+          29,
+          8,
+          7,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 61277519715436884840677376000,
+        "numerator": 565088455504900693929846937,
+        "omitted_taxon": "Filipendula",
+        "path": [
+          7,
+          0,
+          0,
+          29
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 20425839905145628280225792000,
+        "numerator": 207563909451046140974916479,
+        "omitted_taxon": "Frangula alnus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 183832559146310654522032128000,
+        "numerator": 1850591476071660114223035371,
+        "omitted_taxon": "Nuphar",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 61277519715436884840677376000,
+        "numerator": 469013069160040060095206237,
+        "omitted_taxon": "Plantago lanceolata",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 15319379928859221210169344000,
+        "numerator": 154742885340074194590706553,
+        "omitted_taxon": "Plantago media",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 61277519715436884840677376000,
+        "numerator": 615186776445829096630736237,
+        "omitted_taxon": "Populus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 20425839905145628280225792000,
+        "numerator": 317209136621664384497779679,
+        "omitted_taxon": "Quercus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 600519693211281471438638284800,
+        "numerator": 6019254686071057719915797941,
+        "omitted_taxon": "Rosaceae undiff.",
+        "path": [
+          14,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 61277519715436884840677376000,
+        "numerator": 624096047067490243029706237,
+        "omitted_taxon": "Salix",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 61277519715436884840677376000,
+        "numerator": 618467444646767945256910187,
+        "omitted_taxon": "Thalictrum",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "training_mean",
+        "denominator": 20425839905145628280225792000,
+        "numerator": 228602690120923420140934879,
+        "omitted_taxon": "Ulmus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 3829844982214805302542336000,
+        "numerator": 27015447763901126853811057,
+        "omitted_taxon": "Alnus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 91916279573155327261016064000,
+        "numerator": 888457887280853687491704653,
+        "omitted_taxon": "Amaranthaceae",
+        "path": [
+          7,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 3829844982214805302542336000,
+        "numerator": 14578579001189509882047857,
+        "omitted_taxon": "Betula",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 541284757486359149425983488000,
+        "numerator": 5181217667980466379121040609,
+        "omitted_taxon": "Cichorioideae",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 1427038461335204279154114560,
+        "numerator": 9292833952169488497727311,
+        "omitted_taxon": "Cyperaceae",
+        "path": [
+          29,
+          8,
+          7,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 5106459976286407070056448000,
+        "numerator": 46402527573286620772389601,
+        "omitted_taxon": "Filipendula",
+        "path": [
+          7,
+          0,
+          0,
+          29
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 2553229988143203535028224000,
+        "numerator": 25572919650959365414538763,
+        "omitted_taxon": "Frangula alnus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 45958139786577663630508032000,
+        "numerator": 455998563430245875888391149,
+        "omitted_taxon": "Nuphar",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 478730622776850662817792000,
+        "numerator": 3608554644777386072678129,
+        "omitted_taxon": "Plantago lanceolata",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 15319379928859221210169344000,
+        "numerator": 152518507280665109352798053,
+        "omitted_taxon": "Plantago media",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 19947109282368777617408000,
+        "numerator": 197374405922972009450421,
+        "omitted_taxon": "Populus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 1276614994071601767514112000,
+        "numerator": 19557969493825329498143419,
+        "omitted_taxon": "Quercus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 37532480825705091964914892800,
+        "numerator": 370794535239347845107664501,
+        "omitted_taxon": "Rosaceae undiff.",
+        "path": [
+          14,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 7659689964429610605084672000,
+        "numerator": 76892215800878869457291339,
+        "omitted_taxon": "Salix",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 7659689964429610605084672000,
+        "numerator": 76196989265356523275539289,
+        "omitted_taxon": "Thalictrum",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "inverse_distance_squared",
+        "denominator": 3829844982214805302542336000,
+        "numerator": 42257341395782507216798657,
+        "omitted_taxon": "Ulmus",
+        "path": [
+          7,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 1154723153459405529529219809280,
+        "numerator": 1576252420384247054009008211,
+        "omitted_taxon": "Alnus",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 4871562817377232344833851392000,
+        "numerator": 36891066872926302616600938511,
+        "omitted_taxon": "Amaranthaceae",
+        "path": [
+          7,
+          0,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 1154723153459405529529219809280,
+        "numerator": 3246788890065262060486468691,
+        "omitted_taxon": "Betula",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 433021182547277073573457428480,
+        "numerator": 3286143689588413465116452299,
+        "omitted_taxon": "Cichorioideae",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 2854076922670408558308229120,
+        "numerator": 22090688304069952900613659,
+        "omitted_taxon": "Cyperaceae",
+        "path": [
+          29,
+          8,
+          7,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 3464169460378216588587659427840,
+        "numerator": 25254123375635427891331050739,
+        "omitted_taxon": "Filipendula",
+        "path": [
+          8,
+          7,
+          0,
+          47
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 3464169460378216588587659427840,
+        "numerator": 26913756728773159334222698631,
+        "omitted_taxon": "Frangula alnus",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 2309446306918811059058439618560,
+        "numerator": 17728458446404839083680710451,
+        "omitted_taxon": "Nuphar",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 3464169460378216588587659427840,
+        "numerator": 22099934386521069600596836177,
+        "omitted_taxon": "Plantago lanceolata",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 866042365094554147146914856960,
+        "numerator": 6658722054142710586172119603,
+        "omitted_taxon": "Plantago media",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 1154723153459405529529219809280,
+        "numerator": 8838819973293608323346775287,
+        "omitted_taxon": "Populus",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 1154723153459405529529219809280,
+        "numerator": 13877260870435194659037679699,
+        "omitted_taxon": "Quercus",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 16543972991400009625304230180945920,
+        "numerator": 126818625662997829747339872737479,
+        "omitted_taxon": "Rosaceae undiff.",
+        "path": [
+          15,
+          7,
+          0,
+          12
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 3464169460378216588587659427840,
+        "numerator": 27083453580873368906521804121,
+        "omitted_taxon": "Salix",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 2309446306918811059058439618560,
+        "numerator": 17796444455579446106683442611,
+        "omitted_taxon": "Thalictrum",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      },
+      {
+        "competitor": "clr_rbf_ridge",
+        "denominator": 3464169460378216588587659427840,
+        "numerator": 30632647867826544884333560889,
+        "omitted_taxon": "Ulmus",
+        "path": [
+          8,
+          7,
+          0,
+          57
+        ]
+      }
+    ],
+    "zero_count_refused_paths": 0
+  },
+  "swedish_zero_support": {
+    "clr_rbf_ridge": {
+      "affected_grains": 0,
+      "affected_targets": 0,
+      "positive_count_zero_prediction_cells": 0
+    },
+    "inverse_distance_squared": {
+      "affected_grains": 215,
+      "affected_targets": 27,
+      "positive_count_zero_prediction_cells": 41
+    },
+    "nearest_site": {
+      "affected_grains": 427,
+      "affected_targets": 36,
+      "positive_count_zero_prediction_cells": 81
+    },
+    "training_mean": {
+      "affected_grains": 215,
+      "affected_targets": 27,
+      "positive_count_zero_prediction_cells": 41
+    }
+  }
+}
