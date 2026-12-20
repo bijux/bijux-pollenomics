@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2041](https://github.com/bijux/bijux-pollenomics/pull/2041) — atlas playback and capture ownership
+
+- Prevent superseded playback and capture operations from claiming a current frame; restore deterministic preset and selection state.
+- Complete [#1560](https://github.com/bijux/bijux-pollenomics/issues/1560); browser controls use synthetic inputs and do not establish historical capture equivalence.
+
 ### [#2040](https://github.com/bijux/bijux-pollenomics/pull/2040) — scientific account verification diagnostics
 
 - Identify the relative path of an invalid scientific-limits account while retaining the underlying validation error.
