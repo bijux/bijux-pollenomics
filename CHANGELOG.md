@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2035](https://github.com/bijux/bijux-pollenomics/pull/2035) — compatibility module metadata
+
+- Preserve canonical import metadata when compatibility names share runtime module objects.
+- Complete [#1899](https://github.com/bijux/bijux-pollenomics/issues/1899); installed-wheel checks cover Python 3.11 through 3.14.
+
 ### [#2034](https://github.com/bijux/bijux-pollenomics/pull/2034) — collection publication import boundaries
 
 - Classify qualified collection readers and enforce the documented static collection/publication import boundaries in the unit lane.
