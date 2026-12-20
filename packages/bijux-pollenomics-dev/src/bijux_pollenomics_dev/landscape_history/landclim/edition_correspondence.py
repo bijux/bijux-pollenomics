@@ -22,6 +22,16 @@ from bijux_pollenomics.collection.sources.landclim.time_windows.value_lineage im
 )
 from bijux_pollenomics.config import NORDIC_BBOX
 
+from .edition_group_audit import (
+    ARCHIVE,
+    CERTIFICATE_SHA256,
+    GROUP_CERTIFICATE,
+    GROUP_REPORT,
+    REPORT_SHA256,
+    evergreen_members,
+    grouped_rows,
+    monotone_calibration,
+)
 from .edition_taxon_audit import (
     SINGLETON_CANDIDATES,
     candidate_rows,
@@ -261,7 +271,7 @@ def inspect(repository: Path) -> dict[str, Any]:
     raw = repository / "data/landclim/raw"
     paths = (
         set(SOURCE_PATHS)
-        | {PREDECESSOR_RECEIPT}
+        | {PREDECESSOR_RECEIPT, GROUP_REPORT, GROUP_CERTIFICATE}
         | {f"data/landclim/raw/{name}" for name in WORKBOOK_PINS}
     )
 
@@ -272,6 +282,16 @@ def inspect(repository: Path) -> dict[str, Any]:
         }
 
     before = hashes()
+    if (
+        before[GROUP_REPORT] != REPORT_SHA256
+        or before[GROUP_CERTIFICATE] != CERTIFICATE_SHA256
+    ):
+        raise ValueError("LandClim grouping certificate identity differs")
+    grouping_bytes = (repository / GROUP_REPORT).read_bytes()
+    if hashlib.sha256(grouping_bytes).hexdigest() != REPORT_SHA256:
+        raise ValueError("LandClim grouping bytes differ from certificate identity")
+    group_report = json.loads(grouping_bytes)
+    evergreen_taxa = evergreen_members(group_report, before[ARCHIVE])
     validate_source_definitions(
         (raw / "landclim_ii_taxa_pft_ppe_fsp_values.csv").read_bytes()
     )
@@ -305,6 +325,7 @@ def inspect(repository: Path) -> dict[str, Any]:
     features = json.loads((repository / SOURCE).read_text())["features"]
     first: dict[tuple[str, str], dict[str, Any]] = {}
     first_taxa: dict[tuple[str, str], dict[str, Any]] = {}
+    first_group: dict[tuple[str, str], dict[str, Any]] = {}
     for feature in features:
         p = feature["properties"]
         if p.get("dataset_id") != "897303" or p.get("country") != "Sweden":
@@ -338,6 +359,14 @@ def inspect(repository: Path) -> dict[str, Any]:
                 code: p["standard_errors"]["plant_functional_types"][code]
                 for code, *_ in SINGLETON_CANDIDATES
             },
+        }
+        first_group[key] = {
+            "evergreen": p["reconstruction_values"]["land_cover_types"][
+                "Evergreen Trees"
+            ],
+            "tse": p["reconstruction_values"]["plant_functional_types"]["TSE"],
+            "evergreen_se": p["standard_errors"]["land_cover_types"]["Evergreen Trees"],
+            "tse_se": p["standard_errors"]["plant_functional_types"]["TSE"],
         }
         first[key] = {
             "grid": locator["source_grid_id"],
@@ -412,6 +441,7 @@ def inspect(repository: Path) -> dict[str, Any]:
                 "maximum_difference_pp": max(values) if values else None,
             }
         )
+    support = common_support(rows)
     return {
         "schema": "landclim-native-label-correspondence.v1",
         "source_sha256": before,
@@ -424,8 +454,16 @@ def inspect(repository: Path) -> dict[str, Any]:
             "missing_evidence": "Authenticated per-cell/window pollen-type definitions, included taxa and denominator transformation for each edition, with an expert-reviewed mapping.",
             "rows": candidate_rows(rows, first_taxa, second_taxa),
         },
+        "grouped_candidates": {
+            "scope": "Release-specific evergreen values and a conditional Juniperus exclusion; cross-edition taxonomy and denominators remain unadmitted.",
+            "grouping_evidence": GROUP_REPORT,
+            "rows": grouped_rows(rows, first_group, second_taxa, evergreen_taxa),
+        },
+        "native_label_monotone_calibration": monotone_calibration(
+            rows, support["complete_cell_ids"], "2700-3200 BP"
+        ),
         "windows": summary,
-        "common_support": common_support(rows),
+        "common_support": support,
         "quality_sensitivity": quality_sensitivity(rows),
         "scope": "Swedish-centre modeled source labels on equal derived cells and printed windows; taxon membership, contributors, endpoint rules and cross-edition uncertainty are not harmonized. Neither source is an independent vegetation observation.",
     }

@@ -480,6 +480,42 @@ attributed modeled results under CC BY 4.0, not proof of rights to underlying po
 inputs. A common cross-edition claim requires a qualified shared taxonomy,
 chronology and contributor packet.
 
+## Release-specific evergreen category and native-label calibration
+
+The existing cross-edition reader also exposes each edition's native evergreen
+category on its same cell/window union. LandClim I retains `Evergreen Trees`
+as a proportion of the grid cell and its separate `TSE` value; this account
+does not assert that the latter was included in the former. LandClim II retains
+`ET` in percentage cover and its nine represented taxon components. The pinned
+2021 grouping certificate identifies `Juniperus` among those components under
+the published-row tolerance; it does not authenticate the historical grouping
+script or ecological meaning. An explicitly conditional alternative sums the
+other eight represented components. Missing constituents stay missing, and no
+cross-edition difference for either category is admitted without the shared
+source definitions, contributor and denominator packet.
+
+For the 11–12°E, 58–59°N cell at 0–100 BP, LandClim I reports evergreen
+cover 0.361315 and `TSE` 0.0190192, both proportions. LandClim II reports
+`ET` 30.9546377610984%, including represented Juniperus 2.42350758708362%;
+the conditional eight-component sum is 28.5311301740148%. These are modeled
+source values on their own native axes, not a harmonized cross-edition change.
+The source deposits are [Gaillard (2019), *First pollen-based REVEALS reconstruction of vegetation abundance in Europe*](https://doi.org/10.1594/PANGAEA.897303)
+and [Fyfe et al. (2021), *A full Holocene record of transient gridded vegetation cover in Europe*](https://doi.org/10.1594/PANGAEA.937075),
+both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); this does
+not establish reuse rights to their underlying pollen records.
+
+A separate diagnostic considers the 19 cells that have eligible paired
+native open-label values in all five declared windows. For 2700–3200 BP,
+the smallest possible maximum error for a nondecreasing scalar calibration
+is approximately **11.651929 percentage points**. For any two input values
+$x_i \le x_j$, the maximum error must be at least half of
+$y_i-y_j$ when that difference is positive; tied inputs are included. Taking
+the running maximum of the lower error intervals attains the largest such
+bound, so it is sharp for the represented finite values. The reader returns
+an exact rational bound and attaining fitted values for every distinct input.
+This describes the native labels only: it does not qualify their taxonomy,
+prove that either edition is wrong, or establish an ecological trend.
+
 ## Swedish-centre cross-edition source labels
 
 The same source-label comparison can be inspected across the entire retained
