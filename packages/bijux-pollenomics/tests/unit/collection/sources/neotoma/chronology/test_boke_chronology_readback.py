@@ -82,7 +82,20 @@ def test_native_boke_point_and_missing_bounds_reach_map_reader(
     assert profile["chronology_id"] == "neotoma:chronology:39241:38422"
     assert profile["source_age_type"] == "Calibrated radiocarbon years BP"
     assert profile["depth_coordinate_status"] == "documented_source_cm_midpoints"
+    assert profile["source_point_count"] == 52
     assert profile["point_age_order_status"] == "ordered_source_points"
+    signed = [
+        row
+        for row in retained_boke["age_claims"]
+        if row["admission_reason"] == "negative_bp"
+    ]
+    assert sorted(row["source_age_value"] for row in signed) == [-39.6, -22.1]
+    assert all(row["comparability_status"] == "refused" for row in signed)
+    assert all(
+        source["claim_diagnostics"][row["chronology_claim_id"]]["point_status"]
+        == "finite_signed_source_point_analytically_refused"
+        for row in signed
+    )
     assert _table_rows(projection["profiles"])[0] == profile
     diagnostic = source["claim_diagnostics"][claim["chronology_claim_id"]]
     assert diagnostic["point_status"] == "finite_source_point_age"
