@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import itertools
 import json
 import math
-from fractions import Fraction
 from pathlib import Path
 from sys import float_info
 from typing import Any, cast

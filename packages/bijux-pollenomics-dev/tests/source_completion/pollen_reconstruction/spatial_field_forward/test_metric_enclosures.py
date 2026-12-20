@@ -155,8 +155,8 @@ def test_retained_keyed_points_fit_singleton_enclosures() -> None:
 
 def test_smallest_positive_axis_keeps_a_positive_hellinger_lower_bound() -> None:
     """The subnormal input is not narrowed away before the square root."""
-    import math
     from decimal import Decimal, localcontext
+    import math
 
     tiny = math.nextafter(0.0, math.inf)
     predicted = [tiny, 1.0]
@@ -197,7 +197,7 @@ def test_widened_zero_containing_comparison_cannot_claim_separation() -> None:
                         "family": family,
                         "core": core,
                         "status": "scored",
-                        **{metric: value for metric in scoring.METRICS},
+                        **dict.fromkeys(scoring.METRICS, value),
                         "numerical_ranges": {
                             metric: [value, value] for metric in scoring.METRICS
                         },
