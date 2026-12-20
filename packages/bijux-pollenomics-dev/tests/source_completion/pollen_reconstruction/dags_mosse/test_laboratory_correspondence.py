@@ -55,6 +55,17 @@ def test_retained_snapshot() -> None:
     assert result["compared_chronology"] == 30605
     assert result["default_flags"] == {30604: True, 30605: True}
     assert result["reference_control_count"] == 3
+    reference = result["reference_controls"]
+    assert reference["control_types"] == [
+        "Core top",
+        "Biostratigraphic, pollen",
+        "Biostratigraphic, pollen",
+    ]
+    assert reference["null_lab_numbers"] == reference["null_geochron_ages"] == 3
+    assert all(
+        not row["lab_id_matches"] and not row["raw_age_error_candidates"]
+        for row in reference["assays"].values()
+    )
     assert result["control_count"] == result["null_lab_numbers"] == 21
     assert all(not row["lab_id_matches"] for row in result["assays"].values())
     assert result["assays"]["Lu-2106"]["raw_age_error_candidates"] == []
