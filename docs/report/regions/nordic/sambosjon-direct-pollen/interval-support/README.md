@@ -56,7 +56,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** 58 crossing samples remain excluded; bin 1 has three refused/null method rows, rather than zero error or omitted failure.
 
-**Matched denominator.** 53of111 samples in 21of22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins.
+**Matched denominator.** 53 of 111 samples in 21 of 22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sambosjon-direct-pollen/interval-support/report.json](report.json) (SHA-256 `89d33e6a2a0f5a352764093972c02e29f4c7d9eef1988fbff3fb3029a71326dc`).
 

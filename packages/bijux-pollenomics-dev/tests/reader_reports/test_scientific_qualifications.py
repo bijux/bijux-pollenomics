@@ -122,6 +122,23 @@ def test_scientific_counts_are_separate_from_source_ids_and_next_clause() -> Non
     assert "LOBBSBOG NISP 3204" in dict(temporal.fields)["Consequence"]
 
 
+def test_scientific_proportions_and_method_names_remain_readable() -> None:
+    routes = load_routes()
+    lake = routes[
+        "docs/report/regions/nordic/swedish-lake-transfer/README.md"
+    ].qualification
+    interval = routes[
+        "docs/report/regions/nordic/lilla-gloppsjon-direct-pollen/interval-support/README.md"
+    ].qualification
+    assert lake is not None and interval is not None
+    assert "268 of 273 samples" in dict(lake.fields)["Matched denominator"]
+    assert "beats IDW at Lake Avegöl" in dict(lake.fields)["Negative or refused result"]
+    assert "20 of 23 supported bins" in dict(interval.fields)["Matched denominator"]
+    assert not re.search(r"(?<!\w)\d+of\d+(?!\w)", "268 of 273 samples")
+    assert re.search(r"(?<!\w)\d+of\d+(?!\w)", "268of273 samples")
+    assert not re.search(r"(?<!\w)\d+of\d+(?!\w)", "native_id_268of273")
+
+
 def test_comma_boundary_screen_keeps_thousands_and_accessions() -> None:
     pattern = re.compile(
         r"(?<=[A-Za-z]),(?=\d)|(?<=\d),(?=[A-Za-z])|(?<=\d),(?=\d{1,2}(?!\d))"

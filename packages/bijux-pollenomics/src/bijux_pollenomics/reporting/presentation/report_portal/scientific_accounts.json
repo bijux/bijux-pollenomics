@@ -4009,7 +4009,7 @@
           "cause_category": "source implementation domain | geometry | numerical configuration",
           "consequence": "Keep the explicit request-level refusal and both nonexecuted ring placeholders. Do not turn zero optimizer calls into fit success or replace the legacy source profile silently.",
           "precise_next_acceptance_route": "Run only the separately declared ring-preserving diagnostic under its frozen source/budget, preserve convergence refusals and qualify any later forward/scoring handoff before comparison.",
-          "negative_or_refused_result": "39of39 requests refused unsupported_source_ring_dimensions.78 ring placeholders were never executed. Original nominalnative 1/separate recovery 0 remain literal; current scientific main return unobserved. Downstream zero counts are source-qualified, not instrumented.",
+          "negative_or_refused_result": "39 of 39 requests refused unsupported_source_ring_dimensions.78 ring placeholders were never executed. Original nominalnative 1/separate recovery 0 remain literal; current scientific main return unobserved. Downstream zero counts are source-qualified, not instrumented.",
           "matched_denominator": "39 unique paired requests;15 exposed development sites;30 taxa;225 fold contexts;2715 logical references;source-declared 1250–1750 calibrated BP TW5 support with referenceepoch/calibration/age uncertainty unqualified. No independent observation multiplication."
         }
       },
@@ -4357,7 +4357,7 @@
           "cause_category": "numerical search budget | convergence | source profile",
           "consequence": "Retain all 78 optimizer_not_converged outcomes and their full denominator. A rounded cover or finite objective is not accepted optimizer convergence.",
           "precise_next_acceptance_route": "Use only separately frozen scientific candidates and source-qualified convergence admission before prediction or train-only selection; preserve these recorded failures unchanged.",
-          "negative_or_refused_result": "78of78 attempted rings refused after 16000 search evaluations/nit 52 each;1248000 search evaluations plus 78 separate certifications.0 accepted rings, 0 admissible predictions or scores. Original nominalnative 1/recovery 0 and unobserved scientific main return remain literal.",
+          "negative_or_refused_result": "78 of 78 attempted rings refused after 16000 search evaluations/nit 52 each;1248000 search evaluations plus 78 separate certifications.0 accepted rings, 0 admissible predictions or scores. Original nominalnative 1/recovery 0 and unobserved scientific main return remain literal.",
           "matched_denominator": "39 request pairs/78 rings;15 previously exposed development sites/30 taxa/225 contexts/2715 logical references on source-declared 1250–1750 calibrated BP TW5 support. Referenceepoch/calibration/age uncertainty unqualified; no observation multiplication."
         }
       },
@@ -6158,7 +6158,7 @@
           "cause_category": "Conditional source-age support with a distinct closed taxonomic response.",
           "consequence": "Matched-sample nominal and strict scores coincide; changed complete-parent-bin scores reflect sample exclusion rather than age reassignment.",
           "precise_next_acceptance_route": "Replay its 31-target freeze/score consumer and verify all 22 nominal bins against source-assigned/excluded/unmapped mass while retaining the two-bin matched comparison.",
-          "negative_or_refused_result": "70of72 samples are refused and 20 of 22 bins lack supported samples; no unsupported bin becomes a zero-error observation.",
+          "negative_or_refused_result": "70 of 72 samples are refused and 20 of 22 bins lack supported samples; no unsupported bin becomes a zero-error observation.",
           "matched_denominator": "One site, 72 samples, 71 exact-depth joins,two contained samples,two supported bins, 31 targets and three methods/six selected prediction rows."
         },
         "evidence_pins": [
@@ -6389,7 +6389,7 @@
           "consequence": "Changed response composition within a bin can change the score even when predictions and bin labels remain fixed.",
           "precise_next_acceptance_route": "Replay the contained-age owner, reproduce original source/count products first, then compare each method on the same 20 bins while retaining unsupported bins 20–22.",
           "negative_or_refused_result": "42 boundary-crossing and two originally age-refused samples remain visible; three unsupported bins retain refusals and null scores.",
-          "matched_denominator": "86 samples=42 contained+42 crossing+two age-refused;20of23 supported bins, 60 scored of 69 method/bin rows;28,310 contained closed-axis NISP from 61,647 native; primary paired MAE 0.019316 versus 0.018367."
+          "matched_denominator": "86 samples=42 contained+42 crossing+two age-refused;20 of 23 supported bins, 60 scored of 69 method/bin rows;28,310 contained closed-axis NISP from 61,647 native; primary paired MAE 0.019316 versus 0.018367."
         },
         "evidence_pins": [
           {
@@ -6708,7 +6708,7 @@
           "consequence": "Withholding crossing samples alters count composition and slightly worsens the fixed primary paired score without implying a model-selection result.",
           "precise_next_acceptance_route": "Obtain source-qualified chronology support and qualified review of the same-bin comparison. If source samples, frozen predictions or producer behavior change, repeat the named contained-age consumer and preserve all refusals before changing the claim.",
           "negative_or_refused_result": "58 crossing samples remain excluded; bin 1 has three refused/null method rows, rather than zero error or omitted failure.",
-          "matched_denominator": "53of111 samples in 21of22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins."
+          "matched_denominator": "53 of 111 samples in 21 of 22 bins;63 scored of 66 method/bin rows;185,150 retained native NISP/108,163 closed-axis; primary MAE 0.023054 versus 0.022881 on the same bins."
         },
         "evidence_pins": [
           {
@@ -6978,8 +6978,8 @@
           "cause_category": "Metadata-selected development transfer with historical freeze custody.",
           "consequence": "Lowest aggregate error in these lakes does not establish uniform site superiority or justify outcome-selected changes to the fixed study.",
           "precise_next_acceptance_route": "Replay source preparation and the current predictor separately, score the exact committed frozen prediction and verify all matched numeric products before making a current-source correspondence claim.",
-          "negative_or_refused_result": "Five of 273 source samples remain age-excluded; nearest site beatsIDWatLakeAvegöl despite IDW having the lower three-site aggregate.",
-          "matched_denominator": "Three lakes/cores, 268of273 samples, 63 bins, 31 targets and 189 score rows;238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343."
+          "negative_or_refused_result": "Five of 273 source samples remain age-excluded; nearest site beats IDW at Lake Avegöl despite IDW having the lower three-site aggregate.",
+          "matched_denominator": "Three lakes/cores, 268 of 273 samples, 63 bins, 31 targets and 189 score rows;238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343."
         },
         "evidence_pins": [
           {
