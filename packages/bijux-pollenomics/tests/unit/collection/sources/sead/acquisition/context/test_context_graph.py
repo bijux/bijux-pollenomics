@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+from typing import Any, cast
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
@@ -191,7 +192,7 @@ def acquire(output, private, source, **limits):
     )
 
 
-def approved_context_plan():
+def approved_context_plan() -> list[dict[str, Any]]:
     location = os.environ.get("SEAD_CONTEXT_APPROVED_PLAN")
     if not location:
         pytest.skip("external approved SEAD context plan not configured")
@@ -201,10 +202,10 @@ def approved_context_plan():
         sha256(raw).hexdigest()
         == "15cd5ce47fd5db19ed2ec1a1b955c951b7e478e3b63461db8764542a7509846e"
     )
-    return json.loads(raw)["tables"]
+    return cast(list[dict[str, Any]], json.loads(raw)["tables"])
 
 
-def test_exact_approved_plan_matches_configured_external_authority():
+def test_exact_approved_plan_matches_configured_external_authority() -> None:
     expected = approved_context_plan()
     assert [
         (
@@ -229,8 +230,8 @@ def test_exact_approved_plan_matches_configured_external_authority():
 
 @pytest.mark.parametrize("present", [False, True])
 def test_configured_approved_plan_rejects_unavailable_or_changed_authority(
-    tmp_path, monkeypatch, present
-):
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, present: bool
+) -> None:
     authority = tmp_path / "authority.json"
     if present:
         authority.write_text('{"tables": []}', encoding="utf-8")
@@ -239,7 +240,7 @@ def test_configured_approved_plan_rejects_unavailable_or_changed_authority(
         approved_context_plan()
 
 
-def test_generated_graph_roundtrip(tmp_path):
+def test_generated_graph_roundtrip(tmp_path: Path) -> None:
     source = Source()
     path = acquire(tmp_path / "output", tmp_path / "private", source)
     manifest = read_sead_context(
