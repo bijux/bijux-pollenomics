@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2082](https://github.com/bijux/bijux-pollenomics/pull/2082) — rbacon determination energy
+
+- Qualify the retained determination energy, fixed-variance measurement law and hypothetical surface-anchor normalization.
+- Complete [#1624](https://github.com/bijux/bijux-pollenomics/issues/1624); retain source, calibration and sampler-posterior qualifications.
+
 ### [#2081](https://github.com/bijux/bijux-pollenomics/pull/2081) — LOVE forward identifiability
 
 - Characterize fixed-response identifiability and conditional zero-response and parameter-confounding witnesses.

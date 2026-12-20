@@ -12,6 +12,11 @@ on:
       - 'docs/report/pollen-reconstruction/swedish-static-basin-scenarios/assumptions/protocol.json'
       - 'data/method-certification/source-locked-linux-r/reference-bundle/oracle/C0022.csv'
       - 'docs/development/love-forward-identifiability.md'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/bacon_energy/**'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/bacon_energy/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/abborrtjarnen_bacon/**'
+      - 'reports/science/chronology/abborrtjarnen-bacon/physical-rate-protocol.json'
+      - 'docs/development/bacon-chronology-energy.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover_analysis/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic_joint_cover_analysis/**'
@@ -200,6 +205,7 @@ jobs:
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
           packages/bijux-pollenomics-dev/tests/lra_validation/forward_identifiability
+          packages/bijux-pollenomics-dev/tests/lra_validation/bacon_energy
           packages/bijux-pollenomics-dev/tests/source_completion/nordic_joint_cover_analysis
           packages/bijux-pollenomics-dev/tests/lra_validation/gpm_scaling
           packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty

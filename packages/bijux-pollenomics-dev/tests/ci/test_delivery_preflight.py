@@ -1377,3 +1377,32 @@ def test_workflow_routes_love_forward_identifiability() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_bacon_energy() -> None:
+    """Route the source protocol, energy account and optional native observer."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/lra_validation/bacon_energy"
+    for changed in (
+        f"{selected}/test_energy_law.py",
+        f"{selected}/native_energy_observer.cpp",
+        f"{selected}/native_energy_observer.R",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/bacon_energy/energy.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/abborrtjarnen_bacon/inputs.py",
+        "reports/science/chronology/abborrtjarnen-bacon/physical-rate-protocol.json",
+        "docs/development/bacon-chronology-energy.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
