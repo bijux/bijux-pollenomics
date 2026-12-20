@@ -207,6 +207,11 @@ def test_nearest_bin_zero_donor_keeps_source_claims_distinct() -> None:
     assert {row["chronology_id"] for row in claims} == {
         f"neotoma:chronology:32175:{number}" for number in (29542, 29543, 29544)
     }
+    assert {(row["subject_id"], row["chronology_id"]) for row in claims} == {
+        (sample_id, f"neotoma:chronology:32175:{number}")
+        for sample_id in sample_ids
+        for number in (29542, 29543, 29544)
+    }
     assert all(
         row["source_age_younger"] is None and row["source_age_older"] is None
         for row in claims
