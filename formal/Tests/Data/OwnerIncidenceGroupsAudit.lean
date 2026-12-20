@@ -1,0 +1,3 @@
+import Pollenomics.Data.ConditionalOwnerIncidence
+
+#print axioms Pollenomics.ConditionalOwnerIncidence.valid_groups_sound

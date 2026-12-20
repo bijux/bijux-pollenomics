@@ -1,0 +1,3 @@
+import Pollenomics.Data.ConditionalOwnerIncidence
+
+#print axioms Pollenomics.ConditionalOwnerIncidence.owner_forgetting_equality_sound

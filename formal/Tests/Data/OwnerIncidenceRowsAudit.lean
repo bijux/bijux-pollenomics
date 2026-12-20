@@ -1,0 +1,3 @@
+import Pollenomics.Data.ConditionalOwnerIncidence
+
+#print axioms Pollenomics.ConditionalOwnerIncidence.row_representation

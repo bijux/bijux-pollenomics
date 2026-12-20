@@ -41,6 +41,41 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Data/OwnerIncidenceBoundAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.certified_incidence_bound",
+        "owner-incidence-bound-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OwnerIncidenceModelAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.bounded_owner_incidence",
+        "owner-incidence-model-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OwnerIncidenceRowsAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.row_representation",
+        "owner-incidence-rows-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OwnerIncidenceGroupsAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.valid_groups_sound",
+        "owner-incidence-groups-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OwnerIncidenceLossAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.group_loss_sound",
+        "owner-incidence-loss-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OwnerIncidenceEqualityAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.owner_forgetting_equality_sound",
+        "owner-incidence-equality-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/OwnerIncidenceCoarseningAudit.lean",
+        "Pollenomics.ConditionalOwnerIncidence.coarsening_exact",
+        "owner-incidence-coarsening-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/BusBinomialLawAudit.lean",
         "Pollenomics.BusBinomial.law_is_independent_tree",
         "bus-binomial-law-axioms.txt",
@@ -2331,6 +2366,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_bussjosjon_binomial.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_denominator_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_deletion.py",
@@ -2628,6 +2664,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "conditional-owner-incidence-checker",
+        "Pollenomics.Commands.Data.ConditionalOwnerIncidence",
+        "BIJUX_LRA_OWNER_INCIDENCE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_owner_union_incidence",
+                "test_retained_krag_owner_incidence_with_compiled_checker",
+            ),
+        ),
+    ),
     Checker(
         "bus-binomial-checker",
         "Pollenomics.Commands.Methods.REVEALS.BusBinomial",
