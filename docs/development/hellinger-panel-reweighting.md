@@ -25,6 +25,7 @@ or the correctness of the executable supplied by the caller. A result uses an
 owned copy of submitted donor fields after the check; capture itself is not
 atomic against concurrent caller mutation.
 
-This does not establish Gaussian small- or large-scale limits, remote-target
-behavior, leave-one-donor bounds or interior scale extrema. Those remain open
-parts of the broader panel and donor-weight question.
+The separate [donor-sensitivity account](hellinger-donor-sensitivity.md)
+derives conditional real-valued scale limits, remote-target behavior and
+leave-one-donor changes, and exhibits an interior scale excursion. Those
+results do not extend this finite checker into a real-number formal proof.

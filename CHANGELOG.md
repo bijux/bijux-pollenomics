@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2085](https://github.com/bijux/bijux-pollenomics/pull/2085) — Hellinger donor sensitivity
+
+- Derive conditional Gaussian scale, donor deletion and panel-reweighting behavior with maintained-producer controls.
+- Complete [#1614](https://github.com/bijux/bijux-pollenomics/issues/1614); retain ideal-limit, runtime-underflow and source qualifications.
+
 ### [#2084](https://github.com/bijux/bijux-pollenomics/pull/2084) — shared binary landscape channels
 
 - Decide source-bound shared binary transition channels with feasible witnesses, separating certificates and declared error bounds.
