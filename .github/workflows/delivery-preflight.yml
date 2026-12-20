@@ -3,6 +3,12 @@ name: delivery preflight tests
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover_analysis/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic_joint_cover_analysis/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py'
+      - 'data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson'
+      - 'docs/development/nordic-joint-cover-faces.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/predictive_uncertainty/**'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty/**'
       - 'packages/bijux-pollenomics-dev/tests/fixtures/predictive_uncertainty/**'
@@ -181,6 +187,7 @@ jobs:
           -o cache_dir=artifacts/delivery-preflight-pytest-cache
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
+          packages/bijux-pollenomics-dev/tests/source_completion/nordic_joint_cover_analysis
           packages/bijux-pollenomics-dev/tests/lra_validation/predictive_uncertainty
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/resampling_laws
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grouped_response_bounds.py
