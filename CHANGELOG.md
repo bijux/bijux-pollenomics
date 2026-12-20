@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2049](https://github.com/bijux/bijux-pollenomics/pull/2049) — McColl journal and preprint metadata
+
+- Compare published journal supplements with the retained preprint workbooks and qualify selected AADR v66 source labels.
+- Complete [#1734](https://github.com/bijux/bijux-pollenomics/issues/1734); the historical annotation edition and specimen crosswalk remain unresolved.
+
 ### [#2048](https://github.com/bijux/bijux-pollenomics/pull/2048) — Sämbosjön published age correspondence
 
 - Compare 111 retained age-ledger rows with qualified published depth and age values, preserving per-sample correspondence and source limits.
