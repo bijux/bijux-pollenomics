@@ -406,3 +406,114 @@ def test_context_transport_certificate_refusal_preserves_actual_receipt(
 
     for retries in (1, 2):
         check(retries)
+
+
+@pytest.mark.parametrize("outcome", ["complete", "recover", "exhaust"])
+def test_incomplete_page_preserves_completed_pages_and_request_budget(
+    monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    """Only complete response bodies contribute rows or prove exhaustion."""
+    import json
+
+    class Response(BytesIO):
+        def __init__(self, body: bytes, length: int | None = None) -> None:
+            super().__init__(body)
+            self.headers = Message()
+            self.headers["Content-Length"] = str(
+                len(body) if length is None else length
+            )
+
+    secret = b'[{"site_id":99,"private":"not-a-complete-page"}'
+    first = b'[{"site_id":1}]'
+    second = b'[{"site_id":2}]'
+    pages: list[tuple[bytes, int | None]] = [(first, None)]
+    if outcome in {"recover", "exhaust"}:
+        pages.append((secret, len(secret) + 7))
+    if outcome == "exhaust":
+        pages.append((secret, len(secret) + 7))
+    else:
+        pages.extend([(second, None), (b"[]", None)])
+    ranges: list[str | None] = []
+    delays: list[float] = []
+
+    def opener(request: Any, **kwargs: Any) -> Response:
+        ranges.append(request.get_header("Range"))
+        body, length = pages.pop(0)
+        return Response(body, length)
+
+    monkeypatch.setattr(http, "urlopen", opener)
+    kwargs: dict[str, Any] = {
+        "fetch_json_fn": transport.fetch_json,
+        "select": "site_id",
+        "order_by": ("site_id",),
+        "country_scope": ("SE", "DK", "NO", "FI"),
+        "spatial_scope": {"bbox": [4, 54, 35, 72]},
+        "parent_run_id": "test-run",
+        "build_id": "test-build",
+        "request_retries": 2,
+        "sleep_fn": delays.append,
+    }
+    if outcome == "exhaust":
+        with pytest.raises(SeadAcquisitionError) as raised:
+            acquire_sead_table("tbl_sites", **kwargs)
+        result = raised.value.result
+        assert result.rows == ({"site_id": 1},)
+        assert result.receipt["status"] == "partial"
+        assert result.receipt["failure_reason"] == "terminal_request_failure"
+        pagination = result.receipt["pagination"]
+        assert isinstance(pagination, dict)
+        assert pagination["pages"] == [{"page": 1, "range": "0-999", "row_count": 1}]
+        assert pagination["complete"] is False
+        failures = result.receipt["failures"]
+        assert isinstance(failures, list)
+        assert [item["error_type"] for item in failures] == [
+            "IncompleteRead",
+            "IncompleteRead",
+        ]
+        assert all(item["range"] == "1-1000" for item in failures)
+        assert "not-a-complete-page" not in json.dumps(result.receipt)
+        assert ranges == ["0-999", "1-1000", "1-1000"]
+    else:
+        result = acquire_sead_table("tbl_sites", **kwargs)
+        assert result.rows == ({"site_id": 1}, {"site_id": 2})
+        assert result.receipt["status"] == "complete"
+        pagination = result.receipt["pagination"]
+        assert isinstance(pagination, dict)
+        assert pagination["complete"] is True
+        assert pagination["pages"][-1]["eof"] == {"kind": "empty_json_array"}
+        assert ranges == (
+            ["0-999", "1-1000", "1-1000", "2-1001"]
+            if outcome == "recover"
+            else ["0-999", "1-1000", "2-1001"]
+        )
+    receipt_result = result.receipt["result"]
+    assert isinstance(receipt_result, dict)
+    assert receipt_result["attempt_count"] == len(ranges)
+    assert delays == ([1.0] if outcome != "complete" else [])
+    assert not pages
+
+
+def test_chunk_incomplete_body_uses_outer_retry_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[int] = []
+    delays: list[float] = []
+
+    class Truncated(BytesIO):
+        def __init__(self) -> None:
+            super().__init__(b"[")
+            self.headers = Message()
+            self.headers["Content-Length"] = "10"
+
+    def opener(*args: object, **kwargs: object) -> Truncated:
+        calls.append(1)
+        return Truncated()
+
+    monkeypatch.setattr(http, "urlopen", opener)
+    monkeypatch.setattr(time, "sleep", delays.append)
+    from http.client import IncompleteRead
+
+    with pytest.raises(IncompleteRead):
+        _chunk()
+    assert len(calls) == 2
+    assert delays == [1.0]
