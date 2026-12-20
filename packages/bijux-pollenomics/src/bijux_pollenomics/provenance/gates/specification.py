@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
+import tomllib
 
 from ..release_evidence import ReleaseEvidenceError
 from .catalog import _GATE_FIXED_INPUTS, _GATE_GLOBS, _GATE_TESTS
@@ -18,17 +19,49 @@ _DOC_COUNT_REDUCER_TIMEOUT_SECONDS = 120.0
 _PYTEST_GATE_TIMEOUT_SECONDS = 540.0
 
 
+_APPROVED_WORKSPACE_MEMBERS = (
+    "bijux-pollenomics",
+    "bijux-pollenomics-dev",
+    "bijux-pollenomics-lra",
+    "pollenomics",
+)
+
+
 def _source_pythonpath(root: Path) -> str:
-    """Resolve every workspace distribution from the same owned source tree."""
-    return os.pathsep.join(
-        str(root / "packages" / name / "src")
-        for name in (
-            "bijux-pollenomics",
-            "bijux-pollenomics-dev",
-            "bijux-pollenomics-lra",
-            "pollenomics",
-        )
-    )
+    """Resolve the approved workspace membership in deterministic order."""
+    try:
+        workspace = tomllib.loads((root / "pyproject.toml").read_text())
+        members = workspace["tool"]["uv"]["workspace"]["members"]
+        if members != ["packages/*"]:
+            raise ReleaseEvidenceError(
+                "workspace member patterns differ from the approved set"
+            )
+        paths = sorted(path for path in root.glob(members[0]) if path.is_dir())
+        names = tuple(path.name for path in paths)
+        if names != _APPROVED_WORKSPACE_MEMBERS:
+            raise ReleaseEvidenceError(
+                "workspace membership differs from the approved set"
+            )
+        for path in paths:
+            project = tomllib.loads((path / "pyproject.toml").read_text())
+            if project["project"]["name"] != path.name or not (path / "src").is_dir():
+                raise ReleaseEvidenceError("workspace source identity differs")
+    except (OSError, KeyError, TypeError, tomllib.TOMLDecodeError) as error:
+        raise ReleaseEvidenceError("workspace source membership is invalid") from error
+    return os.pathsep.join(str(path / "src") for path in paths)
+
+
+def _gate_test_path(name: str) -> str:
+    """Resolve an approved unit or regression path without aliasing entries."""
+    if not isinstance(name, str) or not name or "\\" in name or "\x00" in name:
+        raise ReleaseEvidenceError("invalid recorded test path")
+    prefix = "packages/bijux-pollenomics/tests/unit"
+    if name.startswith("../regression/"):
+        prefix = "packages/bijux-pollenomics/tests/regression"
+        name = name[len("../regression/") :]
+    if name.startswith("/") or any(part in {"", ".", ".."} for part in name.split("/")):
+        raise ReleaseEvidenceError("invalid recorded test path")
+    return str(PurePosixPath(prefix) / name)
 
 
 def _head_revision(root: Path) -> str:
@@ -122,15 +155,7 @@ def build_product_gate_specification(
         raise ReleaseEvidenceError(
             f"unknown product verification gate: {gate_id}"
         ) from error
-    test_root = "packages/bijux-pollenomics/tests/unit"
-    tests = tuple(
-        (
-            "packages/bijux-pollenomics/tests/regression/test_docs_breadth.py"
-            if name.startswith("../regression/")
-            else f"{test_root}/{name}"
-        )
-        for name in test_names
-    )
+    tests = tuple(_gate_test_path(name) for name in test_names)
     inputs = set(_GATE_FIXED_INPUTS[gate_id])
     inputs.update(tests)
     for pattern in _GATE_GLOBS[gate_id]:
