@@ -31,23 +31,23 @@ The executed [protocol](https://github.com/bijux/bijux-pollenomics/blob/main/rep
 
 Expose one complete bounded seeded differential-evolution setting, including all78 budget refusals and original source epochs.
 
-**Supported claim.** The declared seeded ring-preserving differential-evolution setting attempted78rings in39requests and refused every ring at16000search evaluations;0accepted rings supplied no admissible predictions.
+**Supported claim.** The declared seeded ring-preserving differential-evolution setting attempted 78 rings in 39 requests and refused every ring at 16000 search evaluations; 0 accepted rings supplied no admissible predictions.
 
 **Unsupported claim.** Generic DE impossibility, convergence, ranked winner, independent kernel verification, RcppDE trajectory parity, calibrated uncertainty, independent vegetation or untouched test accuracy.
 
-**Actual verification performed.** Genuine96f native/stage/collector0; saved-output observation0898 with separate execution0 recomputed78recorded-kernel objective certifications using Decimal50, maximum difference1.7763568394002505e-15. The capture callback checks current compact products and pinned sources without raw payload or model calls.
+**Actual verification performed.** Genuine 96f native/stage/collector 0; saved-output observation 0898 with separate execution 0 recomputed 78 recorded-kernel objective certifications using Decimal50, maximum difference 1.7763568394002505e-15. The capture callback checks current compact products and pinned sources without raw payload or model calls.
 
 **Remaining input or review.** Any comparative forward or scoring handoff requires a separately declared converged scientific candidate on matched support. These budget refusals provide none.
 
 **Cause category.** numerical search budget | convergence | source profile
 
-**Consequence.** Retain all78 optimizer_not_converged outcomes and their full denominator. A rounded cover or finite objective is not accepted optimizer convergence.
+**Consequence.** Retain all 78 optimizer_not_converged outcomes and their full denominator. A rounded cover or finite objective is not accepted optimizer convergence.
 
 **Precise next acceptance route.** Use only separately frozen scientific candidates and source-qualified convergence admission before prediction or train-only selection; preserve these recorded failures unchanged.
 
-**Negative or refused result.** 78of78 attempted rings refused after16000search evaluations/nit52 each;1248000search evaluations plus78separate certifications.0accepted rings,0admissible predictions or scores. Original nominalnative1/recovery0 and unobserved scientificmainreturn remain literal.
+**Negative or refused result.** 78 of 78 attempted rings refused after 16000 search evaluations/nit 52 each; 1248000 search evaluations plus 78 separate certifications. 0 accepted rings, 0 admissible predictions or scores. Original nominal native 1/recovery 0 and unobserved scientific main return remain literal.
 
-**Matched denominator.** 39request pairs/78rings;15previously exposed development sites/30taxa/225contexts/2715logical references on source-declared1250–1750calibratedBP TW5 support. Referenceepoch/calibration/ageuncertainty unqualified; no observation multiplication.
+**Matched denominator.** 39 request pairs/78 rings; 15 previously exposed development sites/30 taxa/225 contexts/2715 logical references on source-declared 1250–1750 calibrated BP TW5 support. Referenceepoch/calibration/age uncertainty unqualified; no observation multiplication.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/seeded-search-domain/report.json](report.json) (SHA-256 `a085d8ea5854da50a4eb58f6ade3794948b3a746d2caacd056f1441dc927a286`).
 

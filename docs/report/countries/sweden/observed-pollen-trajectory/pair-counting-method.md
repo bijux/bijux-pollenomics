@@ -24,7 +24,7 @@ This methods page defines a separate fixed-count conditional pollen-pair estiman
 
 **Unsupported claim.** This selected pollen pair does not establish total vegetation, physical LRA, ecological or land-use accuracy, nominal coverage conditional on source-dependent admission, or a random-total sampling design. Original 48 threshold classes are not recertified.
 
-**Actual verification performed.** Actual native consumer passed 44 focused guards; independent reconstruction covered 121 source objects, 80 returned intervals, 26 bins and 24 contrasts. Directed 110 digit positive combinatorial tails checked every nontrivial endpoint. Canonical 72 guards, strict12 and configured lint/format passed; two maintained configured commands reproduce the authenticated aggregate bytes without new fits.
+**Actual verification performed.** Actual native consumer passed 44 focused guards; independent reconstruction covered 121 source objects, 80 returned intervals, 26 bins and 24 contrasts. Directed 110 digit positive combinatorial tails checked every nontrivial endpoint. Canonical 72 guards, strict 12 and configured lint/format passed; two maintained configured commands reproduce the authenticated aggregate bytes without new fits.
 
 **Remaining input or review.** Sampling-design and selection qualification, compatible age uncertainty, response/PPE uncertainty and independent ecological observations remain required for broader scientific use. External qualified review and intended-use rights remain open.
 

@@ -1158,11 +1158,11 @@
 
 Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.
 
-**Supported claim.** The current savedatlas partitions1482normalized source records into335mapped owners and1147explicit exclusions across167unchangedlocalityfeatures. OnlyBER11_L is added as an exclusion; allprior1146exclusions/mappedidentities areexact.
+**Supported claim.** The current saved atlas partitions 1482 normalized source records into 335 mapped owners and 1147 explicit exclusions across 167 unchanged locality features. Only BER11_L is added as an exclusion; all prior 1146 exclusions and mapped identities are exact.
 
 **Unsupported claim.** An excluded row is not a biological absence, unrecoverable source or permission to infer location or chronology from a project average.
 
-**Actual verification performed.** Unchanged savedatlasproducer at7e1f7bd8a38283decbf76401092fb64b8bf74c5b emits40files in4.514s/RSS155942912B/16729101B. Independent2.645s/RSS107331584B source/child/support/CSV/output comparisonPASS. HEAD/index/trackedresources/saveddata/reads stable; all21scopedlocalityoutputs andmappedcandidateJSON/CSV exact. No newsource/date/model/map/index generation. Current entity reconciliation at a1801f5be43845a9d34b0cd09be4607958ba09ac completes in0.127s/RSS43696128B,13inputs+producer/HEAD/indexstable:1482source IDs=335mapped+1147excluded/167features. OnlyBER11_L is added asoneexcluded source; alloldmappedIDs/Nordic12IDs8features/falseadmissions unchanged. No originalcountry, map, source, chronology or model producer is rerun; previous actuals retain their sourceepochs.
+**Actual verification performed.** The unchanged saved atlas producer at 7e1f7bd8a38283decbf76401092fb64b8bf74c5b emits 40 files in 4.514 s / RSS 155942912 B / 16729101 B. An independent 2.645 s / RSS 107331584 B source, child, support, CSV and output comparison passed. HEAD, index, tracked resources, saved data and reads were stable; all 21 scoped locality outputs and mapped candidate JSON and CSV were exact. No new source, date, model, map or index generation was performed. Current entity reconciliation at a1801f5be43845a9d34b0cd09be4607958ba09ac completed in 0.127 s / RSS 43696128 B; 13 inputs, producer, HEAD and index were stable: 1482 source IDs = 335 mapped + 1147 excluded / 167 features. Only BER11_L is added as one excluded source; all old mapped IDs, Nordic 12 IDs, 8 features and false admissions are unchanged. No original country, map, source, chronology or model producer was rerun; previous actuals retain their source epochs.
 
 **Remaining input or review.** Each excluded native sample needs its named locality, coordinate provenance, dating or source-lineage gap resolved with exact source evidence and qualified review.
 
@@ -1172,9 +1172,9 @@ Actual normalized animal entity/map populations and distinct chronology/event ac
 
 **Precise next acceptance route.** Resolve each explicit sample-level reason, retain source text and uncertainty, then pass the maintained atlas/publication contract before changing the published population.
 
-**Negative or refused result.** The current1,147 exclusions remain explicit. The earlier seventeen-owner source recovery remains historical: Seventeen recovered source owners add eleven mapped records and six exclusions; no ambiguous identity, unsupported locality or chronology is made acceptable to increase coverage.
+**Negative or refused result.** The current 1,147 exclusions remain explicit. The earlier seventeen-owner source recovery remains historical: Seventeen recovered source owners add eleven mapped records and six exclusions; no ambiguous identity, unsupported locality or chronology is made acceptable to increase coverage.
 
-**Matched denominator.** 1482normalized source records=335mapped+1147excluded;167localityfeatures. World236individualintervals/67gaps and regional8features/12owners/11intervals unchanged. Existingtaxonomic disagreements and scientific/field/biological refusals remain; these are not independentanimals.
+**Matched denominator.** 1482 normalized source records = 335 mapped + 1147 excluded; 167 locality features. World: 236 individual intervals / 67 gaps; regional: 8 features / 12 owners / 11 intervals unchanged. Existing taxonomic disagreements and scientific, field and biological refusals remain; these are not independent animals.
 
 - [Retained qualification evidence: docs/report/animal_atlas_exclusion_report.json](animal_atlas_exclusion_report.json) (SHA-256 `0dfe52030955bdd0988117e8e73947b521f946742f9128e435b5ad1c2024eada`).
 

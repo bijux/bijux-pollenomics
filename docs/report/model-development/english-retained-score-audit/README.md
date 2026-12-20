@@ -89,7 +89,7 @@ Previously exposed English retained-score ledger, not new fitting or untouched c
 
 **Precise next acceptance route.** Use the maintained declared attempt ledger for current-source replay, retain append-only failed/refused records, and admit a different untouched cohort before confirmatory evaluation.
 
-**Negative or refused result.** Ninety insufficient-training fitted bins and 18missing-training baseline bins remain refusals; 36 earlier interpreter launches failed before score consumption and remain separate from 36 successful successor audits.
+**Negative or refused result.** Ninety insufficient-training fitted bins and 18 missing-training baseline bins remain refusals; 36 earlier interpreter launches failed before score consumption and remain separate from 36 successful successor audits.
 
 **Matched denominator.** Seventeen author sites, 31 taxa, three whole-site folds and 12 historical candidates; 36 candidate/fold audits cover 2208 bin attempts=2100 scored+108 refused. No new fits or selections.
 

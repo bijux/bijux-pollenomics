@@ -46,7 +46,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Negative or refused result.** The DESCRIPTION date 22 January 2026 and LOVEr/LOVEoptim additions in 0.9.12 prevent an automatic identity inference from the paper's 23 February 2024 access date.
 
-**Matched denominator.** One retained archive,80 regular members and 12 R files; three byte-identical local copies; zero new model cases or independent scientific checks.
+**Matched denominator.** One retained archive, 80 regular members and 12 R files; three byte-identical local copies; zero new model cases or independent scientific checks.
 
 - [Retained qualification evidence: reports/science/method-correspondence.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/method-correspondence.md).
 

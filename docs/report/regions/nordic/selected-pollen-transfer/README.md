@@ -11,7 +11,7 @@ at this producer-owned path. This page preserves earlier website citations.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** This citation pointer maintains the relationship to the retained selected Nordic16-label observed-pollen transfer account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
+**Supported claim.** This citation pointer maintains the relationship to the retained selected Nordic 16-label observed-pollen transfer account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
 
 **Unsupported claim.** Prior country-outcome exposure remains development evidence and cannot become an independent transfer confirmation.
 
@@ -27,7 +27,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.
 
-**Matched denominator.** Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
+**Matched denominator.** Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
 
 - [Retained qualification evidence: reports/science/nordic-observed-pollen-transfer.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/nordic-observed-pollen-transfer.md).
 

@@ -68,7 +68,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Negative or refused result.** 43 numeric equalities/17 precision differences retained; all 60 observations event-refused.
 
-**Matched denominator.** 60 components/60 parents at 1 site 6486,5 physical samples/10 datasets/9 classes/2 source types; 0 eligible events.
+**Matched denominator.** 60 components/60 parents at 1 site 6486, 5 physical samples/10 datasets/9 classes/2 source types; 0 eligible events.
 
 - [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/report.json](report.json) (SHA-256 `68005ba9c3e0040e1ba3a3b5dcccf1b0faa3d80e9bbebee26e6cbef0c67f75b3`).
 

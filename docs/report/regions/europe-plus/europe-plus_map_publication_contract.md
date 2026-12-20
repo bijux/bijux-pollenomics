@@ -76,7 +76,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Nordic-specific overlays remain excluded from Europe-plus; approximate and country-unresolved animals keep their caveats.
 
-**Matched denominator.** Four represented countries,11declared layer rows; circle30 km is a display diameter, not a scientific sampling denominator.
+**Matched denominator.** Four represented countries, 11 declared layer rows; circle 30 km is a display diameter, not a scientific sampling denominator.
 
 - [Retained qualification evidence: docs/report/regions/europe-plus/europe-plus_map_publication_contract.json](europe-plus_map_publication_contract.json) (SHA-256 `0b5b54397e07960fc12f73b3a67135a656a09c53a6903701d62ec5c1d4229ef3`).
 

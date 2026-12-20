@@ -57,11 +57,11 @@ cmp docs/report/countries/denmark/solsoe-source-lineage/pangaea-pollen-profile/s
 
 Solsø two-core native counts/ages, source lineage and unresolved historical79 versus current92 selection.
 
-**Supported claim.** The retained primary 1981 profile comparison matches all 66 depths and 2881 positive count cells exactly to Neotoma sparseNISP observations.
+**Supported claim.** The retained primary 1981 profile comparison matches all 66 depths and 2881 positive count cells exactly to Neotoma sparse NISP observations.
 
-**Unsupported claim.** Identical 66-depth count vectors do not qualify ecological synonymy, terrestrial-only pollen totals,31PPE-target denominators, author 79 sample selection or LRA basins.
+**Unsupported claim.** Identical 66-depth count vectors do not qualify ecological synonymy, terrestrial-only pollen totals, 31 PPE-target denominators, author 79 sample selection or LRA basins.
 
-**Actual verification performed.** The maintained source-built isolated-standard-library replay and independent native source observer both returned zero on d87e7ff50c7c21c9a3dab5125db2e2cfdd6c4a9b. Complete report and ordered66-row sample ledger match publication byte-for-byte; independent full9702-cell reconciliation found2881 positive and6821 zero cells,128653 total counts,129 literal names and18 unique numerical name-vector candidates. All3510 original input identities and same-process source/runtime observations are retained. No ecological taxonomy approval or original provider acquisition is inferred.
+**Actual verification performed.** The maintained source-built isolated-standard-library replay and independent native source observer both returned zero on d87e7ff50c7c21c9a3dab5125db2e2cfdd6c4a9b. Complete report and ordered 66-row sample ledger match publication byte-for-byte; independent full 9702-cell reconciliation found 2881 positive and 6821 zero cells, 128653 total counts, 129 literal names and 18 unique numerical name-vector candidates. All 3510 original input identities and same-process source/runtime observations are retained. No ecological taxonomy approval or original provider acquisition is inferred.
 
 **Remaining input or review.** The 18 numeric rename candidates require qualified taxonomy; historical sample/chronology selection, dated basins and noncommercial source reuse remain separate requirements.
 
@@ -69,11 +69,11 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Consequence.** Sparse absent Neotoma rows correspond to source zeros here; the all 147 parameter total cannot silently become a terrestrial pollen or author-target denominator.
 
-**Precise next acceptance route.** Use the separately retained two-product execution/source-custody capsule for this count-lineage result. Review all18 numerical name candidates under qualified ecological taxonomy, then resolve original79 sample/chronology selection, dated basin and noncommercial reuse requirements before any LRA admission.
+**Precise next acceptance route.** Use the separately retained two-product execution/source-custody capsule for this count-lineage result. Review all 18 numerical name candidates under qualified ecological taxonomy, then resolve original 79 sample/chronology selection, dated basin and noncommercial reuse requirements before any LRA admission.
 
 **Negative or refused result.** The 18 names remain numeric_source_name_candidate_not_ecological_approval; author 79 selection and chronology are unidentified; LRA-admitted 0.
 
-**Matched denominator.** 66 depths×147 parameters=9702 cells;2881 positive observations+6821 zeros;totalNISP128653;129 same-name parameters+18 numeric rename candidates; zero admitted LRA samples.
+**Matched denominator.** 66 depths×147 parameters=9702 cells; 2881 positive observations+6821 zeros; total NISP 128653; 129 same-name parameters+18 numeric rename candidates; zero admitted LRA samples.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/pangaea-pollen-profile/report.json](report.json) (SHA-256 `e71e6ef7fb52afd2abf5540d1a003d4008e9520e58a39980296cba88d1003c2b`).
 

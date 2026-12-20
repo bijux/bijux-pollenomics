@@ -36,23 +36,23 @@ Both registered native stages and the independent saved-output execution complet
 
 Expose the complete separately frozen TW4/TW6 fixed-start development populations and original uniform failures without selecting a cross-window winner.
 
-**Supported claim.** Both within-window fixed32-start populations completed all3072 local attempts, retaining480 refused starts, and all81 prediction/score slots. The compact account preserves48 requests,96 ring minima and every original labelled point-pollen score/error row.
+**Supported claim.** Both within-window fixed 32-start populations completed all 3072 local attempts, retaining 480 refused starts, and all 81 prediction/score slots. The compact account preserves 48 requests, 96 ring minima and every original labelled point-pollen score/error row.
 
 **Unsupported claim.** An isolated causal starting-point effect, a cross-window winner, untouched or independent vegetation accuracy, empirical ecological support, age calibration or calibrated field uncertainty.
 
-**Actual verification performed.** Both registered native stages completed0 and independent saved-output execution0 joined all starts/lifecycles/minima and81 train/forward graphs/scores. Decimal50 arithmetic checked saved objectives using source-qualified native kernels; no model/optimizer/kernel/forward/scorer was invoked by that reader. Compact callback authenticates only public products/sources.
+**Actual verification performed.** Both registered native stages completed 0 and independent saved-output execution 0 joined all starts/lifecycles/minima and 81 train/forward graphs/scores. Decimal50 arithmetic checked saved objectives using source-qualified native kernels; no model/optimizer/kernel/forward/scorer was invoked by that reader. Compact callback authenticates only public products/sources.
 
 **Remaining input or review.** Independent physical accuracy and field/age uncertainty require separately admitted empirical assumptions and evaluation evidence. Complete saved within-window development results do not supply those inputs.
 
 **Cause category.** optimizer convergence | unrounded diagnostic composition | existing development exposure
 
-**Consequence.** The32-start search and explicit unrounded adapter jointly change the method. Keep13/14eligible populations and all failed starts as different conditional windows; do not infer causal superiority or additional independent observations.
+**Consequence.** The 32-start search and explicit unrounded adapter jointly change the method. Keep 13/14 eligible populations and all failed starts as different conditional windows; do not infer causal superiority or additional independent observations.
 
-**Precise next acceptance route.** Retain the declared30taxon axes,whole-target exclusion,complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.
+**Precise next acceptance route.** Retain the declared 30 taxon axes, whole-target exclusion, complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.
 
-**Negative or refused result.** The current3072 starts retain480 refusals. Original uniform runs still retain39 failed slots in each window and only0/3scores; those failures are not reclassified. Kernel integration, scientific main return and epoch/age calibration remain separately unqualified.
+**Negative or refused result.** The current 3072 starts retain 480 refusals. Original uniform runs still retain 39 failed slots in each window and only 0/3 scores; those failures are not reclassified. Kernel integration, scientific main return and epoch/age calibration remain separately unqualified.
 
-**Matched denominator.** TW4:13sites/23unique/143logical/1472starts/39scores;TW6:14/25/168/1600/42. Thirty taxa with the original17site availability and31to30 projection; source-defined temporal supports and raw three-decimal regional values. No cross-window ranking.
+**Matched denominator.** TW4: 13 sites/23 unique/143 logical/1472 starts/39 scores; TW6: 14/25/168/1600/42. Thirty taxa with the original 17 site availability and 31 to 30 projection; source-defined temporal supports and raw three-decimal regional values. No cross-window ranking.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/temporal-fixed-start-development/report.json](report.json) (SHA-256 `d11d8713f594582a3b93ac11b7043518935489095215f98dce9bc12ca8229eb9`).
 

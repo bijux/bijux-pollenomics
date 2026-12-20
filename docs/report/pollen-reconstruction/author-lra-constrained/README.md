@@ -60,7 +60,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** 1/15 outer folds is refused after 3 training fits fail. Related analytical 15/15 and differential-evolution 2/2 routes retain their own refusals; none is silently replaced by a scored zero. The later paired and influence comparisons both fail the original zero-tolerance contract. The sensitivity calculation internal 1e-12 guard is not an old/current tolerance.
 
-**Matched denominator.** 15 English input sites;20,732 source NISP;159 Filipendula grains excluded from the 30-target closed scoring axis;14 scored outer folds. The separate radius sensitivity fixes 14 reconstructed sites. This citation wrapper contributes 0 additional observations or fits. The later characterization uses 42 pairs across the same 14 sites, three methods and 30 taxa, adding zero observations or fitted predictions.
+**Matched denominator.** 15 English input sites; 20,732 source NISP; 159 Filipendula grains excluded from the 30-target closed scoring axis; 14 scored outer folds. The separate radius sensitivity fixes 14 reconstructed sites. This citation wrapper contributes 0 additional observations or fits. The later characterization uses 42 pairs across the same 14 sites, three methods and 30 taxa, adding zero observations or fitted predictions.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/report.json](report.json) (SHA-256 `c77a3152fbd51deea71aae1ba52b506bb1596850d563afaacff9d3d67a737e11`).
 

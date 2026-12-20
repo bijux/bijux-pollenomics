@@ -94,7 +94,7 @@ Homogeneous retrospective prior-exposed English fixed-start LOVE development coh
 
 **Unsupported claim.** Independent vegetation accuracy, untouched confirmation, calibrated uncertainty, optimizer global optimum, R parity, installed distribution qualification, source rights or release approval.
 
-**Actual verification performed.** Actual native/common/outer exits zero on 5998a3c616e02c9e702fae8048ffbff6f40435d2; saved-output review authenticated1,728 unique attempts,896 new/832 reused,195 logical requests/27 unique numerical requests,12,480 references,45 frozen slots and independently recomputed retained pollen scores. Actual acceptance/refusal counts: 1588/140; predicted/refused folds: 15/0.
+**Actual verification performed.** Actual native/common/outer exits zero on 5998a3c616e02c9e702fae8048ffbff6f40435d2; saved-output review authenticated 1,728 unique attempts, 896 new/832 reused, 195 logical requests/27 unique numerical requests, 12,480 references, 45 frozen slots and independently recomputed retained pollen scores. Actual acceptance/refusal counts: 1588/140; predicted/refused folds: 15/0.
 
 **Remaining input or review.** Qualified ecological review, independent compatible measured vegetation/support and genuinely untouched outcomes remain required for broader accuracy; uncertainty calibration remains separate.
 
@@ -106,7 +106,7 @@ Homogeneous retrospective prior-exposed English fixed-start LOVE development coh
 
 **Negative or refused result.** Retain all 140 refused unique attempts, 0 refused folds and every measured pollen mismatch; unavailable fold scores remain absent rather than zero.
 
-**Matched denominator.** 15 prior-exposed sites;195 fold-specific requests/27 numerical requests;896 new+832 reused=1,728 unique attempts;12,480 logical references;45 prediction/refusal slots across three baselines.
+**Matched denominator.** 15 prior-exposed sites; 195 fold-specific requests/27 numerical requests; 896 new+832 reused=1,728 unique attempts; 12,480 logical references; 45 prediction/refusal slots across three baselines.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/cohort-development/outcome-access.jsonl](https://github.com/bijux/bijux-pollenomics/blob/main/docs/report/pollen-reconstruction/author-lra-constrained/cohort-development/outcome-access.jsonl) (SHA-256 `08643e07835ca56f79835d4e3d0e563f6bcca1bc14158d15e4d1d6b936b5bd06`).
 

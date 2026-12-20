@@ -74,7 +74,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** Zero historical count identities, chronology selections, revision matches, per-sequence rights decisions and reproduction-ready rows are authenticated. The one-row Amsoldingersee review remains negative and does not close any broader lineage.
 
-**Matched denominator.** 1,128 metadata rows/crosswalk entries;4,512 requirement refusals,four per row. Workbook country strings include 84 Sweden/66 Denmark/42 Norway/31 Finland, not admitted independent cohorts; zero reproduction-ready rows.
+**Matched denominator.** 1,128 metadata rows/crosswalk entries; 4,512 requirement refusals, four per row. Workbook country strings include 84 Sweden/66 Denmark/42 Norway/31 Finland, not admitted independent cohorts; zero reproduction-ready rows.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-study-inputs/report.json](report.json) (SHA-256 `6c6f28f22b3c46d4a9adcd7b8814f07b1db304306ac0cf6c02e85cbd170c2e02`).
 

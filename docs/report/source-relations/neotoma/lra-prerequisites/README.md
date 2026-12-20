@@ -97,7 +97,7 @@ Native source hierarchy, chronology, units, taxon/count/parameter correspondence
 
 **Negative or refused result.** accepted_samples=0, executable_request=null, scientific_acceptance=not_evaluated; 194 unassigned samples are not a fifth Nordic country.
 
-**Matched denominator.** 10,637 sample rows/163 sites:SE 5,011/77, DK 91/1, NO 3,544/52, FI 1,797/28, unassigned 194/5; 0 accepted.
+**Matched denominator.** 10,637 sample rows/163 sites: SE 5,011/77, DK 91/1, NO 3,544/52, FI 1,797/28, unassigned 194/5; 0 accepted.
 
 - [Retained qualification evidence: docs/report/source-relations/neotoma/lra-prerequisites/projection.json](projection.json) (SHA-256 `26135d91bbe5d729dcca3a1f6f0ea69f5cec4dc00a54a6dd740d5004d4e4b809`).
 

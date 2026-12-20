@@ -12,7 +12,7 @@ producer-owned path. This page preserves earlier website citations.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** This citation pointer maintains the relationship to the retained Swedish31-author-target observed-pollen study account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
+**Supported claim.** This citation pointer maintains the relationship to the retained Swedish 31-author-target observed-pollen study account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
 
 **Unsupported claim.** Author-target lookup coverage does not admit LRA, complete pollen or vegetation and the retained Swedish outcomes remain exposed.
 
@@ -28,7 +28,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.
 
-**Matched denominator.** Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
+**Matched denominator.** Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
 
 - [Retained qualification evidence: reports/science/sweden-author-pollen.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/sweden-author-pollen.md).
 

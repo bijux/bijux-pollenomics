@@ -79,9 +79,9 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Precise next acceptance route.** For independent-family or ecological claims, qualify additional source families, full/native taxon/count support, age/geometry inputs and matched vegetation reference; declare a new frozen evaluation before unexposed outcomes. Supply an explicit predictive uncertainty model before coverage claims.
 
-**Negative or refused result.** Two of 20 source windows have no target outcome, preserving 6 unscored method records. Physical error is poorer than the equal-source mean in windows 17,19,21; missing observations are not scored zeros. The original report’s pending flag predates the separate later numerical qualification and remains historical.
+**Negative or refused result.** Two of 20 source windows have no target outcome, preserving 6 unscored method records. Physical error is poorer than the equal-source mean in windows 17, 19, 21; missing observations are not scored zeros. The original report’s pending flag predates the separate later numerical qualification and remains historical.
 
-**Matched denominator.** Mukkavaara 55/56, Rattuvarri 30/32 and Dalmutladdo 72/72 source samples; literal Betula/Poaceae only.20 training windows ×3 methods =60 frozen vectors;18 target-supported windows ×3 =54 scored records and 6 unscored. Unique paired target panel counts total 17,935. These are one training publication family, not two.
+**Matched denominator.** Mukkavaara 55/56, Rattuvarri 30/32 and Dalmutladdo 72/72 source samples; literal Betula/Poaceae only. 20 training windows ×3 methods =60 frozen vectors; 18 target-supported windows ×3 =54 scored records and 6 unscored. Unique paired target panel counts total 17,935. These are one training publication family, not two.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/norwegian-one-family-forward/report.json](report.json) (SHA-256 `4fc496f10a53cde6722a3ab7546e8dc8d134b74d4c4890d05e5e2ee5f179f466`).
 

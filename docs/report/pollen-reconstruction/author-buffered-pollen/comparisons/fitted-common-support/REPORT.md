@@ -35,7 +35,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Fitted site-macro MAE 0.040564 exceeds training mean 0.025298 by 0.015266 fraction; nearest site also has positive difference+0.000049. All 44 fitted exclusions remain and are not scored zeros.
 
-**Matched denominator.** 17 common English sites;2 adjacent withheld grids;31 taxa;140/184 observed site-bins shared by 4 methods. Each fixed baseline scores 148 bins; fitted method 140. Fitted refusals are 36 without same-bin training plus 8 requiring two training sites.
+**Matched denominator.** 17 common English sites; 2 adjacent withheld grids; 31 taxa; 140/184 observed site-bins shared by 4 methods. Each fixed baseline scores 148 bins; fitted method 140. Fitted refusals are 36 without same-bin training plus 8 requiring two training sites.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](../../manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

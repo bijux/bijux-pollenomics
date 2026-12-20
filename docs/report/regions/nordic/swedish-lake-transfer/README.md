@@ -66,7 +66,7 @@ The score command must use the committed prediction file. The [report manifest](
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained three-lake development study chooses targets from metadata, freezes predictions before opening separate outcomes and compares three fixed observed-pollen predictors on the31-target count subcomposition.
+**Supported claim.** The retained three-lake development study chooses targets from metadata, freezes predictions before opening separate outcomes and compares three fixed observed-pollen predictors on the 31-target count subcomposition.
 
 **Unsupported claim.** Three source groups and prior Nordic design exposure do not establish independent confirmation, a Swedish population skill estimate, LRA vegetation reconstruction or measured ecological accuracy.
 
@@ -80,9 +80,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay source preparation and the current predictor separately, score the exact committed frozen prediction and verify all matched numeric products before making a current-source correspondence claim.
 
-**Negative or refused result.** Fiveof273source samples remain age-excluded; nearest site beatsIDWatLakeAvegöl despiteIDWhaving the lower three-site aggregate.
+**Negative or refused result.** Five of 273 source samples remain age-excluded; nearest site beats IDW at Lake Avegöl despite IDW having the lower three-site aggregate.
 
-**Matched denominator.** Three lakes/cores,268of273samples,63bins,31targets and189score rows;238,797native NISP=231,115assigned+3,825excluded+3,857unmapped; equal-siteIDWMAE0.0173343.
+**Matched denominator.** Three lakes/cores, 268 of 273 samples, 63 bins, 31 targets and 189 score rows; 238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-site IDW MAE 0.0173343.
 
 - [Retained qualification evidence: docs/report/regions/nordic/swedish-lake-transfer/report.json](report.json) (SHA-256 `9e70b542d843466cbb2933a6d0c9cbb7c5c4ae6ddfc9fd4e8f8a73ab42d4789c`).
 

@@ -84,9 +84,9 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Precise next acceptance route.** For a new general-transfer claim, qualify source identity/footprints/aliases, raw denominators and rights, then freeze a development-selected protocol before scoring genuinely untouched independent spatial groups. A vegetation/LRA claim additionally needs admitted basin/chronology/taxon support and independently matched vegetation truth; obtain qualified review of that exact estimand.
 
-**Negative or refused result.** The fitted common-support MAE 0.040564 is poorer than training mean 0.025298. Strict-positive CLR admits 0 fits in both grids;36 baseline and 44 fitted targets remain unscored. Different supports must not be pooled.
+**Negative or refused result.** The fitted common-support MAE 0.040564 is poorer than training mean 0.025298. Strict-positive CLR admits 0 fits in both grids; 36 baseline and 44 fitted targets remain unscored. Different supports must not be pooled.
 
-**Matched denominator.** 17 English author site IDs;31 named taxa;2 adjacent one-degree grids 512/562;184 observed of 425 possible site-bins. Baselines 148/184 with 36 missing-training refusals; fitted 140/184 with 36 missing-training plus 8 insufficient-training refusals. Strict CLR diagnostic spans 25 bins per withheld grid.
+**Matched denominator.** 17 English author site IDs; 31 named taxa; 2 adjacent one-degree grids 512/562; 184 observed of 425 possible site-bins. Baselines 148/184 with 36 missing-training refusals; fitted 140/184 with 36 missing-training plus 8 insufficient-training refusals. Strict CLR diagnostic spans 25 bins per withheld grid.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

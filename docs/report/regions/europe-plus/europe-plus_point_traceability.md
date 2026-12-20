@@ -77,7 +77,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Unresolved source identities and time claims remain unresolved even when their marker has a traceability link.
 
-**Matched denominator.** 1,252 point rows across10 visible point layers in the retained ledger; repeated temporal/context features are not distinct independent sites.
+**Matched denominator.** 1,252 point rows across 10 visible point layers in the retained ledger; repeated temporal/context features are not distinct independent sites.
 
 - [Retained qualification evidence: docs/report/regions/europe-plus/europe-plus_point_traceability.json](europe-plus_point_traceability.json) (SHA-256 `db2c4a023db5e873dd834cc971745016a65d525568508a1fe94adda7b18c6f76`).
 

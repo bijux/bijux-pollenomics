@@ -23,7 +23,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Unsupported claim.** This is not authentication of historical count cohorts, a resolved archive producer, measured vegetation accuracy, a statistical test, complete publication reproduction or independent ecological confirmation.
 
-**Actual verification performed.** The narrative and governed 124-row ledger/report were inspected. Retained means close to 100% within 1e-6 pp without renormalization; L 1,total variation and Hellinger use their declared percentage scales. This qualification performs no R/native model, fresh numerical comparison or inferred historical execution.
+**Actual verification performed.** The narrative and governed 124-row ledger/report were inspected. Retained means close to 100% within 1e-6 pp without renormalization; L 1, total variation and Hellinger use their declared percentage scales. This qualification performs no R/native model, fresh numerical comparison or inferred historical execution.
 
 **Remaining input or review.** Historical production source revisions, selected members, chronology, weighting and classification remain unclosed; cross-version dependence and original covariance are unknown. Source-use rights, independent measured vegetation and qualified review remain separate.
 
@@ -35,7 +35,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** AuthorR-to-archive maximum mean gaps 9.19787/10.5527 pp and SE 3.21615/4.25814 pp remain. Grid total variations 0.092406/0.110704 and Hellinger 0.078055/0.101288 describe modeled products; no historical cohort identity or accuracy follows.
 
-**Matched denominator.** One 100–350 BP interval,two grids,31 taxa,mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison.
+**Matched denominator.** One 100–350 BP interval, two grids, 31 taxa, mean+SE =124 paired values. Mean L 1 gaps 18.481237/22.140770 pp; grid 512 six andgrid 562 five active author sites. The rest of 25 windows and 1,128 historical records are outside this exact comparison.
 
 - [Retained qualification evidence: docs/report/publication-replay/landclim-published-window-provenance/report.json](report.json) (SHA-256 `f188d1d0277fbfed1c4c2f8b28ade15c1fcef5c4d6e881af85ea1c8c7d748f6c`).
 

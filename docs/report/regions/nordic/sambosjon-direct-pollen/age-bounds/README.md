@@ -53,7 +53,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m \
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained age-only diagnostic compares111selected calibrated point ages with their own marginal younger/older bounds and fixed500-cal-BP bins without opening pollen observations or changing scores.
+**Supported claim.** The retained age-only diagnostic compares 111 selected calibrated point ages with their own marginal younger/older bounds and fixed 500-cal-BP bins without opening pollen observations or changing scores.
 
 **Unsupported claim.** Interval overlap is not a joint age posterior, simultaneous sample reallocation, a probability of bin membership or an uncertainty-adjusted pollen score.
 
@@ -67,9 +67,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay the age-only owner against exact chronology/source pins, preserve positive-width endpoint rules, then use a separately justified joint-age consumer for any probabilistic score.
 
-**Negative or refused result.** Nominal bin1has no wholly contained sample. Boundary touching alone is not counted as crossing or assigned new probability.
+**Negative or refused result.** Nominal bin 1 has no wholly contained sample. Boundary touching alone is not counted as crossing or assigned new probability.
 
-**Matched denominator.** 111samples:58crossing and53contained;22nominal bins and21internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read.
+**Matched denominator.** 111 samples: 58 crossing and 53 contained; 22 nominal bins and 21 internal boundaries all crossed, maximum two overlap bins per sample; zero pollen observation parts read.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sambosjon-direct-pollen/age-bounds/report.json](report.json) (SHA-256 `6635c81d545db1114736814e1efcadc8f62c1ce0d6400f1d7f92de685b9a6223`).
 

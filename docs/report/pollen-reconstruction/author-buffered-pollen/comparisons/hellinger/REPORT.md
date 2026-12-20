@@ -37,7 +37,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Nearest-site distance 0.362546 is higher than training mean 0.357926 by 0.004620. Inverse-distance squared has lower aggregate distance 0.356682 but is poorer than training mean in grid 562; no method is selected from these exposed outcomes.
 
-**Matched denominator.** 17 English sites;2 adjacent withheld grids;31 taxa;148/184 paired observed site-bins for 3 methods;36 refusals. Grid 512 has 69 scored bins/9 sites and grid 562 has 79/8. This is the prepared 31-taxon axis, not an authenticated full raw-core grain denominator.
+**Matched denominator.** 17 English sites; 2 adjacent withheld grids; 31 taxa; 148/184 paired observed site-bins for 3 methods; 36 refusals. Grid 512 has 69 scored bins/9 sites and grid 562 has 79/8. This is the prepared 31-taxon axis, not an authenticated full raw-core grain denominator.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](../../manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

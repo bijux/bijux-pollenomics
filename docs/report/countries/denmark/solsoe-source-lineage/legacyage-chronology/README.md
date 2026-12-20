@@ -72,7 +72,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Unsupported claim.** Row-wise S5 interval membership is not a joint age posterior, the historical author chronology, selection of LandClim II79 samples or LRA basin support.
 
-**Actual verification performed.** Read the source-bound report and sample/refusal ledgers; checked 66+26 depth matches,65+26 comparable samples and the single negative-bound refusal. No private S5/S6 rejoin or age model was run.
+**Actual verification performed.** Read the source-bound report and sample/refusal ledgers; checked 66+26 depth matches, 65+26 comparable samples and the single negative-bound refusal. No private S5/S6 rejoin or age model was run.
 
 **Remaining input or review.** Authenticate the historical author chronology/sample selection and sample-age basin support; evaluate alternative chronology under a separately declared response and support rule.
 
@@ -84,7 +84,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Negative or refused result.** SOLSOE81 has 9 of 66 point ages outside S5 intervals; the negative-bound sample 352996 remains refused even though its depth and alternative interval match.
 
-**Matched denominator.** Two cores:66/492 S5 depths and 26/185;92 exact joins,0 unmatched;91 comparable+1 refused. Point intervals:57/66 inside in 1981,26/26 in 1983. LRA-admitted 0.
+**Matched denominator.** Two cores: 66/492 S5 depths and 26/185; 92 exact joins, 0 unmatched; 91 comparable+1 refused. Point intervals: 57/66 inside in 1981, 26/26 in 1983. LRA-admitted 0.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/legacyage-chronology/report.json](report.json) (SHA-256 `dc06e30d7a290bb81ad6c8f0da1ec3b8a804f883af388692855698e9ee555be2`).
 

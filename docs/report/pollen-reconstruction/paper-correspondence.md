@@ -27,7 +27,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** The primary account retains zero authenticated historical primary-input rows and an exact-window author/archive difference. PFT/uncertainty provenance is unresolved; no new successful historical or vegetation result is produced here.
 
-**Matched denominator.** One citation/ledger surface,0 new observations or fits. The linked later author example has 17 sites,184 supported site-bins and 31 taxa, with 14,074 regional/site mean-and-SE comparison values; it is distinct from the paper’s 1,128 historical records and archived 25-window products.
+**Matched denominator.** One citation/ledger surface, 0 new observations or fits. The linked later author example has 17 sites, 184 supported site-bins and 31 taxa, with 14,074 regional/site mean-and-SE comparison values; it is distinct from the paper’s 1,128 historical records and archived 25-window products.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/paper-correspondence.csv](paper-correspondence.csv) (SHA-256 `21b5354a2155345e44964ed513471d32648bdb062eda1ebed3e0b79ccb8ff9cc`).
 

@@ -37,7 +37,7 @@ Actual normalized animal entity/map populations and distinct chronology/event ac
 
 **Negative or refused result.** Four species remain blocked; two thin surfaces have only two locality features each. No readiness label grants scientific admission.
 
-**Matched denominator.** Historical readiness capture: 10 tracked-species rows=4 publishable+2 thin+4 blocked, 165 candidate localities and 322 mapped samples. Horse73/148, goat27/82, cat39/54, cattle22/31, sheep2/5, pig2/2 remain that capture; current entity 163/324 is separate.
+**Matched denominator.** Historical readiness capture: 10 tracked-species rows=4 publishable+2 thin+4 blocked, 165 candidate localities and 322 mapped samples. Horse 73/148, goat 27/82, cat 39/54, cattle 22/31, sheep 2/5, pig 2/2 remain that capture; current entity 163/324 is separate.
 
 - [Retained qualification evidence: docs/report/animal_atlas_readiness.json](animal_atlas_readiness.json) (SHA-256 `f88f5cb2da735b255f13795e335ab13dd99de323f4a153237dfa1242d10412d8`).
 

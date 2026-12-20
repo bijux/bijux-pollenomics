@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2039](https://github.com/bijux/bijux-pollenomics/pull/2039) — readable scientific qualifications
+
+- Repair merged prose in canonical qualifications and their published readers, preserving scientific values and source references.
+- Complete [#1874](https://github.com/bijux/bijux-pollenomics/issues/1874); retained-reader checks do not establish full historical capture admission.
+
 ### [#2038](https://github.com/bijux/bijux-pollenomics/pull/2038) — portable source-adapter regression contracts
 
 - Restore portable SEAD graph tests and align source-adapter, reader and replay fixtures with their current admission contracts.

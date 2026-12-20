@@ -55,7 +55,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** 6/273 source ages remain outside the declared nonnegative windows. Major maps impose 969/310/410/139 source-label zero cells by core; none is an observed new row. Shared birch changes a Tibetanus panel fraction by up to 13.7963 points and the grass proxy changes BUS Poaceae by 3.06615 points. Earlier serialization/reviewer failures remain retained, not omitted cases.
 
-**Matched denominator.** 4 cores ×4 maps =16 cases; each wider map retains 267/273 samples,79 occupied core/windows and 278,368 all-reported pollen grains. The 344,952-value exact writer comparison and 14,910 selected independent covariance checks have different scopes; the latter is not every profile’s full covariance. Each count is allocated once between mapped and residual NISP.
+**Matched denominator.** 4 cores ×4 maps =16 cases; each wider map retains 267/273 samples, 79 occupied core/windows and 278,368 all-reported pollen grains. The 344,952-value exact writer comparison and 14,910 selected independent covariance checks have different scopes; the latter is not every profile’s full covariance. Each count is allocated once between mapped and residual NISP.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/report.json](report.json) (SHA-256 `580fc3271b85a3c67eb325db4bd4a57ce96d614b81d225c9dc62da5d880d2dcc`).
 

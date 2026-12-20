@@ -31,11 +31,11 @@ Other kernels, unequal covers, nonzero shell weights, physical source profiles a
 
 Exact saved-source GPM zero-shell and equal-cover support congruence; distinguish current source-derived equality from ecological support insensitivity and original native/pure-function qualifications.
 
-**Supported claim.** Pinned current GPM zero-shell operator and exact admitted homogeneous-cover inputs imply39 saved request aliases/selected-cover equalities and675 conditional probability-value projections; no new fit or prediction manifest.
+**Supported claim.** Pinned current GPM zero-shell operator and exact admitted homogeneous-cover inputs imply 39 saved request aliases/selected-cover equalities and 675 conditional probability-value projections; no new fit or prediction manifest.
 
-**Unsupported claim.** Ecological insensitivity, general500m adequacy, physical RSAP, other kernels or unequal covers, empirical vegetation/untouched accuracy, uncertainty coverage, qualified rights/human decisions or whole scientific/release acceptance.
+**Unsupported claim.** Ecological insensitivity, general 500 m adequacy, physical RSAP, other kernels or unequal covers, empirical vegetation/untouched accuracy, uncertainty coverage, qualified rights/human decisions or whole scientific/release acceptance.
 
-**Actual verification performed.** Independent review admits the corrected source-bound no-fit consumer native0 on992257309805272a22e53c7ebb2cf5004117185e with39 requests,1248 original ring-zero attempts1150accepted98refused,15 geometry proofs and675 projections630inner/45outer. Publication executes no optimizer/kernel/forward/score call and reads no raw trace through the maintained guard.
+**Actual verification performed.** Independent review admits the corrected source-bound no-fit consumer native 0 on 992257309805272a22e53c7ebb2cf5004117185e with 39 requests, 1248 original ring-zero attempts 1150 accepted 98 refused, 15 geometry proofs and 675 projections 630 inner/45 outer. Publication executes no optimizer/kernel/forward/score call and reads no raw trace through the maintained guard.
 
 **Remaining input or review.** Physical source support/RSAP, other dispersal and cover cases, empirical accuracy and qualified scientific/human/source-rights decisions require independent evidence.
 
@@ -45,9 +45,9 @@ Exact saved-source GPM zero-shell and equal-cover support congruence; distinguis
 
 **Precise next acceptance route.** Review the exact source operator/geometry assumptions and provide independently admitted nondegenerate physical-support evidence before broader ecological interpretation.
 
-**Negative or refused result.** Original nominal native1 and separate saved-product recovery0 remain distinct; first ring consumer native1 remains immutable, corrected consumer0 admits only scoped source-derived equality. Original pure-function scientific_acceptance:not_evaluated/native_reuse_admitted:false and unadmitted-by-pure-function authority remain literal.98 of1248 original ring-zero attempts were refused.
+**Negative or refused result.** Original nominal native 1 and separate saved-product recovery 0 remain distinct; first ring consumer native 1 remains immutable, corrected consumer 0 admits only scoped source-derived equality. Original pure-function scientific_acceptance:not_evaluated/native_reuse_admitted:false and unadmitted-by-pure-function authority remain literal. 98 of 1248 original ring-zero attempts were refused.
 
-**Matched denominator.** 39 exact requests with32 saved ring-zero starts each:1248 attempts1150accepted98refused;39 equal selected covers,15 site geometries,675 conditional nominal probability projections630inner/45outer and zero new fits/kernel/forward/score calls.
+**Matched denominator.** 39 exact requests with 32 saved ring-zero starts each: 1248 attempts 1150 accepted 98 refused; 39 equal selected covers, 15 site geometries, 675 conditional nominal probability projections 630 inner/45 outer and zero new fits/kernel/forward/score calls.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/ring-support/report.json](report.json) (SHA-256 `73e872e39f961de805c875a2a40d194a44befac3ab0edffb5d94f7ba6a2e7d29`).
 

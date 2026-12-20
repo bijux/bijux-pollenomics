@@ -103,9 +103,9 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Precise next acceptance route.** Replay fixed-site covariance first, then joint-site draws with explicit input arrays and measurement refusals; compare all five native scenarios and preserve nonadditive interpretation before scientific review.
 
-**Negative or refused result.** Unresolved measurement remains refused. The joint SEs 0.056571,0.165329,0.173418 exceed some fixed-site components; this is retained rather than explained away as failure or improvement.
+**Negative or refused result.** Unresolved measurement remains refused. The joint SEs 0.056571, 0.165329, 0.173418 exceed some fixed-site components; this is retained rather than explained away as failure or improvement.
 
-**Matched denominator.** Two synthetic sites, three taxa,2,048 paired replicates and five scenario summaries; only four ordered site-resampling patterns are possible with two draws from two sites.
+**Matched denominator.** Two synthetic sites, three taxa, 2,048 paired replicates and five scenario summaries; only four ordered site-resampling patterns are possible with two draws from two sites.
 
 - [Retained qualification evidence: docs/report/method-certification/joint-site-draws/report.json](report.json) (SHA-256 `ab16d5edfffb56d2377782e75857d0f60ab76b19563d38ed2563d5af8a634152`).
 

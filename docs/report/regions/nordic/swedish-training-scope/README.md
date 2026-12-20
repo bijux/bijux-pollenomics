@@ -24,11 +24,11 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Consequence.** A maintained citation does not replicate its linked experiment or enlarge its scientific population.
 
-**Precise next acceptance route.** Inspect the linked two-versus83training-site folds,15Sweden-only refusals and39paired bins before any claim about general geographic skill.
+**Precise next acceptance route.** Inspect the linked two-versus 83 training-site folds, 15 Sweden-only refusals and 39 paired bins before any claim about general geographic skill.
 
 **Negative or refused result.** All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.
 
-**Matched denominator.** Own population:zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
+**Matched denominator.** Own population: zero new observations, fits and independent scientific checks; the linked study's native site/bin/taxon denominator remains its own.
 
 - [Retained qualification evidence: reports/science/sweden-training-scope.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/sweden-training-scope.md).
 

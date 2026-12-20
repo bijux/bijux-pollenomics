@@ -113,7 +113,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Consequence.** The holdout uses the selected dataset once. The matching name-aggregated counts do not justify doubling the response or treating the parallel dataset as independent replication.
 
-**Precise next acceptance route.** Replay the parallel-dataset review and maintained study consumers, retain dataset54004as the single target and score committed predictions before evaluating independent confirmation separately.
+**Precise next acceptance route.** Replay the parallel-dataset review and maintained study consumers, retain dataset 54004 as the single target and score committed predictions before evaluating independent confirmation separately.
 
 **Negative or refused result.** Dataset 54005 remains identified but excluded from this target; prior Nordic outcomes informed the design and the collection unit has no admitted vegetation label.
 

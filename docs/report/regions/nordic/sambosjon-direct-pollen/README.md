@@ -120,9 +120,9 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m \
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained one-core16-label development study freezes66predictions before separate scoring, preserves all22positive bins and documents preparation/aggregate-count and later aggregate-score exposure.
+**Supported claim.** The retained one-core 16-label development study freezes 66 predictions before separate scoring, preserves all 22 positive bins and documents preparation/aggregate-count and later aggregate-score exposure.
 
-**Unsupported claim.** It is not untouched confirmation, between-site Swedish skill, LRA, measured vegetation validation or evidence that the nearby LandClimSAMpoint is the same core.
+**Unsupported claim.** It is not untouched confirmation, between-site Swedish skill, LRA, measured vegetation validation or evidence that the nearby LandClim SAM point is the same core.
 
 **Actual verification performed.** Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer.
 
@@ -134,9 +134,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay the separate source-bound preparation/prediction/scoring stages, retain historical prediction identity and compare any age sensitivity on matched bins with no refit.
 
-**Negative or refused result.** The nearbySAMjoin is refused and outside-axis pollen is not absent vegetation; zero failed bins does not mean independent scientific acceptance.
+**Negative or refused result.** The nearby SAM join is refused and outside-axis pollen is not absent vegetation; zero failed bins does not mean independent scientific acceptance.
 
-**Matched denominator.** One site3398/core4262/dataset4403;111samples,22bins,three methods/66predictions;393,822native NISP=224,291closed16-label+169,531outside; primaryMAE0.022991.
+**Matched denominator.** One site 3398/core 4262/dataset 4403; 111 samples, 22 bins, three methods/66 predictions; 393,822 native NISP=224,291 closed 16-label+169,531 outside; primary MAE 0.022991.
 
 - [Retained qualification evidence: docs/report/regions/nordic/sambosjon-direct-pollen/report.json](report.json) (SHA-256 `410db1760454c74809fb3c60811db159c90e5e35c8bbdd1fb770c8435ff7f4c1`).
 

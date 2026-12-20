@@ -163,13 +163,13 @@ cmp docs/report/regions/nordic/source-capability/neotoma-attribution/report.json
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained attribution ledger distinguishes provider primary flags, literal DOI names, independently supported publication matches and explicit unresolved original-work leads for the85used datasets.
+**Supported claim.** The retained attribution ledger distinguishes provider primary flags, literal DOI names, independently supported publication matches and explicit unresolved original-work leads for the 85 used datasets.
 
 **Unsupported claim.** Provider metadata readiness and DOI landing-page similarity do not establish source-specific rights, complete numerical sample identity, LRA inputs or vegetation truth.
 
 **Actual verification performed.** Earlier verification: Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer. Separately, both maintained provider-publication and distinct-DOI producers returned native zero on source commit `82c8fc4ed3d847909d14162f51b77dc59ccc0a70`. Their original observer and whole job failed, and both raw tracked byte checkers returned two; these results remain literal. A separate observer-only native execution returned zero after authenticating every saved provider/DataCite projection, title, landing URL, exact import role and country denominator. The only two report differences are the named governed-policy SHA and its dependent attribution-ledger SHA; the complete remaining ordered typed values agree. The 85 datasets, six primary-link cases and 13 distinct DOI pairs retain their original interpretation, with three registry-declared identities and ten same-target pairs without declared equivalence. Historical and current policy epochs remain separate; original HTTP acquisition, citation selection, source rights, human review and LRA admission are unqualified. The original scientific ownership acceptance criteria have been restored verbatim. The SLU guide, HYDE country products, ABBO age-control report, Swedish cohort screen, OpenLand intake and Neotoma publication-attribution owners remain unresolved because their required original acquisition/copy custody or source-use authority has not been independently established. Genuine current executions, exact-byte checks and retained source captures remain scoped evidence; they do not discharge those original conditions. No numerical result, source chronology, permission, qualified human decision or LRA admission has changed.
 
-**Remaining input or review.** Six provider primary-link cases and ten distinct DOI pairs still need their exact source-owner decisions; Kuivajärvi and VasikkasuoIleads are not authenticated complete original-work matches.
+**Remaining input or review.** Six provider primary-link cases and ten distinct DOI pairs still need their exact source-owner decisions; Kuivajärvi and VasikkasuoI leads are not authenticated complete original-work matches.
 
 **Cause category.** Publication/source-identity correspondence with scoped unresolved citations.
 
@@ -177,9 +177,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Use the exact retained provider/registry packets to resolve each named core/publication/DOIpair, preserve original strings and obtain claim-scoped source-owner citation decisions.
 
-**Negative or refused result.** Skogstjern245published spectra versus236Neotoma samples remains unreconciled; VasikkasuoII1991report cannot stand in for coreI's1990original source.
+**Negative or refused result.** Skogstjern 245 published spectra versus 236 Neotoma samples remains unreconciled; VasikkasuoII 1991 report cannot stand in for coreI's 1990 original source.
 
-**Matched denominator.** 85used datasets;79single provider primaries and six primary-link cases;16multi-stringDOIcases include three ASCII-case-only and13distinct-name pairs, of which three declare identity and ten do not;18dataset union of review cases.
+**Matched denominator.** 85 used datasets; 79 single provider primaries and six primary-link cases; 16 multi-string DOI cases include three ASCII-case-only and 13 distinct-name pairs, of which three declare identity and ten do not; 18 dataset union of review cases.
 
 - [Retained qualification evidence: docs/report/regions/nordic/source-capability/neotoma-attribution/report.json](report.json) (SHA-256 `983286a711b37be4db3dccac200fe24f814ff2b350a906e1a0fd99717104142d`).
 

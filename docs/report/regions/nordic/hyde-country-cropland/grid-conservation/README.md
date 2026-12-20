@@ -47,7 +47,7 @@ PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained native-grid account uses exact Decimal country-cell sums to reconcile cropland to source tables at sevenCElabels under three separately retained scenarios.
+**Supported claim.** The retained native-grid account uses exact Decimal country-cell sums to reconcile cropland to source tables at seven CE labels under three separately retained scenarios.
 
 **Unsupported claim.** Conservation does not validate the formal CRS, BP conversion, licence/version conflicts, all release years/variables or ecological accuracy of modeled land use.
 
@@ -61,9 +61,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Reuse the retained seven-year country/grid replay and independent Decimal reconstruction without repeating native arithmetic. Resolve the exact retained-member rights/provider binding and the spatial, temporal and category requirements of a named downstream comparison before stronger use.
 
-**Negative or refused result.** The2025source label and conflicting release prose remain explicit; no missing/negative selected cell is silently filled.
+**Negative or refused result.** The 2025 source label and conflicting release prose remain explicit; no missing/negative selected cell is silently filled.
 
-**Matched denominator.** 84country/year/scenario rows; four countries,sevenCElabels500/1000/1500/1700/1900/2000/2025,three scenarios; each grid2,160×4,320cells, tolerance1e-6km².
+**Matched denominator.** 84 country/year/scenario rows; four countries, seven CE labels 500/1000/1500/1700/1900/2000/2025, three scenarios; each grid 2,160×4,320 cells, tolerance 1e-6km².
 
 - [Retained qualification evidence: docs/report/regions/nordic/hyde-country-cropland/grid-conservation/report.json](report.json) (SHA-256 `adee39b87859b3adac60c4f9c8a33d987c446950572f058b545ed1010c098628`).
 

@@ -34,11 +34,11 @@ The [source-location map](https://github.com/bijux/bijux-pollenomics/blob/main/r
 
 Expose the actual current analytical raw negative result as a separate source-bound diagnostic, not a prediction or method-selection success.
 
-**Supported claim.** The named current thirty-taxon source-compatible deterministic analytical profile returned39requests/78geometry-supported raw ring estimates on exposed English TW5 inputs. All78 contain negative values,25alsoexceedone,and0areclosedcompositions; retain this negative diagnostic.
+**Supported claim.** The named current thirty-taxon source-compatible deterministic analytical profile returned 39 requests / 78 geometry-supported raw ring estimates on exposed English TW5 inputs. All 78 contain negative values, 25 also exceed one, and 0 are closed compositions; retain this negative diagnostic.
 
-**Unsupported claim.** Generic analytical LOVE failure, a fullrun_lra_cached request replay, new predictions/scores/method choice, calibrated uncertainty, independent vegetation/untouched accuracy, physical adequacy, rights/human decisions or whole scientific/release acceptance.
+**Unsupported claim.** Generic analytical LOVE failure, a full run_lra_cached request replay, new predictions/scores/method choice, calibrated uncertainty, independent vegetation/untouched accuracy, physical adequacy, rights/human decisions or whole scientific/release acceptance.
 
-**Actual verification performed.** Genuine native0 source23ea with39directLOVEcalls/0newREVEALS/optimizer/forward/score. Independent review5157 admits source/identity/rawvalues/78dispositions and2340saved-kernel equation6scalar comparisons, maximum absolute difference2.6645352591003757e-15; kernels not independently recomputed. New publication source15cases/strict4/style4/format4 passes without models or private trace access in callback.
+**Actual verification performed.** Genuine native 0 at source 23ea with 39 direct LOVE calls / 0 new REVEALS, optimizer, forward or score calls. Independent review 5157 admits source, identity, raw values and 78 dispositions and 2340 saved-kernel equation 6 scalar comparisons, maximum absolute difference 2.6645352591003757e-15; kernels were not independently recomputed. New publication source 15 cases / strict 4 / style 4 / format 4 passes without models or private trace access in the callback.
 
 **Remaining input or review.** Scientific interpretation of source-profile geometry and regional correction, independent matched-support evidence and broader method/domain comparisons remain separate from this diagnostic; no missing or rights decision is supplied here.
 
@@ -48,9 +48,9 @@ Expose the actual current analytical raw negative result as a separate source-bo
 
 **Precise next acceptance route.** Review the exact analytical geometry/regional correction and physical input support; freeze any alternative scientific profile independently before new numerical comparisons. Do not clip this result or infer a tuning winner.
 
-**Negative or refused result.** All78raw rings invalid:605negative taxon cells;29above-one cells across25rings;0closed/0nonfinite and0requestrefusals. Rawrange−6.244057847319786to7.033443702493641. Originalnominalnative1/separate recovery0 and earlier31taxon cases remain distinct.
+**Negative or refused result.** All 78 raw rings invalid: 605 negative taxon cells; 29 above-one cells across 25 rings; 0 closed / 0 nonfinite and 0 request refusals. Raw range −6.244057847319786 to 7.033443702493641. Original nominal native 1 / separate recovery 0 and earlier 31 taxon cases remain distinct.
 
-**Matched denominator.** 39unique current analytical request pairs/15sites/30taxa/2rings=78rawringestimates and2340taxon-ring equation checks;2715logical ancestry references across225contexts, one source-declared1250–1750calendarBP TW5 bin, no independent observation multiplication.
+**Matched denominator.** 39 unique current analytical request pairs / 15 sites / 30 taxa / 2 rings = 78 raw ring estimates and 2340 taxon-ring equation checks; 2715 logical ancestry references across 225 contexts, one source-declared 1250–1750 calendar BP TW5 bin, no independent observation multiplication.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/report.json](report.json) (SHA-256 `6c174ccf083ce86557c6c9dd196f5e0b7d245ad419cef0b7dea5f0ac5d977315`).
 

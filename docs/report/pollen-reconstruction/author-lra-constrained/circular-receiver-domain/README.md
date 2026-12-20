@@ -37,7 +37,7 @@ Explain the complete conditional circular-receiver diagnostic and its unmatched 
 
 **Unsupported claim.** Matched inverse, isolated basin-averaging effect, independent kernel verification, ecological ranking, vegetation or untouched accuracy, historical lake-algorithm parity, calibrated uncertainty or whole scientific acceptance.
 
-**Actual verification performed.** Genuine source97e native/stage/collector0 and independent saved-output observer0. Decimal50 recorded-deposition/background/normalization arithmetic gives maximum pollen discrepancy 2.3290742513414647534736544053000620e-16; all 675 ancestry and lifecycle rows admitted. Kernels remain source-qualified.
+**Actual verification performed.** Genuine source 97e native/stage/collector 0 and independent saved-output observer 0. Decimal50 recorded-deposition/background/normalization arithmetic gives maximum pollen discrepancy 2.3290742513414647534736544053000620e-16; all 675 ancestry and lifecycle rows admitted. Kernels remain source-qualified.
 
 **Remaining input or review.** A separately qualified matched inverse and matched annular support are required before any selectable physical-method comparison. Physical uncertainty or accuracy requires additional admitted evidence.
 
@@ -47,7 +47,7 @@ Explain the complete conditional circular-receiver diagnostic and its unmatched 
 
 **Precise next acceptance route.** Qualify a separately frozen matched inverse on compatible annuli before training-only selection or observational scoring; preserve this conditional diagnostic unchanged.
 
-**Negative or refused result.** This run has 675 predicted diagnostic slots and 0 refused slots, but none is selection-eligible. The point inverse, disk forward and doubled-inner source support are unmatched. Original nominal native1/recovery0 and scientific main return unobserved remain literal.
+**Negative or refused result.** This run has 675 predicted diagnostic slots and 0 refused slots, but none is selection-eligible. The point inverse, disk forward and doubled-inner source support are unmatched. Original nominal native 1/recovery 0 and scientific main return unobserved remain literal.
 
 **Matched denominator.** 15 previously exposed TW5 sites, 30 taxa, 39 reused fit pairs, 225 contexts, 45 outer plus 630 inner diagnostic slots. Source-declared 1250–1750 calibrated-BP support; reference epoch, calibration model and age uncertainty unqualified. No independent-observation multiplication.
 

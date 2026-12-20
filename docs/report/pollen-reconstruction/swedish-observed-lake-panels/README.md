@@ -126,9 +126,9 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Precise next acceptance route.** Qualify native taxon/receiver/chronology and historical source/rights decisions for the intended claim. Obtain archive cross-taxon covariance for ratio SE, and independently matched vegetation plus an external uncertainty model/review for ecological accuracy or empirical coverage.
 
-**Negative or refused result.** The 75 pooled grid/window slots contain 45 complete,27 partial and 3 wholly absent combinations;30 domain refusals are retained. Publication endpoints 1438/53969/53970 remain empty. Published-model baseline maximum ratio gaps are 0.353006/0.218681/0.271167 across the 3 grids; no missing window or taxon is filled as measured zero.
+**Negative or refused result.** The 75 pooled grid/window slots contain 45 complete, 27 partial and 3 wholly absent combinations; 30 domain refusals are retained. Publication endpoints 1438/53969/53970 remain empty. Published-model baseline maximum ratio gaps are 0.353006/0.218681/0.271167 across the 3 grids; no missing window or taxon is filled as measured zero.
 
-**Matched denominator.** 30 datasets,29 collection units,49 declared cases;4,815 individual plus 225 pooled =5,040 results. Betula/Ulmus uses 7 distinct original units over 3 grids ×25 windows =75 slots,45 complete. Five finite transport scenarios use 284 distinct tuples/10,600 uses. Current primary citations cover 27/30 dataset designations; all 37 associated publication records remain visible.
+**Matched denominator.** 30 datasets, 29 collection units, 49 declared cases; 4,815 individual plus 225 pooled =5,040 results. Betula/Ulmus uses 7 distinct original units over 3 grids ×25 windows =75 slots, 45 complete. Five finite transport scenarios use 284 distinct tuples/10,600 uses. Current primary citations cover 27/30 dataset designations; all 37 associated publication records remain visible.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json](report.json) (SHA-256 `a68d112c80202cb2b97245434a2cfe01af8f8f71733141f54768c711388ff7c2`).
 

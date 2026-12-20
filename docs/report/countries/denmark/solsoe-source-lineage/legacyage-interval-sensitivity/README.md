@@ -75,7 +75,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Unsupported claim.** It supplies neither independent-site uncertainty, an untouched model ranking, measured vegetation accuracy, age posterior, historical LandClim chronology nor LRA admission.
 
-**Actual verification performed.** Read the retained protocol,report and score/sample ledgers; checked 92 sample decisions,15 retained in 8 bins and 32 method/bin predictions. No refit, private taxonomy mapping or fresh score producer was run.
+**Actual verification performed.** Read the retained protocol, report and score/sample ledgers; checked 92 sample decisions, 15 retained in 8 bins and 32 method/bin predictions. No refit, private taxonomy mapping or fresh score producer was run.
 
 **Remaining input or review.** A historical interpretation still needs the 79 author samples/chronology and dated basins; an accuracy claim needs qualified independent observations and a fresh predeclared evaluation.
 
@@ -85,9 +85,9 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Precise next acceptance route.** Replay the exact frozen 16 literal pollen labels protocol/Denmark-excluded predictions before opening observations, then compare strict and nominal scores on identical samples; retain separate 16/31 target denominators.
 
-**Negative or refused result.** One negative source-age refusal and 76 crossing intervals remain;16 of 24 parent bins have no retained sample. The source restriction is not repaired by interpolating ages.
+**Negative or refused result.** One negative source-age refusal and 76 crossing intervals remain; 16 of 24 parent bins have no retained sample. The source restriction is not repaired by interpolating ages.
 
-**Matched denominator.** 92 source samples=91 comparable+1 refused;91=15 contained+76 crossing;15=14 SOLSOE81 + 1 SOLSOE83; 8 of 24 bins supported,32 reused predictions=4 methods×8 bins;closed 16 literal pollen labels, not vegetation cover.
+**Matched denominator.** 92 source samples=91 comparable+1 refused; 91=15 contained+76 crossing; 15=14 SOLSOE81 + 1 SOLSOE83; 8 of 24 bins supported, 32 reused predictions=4 methods×8 bins; closed 16 literal pollen labels, not vegetation cover.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/legacyage-interval-sensitivity/report.json](report.json) (SHA-256 `74973466ec934c81b0db2c424927cbcdbbe033e8bb96c39428940a6f3c490206`).
 

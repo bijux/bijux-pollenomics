@@ -81,7 +81,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** HANGINGS converges in both rings; CUTHILL2 and LONGBREACH still refuse in both. BECKHAM receives no LRA prediction or score. Largest scaled derivative differences are 2.79e-8 tangent and 7.42e-9 ambient; these checks do not waive fit convergence.
 
-**Matched denominator.** 3 failed training sites ×2 local rings =6 original diagnostics and 6 analytic-gradient ring fits, on a closed 30-taxon axis. Uniform start, one repeat,300 iterations,16,000 objective evaluations and ftol 1e-8 are fixed caps/settings; no held-out target pollen is opened or scored.
+**Matched denominator.** 3 failed training sites ×2 local rings =6 original diagnostics and 6 analytic-gradient ring fits, on a closed 30-taxon axis. Uniform start, one repeat, 300 iterations, 16,000 objective evaluations and ftol 1e-8 are fixed caps/settings; no held-out target pollen is opened or scored.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/optimizer-gradient/baseline.json](baseline.json) (SHA-256 `68afb09419754130f482783397f58b12c7c06ee041430b24d264dc7f9c30e009`).
 

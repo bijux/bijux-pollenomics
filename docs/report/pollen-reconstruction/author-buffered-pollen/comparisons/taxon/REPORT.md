@@ -78,7 +78,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Nearest-site has higher site MAE than training mean at 9/17 sites and inverse-distance squared at 5/17; directions and positive grid-specific differences remain. Neither the small aggregate improvements nor post-score taxon ranks select a generalizable model.
 
-**Matched denominator.** 17 English sites;2 withheld grids;31 taxa;148/184 observed bins common to 3 methods;36 missing-training refusals. Grid 512 contributes 69/97 bins at 9 sites;grid 562 contributes 79/87 at 8 sites. Taxon table displays 10 of 31 taxa; full 31 remain in JSON.
+**Matched denominator.** 17 English sites; 2 withheld grids; 31 taxa; 148/184 observed bins common to 3 methods; 36 missing-training refusals. Grid 512 contributes 69/97 bins at 9 sites; grid 562 contributes 79/87 at 8 sites. Taxon table displays 10 of 31 taxa; full 31 remain in JSON.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](../../manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

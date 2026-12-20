@@ -130,7 +130,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** BECKHAM still has no LRA prediction after 3 training fits fail. Individual sites and metrics disagree with the aggregate; changing assumed radius by 20% does not reverse the aggregate direct-pollen advantage on the matched exposed support.
 
-**Matched denominator.** 14 scored sites,3 fixed vegetation methods and 3 radius factors yield 126 frozen/scored/paired method-radius-site rows. The factor 1 baseline has 42 rows. Scores use the existing 30-taxon count axis and exact observed raw-row SHA per target; the source study attempted 15 outer folds.
+**Matched denominator.** 14 scored sites, 3 fixed vegetation methods and 3 radius factors yield 126 frozen/scored/paired method-radius-site rows. The factor 1 baseline has 42 rows. Scores use the existing 30-taxon count axis and exact observed raw-row SHA per target; the source study attempted 15 outer folds.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/radius-sensitivity/frozen/predictions.json](frozen/predictions.json) (SHA-256 `a50a8cb0790b9eef63643a5d305e1f021dbe52e098fec24c3ea595480bd62202`).
 

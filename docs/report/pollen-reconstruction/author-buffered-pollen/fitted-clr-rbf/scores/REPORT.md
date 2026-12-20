@@ -30,7 +30,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** Buffered MAE 0.040564 is poorer than retained within-grid MAE 0.019955 on matched support. The fixed CLR fit also has lower coverage than all 3 baselines and is poorer than the training baseline on the 140-bin common support.
 
-**Matched denominator.** 17 English author sites;2 adjacent outer blocks;31-taxon prepared axis;140/184 observed site-bins scored out of 425 possible site-bins. 44 refusals=36 with no same-bin training+8 with fewer than 2 training sites;0 no-positive-distance refusals. The within-grid comparison pairs only the same 140 bins; sites, not all bins pooled, receive equal weight.
+**Matched denominator.** 17 English author sites; 2 adjacent outer blocks; 31-taxon prepared axis; 140/184 observed site-bins scored out of 425 possible site-bins. 44 refusals=36 with no same-bin training+8 with fewer than 2 training sites; 0 no-positive-distance refusals. The within-grid comparison pairs only the same 140 bins; sites, not all bins pooled, receive equal weight.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-buffered-pollen/manifest.json](../../manifest.json) (SHA-256 `5b243b240ba16b3523fe679aed97860e506a15bbf781c84a215b22e9edca3c60`).
 

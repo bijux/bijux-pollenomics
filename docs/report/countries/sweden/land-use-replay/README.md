@@ -87,19 +87,19 @@ The current source-bound replay is a distinct execution epoch; its source-owned 
 
 **Unsupported claim.** A historical product diff or current output equality does not establish past land-cover change, independent vegetation truth or a multi-evidence causal trajectory.
 
-**Actual verification performed.** Read the retained replay/historical receipts and source-policy bindings; checked native status identical,three outputs and three upstream products,plus reported change categories. No fresh country-report execution was run for this reader.
+**Actual verification performed.** Read the retained replay/historical receipts and source-policy bindings; checked native status identical, three outputs and three upstream products, plus reported change categories. No fresh country-report execution was run for this reader.
 
 **Remaining input or review.** A current candidate needs its own source-bound execution before a current reproducibility claim; ecological claims additionally need admitted independent observations and chronology.
 
 **Cause category.** Retained product reproduction and semantic change accounting, separate from historical causation.
 
-**Consequence.** The historical expansion is governed target-selection/presentation: four named lakes added to two wetland contexts. Existing wetland values are retained,not inferred past landscape change.
+**Consequence.** The historical expansion is governed target-selection/presentation: four named lakes added to two wetland contexts. Existing wetland values are retained, not inferred past landscape change.
 
-**Precise next acceptance route.** Execute the maintained semantic replay against a frozen coherent candidate and compare all source/policy/output identities; retain separate membership,policy,admission and scientific-result differences.
+**Precise next acceptance route.** Execute the maintained semantic replay against a frozen coherent candidate and compare all source/policy/output identities; retain separate membership, policy, admission and scientific-result differences.
 
 **Negative or refused result.** Retained replay reports zero changes in six categories; historical 106 membership entries plus policy/admission changes remain visible. Historical receipts are not relabelled as current execution.
 
-**Matched denominator.** Current retained 6 targets×25 windows=150 rows versus historical 2×25=50;three output files/three upstream products;7 direct source and 11 policy files are custody counts,not scientific sample support.
+**Matched denominator.** Current retained 6 targets×25 windows=150 rows versus historical 2×25=50; three output files/three upstream products; 7 direct source and 11 policy files are custody counts, not scientific sample support.
 
 - [Retained qualification evidence: docs/report/countries/sweden/land-use-replay/receipt.json](receipt.json) (SHA-256 `f6fcc69f04872d7ef65ed3ac19f2168e2f4b27b2ed2e073730f66de905b253a0`).
 

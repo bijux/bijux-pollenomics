@@ -45,7 +45,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Unsupported claim.** An independent selected-model improvement, a spatial-block evaluation, Swedish LRA/transfer or vegetation accuracy, calibrated uncertainty, reviewed cross-database aliases or certified raw-core grain denominator/redistribution rights.
 
-**Actual verification performed.** Executed the maintained advertised family replay on local main at cacf5c5d956f379cf21b94b64791e1daf7650f1a, including the unchanged observed-pollen site-ID holdout producer, and an independent complete four-product/source observer; both native stages exited zero. All 193 original author snapshot members were authenticated. Final report.json, scores.csv, predictions.csv and the fully managed REPORT.md were byte-identical to the governed family. CSV CRLF-to-LF conversion preserved every cell, and verified_authored_reader/render_route authenticated the original prose and current footer. This reader retains its own authored body. Support remains17sites/2grids/31taxa,184 observed site-bin targets,177 scored and7 refused; no new R, ecological model, rights or human acceptance is claimed.
+**Actual verification performed.** Executed the maintained advertised family replay on local main at cacf5c5d956f379cf21b94b64791e1daf7650f1a, including the unchanged observed-pollen site-ID holdout producer, and an independent complete four-product/source observer; both native stages exited zero. All 193 original author snapshot members were authenticated. Final report.json, scores.csv, predictions.csv and the fully managed REPORT.md were byte-identical to the governed family. CSV CRLF-to-LF conversion preserved every cell, and verified_authored_reader/render_route authenticated the original prose and current footer. This reader retains its own authored body. Support remains 17 sites/2 grids/31 taxa, 184 observed site-bin targets, 177 scored and 7 refused; no new R, ecological model, rights or human acceptance is claimed.
 
 **Remaining input or review.** Author outcomes were previously exposed; site IDs lack reviewed cross-database alias closure. Prepared 31-taxon counts and within-site correlated bins are not a complete raw-core denominator or independent uncertainty sample. Independent vegetation truth and intended redistribution rights remain unbound.
 
@@ -57,7 +57,7 @@ Source-bound conditional reconstruction or exposed pollen development wrapper; o
 
 **Negative or refused result.** 7 of 184 observed site-bin targets lack another same-bin training site and remain refusals; zero-count bins are unavailable, not scored zeros. Different support prevents direct comparison with the selected development search.
 
-**Matched denominator.** 17 English author site IDs in 2 grids;31 prepared taxa;184 observed site-bin targets;177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site.
+**Matched denominator.** 17 English author site IDs in 2 grids; 31 prepared taxa; 184 observed site-bin targets; 177 scored and 7 refused. Site-macro scores weight the 17 site-level mean errors equally after averaging correlated bins within each site.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-example-site-mean-holdout/report.json](report.json) (SHA-256 `a18e74cf74a3891c54b8496918290cb8028968261c55c9a782fe2b9848e3b2ca`).
 

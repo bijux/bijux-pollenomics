@@ -26,7 +26,7 @@ Published-product versus released-author-example correspondence, not authenticat
 
 **Negative or refused result.** ISTS has no parameter-table definition yet is populated in 7,692 mean and 7,691 SE rows. Naive summed LCT SEs differ in 7,588 ET/7,892 ST/5,921 OL rows; necessary SD bounds passing does not settle the missing covariance.
 
-**Matched denominator.** Own pointer zero new computations. Linked population 50 archived CSV members,25 windows ×420 grids =10,500 rows per metric,31 taxa/13 PFT/3 LCT columns; parameter table 12 codes/11 distinct definitions, paper 12 and deposit 11 remain different source statements.
+**Matched denominator.** Own pointer zero new computations. Linked population 50 archived CSV members, 25 windows ×420 grids =10,500 rows per metric, 31 taxa/13 PFT/3 LCT columns; parameter table 12 codes/11 distinct definitions, paper 12 and deposit 11 remain different source statements.
 
 - [Retained qualification evidence: reports/science/publication-correspondence/pft-crosswalk/README.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/publication-correspondence/pft-crosswalk/README.md).
 

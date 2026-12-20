@@ -43,23 +43,23 @@ This result is **local Linux ARM64 numerical evidence**. The locked release job 
 
 Numerical/method correspondence reader: source assumptions and historical/independent accuracy acceptance remain separate.
 
-**Supported claim.** Actual source-closed localLinuxARM64 R4.6/DISQOVER execution passed43core and23source-domain cases with complete2148executable source files,3source provisioning files and independentDecimal50 original-tolerance comparison. The exact137current report outputs are transported by an authenticated retained-source capture.
+**Supported claim.** Actual source-closed local Linux ARM64 R4.6/DISQOVER execution passed 43 core and 23 source-domain cases with complete 2148 executable source files, 3 source provisioning files and independent Decimal50 original-tolerance comparison. The exact 137 current report outputs are transported by an authenticated retained-source capture.
 
-**Unsupported claim.** No lockedUbuntu24.04x86_64 hosted run/attempt/artifact, in-containerGitHEAD observation, stochasticoptimizer trajectory, independent vegetation/ecological accuracy, rights or qualifiedhuman release acceptance is supplied.
+**Unsupported claim.** No locked Ubuntu 24.04 x86_64 hosted run/attempt/artifact, in-container Git HEAD observation, stochastic optimizer trajectory, independent vegetation/ecological accuracy, rights or qualified human release acceptance is supplied.
 
-**Actual verification performed.** Actual native43+23 execution and independent numerical observer both exited0 at source commit 6d8f1c5beffc2627b14e3330f8567e60f0fc8c36, with host Git and protected inputs stable before/after. The original metadata assembly authenticated2311 logical members and137 current report outputs. The current retained reader uses exact original109 Git source bodies and declared current-source correspondences; transporting those saved outputs performs no R execution.
+**Actual verification performed.** Actual native 43+23 execution and independent numerical observer both exited 0 at source commit 6d8f1c5beffc2627b14e3330f8567e60f0fc8c36, with host Git and protected inputs stable before/after. The original metadata assembly authenticated 2311 logical members and 137 current report outputs. The current retained reader uses exact original 109 Git source bodies and declared current-source correspondences; transporting those saved outputs performs no R execution.
 
-**Remaining input or review.** Official hosted release admission still requires its own matching locked platform/provider/run/attempt/source/artifact certificate. Four source bodies remain missing for the distinct original1661file historical epoch; that gap does not certify or replace the fresh complete source execution at commit 6d8f1c5beffc2627b14e3330f8567e60f0fc8c36.
+**Remaining input or review.** Official hosted release admission still requires its own matching locked platform/provider/run/attempt/source/artifact certificate. Four source bodies remain missing for the distinct original 1661 file historical epoch; that gap does not certify or replace the fresh complete source execution at commit 6d8f1c5beffc2627b14e3330f8567e60f0fc8c36.
 
 **Cause category.** Complete bounded local numerical/source custody; hosted release-provider evidence absent and older source-gap epoch retained separately.
 
-**Consequence.** The current137outputs have exact retained-source numerical authority. They remain local method correspondence evidence and do not become a hosted release or ecological accuracy certificate.
+**Consequence.** The current 137 outputs have exact retained-source numerical authority. They remain local method correspondence evidence and do not become a hosted release or ecological accuracy certificate.
 
 **Precise next acceptance route.** Use the maintained retained reader for exact saved report bytes and the declared current-source correspondences. Collect a genuine locked same-run/attempt hosted certificate for official release admission. A numerical model or dependency change requires its own qualification; historical execution epochs are not relabelled.
 
-**Negative or refused result.** The prior changed-source run and original1661source four-file gap remain explicit. local_linux_arm_is_not_locked_ubuntu_x86_64_ci and github_run_attempt_and_artifact_absent remain refused; neither44c nor a862postrun observation is substituted for execution-time identity.
+**Negative or refused result.** The prior changed-source run and original 1661 source four-file gap remain explicit. local_linux_arm_is_not_locked_ubuntu_x86_64_ci and github_run_attempt_and_artifact_absent remain refused; neither 44c nor a862 postrun observation is substituted for execution-time identity.
 
-**Matched denominator.** 43core+23source-domain cases;2148 executable+3 provisioning files;140 retained execution files and137 report outputs;127 current source members comprise120 exact tracked inputs, four fixed reader correspondences, two named literal documentation insertions and one unchanged physical generated539 resource, plus unchanged Rlock;1227 runtime/2784 library files/38 archives. Zero new hosted runs.
+**Matched denominator.** 43 core+23 source-domain cases; 2148 executable+3 provisioning files; 140 retained execution files and 137 report outputs; 127 current source members comprise 120 exact tracked inputs, four fixed reader correspondences, two named literal documentation insertions and one unchanged physical generated 539 resource, plus unchanged Rlock; 1227 runtime/2784 library files/38 archives. Zero new hosted runs.
 
 - [Retained qualification evidence: docs/report/method-certification/linux-r-oracle/report.json](report.json) (SHA-256 `e67f3d4fb6316094f37b6d3a4a4db7bdb604dba5d564b54522b825ffe62ee1f7`).
 

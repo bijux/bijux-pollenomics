@@ -35,13 +35,13 @@ python -m bijux_pollenomics_dev.source_completion.nordic.author_target_preparati
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** This reader retains the relationship to the31-author-target Nordic study and documents a separate source-snapshot preparation boundary; preparation writes ten source products without prediction or scoring.
+**Supported claim.** This reader retains the relationship to the 31-author-target Nordic study and documents a separate source-snapshot preparation boundary; preparation writes ten source products without prediction or scoring.
 
 **Unsupported claim.** Prepared custody does not establish source-use rights, LRA readiness, historical LandClim authenticity, measured vegetation skill or independent confirmation.
 
 **Actual verification performed.** Read the citation/preparation body, current result, source input manifest and three compressed metadata products. Reconciled 81 sites, 5,432 samples and 1,637 candidate site bins with nine compressed output bindings plus the manifest. No preparation, prediction, scoring, fitting or source-acquisition consumer was rerun.
 
-**Remaining input or review.** The external193-file author snapshot needs its qualified source route and scientific/rights review; prediction and scoring remain independently owned consumers.
+**Remaining input or review.** The external 193-file author snapshot needs its qualified source route and scientific/rights review; prediction and scoring remain independently owned consumers.
 
 **Cause category.** Source preparation boundary and retained study citation.
 
@@ -51,7 +51,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** All current scientific/source-rights refusals remain; preparation admits no target to LRA and evaluates no predictor.
 
-**Matched denominator.** Preparation:31targets,81Nordic sites,5,432 samples,1,637 site bins and ten products (nine compressed matrices plus input manifest). These are not ten scientific experiments.
+**Matched denominator.** Preparation: 31 targets, 81 Nordic sites, 5,432 samples, 1,637 site bins and ten products (nine compressed matrices plus input manifest). These are not ten scientific experiments.
 
 - [Retained qualification evidence: docs/report/regions/nordic/author-target-pollen/report.json](report.json) (SHA-256 `4a5845c1adc4cd510e396c4698963d7f1102db9f170713f7c5007e32dbe77db3`).
 
