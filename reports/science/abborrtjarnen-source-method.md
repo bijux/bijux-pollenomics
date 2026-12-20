@@ -571,9 +571,9 @@ and [support limits](pollen-reconstruction/abborrtjarnen-kernel-comparison/suppo
 From a complete checkout with the host and LRA packages installed, first
 restore the exact tracked source files into a new directory under `artifacts/`.
 The receipt and other request evidence above must already be present. This
-recipe requires the named Git commits and refuses an existing destination:
+Bash recipe requires the named Git commits and refuses an existing destination:
 
-```sh
+```bash
 (
 set -eu
 set -o pipefail
