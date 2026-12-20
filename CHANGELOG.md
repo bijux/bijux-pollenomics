@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2057](https://github.com/bijux/bijux-pollenomics/pull/2057) — finite-count inverse bias
+
+- Prove the direction of two-taxon inverse bias for represented rational binomial inputs and check the retained Bussjösjön example with exact arithmetic.
+- Complete [#1482](https://github.com/bijux/bijux-pollenomics/issues/1482); the conditional illustration does not establish unknown sampling bias or ecological accuracy.
+
 ### [#2056](https://github.com/bijux/bijux-pollenomics/pull/2056) — LandClim spatial cancellation
 
 - Compute cancellation from weighted signed contributions in turnover and latitude-sensitivity consumers.
