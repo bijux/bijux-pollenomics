@@ -64,4 +64,64 @@ theorem finite_median_minimizes (xs : List Int) (m q : Int)
     have hp : 0 ≤ (m-q)*leftSlope m xs := Int.mul_nonneg (by omega) leftMedian
     have hl := lower_left xs m q
     omega
+/-- One integer step to the right changes loss by the right slope. -/
+theorem point_step_right (m a : Int) :
+    dist (m + 1) a - dist m a = (if a ≤ m then 1 else -1) := by
+  unfold dist
+  split <;> split <;> (try split) <;> (try simp_all) <;> omega
+
+theorem step_right (xs : List Int) (m : Int) :
+    loss (m + 1) xs - loss m xs = slope m xs := by
+  induction xs with
+  | nil => simp [loss, slope]
+  | cons a xs ih =>
+    have p := point_step_right m a
+    simp only [loss, slope] at *
+    omega
+
+/-- One integer step to the left changes loss by the left slope. -/
+theorem point_step_left (m a : Int) :
+    dist (m - 1) a - dist m a = (if m ≤ a then 1 else -1) := by
+  unfold dist
+  split <;> split <;> (try split) <;> (try simp_all) <;> omega
+
+theorem step_left (xs : List Int) (m : Int) :
+    loss (m - 1) xs - loss m xs = leftSlope m xs := by
+  induction xs with
+  | nil => simp [loss, leftSlope]
+  | cons a xs ih =>
+    have p := point_step_left m a
+    simp only [loss, leftSlope] at *
+    omega
+
+/-- On the represented integer scale, both median inequalities are necessary and sufficient. -/
+theorem finite_median_iff_minimizes (xs : List Int) (m : Int) :
+    (0 ≤ slope m xs ∧ 0 ≤ leftSlope m xs) ↔ ∀ q, loss m xs ≤ loss q xs := by
+  constructor
+  · intro med q
+    exact finite_median_minimizes xs m q med.1 med.2
+  · intro minimal
+    have hr : 0 ≤ loss (m + 1) xs - loss m xs := Int.sub_nonneg.mpr (minimal (m + 1))
+    have hl : 0 ≤ loss (m - 1) xs - loss m xs := Int.sub_nonneg.mpr (minimal (m - 1))
+    rw [step_right] at hr
+    rw [step_left] at hl
+    exact ⟨hr, hl⟩
+
+/-- The input is a finite multiset on a caller-declared common integer scale. -/
+def Certificate (xs : List Int) (median : Int) : Prop :=
+  xs ≠ [] ∧ xs.length ≤ 10000 ∧ 0 ≤ slope median xs ∧ 0 ≤ leftSlope median xs
+
+instance (xs : List Int) (median : Int) : Decidable (Certificate xs median) := by
+  unfold Certificate
+  infer_instance
+
+def check (xs : List Int) (median : Int) : Bool := decide (Certificate xs median)
+
+/-- Acceptance proves the loss bound for every represented integer candidate. -/
+theorem check_sound (xs : List Int) (median : Int)
+    (accepted : check xs median = true) :
+    Certificate xs median ∧ ∀ candidate, loss median xs ≤ loss candidate xs := by
+  have cert : Certificate xs median := of_decide_eq_true accepted
+  exact ⟨cert, fun candidate => finite_median_minimizes xs median candidate cert.2.2.1 cert.2.2.2⟩
+
 end Pollenomics.FiniteMedian

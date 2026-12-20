@@ -656,6 +656,16 @@ AUDITS = (
         "pollen-categorical-formula-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/FiniteMedianIffAudit.lean",
+        "Pollenomics.FiniteMedian.finite_median_iff_minimizes",
+        "finite-median-iff-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/FiniteMedianCheckAudit.lean",
+        "Pollenomics.FiniteMedian.check_sound",
+        "finite-median-check-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/FiniteMedianAudit.lean",
         "Pollenomics.FiniteMedian.finite_median_minimizes",
         "finite-median-loss-axioms.txt",
@@ -2206,6 +2216,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_count_score_targets.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_aadr_evidence_witness.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_hellinger_panel_reweighting.py",
@@ -2495,6 +2506,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "finite-median-checker",
+        "Pollenomics.Commands.Statistics.FiniteMedian",
+        "BIJUX_LRA_FINITE_MEDIAN_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_count_score_targets",
+                "test_compiled_median_witness",
+            ),
+        ),
+    ),
     Checker(
         "ring-cumulative-order-checker",
         "Pollenomics.Commands.Statistics.RadialOrder",

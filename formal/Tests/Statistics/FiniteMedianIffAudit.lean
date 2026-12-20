@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.FiniteMedian
+#print axioms Pollenomics.FiniteMedian.finite_median_iff_minimizes
