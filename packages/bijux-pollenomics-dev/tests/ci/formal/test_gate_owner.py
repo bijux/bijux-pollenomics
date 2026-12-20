@@ -3603,3 +3603,36 @@ def test_synthetic_onset_lags_are_selected_and_routed() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_source_owner_deletion_is_selected_and_routed() -> None:
+    """Source samples, the owner consumer and the checker share a gate."""
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_deletion.py"
+    assert selected in gate.CONSUMER_ARGS
+    assert any(
+        checker.binary == "owner-deletion-checker"
+        and checker.tests
+        == (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_owner_deletion",
+                "test_source_owner_deletion_runs_actual_consumer_and_checker",
+            ),
+        )
+        for checker in gate.CHECKERS
+    )
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "docs/development/bokesjon-owner-deletion.md",
+        "formal/Pollenomics/Methods/REVEALS/OwnerDeletion.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/owner_deletion.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/sample_weighting.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/sample_contributions.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/protocol.json",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )

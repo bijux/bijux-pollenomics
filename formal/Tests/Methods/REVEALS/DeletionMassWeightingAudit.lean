@@ -1,0 +1,2 @@
+import Pollenomics.Methods.REVEALS.OwnerDeletion
+#print axioms Pollenomics.OwnerDeletion.mass_weighting_term

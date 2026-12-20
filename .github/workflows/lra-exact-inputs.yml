@@ -510,6 +510,7 @@ on:
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bokesjon_pilot/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/**'
+      - 'docs/development/bokesjon-owner-deletion.md'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/conftest.py'
       - 'data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json'
       - 'data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json'

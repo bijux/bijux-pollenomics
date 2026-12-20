@@ -41,6 +41,46 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/DeletionFiniteWeightingAudit.lean",
+        "Pollenomics.OwnerDeletion.finite_mass_weighting",
+        "deletionfiniteweighting-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionSelectedOneAudit.lean",
+        "Pollenomics.OwnerDeletion.selected_one",
+        "deletionselectedone-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionSelectedAllAudit.lean",
+        "Pollenomics.OwnerDeletion.selected_all",
+        "deletionselectedall-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionOtherUnchangedAudit.lean",
+        "Pollenomics.OwnerDeletion.other_unchanged",
+        "deletionotherunchanged-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionCrossProductAudit.lean",
+        "Pollenomics.OwnerDeletion.deletion_cross_product",
+        "deletioncrossproduct-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionEqualShareAudit.lean",
+        "Pollenomics.OwnerDeletion.equal_share_invariant",
+        "deletionequalshare-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionMassWeightingAudit.lean",
+        "Pollenomics.OwnerDeletion.mass_weighting_term",
+        "deletionmassweighting-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/DeletionCheckedAudit.lean",
+        "Pollenomics.OwnerDeletion.check_sound",
+        "deletionchecked-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/GroupedSimplexGroupAudit.lean",
         "Pollenomics.GroupedSimplex.feasible_iff_witness",
         "grouped-simplex-group-axioms.txt",
@@ -2256,6 +2296,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_deletion.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_synthetic_onset_lags.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_count_score_targets.py",
@@ -2549,6 +2590,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "owner-deletion-checker",
+        "Pollenomics.Commands.Methods.REVEALS.OwnerDeletion",
+        "BIJUX_LRA_OWNER_DELETION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_owner_deletion",
+                "test_source_owner_deletion_runs_actual_consumer_and_checker",
+            ),
+        ),
+    ),
     Checker(
         "grouped-simplex-checker",
         "Pollenomics.Commands.Statistics.GroupedSimplex",
