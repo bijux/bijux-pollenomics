@@ -177,11 +177,13 @@ def test_same_locality_name_does_not_merge_unknown_and_known_countries(
         and lead.locality_text == "Berel'"
         and lead.political_entity == "Kazakhstan"
     )
-    monkeypatch.setattr(localities, "build_species_curated_sample_rows", lambda _: rows)
+    monkeypatch.setattr(
+        localities, "build_species_curated_sample_rows", lambda *_, **__: rows
+    )
     monkeypatch.setattr(
         localities,
         "build_species_project_locality_leads",
-        lambda _: (*leads, replace(known_lead, political_entity="")),
+        lambda *_, **__: (*leads, replace(known_lead, political_entity="")),
     )
     records, _ = localities.build_species_project_locality_records(
         "horse",

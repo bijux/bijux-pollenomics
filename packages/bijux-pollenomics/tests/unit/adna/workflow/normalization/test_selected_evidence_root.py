@@ -277,3 +277,178 @@ def test_direct_normalization_refreshes_same_stat_workbook(tmp_path: Path) -> No
     sample = next(row for row in bundle.sample_records if row.master_id == _SAMPLE)
     assert sample.chronology.time_start_bp == 4409
     assert sample.coordinates.latitude == 46.363
+
+
+def test_source_bound_view_refreshes_same_stat_workbook(tmp_path: Path) -> None:
+    import os
+    from typing import Any, cast
+
+    from bijux_pollenomics.adna.workflow.normalization import (
+        build_source_bound_locality_view,
+    )
+
+    selected, changed = tmp_path / "selected", tmp_path / "changed"
+    _make_root(selected, changed=False)
+    _make_root(changed, changed=True)
+    bundle = build_species_normalization_bundle("horse", output_root=selected)
+    workbook = selected / _SOURCE / _WORKBOOK
+    original = workbook.stat()
+    content = (changed / _SOURCE / _WORKBOOK).read_bytes()
+    assert len(content) <= original.st_size
+    workbook.write_bytes(content + bytes(original.st_size - len(content)))
+    os.utime(workbook, ns=(original.st_atime_ns, original.st_mtime_ns))
+    view = build_source_bound_locality_view(
+        "horse", bundle.project_summaries, output_root=selected
+    )
+    locality = next(
+        row
+        for row in cast(list[dict[str, Any]], view["localities"])
+        if row["locality"] == "Kaposújlak-Várdomb"
+    )
+    assert locality["coordinates"]["latitude"] == 46.363
+    assert "46.363" in locality["identity"]["source_anchor_tokens"]
+
+
+def test_direct_locality_builder_refreshes_same_stat_workbook(tmp_path: Path) -> None:
+    import os
+
+    from bijux_pollenomics.adna.workflow.normalization import (
+        build_species_project_locality_records,
+    )
+
+    selected, changed = tmp_path / "selected", tmp_path / "changed"
+    _make_root(selected, changed=False)
+    _make_root(changed, changed=True)
+    bundle = build_species_normalization_bundle("horse", output_root=selected)
+    workbook = selected / _SOURCE / _WORKBOOK
+    original = workbook.stat()
+    content = (changed / _SOURCE / _WORKBOOK).read_bytes()
+    assert len(content) <= original.st_size
+    workbook.write_bytes(content + bytes(original.st_size - len(content)))
+    os.utime(workbook, ns=(original.st_atime_ns, original.st_mtime_ns))
+    localities, _ = build_species_project_locality_records(
+        "horse", bundle.project_summaries, output_root=selected
+    )
+    locality = next(row for row in localities if row.locality == "Kaposújlak-Várdomb")
+    assert locality.coordinates.latitude == 46.363
+
+
+def test_locality_builder_refuses_records_from_a_different_root(tmp_path: Path) -> None:
+    import pytest
+
+    from bijux_pollenomics.adna.workflow.normalization import (
+        build_species_project_locality_records,
+    )
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    _make_root(first, changed=False)
+    _make_root(second, changed=True)
+    original = build_species_normalization_bundle("horse", output_root=first)
+    with pytest.raises(ValueError, match="sample records do not match"):
+        build_species_project_locality_records(
+            "horse",
+            original.project_summaries,
+            sample_records=original.sample_records,
+            output_root=second,
+        )
+    corrected = build_species_normalization_bundle("horse", output_root=second)
+    localities, _ = build_species_project_locality_records(
+        "horse",
+        corrected.project_summaries,
+        sample_records=corrected.sample_records,
+        output_root=second,
+    )
+    locality = next(row for row in localities if row.locality == "Kaposújlak-Várdomb")
+    assert locality.coordinates.latitude == 46.363
+    reordered, _ = build_species_project_locality_records(
+        "horse",
+        corrected.project_summaries,
+        sample_records=tuple(reversed(corrected.sample_records)),
+        output_root=second,
+    )
+    assert reordered == localities
+    for invalid in (
+        corrected.sample_records + (corrected.sample_records[0],),
+        corrected.sample_records[1:],
+    ):
+        with pytest.raises(ValueError, match="sample records do not match"):
+            build_species_project_locality_records(
+                "horse",
+                corrected.project_summaries,
+                sample_records=invalid,
+                output_root=second,
+            )
+
+
+def test_public_locality_entry_points_refuse_modified_project_context(
+    tmp_path: Path,
+) -> None:
+    from dataclasses import replace
+
+    import pytest
+
+    from bijux_pollenomics.adna.workflow.normalization import (
+        build_source_bound_locality_view,
+        build_species_project_locality_records,
+    )
+
+    selected = tmp_path / "selected"
+    _make_root(selected, changed=False)
+    bundle = build_species_normalization_bundle("horse", output_root=selected)
+    view = build_source_bound_locality_view(
+        "horse", (bundle.project_summaries[0],), output_root=selected
+    )
+    assert view["source_authentication"] == "not_verified"
+    changed = replace(bundle.project_summaries[0], chronology_basis="altered authority")
+    with pytest.raises(ValueError, match="project summaries do not match"):
+        build_species_project_locality_records(
+            "horse", (changed,), output_root=selected
+        )
+    with pytest.raises(ValueError, match="project summaries do not match"):
+        build_source_bound_locality_view("horse", (changed,), output_root=selected)
+    with pytest.raises(ValueError, match="project summaries do not match"):
+        build_source_bound_locality_view(
+            "horse",
+            (bundle.project_summaries[0], bundle.project_summaries[0]),
+            output_root=selected,
+        )
+
+
+def test_bundle_and_source_bound_view_refuse_duplicate_sample_identity(
+    tmp_path: Path,
+    monkeypatch: object,
+) -> None:
+    from dataclasses import replace
+    from typing import Any, cast
+
+    import pytest
+
+    from bijux_pollenomics.adna.workflow.normalization import (
+        build_source_bound_locality_view,
+        samples,
+    )
+
+    selected = tmp_path / "selected"
+    _make_root(selected, changed=False)
+    bundle = build_species_normalization_bundle("horse", output_root=selected)
+    real_rows = build_species_curated_sample_rows("horse", output_root=selected)
+    target = next(row for row in real_rows if row.stable_sample_id == _SAMPLE)
+    duplicate = replace(
+        target,
+        archive_native_sample_id=target.archive_native_sample_id + "-different-native",
+        paper_native_sample_label=target.paper_native_sample_label
+        + "-different-native",
+    )
+    assert duplicate.stable_sample_id == target.stable_sample_id
+    assert duplicate.archive_native_sample_id != target.archive_native_sample_id
+    cast(Any, monkeypatch).setattr(
+        samples,
+        "build_species_curated_sample_rows",
+        lambda *_, **__: (*real_rows, duplicate),
+    )
+    with pytest.raises(ValueError, match="normalized sample identities must be unique"):
+        build_species_normalization_bundle("horse", output_root=selected)
+    with pytest.raises(ValueError, match="normalized sample identities must be unique"):
+        build_source_bound_locality_view(
+            "horse", bundle.project_summaries, output_root=selected
+        )

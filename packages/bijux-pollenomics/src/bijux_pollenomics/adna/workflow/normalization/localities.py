@@ -25,6 +25,7 @@ from ...sources.archive import (
     build_species_archive_projects,
 )
 from ...species.definitions import resolve_species_definition
+from .cache_control import clear_normalization_source_caches
 from .chronology import _aggregate_locality_chronology
 from .models import AdnaNormalizationRefusal, AdnaProjectSummary
 from .primitives import normalize_coordinate_resolution
@@ -35,6 +36,7 @@ from .samples import (
     _normalize_sample_label,
     _sample_record_is_admissible,
 )
+from .summary_validation import validate_project_summaries
 
 
 def _is_nordic_locality(
@@ -85,7 +87,42 @@ def build_species_project_locality_records(
     sample_records: tuple[AdnaSampleRecord, ...] | None = None,
     output_root: Path | None = None,
 ) -> tuple[tuple[AdnaLocalitySummary, ...], tuple[AdnaNormalizationRefusal, ...]]:
-    """Build curated non-human project locality rows and explicit locality refusals."""
+    """Build localities from the selected source root.
+
+    Project summaries must be a nonduplicated subset of the governed catalog.
+    Supplied records must match a fresh build by unique sample identity under
+    the current chronology policy, regardless of order. Sources must remain
+    stable during a build; this is not an atomic snapshot.
+    """
+    validate_project_summaries(species_name, project_summaries)
+    clear_normalization_source_caches()
+    data_root = _default_data_root() if output_root is None else Path(output_root)
+    fresh_samples, _ = _build_sample_records(
+        species_name, project_summaries, output_root=data_root
+    )
+    fresh_by_id = {record.master_id: record for record in fresh_samples}
+    if len(fresh_by_id) != len(fresh_samples):
+        raise ValueError("selected source root has duplicate sample identities")
+    if sample_records is not None:
+        supplied_by_id = {record.master_id: record for record in sample_records}
+        if len(supplied_by_id) != len(sample_records) or supplied_by_id != fresh_by_id:
+            raise ValueError("sample records do not match the selected source root")
+    return _build_species_project_locality_records(
+        species_name,
+        project_summaries,
+        sample_records=fresh_samples,
+        output_root=data_root,
+    )
+
+
+def _build_species_project_locality_records(
+    species_name: str,
+    project_summaries: tuple[AdnaProjectSummary, ...],
+    *,
+    sample_records: tuple[AdnaSampleRecord, ...],
+    output_root: Path | None = None,
+) -> tuple[tuple[AdnaLocalitySummary, ...], tuple[AdnaNormalizationRefusal, ...]]:
+    """Build localities from records prepared in the active source read."""
     data_root = _default_data_root() if output_root is None else Path(output_root)
     species = resolve_species_definition(species_name)
     project_index = {
@@ -120,10 +157,6 @@ def build_species_project_locality_records(
         }
         for project_accession in project_index
     }
-    if sample_records is None:
-        sample_records, _ = _build_sample_records(
-            species_name, project_summaries, output_root=data_root
-        )
     sample_index = {sample.master_id: sample for sample in sample_records}
     locality_records: list[AdnaLocalitySummary] = []
     refusals: list[AdnaNormalizationRefusal] = []

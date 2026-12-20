@@ -19,6 +19,14 @@ from bijux_pollenomics.adna.workflow.normalization.source_bound import (
 from .test_project_locality_chronology import _construct, _project, _samples
 
 
+@pytest.fixture(autouse=True)
+def _fixture_project_authority(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "bijux_pollenomics.adna.workflow.normalization.source_bound.validate_project_summaries",
+        lambda *_, **__: None,
+    )
+
+
 def test_actual_locality_consumer_keeps_sample_policy_and_restores_legacy(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -146,7 +154,7 @@ def test_view_retains_sample_and_locality_refusals(
         samples,
     )
     monkeypatch.setattr(
-        "bijux_pollenomics.adna.workflow.normalization.source_bound.build_species_project_locality_records",
+        "bijux_pollenomics.adna.workflow.normalization.source_bound._build_species_project_locality_records",
         records,
     )
     view = build_source_bound_locality_view("Ovis aries", ())

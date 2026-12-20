@@ -57,21 +57,18 @@ def materialize_tracked_species_adna(
     species_names: tuple[str, ...] = TRACKED_ADNA_SPECIES,
 ) -> None:
     """Write the tracked species-owned animal aDNA files under one data root."""
-    from ...projects.evidence.localities.cache_control import (
-        clear_locality_evidence_caches,
+    from ...workflow.normalization.cache_control import (
+        clear_normalization_source_caches,
     )
-    from ...projects.sample_master.tables.workbook import clear_workbook_caches
 
-    clear_locality_evidence_caches()
-    clear_workbook_caches()
+    clear_normalization_source_caches()
     for species_name in species_names:
         materialize_tracked_species_root(output_root, species_name)
     # Recovery audits need the completed species rows. The second materialization
     # incorporates the sample-master evidence produced by the first one.
     materialize_source_library(Path(output_root))
     materialize_source_library(Path(output_root))
-    clear_locality_evidence_caches()
-    clear_workbook_caches()
+    clear_normalization_source_caches()
     _materialize_cross_species_adna_artifacts(Path(output_root))
 
 

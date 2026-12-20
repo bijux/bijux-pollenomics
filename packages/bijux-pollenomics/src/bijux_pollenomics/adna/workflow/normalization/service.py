@@ -11,7 +11,8 @@ from bijux_pollenomics.adna.workflow.manifests import (
 
 from ...projects.evidence.coordinates import build_species_coordinate_provenance_rows
 from ...projects.evidence.sites import build_species_site_evidence_rows
-from .localities import build_species_project_locality_records
+from .cache_control import clear_normalization_source_caches
+from .localities import _build_species_project_locality_records
 from .models import AdnaSpeciesNormalizationBundle
 from .projects import (
     _build_lineage_records,
@@ -31,15 +32,7 @@ def build_species_normalization_bundle(
     Callers that do not accept a source root, including the runtime and artifact
     plan, read the checkout default; tracked materialization passes its root.
     """
-    from bijux_pollenomics.adna.projects.evidence.localities.cache_control import (
-        clear_locality_evidence_caches,
-    )
-    from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
-        clear_workbook_caches,
-    )
-
-    clear_locality_evidence_caches()
-    clear_workbook_caches()
+    clear_normalization_source_caches()
     species_manifest = build_species_manifest(species_name)
     if species_manifest.species.latin_name == "Homo sapiens":
         raise ValueError(
@@ -61,7 +54,7 @@ def build_species_normalization_bundle(
         tuple(project.project_accession for project in project_summaries),
         output_root=output_root,
     )
-    locality_records, locality_refusals = build_species_project_locality_records(
+    locality_records, locality_refusals = _build_species_project_locality_records(
         species_name,
         project_summaries,
         sample_records=sample_records,

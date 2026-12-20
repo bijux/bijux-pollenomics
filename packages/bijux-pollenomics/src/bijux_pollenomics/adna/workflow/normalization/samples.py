@@ -61,6 +61,8 @@ def _build_sample_records(
     refusals: list[AdnaNormalizationRefusal] = []
 
     for row in build_species_curated_sample_rows(species_name, output_root=data_root):
+        if row.project_accession not in project_index:
+            continue
         if not _sample_record_is_admissible(row):
             experiment_only = row.sample_evidence_status == "experiment_level_only"
             refusals.append(
@@ -295,6 +297,9 @@ def _build_sample_records(
             )
         )
 
+    sample_ids = [record.master_id for record in sample_records]
+    if len(set(sample_ids)) != len(sample_ids):
+        raise ValueError("normalized sample identities must be unique")
     sample_records.sort(key=lambda item: (item.project_accession, item.genetic_id))
     refusals.sort(key=lambda item: item.source_token)
     return tuple(sample_records), tuple(refusals)
