@@ -60,21 +60,26 @@ CLI prints `0.0.0`; the publication guard explicitly refuses that sentinel.
 Other callers must handle the sentinel themselves. The guard independently
 checks prerelease and local-version permissions.
 
-The configured GitHub artifact build, PyPI publication and GHCR sets contain
-`bijux-pollenomics` and `pollenomics`. The authoritative selection is
-[the generated release configuration](https://github.com/bijux/bijux-pollenomics/blob/main/.github/release.env), consumed
-by the managed release workflows. `bijux-pollenomics-dev` is verified as a
-repository component and remains outside all three public publication sets.
-Configuration is not evidence that a distribution has been published.
+The managed release workflows consume the
+[generated release configuration](https://github.com/bijux/bijux-pollenomics/blob/main/.github/release.env).
+Its configured distribution sets are:
 
-`bijux-pollenomics-lra` is absent from the current artifact-build and PyPI
-matrices. An official engine release therefore requires adding it through
-the upstream `bijux-std` configuration, accepting that source revision and
-refreshing the generated downstream configuration. Editing the generated
-copy locally does not establish this release route. The host's optional
-dependency and local engine installation proof do not close this gap.
+| Release surface | Configured distributions |
+| --- | --- |
+| Artifact build | `bijux-pollenomics`, `pollenomics`, `bijux-pollenomics-lra` |
+| PyPI | `bijux-pollenomics`, `pollenomics`, `bijux-pollenomics-lra` |
+| GHCR | `bijux-pollenomics`, `pollenomics` |
+
+`bijux-pollenomics-dev` remains outside these publication sets. Configuration
+describes an available route; it does not establish a built, qualified or
+published distribution. Change the generated selection through the accepted
+upstream `bijux-std` configuration and refresh its downstream copy.
 
 The host extra `bijux-pollenomics[lra]` requires a separately installed engine.
+The host extra and developer distribution's required engine dependency both
+declare `>=0.1.5,<0.3`. The developer `dev` extra also requests engine developer
+dependencies with `>=0.1.5,<1.0`; its effective engine range is the intersection
+with the base requirement, `>=0.1.5,<0.3`.
 The [distribution account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/architecture/lra-distribution.md)
 records the local wheel installation proof and its platform/version scope.
 The [PyPI release gate](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/lra_reference/release_gate.py)
@@ -195,11 +200,20 @@ Before executing the post-merge publication sequence:
 
 After those conditions are met, the release operator can dispatch the existing
 workflows. Dispatch release workflows **from `v0.1.8`**, not from a later moving
-`main`, and supply `release_tag=v0.1.8` and `enabled=true`. The earlier preparation selected the host and alias. The current generated
-configuration still selects the host and alias for GitHub artifacts, PyPI and
-GHCR. The optional engine needs the upstream acceptance and downstream refresh
-described above before it enters the artifact-build and PyPI sets. Keep
-`bijux-pollenomics-dev` out of the public package set. The individual dispatches
+`main`, and supply `release_tag=v0.1.8` and `enabled=true`. The tagged workflow
+uses the configuration committed at that tag, not the current matrix above:
+
+| Historical release surface | Configured distributions |
+| --- | --- |
+| v0.1.8 artifact build | `bijux-pollenomics`, `pollenomics` |
+| v0.1.8 PyPI | `bijux-pollenomics`, `pollenomics` |
+| v0.1.8 GHCR | `bijux-pollenomics`, `pollenomics` |
+
+That tag does not configure the engine or its source-verification command. An
+engine release requires an eligible tag whose own committed configuration
+includes the engine and its source gate, and the required same-revision
+evidence. Keep `bijux-pollenomics-dev` out of the public package set. The
+individual dispatches
 are `release-pypi.yml` (with `mode=artifact`), `release-ghcr.yml`, and
 `release-github.yml`. Record each
 run and its built wheel, source distribution, SBOM, and destination identities.

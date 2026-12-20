@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2036](https://github.com/bijux/bijux-pollenomics/pull/2036) — release distribution matrix guidance
+
+- Align the release guide with the configured build, PyPI and GHCR sets and the effective LRA dependency range.
+- Complete [#1671](https://github.com/bijux/bijux-pollenomics/issues/1671); the `v0.1.8` dispatch retains its own historical configuration.
+
 ### [#2035](https://github.com/bijux/bijux-pollenomics/pull/2035) — compatibility module metadata
 
 - Preserve canonical import metadata when compatibility names share runtime module objects.
