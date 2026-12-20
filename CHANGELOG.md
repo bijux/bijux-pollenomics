@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2054](https://github.com/bijux/bijux-pollenomics/pull/2054) — signed Neotoma source-order diagnostics
+
+- Describe validated signed native calendar ages in source-order profiles while preserving analytical negative-BP refusals.
+- Complete [#1660](https://github.com/bijux/bijux-pollenomics/issues/1660); diagnostic ordering does not establish chronology truth or analytical eligibility.
+
 ### [#2053](https://github.com/bijux/bijux-pollenomics/pull/2053) — animal normalization cohort identities
 
 - Align stale materialization expectations with the source cohort and compare regenerated stable IDs with retained species projections.
