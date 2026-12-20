@@ -233,3 +233,6 @@ flowchart TB
   maps source families across raw, normalized, reviewed, and published layers.
 - [Evidence chain](../../pollenomics-data/evidence/index.md) explains the
   sample, locality, chronology, and coordinate semantics behind publication.
+
+- [Atlas transport compatibility](atlas-transport-compatibility.md) describes
+  bootstrap, index, and source-resource version boundaries.

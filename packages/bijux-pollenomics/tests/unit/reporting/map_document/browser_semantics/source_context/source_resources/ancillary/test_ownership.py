@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 import json
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,10 @@ import pytest
 
 from bijux_pollenomics.reporting.map_document.source_resources import (
     AtlasResourceCatalogue,
+)
+from bijux_pollenomics.reporting.map_document.static_assets.source_resources import (
+    build_source_resource_payloads,
+    validate_source_resource_payloads,
 )
 
 from .native_transport import invoke, publish
@@ -285,3 +290,57 @@ def test_cached_part_cannot_duplicate_one_indexed_member_and_omit_another(
     assert result["refused"] is True and result["error"].startswith(
         "Source resource metadata:"
     )
+
+
+@pytest.mark.parametrize("ancillary", [False, True])
+@pytest.mark.parametrize("damage", ["unknown_domain", "wrong_chunk", "other_domain"])
+def test_resource_generation_refuses_unknown_domain_or_chunk_schema(
+    scoped_catalogue: AtlasResourceCatalogue,
+    tmp_path: Path,
+    ancillary: bool,
+    damage: str,
+) -> None:
+    packet = publish(scoped_catalogue, tmp_path / "published", ancillary=ancillary)
+    domain = packet["manifest"]["domains"]["resources"]
+    if damage == "unknown_domain":
+        domain["schema_version"] = "atlas-source-resources.v99"
+    elif damage == "other_domain":
+        domain["schema_version"] = (
+            "atlas-source-resources.v1" if ancillary else "atlas-source-resources.v2"
+        )
+    else:
+        payload = packet["payloads"][domain["index_asset_keys"][0]]
+        payload["schema_version"] = "atlas-source-resource-chunk.v99"
+    if damage in {"unknown_domain", "other_domain"}:
+        with pytest.raises(AssertionError, match="Source resource metadata:"):
+            query(packet, "reader.inventory()")
+    else:
+        result = query(packet, "reader.inventory()")
+        assert result["refused"] is True
+
+
+@pytest.mark.parametrize("ancillary", [False, True])
+@pytest.mark.parametrize("damage", ["unknown_domain", "wrong_chunk", "other_domain"])
+def test_resource_assembler_refuses_unknown_generation(
+    scoped_catalogue: AtlasResourceCatalogue, ancillary: bool, damage: str
+) -> None:
+    catalogue = (
+        scoped_catalogue if ancillary else replace(scoped_catalogue, ancillary=None)
+    )
+    transport = build_source_resource_payloads(catalogue)
+    anchor = catalogue.provenance["catalogue_manifest_sha256"]
+    validate_source_resource_payloads(
+        transport, expected_catalogue_manifest_sha256=anchor
+    )
+    if damage == "unknown_domain":
+        transport.domain["schema_version"] = "atlas-source-resources.v99"
+    elif damage == "other_domain":
+        transport.domain["schema_version"] = (
+            "atlas-source-resources.v1" if ancillary else "atlas-source-resources.v2"
+        )
+    else:
+        transport.payloads[0]["schema_version"] = "atlas-source-resource-chunk.v99"
+    with pytest.raises(ValueError):
+        validate_source_resource_payloads(
+            transport, expected_catalogue_manifest_sha256=anchor
+        )
