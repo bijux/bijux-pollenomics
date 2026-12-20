@@ -2000,3 +2000,37 @@ probabilities. The real retained object store is an optional local input:
 hosted checker coverage without it exercises synthetic data only. The checker
 reads JSON before its 2,048-outcome limit and is intended for trusted local
 inputs.
+
+## Finite two-taxon count bias
+
+For positive fixed first and second response factors `a` and `b`, the first
+inverse share at pollen fraction `x` is `b*x / (a*(1-x) + b*x)`. Its exact
+rational tangent remainder has the sign of `a-b`: the inverse is convex when
+`a > b`, concave when `a < b`, and linear when they are equal. The
+`TwoTaxonCountBias` theorems establish the corresponding nonnegative or
+nonpositive expected-minus-plug-in difference for a positive number of
+independent Bernoulli trials and a fixed rational probability in `[0, 1]`.
+The recursive expectation derives its first moment by induction. A finite
+product construction proves the existence of the common integer scale and
+each exact inverse outcome for arbitrary admitted rational inputs; the final
+theorems do not assume those witnesses. The proof does not assume the bias
+direction or rely on floating-point curvature calculations.
+
+The source-bound `common_cover.count_bias` consumer reads the same retained
+matched-window counts and binary64 response products as the conditional
+adequacy consumer. For the BUS 0–100 BP window, 52 Betula and 8 Ulmus give
+`p = 52/60`; interpreting each response as its exact represented binary64
+value gives an inverse at `p` of approximately `0.5658512336456041` and an
+exact 61-outcome expectation of approximately `0.5765764465559652`. The
+reported difference is approximately `+0.0107252129103611`. The consumer
+retains exact fractions, the admitted source identities, and a common-integer-scale
+witness for each inverse outcome in its output. It checks the witness equations
+and the unnormalized binomial mass and first moment against the finite sum. Its
+bounded arithmetic is independently checked using a binomial probability
+recurrence and small Bernoulli-path enumerations.
+
+The calculation is a conditional plug-in illustration, not an estimate of an
+unknown sampling bias or a confirmation of ecological accuracy. It does not
+establish independent physical observations, response-factor truth, source
+correctness or a Python-to-Lean refinement. The conditional null calibration
+and the joint counting-set analysis address different questions.

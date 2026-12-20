@@ -41,6 +41,16 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Methods/REVEALS/TwoTaxonCountBiasPositiveAudit.lean",
+        "Pollenomics.TwoTaxonCountBiasWitness.binomial_bias_nonnegative_exists",
+        "reveals-count-bias-nonnegative-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/TwoTaxonCountBiasNegativeAudit.lean",
+        "Pollenomics.TwoTaxonCountBiasWitness.binomial_bias_nonpositive_exists",
+        "reveals-count-bias-nonpositive-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/RadialOrderAudit.lean",
         "Pollenomics.RadialOrder.check_sound",
         "ring-cumulative-order-axioms.txt",
@@ -2151,6 +2161,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_hellinger_panel_reweighting.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",

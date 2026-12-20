@@ -185,3 +185,6 @@ import Pollenomics.Data.PollenCategoricalDetection
 import Pollenomics.Data.FixedCoverIdentity
 
 import Pollenomics.Statistics.RadialOrder
+
+import Pollenomics.Methods.REVEALS.TwoTaxonCountBias
+import Pollenomics.Methods.REVEALS.TwoTaxonCountBiasWitness
