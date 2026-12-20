@@ -914,6 +914,11 @@ def test_workflow_routes_swedish_common_panel() -> None:
     selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/test_sensitivity.py"
     for changed in (
         selected,
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/test_count_transfer.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/count_transfer.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/count_transfer_account.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/baselines.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/contracts.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/sensitivity.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/source_account.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
@@ -925,9 +930,14 @@ def test_workflow_routes_swedish_common_panel() -> None:
         "docs/report/pollen-reconstruction/swedish-direct-pollen/scores.csv",
     ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
-    assert any(
-        selected in step.get("run", "")
+    commands = "\n".join(
+        step.get("run", "")
         for step in document["jobs"]["delivery-preflight-tests"]["steps"]
+    )
+    assert selected in commands
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/test_count_transfer.py"
+        in commands
     )
 
 

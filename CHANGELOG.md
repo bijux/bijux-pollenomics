@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2063](https://github.com/bijux/bijux-pollenomics/pull/2063) — Swedish count-transfer sensitivity
+
+- Bound the nearest-site versus training-mean MAE order under a declared count-conserving transfer model and verify the attaining witness.
+- Complete [#1813](https://github.com/bijux/bijux-pollenomics/issues/1813); report Hellinger separately and retain source and ecological limitations.
+
 ### [#2062](https://github.com/bijux/bijux-pollenomics/pull/2062) — Abborrtjärnen membership recovery
 
 - Restore a separately retained membership receipt through an exact-identity, no-overwrite helper and document the frozen kernel source recipe.

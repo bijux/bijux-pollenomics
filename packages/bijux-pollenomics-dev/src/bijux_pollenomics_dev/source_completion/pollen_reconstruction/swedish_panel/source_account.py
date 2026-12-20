@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
@@ -20,13 +21,20 @@ SOURCE_SHA256 = {
 }
 
 
-def assess_retained(source: Path) -> dict[str, Any]:
-    """Read pinned snapshots and return a conditional exact panel account.
+@dataclass(frozen=True)
+class RetainedPanel:
+    """Owned, ordered represented input snapshot and fixed nearest-donor roster."""
 
-    Each file is read once and checked before decoding. Hashes identify bytes;
-    they do not establish source truth, physical-site identity or taxonomy.
-    The return value is a fresh calculation, not a published governed report.
-    """
+    ids: tuple[str, ...]
+    taxa: tuple[str, ...]
+    bins: tuple[str, ...]
+    counts: tuple[tuple[tuple[int, ...], ...], ...]
+    nearest: tuple[int, ...]
+    site_ids: tuple[str, ...]
+
+
+def load_retained(source: Path) -> RetainedPanel:
+    """Capture represented source inputs; the pins do not establish source truth."""
     snapshots = {name: (source / name).read_bytes() for name in SOURCE_SHA256}
     if any(
         hashlib.sha256(snapshots[name]).hexdigest() != digest
@@ -69,6 +77,27 @@ def assess_retained(source: Path) -> dict[str, Any]:
         if distances[0][0] == distances[1][0]:
             raise ValueError("nearest donor is not unique")
         nearest.append(distances[0][1])
+    return RetainedPanel(
+        ids=tuple(ids),
+        taxa=tuple(axes),
+        bins=tuple(bins),
+        counts=tuple(tuple(tuple(row) for row in site) for site in counts),
+        nearest=tuple(nearest),
+        site_ids=tuple(design["sites"][site]["site_id"] for site in ids),
+    )
+
+
+def assess_retained(source: Path) -> dict[str, Any]:
+    """Return a fresh, conditional exact panel account, not a governed report."""
+    inputs = load_retained(source)
+    ids, axes, bins, counts, nearest = (
+        inputs.ids,
+        inputs.taxa,
+        inputs.bins,
+        inputs.counts,
+        inputs.nearest,
+    )
+    site_ids = dict(zip(ids, inputs.site_ids, strict=True))
     panels = {"full": tuple(range(len(axes)))}
     for name in ("Quercus", "Betula"):
         if name not in axes:
@@ -86,7 +115,7 @@ def assess_retained(source: Path) -> dict[str, Any]:
             "retained": [
                 {
                     "dataset_id": site,
-                    "site_id": design["sites"][site]["site_id"],
+                    "site_id": site_ids[site],
                     "bin_id": int(bin_id),
                     "selected_count": score.retained[s][b],
                     "full_count": sum(counts[s][b]),
