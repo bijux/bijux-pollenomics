@@ -1,0 +1,12 @@
+# Compare a separately supplied pinned native class; do not fit a chronology.
+args <- commandArgs(trailingOnly = TRUE)
+Sys.setenv(PKG_CPPFLAGS = paste0("-I", shQuote(args[1])))
+Rcpp::sourceCpp(args[2], cacheDir = args[3], rebuild = TRUE, verbose = FALSE)
+ages <- c(-82, -52, -22, 100)
+base <- observe_calendar_energy(ages, -52, 30, 3, 4)
+changed <- observe_calendar_energy(ages, -52, 15, 2, 7)
+options(digits = 17)
+write.csv(data.frame(age=ages, base=base, changed=changed), args[4], row.names=FALSE)
+curve_ages <- c(8000, 8817.5, 9000)
+curve <- observe_intcal_energy(paste0(args[5], "/"), curve_ages)
+write.csv(data.frame(age=curve_ages, mean=curve[,1], sigma=curve[,2], energy=curve[,3]), args[6], row.names=FALSE)
