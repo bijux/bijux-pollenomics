@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2065](https://github.com/bijux/bijux-pollenomics/pull/2065) — positive pollen-panel selection
+
+- Derive the fixed-count positive-panel selection law and conditional mixture weights, with source-bound scenarios and pooled site/bin controls.
+- Complete [#1618](https://github.com/bijux/bijux-pollenomics/issues/1618); retain the declared sampling assumptions and limits of source and sample-bin identity.
+
 ### [#2064](https://github.com/bijux/bijux-pollenomics/pull/2064) — AADR semantic evidence reconciliation
 
 - Reconcile coordinate and chronology claims by their evidence semantics while preserving source-row references and the separate chronology review state.
