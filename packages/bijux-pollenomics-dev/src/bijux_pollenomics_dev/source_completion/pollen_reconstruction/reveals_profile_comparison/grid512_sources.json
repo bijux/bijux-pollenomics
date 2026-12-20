@@ -1,0 +1,82 @@
+{
+  "gamma.R": {
+    "bytes": 2859,
+    "sha256": "51cbead5462dd40cddfd607856c966e70761bc139f0b6ed96494f6b60a848749",
+    "url": "https://raw.githubusercontent.com/cran/zipfR/29fb608b5317fd47d3d0a81f896a4859757fee2f/R/beta_gamma.R"
+  },
+  "repo-TWlookup.csv": {
+    "bytes": 200,
+    "sha256": "888a2d5d035c8a49bd957917ca0658bb08824240ac15c1da4b717c633ddae3dd",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/TWlookup.csv"
+  },
+  "repo-bins.csv": {
+    "bytes": 130,
+    "sha256": "62cac73bafacb8be8d8b7007e9871494024e661ab1a2f28774dcf7cb7046a71f",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/bins.csv"
+  },
+  "repo-run.REVEALS.files__LRA-REVEALS-release.R": {
+    "bytes": 14501,
+    "sha256": "7675b6e615cddba328bad506692b3a6a31e00d9273cef5ad4641a1737fddfd87",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRA-REVEALS-release.R"
+  },
+  "repo-run.REVEALS.files__LRAready_BROADOWN.csv": {
+    "bytes": 2476,
+    "sha256": "1eb04f58c13321fc9f284186df85003d4f73803f2485b842984f49a64c21a0c8",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_BROADOWN.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_CUTHILL2.csv": {
+    "bytes": 2452,
+    "sha256": "a17ad8a86c4fb7fdffda4799dbc8de6909a037f7b106e07263fdd727c4c7f283",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_CUTHILL2.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_HANGINGS.csv": {
+    "bytes": 2474,
+    "sha256": "8249ce97a114048400a1497924cac0bc1c07fc7ae110dd5f868accd9425eda2f",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_HANGINGS.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_HARESDOWN.csv": {
+    "bytes": 2367,
+    "sha256": "406896858243381630c3e7a66f29c97d8ee7725c4f418f72396c4d31095e33d9",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_HARESDOWN.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_LOBBSBOG.csv": {
+    "bytes": 2370,
+    "sha256": "13b8ad5fa65022aeb6ad351317c77e68710b398e2abd7d6b7159811e880ad8a7",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_LOBBSBOG.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_WHH05.csv": {
+    "bytes": 2309,
+    "sha256": "298b66d7033703ce42d27f933b4d3ccec3a16f68b35a6fbf7a61806c01c88273",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_WHH05.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_WHH11.csv": {
+    "bytes": 2341,
+    "sha256": "d38734ceb0c134eeffbb40091a81d3a8a8d32143dd14504296cc7baa38bf735e",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_WHH11.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_WINDMILL.csv": {
+    "bytes": 2350,
+    "sha256": "5cbfff585068fd2d3b27bb4d1156bde39b6b80f975ca78433cee960ce854c20f",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_WINDMILL.csv"
+  },
+  "repo-run.REVEALS.files__LRAready_WINNEYS.csv": {
+    "bytes": 2507,
+    "sha256": "b268187404a6ec1b0d0935990acd70bce678c55c95a2fadf38b7e50f27e29dd6",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/LRAready_WINNEYS.csv"
+  },
+  "repo-run.REVEALS.files__av-RPP.all.landclimII.csv": {
+    "bytes": 772,
+    "sha256": "066ebadbe6ab10aead80c74a184284e05b9db3cd1f5daff04249596170a663e2",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/av-RPP.all.landclimII.csv"
+  },
+  "repo-run.REVEALS.files__avar-RPP.all.landclimII.csv": {
+    "bytes": 2977,
+    "sha256": "8821de94682c454e3a751897b487c8bf1612cf60994dc6246fb33284a73e9918",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/avar-RPP.all.landclimII.csv"
+  },
+  "repo-run.REVEALS.files__site.list.512.csv": {
+    "bytes": 192,
+    "sha256": "c0c04cfb53f0ac28a93aa2a96c0a2480751577e9c60462cb178ab198f3cda2c7",
+    "url": "https://raw.githubusercontent.com/rmfyfe/landclimII/abe405342e0b107a050271a986d566891526e65c/run.REVEALS.files/site.list.512.csv"
+  }
+}

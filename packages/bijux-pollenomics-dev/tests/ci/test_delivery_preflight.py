@@ -961,3 +961,37 @@ def test_workflow_routes_development_selection_stability() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_reveals_profile_comparison() -> None:
+    """Route the actual publication consumer and bounded comparison tests."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    document = yaml.load(
+        (
+            Path(__file__).resolve().parents[4]
+            / ".github/workflows/delivery-preflight.yml"
+        ).read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = document["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/reveals_profile_comparison"
+    for path in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_profile_comparison/grid512.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_profile_comparison/grid512_reference.R",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_profile_comparison/grid512_sources.json",
+        f"{selected}/test_comparison.py",
+        f"{selected}/test_grid512.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/multisite.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/publication.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/publication.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/manifest.py",
+    ):
+        assert any(fnmatchcase(path, pattern) for pattern in paths), path
+    assert any(
+        selected in step.get("run", "")
+        for step in document["jobs"]["delivery-preflight-tests"]["steps"]
+    )

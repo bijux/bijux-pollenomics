@@ -1,0 +1,26 @@
+# Execute the pinned grid-512 TW2 author formula and observe its actual draws.
+args <- commandArgs(trailingOnly=TRUE)
+stopifnot(length(args)==2L)
+input <- args[1L]; output <- args[2L]
+item <- function(name) file.path(input,paste0('repo-run.REVEALS.files__',name))
+source(file.path(input,'gamma.R'))
+model <- item('LRA-REVEALS-release.R')
+eval(parse(text=readLines(model,warn=FALSE)[1:397]))
+names <- read.csv(item('site.list.512.csv'),header=FALSE)[[1]]
+tables <- lapply(names,function(name) read.csv(item(name),row.names=1,check.names=FALSE)[,'225',drop=FALSE])
+names(tables) <- names
+parameters <- read.csv(item('av-RPP.all.landclimII.csv'),row.names=1,check.names=FALSE)
+covariance <- read.csv(item('avar-RPP.all.landclimII.csv'),row.names=1,check.names=FALSE)
+RNGkind('Mersenne-Twister','Inversion','Rejection')
+set.seed(51202L)
+observed <- list()
+trace('sample',exit=quote({observed[[length(observed)+1L]] <<- returnValue()}),where=baseenv(),print=FALSE)
+answer <- REVEALS(tables,parameters,covariance,3,100000,dwm='gpm neutral')
+untrace('sample',where=baseenv())
+stopifnot(as.numeric(answer$No_sites)==6L,length(observed)==1000L,all(vapply(observed,length,integer(1))==6L))
+write.table(do.call(rbind,observed)-1L,file=file.path(output,'draws.csv'),sep=',',row.names=FALSE,col.names=FALSE)
+write.csv(data.frame(taxon=rownames(parameters),mean=answer$Mean_V[,1],se=answer$Mean_SE[,1]),file.path(output,'reference.csv'),row.names=FALSE)
+individual <- do.call(rbind,lapply(seq_along(names),function(i) data.frame(site=names[i],taxon=rownames(parameters),mean=answer$V_sites[[i]][,1],se=answer$SE_sites[[i]][,1])))
+write.csv(individual,file.path(output,'site-reference.csv'),row.names=FALSE)
+write.csv(data.frame(native=rownames(parameters),prepared=make.names(rownames(parameters),unique=TRUE)),file.path(output,'crosswalk.csv'),row.names=FALSE)
+writeLines(R.version.string,file.path(output,'runtime.txt'))
