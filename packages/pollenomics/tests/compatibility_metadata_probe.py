@@ -11,7 +11,11 @@ import sys
 
 def main() -> None:
     order = sys.argv[1]
-    suffixes = ("config", "architecture", "architecture.workspace_metadata")
+    suffixes: tuple[str, ...] = (
+        "config",
+        "architecture",
+        "architecture.workspace_metadata",
+    )
     if sys.argv[2] == "reverse":
         suffixes = tuple(reversed(suffixes))
     for suffix in suffixes:
@@ -53,20 +57,22 @@ def main() -> None:
             canonical.__spec__ is not None and canonical.__spec__.name == canonical_name
         )
         assert sys.modules[alias_name] is canonical
-    from bijux_pollenomics.architecture.workspace_metadata import (
-        workspace_ownerships as canonical_public,
+    canonical_public = importlib.import_module(
+        "bijux_pollenomics.architecture.workspace_metadata"
     )
-    from pollenomics.architecture.workspace_metadata import (
-        workspace_ownerships as alias_public,
+    alias_public = importlib.import_module(
+        "pollenomics.architecture.workspace_metadata"
     )
-
-    assert canonical_public is alias_public
+    assert canonical_public.workspace_ownerships is alias_public.workspace_ownerships
     native = importlib.resources.files("bijux_pollenomics.architecture")
     alias = importlib.resources.files("pollenomics.architecture")
     assert (native / "__init__.py").read_bytes() == (alias / "__init__.py").read_bytes()
     if len(sys.argv) > 3:
-        origin = Path(importlib.import_module("pollenomics").__file__).resolve()
-        runtime = Path(importlib.import_module("bijux_pollenomics").__file__).resolve()
+        origin_file = importlib.import_module("pollenomics").__file__
+        runtime_file = importlib.import_module("bijux_pollenomics").__file__
+        assert origin_file is not None and runtime_file is not None
+        origin = Path(origin_file).resolve()
+        runtime = Path(runtime_file).resolve()
         assert "site-packages" in origin.parts and "site-packages" in runtime.parts
         print("installed origin confirmed")
 
