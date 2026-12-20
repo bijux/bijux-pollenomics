@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2060](https://github.com/bijux/bijux-pollenomics/pull/2060) — REVEALS publication profile comparison
+
+- Compare declared single-site and multisite profiles, with an optional source-qualified R reference replay and physical-site identity checks.
+- Complete [#1880](https://github.com/bijux/bijux-pollenomics/issues/1880); distinguish uncertainty methods and retain source and interpretation limits.
+
 ### [#2059](https://github.com/bijux/bijux-pollenomics/pull/2059) — weighted cancellation attribution
 
 - Prove and check the taxon and spatial cancellation decomposition on a keyed, area-weighted LandClim cohort.
