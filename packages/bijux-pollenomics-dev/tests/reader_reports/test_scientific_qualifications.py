@@ -94,6 +94,40 @@ def test_reviewed_qualification_quantity_screen() -> None:
             assert not _unseparated_quantity_tokens(value), (route.reader_path, label)
 
 
+def _unseparated_mixed_tokens(value: str) -> list[str]:
+    """Screen attached prose, numbers and booleans while retaining source labels."""
+    pattern = (
+        r"\b[A-Z][a-z]{2,}\d+[A-Za-z]*\b|\b\d+[A-Za-z]{2,}\b"
+        r"|\b[A-Za-z_]+(?:true|false)\b|\b(?:true|false)[A-Za-z]+\b"
+    )
+    protected = {
+        "Decimal30",
+        "Decimal50",
+        "Decimal80",
+        "Direkli1",
+        "Direkli2",
+        "23ea",
+        "falsely",
+    }
+    return [token for token in re.findall(pattern, value) if token not in protected]
+
+
+def test_mixed_screen_keeps_source_labels_and_detects_fused_prose() -> None:
+    assert not _unseparated_mixed_tokens("Decimal50 Direkli1 23ea falsely")
+    assert _unseparated_mixed_tokens("Horse73 and wholefalse") == [
+        "Horse73",
+        "wholefalse",
+    ]
+
+
+def test_reviewed_qualification_mixed_token_screen() -> None:
+    for route in load_routes().values():
+        if route.qualification is None:
+            continue
+        for label, value in route.qualification.fields:
+            assert not _unseparated_mixed_tokens(value), (route.reader_path, label)
+
+
 def test_named_qualification_fields_separate_quantities_and_prose() -> None:
     routes = load_routes()
     for name in (

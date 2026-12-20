@@ -46,7 +46,7 @@ Expose the complete separately frozen TW4/TW6 fixed-start development population
 
 **Cause category.** optimizer convergence | unrounded diagnostic composition | existing development exposure
 
-**Consequence.** The 32-start search and explicit unrounded adapter jointly change the method. Keep13/14 eligible populations and all failed starts as different conditional windows; do not infer causal superiority or additional independent observations.
+**Consequence.** The 32-start search and explicit unrounded adapter jointly change the method. Keep 13/14 eligible populations and all failed starts as different conditional windows; do not infer causal superiority or additional independent observations.
 
 **Precise next acceptance route.** Retain the declared 30 taxon axes,whole-target exclusion,complete start/failure denominators and freeze-before-score rule for any separately admitted application. Supply independent physical/chronology evidence before making ecological or calibrated uncertainty claims.
 

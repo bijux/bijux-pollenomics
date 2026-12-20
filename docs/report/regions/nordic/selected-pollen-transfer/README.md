@@ -11,7 +11,7 @@ at this producer-owned path. This page preserves earlier website citations.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** This citation pointer maintains the relationship to the retained selected Nordic16-label observed-pollen transfer account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
+**Supported claim.** This citation pointer maintains the relationship to the retained selected Nordic 16-label observed-pollen transfer account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
 
 **Unsupported claim.** Prior country-outcome exposure remains development evidence and cannot become an independent transfer confirmation.
 

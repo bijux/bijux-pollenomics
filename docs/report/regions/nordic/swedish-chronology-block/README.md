@@ -77,7 +77,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay prepare/predict/score under the exact older-bin rule and compare only identical target bins; obtain untouched and source-qualified support before a confirmatory claim.
 
-**Negative or refused result.** PrimaryIDWequal-siteMAE0.0240227681is poorer than the matched baseline 0.0236473232; zero refusals is retained support, not scientific validation.
+**Negative or refused result.** PrimaryIDWequal-siteMAE0.0240227681 is poorer than the matched baseline 0.0236473232; zero refusals is retained support, not scientific validation.
 
 **Matched denominator.** Three physical sites with 21/20/13 target bins=54 bins,31 taxa,three methods/162 predictions; zero refused or failed bins.
 

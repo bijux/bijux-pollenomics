@@ -100,9 +100,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay the maintained panel consumer against the complete normalized model manifest and source labels, then separately qualify any matched scientific comparison.
 
-**Negative or refused result.** 307no-pollen cell/window placeholders are excluded from numeric ranges; AL is not summed with its enclosing OL as an independent category.
+**Negative or refused result.** 307 no-pollen cell/window placeholders are excluded from numeric ranges; AL is not summed with its enclosing OL as an independent category.
 
-**Matched denominator.** 400 rows=four countries×25 published windows×four labeled metrics;1,875 source cell/window rows,307no-pollen placeholders; cellwise estimates remain percent cover.
+**Matched denominator.** 400 rows=four countries×25 published windows×four labeled metrics;1,875 source cell/window rows,307 no-pollen placeholders; cellwise estimates remain percent cover.
 
 - [Retained qualification evidence: docs/report/regions/nordic/landclim-modeled-panels/report.json](report.json) (SHA-256 `4bb8b1e1bec5a200743c67dc48b8f79c74b48a15fae588f7f21e7cf599343b5c`).
 

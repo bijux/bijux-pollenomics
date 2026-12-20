@@ -80,7 +80,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay source preparation and the current predictor separately, score the exact committed frozen prediction and verify all matched numeric products before making a current-source correspondence claim.
 
-**Negative or refused result.** Fiveof273 source samples remain age-excluded; nearest site beatsIDWatLakeAvegöl despiteIDWhaving the lower three-site aggregate.
+**Negative or refused result.** Five of 273 source samples remain age-excluded; nearest site beatsIDWatLakeAvegöl despiteIDWhaving the lower three-site aggregate.
 
 **Matched denominator.** Three lakes/cores,268of273 samples,63 bins,31 targets and 189 score rows;238,797 native NISP=231,115 assigned+3,825 excluded+3,857 unmapped; equal-siteIDWMAE0.0173343.
 

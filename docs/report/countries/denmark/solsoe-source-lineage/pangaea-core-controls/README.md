@@ -72,7 +72,7 @@ or admit the historical author chronology or any LRA sample.
 
 Solsø two-core native counts/ages, source lineage and unresolved historical79 versus current92 selection.
 
-**Supported claim.** The retained 1981 primary-control account linksSOLSOE81 area 2.5 ha and 30 distinct radiocarbon controls to 54Neotoma chronology-view rows with exact source values.
+**Supported claim.** The retained 1981 primary-control account linksSOLSOE81 area 2.5 ha and 30 distinct radiocarbon controls to 54 Neotoma chronology-view rows with exact source values.
 
 **Unsupported claim.** Matching radiocarbon material and a static event area do not select the LandClimIIauthor chronology, identify 79 input samples or supply age-specific lake extent.
 
@@ -88,7 +88,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Negative or refused result.** K-3970,K-4012,K-4016,K-5634 lack retained Neotoma controls; one calibrated sample has a negative bound; LRA-admitted 0.
 
-**Matched denominator.** 34 primary controls→30 distinct matches→54 of 56Neotoma control rows(25 EPDdefault+29 MADCAP);66 source samples,65 calibrated selected,1 refused;66 uncalibrated context claims are not extra samples.
+**Matched denominator.** 34 primary controls→30 distinct matches→54 of 56 Neotoma control rows(25 EPDdefault+29 MADCAP);66 source samples,65 calibrated selected,1 refused;66 uncalibrated context claims are not extra samples.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/pangaea-core-controls/report.json](report.json) (SHA-256 `fb3f00851e5b4faae84763b9741d454113693add0e6b03e03216dbcb6850a2d1`).
 

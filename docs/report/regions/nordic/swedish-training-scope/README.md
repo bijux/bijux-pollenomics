@@ -24,7 +24,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Consequence.** A maintained citation does not replicate its linked experiment or enlarge its scientific population.
 
-**Precise next acceptance route.** Inspect the linked two-versus 83 training-site folds,15Sweden-only refusals and 39 paired bins before any claim about general geographic skill.
+**Precise next acceptance route.** Inspect the linked two-versus 83 training-site folds,15 Sweden-only refusals and 39 paired bins before any claim about general geographic skill.
 
 **Negative or refused result.** All linked failed, missing, refused and poorer results remain part of the primary account; a pointer supplies no new accepted case.
 

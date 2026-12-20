@@ -12,7 +12,7 @@ producer-owned path. This page preserves earlier website citations.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** This citation pointer maintains the relationship to the retained Swedish31-author-target observed-pollen study account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
+**Supported claim.** This citation pointer maintains the relationship to the retained Swedish 31-author-target observed-pollen study account and its producer-owned numeric products; it reports no new observations, fits or independent scientific checks.
 
 **Unsupported claim.** Author-target lookup coverage does not admit LRA, complete pollen or vegetation and the retained Swedish outcomes remain exposed.
 

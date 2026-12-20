@@ -35,7 +35,7 @@ Expose one complete bounded seeded differential-evolution setting, including all
 
 **Unsupported claim.** Generic DE impossibility, convergence, ranked winner, independent kernel verification, RcppDE trajectory parity, calibrated uncertainty, independent vegetation or untouched test accuracy.
 
-**Actual verification performed.** Genuine96f native/stage/collector 0; saved-output observation 0898 with separate execution 0 recomputed 78 recorded-kernel objective certifications using Decimal50, maximum difference 1.7763568394002505e-15. The capture callback checks current compact products and pinned sources without raw payload or model calls.
+**Actual verification performed.** Genuine 96f native/stage/collector 0; saved-output observation 0898 with separate execution 0 recomputed 78 recorded-kernel objective certifications using Decimal50, maximum difference 1.7763568394002505e-15. The capture callback checks current compact products and pinned sources without raw payload or model calls.
 
 **Remaining input or review.** Any comparative forward or scoring handoff requires a separately declared converged scientific candidate on matched support. These budget refusals provide none.
 

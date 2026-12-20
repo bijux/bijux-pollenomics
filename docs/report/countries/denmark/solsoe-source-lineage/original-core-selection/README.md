@@ -77,9 +77,9 @@ cmp docs/report/countries/denmark/solsoe-source-lineage/original-core-selection/
 
 Solsø two-core native counts/ages, source lineage and unresolved historical79 versus current92 selection.
 
-**Supported claim.** The retained original-paper comparison matches all seven distinct 1983 radiocarbon controls and describes explicit 1981/1983 core intervals and a 9000BC basin figure.
+**Supported claim.** The retained original-paper comparison matches all seven distinct 1983 radiocarbon controls and describes explicit 1981/1983 core intervals and a 9000 BC basin figure.
 
-**Unsupported claim.** An ungeoreferenced 9000BC reconstruction and conditional calendar conversion cannot identify the 79 author input samples or provide one radius valid for every sample age.
+**Unsupported claim.** An ungeoreferenced 9000 BC reconstruction and conditional calendar conversion cannot identify the 79 author input samples or provide one radius valid for every sample age.
 
 **Actual verification performed.** The maintained closed central-point source replay and independent native source observer returned zero on c397f95cc2cbe8f451df17b4f7fa6a856ad71a75. Retained native observations bind 92 raw source/refusal records, 14 chronology-view control rows/seven underlying radiocarbon controls and descriptive 75/74 proxies. PDF byte identity only; no fresh table extraction, original provider history or historical-v1 execution recovery.
 

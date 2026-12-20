@@ -59,7 +59,7 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Supported claim.** The retained primary 1981 profile comparison matches all 66 depths and 2881 positive count cells exactly to Neotoma sparseNISP observations.
 
-**Unsupported claim.** Identical 66-depth count vectors do not qualify ecological synonymy, terrestrial-only pollen totals,31PPE-target denominators, author 79 sample selection or LRA basins.
+**Unsupported claim.** Identical 66-depth count vectors do not qualify ecological synonymy, terrestrial-only pollen totals,31 PPE-target denominators, author 79 sample selection or LRA basins.
 
 **Actual verification performed.** The maintained source-built isolated-standard-library replay and independent native source observer both returned zero on d87e7ff50c7c21c9a3dab5125db2e2cfdd6c4a9b. Complete report and ordered 66-row sample ledger match publication byte-for-byte; independent full 9702-cell reconciliation found 2881 positive and 6821 zero cells,128653 total counts,129 literal names and 18 unique numerical name-vector candidates. All 3510 original input identities and same-process source/runtime observations are retained. No ecological taxonomy approval or original provider acquisition is inferred.
 
