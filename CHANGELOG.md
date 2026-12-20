@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2097](https://github.com/bijux/bijux-pollenomics/pull/2097) — modeled Nordic cereal screening
+
+- Bind the modeled cell and window roster to covariance and first-passing stability certificates.
+- Complete [#1348](https://github.com/bijux/bijux-pollenomics/issues/1348); retain source, numerical and cultivation-interpretation qualifications.
+
 ### [#2096](https://github.com/bijux/bijux-pollenomics/pull/2096) — Swedish figure composition bounds
 
 - Certify conditional omitted-taxon and shared-weight bounds with typed axis and source checks.

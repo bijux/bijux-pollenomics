@@ -47,6 +47,58 @@ The host checks byte identities and rereads source and owner files after the
 analysis, which is not an atomic snapshot or a change-and-restore guarantee.
 An unchanged report is not evidence that a different source cohort is covered.
 
+
+## Conditional oldest modeled cereal windows
+
+`source_completion.landclim_cereal_screen.source` reads the retained Nordic
+modeled grid, the source mean and standard-error archive, the quality workbook
+and the PFT mapping. It checks the 75 source-grid owners over 25 windows,
+reconciles each component and AL value to its source row, and exercises the
+maintained modeled-panel and per-feature publication projection. It preserves
+307 no-pollen windows and five zero-mass windows as unavailable. Both high-
+and low-quality source windows remain represented. The account is available
+on demand with `python -m bijux_pollenomics_dev.source_completion.landclim_cereal_screen.source REPOSITORY --checker CHECKER`.
+
+The represented mean for the hypothetical grouped-variance calculation is the
+exact sum of the two separately printed component means. The separately printed
+AL mean is a different represented value; it is checked to agree within
+1e-10 percentage points, not asserted exactly equal. The printed AL decision
+uses the AL mean and AL standard error; each component decision uses its own
+mean and standard error. Strict `mean > standard error` treats equality as a
+failure. Twelve admitted windows change decision when grouping is changed,
+but the oldest available passing window agrees for every represented grid:
+50 hits and 25 no-hit outcomes. A no-hit result is conditional on available
+windows and is not a taxon-absence or cultivation-onset claim.
+
+For each row, interpret the component standard errors as the nonnegative
+marginal scales of two hypothetical estimation errors and choose any covariance
+between minus and plus their product. The group variance is then bounded by
+`(seA-seB)^2` and `(seA+seB)^2`; endpoint correlation choices attain these
+bounds. The Lean checker verifies exact represented integer comparisons,
+descending window identities, both printed first-hit calculations, the complete
+variance/grouping/hit census, and a stable first hit for every passing/failing
+pattern compatible with those bounds. It also composes bounded integer covariance
+choices with the checked first-hit result.
+That Boolean theorem also applies to real-valued bounded variances by their
+comparison outcomes; it does not formalize the real-number construction, infer
+a covariance model, or cover a different group mean. Component errors and
+between-window correlations are not assumed independent. Missing windows are
+not filled, and an entirely unsupported grid is refused.
+
+Inputs are modeled results from Fyfe et al. (2021), PANGAEA 937075,
+[doi:10.1594/PANGAEA.937075](https://doi.org/10.1594/PANGAEA.937075),
+CC BY 4.0, in the context of Githumbi et al. (2022),
+[doi:10.5194/essd-14-1581-2022](https://doi.org/10.5194/essd-14-1581-2022).
+Underlying pollen-input rights, source correctness and ecological validity
+remain separate. Lean checks decoded integers, not source parsing, JSON
+transport or binary64 computation. The host resolves and hashes the checker,
+checks pinned source bytes and requires the loaded host and selected consumer
+modules to match their owner paths in the requested checkout before and after
+execution, and checks the resulting keyed projection. These endpoint checks
+are not atomic and cannot detect a change followed by restoration or prove
+in-memory code equivalence. No retained
+published figure is rewritten.
+
 ## Finite cereal-category owner overlap
 
 `bokesjon_pilot.owner_union_incidence.inspect_krag` calls the retained KRAG
