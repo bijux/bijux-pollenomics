@@ -103,8 +103,10 @@ The path receipt does not itself authenticate Git history or the event revision.
 The selection contract uses slash-aware changed-path patterns to choose gates;
 recorded gate input inventories instead expand their own repository globs to
 bind execution inputs. These serve different purposes and are not assumed to
-have identical pattern grammars. A core Python source is checked through the
-workflow selector and the science gate inventory in the regression controls.
+have identical pattern grammars. A regression control executes the authored
+changed-path and selector shell steps against synthetic Git history and checks a
+core Python source against the science gate inventory. This does not claim a
+live pull-request workflow run; the workflow currently uses manual dispatch.
 Recorded gate test paths preserve their individual unit or regression names;
 source roots are admitted only for the explicitly approved workspace members.
 

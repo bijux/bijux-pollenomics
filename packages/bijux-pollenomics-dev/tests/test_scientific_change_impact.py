@@ -816,3 +816,82 @@ def test_workflow_selection_and_recorded_science_inventory_cover_core_file(
     )
     assert "--changed-paths-file" in command
     assert "bijux_pollenomics_dev.ci.path_selection" in command
+
+
+def test_controlled_workflow_shell_routes_changed_core_file(tmp_path: Path) -> None:
+    """Exercise the authored producer and selector shells against synthetic Git history."""
+    import os
+    import subprocess
+
+    from bijux_pollenomics.provenance.gates import build_product_gate_specification
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    path = "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py"
+    source = tmp_path / path
+    source.parent.mkdir(parents=True)
+    source.write_text("old\n")
+    git("add", path)
+    git("commit", "-qm", "fixture base")
+    base = git("rev-parse", "HEAD")
+    source.write_text("new\n")
+    git("add", path)
+    git("commit", "-qm", "fixture change")
+    head = git("rev-parse", "HEAD")
+    config = tmp_path / "configs/ci/scientific-change-impact.json"
+    config.parent.mkdir(parents=True)
+    config.write_bytes(CONTRACT_PATH.read_bytes())
+    module = tmp_path / "packages/bijux-pollenomics-dev/src"
+    module.parent.mkdir(parents=True)
+    module.symlink_to(
+        REPO_ROOT / "packages/bijux-pollenomics-dev/src", target_is_directory=True
+    )
+    workflow = yaml.load(WORKFLOW_PATH.read_text(), Loader=yaml.BaseLoader)
+    steps = workflow["jobs"]["impact"]["steps"]
+    changes = next(step["run"] for step in steps if step.get("id") == "changes")
+    selector = next(step["run"] for step in steps if step.get("id") == "select")
+    output = tmp_path / "github-output"
+    output.touch()
+    env = dict(
+        os.environ,
+        EVENT_NAME="pull_request",
+        PR_BASE_SHA=base,
+        PR_HEAD_SHA=head,
+        SELECT_ALL="false",
+        GITHUB_OUTPUT=str(output),
+    )
+    for script in (changes, selector):
+        subprocess.run(
+            ["bash", "-c", script],
+            cwd=tmp_path,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    changed = tmp_path / "artifacts/execution-control/ci/changed-paths.txt"
+    assert changed.read_text().splitlines() == [path]
+    impact = json.loads(
+        (
+            tmp_path / "artifacts/execution-control/ci/path-impact-results.json"
+        ).read_text()
+    )
+    assert "science" in impact["selected_gates"]
+    assert path in build_product_gate_specification(REPO_ROOT, "science").input_paths
