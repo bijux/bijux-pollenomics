@@ -71,7 +71,7 @@ def test_one_count_exposes_nonzero_curvature_bias() -> None:
 )
 def test_invalid_or_oversized_inputs_refuse(args: tuple[object, ...]) -> None:
     with pytest.raises(ValueError):
-        count_bias.inverse_expectation(*args)
+        count_bias.inverse_expectation(*args)  # type: ignore[arg-type]
 
 
 def test_retained_bus_input_and_independent_weight_recurrence() -> None:
