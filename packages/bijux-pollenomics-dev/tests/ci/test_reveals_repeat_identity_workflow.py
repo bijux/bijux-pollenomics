@@ -8,6 +8,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
 TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_ppe_normal_rejection_law.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_pollen_percentage_contract.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_pollen_contracts.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_supplied_pollen_contract.py",
@@ -26,6 +28,11 @@ def test_repeat_identity_route_and_consumers() -> None:
     paths = document["on"]["pull_request"]["paths"]
     for changed in (
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/supplied_pollen.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/draws.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/analytical.py",
+        "docs/development/ppe-normal-rejection-law.md",
+        "reports/science/english-lra-pollen-prediction.md",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_shared_ppe.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/regional.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/regional.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/typed_identity.py",

@@ -6,6 +6,11 @@ on:
       - 'packages/bijux-pollenomics-lra/src/**'
       - 'packages/bijux-pollenomics-lra/tests/conftest.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/conftest.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_ppe_normal_rejection_law.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py'
+      - 'docs/development/ppe-normal-rejection-law.md'
+      - 'reports/science/english-lra-pollen-prediction.md'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/english_shared_ppe.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_pollen_percentage_contract.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_pollen_contracts.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_supplied_pollen_contract.py'
@@ -64,6 +69,8 @@ jobs:
           artifacts/reveals-repeat-python/bin/python -m pytest -c configs/pytest.ini -q \
             --rootdir="$GITHUB_WORKSPACE" -o cache_dir=artifacts/reveals-repeat-cache \
             --basetemp=artifacts/reveals-repeat-tests \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_ppe_normal_rejection_law.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_pollen_percentage_contract.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_paired_pollen_contracts.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_supplied_pollen_contract.py \
