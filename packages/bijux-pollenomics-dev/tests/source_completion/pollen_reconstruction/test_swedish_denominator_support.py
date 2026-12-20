@@ -251,9 +251,7 @@ def test_numeric_aliases_do_not_identify_source_owners(
             report = decoded[
                 "docs/report/countries/sweden/observed-pollen-trajectory/report.json"
             ]
-            report["windows"][0]["bin_index"] = float(
-                report["windows"][0]["bin_index"]
-            )
+            report["windows"][0]["bin_index"] = float(report["windows"][0]["bin_index"])
         return raw, decoded
 
     monkeypatch.setattr(source, "_snapshot", altered)
