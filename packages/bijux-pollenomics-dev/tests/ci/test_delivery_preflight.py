@@ -1068,3 +1068,34 @@ def test_workflow_routes_exact_parameter_margins() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_sead_method_context() -> None:
+    """Route the source-native method and chronology consumer control."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_observations/test_method_context.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics/tests/unit/collection/sources/sead/evidence/test_observations/support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/acquisition/admission/service.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/bundle/derivation.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/normalization/chronology_claims.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/catalog/site_inventory/chronology_records.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/sead.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/variables.py",
+        "reports/science/chronology/sead/troitski-site-3441/README.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
