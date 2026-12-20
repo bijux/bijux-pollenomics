@@ -4,6 +4,7 @@ on:
     paths:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/**'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_edition_correspondence.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_shared_binary_channel.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/indicators/**'
       - 'reports/science/swedish-landscape-history/**'
       - 'packages/bijux-pollenomics-dev/pyproject.toml'
@@ -44,4 +45,4 @@ jobs:
           UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/landclim-python
         run: |
           uv sync --frozen --package bijux-pollenomics-dev --no-default-groups --python 3.11
-          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_edition_correspondence.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/indicators --basetemp=artifacts/landclim-test
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_edition_correspondence.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_shared_binary_channel.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/indicators --basetemp=artifacts/landclim-test

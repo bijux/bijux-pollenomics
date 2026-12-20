@@ -52,3 +52,20 @@ def test_indicator_source_inputs_and_tests_trigger_workflow() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["source-correspondence"]["steps"]
     )
+
+
+def test_shared_binary_channel_is_selected() -> None:
+    """The source owner and its exact controls run in the hosted source job."""
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/landclim-edition-correspondence.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    owner = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/shared_channel/source.py"
+    test = "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_shared_binary_channel.py"
+    for path in (owner, test, *SOURCE_PATHS, PREDECESSOR_RECEIPT):
+        assert any(fnmatchcase(path, pattern) for pattern in paths), path
+    assert any(
+        test in step.get("run", "")
+        for step in workflow["jobs"]["source-correspondence"]["steps"]
+    )
