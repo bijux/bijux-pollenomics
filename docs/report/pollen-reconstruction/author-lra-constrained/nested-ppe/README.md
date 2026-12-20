@@ -78,11 +78,11 @@ The source-compatible regional/forward conventions remain explicit assumptions. 
 
 Prior-exposed nested deterministic source-mean plus/minus marginal-SD PPE comparison; preserve coherent REVEALS/LOVE/forward propagation, all candidate/selected dispositions, independent baseline refusals and original nominal admission identity.
 
-**Supported claim.** Source-bound deterministic synchronized marginal-SD PPE sensitivity across three candidates, fifteen outer and210 inner contexts,2,025 candidate and45 selected prediction/refusal slots under fixed nominal transport.
+**Supported claim.** Source-bound deterministic synchronized marginal-SD PPE sensitivity across three candidates, fifteen outer and 210 inner contexts,2,025 candidate and 45 selected prediction/refusal slots under fixed nominal transport.
 
 **Unsupported claim.** Joint PPE probability or covariance draws, confidence intervals, calibrated coverage, untouched or unbiased ecological accuracy, independent vegetation truth, universal PPE superiority, empirical RSAP, other profile axes, qualified human/source rights or release acceptance.
 
-**Actual verification performed.** Actual changed-PPE fits and evaluation have native zero on 992257309805272a22e53c7ebb2cf5004117185e; independent saved-output admission preserves 4,992 new and 2,496 nominal attempts,1,890 inner and135 outer candidate dispositions,45 selected scores and 0 selected refusals. This metadata publication reruns no fits, forward model or pollen scoring.
+**Actual verification performed.** Actual changed-PPE fits and evaluation have native zero on 992257309805272a22e53c7ebb2cf5004117185e; independent saved-output admission preserves 4,992 new and 2,496 nominal attempts,1,890 inner and 135 outer candidate dispositions,45 selected scores and 0 selected refusals. This metadata publication reruns no fits, forward model or pollen scoring.
 
 **Remaining input or review.** These previously exposed sites do not provide untouched accuracy or independent vegetation support. Joint parameter uncertainty, other PPE/support/spatial/temporal/forward settings and qualified scientific/human/source-rights decisions remain separate.
 
@@ -92,9 +92,9 @@ Prior-exposed nested deterministic source-mean plus/minus marginal-SD PPE compar
 
 **Precise next acceptance route.** Review admitted deterministic PPE development evidence within its exact fixed-profile scope; independently admit additional physical-support and untouched-outcome designs before broader ecological or uncertainty acceptance.
 
-**Negative or refused result.** Original nominal fit native1 and unknown final return/full later origin inventory remain unchanged despite separate saved-product admission. Of 4,992 new PPE attempts,320 were refused;0 of45 selected outer dispositions were refused. No absent score or nominal refit is invented.
+**Negative or refused result.** Original nominal fit native 1 and unknown final return/full later origin inventory remain unchanged despite separate saved-product admission. Of 4,992 new PPE attempts,320 were refused;0 of 45 selected outer dispositions were refused. No absent score or nominal refit is invented.
 
-**Matched denominator.** Fifteen outer whole-site folds, fourteen inner sites per outer fold, three PPE candidates and three spatial baselines:1,890 inner plus135 outer candidate slots,45 selected slots,4,992 new plus2,496 retained nominal attempts and7,488 unique attempts; repeated references are not independent fits or observations.
+**Matched denominator.** Fifteen outer whole-site folds, fourteen inner sites per outer fold, three PPE candidates and three spatial baselines:1,890 inner plus135 outer candidate slots,45 selected slots,4,992 new plus2,496 retained nominal attempts and 7,488 unique attempts; repeated references are not independent fits or observations.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/nested-ppe/report.json](report.json) (SHA-256 `514c58e7a0f1f7666b356636b395624c35f43948ba99971521cf3780e75d2fef`).
 

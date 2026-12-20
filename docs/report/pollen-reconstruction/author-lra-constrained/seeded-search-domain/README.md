@@ -31,7 +31,7 @@ The executed [protocol](https://github.com/bijux/bijux-pollenomics/blob/main/rep
 
 Expose one complete bounded seeded differential-evolution setting, including all78 budget refusals and original source epochs.
 
-**Supported claim.** The declared seeded ring-preserving differential-evolution setting attempted78rings in39requests and refused every ring at16000search evaluations;0accepted rings supplied no admissible predictions.
+**Supported claim.** The declared seeded ring-preserving differential-evolution setting attempted78rings in 39 requests and refused every ring at 16000 search evaluations;0accepted rings supplied no admissible predictions.
 
 **Unsupported claim.** Generic DE impossibility, convergence, ranked winner, independent kernel verification, RcppDE trajectory parity, calibrated uncertainty, independent vegetation or untouched test accuracy.
 
@@ -41,13 +41,13 @@ Expose one complete bounded seeded differential-evolution setting, including all
 
 **Cause category.** numerical search budget | convergence | source profile
 
-**Consequence.** Retain all78 optimizer_not_converged outcomes and their full denominator. A rounded cover or finite objective is not accepted optimizer convergence.
+**Consequence.** Retain all 78 optimizer_not_converged outcomes and their full denominator. A rounded cover or finite objective is not accepted optimizer convergence.
 
 **Precise next acceptance route.** Use only separately frozen scientific candidates and source-qualified convergence admission before prediction or train-only selection; preserve these recorded failures unchanged.
 
 **Negative or refused result.** 78of78 attempted rings refused after16000search evaluations/nit52 each;1248000search evaluations plus78separate certifications.0accepted rings,0admissible predictions or scores. Original nominalnative1/recovery0 and unobserved scientificmainreturn remain literal.
 
-**Matched denominator.** 39request pairs/78rings;15previously exposed development sites/30taxa/225contexts/2715logical references on source-declared1250–1750calibratedBP TW5 support. Referenceepoch/calibration/ageuncertainty unqualified; no observation multiplication.
+**Matched denominator.** 39request pairs/78 rings;15previously exposed development sites/30 taxa/225contexts/2715logical references on source-declared1250–1750calibratedBP TW5 support. Referenceepoch/calibration/ageuncertainty unqualified; no observation multiplication.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/seeded-search-domain/report.json](report.json) (SHA-256 `a085d8ea5854da50a4eb58f6ade3794948b3a746d2caacd056f1441dc927a286`).
 

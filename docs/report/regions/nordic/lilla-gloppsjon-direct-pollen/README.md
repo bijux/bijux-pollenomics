@@ -137,7 +137,7 @@ or broad Swedish generalization.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained single-core study freezes69predictions before separate target scoring and reports direct16-label pollen transfer with all23positive candidate bins scored.
+**Supported claim.** The retained single-core study freezes69predictions before separate target scoring and reports direct16-label pollen transfer with all 23 positive candidate bins scored.
 
 **Unsupported claim.** The historical all-part validation parse prevents an untouched-lockbox claim; this is not LRA, basin-buffer validation, measured vegetation accuracy or broad Swedish generalization.
 
@@ -153,7 +153,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** Two negative-bound age samples stay refused. PrimaryIDW MAE0.017295 exceeds training mean0.016272, while nearest site has lower Hellinger; no outcome-selected method switch follows.
 
-**Matched denominator.** One core4071/dataset4200 atsite3234;86source samples,84age-selected,23bins,three methods/69rows;127,027native NISP,55,638closed-axis,71,389outside-axis.
+**Matched denominator.** One core4071/dataset4200 atsite3234;86 source samples,84age-selected,23 bins,three methods/69 rows;127,027 native NISP,55,638closed-axis,71,389outside-axis.
 
 - [Retained qualification evidence: docs/report/regions/nordic/lilla-gloppsjon-direct-pollen/scored/report.json](scored/report.json) (SHA-256 `7bea12c4d1e3e7d4b7e8cb34331934d43f8b9071da9d488a6ae7e55a17389cea`).
 

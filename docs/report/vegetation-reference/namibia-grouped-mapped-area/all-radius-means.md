@@ -36,7 +36,7 @@ Named measured/mapped/published reference scope and unmatched temporal/taxon/obs
 
 **Precise next acceptance route.** Use the source-bound prediction and contrast account for interpretation, retain all 15 radii, and require a separate frozen independent cohort before predictive confirmation.
 
-**Negative or refused result.** Mapped baseline has lower loss at 8 of 15equal-site and 9 of 15equal-group radii; the table retains those negative comparisons alongside pollen improvements.
+**Negative or refused result.** Mapped baseline has lower loss at 8 of 15 equal-site and 9 of 15 equal-group radii; the table retains those negative comparisons alongside pollen improvements.
 
 **Matched denominator.** Fifteen radius rows × three methods × two weighting schemes = 90 displayed mean cells. The retained machine population counts 45 method/radius summary objects, each with both weighted means. They reuse ten sites/nine nominal groups; this table adds zero new fits or independent observations.
 

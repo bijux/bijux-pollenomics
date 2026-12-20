@@ -77,7 +77,7 @@ Cross-domain map/evidence wrapper; country/source entity accounting and explicit
 
 **Negative or refused result.** Unresolved source identities and time claims remain unresolved even when their marker has a traceability link.
 
-**Matched denominator.** 263,708 point rows across18 visible point layers in the retained ledger; repeated temporal/context features are not distinct independent sites.
+**Matched denominator.** 263,708 point rows across 18 visible point layers in the retained ledger; repeated temporal/context features are not distinct independent sites.
 
 - [Retained qualification evidence: docs/report/regions/nordic/nordic_point_traceability.json](nordic_point_traceability.json) (SHA-256 `3d6f0c2fa4e57d79db57b35469579374cd2becf12d957acae34a844b9f9a3ecd`).
 

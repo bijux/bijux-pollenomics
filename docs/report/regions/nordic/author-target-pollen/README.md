@@ -35,7 +35,7 @@ python -m bijux_pollenomics_dev.source_completion.nordic.author_target_preparati
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** This reader retains the relationship to the31-author-target Nordic study and documents a separate source-snapshot preparation boundary; preparation writes ten source products without prediction or scoring.
+**Supported claim.** This reader retains the relationship to the 31-author-target Nordic study and documents a separate source-snapshot preparation boundary; preparation writes ten source products without prediction or scoring.
 
 **Unsupported claim.** Prepared custody does not establish source-use rights, LRA readiness, historical LandClim authenticity, measured vegetation skill or independent confirmation.
 

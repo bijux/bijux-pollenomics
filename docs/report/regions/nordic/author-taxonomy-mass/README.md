@@ -57,7 +57,7 @@ private lookup or source workbook bytes.
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained source accounting partitions selected native NISP into31author targets, explicit author exclusions and unmapped names, preserving exact source mass by site/country.
+**Supported claim.** The retained source accounting partitions selected native NISP into 31 author targets, explicit author exclusions and unmapped names, preserving exact source mass by site/country.
 
 **Unsupported claim.** Lookup coverage is neither taxonomic scientific approval nor an LRA-ready sample count, basin/PPE qualification or independent vegetation comparison.
 
@@ -71,9 +71,9 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Replay the native observation/lookup accounting with exact source hashes and review each proposed taxon mapping before running a separately admitted physical reconstruction.
 
-**Negative or refused result.** All5,432selected samples retain zero LRA admission; Norway's34,127unmapped and233,598excluded NISP remain distinct.
+**Negative or refused result.** All 5,432selected samples retain zero LRA admission; Norway's34,127unmapped and 233,598 excluded NISP remain distinct.
 
-**Matched denominator.** 81sites/5,432samples/116,727selected observations; DK129,768native/122,998assigned, FI1,260,281/1,229,019, NO2,286,020/2,018,295 NISP;10,788lookup rows and31targets.
+**Matched denominator.** 81 sites/5,432 samples/116,727selected observations; DK129,768 native/122,998assigned, FI1,260,281/1,229,019, NO2,286,020/2,018,295 NISP;10,788lookup rows and 31 targets.
 
 - [Retained qualification evidence: docs/report/regions/nordic/author-taxonomy-mass/report.json](report.json) (SHA-256 `360266a47da915874fba74c457b6d12cdd030c5aefa122caf0002433305e5a4e`).
 

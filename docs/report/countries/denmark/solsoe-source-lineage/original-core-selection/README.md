@@ -91,9 +91,9 @@ Solsø two-core native counts/ages, source lineage and unresolved historical79 v
 
 **Precise next acceptance route.** Use the separate retained current result for its declared closed central-point comparison. Independently recover the original historical-v1 production custody if needed; obtain the original 79 same-core sample IDs, author chronology, dated basin and rights/qualified scientific review before LRA admission.
 
-**Negative or refused result.** Historical 76/74 proxies are not the complete paper intervals and do not recover79 author samples. Native352996 remains refused/negative_bp even if its central point is inside. LRA-admitted 0. Current 75/74 descriptive counts also fail to recover79; no uncertainty-support or analytical admission is inferred.
+**Negative or refused result.** Historical 76/74 proxies are not the complete paper intervals and do not recover79 author samples. Native 352996 remains refused/negative_bp even if its central point is inside. LRA-admitted 0. Current 75/74 descriptive counts also fail to recover79; no uncertainty-support or analytical admission is inferred.
 
-**Matched denominator.** Seven declared radiocarbon controls occur in 14 chronology-view relation rows; 92 raw central-age source records. Current closed selection 75 (55+20), bounded 74 (54+20); historical half-unbounded76 (56+20)/74 remains unchanged. The75 include raw native 352996 with refused/negative_bp, so these are not analytically admitted counts. One 9000 BC basin from 51 corings is not sample-age support.
+**Matched denominator.** Seven declared radiocarbon controls occur in 14 chronology-view relation rows; 92 raw central-age source records. Current closed selection 75 (55+20), bounded 74 (54+20); historical half-unbounded76 (56+20)/74 remains unchanged. The 75 include raw native 352996 with refused/negative_bp, so these are not analytically admitted counts. One 9000 BC basin from 51 corings is not sample-age support.
 
 - [Retained qualification evidence: docs/report/countries/denmark/solsoe-source-lineage/original-core-selection/report.json](report.json) (SHA-256 `8456bf919423c4b57ed202704cc43d04b891ba98069b9ad9e0765192abf533a6`).
 

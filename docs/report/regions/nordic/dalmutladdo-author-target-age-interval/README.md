@@ -63,7 +63,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Supported claim.** The separate31-author-target sensitivity applies the same two supported LegacyAge samples to frozen Norway-excluded observed-pollen predictions on the author-assigned count denominator.
 
-**Unsupported claim.** It cannot pool scores with the16-label response, establish a chronology posterior or historical LandClim age selection, admit LRA inputs or estimate between-site uncertainty.
+**Unsupported claim.** It cannot pool scores with the 16-label response, establish a chronology posterior or historical LandClim age selection, admit LRA inputs or estimate between-site uncertainty.
 
 **Actual verification performed.** Read this reader's scientific narrative and its retained machine account and checked the physical evidence identity. This qualification reran no producer, predictor, numerical oracle, browser or source-acquisition consumer.
 
@@ -73,11 +73,11 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Consequence.** Matched-sample nominal and strict scores coincide; changed complete-parent-bin scores reflect sample exclusion rather than age reassignment.
 
-**Precise next acceptance route.** Replay its31-target freeze/score consumer and verify all22nominal bins against source-assigned/excluded/unmapped mass while retaining the two-bin matched comparison.
+**Precise next acceptance route.** Replay its31-target freeze/score consumer and verify all 22 nominal bins against source-assigned/excluded/unmapped mass while retaining the two-bin matched comparison.
 
 **Negative or refused result.** 70of72samples are refused and20of22bins lack supported samples; no unsupported bin becomes a zero-error observation.
 
-**Matched denominator.** One site,72samples,71exact-depth joins,two contained samples,two supported bins,31targets and three methods/six selected prediction rows.
+**Matched denominator.** One site,72 samples,71exact-depth joins,two contained samples,two supported bins,31targets and three methods/six selected prediction rows.
 
 - [Retained qualification evidence: docs/report/regions/nordic/dalmutladdo-author-target-age-interval/report.json](report.json) (SHA-256 `c5081314e606bc40adce4b1ce8adff73f2868f847e6a18a508f2cd55368694a9`).
 

@@ -47,7 +47,7 @@ Explain the complete conditional circular-receiver diagnostic and its unmatched 
 
 **Precise next acceptance route.** Qualify a separately frozen matched inverse on compatible annuli before training-only selection or observational scoring; preserve this conditional diagnostic unchanged.
 
-**Negative or refused result.** This run has 675 predicted diagnostic slots and 0 refused slots, but none is selection-eligible. The point inverse, disk forward and doubled-inner source support are unmatched. Original nominal native1/recovery0 and scientific main return unobserved remain literal.
+**Negative or refused result.** This run has 675 predicted diagnostic slots and 0 refused slots, but none is selection-eligible. The point inverse, disk forward and doubled-inner source support are unmatched. Original nominal native 1/recovery0 and scientific main return unobserved remain literal.
 
 **Matched denominator.** 15 previously exposed TW5 sites, 30 taxa, 39 reused fit pairs, 225 contexts, 45 outer plus 630 inner diagnostic slots. Source-declared 1250–1750 calibrated-BP support; reference epoch, calibration model and age uncertainty unqualified. No independent-observation multiplication.
 

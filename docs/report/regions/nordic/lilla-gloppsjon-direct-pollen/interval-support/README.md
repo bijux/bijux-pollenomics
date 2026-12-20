@@ -56,7 +56,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
 
 Named Nordic source/development wrapper; its own source denominator remains separate from canonical study/account limits.
 
-**Supported claim.** The retained marginal-bound sensitivity reuses all69frozen predictions and scores only bins supported by samples whose full source bounds stay in their original point-age bin.
+**Supported claim.** The retained marginal-bound sensitivity reuses all 69 frozen predictions and scores only bins supported by samples whose full source bounds stay in their original point-age bin.
 
 **Unsupported claim.** This is not a joint age posterior, probabilistic correction, forward-time or untouched score, LRA admission or measured vegetation comparison.
 
@@ -72,7 +72,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Negative or refused result.** 42boundary-crossing and two originally age-refused samples remain visible; three unsupported bins retain refusals and null scores.
 
-**Matched denominator.** 86samples=42contained+42crossing+two age-refused;20of23supported bins,60scored of69method/bin rows;28,310contained closed-axis NISP from61,647native; primary paired MAE0.019316versus0.018367.
+**Matched denominator.** 86 samples=42contained+42crossing+two age-refused;20of23supported bins,60scored of 69 method/bin rows;28,310contained closed-axis NISP from 61,647 native; primary paired MAE0.019316versus0.018367.
 
 - [Retained qualification evidence: docs/report/regions/nordic/lilla-gloppsjon-direct-pollen/interval-support/report.json](report.json) (SHA-256 `b72ce5bc316171a87635685a0f5a30ceefccc8a0eeab68c7df9ef1e46466b87f`).
 

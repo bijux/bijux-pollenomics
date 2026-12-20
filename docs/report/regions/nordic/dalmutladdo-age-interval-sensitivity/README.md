@@ -87,7 +87,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Consequence.** Differences from complete parent-bin scores follow excluded samples; the two retained samples do not change bins or imply an improved model.
 
-**Precise next acceptance route.** Replay freeze then score with the same16labels and frozen predictions, retain all72sample decisions and compare the same two bins before any broader chronology claim.
+**Precise next acceptance route.** Replay freeze then score with the same16labels and frozen predictions, retain all 72 sample decisions and compare the same two bins before any broader chronology claim.
 
 **Negative or refused result.** 69crossing samples and one missing exact-depth join are refused;20of22parent bins have no supported sample.
 

@@ -16,11 +16,11 @@ The nominal fits retain their original native exit 1 from the later source-origi
 
 Dataset-specific applicability limit of the maintained positive-only CLR source on admitted zero-containing development compositions; no scale eligible, no new forward accuracy claim.
 
-**Supported claim.** All450 maintained CLR API invocations at20km/100km refuse zero-containing training compositions before ridge work; all15 outer selections remain null.
+**Supported claim.** All 450 maintained CLR API invocations at 20 km/100km refuse zero-containing training compositions before ridge work; all 15 outer selections remain null.
 
 **Unsupported claim.** General CLR failure, physical model superiority, a tuned winner, empirical vegetation/untouched accuracy, physical source/RSAP truth, rights/human/release or whole model-development acceptance.
 
-**Actual verification performed.** Actual registered native/stage/collector zero at23ea; independent saved-output review authenticates all225 contexts/2715 ancestry/39 nominal vectors,26 zero-containing vectors80zero cells,450typed refusals420inner30outer and15null choices. No model rerun.
+**Actual verification performed.** Actual registered native/stage/collector zero at 23ea; independent saved-output review authenticates all 225 contexts/2715 ancestry/39 nominal vectors,26 zero-containing vectors80zero cells,450typed refusals420inner30outer and 15 null choices. No model rerun.
 
 **Remaining input or review.** Any alternative zero treatment or compositional/spatial model needs an explicitly declared independent development protocol and applicability evidence; broader physical/empirical/source/qualified review remains separate.
 
@@ -30,9 +30,9 @@ Dataset-specific applicability limit of the maintained positive-only CLR source 
 
 **Precise next acceptance route.** Preserve zeros and review a justified model-domain alternative with train-only selection and complete refusal accounting before making comparative accuracy claims.
 
-**Negative or refused result.** All450 calls returned spatial_zero_composition_unsupported. No imputation/clamp/taxon removal; original nominal native1 remains separate from saved recovery0, and consumer scientificmainreturn is not captured. Source control-flow zeros are not direct arbitrary numerical instrumentation.
+**Negative or refused result.** All 450 calls returned spatial_zero_composition_unsupported. No imputation/clamp/taxon removal; original nominal native 1 remains separate from saved recovery0, and consumer scientificmainreturn is not captured. Source control-flow zeros are not direct arbitrary numerical instrumentation.
 
-**Matched denominator.** 39 exact admitted nominal request vectors;26 contain80zeros.225nested contexts (15outer+210inner) ×2scales=450API refusals,420inner30outer candidates;15null outer selections and0eligible scales.
+**Matched denominator.** 39 exact admitted nominal request vectors;26 contain80zeros.225nested contexts (15outer+210inner) ×2scales=450API refusals,420inner30outer candidates;15null outer selections and 0 eligible scales.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/clr-spatial-domain/report.json](report.json) (SHA-256 `e77231ca38ac41d2ed45550e669b246d2f624fb56d93dee384df678f890eb49d`).
 

@@ -61,7 +61,7 @@ Named Nordic source/development wrapper; its own source denominator remains sepa
 
 **Precise next acceptance route.** Reuse the retained seven-year country/grid replay and independent Decimal reconstruction without repeating native arithmetic. Resolve the exact retained-member rights/provider binding and the spatial, temporal and category requirements of a named downstream comparison before stronger use.
 
-**Negative or refused result.** The2025source label and conflicting release prose remain explicit; no missing/negative selected cell is silently filled.
+**Negative or refused result.** The 2025 source label and conflicting release prose remain explicit; no missing/negative selected cell is silently filled.
 
 **Matched denominator.** 84country/year/scenario rows; four countries,sevenCElabels500/1000/1500/1700/1900/2000/2025,three scenarios; each grid2,160×4,320cells, tolerance1e-6km².
 

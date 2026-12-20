@@ -173,23 +173,23 @@ approval. The original studies and every unmet owner criterion remain separate.
 
 Retrospective saved-score comparison of combined fixed-start/unrounded and uniform-start/host-rounded LOVE methods on14 matched exposed English folds; preserve all15 dispositions and separate unpaired BECKHAM outcomes.
 
-**Supported claim.** Exact stored-result support joins and descriptive point-score differences for14 matched folds across three fixed spatial baselines; all15 method dispositions and three unpaired BECKHAM scores retained.
+**Supported claim.** Exact stored-result support joins and descriptive point-score differences for14 matched folds across three fixed spatial baselines; all 15 method dispositions and three unpaired BECKHAM scores retained.
 
 **Unsupported claim.** A causal starting-point effect, method superiority, independent or untouched ecological accuracy, calibrated uncertainty, optimizer global optimum, original R parity, physical cohort acceptance or release approval.
 
-**Actual verification performed.** Actual saved-result stage, scientific runner and root-collected process exits0 on b30acdff340aa36c9ab28974232f73badd53393d; independent output review joins all210 paired metric cells,42 pairs,15 dispositions,three unpaired scores,three summaries,31 pairs worsening at least one nonbias error metric and both CSV projections. No new fits or pollen rescoring.
+**Actual verification performed.** Actual saved-result stage, scientific runner and root-collected process exits0 on b30acdff340aa36c9ab28974232f73badd53393d; independent output review joins all 210 paired metric cells,42 pairs,15 dispositions,three unpaired scores,three summaries,31 pairs worsening at least one nonbias error metric and both CSV projections. No new fits or pollen rescoring.
 
 **Remaining input or review.** All outcomes are previously exposed development evidence. Independent compatible vegetation/support, prospectively untouched outcomes and qualified ecological review remain required for broader accuracy; method/uncertainty/release criteria remain open.
 
 **Cause category.** algorithm/numerical | assumption | comparability | qualified review
 
-**Consequence.** Treat the32-start grid and unrounded composition adapter as a combined method change; keep tiny positive and negative point differences, dependent equal-fold weighting, every refusal and unmatched outcome.
+**Consequence.** Treat the 32-start grid and unrounded composition adapter as a combined method change; keep tiny positive and negative point differences, dependent equal-fold weighting, every refusal and unmatched outcome.
 
 **Precise next acceptance route.** Review descriptive paired evidence without selecting or claiming superiority from it; prespecify an independently admitted physical-support and untouched-outcome protocol before confirmatory accuracy claims.
 
-**Negative or refused result.** Original uniform method refused BECKHAM; no old score is invented.31 of42 paired rows worsen at least one nonbias metric; meanTV differences are positive for all three baselines. All210 actual paired metric comparisons are finite.
+**Negative or refused result.** Original uniform method refused BECKHAM; no old score is invented.31 of 42 paired rows worsen at least one nonbias metric; meanTV differences are positive for all three baselines. All 210 actual paired metric comparisons are finite.
 
-**Matched denominator.** 14 matched folds per baseline;42 paired rows and210 metric differences. All15 original/cohort dispositions and three separate unpaired cohort BECKHAM scores remain visible; no15-fold paired delta.
+**Matched denominator.** 14 matched folds per baseline;42 paired rows and 210 metric differences. All 15 original/cohort dispositions and three separate unpaired cohort BECKHAM scores remain visible; no15-fold paired delta.
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/method-comparison/fold-dispositions.csv](fold-dispositions.csv) (SHA-256 `9293ffd67fc6feae262f53f64f83db4091d14cbbbabed42dabb5c8c1a55c25d0`).
 
