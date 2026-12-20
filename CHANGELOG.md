@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2034](https://github.com/bijux/bijux-pollenomics/pull/2034) — collection publication import boundaries
+
+- Classify qualified collection readers and enforce the documented static collection/publication import boundaries in the unit lane.
+- Complete [#1953](https://github.com/bijux/bijux-pollenomics/issues/1953); the checks do not establish a complete transitive or dynamic call graph.
+
 ### [#2033](https://github.com/bijux/bijux-pollenomics/pull/2033) — animal selected-evidence roots
 
 - Bind animal sample, chronology, locality and coordinate normalization to the selected source root and refresh source-dependent caches.
