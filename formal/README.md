@@ -2064,3 +2064,5 @@ Python decoder correct, authenticate original acquisition or source truth,
 validate spatial geometry or arbitrary report metadata, or confer scientific,
 chronology, geographic or rights admission. A claim outside the documented
 bounded representation is refused, not certified.
+
+The binary grouping checker proves finite integer uniqueness under explicit fit and strict preconditioned separation bounds. Its LandClim consumer independently binds represented rows and witnesses to the retained source archive; this is not a verified Python-to-Lean refinement, authentication of the historical transformation, or validation of ecological group semantics.

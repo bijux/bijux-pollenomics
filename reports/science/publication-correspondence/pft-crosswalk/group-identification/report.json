@@ -1,0 +1,170 @@
+{
+  "certificate_product": {
+    "bytes": 880395,
+    "path": "certificates.json",
+    "sha256": "aa52a02c6523a576f2f7b7014c76a011c75b79ccab1b8627d09436e50986746d"
+  },
+  "common_correlation_lower": "-24937287344775169/164966412905435065127699488680",
+  "common_correlation_upper": "122251594895002168985/822908917538199478190993663166617",
+  "dataset_doi": "10.1594/PANGAEA.937075",
+  "ecological_grouping_authenticated": false,
+  "grouping_equal_across_windows": true,
+  "historical_independence_authenticated": false,
+  "historical_transform_authenticated": false,
+  "input_taxa_count": 31,
+  "max_mean_residual": "37/500000000000000",
+  "max_squared_se_residual": "189444336733300678031/1000000000000000000000000000000",
+  "mean_tolerance": "1/1000000000",
+  "output_group_count": 16,
+  "output_groups": [
+    {
+      "name": "TBE1",
+      "taxa": [
+        "Picea"
+      ]
+    },
+    {
+      "name": "TBE2",
+      "taxa": [
+        "Abies.alba"
+      ]
+    },
+    {
+      "name": "IBE",
+      "taxa": [
+        "Pinus"
+      ]
+    },
+    {
+      "name": "MTBE",
+      "taxa": [
+        "Phillyrea",
+        "Pistacia",
+        "Quercus.evergreen"
+      ]
+    },
+    {
+      "name": "TSE",
+      "taxa": [
+        "Juniperus"
+      ]
+    },
+    {
+      "name": "MTSE",
+      "taxa": [
+        "Buxus.sempervirens",
+        "Ericaceae"
+      ]
+    },
+    {
+      "name": "IBS",
+      "taxa": [
+        "Alnus.glutinosa",
+        "Betula"
+      ]
+    },
+    {
+      "name": "ISTS",
+      "taxa": [
+        "Corylus.avellana",
+        "Fraxinus",
+        "Quercus.deciduous"
+      ]
+    },
+    {
+      "name": "TBS",
+      "taxa": [
+        "Carpinus.betulus",
+        "Carpinus.orientalis",
+        "Castanea",
+        "Fagus.sylvatica",
+        "Tilia",
+        "Ulmus"
+      ]
+    },
+    {
+      "name": "TSD",
+      "taxa": [
+        "Salix"
+      ]
+    },
+    {
+      "name": "LSE",
+      "taxa": [
+        "Calluna.vulgaris"
+      ]
+    },
+    {
+      "name": "GL",
+      "taxa": [
+        "Amanranthaceae.Chenopodiaceae",
+        "Artemisia",
+        "Cyperaceae",
+        "Filipendula",
+        "Plantago.lanceolata.type",
+        "Poaceae",
+        "Rumex.acetosa.t"
+      ]
+    },
+    {
+      "name": "AL",
+      "taxa": [
+        "Cerealia.t",
+        "Secale"
+      ]
+    },
+    {
+      "name": "ET",
+      "taxa": [
+        "Abies.alba",
+        "Buxus.sempervirens",
+        "Ericaceae",
+        "Juniperus",
+        "Phillyrea",
+        "Picea",
+        "Pinus",
+        "Pistacia",
+        "Quercus.evergreen"
+      ]
+    },
+    {
+      "name": "ST",
+      "taxa": [
+        "Alnus.glutinosa",
+        "Betula",
+        "Carpinus.betulus",
+        "Carpinus.orientalis",
+        "Castanea",
+        "Corylus.avellana",
+        "Fagus.sylvatica",
+        "Fraxinus",
+        "Quercus.deciduous",
+        "Salix",
+        "Tilia",
+        "Ulmus"
+      ]
+    },
+    {
+      "name": "OL",
+      "taxa": [
+        "Amanranthaceae.Chenopodiaceae",
+        "Artemisia",
+        "Calluna.vulgaris",
+        "Cerealia.t",
+        "Cyperaceae",
+        "Filipendula",
+        "Plantago.lanceolata.type",
+        "Poaceae",
+        "Rumex.acetosa.t",
+        "Secale"
+      ]
+    }
+  ],
+  "rows_per_window": 420,
+  "schema_version": "landclim-group-identification-summary.v1",
+  "source_path": "data/landclim/raw/landclim_ii_reveals_results.zip",
+  "source_sha256": "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86",
+  "squared_se_comparisons": 168000,
+  "squared_se_tolerance": "1/1000000000",
+  "window_count": 25
+}
