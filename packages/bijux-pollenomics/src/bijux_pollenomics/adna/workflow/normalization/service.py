@@ -31,6 +31,15 @@ def build_species_normalization_bundle(
     Callers that do not accept a source root, including the runtime and artifact
     plan, read the checkout default; tracked materialization passes its root.
     """
+    from bijux_pollenomics.adna.projects.evidence.localities.cache_control import (
+        clear_locality_evidence_caches,
+    )
+    from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
+        clear_workbook_caches,
+    )
+
+    clear_locality_evidence_caches()
+    clear_workbook_caches()
     species_manifest = build_species_manifest(species_name)
     if species_manifest.species.latin_name == "Homo sapiens":
         raise ValueError(

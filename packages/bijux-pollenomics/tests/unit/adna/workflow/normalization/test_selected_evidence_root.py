@@ -256,3 +256,24 @@ def test_refresh_invalidates_same_stat_workbook_and_nested_member(
     assert _read_xlsx_member_rows(
         nested, member_name="source.xlsx", sheet_name="Sheet1"
     ) == (("4409",),)
+
+
+def test_direct_normalization_refreshes_same_stat_workbook(tmp_path: Path) -> None:
+    import os
+
+    selected, changed = tmp_path / "selected", tmp_path / "changed"
+    _make_root(selected, changed=False)
+    _make_root(changed, changed=True)
+    workbook = selected / _SOURCE / _WORKBOOK
+    original = workbook.stat()
+    bundle = build_species_normalization_bundle("horse", output_root=selected)
+    sample = next(row for row in bundle.sample_records if row.master_id == _SAMPLE)
+    assert sample.chronology.time_start_bp == 4408
+    content = (changed / _SOURCE / _WORKBOOK).read_bytes()
+    assert len(content) <= original.st_size
+    workbook.write_bytes(content + bytes(original.st_size - len(content)))
+    os.utime(workbook, ns=(original.st_atime_ns, original.st_mtime_ns))
+    bundle = build_species_normalization_bundle("horse", output_root=selected)
+    sample = next(row for row in bundle.sample_records if row.master_id == _SAMPLE)
+    assert sample.chronology.time_start_bp == 4409
+    assert sample.coordinates.latitude == 46.363
