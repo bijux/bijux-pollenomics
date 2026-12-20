@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -187,6 +188,11 @@ def world(root: Path) -> Json:
     protocol["maintained_sources"] = [
         {**r, "path": str(ROOT / r["path"])} for r in protocol["maintained_sources"]
     ]
+    # This synthetic fixture exercises the current reader, not the saved epoch.
+    for source in protocol["maintained_sources"]:
+        if source["path"].endswith("/lra_validation/splits.py"):
+            body = Path(source["path"]).read_bytes()
+            source.update(bytes=len(body), sha256=hashlib.sha256(body).hexdigest())
     protocol["eligible_metric_source"]["path"] = str(
         ROOT / protocol["eligible_metric_source"]["path"]
     )
