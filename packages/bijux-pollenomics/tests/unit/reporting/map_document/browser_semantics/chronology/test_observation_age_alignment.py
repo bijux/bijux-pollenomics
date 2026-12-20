@@ -324,7 +324,9 @@ def test_age_renderer_keeps_literal_interval_zero_refusal_and_accessible_escapin
         required_element(tree, ".//svg").get("viewBox") == "0 0 640 300"
         for tree in trees
     )
-    assert all(required_element(tree, ".//svg").get("role") == "group" for tree in trees)
+    assert all(
+        required_element(tree, ".//svg").get("role") == "group" for tree in trees
+    )
     assert all(
         required_element(tree, ".//div[@class='source-diagram-plot']").get("role")
         == "region"
