@@ -30,11 +30,14 @@ def _by_identity(result: pd.DataFrame, rings: tuple[str, ...]) -> pd.DataFrame:
 def test_production_budget_depends_on_ring_order_not_draw_identity() -> None:
     # Each 99 x 70 ring uses 252,945 exact-work units; two exceed 500,000.
     taxa = [f"taxon_{index:02}" for index in range(70)]
-    values = np.empty((99, 2, len(taxa)))
-    values[:, 0, :] = np.where(np.arange(99)[:, None] % 2, 3 / 512, 1 / 512)
-    values[:, 1, :] = np.where(np.arange(99)[:, None] % 2, 5 / 512, 1 / 1024)
-    status = np.full((99, 2), "valid")
-    assert (values.sum(axis=2) <= 1).all()
+    raw = np.empty((99, 2, len(taxa)))
+    raw[:, 0, :-1] = np.where(np.arange(99)[:, None] % 2, 3 / 512, 1 / 512)
+    raw[:, 1, :-1] = np.where(np.arange(99)[:, None] % 2, 5 / 512, 1 / 1024)
+    raw[:, :, -1] = 1 - raw[:, :, :-1].sum(axis=2)
+    assert (raw >= 0).all() and (raw.sum(axis=2) == 1).all()
+    values, status = composition.condition_love_cover(raw, np.array([True, True]))
+    assert (status == "valid").all()
+    np.testing.assert_allclose(values.sum(axis=2), 1, rtol=0, atol=5e-16)
     first = _by_identity(
         composition.conditioned_draw_covariance(values, status, taxa), ("east", "west")
     )
@@ -43,11 +46,21 @@ def test_production_budget_depends_on_ring_order_not_draw_identity() -> None:
         ("west", "east"),
     )
     for index, ring in enumerate(("east", "west")):
-        expected = _sample_covariance(values[:, index, 0], values[:, index, 0])
         certified = first if ring == "east" else reverse
         unavailable = reverse if ring == "east" else first
         assert (certified.loc[ring, "covariance_status"] == "estimated").all()
-        assert (certified.loc[ring, "covariance"] == expected).all()
+        # The 69 identical components plus the residual have four pair classes.
+        expected = {
+            (i, j): _sample_covariance(values[:, index, i], values[:, index, j])
+            for i in (0, 69)
+            for j in (0, 69)
+        }
+        for i, left in enumerate(taxa):
+            for j, right in enumerate(taxa):
+                assert (
+                    certified.loc[(ring, left, right), "covariance"]
+                    == expected[(69 if i == 69 else 0, 69 if j == 69 else 0)]
+                )
         assert (
             unavailable.loc[ring, "covariance_status"] == "numerically_unresolved"
         ).all()
@@ -62,22 +75,24 @@ def test_sufficient_budget_is_invariant_under_ring_and_taxon_permutations() -> N
             [[3 / 8, 1 / 8], [3 / 4, 0]],
         ]
     )
-    status = np.full((3, 2), "valid")
+    values = np.concatenate([values, 1 - values.sum(axis=2, keepdims=True)], axis=2)
+    values, status = composition.condition_love_cover(values, np.array([True, True]))
+    taxa = ["oak", "pine", "other"]
     baseline = _by_identity(
-        composition.conditioned_draw_covariance(values, status, ["oak", "pine"]),
+        composition.conditioned_draw_covariance(values, status, taxa),
         ("east", "west"),
     )
     permuted = _by_identity(
         composition.conditioned_draw_covariance(
-            values[:, ::-1, ::-1], status, ["pine", "oak"]
+            values[:, ::-1, ::-1], status, taxa[::-1]
         ),
         ("west", "east"),
     )
     pd.testing.assert_frame_equal(baseline, permuted)
     assert (baseline["covariance_status"] == "estimated").all()
     for r, ring in enumerate(("east", "west")):
-        for i, left in enumerate(("oak", "pine")):
-            for j, right in enumerate(("oak", "pine")):
+        for i, left in enumerate(taxa):
+            for j, right in enumerate(taxa):
                 assert baseline.loc[
                     (ring, left, right), "covariance"
                 ] == _sample_covariance(values[:, r, i], values[:, r, j])
@@ -90,18 +105,20 @@ def test_zero_certificate_budget_depends_on_taxon_order(
     monkeypatch.setattr(composition, "COVARIANCE_INTEGER_WORK_BUDGET", 0)
     monkeypatch.setattr(composition, "COVARIANCE_EXACT_ZERO_WORK_BUDGET", 12)
     values = np.array([[0, 2, 2], [2, 0, 0], [4, 2, 2], [2, 4, 4]], dtype=float) / 16
+    values = np.column_stack([values, 1 - values.sum(axis=1)])
+    assert (values >= 0).all() and (values.sum(axis=1) == 1).all()
     assert _sample_covariance(values[:, 0], values[:, 1]) == 0
     assert _sample_covariance(values[:, 0], values[:, 2]) == 0
     status = np.full((4, 1), "valid")
     original = _by_identity(
         composition.conditioned_draw_covariance(
-            values[:, None, :], status, ["a", "b", "c"]
+            values[:, None, :], status, ["a", "b", "c", "other"]
         ),
         ("north",),
     )
     reordered = _by_identity(
         composition.conditioned_draw_covariance(
-            values[:, None, [0, 2, 1]], status, ["a", "c", "b"]
+            values[:, None, [0, 2, 1, 3]], status, ["a", "c", "b", "other"]
         ),
         ("north",),
     )
