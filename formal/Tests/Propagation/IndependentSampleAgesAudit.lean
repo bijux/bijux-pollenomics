@@ -1,0 +1,2 @@
+import Pollenomics.Propagation.OnsetLag
+#print axioms Pollenomics.OnsetLag.independent_sample_ages

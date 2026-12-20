@@ -2066,3 +2066,9 @@ chronology, geographic or rights admission. A claim outside the documented
 bounded representation is refused, not certified.
 
 The binary grouping checker proves finite integer uniqueness under explicit fit and strict preconditioned separation bounds. Its LandClim consumer independently binds represented rows and witnesses to the retained source archive; this is not a verified Python-to-Lean refinement, authentication of the historical transformation, or validation of ecological group semantics.
+
+The onset-lag checker certifies exact integer endpoint differences, attainable
+lag support, possible reversal and universal scenario-limit claims for supplied
+brackets. The source consumer and its assumptions are described in
+`docs/development/synthetic-onset-lags.md`; Python remains responsible for
+source identity, sample-age reduction and request transport.
