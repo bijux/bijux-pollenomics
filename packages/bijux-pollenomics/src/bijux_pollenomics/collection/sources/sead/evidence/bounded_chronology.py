@@ -12,6 +12,7 @@ from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
 from bijux_pollenomics.core.text import clean_optional_text
 
 from .claims import build_sead_chronology_claim_bundle_from_snapshot
+from .native_chronology_projection import validate_native_chronology_projection
 from .normalization.chronology_claims import (
     CHRONOLOGY_CLAIM_SPECS,
     normalize_sead_chronology_claims,
@@ -132,10 +133,23 @@ def _validate_claims(
     count = bundle.get("claim_count")
     if not isinstance(rows, list) or type(count) is not int or count != len(rows):
         raise ValueError("SEAD bounded chronology claim count is inconsistent")
+    if bundle.get("selection_policy") != {
+        "rule_version": "sead-retain-all-source-chronologies-v1",
+        "posture": "retain_all_without_preferred_model",
+    }:
+        raise ValueError("SEAD bounded chronology selection policy is inconsistent")
+    if bundle.get("propagation_status") != "refused" or bundle.get(
+        "propagation_reason_code"
+    ) not in {
+        "source_classification_not_accepted",
+        "observation_relations_not_captured",
+    }:
+        raise ValueError("SEAD bounded chronology propagation posture is inconsistent")
     types = {kind: table for _, kind, _, table in CHRONOLOGY_CLAIM_SPECS}
     row_keys = {kind: row_key for row_key, kind, _, _ in CHRONOLOGY_CLAIM_SPECS}
     source_keys = {kind: key for _, kind, key, _ in CHRONOLOGY_CLAIM_SPECS}
     identities: set[str] = set()
+    native_identities: set[tuple[str, str]] = set()
     counters: dict[str, Counter[str]] = {
         field: Counter()
         for field in (
@@ -239,6 +253,14 @@ def _validate_claims(
             )
         if stable_id != rebuilt_id:
             raise ValueError("SEAD bounded chronology source identity differs")
+        native_identity = (types[kind], stable_id)
+        if native_identity in native_identities:
+            raise ValueError("SEAD bounded chronology native identity is duplicated")
+        native_identities.add(native_identity)
+        if "source_native_row" in row:
+            validate_native_chronology_projection(
+                kind, source_keys[kind], stable_id, row["source_native_row"], source_row
+            )
         subject_type, subject_id = sead_claim_subject(
             kind,
             source_row,
