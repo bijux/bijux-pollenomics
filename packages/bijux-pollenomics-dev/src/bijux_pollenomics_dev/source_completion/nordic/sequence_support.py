@@ -55,6 +55,21 @@ def _sha(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _read_json(
+    repository: Path,
+    relative: Path,
+    inputs: dict[str, str],
+    expected: str | None,
+    message: str,
+) -> Any:
+    """Parse precisely the bytes whose identity is recorded and checked."""
+    body = (repository / relative).read_bytes()
+    digest = hashlib.sha256(body).hexdigest()
+    _require(expected is None or digest == expected, message)
+    inputs[str(relative)] = digest
+    return json.loads(gzip.decompress(body) if relative.suffix == ".gz" else body)
+
+
 def _decimal(value: Any) -> Decimal | None:
     if isinstance(value, bool) or not isinstance(value, (int, float, str)):
         return None
@@ -110,15 +125,13 @@ def _cohort(
     repository: Path, inputs: dict[str, str]
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any], dict[str, Any]]:
     def read(relative: Path, expected: str | None = None) -> Any:
-        path = repository / relative
-        digest = _sha(path)
-        _require(
-            expected is None or digest == expected,
+        return _read_json(
+            repository,
+            relative,
+            inputs,
+            expected,
             f"Cohort identity differs: {relative}",
         )
-        inputs[str(relative)] = digest
-        body = path.read_bytes()
-        return json.loads(gzip.decompress(body) if path.suffix == ".gz" else body)
 
     parent = read(NORDIC / "input-manifest.json")
     swedish = read(SWEDISH / "input-manifest.json")
@@ -166,14 +179,13 @@ def _cohort(
 def _surfaces(
     repository: Path, parent: dict[str, Any], inputs: dict[str, str]
 ) -> tuple[dict[str, Any], Callable[[str], Iterator[dict[str, Any]]]]:
-    path = repository / RELATIONAL / "manifest.json"
-    digest = _sha(path)
-    _require(
-        digest == parent["neotoma_relational_sha256"]["manifest.json"],
+    manifest = _read_json(
+        repository,
+        RELATIONAL / "manifest.json",
+        inputs,
+        parent["neotoma_relational_sha256"]["manifest.json"],
         "Relational cohort closure differs",
     )
-    inputs[str(RELATIONAL / "manifest.json")] = digest
-    manifest = json.loads(path.read_text())
     _require(
         manifest["source_snapshot_id"] == SOURCE_SNAPSHOT
         and manifest["build_id"] == RELATIONAL_BUILD,
@@ -184,13 +196,13 @@ def _surfaces(
         total = 0
         for part in manifest["surfaces"][name]["parts"]:
             relative = RELATIONAL / part["path"]
-            source = repository / relative
-            _require(
-                _sha(source) == part["sha256"],
+            document = _read_json(
+                repository,
+                relative,
+                inputs,
+                part["sha256"],
                 f"Native source digest differs: {relative}",
             )
-            inputs[str(relative)] = part["sha256"]
-            document = json.loads(source.read_text())
             _require(
                 len(document["rows"]) == part["row_count"], "Native part count differs"
             )
@@ -409,9 +421,9 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     swedish_raw: dict[str, dict[str, Any]] = {}
     for filename, expected in swedish["swedish_source_sha256"].items():
         relative = RAW / filename
-        _require(_sha(repository / relative) == expected, "Swedish raw source differs")
-        inputs[str(relative)] = expected
-        document = json.loads((repository / relative).read_text())
+        document = _read_json(
+            repository, relative, inputs, expected, "Swedish raw source differs"
+        )
         for record in document["rows"]:
             site = record["site"]
             for sample in (
