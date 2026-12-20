@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2090](https://github.com/bijux/bijux-pollenomics/pull/2090) — Swedish common denominator sensitivity
+
+- Certify represented shared-label denominator thresholds and attaining counterexamples against the retained lake rosters.
+- Complete [#1310](https://github.com/bijux/bijux-pollenomics/issues/1310); retain source, taxon-label and executable-bridge qualifications.
+
 ### [#2089](https://github.com/bijux/bijux-pollenomics/pull/2089) — spatial score enclosures
 
 - Enclose both represented prediction axes and propagate directed bounds through score means and pairwise comparisons.

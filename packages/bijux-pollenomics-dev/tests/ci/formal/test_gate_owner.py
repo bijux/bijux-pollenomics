@@ -3636,3 +3636,24 @@ def test_source_owner_deletion_is_selected_and_routed() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
             changed
         )
+
+
+def test_swedish_denominator_support_routes_owned_inputs() -> None:
+    """Run the certificate when its source, checker or input owners change."""
+    test = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_denominator_support.py"
+    paths = _workflow_paths()
+    for path in (
+        test,
+        "formal/Pollenomics/Statistics/DenominatorEnvelope.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_denominator_support/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_denominator_support/solver.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_lake_trajectory.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/__init__.py",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+        "docs/report/countries/sweden/observed-pollen-trajectory/report.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-53995.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-54001.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert test in gate.CONSUMER_ARGS

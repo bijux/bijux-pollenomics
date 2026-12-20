@@ -1,5 +1,52 @@
 # Formal proof workspace
 
+## Common Swedish pollen denominators
+
+`swedish_denominator_support.source.inspect_source` reconstructs the pinned
+native sample and age rosters for the two represented lakes, reconciles each
+window with the prepared counts and trajectory report, and checks every
+originally qualifying row with the denominator-envelope checker. The optional
+`selected_labels` argument supplies one shared panel for both lakes and both
+windows; a zero denominator is reported as unavailable. The existing published
+report is not changed. Call the function with a repository `Path` and the path
+to the compiled `denominator-envelope-checker`.
+
+For the pinned report and its 164 represented extra labels, four of ten
+originally qualifying transition/threshold rows retain both site directions
+and thresholds for every common panel; the other six have checked attainable
+counterexamples. The other 38 rows were already unqualified and are retained
+as such. For the Alnus transition from bin 2 to bin 1, adding only the reported
+Corylus label to the shared base panel reverses the represented BOKE direction
+while the BUS direction remains negative. This is a conditional denominator
+sensitivity of these source windows, not a reconstructed ecological reversal.
+
+For an oriented increase, the checker uses positive starting denominators A, B,
+fixed taxon counts p, q and a positive rational threshold n/d. It checks the
+integer inequality `d*q*A - d*p*B >= n*A*B`. For each possible first
+denominator A, an envelope bounds the second denominator B from above. The
+checker validates the initial state, both include/exclude transitions for
+all represented labels, and the final inequality at every envelope state.
+Increasing B can only decrease the cleared margin at fixed positive A, so the
+inductively checked envelope proves the inequality for every represented
+common subset, including when its entries overapproximate attainable states.
+A failed decision instead supplies one exact Boolean mask, whose endpoint and
+failure are independently checked. Decreases are oriented by swapping the two
+windows. The source host reports each such same-mask difference at both lakes;
+different site counterexamples need not be a single joint counterexample.
+
+The observed native-label convention assigns no reported count where a label
+is absent from a sample; this is not biological absence. The conclusion is
+conditional on represented samples, point ages, taxon labels and a fixed common
+panel. An additional-label key is the exact reported `variablename` spelling;
+the host does not reconcile taxon identifiers, synonyms or sample context
+across occurrences. It does not independently verify sources, ages or taxonomic
+identity.
+Lean verifies the represented integer certificate and mask, not Python source
+parsing, report reconciliation, rational encoding or executable custody.
+The host checks byte identities and rereads source and owner files after the
+analysis, which is not an atomic snapshot or a change-and-restore guarantee.
+An unchanged report is not evidence that a different source cohort is covered.
+
 ## Conditional bounded population moments
 
 A finite nonnegative weighted law with positive total weight and represented

@@ -41,6 +41,21 @@ class Audit:
 
 AUDITS = (
     Audit(
+        "Tests/Statistics/DenominatorEnvelopePassAudit.lean",
+        "Pollenomics.DenominatorEnvelope.passCheck_sound",
+        "denominator-envelope-pass-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/DenominatorEnvelopeFailAudit.lean",
+        "Pollenomics.DenominatorEnvelope.failCheck_sound",
+        "denominator-envelope-fail-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/DenominatorEnvelopeStepAudit.lean",
+        "Pollenomics.DenominatorEnvelope.stepCheck_sound",
+        "denominator-envelope-step-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/DeletionFiniteWeightingAudit.lean",
         "Pollenomics.OwnerDeletion.finite_mass_weighting",
         "deletionfiniteweighting-axioms.txt",
@@ -2296,6 +2311,7 @@ AUDITS = (
 )
 
 CONSUMER_ARGS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_denominator_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_deletion.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_synthetic_onset_lags.py",
@@ -2590,6 +2606,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "denominator-envelope-checker",
+        "Pollenomics.Commands.Statistics.DenominatorEnvelope",
+        "BIJUX_LRA_DENOMINATOR_ENVELOPE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_swedish_denominator_support",
+                "test_source_common_denominator_certificates",
+            ),
+        ),
+    ),
     Checker(
         "owner-deletion-checker",
         "Pollenomics.Commands.Methods.REVEALS.OwnerDeletion",
