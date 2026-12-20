@@ -5,12 +5,11 @@ import shutil
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.swedish_site_identity import distance_km
-
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.site_correspondence import (
     SOURCES,
     inspect,
 )
+from bijux_pollenomics_dev.source_completion.swedish_site_identity import distance_km
 
 ROOT = Path(__file__).resolve().parents[5]
 
