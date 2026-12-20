@@ -779,3 +779,40 @@ def test_contract_rejects_duplicate_authored_keys(tmp_path: Path) -> None:
     path.write_text(duplicate)
     with pytest.raises(ContractError, match="duplicate contract key"):
         load_contract(path)
+
+
+def test_workflow_selection_and_recorded_science_inventory_cover_core_file(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.provenance.gates import build_product_gate_specification
+    from bijux_pollenomics_dev.ci.path_selection import main
+
+    path = "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py"
+    changed = tmp_path / "changed-paths.txt"
+    result = tmp_path / "selection.json"
+    changed.write_text(path + "\n")
+    assert (
+        main(
+            [
+                "--contract",
+                str(CONTRACT_PATH),
+                "--changed-paths-file",
+                str(changed),
+                "--output",
+                str(result),
+            ]
+        )
+        == 0
+    )
+    impact = json.loads(result.read_text())
+    assert "science" in impact["selected_gates"]
+    inventory = build_product_gate_specification(REPO_ROOT, "science")
+    assert path in inventory.input_paths
+    workflow = yaml.load(WORKFLOW_PATH.read_text(), Loader=yaml.BaseLoader)
+    command = next(
+        step["run"]
+        for step in workflow["jobs"]["impact"]["steps"]
+        if step.get("id") == "select"
+    )
+    assert "--changed-paths-file" in command
+    assert "bijux_pollenomics_dev.ci.path_selection" in command
