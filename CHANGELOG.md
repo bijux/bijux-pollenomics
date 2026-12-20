@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2072](https://github.com/bijux/bijux-pollenomics/pull/2072) — LandClim taxon grouping certificates
+
+- Certify unique represented binary taxon groupings across 25 retained windows and replay printed standard-error arithmetic.
+- Complete [#1330](https://github.com/bijux/bijux-pollenomics/issues/1330); retain the stated tolerance, source, ecological and correlation-model limits.
+
 ### [#2071](https://github.com/bijux/bijux-pollenomics/pull/2071) — paired figure-loss sensitivity
 
 - Bound paired absolute losses under shared rounded observations and a declared omitted-label model.
