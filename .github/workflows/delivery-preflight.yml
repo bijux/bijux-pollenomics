@@ -3,6 +3,12 @@ name: delivery preflight tests
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/shared_ppe/**'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/shared_ppe/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_age_ppe/moments.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_ppe_dependence/calculation.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/abborrtjarnen_ppe_dependence/sources.py'
+      - 'docs/development/shared-ppe-correlation-certificates.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/forward_identifiability/**'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/forward_identifiability/**'
       - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/forward.py'
@@ -205,6 +211,7 @@ jobs:
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
           packages/bijux-pollenomics-dev/tests/lra_validation/forward_identifiability
+          packages/bijux-pollenomics-dev/tests/lra_validation/shared_ppe
           packages/bijux-pollenomics-dev/tests/lra_validation/bacon_energy
           packages/bijux-pollenomics-dev/tests/source_completion/nordic_joint_cover_analysis
           packages/bijux-pollenomics-dev/tests/lra_validation/gpm_scaling
