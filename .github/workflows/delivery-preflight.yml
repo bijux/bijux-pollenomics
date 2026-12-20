@@ -3,6 +3,14 @@ name: delivery preflight tests
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/reveals_profile_comparison/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/reveals_profile_comparison/**'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/multisite.py'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/publication.py'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/publication.py'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py'
+      - 'packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_panel/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/swedish_panel/**'
       - 'docs/report/pollen-reconstruction/swedish-direct-pollen/**'
@@ -105,6 +113,7 @@ jobs:
           -o cache_dir=artifacts/delivery-preflight-pytest-cache
           --basetemp=artifacts/delivery-preflight-pytest
           packages/bijux-pollenomics-dev/tests/ci/test_delivery_preflight.py
+          packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/reveals_profile_comparison
           packages/bijux-pollenomics-dev/tests/source_completion/development_selection/test_stability.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_predictions.py
           packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/spatial_field_forward/test_producer.py
