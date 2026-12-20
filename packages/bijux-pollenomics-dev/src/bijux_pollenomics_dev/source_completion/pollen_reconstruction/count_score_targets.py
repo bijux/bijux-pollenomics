@@ -12,6 +12,9 @@ from math import comb
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics_dev.source_completion.pollen_age_support import (
+    abborrtjarne_membership as ledger,
+)
 from bijux_pollenomics_dev.source_completion.pollen_age_support.depth_order import (
     abborrtjarne_prediction_sensitivity as source,
 )
@@ -150,11 +153,11 @@ def support_counts(payload: bytes, cohort: bytes) -> dict[str, dict[str, int]]:
 
 def term_removal(contents: dict[Path, bytes]) -> dict[str, Any]:
     """Find exact conditional loss margins on a shared ordered chronology."""
-    rows, samples = source._support(contents[source.ledger.SUPPORT])
+    rows, samples = source._support(contents[ledger.SUPPORT])
     counts = source._native_counts(source._json(contents[source.RAW]), rows)
     predictions, _ = source._predictions(
         source._json(contents[source.PREDICTIONS]),
-        source._json(contents[source.ledger.CONFIG]),
+        source._json(contents[ledger.CONFIG]),
     )
     bins = tuple(
         AgeBin(str(b), Decimal(b * 500), Decimal((b + 1) * 500)) for b in source.BINS
