@@ -128,6 +128,7 @@ def test_boolean_default_is_refused_but_absent_default_keeps_alternative(
     selection = select_source_chronology([claim])
     # Graft the producer's claim onto the independently valid event identities.
     event_claim = {**claim, **_chronology()}
+    event_claim["subject_id"] = event_claim["source_record_id"]
     result = _derive(chronologies=[event_claim])
     orphan = [
         row

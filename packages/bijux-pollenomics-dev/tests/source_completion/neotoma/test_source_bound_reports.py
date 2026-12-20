@@ -193,12 +193,16 @@ def test_native_cli_preserves_exact_arguments_return_argv_and_report_bytes(
     original_argv = sys.argv
 
     def retained_main() -> int:
-        assert sys.argv[1:5] == [
+        expected_arguments = [
             "--workbook",
             str(directory / case.workbook),
             "--raw-part",
             str(repository / case.raw),
         ]
+        if descriptor == native.BASE_DESCRIPTOR:
+            expected_arguments[:0] = ["--repository", str(repository)]
+        assert sys.argv[1:-2] == expected_arguments
+        assert sys.argv[-2] == "--output"
         raw = Path(sys.argv[-1])
         raw.mkdir()
         (raw / "report.json").write_bytes(wire)

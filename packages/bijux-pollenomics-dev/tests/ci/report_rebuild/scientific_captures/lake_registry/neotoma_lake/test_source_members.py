@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -99,9 +100,14 @@ def invoke(
 ) -> None:
     """Exercise only the role seam; complete transport authentication stays separate."""
     members: dict[str, Any] = {name: {"sha256": "a" * 64, "bytes": 0} for name in ROLES}
-    result = selected
-    monkeypatch.setattr(subject, "validate_capsule", lambda *args: result)
-    subject.validate_members(repository, repository / PREFIX, members)
+    result = SimpleNamespace(detached=selected)
+
+    def descriptor(root: Path, prefix: str, entries: dict[str, Any]) -> Any:
+        assert root == repository and prefix == PREFIX and entries is members
+        return result
+
+    monkeypatch.setattr(subject, "validated_descriptor", descriptor)
+    assert subject.validate_members(repository, repository / PREFIX, members) is result
 
 
 def test_exact_roles_include_previously_omitted_controllers(
@@ -146,7 +152,7 @@ def test_existing_transport_failure_is_not_rescued(
     def refused(*args: object) -> object:
         raise refusal
 
-    monkeypatch.setattr(subject, "validate_capsule", refused)
+    monkeypatch.setattr(subject, "validated_descriptor", refused)
     members: dict[str, Any] = {name: {"sha256": "a" * 64, "bytes": 0} for name in ROLES}
     with pytest.raises(ReportRebuildError) as caught:
         subject.validate_members(tmp_path, tmp_path / PREFIX, members)
@@ -165,6 +171,10 @@ def test_declared_foreign_control_or_document_is_not_admitted(
         name: {"sha256": "a" * 64, "bytes": 0} for name in ROLES | {foreign}
     }
     selected = frozenset(members)
-    monkeypatch.setattr(subject, "validate_capsule", lambda *args: selected)
+    monkeypatch.setattr(
+        subject,
+        "validated_descriptor",
+        lambda *args: SimpleNamespace(detached=selected),
+    )
     with pytest.raises((ReportRebuildError, ValueError)):
         subject.validate_members(tmp_path, tmp_path / PREFIX, members)
