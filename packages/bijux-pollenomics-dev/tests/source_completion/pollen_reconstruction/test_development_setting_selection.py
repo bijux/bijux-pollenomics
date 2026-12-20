@@ -351,6 +351,22 @@ def world(root: Path) -> Json:
     return protocol
 
 
+def test_synthetic_reader_refuses_changed_maintained_source_digest(
+    tmp_path: Path,
+) -> None:
+    original_policy = deepcopy(POLICY)
+    protocol = world(tmp_path / "inputs")
+    source = next(
+        row
+        for row in protocol["maintained_sources"]
+        if row["path"].endswith("/lra_validation/splits.py")
+    )
+    source["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="Declared saved input changed"):
+        READER["load"](ROOT, protocol)
+    assert POLICY == original_policy
+
+
 def test_complete_saved_reader_and_fifteen_freezes_precede_outer_decode(
     tmp_path: Path,
 ) -> None:
