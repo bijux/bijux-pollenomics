@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2067](https://github.com/bijux/bijux-pollenomics/pull/2067) — SEAD method and bibliography context
+
+- Qualify the retained Troitski method and imported bibliography record, preserving unresolved edition and calendar conventions.
+- Complete [#1743](https://github.com/bijux/bijux-pollenomics/issues/1743); test ceramic context through source-evidence admission without asserting a pollen event.
+
 ### [#2066](https://github.com/bijux/bijux-pollenomics/pull/2066) — parameter correspondence margins
 
 - Certify represented parameter comparisons with exact rational bounds and report inclusion and excluded-competitor margins with units and ties.
