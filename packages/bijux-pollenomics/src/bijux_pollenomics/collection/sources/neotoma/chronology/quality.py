@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from ..relational.chronology import require_neotoma_point_age
+from ..relational.chronology import age_temporal_posture, require_neotoma_point_age
 from ..relational.identifiers import digest
 from .source_support import (
     _OWNER_FIELDS,
@@ -29,7 +29,7 @@ SOURCE_PROFILE: dict[str, Any] = {
         "https://open.neotomadb.org/dbschema/tables/chroncontrols.html",
     ],
     "reliable_age_bound_source": "https://open.neotomadb.org/manual/chronology-age-related-tables-1.html#chronologies",
-    "interpretation": "Source assignment spacing, reversals and declared support only; no hiatus, calibrated precision, fitted model extrapolation or ecological event is inferred.",
+    "interpretation": "Source assignment spacing, reversals and declared support only. Validated signed native calendar points may be described even when negative BP is analytically refused; no hiatus, calibrated precision, fitted model extrapolation or ecological event is inferred.",
     "eligibility_changed": False,
     "chronology_selected": False,
 }
@@ -58,6 +58,57 @@ def _point(claim: Row) -> tuple[int | float | None, str]:
     point, reason = _number(claim.get("source_age_value"), "source_point_age")
     if reason:
         return None, reason
+    if (
+        claim.get("comparability_status") == "refused"
+        and claim.get("admission_reason") == "negative_bp"
+        and claim.get("source_age_type") in _CALENDAR_BP_TYPES
+        and claim.get("source_age_unit") == "year"
+    ):
+        if (
+            claim.get("refusal_reason") != "negative_bp"
+            or claim.get("younger_bp") is not None
+            or claim.get("older_bp") is not None
+        ):
+            return None, "source_signed_refusal_posture_inconsistent"
+        native = claim.get("source_payload")
+        if not isinstance(native, Mapping) or any(
+            claim.get(projected) != native.get(original)
+            for projected, original in (
+                ("source_age_type", "agetype"),
+                ("source_age_value", "age"),
+                ("source_age_younger", "ageyounger"),
+                ("source_age_older", "ageolder"),
+            )
+        ):
+            return None, "source_point_native_payload_mismatch"
+        younger = claim.get("source_age_younger")
+        older = claim.get("source_age_older")
+        try:
+            require_neotoma_point_age(
+                native.get("age"),
+                younger_bp=native.get("ageyounger"),
+                older_bp=native.get("ageolder"),
+                allow_negative_bp=True,
+            )
+            signed_point = require_neotoma_point_age(
+                point, younger_bp=younger, older_bp=older, allow_negative_bp=True
+            )
+        except ValueError as error:
+            return None, f"source_point_{error}"
+        native_posture = age_temporal_posture(native)
+        if (
+            native_posture["reason_code"] != "negative_bp"
+            or claim.get("calibration_status") != native_posture["calibration_status"]
+        ):
+            return None, "source_negative_bp_reason_inconsistent"
+        if not any(
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and value < 0
+            for value in (signed_point, younger, older)
+        ):
+            return None, "source_negative_bp_reason_inconsistent"
+        return signed_point, "finite_signed_source_point_analytically_refused"
     if claim.get("comparability_status") != "comparable":
         return None, "source_calendar_comparability_not_admitted"
     if (
@@ -425,7 +476,7 @@ def assess_neotoma_chronology_quality(
                 "maximum_positive_adjacent_point_age_gap_bp": max(positive_gaps)
                 if positive_gaps
                 else None,
-                "point_spacing_scope": "finite_admitted_calendar_points_in_this_source_profile_not_chronological_precision",
+                "point_spacing_scope": "finite_native_calendar_points_in_this_source_profile_not_analytical_admission_or_chronological_precision",
                 "age_reversal_pairs": reversals,
                 "reliable_age_bounds_status": bound_status,
                 "point_claim_ids_outside_reliable_age_bounds": sorted(outside_bounds),
