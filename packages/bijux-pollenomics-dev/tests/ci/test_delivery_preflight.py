@@ -1289,3 +1289,31 @@ def test_workflow_routes_pollen_owner_core_resampling() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_nordic_joint_cover_faces() -> None:
+    """Route the exact face, source reader and pinned represented cells."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/nordic_joint_cover_analysis"
+    for changed in (
+        f"{selected}/test_optimizer_face.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover_analysis/face.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_joint_cover.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py",
+        "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
+        "docs/development/nordic-joint-cover-faces.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2078](https://github.com/bijux/bijux-pollenomics/pull/2078) — Nordic joint-cover optimizer faces
+
+- Characterize optimizer weight and support uniqueness, and evaluate declared weight constraints and input envelopes.
+- Complete [#1594](https://github.com/bijux/bijux-pollenomics/issues/1594); retain source, feasible-domain and scientific interpretation limits.
+
 ### [#2077](https://github.com/bijux/bijux-pollenomics/pull/2077) — pollen owner and core resampling
 
 - Derive and exercise finite clumped-grain, nonuniform owner and physical-core block sensitivity laws.
