@@ -1136,3 +1136,31 @@ def test_workflow_routes_common_chronology_support() -> None:
             test_path in step.get("run", "")
             for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
         )
+
+
+def test_workflow_routes_paired_figure_sensitivity() -> None:
+    """Route both retained source identities and the shared-observation model."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_paired_figure_sensitivity.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/paired_figure_sensitivity.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py",
+        "reports/science/vegetation-reference/southern-sweden-figure/printed-labels.csv",
+        "reports/science/vegetation-reference/southern-sweden-figure/report.json",
+        "docs/development/paired-figure-sensitivity.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
