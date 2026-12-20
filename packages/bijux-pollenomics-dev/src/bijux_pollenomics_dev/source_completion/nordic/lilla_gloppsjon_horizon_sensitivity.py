@@ -41,7 +41,10 @@ def target_vectors(
     pooled = {taxon: Fraction(sum(s[taxon] for s in samples), total) for taxon in taxa}
     equal = {
         taxon: sum(
-            (Fraction(sample[taxon], n) for sample, n in zip(samples, sample_totals)),
+            (
+                Fraction(sample[taxon], n)
+                for sample, n in zip(samples, sample_totals, strict=True)
+            ),
             Fraction(),
         )
         / len(samples)
