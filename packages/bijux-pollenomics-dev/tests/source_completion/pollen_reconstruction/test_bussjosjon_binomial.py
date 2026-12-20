@@ -110,8 +110,8 @@ def test_compiled_checker_accepts_source_law_and_refuses_tampering(
     }
     for bad in (
         {**request, "masses": [masses[0] + 1, *masses[1:]]},
-        {**request, "inclusiveTail": request["inclusiveTail"] + 1},
-        {**request, "strictTail": request["strictTail"] + 1},
+        {**request, "inclusiveTail": sum(masses[52:]) + 1},
+        {**request, "strictTail": sum(masses[53:]) + 1},
         {**request, "success": probability.denominator + 1},
         {**request, "observed": 61},
     ):
