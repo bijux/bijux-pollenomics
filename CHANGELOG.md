@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2101](https://github.com/bijux/bijux-pollenomics/pull/2101) — LandClim edition group evidence
+
+- Preserve release-specific group membership, partial constituents and units, with a declared Juniperus alternative and conditional monotone calibration diagnostic.
+- Complete [#1016](https://github.com/bijux/bijux-pollenomics/issues/1016); retain unavailable cross-edition mapping and source-rights qualifications.
+
 ### [#2100](https://github.com/bijux/bijux-pollenomics/pull/2100) — shared PPE correlation certificates
 
 - Check rational primal and dual certificates for represented age-state objectives under one shared correlation, including simultaneous standardized perturbations.

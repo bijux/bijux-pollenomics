@@ -88,6 +88,8 @@ def test_refuses_mutated_normalized_landclim_i(
 
     def changed(content: str) -> object:
         source = json.loads(content)
+        if "features" not in source:
+            return source
         features = source["features"]
         index = next(
             i
