@@ -72,6 +72,14 @@ def inspect(snapshot: Path) -> dict[str, Any]:
         30605,
     }:
         raise ValueError("Dags Mosse chronology identity differs")
+    reference = chronologies[30604]
+    reference_controls = reference["chroncontrols"]
+    if (
+        reference["chronology"]["modelagetype"] != "Radiocarbon years BP"
+        or len(reference_controls) != 3
+        or len({row["chroncontrolid"] for row in reference_controls}) != 3
+    ):
+        raise ValueError("Referenced chronology control population differs")
     selected = chronologies[30605]
     controls = selected["chroncontrols"]
     if (
@@ -87,7 +95,22 @@ def inspect(snapshot: Path) -> dict[str, Any]:
         "default_flags": {
             key: row["chronology"]["isdefault"] for key, row in chronologies.items()
         },
-        "reference_control_count": len(chronologies[30604]["chroncontrols"]),
+        "reference_control_count": len(reference_controls),
+        "reference_controls": {
+            "control_types": [row["chroncontroltype"] for row in reference_controls],
+            "null_lab_numbers": sum(
+                (row.get("geochron") or {}).get("labnumber") is None
+                for row in reference_controls
+            ),
+            "null_geochron_ages": sum(
+                (row.get("geochron") or {}).get("geochronage") is None
+                for row in reference_controls
+            ),
+            "assays": {
+                lab: candidates(reference_controls, lab, age, error)
+                for lab, age, error, _ in ASSAYS
+            },
+        },
         "control_count": len(controls),
         "null_lab_numbers": sum(
             (row.get("geochron") or {}).get("labnumber") is None for row in controls

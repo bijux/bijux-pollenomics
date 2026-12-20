@@ -64,6 +64,15 @@ they are not independently established depths in the later Neotoma composite
 core or ROOTSI worksheet. These are conventional radiocarbon ages, not
 calibrated calendar ages or modeled pollen-sample ages.
 
+The complementary [Series I report](https://doi.org/10.1017/S0033822200006263),
+pp. 877–878, describes a 1980 Livingstone core and gives its depths relative
+to the then-present bog surface, after approximately 1 m of peat had previously
+been removed. The later [Series III report](https://doi.org/10.1017/S0033822200060057),
+p. 145, also references its 1982 samples to the then-present bog surface.
+These descriptions do not establish that the surface datum or sampled core
+was identical across campaigns, or supply a transformation to the Neotoma
+composite and workbook depths.
+
 | Laboratory ID | Source depth (cm) | Calculated midpoint (cm) | Radiocarbon age BP | δ13C (‰) | Material |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Lu-2106 | 503.5–506.5 | 505 | 7010 ± 70 | −29.9 | Coarse detritus gyttja, rootlets |
@@ -83,8 +92,14 @@ It identifies dataset 4011, site 3077 and collection unit 3884. The collection
 unit references chronology 30604; the separate chronology 30605 is labelled
 Giesecke et al. 2014 (MADCAP), with calibrated-BP model ages and 21 controls.
 Both chronology records assert the default flag, so that flag alone does not
-resolve the selection. All 21 geochronology laboratory-number fields in 30605
-are null. No published assay can be matched by laboratory ID in those 30605 controls.
+resolve the selection. The unit-referenced chronology 30604 has three controls:
+a core top and two pollen-biostratigraphic controls. All three have null
+geochronology laboratory numbers and raw geochronology ages, so none can be
+matched to the published assays by either field. A null field is unavailable
+evidence, not a negative physical match. The data are attributed to Göransson,
+the European Pollen Database and [Neotoma dataset 4011](https://doi.org/10.21233/2c89-ct63),
+under [Neotoma's data-use policy](https://www.neotomadb.org/data/data-use-and-embargo-policy).
+All 21 geochronology laboratory-number fields in 30605 are null. No published assay can be matched by laboratory ID in those 30605 controls.
 
 One 30605 control, 96590, records **6970 ± 70 radiocarbon years BP** at depth
 547.5 cm. Its raw age and symmetric error match Lu-2108 numerically, but its
