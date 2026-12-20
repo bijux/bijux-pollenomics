@@ -1005,3 +1005,36 @@ def test_workflow_routes_reveals_profile_comparison() -> None:
         selected in step.get("run", "")
         for step in document["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_positive_panel_law() -> None:
+    """Route the sample-law owner, retained roster and actual scorer control."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_positive_panel_law.py"
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/positive_panel_law.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/positive_panel_source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/variables.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py",
+        "docs/report/regions/nordic/direct-pollen/manifest.json",
+        "docs/report/regions/nordic/author-target-pollen/input-manifest.json",
+        "docs/report/regions/nordic/author-target-pollen/inputs/metadata-DK.json.gz",
+        "docs/report/regions/nordic/author-target-pollen/inputs/metadata-FI.json.gz",
+        "docs/report/regions/nordic/author-target-pollen/inputs/metadata-NO.json.gz",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
