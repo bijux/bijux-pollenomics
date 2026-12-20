@@ -22,6 +22,14 @@ def test_equal_sample_and_pooled_weights_answer_distinct_questions() -> None:
     assert equal == {"a": Fraction(9, 20), "b": Fraction(11, 20)}
 
 
+def test_unequal_hypothetical_duration_is_not_equal_sample_weighting() -> None:
+    _, equal = target_vectors([{"a": 10, "b": 0}, {"a": 0, "b": 10}], ("a", "b"))
+    # A declared 1:3 duration is a hypothetical control, not a source claim.
+    duration_weighted = {"a": Fraction(1, 4), "b": Fraction(3, 4)}
+    assert equal == {"a": Fraction(1, 2), "b": Fraction(1, 2)}
+    assert equal != duration_weighted
+
+
 @pytest.mark.parametrize(
     "samples",
     [[], [{"a": 0, "b": 0}], [{"a": True, "b": 1}], [{"a": 1}], [{"a": -1, "b": 2}]],
