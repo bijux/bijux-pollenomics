@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2099](https://github.com/bijux/bijux-pollenomics/pull/2099) — paired LOVE radius covariance
+
+- Preserve shared repeat identities and common valid populations when calculating cross-radius covariance and paired contrast uncertainty.
+- Complete [#1286](https://github.com/bijux/bijux-pollenomics/issues/1286); qualify the packaged example and historical replay boundary.
+
 ### [#2098](https://github.com/bijux/bijux-pollenomics/pull/2098) — Nordic sequence source-byte identity
 
 - Parse Nordic cohort, relational and Swedish source inputs from the bytes checked and recorded by the sequence reader.

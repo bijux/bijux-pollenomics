@@ -3811,3 +3811,30 @@ def test_cereal_screen_routes_modeled_sources_and_checker() -> None:
         "packages.bijux-pollenomics-dev.tests.source_completion.landclim_cereal_screen.test_source",
         "test_native_map_and_archive_with_compiled_cereal_checker",
     ) in checker.tests
+
+
+def test_paired_love_radius_sources_and_checker_are_routed() -> None:
+    """Keep the paired consumer and its represented-input checker together."""
+    selected = (
+        "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_paired_radius.py"
+    )
+    paths = _workflow_paths()
+    for changed in (
+        selected,
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/paired_radius.py",
+        "formal/Pollenomics/Methods/LOVE/PairedRadius.lean",
+        "formal/Tests/Methods/LOVE/PairedRadiusContrastAudit.lean",
+        "formal/Tests/Methods/LOVE/PairedRadiusSelectionAudit.lean",
+        "docs/development/love-paired-radius-covariance.md",
+    ):
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
+    assert selected in gate.CONSUMER_ARGS
+    checker = next(
+        item
+        for item in gate.CHECKERS
+        if item.binary == "love-finite-covariance-checker"
+    )
+    assert (
+        "packages.bijux-pollenomics-lra.tests.unit.reconstruction.test_paired_radius",
+        "test_actual_shared_love_result_and_real_gram_checker",
+    ) in checker.tests
