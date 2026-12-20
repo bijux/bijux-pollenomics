@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2071](https://github.com/bijux/bijux-pollenomics/pull/2071) — paired figure-loss sensitivity
+
+- Bound paired absolute losses under shared rounded observations and a declared omitted-label model.
+- Complete [#1596](https://github.com/bijux/bijux-pollenomics/issues/1596); retain source-use, rounding and unreported-label qualifications.
+
 ### [#2070](https://github.com/bijux/bijux-pollenomics/pull/2070) — Maher pollen score law
 
 - Derive the stabilized score branches, boundary atoms and closure effects with source-connected Maher and REVEALS controls.
