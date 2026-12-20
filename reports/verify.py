@@ -666,7 +666,12 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
                 directory == root / "reports/science"
                 and relative not in SOFTWARE_NOTICE_PAGES
             ):
-                validate_embedded_report(raw)
+                try:
+                    validate_embedded_report(raw)
+                except ValueError as error:
+                    raise ValueError(
+                        f"Scientific account {relative}: {error}"
+                    ) from error
                 accounts.add(relative)
     routes = load_routes()
     for relative, route in routes.items():
