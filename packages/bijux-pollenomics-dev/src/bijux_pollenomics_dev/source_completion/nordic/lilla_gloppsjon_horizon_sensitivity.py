@@ -188,6 +188,7 @@ def compare(repository: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Print the source-bound weighting sensitivity as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True, type=Path)
     args = parser.parse_args()
