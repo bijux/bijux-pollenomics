@@ -104,6 +104,50 @@ Python's witness construction and JSON transport are outside the Lean proof.
 No distinct-grain, biological, pollen-sum or chronology claim follows from a
 reported observation or sample total.
 
+## Common Swedish pollen bin-origin shifts
+
+The source-bound account `pollen_reconstruction.swedish_pollen_phase` reads
+both pinned native pollen datasets and their retained trajectory report. It
+retains 69 BUS and 52 BOKE sample owners, selected point ages, native and
+16-taxon counts, and the 48 ordered taxon/threshold comparisons. At zero shift
+it reconciles every site/window count and calls the maintained
+`swedish_lake_trajectory._pollen_status` for every retained decision. Shifted
+cells use separately implemented exact-integer host and Lean classifiers; the
+maintained consumer is not rerun on shifted inputs. The account is available
+on demand with `python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_pollen_phase REPOSITORY --checker CHECKER`.
+
+A single common shift p ranges over (−250,250] years. Native printed ages
+are encoded exactly in tenths of a year; every shifted window retains the
+original 500-year width and half-open sample-bin convention. The host supplies
+121 contiguous cells (lo, hi] and one bin per source sample in each cell. The
+checker validates the whole partition, each sample assignment and all 48
+status codes using exact count cross-products for both denominators and both
+thresholds. The checked theorem covers every monotone comparison cut against
+the integer boundaries, including the cut induced by any real shift in the
+domain: exactly one cell contains it, every represented sample has exactly the
+certified bin, and the cell's codes equal the checker classifier. Lean does
+not construct the real numbers or verify the host encoding. Equal threshold
+changes are included. Missing sample support, zero denominator support and weak effects are
+separate dispositions. A sample at a cut remains in the cell ending at that
+cut; no independent lake-specific shifts are admitted.
+
+In the represented source and this declared domain, the Alnus opposition for
+the 5000–5500 to 4500–5000 BP comparison holds on (−92.2,12.4] at the
+0.5-point threshold and (−92.2,8.8] at the 1-point threshold. At +9 years
+the stronger result is unavailable as an opposition. These are moving-window
+sensitivity statements, not probabilities or estimates of a real vegetation
+transition. Ages, chronology selection, taxonomic identity and source
+correctness are premises; no age uncertainty is propagated. Exact decimal
+phase arithmetic is not a proof of all binary64 shifted computations.
+
+The checker proves propositions about decoded integers, not source parsing,
+raw JSON duplicate-key handling, Python transport, executable custody or
+physical truth. Its parser is intended for trusted local input. The host
+resolves and hashes the checker, hashes its source and runtime owners and
+rereads source bytes and those identities after execution. Such endpoint checks
+are not atomic and cannot detect change followed by restoration. No retained
+published report is rewritten.
+
 ## Conditional bounded population moments
 
 A finite nonnegative weighted law with positive total weight and represented

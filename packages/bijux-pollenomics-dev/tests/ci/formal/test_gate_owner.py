@@ -3733,3 +3733,25 @@ def test_grouped_attenuation_sources_and_checker_are_routed() -> None:
         "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.grouped.test_attenuation",
         "test_retained_directional_checker_and_identity",
     ) in checker.tests
+
+
+def test_swedish_pollen_phase_routes_native_roster_and_checker() -> None:
+    """Keep the common-phase certificate bound to the maintained source owners."""
+    selected = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py"
+    paths = _workflow_paths()
+    for path in (
+        selected,
+        "formal/Pollenomics/Data/SwedishPollenPhase.lean",
+        "formal/Pollenomics/Commands/Data/SwedishPollenPhase.lean",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_pollen_phase.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_denominator_support/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_lake_trajectory.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/chronology.py",
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+        "docs/report/countries/sweden/observed-pollen-trajectory/report.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-53995.json",
+        "docs/report/pollen-reconstruction/swedish-direct-pollen/prepared/dataset-54001.json",
+    ):
+        assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
+    assert selected in gate.CONSUMER_ARGS
