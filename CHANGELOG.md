@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2108](https://github.com/bijux/bijux-pollenomics/pull/2108) — Bussjösjön chronology transfer custody
+
+- Record retained chronology controls and source descriptions without assigning unsupported donor ties or individual proxies.
+- Complete [#1759](https://github.com/bijux/bijux-pollenomics/issues/1759); retain the unresolved age-model and withheld-tie boundaries.
+
 ### [#2107](https://github.com/bijux/bijux-pollenomics/pull/2107) — shared propagation age scenarios
 
 - Certify finite common-age path witnesses and replay the retained synthetic scenario and policy roster.

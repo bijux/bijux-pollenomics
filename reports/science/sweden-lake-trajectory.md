@@ -34,6 +34,64 @@ establish the BP reference epoch or calibration curve/version, or convert
 the labels to calendar dates. A common bin label therefore does not by itself
 make pollen changes and nearby SEAD display intervals coeval observations.
 
+### What the Bussjösjön transfer record can identify
+
+The retained 1 April 2026 Neotoma download for Bussjösjön dataset **53995**,
+collection unit **39238** (`BUS`), contains one `LANDCLIM` chronology,
+**38418**. Its source note names Ageröds mosse as the source of transferred
+radiocarbon dates and Krageholmssjön as the source of lead-210 information.
+The note does not identify the matching donor record or the transfer mechanism
+for each control. It does not establish that the compared `Alnus` or `Plantago
+lanceolata` signal was used as a tie, or that any transfer was independent of
+it. A transfer is not, by itself, proof of circularity or of a shared Bökesjön
+clock.
+
+The retained chronology has **10** control records: eight labeled
+`Radiocarbon`, one `Lead-210` and one `Core top`. All ten have null source
+laboratory identifiers and raw geochronology ages. The eight radiocarbon-labeled
+rows have control-age values from **1645 to 6200** and declared younger/older
+limits spanning **1395 to 6450** on the model's stated calibrated-BP scale; the
+lead-210 row has control-age value **5**, with limits **0–10**. These are
+recipient chronology control fields, not identified donor measurements or a
+joint error distribution. Their raw source depth values and each row's limits
+are retained by the source-bound reader; the depth-unit and depth-datum
+interpretation and the individual transfer links are not independently
+established here. A null laboratory or geochronology field means unavailable,
+not zero or proof that a measurement never existed.
+
+A search for the original study located bibliographic descriptions of Regnéll
+(1989), *Vegetation and land use during 6000 years*, LUNDQUA Thesis 27, but did
+not obtain its full text or original correlation table. A later [student review
+by Schroeder (2019), p. 16](https://lup.lub.lu.se/luur/download?fileOId=8985529&func=downloadFile&recordOId=8985524#page=16)
+discusses pollen-stratigraphic correlation to regional dated profiles in the
+context of the two lakes. It is a secondary account: it does not identify the
+individual ties in the retained 2011 `LANDCLIM` chronology or establish its
+model lineage. The original source and its reuse terms remain to be checked; no
+thesis text or pollen table is reproduced here.
+
+Because the exact source tie choices, model inputs and shared errors are not
+identified, a re-fit with particular ties withheld is **not evaluated**. The
+prepared BUS input used by the fixed trajectory has no sample-level age bounds,
+and the control limits alone do not provide a justified joint age-error model.
+Obtain the original correlation and dated-control descriptions, an authenticated
+control-to-recipient mapping and its uncertainty, then assess whether a
+withheld-tie comparison is identifiable. This does not change the separate
+physical-core and historical-source questions. [Neotoma dataset 53995](https://doi.org/10.21233/PQFT-GY26)
+is attributed to Joachim Regnéll, the European Pollen Database and Neotoma
+under [Neotoma's data-use policy](https://www.neotomadb.org/data/data-use-and-embargo-policy).
+The retained [control reader](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/bussjosjon_chronology.py)
+hashes the represented Neotoma download, prepared BUS input and fixed trajectory
+report, checks their declared identities and emits the individual controls. Its
+input digests do not authenticate the Python runtime or prove source correctness.
+With those retained files available, run from the repository root:
+
+```sh
+mkdir -p artifacts/jobs
+PYTHONPATH=packages/bijux-pollenomics-dev/src \
+  .venv/bin/python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bussjosjon_chronology \
+  --repository . > artifacts/jobs/bussjosjon-chronology-controls.json
+```
+
 We also compared an equal-lake mean with a fraction pooled from the two
 lakes' counts. Each pooled numerator uses the matching pooled denominator;
 sample counts do not act as weights. Across 48 taxon, threshold and interval
