@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2073](https://github.com/bijux/bijux-pollenomics/pull/2073) — grouped pollen response bounds
+
+- Derive attaining grouped-cover bounds and separate minimax responses for declared absolute and relative losses.
+- Complete [#1622](https://github.com/bijux/bijux-pollenomics/issues/1622); retain hypothetical composition and source qualifications.
+
 ### [#2072](https://github.com/bijux/bijux-pollenomics/pull/2072) — LandClim taxon grouping certificates
 
 - Certify unique represented binary taxon groupings across 25 retained windows and replay printed standard-error arithmetic.
