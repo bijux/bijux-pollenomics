@@ -151,7 +151,7 @@ function pollenDepthGroupLabel(group) {
 function pollenObservationPlotHtml(x, y, marks, labels) {
   const text = value => escapeHtml(pollenDepthText(value));
   const ticks = (scale, low, high, middle) => scale.minimum === scale.maximum ? [[scale.minimum,middle]] : [[scale.minimum,low],[scale.maximum,high]];
-  return `<div class="source-diagram-plot" tabindex="0" role="region" aria-label="${text(labels.scrollLabel)}"><svg viewBox="0 0 640 300" width="640" style="max-width:100%;height:auto;background:white" role="img" aria-labelledby="${text(labels.titleId)} ${text(labels.descriptionId)}"><title id="${text(labels.titleId)}">${text(labels.title)}</title><desc id="${text(labels.descriptionId)}">${text(labels.description)}</desc><path d="M85,30V240H595" fill="none" stroke="#64748b"/>${ticks(x,85,585,335).map(([value,cx]) => `<text x="${cx}" y="256" text-anchor="middle" font-size="12">${text(value)}</text>`).join('')}${ticks(y,40,230,135).map(([value,cy]) => `<text x="78" y="${cy+4}" text-anchor="end" font-size="12">${text(value)}</text>`).join('')}<text x="335" y="281" text-anchor="middle" font-size="12">Reported value (${text(labels.unit)})</text><text transform="translate(18 135) rotate(-90)" text-anchor="middle" font-size="12">${text(labels.verticalLabel)}</text>${marks}</svg></div>`;
+  return `<p>Keyboard: use arrow keys to inspect observations; Escape returns to the plot.</p><div class="source-diagram-plot" tabindex="0" role="region" aria-label="${text(labels.scrollLabel)}. Use arrow keys to inspect observations; press Escape to return to the plot."><svg viewBox="0 0 640 300" width="640" style="max-width:100%;height:auto;background:white" role="group" aria-labelledby="${text(labels.titleId)} ${text(labels.descriptionId)}"><title id="${text(labels.titleId)}">${text(labels.title)}</title><desc id="${text(labels.descriptionId)}">${text(labels.description)}</desc><path d="M85,30V240H595" fill="none" stroke="#64748b"/>${ticks(x,85,585,335).map(([value,cx]) => `<text x="${cx}" y="256" text-anchor="middle" font-size="12">${text(value)}</text>`).join('')}${ticks(y,40,230,135).map(([value,cy]) => `<text x="78" y="${cy+4}" text-anchor="end" font-size="12">${text(value)}</text>`).join('')}<text x="335" y="281" text-anchor="middle" font-size="12">Reported value (${text(labels.unit)})</text><text transform="translate(18 135) rotate(-90)" text-anchor="middle" font-size="12">${text(labels.verticalLabel)}</text>${marks}</svg></div>`;
 }
 function pollenObservationSelection(ids) {
   return new Set(Array.isArray(ids) ? ids.filter(id => typeof id === 'string' && id.length) : []);
@@ -179,7 +179,7 @@ function pollenDepthGroupHtml(group, index = null, scales = null, selectedObserv
   const marks = shown.map(row => {
     const selected = selection.has(row.observation.observation_id);
     const label = `${selected ? 'Selected map-signal observation; ' : ''}${row.observation.observation_id}; sample ${row.sample}; reported value ${row.value} ${group.identity[4]}; source depth ${row.depth} (${group.depthProfile?.unit || 'unit not supplied'})`;
-    return `<g role="img" tabindex="0"${selected ? ' data-selected-observation="true"' : ''} aria-label="${text(label)}"><title>${text(label)}</title>${selected ? pollenObservationSelectionBox(x.position(row.value),[y.position(row.depth)]) : ''}<circle cx="${x.position(row.value)}" cy="${y.position(row.depth)}" r="4" fill="#0f172a" stroke="white" stroke-width="1"/></g>`;
+    return `<g role="img" tabindex="-1" data-source-observation="true"${selected ? ' data-selected-observation="true"' : ''} aria-label="${text(label)}"><title>${text(label)}</title>${selected ? pollenObservationSelectionBox(x.position(row.value),[y.position(row.depth)]) : ''}<circle cx="${x.position(row.value)}" cy="${y.position(row.depth)}" r="4" fill="#0f172a" stroke="white" stroke-width="1"/></g>`;
   }).join('');
   return `<figure style="margin:1rem 0"><figcaption><strong>${text(pollenSourceName(group))}</strong><br/>${text(pollenDepthGroupLabel(group))}<br/>Taxon grouping semantics: ${text(group.variable.source_semantics)}<br/>Denominator: ${text(group.identity[8])}; status: ${text(group.identity[9])}. ${shown.length} of ${total} individual source observations drawn; ${total-group.rows.length} lack numeric source depth; all remain in the table.${pollenObservationSelectionCaption(group.rows,shown,selection)}${qualification}</figcaption>${pollenObservationPlotHtml(x,y,marks,{titleId,descriptionId,title:'Native reported observation values versus source depth',description:'Individual source observations: depth increases downward and values rightward. Coincident observations stay separate. No ecological groups, vegetation reconstruction or calculated percentages.',unit:group.identity[4],verticalLabel:sourceDepthLabel(group.depthProfile),scrollLabel:"Scrollable native value-depth plot"})}</figure>`;
 }
@@ -195,4 +195,34 @@ function renderPollenDepthDiagram(tabs, selectedGroupKey = null, renderGroup = (
   if (selectedGroupKey !== null && !chosen) return unavailable('selected_native_source_group_not_available');
   const groupOptions = data.groups.map(group => `<option value="${escapeHtml(group.key)}"${group === chosen ? ' selected="selected"' : ''}>${escapeHtml(pollenDepthGroupLabel(group))}</option>`).join('');
   return `<section aria-label="Native observation diagrams">${summary}<label for="native-value-depth-group">Source observation group</label><select id="native-value-depth-group" data-pollen-depth-group="true" style="display:block;max-width:100%">${options.requireExplicitAnchor ? `<option value=""${chosen ? '' : ' selected="selected"'}>Choose a source observation group</option>` : ''}${groupOptions}</select>${chosen ? renderGroup(chosen,options.selectedObservationIds || []) : '<p>Choose a source observation group explicitly before drawing panels. No display anchor is inferred from the selected map signal.</p>'}</section>`;
+}
+
+
+// One sequential focus stop per plot; marks remain individually inspectable.
+function navigateSourceObservations(event) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const plot = target.closest('.source-diagram-plot');
+  if (!plot) return;
+  const marks = [...plot.querySelectorAll('[data-source-observation="true"]')];
+  const index = marks.indexOf(target.closest('[data-source-observation="true"]'));
+  if (target !== plot && index < 0) return;
+  if (event.key === 'Escape' && index >= 0) {
+    event.preventDefault();
+    plot.focus();
+    return;
+  }
+  if (!marks.length || !['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  let next;
+  if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = marks.length - 1;
+  else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index < 0 ? 0 : Math.min(index + 1, marks.length - 1);
+  else next = index < 0 ? marks.length - 1 : Math.max(index - 1, 0);
+  event.preventDefault();
+  marks[next].focus();
+}
+
+if (typeof globalThis.document?.addEventListener === 'function') {
+  globalThis.document.addEventListener('keydown', navigateSourceObservations);
 }

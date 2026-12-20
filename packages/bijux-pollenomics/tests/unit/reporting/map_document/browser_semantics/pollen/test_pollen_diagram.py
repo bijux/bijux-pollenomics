@@ -164,11 +164,11 @@ def test_actual_producer_decoder_and_native_svg_keep_source_ids_and_limits(
     ]
     document = ET.fromstring(output["html"])
     svg = document.find(".//svg")
-    assert svg is not None and svg.get("role") == "img"
+    assert svg is not None and svg.get("role") == "group"
     assert svg.find("title") is not None and svg.find("desc") is not None
     assert len(svg.findall("g")) == 1
     mark = svg.find("g")
-    assert mark is not None and mark.get("tabindex") == "0"
+    assert mark is not None and mark.get("tabindex") == "-1"
     assert "neotoma:observation:40:50:1" in str(mark.get("aria-label"))
     label = document.find("label")
     select = document.find("select")
