@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+from types import MappingProxyType
 from typing import Any
 
 REQUIRED_SURFACE_IDS = frozenset(
@@ -59,8 +61,12 @@ class ChangeImpactContract:
     schema_version: str
     digest: str
     gate_order: tuple[str, ...]
-    gates: dict[str, Gate]
+    gates: Mapping[str, Gate]
     surfaces: tuple[Surface, ...]
+
+    def __post_init__(self) -> None:
+        """Keep the selected gate policy bound to its original identity."""
+        object.__setattr__(self, "gates", MappingProxyType(dict(self.gates)))
 
     @property
     def available_gate_ids(self) -> tuple[str, ...]:
@@ -182,11 +188,21 @@ def _parse_surface(raw: object, *, gate_ids: frozenset[str]) -> Surface:
     return Surface(surface_id, paths, gates)
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate authored keys at every contract object depth."""
+    document: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in document:
+            raise ContractError(f"duplicate contract key: {key}")
+        document[key] = value
+    return document
+
+
 def load_contract(path: Path) -> ChangeImpactContract:
     """Load and fully validate the repository change-impact contract."""
     payload = path.read_bytes()
     try:
-        document = json.loads(payload)
+        document = json.loads(payload, object_pairs_hook=_unique_object)
     except json.JSONDecodeError as error:
         raise ContractError(f"invalid JSON in {path}: {error}") from error
     root = _required_mapping(document, field="contract")
@@ -213,6 +229,10 @@ def load_contract(path: Path) -> ChangeImpactContract:
     surfaces = tuple(
         _parse_surface(raw_surface, gate_ids=gate_ids) for raw_surface in raw_surfaces
     )
+    assigned = {gate for surface in surfaces for gate in surface.gates}
+    unassigned = set(gate_order) - assigned
+    if unassigned:
+        raise ContractError(f"declared gates have no surface: {sorted(unassigned)}")
     surface_ids = tuple(surface.surface_id for surface in surfaces)
     if len(set(surface_ids)) != len(surface_ids):
         raise ContractError("surface ids must be unique")
@@ -303,7 +323,7 @@ def select_changed_paths(
         paths_to_match = ()
         for surface in contract.surfaces:
             matched_surface_ids.add(surface.surface_id)
-            selected_gate_ids.update(surface.gates)
+        selected_gate_ids.update(contract.gate_order)
     else:
         for changed_path in paths_to_match:
             path_matched = False

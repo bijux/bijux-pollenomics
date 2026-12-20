@@ -510,3 +510,69 @@ def test_junit_attests_only_successful_reconciliation(
         with pytest.raises(ValueError):
             main()
         assert not junit.exists()
+
+
+@pytest.mark.parametrize("field", ["index", "count", "exit_code"])
+@pytest.mark.parametrize("in_plan", [False, True])
+def test_boolean_shard_identity_fields_are_refused(
+    tmp_path: Path, field: str, in_plan: bool
+) -> None:
+    paths = _receipts(tmp_path, count=1)
+    receipt = json.loads(paths[0].read_text())
+    plan = dict(receipt, collection_only=True, completed=[], outcomes=[])
+    plan_path = tmp_path / "plan.json"
+    if in_plan:
+        plan[field] = bool(plan[field])
+    else:
+        receipt[field] = bool(receipt[field])
+    paths[0].write_text(json.dumps(receipt))
+    plan_path.write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="must be an integer"):
+        verify_receipts(
+            paths,
+            count=1,
+            revision="accepted-revision",
+            expected_universe_file=plan_path,
+        )
+
+
+@pytest.mark.parametrize("in_plan", [False, True])
+@pytest.mark.parametrize("conflict_first", [False, True])
+def test_duplicate_json_names_are_refused_at_all_depths(
+    tmp_path: Path, in_plan: bool, conflict_first: bool
+) -> None:
+    paths = _receipts(tmp_path, count=1)
+    receipt = json.loads(paths[0].read_text())
+    plan = dict(receipt, collection_only=True, completed=[], outcomes=[])
+    plan_path = tmp_path / "plan.json"
+    target = plan_path if in_plan else paths[0]
+    target.write_text(json.dumps(plan if in_plan else receipt))
+    raw = target.read_text()
+    original = '"index": 0'
+    pair = '"index": 1, "index": 0' if conflict_first else '"index": 0, "index": 1'
+    assert original in raw
+    target.write_text(raw.replace(original, pair, 1))
+    if not in_plan:
+        plan_path.write_text(json.dumps(plan))
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        verify_receipts(
+            paths,
+            count=1,
+            revision="accepted-revision",
+            expected_universe_file=plan_path,
+        )
+
+
+def test_nested_duplicate_receipt_name_and_boolean_count_argument_refuse(
+    tmp_path: Path,
+) -> None:
+    paths = _receipts(tmp_path, count=1)
+    raw = paths[0].read_text()
+    assert '"phase": "setup"' in raw
+    paths[0].write_text(
+        raw.replace('"phase": "setup"', '"phase": "call", "phase": "setup"', 1)
+    )
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        verify_receipts(paths, count=1, revision="accepted-revision")
+    with pytest.raises(ValueError, match="count"):
+        verify_receipts(paths, count=True, revision="accepted-revision")

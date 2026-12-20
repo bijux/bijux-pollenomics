@@ -288,3 +288,93 @@ def _release_evidence_reruns_gates(stdout: str) -> bool:
 )
 def test_release_evidence_command_boundary(command: str, reruns_gates: bool) -> None:
     assert _release_evidence_reruns_gates(command) is reruns_gates
+
+
+def test_recorded_gate_resolves_distinct_test_paths_and_rejects_escapes() -> None:
+    from bijux_pollenomics.provenance.gates.specification import _gate_test_path
+    from bijux_pollenomics.provenance.release_evidence import ReleaseEvidenceError
+
+    assert _gate_test_path("../regression/test_first.py").endswith(
+        "/tests/regression/test_first.py"
+    )
+    assert _gate_test_path("../regression/test_second.py").endswith(
+        "/tests/regression/test_second.py"
+    )
+    assert _gate_test_path("core/test_time.py").endswith(
+        "/tests/unit/core/test_time.py"
+    )
+    for name in (
+        "",
+        "/tmp/test.py",
+        "../other/test.py",
+        "../regression/../unit/x",
+        "core//x",
+        "core/./x",
+        "core\\x",
+    ):
+        with pytest.raises(ReleaseEvidenceError, match="invalid recorded test path"):
+            _gate_test_path(name)
+
+
+def test_recorded_gate_checks_workspace_membership_before_source_paths(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.provenance.gates.specification import _source_pythonpath
+    from bijux_pollenomics.provenance.release_evidence import ReleaseEvidenceError
+
+    names = (
+        "bijux-pollenomics",
+        "bijux-pollenomics-dev",
+        "bijux-pollenomics-lra",
+        "pollenomics",
+    )
+    root_project = tmp_path / "pyproject.toml"
+    root_project.write_text('[tool.uv.workspace]\nmembers = ["packages/*"]\n')
+    for name in names:
+        package = tmp_path / "packages" / name
+        (package / "src").mkdir(parents=True)
+        (package / "pyproject.toml").write_text(f'[project]\nname = "{name}"\n')
+    assert _source_pythonpath(tmp_path).split(os.pathsep) == [
+        str(tmp_path / "packages" / name / "src") for name in names
+    ]
+    (tmp_path / "packages" / names[0] / "pyproject.toml").unlink()
+    with pytest.raises(ReleaseEvidenceError, match="workspace source membership"):
+        _source_pythonpath(tmp_path)
+    (tmp_path / "packages" / names[0] / "pyproject.toml").write_text(
+        f'[project]\nname = "{names[0]}"\n'
+    )
+    root_project.write_text(
+        '[tool.uv.workspace]\nmembers = ["packages/pollenomics", "packages/*"]\n'
+    )
+    with pytest.raises(ReleaseEvidenceError, match="member patterns differ"):
+        _source_pythonpath(tmp_path)
+    root_project.write_text(
+        '[tool.uv.workspace]\nmembers = ["packages/*"]\n'
+        'exclude = ["packages/bijux-pollenomics-lra"]\n'
+    )
+    with pytest.raises(ReleaseEvidenceError, match="exclusions are not approved"):
+        _source_pythonpath(tmp_path)
+
+
+def test_recorded_gate_specification_keeps_each_regression_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics.provenance.gates import specification
+
+    monkeypatch.setitem(
+        specification._GATE_TESTS,
+        "science",
+        (
+            "../regression/test_first.py",
+            "../regression/test_second.py",
+            "core/test_time.py",
+        ),
+    )
+    result = build_product_gate_specification(REPOSITORY_ROOT, "science")
+    for path in (
+        "packages/bijux-pollenomics/tests/regression/test_first.py",
+        "packages/bijux-pollenomics/tests/regression/test_second.py",
+        "packages/bijux-pollenomics/tests/unit/core/test_time.py",
+    ):
+        assert path in result.argv
+        assert path in result.input_paths

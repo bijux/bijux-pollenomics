@@ -7,9 +7,41 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from typing import Any
 import xml.etree.ElementTree as ET
 
 from . import shard_for
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Refuse ambiguous JSON names at every object depth."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key in shard evidence")
+        result[key] = value
+    return result
+
+
+def _read_receipt(path: Path) -> dict[str, Any]:
+    document = json.loads(
+        path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+    )
+    if not isinstance(document, dict):
+        raise ValueError("shard evidence must be an object")
+    for field in ("index", "count", "exit_code"):
+        if type(document.get(field)) is not int:
+            raise ValueError(f"shard evidence {field} must be an integer")
+    for field in ("schema_version", "revision"):
+        if not isinstance(document.get(field), str) or not document[field]:
+            raise ValueError(f"shard evidence {field} must be a nonempty string")
+    for field in ("universe", "selected", "completed"):
+        value = document.get(field)
+        if not isinstance(value, list) or any(
+            not isinstance(node, str) or not node for node in value
+        ):
+            raise ValueError(f"shard evidence {field} must contain node IDs")
+    return document
 
 
 def verify_receipts(
@@ -20,16 +52,16 @@ def verify_receipts(
     expected_universe_file: Path | None = None,
 ) -> int:
     """Require exact partition coverage and completed execution of every test."""
-    if count < 1 or len(paths) != count:
+    if type(count) is not int or count < 1 or len(paths) != count:
         raise ValueError("test shard receipt count does not match the expected matrix")
-    receipts = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+    receipts = [_read_receipt(path) for path in paths]
     if {row["index"] for row in receipts} != set(range(count)):
         raise ValueError("missing or duplicate test shard index")
     universe = receipts[0]["universe"]
     if not universe or universe != sorted(set(universe)):
         raise ValueError("test universe must be nonempty, sorted, and unique")
     if expected_universe_file is not None:
-        plan = json.loads(expected_universe_file.read_text(encoding="utf-8"))
+        plan = _read_receipt(expected_universe_file)
         if (
             plan.get("schema_version") != "pytest-shard-receipt.v2"
             or plan.get("revision") != revision

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2051](https://github.com/bijux/bijux-pollenomics/pull/2051) — CI shard and gate evidence
+
+- Validate shard plan and receipt identities, reject ambiguous contract keys and bind gate selection to an immutable policy.
+- Complete [#1912](https://github.com/bijux/bijux-pollenomics/issues/1912) with distinct recorded test paths, approved workspace roots and controlled workflow-selection checks.
+
 ### [#2050](https://github.com/bijux/bijux-pollenomics/pull/2050) — Lilla Gloppsjön temporal support
 
 - Compare pooled-count and equal-sample pollen targets on frozen prediction support and qualify target and donor source records.

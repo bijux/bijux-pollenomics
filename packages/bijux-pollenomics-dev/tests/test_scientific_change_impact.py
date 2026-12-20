@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from fnmatch import fnmatchcase
 import hashlib
 import json
@@ -15,6 +16,8 @@ import yaml
 from bijux_pollenomics_dev.ci.path_selection import (
     REQUIRED_SURFACE_IDS,
     ChangeImpactContract,
+    ContractError,
+    Gate,
     load_contract,
     select_changed_paths,
 )
@@ -723,3 +726,172 @@ def test_report_plan_preflights_owner_schedule_before_writing_partition_plan() -
     assert recipe.index(
         "-m bijux_pollenomics_dev.ci.report_rebuild plan"
     ) < recipe.rindex("-m bijux_pollenomics_dev.ci.report_rebuild.scheduling")
+
+
+def test_unassigned_declared_gate_is_refused_and_manual_all_stays_complete(
+    tmp_path: Path,
+) -> None:
+    """A new gate cannot be silently absent from the surface contract."""
+    document = json.loads(CONTRACT_PATH.read_bytes())
+    document["gate_order"].append("new-gate")
+    document["gates"]["new-gate"] = {"availability": "available", "target": "new"}
+    path = tmp_path / "contract.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(ContractError, match="no surface"):
+        load_contract(path)
+
+    base = _contract()
+    manual = replace(
+        base,
+        gate_order=(*base.gate_order, "new-gate"),
+        gates={**base.gates, "new-gate": Gate("new-gate", "available", "new", None)},
+    )
+    impact = select_changed_paths(manual, [], select_all=True)
+    assert impact.selected_gates == manual.gate_order
+    assert not impact.fail_closed
+    assert (
+        select_changed_paths(manual, ["unknown/item"]).selected_gates
+        == impact.selected_gates
+    )
+    assert select_changed_paths(manual, []).selected_gates == impact.selected_gates
+    doc = select_changed_paths(base, ["docs/public/pollenomics/index.md"])
+    assert "documentation-counts-and-claims" in doc.matched_surfaces
+    assert not doc.fail_closed
+
+
+def test_loaded_contract_gate_mapping_cannot_change_after_digest() -> None:
+    contract = _contract()
+    before = select_changed_paths(contract, ["docs/report/example.md"])
+    with pytest.raises(TypeError):
+        contract.gates[contract.gate_order[0]] = Gate("other", "available", "x", None)  # type: ignore[index]
+    after = select_changed_paths(contract, ["docs/report/example.md"])
+    assert after == before
+    assert after.contract_digest == contract.digest
+
+
+def test_contract_rejects_duplicate_authored_keys(tmp_path: Path) -> None:
+    original = CONTRACT_PATH.read_text()
+    assert '"schema_version"' in original
+    duplicate = original.replace(
+        '"schema_version"', '"schema_version": "ignored", "schema_version"', 1
+    )
+    path = tmp_path / "contract.json"
+    path.write_text(duplicate)
+    with pytest.raises(ContractError, match="duplicate contract key"):
+        load_contract(path)
+
+
+def test_workflow_selection_and_recorded_science_inventory_cover_core_file(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.provenance.gates import build_product_gate_specification
+    from bijux_pollenomics_dev.ci.path_selection import main
+
+    path = "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py"
+    changed = tmp_path / "changed-paths.txt"
+    result = tmp_path / "selection.json"
+    changed.write_text(path + "\n")
+    assert (
+        main(
+            [
+                "--contract",
+                str(CONTRACT_PATH),
+                "--changed-paths-file",
+                str(changed),
+                "--output",
+                str(result),
+            ]
+        )
+        == 0
+    )
+    impact = json.loads(result.read_text())
+    assert "science" in impact["selected_gates"]
+    inventory = build_product_gate_specification(REPO_ROOT, "science")
+    assert path in inventory.input_paths
+    workflow = yaml.load(WORKFLOW_PATH.read_text(), Loader=yaml.BaseLoader)
+    command = next(
+        step["run"]
+        for step in workflow["jobs"]["impact"]["steps"]
+        if step.get("id") == "select"
+    )
+    assert "--changed-paths-file" in command
+    assert "bijux_pollenomics_dev.ci.path_selection" in command
+
+
+def test_controlled_workflow_shell_routes_changed_core_file(tmp_path: Path) -> None:
+    """Exercise the authored producer and selector shells against synthetic Git history."""
+    import os
+    import subprocess
+
+    from bijux_pollenomics.provenance.gates import build_product_gate_specification
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    path = "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py"
+    source = tmp_path / path
+    source.parent.mkdir(parents=True)
+    source.write_text("old\n")
+    git("add", path)
+    git("commit", "-qm", "fixture base")
+    base = git("rev-parse", "HEAD")
+    source.write_text("new\n")
+    git("add", path)
+    git("commit", "-qm", "fixture change")
+    head = git("rev-parse", "HEAD")
+    config = tmp_path / "configs/ci/scientific-change-impact.json"
+    config.parent.mkdir(parents=True)
+    config.write_bytes(CONTRACT_PATH.read_bytes())
+    module = tmp_path / "packages/bijux-pollenomics-dev/src"
+    module.parent.mkdir(parents=True)
+    module.symlink_to(
+        REPO_ROOT / "packages/bijux-pollenomics-dev/src", target_is_directory=True
+    )
+    workflow = yaml.load(WORKFLOW_PATH.read_text(), Loader=yaml.BaseLoader)
+    steps = workflow["jobs"]["impact"]["steps"]
+    changes = next(step["run"] for step in steps if step.get("id") == "changes")
+    selector = next(step["run"] for step in steps if step.get("id") == "select")
+    output = tmp_path / "github-output"
+    output.touch()
+    env = dict(
+        os.environ,
+        EVENT_NAME="pull_request",
+        PR_BASE_SHA=base,
+        PR_HEAD_SHA=head,
+        SELECT_ALL="false",
+        GITHUB_OUTPUT=str(output),
+    )
+    for script in (changes, selector):
+        subprocess.run(
+            ["bash", "-c", script],
+            cwd=tmp_path,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    changed = tmp_path / "artifacts/execution-control/ci/changed-paths.txt"
+    assert changed.read_text().splitlines() == [path]
+    impact = json.loads(
+        (
+            tmp_path / "artifacts/execution-control/ci/path-impact-results.json"
+        ).read_text()
+    )
+    assert "science" in impact["selected_gates"]
+    assert path in build_product_gate_specification(REPO_ROOT, "science").input_paths
