@@ -5,6 +5,12 @@ on:
     paths:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_pollen_phase.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/swedish_axis_bounds.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py'
+      - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py'
+      - 'reports/science/vegetation-reference/southern-sweden-figure/printed-labels.csv'
+      - 'reports/science/vegetation-reference/southern-sweden-figure/report.json'
+      - 'docs/development/swedish-figure-composition-bounds.md'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_denominator_support/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_denominator_support.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_lake_trajectory.py'

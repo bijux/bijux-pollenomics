@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.SwedishFigureBounds
+#print axioms Pollenomics.SwedishFigureBounds.weighted_gain_bound

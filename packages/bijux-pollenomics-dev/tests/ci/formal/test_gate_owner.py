@@ -3755,3 +3755,30 @@ def test_swedish_pollen_phase_routes_native_roster_and_checker() -> None:
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
     assert selected in gate.CONSUMER_ARGS
+
+
+def test_swedish_figure_sources_and_checker_are_routed() -> None:
+    """Keep the bounded figure consumer and its source identities in the gate."""
+    paths = _workflow_paths()
+    inputs = (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/swedish_axis_bounds.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py",
+        "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py",
+        "reports/science/vegetation-reference/southern-sweden-figure/printed-labels.csv",
+        "reports/science/vegetation-reference/southern-sweden-figure/report.json",
+        "docs/development/swedish-figure-composition-bounds.md",
+        "formal/Pollenomics/Statistics/SwedishFigureBounds.lean",
+    )
+    for changed in inputs:
+        assert any(_matches_workflow_path(pattern, changed) for pattern in paths), (
+            changed
+        )
+    assert inputs[2] in gate.CONSUMER_ARGS
+    checker = next(
+        item for item in gate.CHECKERS if item.binary == "swedish-figure-bounds-checker"
+    )
+    assert checker.env == "BIJUX_LRA_SWEDISH_FIGURE_CHECKER"
+    assert (
+        "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_swedish_axis_bounds",
+        "test_source_constants_and_weight_bound_with_compiled_checker",
+    ) in checker.tests

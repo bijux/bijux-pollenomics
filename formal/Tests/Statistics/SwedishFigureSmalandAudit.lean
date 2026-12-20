@@ -1,0 +1,2 @@
+import Pollenomics.Statistics.SwedishFigureBounds
+#print axioms Pollenomics.SwedishFigureBounds.smaland_full
