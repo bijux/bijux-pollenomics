@@ -613,6 +613,28 @@ deposit page is live and was not captured as an immutable version.
 The inferred GC33 square is based on four metadata points, not an authoritative
 published polygon.
 
+The pinned workbook's `Metadata` row 84 names `GC-17`, `Nida-27` and
+coordinates `55.17.39N, 20.59.53E`; the next row names `Juodkranté-29`
+and `55.33.35N, 21.07.26E` but leaves its cell label blank. The maintained
+inventory groups that row with GC17 by carrying the previous label forward;
+the blank itself does not independently establish membership. Under that
+same grouping rule, 28 of 36 cell groups have multiple coordinate-bearing
+rows, and all 28 contain more than one literal coordinate pair. For example,
+GC33 has four such rows and three distinct pairs. This is a check of workbook
+representation, not an independent site-to-cell assignment.
+
+The [PANGAEA 900966 description](https://doi.org/10.1594/PANGAEA.900966),
+inspected on 20 December 2026, describes 36 one-degree cells and calls the
+metadata coordinates northwest corners. A coauthored [2018 synthesis,
+Figure 1](https://doi.org/10.22498/pages.26.1.12) shows their approximate
+locations on a map. Neither the inspected deposit description nor that figure
+provides a machine-readable GC17 polygon, an explicit CRS, or an independent
+assignment of these two rows. An edition-bound grid definition or georeferenced
+boundary and source-qualified site-to-cell crosswalk are still needed. The
+workbook's CC BY 4.0 status does not establish the contributing pollen data's
+reuse rights. GC17 remains nonspatial; no boundary or cross-release match is
+assigned from the map or coordinate strings.
+
 A separate numerical screen offers a **candidate**, not a boundary, for GC17.
 In the retained [Marquer et al. 2019 deposit](https://doi.org/10.1594/PANGAEA.900966),
 rows GC17-8 and GC17-14 match six singleton taxon means—Picea, Abies,
