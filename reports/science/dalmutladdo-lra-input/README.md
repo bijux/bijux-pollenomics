@@ -90,6 +90,51 @@ posterior, or change the zero-LRA-admission decision above. Its derived
 minimum-to-maximum range crosses 500-year bin boundaries and adds no sample
 to the strict interval-contained pollen sensitivity.
 
+## Local pine evidence and the conditional regional panel
+
+The retained [Neotoma dataset 20034](https://doi.org/10.21233/c8mz-0061)
+contains 13 positive source rows labelled `Pinus`, element `stomate`, on 13
+of its 72 sample owners. The 59 other owners have no reported positive row;
+that is not a finding of absence or a uniform search effort. Source taxon ID
+385 is recorded at genus level. The paper's [published account](https://doi.org/10.1111/j.1502-3885.2004.tb01142.x)
+identifies *Pinus sylvestris* stomata on pollen slides and reports pine
+macrofossils as evidence for local pine woodland around 7,000 cal BP. Its
+methods describe 72 pollen samples, 0.5 cm³ pollen subsamples and
+macrofossil samples of 12–32 cm³, with a target of 500 terrestrial pollen
+and spores that some samples did not reach. Those study-level methods do not
+supply per-owner stomata search effort, preservation or a verified
+species-level determination for every Neotoma row. The macrofossil records
+and their sample-level locations have not been independently matched here.
+
+Joining the 13 positive rows by their native sample identity to the retained
+author chronology `11601` gives point ages **4,181–7,199 cal BP**, at source
+depths **120–192 cm**. All 13 selected age claims lack reported younger and
+older values. Their point ages fall in six half-open windows of the retained
+[conditional regional panel](../../../docs/report/pollen-reconstruction/nordic-static-basin-scenarios/report.json),
+which uses the same collection, dataset and named chronology. In the
+metadata-radius scenario, the modelled *Pinus* share of its three-taxon panel
+in those windows ranges from approximately **0.528 to 0.703**. These are
+conditional window summaries, not 13 independent regional reconstructions;
+several observations share a window. Point ages do not establish simultaneous
+coverage or allocate age uncertainty, and the pollen-derived panel is not an
+independent validation of the local stomata. The oldest reported positive is
+not a first arrival, and a local detection does not measure regional tree
+cover, imply woodland extent, or establish a universal pollen threshold.
+
+The [source-bound comparison command](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/dalmutladdo_local_pine.py)
+checks the retained Neotoma and report inputs before and after reading, refuses
+ambiguous owners or overlapping point windows, and prints the 13 individual
+sample/depth/age and conditional-window links. It does not fit an age model,
+use a joint posterior, or open the paper or the separate PANGAEA numeric table.
+The Neotoma and [European Pollen Database](https://epdweblog.org/epd_data_home/epd_policy/)
+records are used under Neotoma's [2025 CC BY 4.0 data-use policy](https://www.neotomadb.org/data/data-use-and-embargo-policy)
+with attribution to the contributor and original publication. The separately
+captured [PANGAEA profile](https://doi.org/10.1594/PANGAEA.739158) declares
+CC BY-NC 3.0 and has only been used at its recorded metadata/header scope;
+its numeric cells and the private paper PDF are not redistributed here. Source
+rights, historical basin geometry, pollen interpretation and qualified LRA
+admission remain separate decisions.
+
 ## What would change this decision
 
 We need a qualified sample/window packet for `DALMUT` that identifies the
