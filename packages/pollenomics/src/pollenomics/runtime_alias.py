@@ -22,11 +22,17 @@ class _RuntimeAliasLoader(Loader):
     def create_module(self, spec: ModuleSpec) -> ModuleType:
         """Import the canonical runtime module and register the alias name."""
         module = import_module(self._runtime_name)
+        self._runtime_spec = module.__spec__
+        self._runtime_loader = module.__loader__
+        self._runtime_package = module.__package__
         sys.modules[self._alias_name] = module
         return module
 
     def exec_module(self, module: ModuleType) -> None:
-        """Keep the alias name bound to the already imported runtime module."""
+        """Restore canonical import metadata after importlib initializes the alias."""
+        module.__spec__ = self._runtime_spec
+        module.__loader__ = self._runtime_loader
+        module.__package__ = self._runtime_package
         sys.modules.setdefault(self._alias_name, module)
 
 
