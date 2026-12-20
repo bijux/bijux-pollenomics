@@ -212,9 +212,8 @@ def test_optional_producer_refuses_wrong_wheel_before_output(
     assert not output.exists()
 
 
-@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
-def test_optional_producer_refuses_a_simulated_unsupported_machine(
-    tmp_path: Path, producer: str
+def _assert_simulated_machine_refusal(
+    tmp_path: Path, producer: str, machine: str, expected: str
 ) -> None:
     root = tmp_path / "input"
     artifacts = root / "artifacts"
@@ -224,7 +223,7 @@ def test_optional_producer_refuses_a_simulated_unsupported_machine(
     output = artifacts / "result.json"
     harness = (
         "import platform,runpy,sys; "
-        "platform.machine=lambda:'x86_64'; "
+        "machine=sys.argv.pop(1); platform.machine=lambda:machine; "
         "script=sys.argv.pop(1); sys.argv[0]=script; "
         "runpy.run_path(script,run_name='__main__')"
     )
@@ -236,6 +235,7 @@ def test_optional_producer_refuses_a_simulated_unsupported_machine(
             "-B",
             "-c",
             harness,
+            machine,
             str(HERE / producer),
             "--input-root",
             str(root),
@@ -252,8 +252,29 @@ def test_optional_producer_refuses_a_simulated_unsupported_machine(
         check=False,
     )
     assert result.returncode != 0
-    assert 'platform.machine() == "arm64"' in result.stderr
+    assert expected in result.stderr
     assert not output.exists()
+
+
+@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
+def test_optional_producer_refuses_a_simulated_unsupported_machine(
+    tmp_path: Path, producer: str
+) -> None:
+    _assert_simulated_machine_refusal(
+        tmp_path, producer, "x86_64", 'platform.machine() == "arm64"'
+    )
+
+
+@pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
+def test_optional_producer_rejects_wrong_wheel_on_simulated_arm64(
+    tmp_path: Path, producer: str
+) -> None:
+    _assert_simulated_machine_refusal(
+        tmp_path,
+        producer,
+        "arm64",
+        'hashlib.sha256(wheel.read_bytes()).hexdigest() == protocol["wheel_sha256"]',
+    )
 
 
 @pytest.mark.parametrize("producer", ["annulus_enclosure.py", "disk_enclosure.py"])
