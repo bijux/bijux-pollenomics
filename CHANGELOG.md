@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2055](https://github.com/bijux/bijux-pollenomics/pull/2055) — SEAD bounded chronology ownership
+
+- Validate whole-product native identities, bundle policy and optional native-row correspondence.
+- Complete [#1640](https://github.com/bijux/bijux-pollenomics/issues/1640); the current fieldwork replay still refuses its historical product pin.
+
 ### [#2054](https://github.com/bijux/bijux-pollenomics/pull/2054) — signed Neotoma source-order diagnostics
 
 - Describe validated signed native calendar ages in source-order profiles while preserving analytical negative-BP refusals.
