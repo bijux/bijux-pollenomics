@@ -1344,3 +1344,36 @@ def test_workflow_routes_gpm_scaling_annulus() -> None:
         selected in step.get("run", "")
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
+
+
+def test_workflow_routes_love_forward_identifiability() -> None:
+    """Route exact support, maintained forward owners and source bindings."""
+    from fnmatch import fnmatchcase
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[4]
+    workflow = yaml.load(
+        (root / ".github/workflows/delivery-preflight.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    selected = (
+        "packages/bijux-pollenomics-dev/tests/lra_validation/forward_identifiability"
+    )
+    for changed in (
+        f"{selected}/test_forward_identifiability.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/forward_identifiability/model.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/forward.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/optimized.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/kernels.py",
+        "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json",
+        "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/assumptions/protocol.json",
+        "data/method-certification/source-locked-linux-r/reference-bundle/oracle/C0022.csv",
+        "docs/development/love-forward-identifiability.md",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    assert any(
+        selected in step.get("run", "")
+        for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
+    )
