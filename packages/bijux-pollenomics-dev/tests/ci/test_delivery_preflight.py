@@ -1039,6 +1039,7 @@ def test_workflow_routes_positive_panel_law() -> None:
         for step in workflow["jobs"]["delivery-preflight-tests"]["steps"]
     )
 
+
 def test_workflow_routes_exact_parameter_margins() -> None:
     """Route exact margins, source products and the actual publisher controls."""
     from fnmatch import fnmatchcase
