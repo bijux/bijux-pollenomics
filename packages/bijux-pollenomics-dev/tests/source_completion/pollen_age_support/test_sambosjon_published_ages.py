@@ -16,18 +16,18 @@ from bijux_pollenomics_dev.source_completion.pollen_age_support import (
 )
 
 TABLE = (
-    "Citation: https://doi.org/10.1594/PANGAEA.804596\n"
-    "Event\tID\tDepth sed [m]\tAge dated [ka BP]\tAge min [ka]\tAge max [ka]\n"
-    "SAMBOTOT\t573\t0.025\t0.96422\t0.81264\t1.12764\n"
-    "SAMBOTOT\t573\t0.075\t0.97725\t0.83928\t1.13028\n"
-    "OTHER\t573\t0.025\t1\t1\t1\n"
-).encode()
+    b"Citation: https://doi.org/10.1594/PANGAEA.804596\n"
+    b"Event\tID\tDepth sed [m]\tAge dated [ka BP]\tAge min [ka]\tAge max [ka]\n"
+    b"SAMBOTOT\t573\t0.025\t0.96422\t0.81264\t1.12764\n"
+    b"SAMBOTOT\t573\t0.075\t0.97725\t0.83928\t1.13028\n"
+    b"OTHER\t573\t0.025\t1\t1\t1\n"
+)
 SAMPLES = (
-    "sample_id,source_depth_cm,selected_age_claim_id,point_cal_bp,younger_cal_bp,"
-    "older_cal_bp,nominal_bin_id,interval_overlap_bin_ids,crosses_bin_boundary\n"
-    "sample-a,2.5,claim-a,964,813,1128,1,1;2,True\n"
-    "sample-b,7.5,claim-b,977,839,1130,1,1;2,True\n"
-).encode()
+    b"sample_id,source_depth_cm,selected_age_claim_id,point_cal_bp,younger_cal_bp,"
+    b"older_cal_bp,nominal_bin_id,interval_overlap_bin_ids,crosses_bin_boundary\n"
+    b"sample-a,2.5,claim-a,964,813,1128,1,1;2,True\n"
+    b"sample-b,7.5,claim-b,977,839,1130,1,1;2,True\n"
+)
 
 
 def test_exact_comparison_is_context_independent_and_keeps_owner_rows() -> None:
@@ -171,9 +171,15 @@ def test_run_binds_qualified_bytes_and_refuses_mid_read_change(
     for path in (selected, report):
         old = path.read_bytes()
 
-        def mutate_selected(table: bytes, samples: bytes) -> dict[str, object]:
+        def mutate_selected(
+            table: bytes,
+            samples: bytes,
+            *,
+            selected_path: Path = path,
+            original: bytes = old,
+        ) -> dict[str, object]:
             result = original_compare(table, samples)
-            path.write_bytes(old + b"changed")
+            selected_path.write_bytes(original + b"changed")
             return result
 
         monkeypatch.setattr(account, "compare", mutate_selected)
