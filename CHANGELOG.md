@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2044](https://github.com/bijux/bijux-pollenomics/pull/2044) — animal atlas export semantics
+
+- Define the candidate CSV as display-only and its versioned JSON companion as the structured representation, with identity and non-atomic publication checks.
+- Complete [#1900](https://github.com/bijux/bijux-pollenomics/issues/1900); current-builder equivalence to the retained JSON remains unverified.
+
 ### [#2043](https://github.com/bijux/bijux-pollenomics/pull/2043) — atlas transport version compatibility
 
 - Document and exercise the supported logical index, bootstrap and resource version combinations across producers and readers.
