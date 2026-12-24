@@ -3,12 +3,12 @@
   "private": true,
   "description": "Shared Node toolchain for repository OpenAPI validation.",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "type": "commonjs",
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "2.44.0",
-    "@redocly/cli": "2.88.0"
+    "@openapitools/openapi-generator-cli": "2.44.1",
+    "@redocly/cli": "2.93.0"
   },
   "overrides": {
     "axios": "^1.23.0",
