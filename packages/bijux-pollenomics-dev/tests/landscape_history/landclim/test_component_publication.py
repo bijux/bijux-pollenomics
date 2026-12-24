@@ -40,6 +40,8 @@ def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
     svg = ET.parse(destination / "diverging-bars.svg").getroot()
     assert svg.get("role") == "img"
     assert "64 to 67 degrees north" in " ".join(svg.itertext())
+    assert any(element.get("id") == "component-hatch" for element in svg.iter())
+    assert not any(element.tag.endswith("script") for element in svg.iter())
 
 
 def test_interrupted_render_removes_only_its_owned_output(

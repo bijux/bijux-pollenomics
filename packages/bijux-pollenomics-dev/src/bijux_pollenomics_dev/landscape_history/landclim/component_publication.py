@@ -94,6 +94,44 @@ def publish(repository: Path, destination: Path) -> None:
         svg = tree.getroot()
         svg.set("role", "img")
         svg.set("aria-labelledby", "component-title component-description")
+        namespace = "{http://www.w3.org/2000/svg}"
+        for element in svg.iter():
+            for child in list(element):
+                if child.tag == f"{namespace}script":
+                    element.remove(child)
+        definitions = ET.SubElement(svg, f"{namespace}defs")
+        pattern = ET.SubElement(
+            definitions,
+            f"{namespace}pattern",
+            {
+                "id": "component-hatch",
+                "patternUnits": "userSpaceOnUse",
+                "width": "8",
+                "height": "8",
+            },
+        )
+        ET.SubElement(
+            pattern,
+            f"{namespace}rect",
+            {"width": "8", "height": "8", "fill": "#e2a434"},
+        )
+        ET.SubElement(
+            pattern,
+            f"{namespace}path",
+            {
+                "d": "M-2,2 L2,-2 M0,8 L8,0 M6,10 L10,6",
+                "stroke": "#202020",
+                "stroke-width": "1",
+            },
+        )
+        for group in svg.iter(f"{namespace}g"):
+            if "serie-1" in group.get("class", "").split():
+                for bar in group.iter(f"{namespace}rect"):
+                    if "rect" in bar.get("class", "").split():
+                        bar.set("style", "fill:url(#component-hatch);stroke:#8e4d00")
+            if group.get("id") == "activate-serie-1":
+                for swatch in group.iter(f"{namespace}rect"):
+                    swatch.set("style", "fill:url(#component-hatch);stroke:#8e4d00")
         title = ET.Element(
             "{http://www.w3.org/2000/svg}title", {"id": "component-title"}
         )
@@ -156,7 +194,7 @@ def _plot(_root: Path, figure: Path, rows: list[dict[str, Any]]) -> str:
     if any(row["status"] not in {"available", "unavailable"} for row in fixed):
         raise ValueError("Unknown component support status")
     chart = pygal.Bar(
-        title="Modeled change, 0–100 BP minus 100–350 BP (percentage points)",
+        title="Recent modeled cover change (percentage points)",
         style=style.Style(colors=("#315f80", "#a65d00")),
         width=1000,
         height=550,
@@ -164,6 +202,9 @@ def _plot(_root: Path, figure: Path, rows: list[dict[str, Any]]) -> str:
         js=[],
         show_values=True,
         print_values_position="top",
+        legend_at_bottom=True,
+        truncate_legend=40,
+        x_title="0–100 BP minus 100–350 BP",
     )
     chart.uuid = "landclim-components"
     chart.x_labels = [
@@ -171,9 +212,9 @@ def _plot(_root: Path, figure: Path, rows: list[dict[str, Any]]) -> str:
         + (" (unavailable)" if row["status"] == "unavailable" else "")
         for row in fixed
     ]
-    chart.add("Cereal cover (AL)", [row.get("al_change_pp") for row in fixed])
+    chart.add("Cereals (AL)", [row.get("al_change_pp") for row in fixed])
     chart.add(
-        "Open land excluding cereals (OL − AL)",
+        "Other open land (OL − AL)",
         [row.get("noncereal_change_pp") for row in fixed],
     )
     chart.render_to_file(str(figure))
