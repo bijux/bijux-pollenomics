@@ -80,7 +80,11 @@ def represented_comparison(repository: Path) -> dict[str, Any]:
             for w in WINDOWS[:8]
         )
     ]
-    result: dict[str, Any] = {"source_identity": source["input_sha256"], "cohorts": {}}
+    result: dict[str, Any] = {
+        "source_identity": source["input_sha256"],
+        "published_source_sha256": source["published_source_sha256"],
+        "cohorts": {},
+    }
     for name, keys in (
         ("fixed_recent", fixed),
         ("endpoint_pair", paired),
