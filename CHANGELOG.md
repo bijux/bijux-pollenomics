@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2225](https://github.com/bijux/bijux-pollenomics/pull/2225) — dependency security and scientific lock custody
+
+- Update vulnerable Python and OpenAPI dependencies while preserving the historical lock bound to retained scientific requests.
+- Record the current execution lock separately; lock identity alone does not establish the installed environment or scientific validity.
+
 ### [#2111](https://github.com/bijux/bijux-pollenomics/pull/2111) — North American sample selection
 
 - Document the primary study's annual pollen-sample selection and the unresolved deposit-count discrepancy.
