@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2232](https://github.com/bijux/bijux-pollenomics/pull/2232) — portable analytical diagnostic references
+
+- Identify retained analytical diagnostics by content digest, size and explicit access status instead of workstation paths.
+- Complete [#1875](https://github.com/bijux/bijux-pollenomics/issues/1875); retain the historical authority without claiming private objects are downloadable.
+
 ### [#2231](https://github.com/bijux/bijux-pollenomics/pull/2231) — temporal recovery decisions
 
 - Preserve temporal warnings, source refusals and declared means during JSON recovery and reporting.
