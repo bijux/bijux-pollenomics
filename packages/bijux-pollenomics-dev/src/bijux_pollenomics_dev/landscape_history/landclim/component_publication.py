@@ -35,10 +35,60 @@ FIELDS = (
     "other_cereal_change_pp",
     "heath_change_pp",
     "other_open_change_pp",
+    "herb_change_pp",
+    "cereal_closure_older_pp",
+    "cereal_closure_younger_pp",
+    "cereal_closure_change_pp",
+    "open_closure_older_pp",
+    "open_closure_younger_pp",
+    "open_closure_change_pp",
+    "closure_tolerance_pp",
     "composition_status",
     "level_term_pp",
     "mix_term_pp",
 )
+
+
+def verify_published(destination: Path) -> None:
+    """Refuse a table or figure that differs from its publication receipt."""
+    receipt = json.loads((destination / "receipt.json").read_bytes())
+    for name, key in (
+        ("component-change.csv", "table_sha256"),
+        ("diverging-bars.svg", "figure_sha256"),
+    ):
+        path = destination / name
+        if (
+            path.is_symlink()
+            or hashlib.sha256(path.read_bytes()).hexdigest() != receipt[key]
+        ):
+            raise ValueError(f"Publication file differs from its receipt: {name}")
+
+
+def _source_revision(root: Path) -> str:
+    """Require the recorded Git source blob to describe the working source bytes."""
+    revision = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", f"HEAD:{SOURCE}"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    actual = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "hash-object",
+            "--no-filters",
+            "--",
+            str(root / SOURCE),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if actual != revision:
+        raise ValueError("Working source bytes differ from the recorded Git blob")
+    return revision
 
 
 def publish(repository: Path, destination: Path) -> None:
@@ -47,12 +97,7 @@ def publish(repository: Path, destination: Path) -> None:
     target = destination.resolve()
     if not target.is_relative_to(root):
         raise ValueError("Publication destination must be inside the repository")
-    revision = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", f"HEAD:{SOURCE}"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
+    revision = _source_revision(root)
     report = source_components(root)
     owner = (
         root
@@ -154,15 +199,7 @@ def publish(repository: Path, destination: Path) -> None:
         tree.write(figure, encoding="utf-8", xml_declaration=True)
         if hashlib.sha256(owner.read_bytes()).hexdigest() != owner_hash:
             raise ValueError("Publication owner changed during calculation")
-        if (
-            subprocess.run(
-                ["git", "-C", str(root), "rev-parse", f"HEAD:{SOURCE}"],
-                check=True,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-            != revision
-        ):
+        if _source_revision(root) != revision:
             raise ValueError("Source revision changed during publication")
         report["source_revision"] = {
             "kind": "git_blob",
@@ -176,6 +213,7 @@ def publish(repository: Path, destination: Path) -> None:
         (target / "receipt.json").write_text(
             json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
+        verify_published(target)
     except BaseException:
         for name in ("component-change.csv", "diverging-bars.svg", "receipt.json"):
             (target / name).unlink(missing_ok=True)

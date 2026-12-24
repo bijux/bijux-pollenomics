@@ -54,6 +54,12 @@ def test_retained_southern_components_and_omissions() -> None:
     assert row["rye_change_pp"] + row["other_cereal_change_pp"] == pytest.approx(
         row["al_change_pp"]
     )
+    assert row["al_change_pp"] - row["rye_change_pp"] - row[
+        "other_cereal_change_pp"
+    ] == pytest.approx(row["cereal_closure_change_pp"], abs=1e-12)
+    assert row["other_open_change_pp"] - row["herb_change_pp"] == pytest.approx(
+        row["open_closure_change_pp"], abs=1e-12
+    )
     assert row["heath_change_pp"] + row["other_open_change_pp"] == pytest.approx(
         row["noncereal_change_pp"]
     )
@@ -64,6 +70,29 @@ def test_retained_southern_components_and_omissions() -> None:
         r["omitted_grid_id"]: r for r in report["southern_fixed_recent_leave_one_out"]
     }
     assert set(omitted) == set(row["grid_ids"])
+    for excluded, result in omitted.items():
+        remaining = [grid for grid in row["grid_ids"] if grid != excluded]
+        retained_weight = fsum(
+            float(by_key[grid, "100-350 BP"]["weight_km2"]) for grid in remaining
+        )
+        assert result["weight_km2"] == pytest.approx(retained_weight, abs=1e-7)
+        assert set(result["grid_ids"]) == set(remaining)
+        for source_key, output_key in (
+            ("Secale", "rye_change_pp"),
+            ("Cerealia.t", "other_cereal_change_pp"),
+        ):
+            independent = (
+                fsum(
+                    float(by_key[grid, "100-350 BP"]["weight_km2"])
+                    * (
+                        float(by_key[grid, "0-100 BP"][source_key])
+                        - float(by_key[grid, "100-350 BP"][source_key])
+                    )
+                    for grid in remaining
+                )
+                / retained_weight
+            )
+            assert result[output_key] == pytest.approx(independent, abs=1e-10)
     assert {
         key for key, value in omitted.items() if value["other_cereal_change_pp"] > 0
     } == {"779", "878"}

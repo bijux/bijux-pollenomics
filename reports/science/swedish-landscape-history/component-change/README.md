@@ -20,7 +20,11 @@ The retained cell-level rows include grid 829, where cereal cover decreases by
 about 16.19 points while open land decreases by about 15.08 points, leaving a
 roughly 1.11-point increase in the remainder. The source-defined Calluna group
 and the remaining represented open component partition the non-cereal change
-on the same support. Source rounding and uncertainty limit those distinctions.
+on the same support. The table separately reports the source non-cereal-herb
+sum and the older, younger and change residuals for both cereal closure
+(`AL − Secale − Cerealia.t`) and open-land closure (`OL − AL − Calluna − herbs`).
+The admission tolerance is 1e-8 percentage points; residuals are reported,
+not silently set to zero. Source rounding and uncertainty limit those distinctions.
 
 The table gives individual cells, five latitude bands under each of the fixed
 recent, endpoint-pair and both-high-quality rosters, and all eight southern

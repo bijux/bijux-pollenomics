@@ -3,6 +3,8 @@
 import csv
 import json
 from pathlib import Path
+import subprocess
+from typing import Any, cast
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -43,6 +45,36 @@ def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
     assert "64 to 67 degrees north" in " ".join(svg.itertext())
     assert any(element.get("id") == "component-hatch" for element in svg.iter())
     assert not any(element.tag.endswith("script") for element in svg.iter())
+    component_publication.verify_published(destination)
+    for name in ("component-change.csv", "diverging-bars.svg", "receipt.json"):
+        published = (
+            root / "reports/science/swedish-landscape-history/component-change" / name
+        )
+        assert (destination / name).read_bytes() == published.read_bytes()
+    with (destination / "component-change.csv").open("ab") as stream:
+        stream.write(b"\n")
+    with pytest.raises(ValueError, match="differs from its receipt"):
+        component_publication.verify_published(destination)
+
+
+def test_source_revision_refuses_different_working_bytes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    original = subprocess.run
+
+    def forged_revision(
+        args: list[str], **kwargs: Any
+    ) -> subprocess.CompletedProcess[str]:
+        if "rev-parse" in args:
+            return subprocess.CompletedProcess(
+                args, 0, stdout="0" * 40 + "\n", stderr=""
+            )
+        return cast(subprocess.CompletedProcess[str], original(args, **kwargs))
+
+    monkeypatch.setattr(subprocess, "run", forged_revision)
+    with pytest.raises(ValueError, match="Working source bytes differ"):
+        component_publication._source_revision(root)
 
 
 def test_interrupted_render_removes_only_its_owned_output(

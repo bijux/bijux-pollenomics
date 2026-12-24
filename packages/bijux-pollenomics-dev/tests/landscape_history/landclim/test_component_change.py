@@ -4,6 +4,7 @@ from typing import cast
 
 import pytest
 
+from bijux_pollenomics_dev.landscape_history.landclim.classification import GROUPS
 from bijux_pollenomics_dev.landscape_history.landclim.component_change import (
     CellCover,
     summarize,
@@ -12,6 +13,8 @@ from bijux_pollenomics_dev.landscape_history.landclim.component_change import (
 
 def _values(ol: float, al: float, rye: float, heath: float) -> dict[str, float]:
     return {
+        **dict.fromkeys(GROUPS["non_cereal_herbs"], 0.0),
+        "Poaceae": max(ol - al - heath, 0),
         "OL": ol,
         "AL": al,
         "Secale": rye,
@@ -34,6 +37,9 @@ def test_weighted_nested_change_and_midpoint_accounting() -> None:
     assert result["mix_term_pp"] == 0
     assert result["heath_change_pp"] == -1.25
     assert result["other_open_change_pp"] == -8.125
+    assert result["herb_change_pp"] == -8.125
+    assert result["cereal_closure_change_pp"] == 0
+    assert result["open_closure_change_pp"] == 0
 
 
 def test_zero_support_or_zero_open_land_never_invents_a_share() -> None:
@@ -62,3 +68,14 @@ def test_non_nested_or_missing_components_are_refused() -> None:
         summarize([CellCover("a", 1.0, _values(10, 11, 1, 0), _values(10, 5, 1, 1))])
     with pytest.raises(ValueError, match="missing"):
         summarize([CellCover("a", 1.0, {}, _values(10, 5, 1, 1))])
+
+
+def test_source_closure_residual_is_visible_within_tolerance() -> None:
+    older = _values(40, 10, 4, 5)
+    younger = _values(20, 5, 2, 3)
+    younger["Cerealia.t"] -= 1e-9
+    younger["Poaceae"] -= 2e-9
+    result = summarize([CellCover("a", 1.0, older, younger)])
+    assert result["cereal_closure_younger_pp"] == pytest.approx(1e-9, abs=1e-15)
+    assert result["open_closure_younger_pp"] == pytest.approx(2e-9, abs=1e-15)
+    assert result["closure_tolerance_pp"] == 1e-8

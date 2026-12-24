@@ -1,18 +1,23 @@
 {
   "calculation_sha256": {
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_change.py": "79980e6b71e1cafd2432cbb0c023033b484505b03bcd56f12e9422c6bbe1a520",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_change.py": "a340f199f4150cdd81e23e1c178f0cd1711766e6ef0c2fe2b675c3d5bd96f3a7",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_source.py": "494a80029046a194d7362cf19320ce38c253ffc69556eb9423d2eea40303a8e7"
   },
   "figure_sha256": "5d96e6399a52df56f0e8680b0eca197c750c89fd5f026b514fccf1d805a6a0dc",
   "individual_cells": [
     {
       "al_change_pp": -1.8695975844397505,
+      "cereal_closure_change_pp": -2.7755575615628914e-15,
+      "cereal_closure_older_pp": -4.996003610813204e-16,
+      "cereal_closure_younger_pp": -3.2751579226442118e-15,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "779"
       ],
       "heath_change_pp": -19.10408782526979,
+      "herb_change_pp": 4.10380108266706,
       "level_term_pp": -1.952684329770924,
       "mix_term_pp": 0.08308674533117348,
       "noncereal_change_pp": -15.000286742602748,
@@ -20,6 +25,9 @@
       "ol_change_pp": -16.8698843270425,
       "older_al_percent": 6.96910305015595,
       "older_ol_percent": 60.6252941229005,
+      "open_closure_change_pp": -1.61259894326804e-14,
+      "open_closure_older_pp": -5.9396931817445875e-15,
+      "open_closure_younger_pp": -2.2065682614424986e-14,
       "other_cereal_change_pp": -1.9413996491498198,
       "other_open_change_pp": 4.103801082667044,
       "rye_change_pp": 0.071802064710072,
@@ -31,12 +39,17 @@
     },
     {
       "al_change_pp": -16.189322815349726,
+      "cereal_closure_change_pp": -1.887379141862766e-14,
+      "cereal_closure_older_pp": 1.9317880628477724e-14,
+      "cereal_closure_younger_pp": 4.440892098500626e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "829"
       ],
       "heath_change_pp": -3.5872704431023017,
+      "herb_change_pp": 4.700676329409248,
       "level_term_pp": -3.1631255586109384,
       "mix_term_pp": -13.02619725673879,
       "noncereal_change_pp": 1.1134058863069232,
@@ -44,6 +57,9 @@
       "ol_change_pp": -15.075916929042805,
       "older_al_percent": 22.13919817865,
       "older_ol_percent": 70.7760234613997,
+      "open_closure_change_pp": -2.2662427490161008e-14,
+      "open_closure_older_pp": -1.4002687898084787e-14,
+      "open_closure_younger_pp": -3.6665115388245795e-14,
       "other_cereal_change_pp": 0.8118832277648098,
       "other_open_change_pp": 4.700676329409225,
       "rye_change_pp": -17.001206043114518,
@@ -55,12 +71,17 @@
     },
     {
       "al_change_pp": -1.2426339847601497,
+      "cereal_closure_change_pp": -3.6914915568786455e-15,
+      "cereal_closure_older_pp": -2.220446049250313e-16,
+      "cereal_closure_younger_pp": -3.913536161803677e-15,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "830"
       ],
       "heath_change_pp": 7.022448352073969,
+      "herb_change_pp": -13.430412635753257,
       "level_term_pp": -0.43512103065196156,
       "mix_term_pp": -0.8075129541081881,
       "noncereal_change_pp": -6.407964283679349,
@@ -68,6 +89,9 @@
       "ol_change_pp": -7.650598268439499,
       "older_al_percent": 2.37973456832792,
       "older_ol_percent": 33.8381901340672,
+      "open_closure_change_pp": -6.097553018058477e-14,
+      "open_closure_older_pp": 2.4390212072233908e-14,
+      "open_closure_younger_pp": -3.658531810835086e-14,
       "other_cereal_change_pp": -0.22273441382301296,
       "other_open_change_pp": -13.430412635753317,
       "rye_change_pp": -1.019899570937133,
@@ -79,12 +103,17 @@
     },
     {
       "al_change_pp": 0.5517999714032631,
+      "cereal_closure_change_pp": 2.7755575615628914e-15,
+      "cereal_closure_older_pp": 2.7755575615628914e-17,
+      "cereal_closure_younger_pp": 2.8033131371785203e-15,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "831"
       ],
       "heath_change_pp": -1.6997853451306,
+      "herb_change_pp": 1.867129215679002,
       "level_term_pp": 0.014125413204576448,
       "mix_term_pp": 0.5376745581986866,
       "noncereal_change_pp": 0.16734387054843536,
@@ -92,6 +121,9 @@
       "ol_change_pp": 0.7191438419516984,
       "older_al_percent": 0.961609982752877,
       "older_ol_percent": 62.5655193488305,
+      "open_closure_change_pp": 3.336718921997939e-14,
+      "open_closure_older_pp": -3.987587170184437e-14,
+      "open_closure_younger_pp": -6.50868248186498e-15,
       "other_cereal_change_pp": 0.6302789736178771,
       "other_open_change_pp": 1.8671292156790353,
       "rye_change_pp": -0.07847900221461679,
@@ -103,12 +135,17 @@
     },
     {
       "al_change_pp": -0.04397280608191001,
+      "cereal_closure_change_pp": 5.551115123125783e-17,
+      "cereal_closure_older_pp": -1.9984014443252818e-15,
+      "cereal_closure_younger_pp": -1.942890293094024e-15,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "832"
       ],
       "heath_change_pp": -0.20430059881209103,
+      "herb_change_pp": 6.398416140734141,
       "level_term_pp": 0.09878285267740043,
       "mix_term_pp": -0.14275565875931043,
       "noncereal_change_pp": 6.194115541922016,
@@ -116,6 +153,9 @@
       "ol_change_pp": 6.150142735840106,
       "older_al_percent": 1.41302936364908,
       "older_ol_percent": 83.687672619345,
+      "open_closure_change_pp": -3.352179644977582e-14,
+      "open_closure_older_pp": 5.252742685257772e-15,
+      "open_closure_younger_pp": -2.8269053764518048e-14,
       "other_cereal_change_pp": 0.43424193897976393,
       "other_open_change_pp": 6.398416140734107,
       "rye_change_pp": -0.478214745061674,
@@ -127,12 +167,17 @@
     },
     {
       "al_change_pp": -4.657896727959811,
+      "cereal_closure_change_pp": -3.4416913763379853e-15,
+      "cereal_closure_older_pp": 4.440892098500626e-16,
+      "cereal_closure_younger_pp": -2.9976021664879227e-15,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "878"
       ],
       "heath_change_pp": -12.8463809945418,
+      "herb_change_pp": -7.426261564921826,
       "level_term_pp": -2.0860000817023705,
       "mix_term_pp": -2.5718966462574397,
       "noncereal_change_pp": -20.272642559463684,
@@ -140,6 +185,9 @@
       "ol_change_pp": -24.930539287423493,
       "older_al_percent": 7.07900868249561,
       "older_ol_percent": 65.6316091005147,
+      "open_closure_change_pp": -5.6538107529036097e-14,
+      "open_closure_older_pp": 2.6631474803195943e-14,
+      "open_closure_younger_pp": -2.9906632725840154e-14,
       "other_cereal_change_pp": -1.3457392298245567,
       "other_open_change_pp": -7.426261564921882,
       "rye_change_pp": -3.31215749813525,
@@ -151,12 +199,17 @@
     },
     {
       "al_change_pp": -1.3566816890374396,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 2.220446049250313e-16,
+      "cereal_closure_younger_pp": 2.220446049250313e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "880"
       ],
       "heath_change_pp": 15.43440901269422,
+      "herb_change_pp": -19.47371375888514,
       "level_term_pp": -0.5339100473033427,
       "mix_term_pp": -0.8227716417340969,
       "noncereal_change_pp": -4.039304746190862,
@@ -164,6 +217,9 @@
       "ol_change_pp": -5.395986435228302,
       "older_al_percent": 5.82764695943873,
       "older_ol_percent": 54.5232451978005,
+      "open_closure_change_pp": 5.605238495576259e-14,
+      "open_closure_older_pp": -1.4536982728685643e-14,
+      "open_closure_younger_pp": 4.151540222707695e-14,
       "other_cereal_change_pp": 1.32685203312249,
       "other_open_change_pp": -19.473713758885083,
       "rye_change_pp": -2.68353372215993,
@@ -175,12 +231,17 @@
     },
     {
       "al_change_pp": -0.08083682737136,
+      "cereal_closure_change_pp": 6.966649479522857e-15,
+      "cereal_closure_older_pp": -2.0816681711721685e-15,
+      "cereal_closure_younger_pp": 4.884981308350689e-15,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "882"
       ],
       "heath_change_pp": -30.7978330820778,
+      "herb_change_pp": 2.906860185392517,
       "level_term_pp": -1.2066180698751108,
       "mix_term_pp": 1.1257812425037508,
       "noncereal_change_pp": -27.890972896685238,
@@ -188,6 +249,9 @@
       "ol_change_pp": -27.971809724056598,
       "older_al_percent": 1.60950698660155,
       "older_ol_percent": 54.8288625006632,
+      "open_closure_change_pp": 4.61115520766775e-14,
+      "open_closure_older_pp": -1.744611399789875e-14,
+      "open_closure_younger_pp": 2.866543807877875e-14,
       "other_cereal_change_pp": -0.42984746610926994,
       "other_open_change_pp": 2.906860185392563,
       "rye_change_pp": 0.34901063873790295,
@@ -199,12 +263,17 @@
     },
     {
       "al_change_pp": -2.156964778632693,
+      "cereal_closure_change_pp": 2.4494295480792516e-15,
+      "cereal_closure_older_pp": -2.220446049250313e-15,
+      "cereal_closure_younger_pp": 2.2898349882893854e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1030"
       ],
       "heath_change_pp": 3.3917011123866505,
+      "herb_change_pp": -28.002635225756755,
       "level_term_pp": -1.0337396562044354,
       "mix_term_pp": -1.1232251224282574,
       "noncereal_change_pp": -24.610934113370107,
@@ -212,6 +281,9 @@
       "ol_change_pp": -26.767898892002798,
       "older_al_percent": 2.89439444095094,
       "older_ol_percent": 55.8189037449925,
+      "open_closure_change_pp": -9.08995101411847e-16,
+      "open_closure_older_pp": 4.1175396425785493e-14,
+      "open_closure_younger_pp": 4.0266401324373646e-14,
       "other_cereal_change_pp": -1.529598884171782,
       "other_open_change_pp": -28.002635225756755,
       "rye_change_pp": -0.6273658944609132,
@@ -223,12 +295,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1031"
       ],
       "heath_change_pp": 0.7060813424411269,
+      "herb_change_pp": 9.777300651816889,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 10.48338199425799,
@@ -236,6 +313,9 @@
       "ol_change_pp": 10.48338199425799,
       "older_al_percent": 0.0,
       "older_ol_percent": 7.73372364885541,
+      "open_closure_change_pp": -2.634004125923184e-14,
+      "open_closure_older_pp": 3.969047313034935e-15,
+      "open_closure_younger_pp": -2.2370993946196904e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 9.777300651816862,
       "rye_change_pp": 0.0,
@@ -247,12 +327,17 @@
     },
     {
       "al_change_pp": -3.6905870214618304,
+      "cereal_closure_change_pp": 4.440892098500626e-16,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 4.440892098500626e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "927"
       ],
       "heath_change_pp": -1.74957682412267,
+      "herb_change_pp": 4.751532920778018,
       "level_term_pp": -0.18452953222339435,
       "mix_term_pp": -3.506057489238436,
       "noncereal_change_pp": 3.001956096655327,
@@ -260,6 +345,9 @@
       "ol_change_pp": -0.6886309248065032,
       "older_al_percent": 12.2941632209659,
       "older_ol_percent": 39.2797598680918,
+      "open_closure_change_pp": -2.1344037648418634e-14,
+      "open_closure_older_pp": -2.1316282072803006e-14,
+      "open_closure_younger_pp": -4.266031972122164e-14,
       "other_cereal_change_pp": -8.695812168972061,
       "other_open_change_pp": 4.751532920777997,
       "rye_change_pp": 5.00522514751023,
@@ -271,12 +359,17 @@
     },
     {
       "al_change_pp": -0.4187726586001399,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "929"
       ],
       "heath_change_pp": -0.5720674455422898,
+      "herb_change_pp": 6.117497739532172,
       "level_term_pp": 0.7262339145557736,
       "mix_term_pp": -1.1450065731559134,
       "noncereal_change_pp": 5.545430293989838,
@@ -284,6 +377,9 @@
       "ol_change_pp": 5.126657635389698,
       "older_al_percent": 4.00526925748962,
       "older_ol_percent": 24.6138943507441,
+      "open_closure_change_pp": -4.368727601899991e-14,
+      "open_closure_older_pp": -5.051514762044462e-15,
+      "open_closure_younger_pp": -4.873879078104437e-14,
       "other_cereal_change_pp": -0.4187726586001399,
       "other_open_change_pp": 6.117497739532128,
       "rye_change_pp": 0.0,
@@ -295,12 +391,17 @@
     },
     {
       "al_change_pp": 0.26234205159431934,
+      "cereal_closure_change_pp": -1.1102230246251565e-16,
+      "cereal_closure_older_pp": -7.216449660063518e-16,
+      "cereal_closure_younger_pp": -8.326672684688674e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "980"
       ],
       "heath_change_pp": 0.198328920464989,
+      "herb_change_pp": -0.615631476720637,
       "level_term_pp": -0.03978635224001394,
       "mix_term_pp": 0.30212840383433326,
       "noncereal_change_pp": -0.4173025562556196,
@@ -308,6 +409,9 @@
       "ol_change_pp": -0.1549605046613003,
       "older_al_percent": 5.84963919013136,
       "older_ol_percent": 23.3735899186627,
+      "open_closure_change_pp": 2.832803436270126e-14,
+      "open_closure_older_pp": -1.0033640585049852e-14,
+      "open_closure_younger_pp": 1.8294393777651408e-14,
       "other_cereal_change_pp": 0.49402138889281044,
       "other_open_change_pp": -0.6156314767206086,
       "rye_change_pp": -0.231679337298491,
@@ -319,12 +423,17 @@
     },
     {
       "al_change_pp": -1.097753509036009,
+      "cereal_closure_change_pp": 3.913536161803677e-15,
+      "cereal_closure_older_pp": -3.9968028886505635e-15,
+      "cereal_closure_younger_pp": -8.326672684688674e-17,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1082"
       ],
       "heath_change_pp": -0.7852903252403101,
+      "herb_change_pp": 4.930219631595445,
       "level_term_pp": 0.12603446027211518,
       "mix_term_pp": -1.2237879693081244,
       "noncereal_change_pp": 4.144929306355111,
@@ -332,6 +441,9 @@
       "ol_change_pp": 3.0471757973191025,
       "older_al_percent": 1.80770027589165,
       "older_ol_percent": 29.6347919528455,
+      "open_closure_change_pp": -2.3515911440341597e-14,
+      "open_closure_older_pp": 3.805983306293115e-14,
+      "open_closure_younger_pp": 1.454392162258955e-14,
       "other_cereal_change_pp": -1.047165379255413,
       "other_open_change_pp": 4.930219631595421,
       "rye_change_pp": -0.05058812978060001,
@@ -343,12 +455,17 @@
     },
     {
       "al_change_pp": 0.22013559411497402,
+      "cereal_closure_change_pp": 4.163336342344337e-16,
+      "cereal_closure_older_pp": -3.885780586188048e-16,
+      "cereal_closure_younger_pp": 2.7755575615628914e-17,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1128"
       ],
       "heath_change_pp": 0.07057266982181298,
+      "herb_change_pp": 6.011077998117828,
       "level_term_pp": 0.025486691566394517,
       "mix_term_pp": 0.1946489025485795,
       "noncereal_change_pp": 6.081650667939624,
@@ -356,6 +473,9 @@
       "ol_change_pp": 6.301786262054598,
       "older_al_percent": 0.128251144912565,
       "older_ol_percent": 54.4591962102134,
+      "open_closure_change_pp": -1.634803403760543e-14,
+      "open_closure_older_pp": -1.4478002130502432e-14,
+      "open_closure_younger_pp": -3.082603616810786e-14,
       "other_cereal_change_pp": 0.10227568724483,
       "other_open_change_pp": 6.011077998117812,
       "rye_change_pp": 0.11785990687014361,
@@ -367,12 +487,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1178"
       ],
       "heath_change_pp": -19.8417084731701,
+      "herb_change_pp": 0.1380171242465615,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": -19.7036913489236,
@@ -380,6 +505,9 @@
       "ol_change_pp": -19.7036913489236,
       "older_al_percent": 0.0,
       "older_ol_percent": 57.9602225452365,
+      "open_closure_change_pp": -5.90430482283466e-14,
+      "open_closure_older_pp": 7.08461067588928e-15,
+      "open_closure_younger_pp": -5.1958437552457326e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 0.13801712424650248,
       "rye_change_pp": 0.0,
@@ -391,12 +519,17 @@
     },
     {
       "al_change_pp": -0.187936348616635,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1180"
       ],
       "heath_change_pp": -0.87305695550066,
+      "herb_change_pp": 6.594443036041731,
       "level_term_pp": 0.029088931137288238,
       "mix_term_pp": -0.21702527975392324,
       "noncereal_change_pp": 5.721386080541034,
@@ -404,6 +537,9 @@
       "ol_change_pp": 5.533449731924399,
       "older_al_percent": 0.187936348616635,
       "older_ol_percent": 17.87512117519,
+      "open_closure_change_pp": -3.682124050108371e-14,
+      "open_closure_older_pp": 1.2000817006807551e-14,
+      "open_closure_younger_pp": -2.4820423494276156e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 6.594443036041694,
       "rye_change_pp": -0.187936348616635,
@@ -415,12 +551,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1386"
       ],
       "heath_change_pp": 1.15685391613339,
+      "herb_change_pp": -0.7376271876863824,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 0.4192267284470006,
@@ -428,6 +569,9 @@
       "ol_change_pp": 0.4192267284470006,
       "older_al_percent": 0.0,
       "older_ol_percent": 16.3668342130064,
+      "open_closure_change_pp": -6.980527267330672e-15,
+      "open_closure_older_pp": -2.481348460037225e-14,
+      "open_closure_younger_pp": -3.179401186770292e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": -0.7376271876863894,
       "rye_change_pp": 0.0,
@@ -439,12 +583,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1387"
       ],
       "heath_change_pp": 0.0,
+      "herb_change_pp": 6.100549159651908,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 6.100549159651905,
@@ -452,6 +601,9 @@
       "ol_change_pp": 6.100549159651905,
       "older_al_percent": 0.0,
       "older_ol_percent": 81.7175510715814,
+      "open_closure_change_pp": -2.7183116868556567e-15,
+      "open_closure_older_pp": -2.100923601755511e-14,
+      "open_closure_younger_pp": -2.3727547704410767e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 6.100549159651905,
       "rye_change_pp": 0.0,
@@ -463,12 +615,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1434"
       ],
       "heath_change_pp": 0.0,
+      "herb_change_pp": 9.462044257680944,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 9.462044257680997,
@@ -476,6 +633,9 @@
       "ol_change_pp": 9.462044257680997,
       "older_al_percent": 0.0,
       "older_ol_percent": 22.1137365633475,
+      "open_closure_change_pp": 5.330458296981533e-14,
+      "open_closure_older_pp": -2.340488913787908e-14,
+      "open_closure_younger_pp": 2.989969383193625e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 9.462044257680997,
       "rye_change_pp": 0.0,
@@ -487,12 +647,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
         "1436"
       ],
       "heath_change_pp": 0.0,
+      "herb_change_pp": -2.8325569207873382,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": -2.8325569207873045,
@@ -500,6 +665,9 @@
       "ol_change_pp": -2.8325569207873045,
       "older_al_percent": 0.0,
       "older_ol_percent": 37.1788711156204,
+      "open_closure_change_pp": 3.3931191190106347e-14,
+      "open_closure_older_pp": -3.304301277040622e-14,
+      "open_closure_younger_pp": 8.881784197001252e-16,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": -2.8325569207873045,
       "rye_change_pp": 0.0,
@@ -514,7 +682,7 @@
     "name": "pygal",
     "version": "3.1.3"
   },
-  "publication_sha256": "86cbf845aa13cd26254168fb0cc53e989872119518845c1e3f37f1febdb94333",
+  "publication_sha256": "ade1ec399188074b806c4532adf574deded429ead2299e8ac8b7cc7a840f3d42",
   "published_source_sha256": {
     "data/boundaries/raw/denmark.geojson": "90b4fb95c8368020620ccd1e94182304530bc79b4251b115fc496b52a35098b3",
     "data/boundaries/raw/finland.geojson": "b00a276689d1865811303b764ef219900e764d4f5908a9a5749be64b81c6dca7",
@@ -543,6 +711,10 @@
   "rows": [
     {
       "al_change_pp": -3.117853121134901,
+      "cereal_closure_change_pp": -2.4099520059269704e-15,
+      "cereal_closure_older_pp": 1.917095622195894e-15,
+      "cereal_closure_younger_pp": -4.928563837310763e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
@@ -556,6 +728,7 @@
         "882"
       ],
       "heath_change_pp": -5.730146308207467,
+      "herb_change_pp": -2.4676575919517854,
       "level_term_pp": -0.9002888016858004,
       "mix_term_pp": -2.2175643194491004,
       "noncereal_change_pp": -8.19780390015926,
@@ -563,6 +736,9 @@
       "ol_change_pp": -11.315657021294161,
       "older_al_percent": 6.062496056112836,
       "older_ol_percent": 60.83378986850786,
+      "open_closure_change_pp": -7.037611335004575e-15,
+      "open_closure_older_pp": -4.4724106814472895e-15,
+      "open_closure_younger_pp": -1.1510022016451865e-14,
       "other_cereal_change_pp": -0.09758303065210017,
       "other_open_change_pp": -2.467657591951792,
       "rye_change_pp": -3.020270090482798,
@@ -574,6 +750,10 @@
     },
     {
       "al_change_pp": -1.2123225481917597,
+      "cereal_closure_change_pp": 5.445945394812423e-16,
+      "cereal_closure_older_pp": -5.752630470576912e-16,
+      "cereal_closure_younger_pp": -3.066850757644891e-17,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
@@ -584,6 +764,7 @@
         "980"
       ],
       "heath_change_pp": 0.35684344859122646,
+      "herb_change_pp": -1.421932896157141,
       "level_term_pp": -0.35032307838112164,
       "mix_term_pp": -0.8619994698106381,
       "noncereal_change_pp": -1.0650894475659274,
@@ -591,6 +772,9 @@
       "ol_change_pp": -2.2774119957576873,
       "older_al_percent": 5.088162236548735,
       "older_ol_percent": 30.165788495106945,
+      "open_closure_change_pp": -1.3013122733881979e-14,
+      "open_closure_older_pp": 1.3244333629747273e-15,
+      "open_closure_younger_pp": -1.1688689370907251e-14,
       "other_cereal_change_pp": -2.074907105193084,
       "other_open_change_pp": -1.4219328961571538,
       "rye_change_pp": 0.862584557001324,
@@ -602,6 +786,10 @@
     },
     {
       "al_change_pp": -0.2763126505944326,
+      "cereal_closure_change_pp": 1.1246743667048026e-15,
+      "cereal_closure_older_pp": -1.1393717431669603e-15,
+      "cereal_closure_younger_pp": -1.4697376462157705e-17,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
@@ -611,6 +799,7 @@
         "1180"
       ],
       "heath_change_pp": -5.233980592214471,
+      "herb_change_pp": 4.4406160086761215,
       "level_term_pp": -0.011110187491045814,
       "mix_term_pp": -0.2652024631033868,
       "noncereal_change_pp": -0.7933645835383828,
@@ -618,6 +807,9 @@
       "ol_change_pp": -1.0696772341328153,
       "older_al_percent": 0.5491371983708266,
       "older_ol_percent": 39.93032472104643,
+      "open_closure_change_pp": -3.3606640294497106e-14,
+      "open_closure_older_pp": 1.0916413860091152e-14,
+      "open_closure_younger_pp": -2.2690226434405956e-14,
       "other_cereal_change_pp": -0.24705822983412887,
       "other_open_change_pp": 4.440616008676088,
       "rye_change_pp": -0.02925442076030485,
@@ -637,6 +829,10 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "fixed_recent",
       "composition_status": "available",
       "grid_ids": [
@@ -646,6 +842,7 @@
         "1436"
       ],
       "heath_change_pp": 0.2954604195373018,
+      "herb_change_pp": 2.9912629515868554,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 3.286723371124176,
@@ -653,6 +850,9 @@
       "ol_change_pp": 3.286723371124176,
       "older_al_percent": 0.0,
       "older_ol_percent": 39.55372147114334,
+      "open_closure_change_pp": 1.8860792809919885e-14,
+      "open_closure_older_pp": -2.551028030141084e-14,
+      "open_closure_younger_pp": -6.649487491490957e-15,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 2.9912629515868745,
       "rye_change_pp": 0.0,
@@ -664,6 +864,10 @@
     },
     {
       "al_change_pp": -3.117853121134901,
+      "cereal_closure_change_pp": -2.4099520059269704e-15,
+      "cereal_closure_older_pp": 1.917095622195894e-15,
+      "cereal_closure_younger_pp": -4.928563837310763e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "endpoint_pair",
       "composition_status": "available",
       "grid_ids": [
@@ -677,6 +881,7 @@
         "882"
       ],
       "heath_change_pp": -5.730146308207467,
+      "herb_change_pp": -2.4676575919517854,
       "level_term_pp": -0.9002888016858004,
       "mix_term_pp": -2.2175643194491004,
       "noncereal_change_pp": -8.19780390015926,
@@ -684,6 +889,9 @@
       "ol_change_pp": -11.315657021294161,
       "older_al_percent": 6.062496056112836,
       "older_ol_percent": 60.83378986850786,
+      "open_closure_change_pp": -7.037611335004575e-15,
+      "open_closure_older_pp": -4.4724106814472895e-15,
+      "open_closure_younger_pp": -1.1510022016451865e-14,
       "other_cereal_change_pp": -0.09758303065210017,
       "other_open_change_pp": -2.467657591951792,
       "rye_change_pp": -3.020270090482798,
@@ -695,6 +903,10 @@
     },
     {
       "al_change_pp": -1.2123225481917597,
+      "cereal_closure_change_pp": 5.445945394812423e-16,
+      "cereal_closure_older_pp": -5.752630470576912e-16,
+      "cereal_closure_younger_pp": -3.066850757644891e-17,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "endpoint_pair",
       "composition_status": "available",
       "grid_ids": [
@@ -705,6 +917,7 @@
         "980"
       ],
       "heath_change_pp": 0.35684344859122646,
+      "herb_change_pp": -1.421932896157141,
       "level_term_pp": -0.35032307838112164,
       "mix_term_pp": -0.8619994698106381,
       "noncereal_change_pp": -1.0650894475659274,
@@ -712,6 +925,9 @@
       "ol_change_pp": -2.2774119957576873,
       "older_al_percent": 5.088162236548735,
       "older_ol_percent": 30.165788495106945,
+      "open_closure_change_pp": -1.3013122733881979e-14,
+      "open_closure_older_pp": 1.3244333629747273e-15,
+      "open_closure_younger_pp": -1.1688689370907251e-14,
       "other_cereal_change_pp": -2.074907105193084,
       "other_open_change_pp": -1.4219328961571538,
       "rye_change_pp": 0.862584557001324,
@@ -723,6 +939,10 @@
     },
     {
       "al_change_pp": -0.3646679166946168,
+      "cereal_closure_change_pp": 9.280610270068002e-16,
+      "cereal_closure_older_pp": -9.39720457572106e-16,
+      "cereal_closure_younger_pp": -1.1659430565305894e-17,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "endpoint_pair",
       "composition_status": "available",
       "grid_ids": [
@@ -733,6 +953,7 @@
         "1180"
       ],
       "heath_change_pp": -4.152117451179733,
+      "herb_change_pp": 0.6388658997733752,
       "level_term_pp": -0.03267472756925711,
       "mix_term_pp": -0.33199318912535963,
       "noncereal_change_pp": -3.513251551406392,
@@ -740,6 +961,9 @@
       "ol_change_pp": -3.877919468101009,
       "older_al_percent": 0.5810996641905131,
       "older_ol_percent": 48.44408561115683,
+      "open_closure_change_pp": -3.4217312690405696e-14,
+      "open_closure_older_pp": 1.6843928593109354e-14,
+      "open_closure_younger_pp": -1.737338409729634e-14,
       "other_cereal_change_pp": -0.3343333218952504,
       "other_open_change_pp": 0.6388658997733409,
       "rye_change_pp": -0.03033459479936731,
@@ -751,6 +975,10 @@
     },
     {
       "al_change_pp": 0.27246129785628687,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "endpoint_pair",
       "composition_status": "available",
       "grid_ids": [
@@ -758,6 +986,7 @@
         "1336"
       ],
       "heath_change_pp": 0.19706990549880593,
+      "herb_change_pp": -0.4572546206315591,
       "level_term_pp": 0.0001798133142463031,
       "mix_term_pp": 0.2722814845420406,
       "noncereal_change_pp": -0.26018471513283037,
@@ -765,6 +994,9 @@
       "ol_change_pp": 0.012276582723456499,
       "older_al_percent": 0.2337331354916801,
       "older_ol_percent": 25.250527633499807,
+      "open_closure_change_pp": -7.721351326244641e-14,
+      "open_closure_older_pp": 4.1288193754117095e-14,
+      "open_closure_younger_pp": -3.5925319508329316e-14,
       "other_cereal_change_pp": 0.506194433347967,
       "other_open_change_pp": -0.4572546206316363,
       "rye_change_pp": -0.2337331354916801,
@@ -776,6 +1008,10 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "endpoint_pair",
       "composition_status": "available",
       "grid_ids": [
@@ -785,6 +1021,7 @@
         "1436"
       ],
       "heath_change_pp": 0.2954604195373018,
+      "herb_change_pp": 2.9912629515868554,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 3.286723371124176,
@@ -792,6 +1029,9 @@
       "ol_change_pp": 3.286723371124176,
       "older_al_percent": 0.0,
       "older_ol_percent": 39.55372147114334,
+      "open_closure_change_pp": 1.8860792809919885e-14,
+      "open_closure_older_pp": -2.551028030141084e-14,
+      "open_closure_younger_pp": -6.649487491490957e-15,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 2.9912629515868745,
       "rye_change_pp": 0.0,
@@ -803,6 +1043,10 @@
     },
     {
       "al_change_pp": -3.117853121134901,
+      "cereal_closure_change_pp": -2.4099520059269704e-15,
+      "cereal_closure_older_pp": 1.917095622195894e-15,
+      "cereal_closure_younger_pp": -4.928563837310763e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "both_high",
       "composition_status": "available",
       "grid_ids": [
@@ -816,6 +1060,7 @@
         "882"
       ],
       "heath_change_pp": -5.730146308207467,
+      "herb_change_pp": -2.4676575919517854,
       "level_term_pp": -0.9002888016858004,
       "mix_term_pp": -2.2175643194491004,
       "noncereal_change_pp": -8.19780390015926,
@@ -823,6 +1068,9 @@
       "ol_change_pp": -11.315657021294161,
       "older_al_percent": 6.062496056112836,
       "older_ol_percent": 60.83378986850786,
+      "open_closure_change_pp": -7.037611335004575e-15,
+      "open_closure_older_pp": -4.4724106814472895e-15,
+      "open_closure_younger_pp": -1.1510022016451865e-14,
       "other_cereal_change_pp": -0.09758303065210017,
       "other_open_change_pp": -2.467657591951792,
       "rye_change_pp": -3.020270090482798,
@@ -834,6 +1082,10 @@
     },
     {
       "al_change_pp": -0.9290269944114133,
+      "cereal_closure_change_pp": 1.1498525235046081e-15,
+      "cereal_closure_older_pp": -1.459718034865156e-15,
+      "cereal_closure_younger_pp": -3.0986551136054773e-16,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "both_high",
       "composition_status": "available",
       "grid_ids": [
@@ -841,6 +1093,7 @@
         "980"
       ],
       "heath_change_pp": 1.7708805018921192,
+      "herb_change_pp": -14.102150888722205,
       "level_term_pp": -1.6209966972665788,
       "mix_term_pp": 0.6919697028551653,
       "noncereal_change_pp": -12.331270386830072,
@@ -848,6 +1101,9 @@
       "ol_change_pp": -13.260297381241486,
       "older_al_percent": 4.3943516368720825,
       "older_ol_percent": 39.351035233858234,
+      "open_closure_change_pp": 1.3930484012531947e-14,
+      "open_closure_older_pp": 1.5183855934292624e-14,
+      "open_closure_younger_pp": 2.9114339946824574e-14,
       "other_cereal_change_pp": -0.5024948545522604,
       "other_open_change_pp": -14.102150888722193,
       "rye_change_pp": -0.4265321398591541,
@@ -875,12 +1131,17 @@
     },
     {
       "al_change_pp": 0.0,
+      "cereal_closure_change_pp": 0.0,
+      "cereal_closure_older_pp": 0.0,
+      "cereal_closure_younger_pp": 0.0,
+      "closure_tolerance_pp": 1e-08,
       "cohort": "both_high",
       "composition_status": "available",
       "grid_ids": [
         "1434"
       ],
       "heath_change_pp": 0.0,
+      "herb_change_pp": 9.462044257680944,
       "level_term_pp": 0.0,
       "mix_term_pp": 0.0,
       "noncereal_change_pp": 9.462044257680997,
@@ -888,6 +1149,9 @@
       "ol_change_pp": 9.462044257680997,
       "older_al_percent": 0.0,
       "older_ol_percent": 22.1137365633475,
+      "open_closure_change_pp": 5.330458296981533e-14,
+      "open_closure_older_pp": -2.340488913787908e-14,
+      "open_closure_younger_pp": 2.989969383193625e-14,
       "other_cereal_change_pp": 0.0,
       "other_open_change_pp": 9.462044257680997,
       "rye_change_pp": 0.0,
@@ -913,6 +1177,10 @@
   "southern_fixed_recent_leave_one_out": [
     {
       "al_change_pp": -3.3029539339901826,
+      "cereal_closure_change_pp": -2.3557372369608435e-15,
+      "cereal_closure_older_pp": 2.275461660061068e-15,
+      "cereal_closure_younger_pp": -8.0275576899776e-17,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "829",
@@ -924,6 +1192,7 @@
         "882"
       ],
       "heath_change_pp": -3.746956670257709,
+      "herb_change_pp": -3.442123401682783,
       "level_term_pp": -0.784336896444872,
       "mix_term_pp": -2.5186170375453107,
       "noncereal_change_pp": -7.189080071940498,
@@ -931,6 +1200,9 @@
       "older_al_percent": 5.9280574843585585,
       "older_ol_percent": 60.86470720142108,
       "omitted_grid_id": "779",
+      "open_closure_change_pp": -5.689917594450569e-15,
+      "open_closure_older_pp": -4.254830886678321e-15,
+      "open_closure_younger_pp": -9.94474848112889e-15,
       "other_cereal_change_pp": 0.17583210335451582,
       "other_open_change_pp": -3.4421234016827884,
       "rye_change_pp": -3.478786037344696,
@@ -941,6 +1213,10 @@
     },
     {
       "al_change_pp": -1.236160563335976,
+      "cereal_closure_change_pp": -3.991368426933809e-17,
+      "cereal_closure_older_pp": -5.878199238096945e-16,
+      "cereal_closure_younger_pp": -6.277336080790326e-16,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -952,6 +1228,7 @@
         "882"
       ],
       "heath_change_pp": -6.0386222226977795,
+      "herb_change_pp": -3.499569144912997,
       "level_term_pp": -0.6182102046898765,
       "mix_term_pp": -0.6179503586460996,
       "noncereal_change_pp": -9.538191367610782,
@@ -959,6 +1236,9 @@
       "older_al_percent": 3.7481877613602546,
       "older_ol_percent": 59.40256389336575,
       "omitted_grid_id": "829",
+      "open_closure_change_pp": -4.788353909181477e-15,
+      "open_closure_older_pp": -3.100487544124465e-15,
+      "open_closure_younger_pp": -7.888841453305943e-15,
       "other_cereal_change_pp": -0.22850449014106158,
       "other_open_change_pp": -3.4995691449130018,
       "rye_change_pp": -1.0076560731949145,
@@ -969,6 +1249,10 @@
     },
     {
       "al_change_pp": -3.387798733656206,
+      "cereal_closure_change_pp": -2.2254690447938387e-15,
+      "cereal_closure_older_pp": 2.2250337760243977e-15,
+      "cereal_closure_younger_pp": -4.352687694410138e-19,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -980,6 +1264,7 @@
         "882"
       ],
       "heath_change_pp": -7.565935475472894,
+      "herb_change_pp": -0.8895232993692429,
       "level_term_pp": -0.9621111664602651,
       "mix_term_pp": -2.425687567195941,
       "noncereal_change_pp": -8.455458774842135,
@@ -987,6 +1272,9 @@
       "older_al_percent": 6.592644925813415,
       "older_ol_percent": 64.71991899567843,
       "omitted_grid_id": "830",
+      "open_closure_change_pp": 7.269769514839843e-16,
+      "open_closure_older_pp": -8.627305555907858e-15,
+      "open_closure_younger_pp": -7.900328604423873e-15,
       "other_cereal_change_pp": -0.0795669672850884,
       "other_open_change_pp": -0.8895232993692422,
       "rye_change_pp": -3.308231766371115,
@@ -997,6 +1285,10 @@
     },
     {
       "al_change_pp": -3.64611498269045,
+      "cereal_closure_change_pp": -3.156427726699156e-15,
+      "cereal_closure_older_pp": 2.189073998611746e-15,
+      "cereal_closure_younger_pp": -9.673537280874102e-16,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -1008,6 +1300,7 @@
         "882"
       ],
       "heath_change_pp": -6.310333571528097,
+      "herb_change_pp": -3.0916682247556713,
       "level_term_pp": -1.1643237334702619,
       "mix_term_pp": -2.481791249220189,
       "noncereal_change_pp": -9.40200179628378,
@@ -1015,6 +1308,9 @@
       "older_al_percent": 6.796789872107347,
       "older_ol_percent": 60.584500190187576,
       "omitted_grid_id": "831",
+      "open_closure_change_pp": -1.2854050823619409e-14,
+      "open_closure_older_pp": 6.240651304416751e-16,
+      "open_closure_younger_pp": -1.2229985693177733e-14,
       "other_cereal_change_pp": -0.20236180064347986,
       "other_open_change_pp": -3.091668224755684,
       "rye_change_pp": -3.4437531820469673,
@@ -1025,6 +1321,10 @@
     },
     {
       "al_change_pp": -3.560351007578363,
+      "cereal_closure_change_pp": -2.7648657059836148e-15,
+      "cereal_closure_older_pp": 2.480747748736588e-15,
+      "cereal_closure_younger_pp": -2.84117957247027e-16,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -1036,6 +1336,7 @@
         "882"
       ],
       "heath_change_pp": -6.525614835477689,
+      "herb_change_pp": -3.743965868677187,
       "level_term_pp": -1.3106336498470301,
       "mix_term_pp": -2.249717357731333,
       "noncereal_change_pp": -10.26958070415488,
@@ -1043,6 +1344,9 @@
       "older_al_percent": 6.7318061702475225,
       "older_ol_percent": 57.54387816805904,
       "omitted_grid_id": "832",
+      "open_closure_change_pp": -3.225102474437033e-15,
+      "open_closure_older_pp": -5.87238705301637e-15,
+      "open_closure_younger_pp": -9.097489527453403e-15,
       "other_cereal_change_pp": -0.17414145222353383,
       "other_open_change_pp": -3.74396586867719,
       "rye_change_pp": -3.386209555354826,
@@ -1053,6 +1357,10 @@
     },
     {
       "al_change_pp": -2.9028575779318246,
+      "cereal_closure_change_pp": -2.2659175348233638e-15,
+      "cereal_closure_older_pp": 2.1227325355666932e-15,
+      "cereal_closure_younger_pp": -1.4318499925667062e-16,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -1064,6 +1372,7 @@
         "882"
       ],
       "heath_change_pp": -4.736694736337159,
+      "herb_change_pp": -1.7754189111942007,
       "level_term_pp": -0.7431767531890751,
       "mix_term_pp": -2.1596808247427495,
       "noncereal_change_pp": -6.51211364753136,
@@ -1071,6 +1380,9 @@
       "older_al_percent": 5.920587292417161,
       "older_ol_percent": 60.16399730717764,
       "omitted_grid_id": "878",
+      "open_closure_change_pp": -1.2716670805085046e-16,
+      "open_closure_older_pp": -8.814623282351544e-15,
+      "open_closure_younger_pp": -8.941789990402394e-15,
       "other_cereal_change_pp": 0.07666399641528254,
       "other_open_change_pp": -1.775418911194201,
       "rye_change_pp": -2.9795215743471046,
@@ -1081,6 +1393,10 @@
     },
     {
       "al_change_pp": -3.3637188921036723,
+      "cereal_closure_change_pp": -2.7463898433436872e-15,
+      "cereal_closure_older_pp": 2.1537307490196173e-15,
+      "cereal_closure_younger_pp": -5.926590943240698e-16,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -1092,6 +1408,7 @@
         "882"
       ],
       "heath_change_pp": -8.68479320762228,
+      "herb_change_pp": -0.09355190614600069,
       "level_term_pp": -0.9341347363294892,
       "mix_term_pp": -2.429584155774183,
       "noncereal_change_pp": -8.778345113768296,
@@ -1099,6 +1416,9 @@
       "older_al_percent": 6.095281821974556,
       "older_ol_percent": 61.714764259994844,
       "omitted_grid_id": "880",
+      "open_closure_change_pp": -1.5845198317024164e-14,
+      "open_closure_older_pp": -3.0673607693453394e-15,
+      "open_closure_younger_pp": -1.8912559086369504e-14,
       "other_cereal_change_pp": -0.29643921169564436,
       "other_open_change_pp": -0.09355190614601654,
       "rye_change_pp": -3.067279680408025,
@@ -1109,6 +1429,10 @@
     },
     {
       "al_change_pp": -3.541831354543795,
+      "cereal_closure_change_pp": -3.71895879042918e-15,
+      "cereal_closure_older_pp": 2.4753372135937046e-15,
+      "cereal_closure_younger_pp": -1.2436215768354754e-15,
+      "closure_tolerance_pp": 1e-08,
       "composition_status": "available",
       "grid_ids": [
         "779",
@@ -1120,6 +1444,7 @@
         "880"
       ],
       "heath_change_pp": -2.2306084308975,
+      "herb_change_pp": -3.2179593131978512,
       "level_term_pp": -0.7553252104222054,
       "mix_term_pp": -2.78650614412159,
       "noncereal_change_pp": -5.448567744095366,
@@ -1127,6 +1452,9 @@
       "older_al_percent": 6.684149105178599,
       "older_ol_percent": 61.672099001848885,
       "omitted_grid_id": "882",
+      "open_closure_change_pp": -1.445742283114931e-14,
+      "open_closure_older_pp": -2.6612357384035138e-15,
+      "open_closure_younger_pp": -1.7118658569552824e-14,
       "other_cereal_change_pp": -0.051197738396996255,
       "other_open_change_pp": -3.217959313197866,
       "rye_change_pp": -3.4906336161467952,
@@ -1136,7 +1464,7 @@
       "younger_ol_percent": 52.68169990320972
     }
   ],
-  "table_sha256": "cc0f1f5c9f36d4e250057c3452e9e2a5cc27ae4779846a7117646bb557e5317d",
+  "table_sha256": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
   "weight": "represented full spherical grid-cell area; not Swedish land intersection",
   "windows_bp": {
     "older": [
