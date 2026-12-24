@@ -332,3 +332,25 @@ def test_ordinary_coverage_boundary_uses_exact_binary64_level() -> None:
         PollenObservationDraws(
             canonical_json(payload), sha256_object(payload)
         ).validate_predictive_intervals()
+
+
+def test_rehashed_contradictory_endpoint_receipt_refuses() -> None:
+    from bijux_pollenomics_lra import PollenObservationDraws
+    from bijux_pollenomics_lra.provenance.identity import canonical_json, sha256_object
+
+    payload = sample_pollen_observations(
+        {"a": 0.0, "b": 1.0},
+        effort=7,
+        repeats=2,
+        seed=0,
+        coverage=0.9,
+        prediction_sha256="a" * 64,
+        effort_evidence_sha256="b" * 64,
+    ).as_dict()
+    payload["declaration"]["input_pollen_fraction"]["a"] = 1e-17
+    payload["declaration"]["effective_pollen_fraction"]["a"] = 1e-17
+    identity = sha256_object(payload["declaration"])
+    payload["declaration_sha256"] = identity
+    payload["draw_ids"] = [f"{identity}:{i}" for i in range(2)]
+    with pytest.raises(ValidationError, match="support"):
+        PollenObservationDraws(canonical_json(payload), sha256_object(payload))

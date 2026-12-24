@@ -802,6 +802,18 @@ closure operation, numerical backend and dependency versions. Independent
 returned dictionaries cannot mutate its canonical result. The sampler uses
 [NumPy's Generator.multinomial](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.multinomial.html).
 Internal sequential subtraction remains subject to floating-point rounding.
+The binary64 closure refuses a probability of one alongside another positive
+probability: such a declaration cannot give both the sampler and its binomial
+intervals the same endpoint support. A genuinely certain taxon with all other
+probabilities zero remains supported.
+
+The source-compatible pollen count sampler preserves ordinary admitted seeded
+sequences and the historical near-integer total rule. It refuses a trailing
+zero when the sampler's residual could assign that category positive mass.
+For percentage-valued REVEALS draws, a near-integer source total below its
+rounded trial count is refused before sampling because the historical
+source denominator could produce values above 100%. This does not change the
+admitted count-only draw rule or claim new R-source parity.
 
 Binomial marginal predictive bounds condition on fixed probabilities and effort.
 For effort at most 256, exact rational CDF checks resolve discrete probability

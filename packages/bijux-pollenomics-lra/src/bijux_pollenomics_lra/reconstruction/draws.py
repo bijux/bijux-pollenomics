@@ -96,6 +96,16 @@ def _multinomial_denominator(values: np.ndarray, trials: int) -> float | int:
     return total if round(total) == trials else trials
 
 
+def _percentage_multinomial_denominator(values: np.ndarray, trials: int) -> float | int:
+    """Refuse percentages above 100 from the historical count denominator."""
+    denominator = _multinomial_denominator(values, trials)
+    if denominator < trials:
+        raise ValidationError(
+            "Pollen percentage denominator is smaller than sampled trial count"
+        )
+    return denominator
+
+
 def _pollen_probabilities(values: np.ndarray, total: float | int) -> np.ndarray:
     """Do not convert a positive taxon into an impossible outcome."""
     with np.errstate(under="ignore"):
@@ -122,6 +132,10 @@ def _multinomial_probabilities(values: np.ndarray, total: int) -> np.ndarray:
                 "Positive pollen support is lost in multinomial sampling"
             )
         remaining -= float(probability)
+    if values[-1] == 0 and remaining != 0:
+        raise ValidationError(
+            "Zero pollen support is not preserved by the multinomial residual"
+        )
     return probabilities
 
 
@@ -134,7 +148,9 @@ def multidraw(
 
     Fractional inputs retain the near-integer rule: the exact sum of their
     binary64 values must be within 1e-8 of a positive integer, which is sampled.
-    Their sum is not claimed to be an exact integer observation.
+    Their sum is not claimed to be an exact integer observation. A trailing
+    zero taxon is refused when binary64 residual sampling could give it mass.
+    Admitted inputs retain the existing NumPy seeded sequence.
     """
     values = vector(_pollen_float_array(counts), "counts", nonnegative=True)
     total = _multinomial_pollen_total(values)
@@ -148,16 +164,32 @@ def rmultinom_reveals(
     *,
     rng: None | int | np.random.Generator = None,
 ) -> np.ndarray:
-    """Draw pollen percentages in the source taxa-by-replicates orientation."""
+    """Draw pollen percentages in the source taxa-by-replicates orientation.
+
+    The historical near-integer rule remains available when its original count
+    denominator is at least the sampled trial count. A smaller denominator is
+    refused before sampling because it can produce a percentage above 100.
+    Admitted ordinary inputs retain their seeded draws and source arithmetic;
+    a binary64 percentage overshoot is recomputed by dividing before scaling.
+    """
     n = integer(n, "n")
     values = vector(_pollen_float_array(pollen), "pollen", nonnegative=True)
     total = _multinomial_pollen_total(values)
     probabilities = _multinomial_probabilities(values, total)
+    denominator = _percentage_multinomial_denominator(values, total)
     draws = rng_from(rng).multinomial(total, probabilities, size=n)
-    denominator = _multinomial_denominator(values, total)
     if total > np.iinfo(np.int64).max // 100:
         return 100.0 * (draws.T / denominator)
-    return 100 * draws.T / denominator
+    percentages = 100 * draws.T / denominator
+    if np.any(percentages > 100):
+        # Integer scaling can round above 100 when converted to binary64.
+        # Reorder only affected cells so ordinary seeded outputs retain their
+        # source-compatible arithmetic.
+        overshoot = percentages > 100
+        percentages[overshoot] = 100.0 * (draws.T[overshoot] / denominator)
+        if np.any(percentages > 100):
+            raise ValidationError("Pollen percentages exceed the supported range")
+    return percentages
 
 
 def maher_counts(

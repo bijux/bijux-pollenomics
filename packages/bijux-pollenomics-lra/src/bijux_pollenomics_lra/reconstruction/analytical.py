@@ -40,6 +40,7 @@ from bijux_pollenomics_lra.models.validation import (
 from bijux_pollenomics_lra.reconstruction.draws import (
     _multinomial_pollen_total,
     _multinomial_probabilities,
+    _percentage_multinomial_denominator,
     multidraw,
     rmultinom_reveals,
     rnorm_reveals,
@@ -314,6 +315,10 @@ def _prepared_regional_cover(
         raise ValidationError(
             "Regional pollen is required without supplied cover draws"
         )
+    if stochastic:
+        total = _multinomial_pollen_total(prepared.regional_counts)
+        _multinomial_probabilities(prepared.regional_counts, total)
+        _percentage_multinomial_denominator(prepared.regional_counts, total)
     alpha = (
         rnorm_reveals(
             len(prepared.ppe_means),
