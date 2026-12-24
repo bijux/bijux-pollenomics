@@ -8,11 +8,11 @@
     "bytes": 333
   },
   "result_contract.json": {
-    "sha256": "92bcf4fc1d95d5a244c157110c804d56aedb35b50b68676e99322bf8a5b7dbcb",
+    "sha256": "f59ff0b5945f46d7f40bd20f79b92cc4f015ddf37e975a1f97ad377d75466d59",
     "bytes": 410
   },
   "run_manifest.json": {
-    "sha256": "a1b6efbb5d647e6523cf4c21e3fd626928cae6c4ecf38158226f3a498c0eba7e",
-    "bytes": 1988
+    "sha256": "b01370fe56c7df3882402bd6337640da6ea88b11bdb0a489580cc369fe2358d0",
+    "bytes": 1982
   }
 }

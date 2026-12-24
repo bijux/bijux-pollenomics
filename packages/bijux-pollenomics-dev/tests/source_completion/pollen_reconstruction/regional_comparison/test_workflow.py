@@ -136,10 +136,10 @@ def test_published_comparison_and_product_match_the_governed_pin() -> None:
     relative = (output / "comparison.json").relative_to(root).as_posix()
     expected = lock["sources"][relative]
     assert (
-        expected == "b0e457f62ac9241e2405de03f42c450daf8be82061dbbfce06e2f22ab5221200"
+        expected == "cc6662bb00d0cd5b01978c80d0455034af5d41ed9c3296c42d0d1936939d90b1"
     )
     report = verify_retained(root, output, expected_report_sha256=expected)
     assert (
         report["current_product_manifest_sha256"]
-        == "fc62507079cbc8897772e1c389e38d7409ef53036e03fc060d8024d901f296d8"
+        == "b6d8c41233345cf35628a26ff469e7fd7fb75ba8d12e86c3634c656c92afa9f1"
     )

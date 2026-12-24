@@ -4,7 +4,7 @@
   "primary_artifact": "reconstruction.csv",
   "computation_content_identity": {
     "version": "lra-typed-content-sha256-v1",
-    "sha256": "e2c9e341f3c24727c43d90e79fd90971bd24fe4e99027d3878163f3f584007cf"
+    "sha256": "3b48918ce4d80827f0c64bdda357e50919223c7578bbbe7dcb4293ecaa294a8d"
   },
   "units": {
     "cover": "percent",
