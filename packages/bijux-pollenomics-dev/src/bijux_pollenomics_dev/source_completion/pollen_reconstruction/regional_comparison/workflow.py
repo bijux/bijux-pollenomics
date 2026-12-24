@@ -91,6 +91,8 @@ def compare(
         for value, exact in zip(actual, expected, strict=True)
     ]
     for output, exact, difference in zip(actual, expected, differences, strict=True):
+        if exact == 0 and output != 0:
+            raise ValueError("current output changed structural zero support")
         if abs(difference) > Fraction(1, 10**10):
             raise ValueError(
                 "current output differs from exact represented-input reference"

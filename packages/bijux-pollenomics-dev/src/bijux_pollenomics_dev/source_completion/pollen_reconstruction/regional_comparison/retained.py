@@ -74,7 +74,9 @@ def _verify_case(case: dict[str, Any]) -> None:
     if case["signed_error_rational"] != [str(value) for value in differences]:
         raise ValueError("saved current/reference differences differ")
     if any(
-        abs(error) > Fraction(1, 10**10) or (value > 0 and abs(error) > value / 10**10)
+        (value == 0 and error != 0)
+        or abs(error) > Fraction(1, 10**10)
+        or (value > 0 and abs(error) > value / 10**10)
         for value, error in zip(expected, differences, strict=True)
     ):
         raise ValueError("saved comparison exceeds its tolerance")

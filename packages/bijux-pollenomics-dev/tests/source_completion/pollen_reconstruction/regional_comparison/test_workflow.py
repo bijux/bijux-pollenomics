@@ -90,6 +90,19 @@ def test_source_case_and_adversarial_controls() -> None:
                 result_path,
                 expected_report_sha256=hashlib.sha256(altered_bytes).hexdigest(),
             )
+        altered = json.loads(original)
+        altered["controls"]["zero_count"]["current_percent"][0] = 1e-12
+        altered["controls"]["zero_count"]["signed_error_rational"][0] = str(
+            Fraction.from_float(1e-12)
+        )
+        altered_bytes = json.dumps(altered, sort_keys=True).encode()
+        report.write_bytes(altered_bytes)
+        with pytest.raises(ValueError, match="exceeds its tolerance"):
+            verify_retained(
+                root,
+                result_path,
+                expected_report_sha256=hashlib.sha256(altered_bytes).hexdigest(),
+            )
         report.write_bytes(original)
         factors = product / "numerical/deposition_factors.csv"
         factors.write_bytes(factors.read_bytes() + b"tampered")
@@ -123,10 +136,10 @@ def test_published_comparison_and_product_match_the_governed_pin() -> None:
     relative = (output / "comparison.json").relative_to(root).as_posix()
     expected = lock["sources"][relative]
     assert (
-        expected == "8196e6555d40d3b88ed5428ead366897f1948b14e329e7d0825d9f97e66eb459"
+        expected == "b0e457f62ac9241e2405de03f42c450daf8be82061dbbfce06e2f22ab5221200"
     )
     report = verify_retained(root, output, expected_report_sha256=expected)
     assert (
         report["current_product_manifest_sha256"]
-        == "4a1587a09627bebd846a0f59e764315ff6d3de14d55b26fd3e84f9ea5bde0e0f"
+        == "fc62507079cbc8897772e1c389e38d7409ef53036e03fc060d8024d901f296d8"
     )

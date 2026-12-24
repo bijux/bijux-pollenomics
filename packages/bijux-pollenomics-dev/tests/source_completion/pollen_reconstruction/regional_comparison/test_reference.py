@@ -39,6 +39,8 @@ def test_exact_reference_matches_actual_operator(
         if expected:
             assert observed > 0
             assert observed == pytest.approx(float(expected), rel=1e-10, abs=0)
+        else:
+            assert observed == 0
 
 
 def test_permutation_and_zero_support_are_preserved() -> None:
