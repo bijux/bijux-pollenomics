@@ -3,6 +3,7 @@
 from copy import deepcopy
 from fractions import Fraction
 import hashlib
+import json
 from itertools import product
 import os
 from pathlib import Path
@@ -192,6 +193,23 @@ def test_output_symlink_is_refused(tmp_path: Path) -> None:
     output.symlink_to(tmp_path / "absent")
     with pytest.raises(ReportRebuildError, match="absent"):
         sample_weighting.run(Path(path), output)
+
+
+def test_substituted_historical_request_is_refused_before_execution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = os.environ.get("BIJUX_BOKESJON_REPOSITORY")
+    if path is None:
+        pytest.skip("public source checkout was not selected")
+    repository = Path(path)
+    payload = json.loads((repository / sample_weighting.REQUEST).read_bytes())
+    payload["configuration"]["seed"] += 1
+    substituted = tmp_path / "request.json"
+    substituted.write_text(json.dumps(payload))
+    monkeypatch.setattr(sample_weighting, "REQUEST", substituted)
+    with pytest.raises(ValueError, match="host request identity differs"):
+        sample_weighting.run(repository, tmp_path / "refused")
+    assert not (tmp_path / "refused").exists()
 
 
 @pytest.mark.parametrize("damage", ["owner", "missing_count"])

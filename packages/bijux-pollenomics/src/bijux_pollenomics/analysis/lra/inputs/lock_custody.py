@@ -62,6 +62,10 @@ def prepare_current_request(
         "sha256"
     ] = current_digest
     validated = validate_request(current, input_root=root)
+    # Both locators must still identify the same bytes after the two checks.
+    # This detects persistent changes; it is not an atomic snapshot or ABA guard.
+    validate_request(retained, input_root=root)
+    validate_request(current, input_root=root)
     return LockCustody(
         historical_request_sha256=hashlib.sha256(historical_json.encode()).hexdigest(),
         historical_lock_sha256=rows[0]["sha256"],

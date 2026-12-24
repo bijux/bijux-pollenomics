@@ -331,6 +331,7 @@ def run(
         "sample_weighting.py": Path(__file__),
         "sample_contributions.py": Path(inspect.getfile(read_contributions)),
         "taxa/native.py": Path(inspect.getfile(audit_native_window)),
+        "lra/inputs/lock_custody.py": Path(inspect.getfile(prepare_current_request)),
     }
     if point_age_checker is not None:
         from . import point_membership
