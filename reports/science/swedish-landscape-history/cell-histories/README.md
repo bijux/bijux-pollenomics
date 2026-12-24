@@ -4,6 +4,8 @@ These 26 whole-degree cells come from the published Fyfe et al. (2021) [LandClim
 
 The pinned source contains 567 eligible, 82 no-data and one invalid cell-window. Non-estimates are blank and break plotted lines. Grid 1336 at 350–700 BP is invalid. Grids 932 and 1285 have no youngest estimate and therefore no recent paired difference; grid 932 has 24 eligible older windows. The evidence reviewed does not identify the boundaries of a reported 16-window earlier series; its exact membership remains unresolved.
 
+Under the conditional catalogue-label screen described in [#2189](https://github.com/bijux/bijux-pollenomics/issues/2189), 16 of grid 932's eligible windows lie wholly within 100–7700 BP: 100–350, 350–700 and the fourteen consecutive 500-year windows from 700–1200 to 7200–7700 BP. The 7700–8200 window is only partial under that proposed screen; the youngest 0–100 window is outside it and has no pollen estimate here. This is a cross-check under a stated label policy, not evidence that native KK10 annual coverage or the intended historical 16-window subset has been established.
+
 The reviewed source baseline is [repository revision e7a18ef6](https://github.com/bijux/bijux-pollenomics/tree/e7a18ef6ba7ae9ec99e81ef7dce7292acd3079e8). The [source and calculation receipt](receipt.json) records byte identities; later revisions must be checked independently. Each linked CSV includes recent change only when both native endpoints are eligible.
 
 | Grid | History table | Figure |

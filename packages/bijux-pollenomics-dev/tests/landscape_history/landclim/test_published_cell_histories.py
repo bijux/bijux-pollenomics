@@ -37,6 +37,21 @@ def test_all_source_windows_and_missing_status() -> None:
     rows = result["histories"]["932"]
     assert rows[0]["status"] == "no_data" and rows[0]["source_OL"] is None
     assert sum(row["status"] == "eligible" for row in rows) == 24
+    # Conditional catalogue-label screen; this does not establish KK10 rasters.
+    whole = [
+        (row["younger_bp"], row["older_bp"])
+        for row in rows
+        if row["status"] == "eligible"
+        and row["younger_bp"] >= 100
+        and row["older_bp"] <= 7700
+    ]
+    expected = [
+        (100, 350),
+        (350, 700),
+        *((year, year + 500) for year in range(700, 7700, 500)),
+    ]
+    assert whole == expected and len(whole) == 16
+    assert next(row for row in rows if row["younger_bp"] == 7700)["older_bp"] == 8200
     assert result["histories"]["1285"][0]["status"] == "no_data"
     for grid in ("932", "1285"):
         assert result["recent_change_pp"][grid] == {
