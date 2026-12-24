@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2231](https://github.com/bijux/bijux-pollenomics/pull/2231) — temporal recovery decisions
+
+- Preserve temporal warnings, source refusals and declared means during JSON recovery and reporting.
+- Complete [#1856](https://github.com/bijux/bijux-pollenomics/issues/1856); refuse conflicting mean declarations without inventing a midpoint.
+
 ### [#2230](https://github.com/bijux/bijux-pollenomics/pull/2230) — Swedish site-comparison validation
 
 - Validate coordinate and workbook identities before comparing source and published Swedish sites.

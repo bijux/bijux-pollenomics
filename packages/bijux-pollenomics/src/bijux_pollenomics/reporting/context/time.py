@@ -146,6 +146,29 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
             "comparison_note": "Numeric source fields have no declared comparison posture.",
         }
     raw_semantics = properties.get("temporal_semantics")
+    recovered_notes = temporal_semantics.get("uncertainty_notes")
+    nested_mean = (
+        raw_semantics.get("time_mean_bp") if isinstance(raw_semantics, dict) else None
+    )
+    if not refusal_reason and not temporal_semantics.get("refusal_reason_code"):
+        if (
+            mean_declared
+            and nested_mean is not None
+            and (
+                source_numeric_bp_value(raw_mean_bp)
+                != source_numeric_bp_value(nested_mean)
+            )
+        ):
+            refusal_reason = "conflicting_temporal_mean"
+            time_start_bp = time_end_bp = time_mean_bp = None
+        elif not mean_declared and interval_declared and nested_mean is not None:
+            time_mean_bp = parse_year_bp(temporal_semantics.get("time_mean_bp"))
+        elif (
+            not mean_declared
+            and isinstance(recovered_notes, list)
+            and "mean_outside_interval" in recovered_notes
+        ):
+            time_mean_bp = None
     if "temporal_semantics" in properties and (
         not isinstance(raw_semantics, dict)
         or any(
@@ -184,18 +207,19 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
             time_mean_bp = None
             if semantics_refusal:
                 refusal_reason = str(semantics_refusal)
-        temporal_semantics.update(
-            {
-                "time_start_bp": time_start_bp,
-                "time_end_bp": time_end_bp,
-                "time_mean_bp": time_mean_bp,
-                "duration_years": (
-                    time_end_bp - time_start_bp
-                    if time_start_bp is not None and time_end_bp is not None
-                    else None
-                ),
-            }
-        )
+        if interval_declared or mean_declared or refusal_reason:
+            temporal_semantics.update(
+                {
+                    "time_start_bp": time_start_bp,
+                    "time_end_bp": time_end_bp,
+                    "time_mean_bp": time_mean_bp,
+                    "duration_years": (
+                        time_end_bp - time_start_bp
+                        if time_start_bp is not None and time_end_bp is not None
+                        else None
+                    ),
+                }
+            )
     if refusal_reason or mean_issue:
         existing_notes = temporal_semantics.get("uncertainty_notes", [])
         uncertainty_notes = (
@@ -223,7 +247,7 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
             time_end_bp=time_end_bp,
             time_mean_bp=time_mean_bp,
         )
-        if temporal_semantics:
+        if temporal_semantics and (interval_declared or mean_declared):
             temporal_semantics["temporal_window_key"] = temporal_window_key
             temporal_semantics["temporal_window_label"] = temporal_window_label
     result: dict[str, object] = {
