@@ -2,7 +2,9 @@
 
 from copy import deepcopy
 from fractions import Fraction
+import hashlib
 from itertools import product
+import json
 import os
 from pathlib import Path
 
@@ -151,6 +153,13 @@ def test_retained_bokesjon_window_runs_actual_host_reader(tmp_path: Path) -> Non
         pytest.skip("public source checkout was not selected")
     repository = Path(path)
     result = sample_weighting.run(repository, tmp_path / "comparison")
+    assert result["dependency_lock_custody"]["historical_lock_sha256"] == (
+        "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b"
+    )
+    assert (
+        result["dependency_lock_custody"]["current_lock_sha256"]
+        == hashlib.sha256((repository / "uv.lock").read_bytes()).hexdigest()
+    )
     assert result["source_sample_ids"] == [552419, 552422, 552421]
     assert result["equal_sample_betula_percent"] == pytest.approx(53.0649247)
     assert result["pooled_betula_percent"] == pytest.approx(51.9470573)
@@ -184,6 +193,23 @@ def test_output_symlink_is_refused(tmp_path: Path) -> None:
     output.symlink_to(tmp_path / "absent")
     with pytest.raises(ReportRebuildError, match="absent"):
         sample_weighting.run(Path(path), output)
+
+
+def test_substituted_historical_request_is_refused_before_execution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = os.environ.get("BIJUX_BOKESJON_REPOSITORY")
+    if path is None:
+        pytest.skip("public source checkout was not selected")
+    repository = Path(path)
+    payload = json.loads((repository / sample_weighting.REQUEST).read_bytes())
+    payload["configuration"]["seed"] += 1
+    substituted = tmp_path / "request.json"
+    substituted.write_text(json.dumps(payload))
+    monkeypatch.setattr(sample_weighting, "REQUEST", substituted)
+    with pytest.raises(ValueError, match="host request identity differs"):
+        sample_weighting.run(repository, tmp_path / "refused")
+    assert not (tmp_path / "refused").exists()
 
 
 @pytest.mark.parametrize("damage", ["owner", "missing_count"])

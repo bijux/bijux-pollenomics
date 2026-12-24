@@ -193,6 +193,21 @@ def certify(
     )
 
 
+def _producer_files_match(
+    root: Path, producer_root: Path, files: dict[str, str]
+) -> bool:
+    """Check each recorded owner at its own package boundary."""
+    external = {
+        "lra/inputs/lock_custody.py": root
+        / "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/lock_custody.py"
+    }
+    return all(
+        sha256(external.get(name, producer_root / name).read_bytes()).hexdigest()
+        == digest
+        for name, digest in files.items()
+    )
+
+
 def source_account(repository: Path, output: Path, checker: str) -> dict[str, Any]:
     """Compare named deletions on the maintained BÖKE sample-owner consumer.
 
@@ -304,10 +319,7 @@ def source_account(repository: Path, output: Path, checker: str) -> dict[str, An
         or refreshed["sha256"] != result["source_sha256"]
         or final_owners != owners
         or final_counts != counts
-        or any(
-            sha256((producer_root / name).read_bytes()).hexdigest() != digest
-            for name, digest in result["producer_sha256"].items()
-        )
+        or not _producer_files_match(root, producer_root, result["producer_sha256"])
     ):
         raise ValueError(
             "Source, runtime owner or request changed during deletion analysis"

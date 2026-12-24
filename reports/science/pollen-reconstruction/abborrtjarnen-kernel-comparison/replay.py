@@ -15,7 +15,9 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
+from bijux_pollenomics.analysis.lra.inputs.lock_custody import (
+    validate_historical_request,
+)
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_lra.dispersal.kernels import (
     dispersal_factor,
@@ -26,6 +28,10 @@ from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     fixed_site_cover_covariance,
 )
 
+ARCHIVED_LOCK = Path(
+    "data/provenance/dependency-locks/"
+    "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
+)
 HERE = Path(__file__).resolve().parent
 PROTOCOL_SHA = "b71dd106ff5381adeb57eef87bbd8617da1262626c845e379d5b0afe70dbdf66"
 RESULT_SHA = "fb31cd8d686af97d070daa4e5e15b511b9c4fede1a034cedebd1145f1aef613b"
@@ -500,7 +506,11 @@ def verify(
         product, expected_manifest_sha256=protocol["source_manifest_sha256"]
     )
     request = json.loads((product / "request.json").read_bytes())
-    validate_request(request, input_root=input_root)
+    validate_historical_request(
+        request,
+        input_root=input_root,
+        archived_lock=ARCHIVED_LOCK,
+    )
     sample = request["regional"]["samples"][0]
     if (
         request["taxa"] != protocol["taxa"]
