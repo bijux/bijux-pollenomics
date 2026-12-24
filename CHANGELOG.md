@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2236](https://github.com/bijux/bijux-pollenomics/pull/2236) — joint LRA child admission
+
+- Validate projected joint LRA child options and normalize method checks consistently without rewriting request identity.
+- Complete [#1557](https://github.com/bijux/bijux-pollenomics/issues/1557); refuse reserved coordinate names before computation.
+
 ### [#2235](https://github.com/bijux/bijux-pollenomics/pull/2235) — joint REVEALS mean precision
 
 - Preserve constant stored draw means and check component bounds and closure without rescaling draws.
