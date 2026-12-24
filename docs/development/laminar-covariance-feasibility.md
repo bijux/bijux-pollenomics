@@ -147,7 +147,13 @@ actual consumer before claiming that bridge.
 The foundation probe can be repeated with the repository's pinned Lean 4.28.0:
 
 ```sh
-lean path/to/probe.lean
+mkdir -p artifacts/laminar-foundation
+cat > artifacts/laminar-foundation/real-probe.lean <<'LEAN'
+import Std
+#check Real
+#check Real.sqrt
+LEAN
+lean artifacts/laminar-foundation/real-probe.lean
 ```
 
 Run the consumer controls with:
