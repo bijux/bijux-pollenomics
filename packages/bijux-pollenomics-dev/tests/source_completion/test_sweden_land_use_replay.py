@@ -13,9 +13,11 @@ import pytest
 from bijux_pollenomics_dev.source_completion import sweden_land_use_replay
 from bijux_pollenomics_dev.source_completion.sweden_land_use_replay import (
     OUTPUT_FILES,
-    PRODUCT as PRODUCT_DIRECTORY,
     compare_historical,
     semantic_diff,
+)
+from bijux_pollenomics_dev.source_completion.sweden_land_use_replay import (
+    PRODUCT as PRODUCT_DIRECTORY,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[4]
@@ -247,11 +249,13 @@ def test_replay_receipt_binds_current_vegetation_policy_bytes(
         encoding="utf-8",
     )
     after = sweden_land_use_replay.replay(repository, tmp_path / "after")
-    path = (POLICY_ROOT / "vegetation.py").as_posix()
-    before_policy = {row["path"]: row["sha256"] for row in before["policy_files"]}
-    after_policy = {row["path"]: row["sha256"] for row in after["policy_files"]}
+    vegetation_path = (POLICY_ROOT / "vegetation.py").as_posix()
+    before_rows, after_rows = before["policy_files"], after["policy_files"]
+    assert isinstance(before_rows, list) and isinstance(after_rows, list)
+    before_policy = {row["path"]: row["sha256"] for row in before_rows}
+    after_policy = {row["path"]: row["sha256"] for row in after_rows}
     assert before_policy.keys() == after_policy.keys()
-    assert before_policy[path] != after_policy[path]
+    assert before_policy[vegetation_path] != after_policy[vegetation_path]
     assert {
         key for key in before_policy if before_policy[key] != after_policy[key]
-    } == {path}
+    } == {vegetation_path}
