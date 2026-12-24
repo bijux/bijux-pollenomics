@@ -538,8 +538,10 @@ def _refuse_lost_pollen_support(values: object, name: str) -> None:
             finite_number(value, name)
 
 
-def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
-    """Refuse known integer observations changed by binary64 conversion."""
+def _refuse_inexact_integer_counts(
+    values: Iterable[object], name: str, *, kind: str = "count"
+) -> None:
+    """Refuse integer sample values changed by binary64 conversion."""
     for value in values:
         if type(value) in (str, bytes, np.str_, np.bytes_, Decimal):
             try:
@@ -573,7 +575,7 @@ def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
                 exact = False
             if not exact:
                 raise ValidationError(
-                    f"{name} integer count is not exactly representable as a float"
+                    f"{name} integer {kind} is not exactly representable as a float"
                 )
 
 
@@ -624,6 +626,9 @@ def sample_counts(
         _admit_sample_scalars(source_counts, name)
         _admit_sample_scalars([source_coordinate], f"{name} coordinate")
         _refuse_inexact_integer_counts(source_counts, name)
+        _refuse_inexact_integer_counts(
+            [source_coordinate], f"{name} coordinate", kind="coordinate"
+        )
         taxa = _taxon_labels(table.columns[1:])
         coordinate = finite_number(source_coordinate, f"{name} coordinate")
         counts = vector(source_counts, name, nonnegative=True)
@@ -653,6 +658,9 @@ def sample_counts(
                 ) from None
         if not isinstance(source_vector, np.ndarray) or source_vector.ndim == 1:
             _admit_sample_scalars(source_vector, name)
+            _refuse_inexact_integer_counts(
+                source_vector[:1], f"{name} coordinate", kind="coordinate"
+            )
             _refuse_inexact_integer_counts(source_vector[1:], name)
         values = vector(source_vector, name)
         if len(values) < 2:

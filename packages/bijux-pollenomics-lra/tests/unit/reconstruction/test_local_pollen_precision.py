@@ -147,6 +147,29 @@ def test_sample_refuses_integer_count_lost_in_float_conversion(
         sample_counts(sample)
 
 
+@pytest.mark.parametrize("kind", ["frame", "series", "list", "array"])
+@pytest.mark.parametrize("coordinate", [2**53 + 1, "9007199254740993"])
+def test_sample_refuses_inexact_integer_coordinate(
+    kind: str, coordinate: object
+) -> None:
+    values = [coordinate, 2, 1]
+    sample: Any
+    if kind == "frame":
+        sample = pd.DataFrame({"age": [coordinate], "oak": [2], "pine": [1]})
+    elif kind == "series":
+        sample = pd.Series(values, dtype=object)
+    elif kind == "array":
+        sample = np.array(values, dtype=object)
+    else:
+        sample = values
+    with pytest.raises(ValidationError, match="integer.*representable"):
+        sample_counts(sample)
+
+
+def test_sample_accepts_exact_large_integer_coordinate() -> None:
+    assert sample_counts([2**53 + 2, 2, 1])[2] == float(2**53 + 2)
+
+
 def test_sample_accepts_exact_large_integer_and_fractional_weight() -> None:
     sample = pd.DataFrame({"age": [0.5], "a": [np.uint64(2**53 + 2)], "b": [1.5]})
     counts, taxa, coordinate = sample_counts(sample)
@@ -501,6 +524,24 @@ def test_public_love_refuses_opaque_sample_without_conversion() -> None:
             LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2),
         )
     assert opaque.calls == 0
+
+
+def test_public_love_refuses_inexact_source_coordinate() -> None:
+    from bijux_pollenomics_lra.models.configuration import LoveConfig
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+    from bijux_pollenomics_lra.workflows.local import run_love
+
+    local, regional, params, rings = load_love_example()
+    local[local.columns[0]] = local[local.columns[0]].astype(object)
+    local.iat[0, 0] = 2**53 + 1
+    with pytest.raises(ValidationError, match="coordinate.*integer.*representable"):
+        run_love(
+            local,
+            regional,
+            params["ppes"],
+            rings,
+            LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2),
+        )
 
 
 @pytest.mark.parametrize("masked", [False, True])
