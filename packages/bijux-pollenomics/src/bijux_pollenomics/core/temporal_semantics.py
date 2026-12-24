@@ -272,6 +272,12 @@ def build_temporal_semantics(
     resolved_posture = "refused" if resolved_refusal else comparability_posture
     resolved_mean = None
     resolved_notes = uncertainty_notes
+    if (
+        not refusal_reason_code.strip()
+        and admission.refusal_reason_code
+        and admission.refusal_reason_code not in resolved_notes
+    ):
+        resolved_notes = (*resolved_notes, admission.refusal_reason_code)
     if not resolved_refusal:
         if time_mean_bp is None:
             resolved_mean = mean_bp_year_from_interval(interval)
@@ -281,6 +287,8 @@ def build_temporal_semantics(
                 resolved_refusal = mean_refusal
                 resolved_posture = "refused"
                 interval = None
+                if mean_refusal not in resolved_notes:
+                    resolved_notes = (*resolved_notes, mean_refusal)
             else:
                 resolved_mean = int(time_mean_bp)
                 if (
@@ -423,7 +431,9 @@ def normalize_temporal_semantics_payload(value: object) -> dict[str, object]:
             value["schema_version"], seen=set()
         )
         payload["comparability_posture"] = "refused"
-        payload["refusal_reason_code"] = "unsupported_temporal_semantics_schema"
+        payload["refusal_reason_code"] = (
+            payload["refusal_reason_code"] or "unsupported_temporal_semantics_schema"
+        )
         payload["time_start_bp"] = None
         payload["time_end_bp"] = None
         payload["time_mean_bp"] = None
@@ -438,33 +448,34 @@ def normalize_temporal_semantics_payload(value: object) -> dict[str, object]:
         payload.get("time_start_bp"), payload.get("time_end_bp")
     )
     interval = admission.as_tuple()
+    source_refusal = cast(str, payload["refusal_reason_code"])
     mean = _as_optional_int(payload.get("time_mean_bp"))
-    if (
-        interval is not None
-        and mean is not None
-        and not interval[0] <= mean <= interval[1]
-    ):
-        mean = None
-    interval_refusal = admission.refusal_reason_code
-    if (
-        not interval_refusal
-        and payload.get("time_mean_bp") is not None
-        and _bp_value_refusal_reason(payload["time_mean_bp"])
-    ):
-        interval_refusal = _bp_value_refusal_reason(payload["time_mean_bp"])
-    if interval_refusal:
+    notes = cast(list[str], payload["uncertainty_notes"])
+    inferred_refusal = admission.refusal_reason_code
+    if not source_refusal and not inferred_refusal:
+        if payload.get("time_mean_bp") is not None:
+            inferred_refusal = _bp_value_refusal_reason(payload["time_mean_bp"])
+            if (
+                not inferred_refusal
+                and interval is not None
+                and mean is not None
+                and not interval[0] <= mean <= interval[1]
+            ):
+                mean = None
+                if "mean_outside_interval" not in notes:
+                    notes.append("mean_outside_interval")
+        elif interval is not None and "mean_outside_interval" not in notes:
+            mean = mean_bp_year_from_interval(interval)
+    if source_refusal:
         payload["comparability_posture"] = "refused"
-        payload["refusal_reason_code"] = interval_refusal
-        notes = cast(list[str], payload["uncertainty_notes"])
-        if interval_refusal not in notes:
-            notes.append(interval_refusal)
+        mean = None
+    elif inferred_refusal:
+        payload["comparability_posture"] = "refused"
+        payload["refusal_reason_code"] = inferred_refusal
+        if inferred_refusal not in notes:
+            notes.append(inferred_refusal)
         interval = None
         mean = None
-    elif payload.get("time_mean_bp") is not None and mean is None and interval is None:
-        payload["comparability_posture"] = "refused"
-        payload["refusal_reason_code"] = _bp_value_refusal_reason(
-            payload.get("time_mean_bp")
-        )
     normalized_start = interval[0] if interval is not None else None
     normalized_end = interval[1] if interval is not None else None
     payload["time_start_bp"] = normalized_start

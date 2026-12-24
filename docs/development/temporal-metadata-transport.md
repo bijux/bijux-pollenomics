@@ -17,8 +17,19 @@ precision, comparability, and refusal fields continue to govern numeric use.
 
 Schema-less legacy input remains accepted. An explicit unsupported schema version
 is retained, its supplied source metadata survives, and its normalized numeric
-support is refused with `unsupported_temporal_semantics_schema`; it is never
-silently labelled as the current schema.
+support is refused. An explicit source refusal reason takes precedence; otherwise
+the reason is `unsupported_temporal_semantics_schema`. The unsupported-schema
+warning is retained in either case and the schema is never silently relabelled.
+
+Construction and JSON recovery preserve source refusal reasons and numeric
+validation warnings. When an otherwise valid interval has a declared mean
+outside its bounds, the mean is omitted and `mean_outside_interval` is retained;
+the interval can still support interval-only filtering. A valid interval without
+a declared mean uses its midpoint unless the warning records a discarded mean.
+Mean-consuming reports must not use an out-of-interval source mean. When outer
+and nested means are both declared, conflicting values are refused. A valid nested
+mean may accompany matching outer bounds, but nested-only numeric metadata does
+not create a separately admitted outer point.
 
 The external context reader is a separate source-text intake. It accepts explicit
 numeric text, preserves source properties, and projects only exact, nonnegative
