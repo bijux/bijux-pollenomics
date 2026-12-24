@@ -8,9 +8,14 @@ import importlib
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.landclim.published_inventory import (
+    read_landclim_published_inventory,
+)
+
 from .classification import classify_means
 from .inputs import SOURCE, WINDOWS, load_cells
 from .paired_sensitivity import diagnostic
+from .source_correspondence import PREDECESSOR_RECEIPT
 
 
 def histories(repository: Path) -> dict[str, Any]:
@@ -25,6 +30,7 @@ def histories(repository: Path) -> dict[str, Any]:
         "inputs",
         "paired_sensitivity",
         "published_cell_histories",
+        "source_correspondence",
     )
     owner_paths: dict[str, Path] = {}
     for name in names:
@@ -46,12 +52,32 @@ def histories(repository: Path) -> dict[str, Any]:
         ):
             raise ValueError(f"Calculation owner outside requested checkout: {name}")
         owner_paths[name] = loaded
+    raw_owner = importlib.import_module(read_landclim_published_inventory.__module__)
+    if raw_owner.__file__ is None:
+        raise ValueError("Missing published inventory owner")
+    raw_expected = (
+        root
+        / "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/published_inventory/reading.py"
+    )
+    if (
+        raw_expected.is_symlink()
+        or not raw_expected.resolve().is_relative_to(root)
+        or Path(raw_owner.__file__).resolve() != raw_expected.resolve()
+    ):
+        raise ValueError("Published inventory owner outside requested checkout")
+    owner_paths["published_inventory_reading"] = raw_expected
     owner_hash = {
         name: hashlib.sha256(path.read_bytes()).hexdigest()
         for name, path in owner_paths.items()
     }
     authority = diagnostic(root)
     cells = load_cells(root)
+    raw = read_landclim_published_inventory(
+        root / "data/landclim/raw", predecessor_receipt=root / PREDECESSOR_RECEIPT
+    )
+    raw_by_key = {(row.cell_id, row.time_window): row for row in raw.records}
+    if len(raw_by_key) != len(raw.records):
+        raise ValueError("Duplicate raw grid-window source identity")
     grouped: dict[str, list[dict[str, Any]]] = {}
     seen = set()
     for cell in cells:
@@ -68,6 +94,9 @@ def histories(repository: Path) -> dict[str, Any]:
             values["source_OL"] is None or values["source_AL"] is None
         ):
             raise ValueError("Eligible grid lacks a modeled component")
+        native = raw_by_key.get((cell.grid_id, f"{cell.younger_bp}-{cell.older_bp} BP"))
+        if native is None:
+            raise ValueError("Published source locator unavailable")
         grouped.setdefault(cell.grid_id, []).append(
             {
                 "grid_id": cell.grid_id,
@@ -88,6 +117,8 @@ def histories(repository: Path) -> dict[str, Any]:
                 else None,
                 "unit": "percentage_cover",
                 "normalized_source": SOURCE,
+                "mean_source_locator": native.mean_source_locator,
+                "standard_error_source_locator": native.standard_error_source_locator,
                 "quality_source": "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
             }
         )
