@@ -65,7 +65,7 @@
   },
   "comparison_owner_sha256": {
     "reference.py": "36793fb6adb093d3fcf02e06239e445ea18a9915ab866caac5045eca6e95a304",
-    "workflow.py": "1b6969eb109ec013fff7570730da83c71aab19fd49faa83076add66e838abcae"
+    "workflow.py": "ab91935b5e8a8c59576e0ad0acd9a6d20f54b7b4456e213d11f6ab160d0b4fe6"
   },
   "conditioning_scope": "Each exact row sum is the local absolute Jacobian norm of a cover fraction with respect to positive log weights, holding structural zero weights fixed; its global upper bound is one half. It is not an error bound for the input factors or an uncertainty distribution.",
   "controls": {
@@ -164,8 +164,25 @@
       ]
     },
     "missing_factor": {
+      "counts": [
+        1,
+        1
+      ],
+      "deposition": [
+        1.0
+      ],
+      "ppe": [
+        1.0,
+        1.0
+      ],
       "reason": "pollen, PPE, and deposition must have the same number of taxa",
-      "status": "refused"
+      "reference_reason": "matched nonempty axes required",
+      "reference_status": "refused",
+      "status": "refused",
+      "taxa": [
+        "a",
+        "b"
+      ]
     },
     "one_count_increase": {
       "absolute_tolerance_pp": "1/10000000000",
@@ -333,13 +350,31 @@
       ]
     },
     "zero_support": {
+      "counts": [
+        0,
+        0
+      ],
+      "deposition": [
+        1.0,
+        1.0
+      ],
+      "ppe": [
+        1.0,
+        1.0
+      ],
       "reason": "Pollen total must be positive",
-      "status": "refused"
+      "reference_reason": "positive count support required",
+      "reference_status": "refused",
+      "status": "refused",
+      "taxa": [
+        "a",
+        "b"
+      ]
     }
   },
   "current_lock_archive": "data/provenance/dependency-locks/b62cbf50ea06bea589eb5432170e91e8488f2cf927670492621dafddea8672c1/uv.lock",
   "current_lock_sha256": "b62cbf50ea06bea589eb5432170e91e8488f2cf927670492621dafddea8672c1",
-  "current_product_manifest_sha256": "25c80ea5b40a4c383858fbf6ab249fde959440c61e7515d25113065c956e20af",
+  "current_product_manifest_sha256": "4a1587a09627bebd846a0f59e764315ff6d3de14d55b26fd3e84f9ea5bde0e0f",
   "disqover_assessment": {
     "archive_sha256": "ea496ae82807b52c9dd3d4b39b4dfa294bfac4068e20184ce56187bff70caf5c",
     "dispersal_source_sha256": "d9454fc6e4e9118e3a9e5fff6c7c0e26f7fe62621a58dc43005dd9f546863c85",

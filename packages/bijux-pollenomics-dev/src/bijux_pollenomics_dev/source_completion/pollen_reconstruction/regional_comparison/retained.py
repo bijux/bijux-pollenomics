@@ -233,9 +233,21 @@ def verify_retained(
             control["deposition"],
         ) != (["a", "b"], counts, ppe, deposition):
             raise ValueError("retained synthetic control differs")
-    if any(
-        report["controls"][label]["status"] != "refused"
-        for label in ("zero_support", "missing_factor")
-    ):
-        raise ValueError("retained refusal controls are incomplete")
+    refusals = {
+        "zero_support": ([0, 0], [1.0, 1.0], [1.0, 1.0]),
+        "missing_factor": ([1, 1], [1.0, 1.0], [1.0]),
+    }
+    for label, (counts, ppe, deposition) in refusals.items():
+        control = report["controls"][label]
+        if (
+            (control["taxa"], control["counts"], control["ppe"], control["deposition"])
+            != (["a", "b"], counts, ppe, deposition)
+            or control.get("status") != "refused"
+            or control.get("reference_status") != "refused"
+            or not isinstance(control.get("reason"), str)
+            or not control["reason"]
+            or not isinstance(control.get("reference_reason"), str)
+            or not control["reference_reason"]
+        ):
+            raise ValueError("retained refusal controls are incomplete")
     return report

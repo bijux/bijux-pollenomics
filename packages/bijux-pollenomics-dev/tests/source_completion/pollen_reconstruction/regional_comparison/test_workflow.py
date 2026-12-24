@@ -42,6 +42,9 @@ def test_source_case_and_adversarial_controls() -> None:
         )
         assert result["controls"]["zero_support"]["status"] == "refused"
         assert result["controls"]["missing_factor"]["status"] == "refused"
+        assert result["controls"]["zero_support"]["reference_status"] == "refused"
+        assert result["controls"]["missing_factor"]["reference_status"] == "refused"
+        assert result["controls"]["missing_factor"]["deposition"] == [1.0]
         assert (
             result["controls"]["one_count_increase"]["current_percent"]
             != result["case"]["current_percent"]
@@ -72,6 +75,16 @@ def test_source_case_and_adversarial_controls() -> None:
         altered_bytes = json.dumps(altered, sort_keys=True).encode()
         report.write_bytes(altered_bytes)
         with pytest.raises(ValueError, match="count perturbation"):
+            verify_retained(
+                root,
+                result_path,
+                expected_report_sha256=hashlib.sha256(altered_bytes).hexdigest(),
+            )
+        altered = json.loads(original)
+        altered["controls"]["missing_factor"]["deposition"] = [1.0, 1.0]
+        altered_bytes = json.dumps(altered, sort_keys=True).encode()
+        report.write_bytes(altered_bytes)
+        with pytest.raises(ValueError, match="refusal controls"):
             verify_retained(
                 root,
                 result_path,
@@ -110,10 +123,10 @@ def test_published_comparison_and_product_match_the_governed_pin() -> None:
     relative = (output / "comparison.json").relative_to(root).as_posix()
     expected = lock["sources"][relative]
     assert (
-        expected == "745c2c70b99baac08758d3e5b0b2a31115f3887fc4344821df3aa391b86812d0"
+        expected == "8196e6555d40d3b88ed5428ead366897f1948b14e329e7d0825d9f97e66eb459"
     )
     report = verify_retained(root, output, expected_report_sha256=expected)
     assert (
         report["current_product_manifest_sha256"]
-        == "25c80ea5b40a4c383858fbf6ab249fde959440c61e7515d25113065c956e20af"
+        == "4a1587a09627bebd846a0f59e764315ff6d3de14d55b26fd3e84f9ea5bde0e0f"
     )

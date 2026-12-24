@@ -218,15 +218,25 @@ def generate(repository: Path, destination: Path) -> dict[str, Any]:
         try:
             reveals_cover(*invalid, round_digits=None)
         except ValidationError as error:
-            controls[name] = {"status": "refused", "reason": str(error)}
+            host_reason = str(error)
         else:
             raise ValueError(f"host did not refuse {name}")
         try:
             exact_cover(*invalid)
-        except ValueError:
-            pass
+        except ValueError as error:
+            reference_reason = str(error)
         else:
             raise ValueError(f"reference did not refuse {name}")
+        controls[name] = {
+            "taxa": ["a", "b"],
+            "counts": invalid[0],
+            "ppe": invalid[1],
+            "deposition": invalid[2],
+            "status": "refused",
+            "reason": host_reason,
+            "reference_status": "refused",
+            "reference_reason": reference_reason,
+        }
     if (repository / REQUEST).read_bytes() != request_bytes or prepare_current_request(
         request, input_root=repository, archived_lock=HISTORICAL_LOCK
     ) != custody:
