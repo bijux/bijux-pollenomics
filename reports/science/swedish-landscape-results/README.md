@@ -1,0 +1,31 @@
+# Swedish landscape results
+
+These results describe modeled vegetation on published Swedish-centred grid cells. Each linked account identifies its own windows, support and limitations; the represented cells are not a census of Swedish land.
+
+- [Five latitude bands and regional histories](../swedish-landscape-history/README.md).
+- [Matched represented-cell comparison](../swedish-landscape-history/represented-cells/README.md), including fixed, paired-endpoint and both-high-quality cohorts.
+- [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The linked accounts describe published modeled cover on their stated Swedish-centred source grids and windows.
+
+**Unsupported claim.** This index does not establish national land coverage, independent vegetation accuracy or a causal explanation for landscape change.
+
+**Actual verification performed.** The linked accounts provide their source and calculation evidence and distinguish represented support from Swedish land intersections.
+
+**Remaining input or review.** Independent observations, qualified spatial support and scientific interpretation remain open. Resolver: qualified palaeoecology and reference-data reviewers. Reopen when: matched independent observations and a prespecified review are available.
+
+**Cause category.** comparability|data|qualified review
+
+**Consequence.** Use the individual cohort definitions and limitations before comparing the linked results.
+
+**Precise next acceptance route.** Reconcile independent observations and land intersections against the contributing grid and window identities.
+
+**Negative or refused result.** Missing source support is not a measured zero.
+
+**Matched denominator.** The matched comparison has 21 fixed, 24 endpoint-pair and 11 both-high cells; other linked accounts declare their own denominators.
+
+Retained evidence: [matched cohort receipt](../swedish-landscape-history/represented-cells/receipt.json).
+<!-- scientific-verification-and-limits:end -->
