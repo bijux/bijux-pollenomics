@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2238](https://github.com/bijux/bijux-pollenomics/pull/2238) — LRA publication axis labels
+
+- Refuse collisions between taxon names and serialized axis labels in multisite and LOVE outputs.
+- Complete [#1547](https://github.com/bijux/bijux-pollenomics/issues/1547); reject ambiguous headers in affected readers.
+
 ### [#2237](https://github.com/bijux/bijux-pollenomics/pull/2237) — Swedish vegetation proxy comparison
 
 - Publish a source-bound comparison of the ET + ST and tree-assigned modeled regional cover conventions, with definitions and attribution.
