@@ -155,6 +155,45 @@ def test_sample_accepts_exact_large_integer_and_fractional_weight() -> None:
     assert coordinate == 0.5
 
 
+def test_labelled_frame_and_series_have_declared_taxon_semantics() -> None:
+    frame = pd.DataFrame({"age": [0], "oak": [2], "pine": [3]})
+    series = pd.Series([0, 2, 3], index=["age", "oak", "pine"])
+    assert sample_counts(frame)[1] == ["oak", "pine"]
+    assert sample_counts(series)[1] == ["taxon_1", "taxon_2"]
+
+
+@pytest.mark.parametrize("frame", [False, True])
+@pytest.mark.parametrize("position", ["coordinate", "count"])
+def test_opaque_negative_zero_cannot_hide_source_sign(
+    frame: bool, position: str
+) -> None:
+    class OpaqueNegative:
+        def __float__(self) -> float:
+            return -0.0
+
+    coordinate: object = OpaqueNegative() if position == "coordinate" else 0
+    count: object = OpaqueNegative() if position == "count" else 2
+    sample = (
+        pd.DataFrame({"age": [coordinate], "oak": [count], "pine": [1]})
+        if frame
+        else [coordinate, count, 1]
+    )
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        sample_counts(sample)
+
+
+@pytest.mark.parametrize("frame", [False, True])
+def test_boolean_scalar_array_is_not_a_coordinate(frame: bool) -> None:
+    coordinate = np.array(True)
+    sample = (
+        pd.DataFrame({"age": [coordinate], "oak": [2], "pine": [1]})
+        if frame
+        else [coordinate, 2, 1]
+    )
+    with pytest.raises(ValidationError, match="booleans"):
+        sample_counts(sample)
+
+
 @pytest.mark.parametrize(
     "value",
     [
@@ -212,18 +251,19 @@ def test_sample_refuses_integer_subclass_changing_float_conversion() -> None:
         sample_counts(sample)
 
 
-def test_sample_snapshots_object_array_before_numeric_conversion() -> None:
+def test_sample_refuses_mutating_opaque_array_value_before_conversion() -> None:
     class MutatingNumber:
         def __float__(self) -> float:
             source[2] = 2**53 + 1
             return 1.0
 
     source = np.array([0, MutatingNumber(), 1], dtype=object)
-    counts, _, _ = sample_counts(source)
-    assert counts.tolist() == [1.0, 1.0]
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        sample_counts(source)
+    assert source[2] == 1
 
 
-def test_sample_snapshots_nested_scalar_before_numeric_conversion() -> None:
+def test_sample_refuses_opaque_value_before_mutating_nested_scalar() -> None:
     scalar = np.array(1, dtype=object)
 
     class MutatingNumber:
@@ -233,8 +273,9 @@ def test_sample_snapshots_nested_scalar_before_numeric_conversion() -> None:
 
     source = np.empty(3, dtype=object)
     source[:] = [0, MutatingNumber(), scalar]
-    counts, _, _ = sample_counts(source)
-    assert counts.tolist() == [1.0, 1.0]
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        sample_counts(source)
+    assert scalar.item() == 1
 
 
 def test_sample_refuses_recursive_scalar_container() -> None:
@@ -246,7 +287,7 @@ def test_sample_refuses_recursive_scalar_container() -> None:
         sample_counts(source)
 
 
-def test_dataframe_snapshots_count_before_coordinate_conversion() -> None:
+def test_dataframe_refuses_opaque_coordinate_without_mutating_count() -> None:
     scalar = np.array(1, dtype=object)
 
     class MutatingCoordinate:
@@ -255,9 +296,9 @@ def test_dataframe_snapshots_count_before_coordinate_conversion() -> None:
             return 1.0
 
     sample = pd.DataFrame({"age": [MutatingCoordinate()], "a": [scalar]})
-    counts, _, coordinate = sample_counts(sample)
-    assert counts.tolist() == [1.0]
-    assert coordinate == 1.0
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        sample_counts(sample)
+    assert scalar.item() == 1
 
 
 def test_dataframe_snapshots_count_before_taxon_label_conversion() -> None:
@@ -318,21 +359,21 @@ class OpaqueNumber:
 
 
 @pytest.mark.parametrize("opaque_first", [True, False])
-def test_opaque_values_do_not_hide_underflow_or_convert_twice(
+def test_opaque_values_are_refused_without_conversion(
     opaque_first: bool,
 ) -> None:
     opaque = OpaqueNumber()
     values = [opaque, "1e-400"] if opaque_first else ["1e-400", opaque]
-    with pytest.raises(ValidationError, match="rounded to zero"):
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
         sample_counts([0, *values])
-    assert opaque.calls == 1
+    assert opaque.calls == 0
 
 
-def test_opaque_value_with_true_zero_converts_once() -> None:
+def test_opaque_value_with_true_zero_is_refused_without_conversion() -> None:
     opaque = OpaqueNumber()
-    counts, _, _ = sample_counts([0, opaque, 0])
-    assert counts.tolist() == [1, 0]
-    assert opaque.calls == 1
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        sample_counts([0, opaque, 0])
+    assert opaque.calls == 0
 
 
 def test_lov_refuses_lost_supplied_count_support() -> None:
@@ -441,6 +482,27 @@ def test_public_love_refuses_masked_inexact_native_count() -> None:
         )
 
 
+def test_public_love_refuses_opaque_sample_without_conversion() -> None:
+    from bijux_pollenomics_lra.models.configuration import LoveConfig
+    from bijux_pollenomics_lra.resources.examples import load_love_example
+    from bijux_pollenomics_lra.workflows.local import run_love
+
+    local, regional, params, rings = load_love_example()
+    name = local.columns[1]
+    local[name] = local[name].astype(object)
+    opaque = OpaqueNumber()
+    local.iat[0, 1] = opaque
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        run_love(
+            local,
+            regional,
+            params["ppes"],
+            rings,
+            LoveConfig("analytical", "lake", 300, 12.9, 10, repeats=2),
+        )
+    assert opaque.calls == 0
+
+
 @pytest.mark.parametrize("masked", [False, True])
 def test_local_scalar_array_preserves_mask_semantics(masked: bool) -> None:
     value: Any = np.ma.array(3, mask=masked)
@@ -479,8 +541,8 @@ def test_public_love_preserves_ordinary_unmasked_scalar_counts() -> None:
     np.testing.assert_array_equal(actual.samples["cover"], expected.samples["cover"])
 
 
-def test_unmasked_scalar_snapshot_preserves_one_opaque_conversion() -> None:
+def test_unmasked_scalar_snapshot_refuses_opaque_value() -> None:
     opaque = OpaqueNumber()
-    counts, _, _ = sample_counts([0, np.ma.array(opaque, dtype=object, mask=False), 1])
-    np.testing.assert_array_equal(counts, [1, 1])
-    assert opaque.calls == 1
+    with pytest.raises(ValidationError, match="unsupported numeric scalar"):
+        sample_counts([0, np.ma.array(opaque, dtype=object, mask=False), 1])
+    assert opaque.calls == 0
