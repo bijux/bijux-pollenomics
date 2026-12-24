@@ -21,9 +21,17 @@ def minimum_exclusion(rows: tuple[CellChange, ...]) -> tuple[str, ...] | None:
     For a negative total, deleting the most negative contributions first
     maximizes the remaining total at each deletion count; the positive case
     is symmetric. An exact zero is not a sign reversal. The retained support
-    must remain nonempty. Keys settle ties deterministically.
+    must remain nonempty. Keys settle ties deterministically. ``None`` means
+    either the original total is zero or no strict reversal is possible;
+    callers must distinguish these cases using the original total.
     """
-    if not rows or any(not row.key or row.weight <= 0 for row in rows):
+    if not rows or any(
+        not row.key
+        or not isinstance(row.weight, Fraction)
+        or not isinstance(row.change, Fraction)
+        or row.weight <= 0
+        for row in rows
+    ):
         raise ValueError("Cells require nonempty keys and positive weights")
     if len({row.key for row in rows}) != len(rows):
         raise ValueError("Duplicate cell identity")

@@ -47,3 +47,9 @@ def test_invalid_keys_and_weights_are_refused() -> None:
         )
     with pytest.raises(ValueError):
         minimum_exclusion((CellChange("a", Fraction(0), Fraction(1)),))
+
+
+def test_float_values_are_not_silently_accepted() -> None:
+    """The exact certificate cannot silently fall back to binary float arithmetic."""
+    with pytest.raises(ValueError):
+        minimum_exclusion((CellChange("a", 1.0, Fraction(1)),))  # type: ignore[arg-type]
