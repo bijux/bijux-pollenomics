@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2224](https://github.com/bijux/bijux-pollenomics/pull/2224) — Swedish represented-cell comparison
+
+- Compare native modeled open land and cereals across three matched whole-cell cohorts, with source identities and exclusion witnesses.
+- Complete [#2121](https://github.com/bijux/bijux-pollenomics/issues/2121); retain unavailable support and the limits on national land-area interpretation.
+
 ### [#2225](https://github.com/bijux/bijux-pollenomics/pull/2225) — dependency security and scientific lock custody
 
 - Update vulnerable Python, OpenAPI and diagram dependencies and synchronize the qualified shared tooling and action pins.
