@@ -4,12 +4,12 @@ import csv
 import json
 from pathlib import Path
 import subprocess
-from typing import Any, cast
 import xml.etree.ElementTree as ET
 
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim import component_publication
+from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE
 
 
 def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
@@ -57,22 +57,31 @@ def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
         component_publication.verify_published(destination)
 
 
-def test_source_revision_refuses_different_working_bytes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    root = Path(__file__).resolve().parents[5]
-    original = subprocess.run
-
-    def forged_revision(
-        args: list[str], **kwargs: Any
-    ) -> subprocess.CompletedProcess[str]:
-        if "rev-parse" in args:
-            return subprocess.CompletedProcess(
-                args, 0, stdout="0" * 40 + "\n", stderr=""
-            )
-        return cast(subprocess.CompletedProcess[str], original(args, **kwargs))
-
-    monkeypatch.setattr(subprocess, "run", forged_revision)
+def test_source_revision_refuses_different_working_bytes(tmp_path: Path) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    source = root / SOURCE
+    source.parent.mkdir(parents=True)
+    source.write_text('{"features": []}\n', encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", str(source)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "commit",
+            "-qm",
+            "record source",
+        ],
+        check=True,
+    )
+    assert component_publication._source_revision(root)
+    source.write_text('{"features": [1]}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="Working source bytes differ"):
         component_publication._source_revision(root)
 
