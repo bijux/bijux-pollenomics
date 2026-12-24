@@ -67,6 +67,10 @@ def test_retained_southern_components_and_omissions() -> None:
     assert {
         key for key, value in omitted.items() if value["other_cereal_change_pp"] > 0
     } == {"779", "878"}
+    cell_829 = next(r for r in report["individual_cells"] if r["grid_ids"] == ["829"])
+    assert cell_829["al_change_pp"] == pytest.approx(-16.19, abs=0.01)
+    assert cell_829["ol_change_pp"] == pytest.approx(-15.08, abs=0.01)
+    assert cell_829["noncereal_change_pp"] == pytest.approx(1.11, abs=0.01)
     missing = next(
         r
         for r in report["rows"]

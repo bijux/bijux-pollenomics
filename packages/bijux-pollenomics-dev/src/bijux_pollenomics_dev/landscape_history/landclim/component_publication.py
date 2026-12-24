@@ -65,6 +65,8 @@ def publish(repository: Path, destination: Path) -> None:
         rows: list[dict[str, Any]] = []
         for source in report["rows"]:
             rows.append({"comparison": "full", **source})
+        for source in report["individual_cells"]:
+            rows.append({"comparison": "cell", **source})
         for source in report["southern_fixed_recent_leave_one_out"]:
             rows.append(
                 {

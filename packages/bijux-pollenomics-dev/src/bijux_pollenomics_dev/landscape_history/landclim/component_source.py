@@ -47,6 +47,7 @@ def source_components(repository: Path) -> dict[str, Any]:
         raise ValueError("Duplicate source grid/window")
     rows = []
     omissions = []
+    individual_cells = []
     for name, cohort in comparison["cohorts"].items():
         bands: dict[int, list[CellCover]] = defaultdict(list)
         for member in cohort["members"]:
@@ -75,6 +76,16 @@ def source_components(repository: Path) -> dict[str, Any]:
                     **summarize(included),
                 }
             )
+            if name == "fixed_recent":
+                for cell in included:
+                    individual_cells.append(
+                        {
+                            "cohort": name,
+                            "south_latitude": 55 + 3 * band,
+                            "north_latitude": 58 + 3 * band,
+                            **summarize([cell]),
+                        }
+                    )
             if name == "fixed_recent" and band == 0:
                 for cell in included:
                     omissions.append(
@@ -112,5 +123,6 @@ def source_components(repository: Path) -> dict[str, Any]:
         "windows_bp": {"older": [100, 350], "younger": [0, 100]},
         "weight": "represented full spherical grid-cell area; not Swedish land intersection",
         "rows": rows,
+        "individual_cells": individual_cells,
         "southern_fixed_recent_leave_one_out": omissions,
     }

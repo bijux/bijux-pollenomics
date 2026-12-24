@@ -52,7 +52,11 @@ def test_interrupted_render_removes_only_its_owned_output(
     monkeypatch.setattr(
         component_publication,
         "source_components",
-        lambda _root: {"rows": [], "southern_fixed_recent_leave_one_out": []},
+        lambda _root: {
+            "rows": [],
+            "individual_cells": [],
+            "southern_fixed_recent_leave_one_out": [],
+        },
     )
 
     def fail(_root: Path, _figure: Path, _rows: list[dict[str, object]]) -> str:
