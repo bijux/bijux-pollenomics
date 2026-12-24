@@ -115,6 +115,7 @@ def test_detects_source_mismatch_after_diagnostic(
 
     def mismatched(root: Path) -> dict[str, Any]:
         receipt = actual(root)
+        receipt["input_sha256"] = dict(receipt["input_sha256"])
         path = next(iter(receipt["input_sha256"]))
         receipt["input_sha256"][path] = "0" * 64
         return receipt
@@ -122,3 +123,40 @@ def test_detects_source_mismatch_after_diagnostic(
     monkeypatch.setattr(module, "diagnostic", mismatched)
     with pytest.raises(ValueError, match="Source changed while calculating"):
         module.represented_comparison(Path(__file__).resolve().parents[5])
+
+
+def test_detects_mutated_source_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A real changed fixture is refused at the post-calculation source check."""
+    from bijux_pollenomics_dev.landscape_history.landclim import (
+        represented_comparison as module,
+    )
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+        SOURCE,
+        load_cells,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    source = (root / SOURCE).resolve()
+    fixture = tmp_path / "source.geojson"
+    fixture.write_bytes(source.read_bytes())
+    original_read = Path.read_bytes
+    switched = False
+
+    def read_bytes(path: Path) -> bytes:
+        if switched and path.resolve() == source:
+            return original_read(fixture)
+        return original_read(path)
+
+    def load_then_mutate(repo: Path) -> Any:
+        nonlocal switched
+        cells = load_cells(repo)
+        fixture.write_bytes(fixture.read_bytes() + b" ")
+        switched = True
+        return cells
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    monkeypatch.setattr(module, "load_cells", load_then_mutate)
+    with pytest.raises(ValueError, match="Source changed while calculating"):
+        module.represented_comparison(root)

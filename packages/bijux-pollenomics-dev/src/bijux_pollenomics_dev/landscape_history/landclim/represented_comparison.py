@@ -44,7 +44,11 @@ def represented_comparison(repository: Path) -> dict[str, Any]:
             / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim"
             / f"{name}.py"
         )
-        if path != expected.resolve():
+        if (
+            expected.is_symlink()
+            or not expected.resolve().is_relative_to(repository)
+            or path != expected.resolve()
+        ):
             raise ValueError(f"Calculation owner outside requested checkout: {name}")
         paths[name] = path
     owner_pins = {
