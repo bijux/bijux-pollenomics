@@ -37,6 +37,7 @@ def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
     assert missing["status"] == "unavailable" and missing["ol_change_pp"] == ""
     receipt = json.loads((destination / "receipt.json").read_bytes())
     assert receipt["plotting_library"]["name"] == "pygal"
+    assert receipt["source_revision"]["kind"] == "git_blob"
     svg = ET.parse(destination / "diverging-bars.svg").getroot()
     assert svg.get("role") == "img"
     assert "64 to 67 degrees north" in " ".join(svg.itertext())

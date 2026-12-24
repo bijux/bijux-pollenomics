@@ -13,6 +13,7 @@ from typing import Any
 import xml.etree.ElementTree as ET
 
 from .component_source import source_components
+from .inputs import SOURCE
 
 FIELDS = (
     "comparison",
@@ -47,7 +48,7 @@ def publish(repository: Path, destination: Path) -> None:
     if not target.is_relative_to(root):
         raise ValueError("Publication destination must be inside the repository")
     revision = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "HEAD"],
+        ["git", "-C", str(root), "rev-parse", f"HEAD:{SOURCE}"],
         check=True,
         capture_output=True,
         text=True,
@@ -155,15 +156,19 @@ def publish(repository: Path, destination: Path) -> None:
             raise ValueError("Publication owner changed during calculation")
         if (
             subprocess.run(
-                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                ["git", "-C", str(root), "rev-parse", f"HEAD:{SOURCE}"],
                 check=True,
                 capture_output=True,
                 text=True,
             ).stdout.strip()
             != revision
         ):
-            raise ValueError("Repository revision changed during publication")
-        report["source_revision"] = revision
+            raise ValueError("Source revision changed during publication")
+        report["source_revision"] = {
+            "kind": "git_blob",
+            "path": SOURCE,
+            "object_id": revision,
+        }
         report["publication_sha256"] = owner_hash
         report["plotting_library"] = {"name": "pygal", "version": plotting_version}
         report["table_sha256"] = hashlib.sha256(csv_path.read_bytes()).hexdigest()
