@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2229](https://github.com/bijux/bijux-pollenomics/pull/2229) — LOVE taxon-axis identity
+
+- Preserve declared taxon order through LOVE preparation and align labelled fall speeds by identity.
+- Complete [#1536](https://github.com/bijux/bijux-pollenomics/issues/1536); refuse conflicting labelled axes while retaining positional array behavior.
+
 ### [#2228](https://github.com/bijux/bijux-pollenomics/pull/2228) — LRA sample input identity
 
 - Validate sample containers, scalar types, representability and sign before numeric narrowing.
