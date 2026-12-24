@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2240](https://github.com/bijux/bijux-pollenomics/pull/2240) — Swedish land-use policy inventory
+
+- Include the active vegetation policy in the historical comparison inventory and its provenance.
+- Complete [#1574](https://github.com/bijux/bijux-pollenomics/issues/1574); retain undeclared-file and historical-source checks.
+
 ### [#2239](https://github.com/bijux/bijux-pollenomics/pull/2239) — held-out LOVE identities
 
 - Preserve declared ring geometry and the shared calendar/calibrated age vocabulary in held-out LOVE reconstruction.
