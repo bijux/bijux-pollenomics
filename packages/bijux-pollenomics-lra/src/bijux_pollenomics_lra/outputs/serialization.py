@@ -661,7 +661,11 @@ def _require_staged_members(directory: Path, kind: str, result: Any) -> None:
 
 
 def _validate_staged_bundle(directory: Path, kind: str, result: Any) -> None:
-    """Check expected members as well as all nested checksum inventories."""
+    """Require result-specific child inventories and validate every manifest.
+
+    The layout check decides which children are bundles; the checksum walker
+    does not infer bundle ownership from arbitrary nested directories.
+    """
     _require_staged_members(directory, kind, result)
     _validate_checksum_tree(directory)
 

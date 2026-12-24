@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2226](https://github.com/bijux/bijux-pollenomics/pull/2226) — unambiguous LRA checksum inventories
+
+- Reject duplicate JSON keys and non-integer, negative or Boolean byte counts in output checksum inventories.
+- Complete [#1850](https://github.com/bijux/bijux-pollenomics/issues/1850); document the boundary between nested directories and declared child bundles.
+
 ### [#2224](https://github.com/bijux/bijux-pollenomics/pull/2224) — Swedish represented-cell comparison
 
 - Compare native modeled open land and cereals across three matched whole-cell cohorts, with source identities and exclusion witnesses.
