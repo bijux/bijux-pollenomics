@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2249](https://github.com/bijux/bijux-pollenomics/pull/2249) — Swedish matched temporal contrasts
+
+- Publish source-bound adjacent and prespecified longer modeled whole-cell contrasts with explicit support, ties and gaps.
+- Complete [#2147](https://github.com/bijux/bijux-pollenomics/issues/2147); distinguish native windows from unsupported calendar and raw-sample equivalence.
+
 ### [#2248](https://github.com/bijux/bijux-pollenomics/pull/2248) — Swedish regional normalization comparison
 
 - Compare matched regional normalization with an independently derived exact-rational reference and retained source-qualified controls.
