@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2245](https://github.com/bijux/bijux-pollenomics/pull/2245) — Swedish cell histories
+
+- Publish source-bound OL and cereal histories for 26 Swedish-centred modeled cells, retaining missing and invalid windows.
+- Complete [#2122](https://github.com/bijux/bijux-pollenomics/issues/2122); qualify the conditional grid 932 catalogue screen and keep grid values distinct from local lake estimates.
+
 ### [#2244](https://github.com/bijux/bijux-pollenomics/pull/2244) — SEAD discovery feature identity
 
 - Reconcile discovery feature identities, ownership and temporal or fallback payloads with normalized source records before publication.
