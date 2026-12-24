@@ -40,7 +40,11 @@ class FoldFits:
 
 def _table(path: Path) -> list[dict[str, str]]:
     with path.open(newline="") as stream:
-        rows = list(csv.DictReader(stream))
+        reader = csv.DictReader(stream)
+        fields = reader.fieldnames
+        if not fields or len(set(fields)) != len(fields):
+            raise ValidationRefusal("invalid_reconstruction_table", str(path))
+        rows = list(reader)
     if not rows:
         raise ValidationRefusal("empty_reconstruction_table", str(path))
     return rows
@@ -187,26 +191,70 @@ def extract_reconstruction(
     product: LRAProduct, request: dict[str, object], spec: ExperimentScope
 ) -> tuple[dict[str, float], tuple[float, ...], dict[str, object]]:
     """Reopen and extract actual paired numerical output without clipping or normalization."""
+    captured = LRABatchItem("reconstruction", request)
+    request = captured.payload()
     verified = read_lra_product(
         product.directory, expected_manifest_sha256=product.manifest_sha256
     )
     manifest = verified.manifest()
+    if manifest["request_sha256"] != captured.request_sha256:
+        raise ValidationRefusal(
+            "reconstruction_request_mismatch", str(product.directory)
+        )
     taxa = tuple(str(value) for value in object_list(spec.template()["taxa"], "taxa"))
     local_rows = _table(product.directory / "numerical/local_love/cover_mean.csv")
     if len(local_rows) != spec.local_ring_count:
         raise ValidationRefusal(
             "reconstruction_radius_mismatch", str(product.directory)
         )
-    row = local_rows[spec.local_ring_count - 1]
-    ring = object_mapping(
-        object_list(request["rings"], "rings")[spec.local_ring_count - 1], "ring"
-    )
-    if set(row) != {"index", *taxa} or finite_number(
-        float(row["index"])
-    ) != finite_number(ring["mean_m"]):
+    rings = [
+        object_mapping(item, "ring") for item in object_list(request["rings"], "rings")
+    ]
+    configuration = object_mapping(request["configuration"], "configuration")
+    love = object_mapping(configuration["love"], "love")
+    profile = love.get("ring_identity_profile", "legacy-radius-v1")
+    selected_rings = rings[: spec.local_ring_count]
+    if profile == "ordered-ring-id-v1":
+        geometry = _table(
+            product.directory / "numerical/local_love/aux_ring_geometry.csv"
+        )
+        if len(geometry) != len(rings):
+            raise ValidationRefusal(
+                "reconstruction_radius_mismatch", str(product.directory)
+            )
+        for position, (item, ring) in enumerate(zip(geometry, rings, strict=True)):
+            if (
+                set(item)
+                != {"ring_id", "inner_m", "outer_m", "mean_m", "within_max_ring"}
+                or item["ring_id"] != f"ring_{position + 1}"
+                or any(
+                    finite_number(float(item[key])) != finite_number(ring[key])
+                    for key in ("inner_m", "outer_m", "mean_m")
+                )
+                or item["within_max_ring"] != str(position < spec.local_ring_count)
+            ):
+                raise ValidationRefusal(
+                    "reconstruction_radius_mismatch", str(product.directory)
+                )
+        valid_rows = all(
+            set(item) == {"ring_id", *taxa}
+            and item["ring_id"] == f"ring_{position + 1}"
+            for position, item in enumerate(local_rows)
+        )
+    elif profile == "legacy-radius-v1":
+        valid_rows = all(
+            set(item) == {"index", *taxa}
+            and finite_number(float(item["index"])) == finite_number(ring["mean_m"])
+            for item, ring in zip(local_rows, selected_rings, strict=True)
+        )
+    else:
+        valid_rows = False
+    if not valid_rows:
         raise ValidationRefusal(
             "reconstruction_radius_mismatch", str(product.directory)
         )
+    row = local_rows[-1]
+    ring = selected_rings[-1]
     composition = closed_composition(
         {taxon: finite_number(float(row[taxon])) for taxon in taxa}
     )
@@ -222,9 +270,9 @@ def extract_reconstruction(
         product.directory, expected_manifest_sha256=product.manifest_sha256
     )
     extracted: dict[str, object] = {
-        "scientific_content_sha256": product.scientific_content_sha256,
+        "scientific_content_sha256": verified.product.scientific_content_sha256,
         "scientific_identity_sha256": manifest_sha256(manifest["scientific_identity"]),
-        "source_radius_label_m": float(row["index"]),
+        "source_radius_label_m": finite_number(ring["mean_m"]),
         "local_support_radius_m": finite_number(ring["outer_m"]),
         "support_profile": spec.support_profile,
         "composition": composition,

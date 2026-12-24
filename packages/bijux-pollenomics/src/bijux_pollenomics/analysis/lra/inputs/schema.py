@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+CALENDAR_AGE_TYPES = ("calendar_bp", "calibrated_bp")
+
 
 def _object(
     properties: dict[str, Any], required: tuple[str, ...] | None = None
@@ -31,7 +33,7 @@ SAMPLE = _object(
         "raw_evidence_id": IDENTITY,
         "chronology_evidence_id": IDENTITY,
         "bin_id": IDENTITY,
-        "age_type": {"enum": ["calendar_bp", "calibrated_bp"]},
+        "age_type": {"enum": list(CALENDAR_AGE_TYPES)},
         "age_support_bp": {"type": "array", "items": INTERVAL, "minItems": 1},
         "coordinate": NUMBER,
         "counts": {
