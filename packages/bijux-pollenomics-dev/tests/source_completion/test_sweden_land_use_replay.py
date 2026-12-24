@@ -5,12 +5,19 @@ from __future__ import annotations
 from copy import deepcopy
 import json
 from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion import sweden_land_use_replay
 from bijux_pollenomics_dev.source_completion.sweden_land_use_replay import (
+    OUTPUT_FILES,
     compare_historical,
     semantic_diff,
+)
+from bijux_pollenomics_dev.source_completion.sweden_land_use_replay import (
+    PRODUCT as PRODUCT_DIRECTORY,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[4]
@@ -147,3 +154,108 @@ def test_real_named_lake_revision_explains_membership_change(tmp_path: Path) -> 
     assert isinstance(changed_policy_paths, list)
     assert all(isinstance(path, str) for path in changed_policy_paths)
     assert any(path.endswith("/targets.py") for path in changed_policy_paths)
+
+
+def test_vegetation_change_is_retained_in_historical_policy_provenance(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.land_use.historical_comparison import (
+        POLICY_ROOT,
+    )
+
+    repository = tmp_path / "repository"
+    repository.mkdir()
+
+    def git(*arguments: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(repository), *arguments],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    destination = repository / PRODUCT_DIRECTORY
+    destination.mkdir(parents=True)
+    for name in OUTPUT_FILES:
+        shutil.copyfile(REPOSITORY / PRODUCT_DIRECTORY / name, destination / name)
+    vegetation = repository / POLICY_ROOT / "vegetation.py"
+    vegetation.parent.mkdir(parents=True)
+    shutil.copyfile(REPOSITORY / POLICY_ROOT / "vegetation.py", vegetation)
+    git("add", "docs", "packages")
+    git(
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-qm",
+        "baseline",
+    )
+    baseline = git("rev-parse", "HEAD")
+    vegetation.write_text(
+        vegetation.read_text(encoding="utf-8") + "\n# changed vegetation policy\n",
+        encoding="utf-8",
+    )
+    git("add", "packages")
+    git(
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-qm",
+        "change vegetation",
+    )
+    output = tmp_path / "comparison"
+    output.mkdir()
+    report = compare_historical(repository, baseline, output)
+    assert report["land_use_policy_paths_changed"] == [
+        (POLICY_ROOT / "vegetation.py").as_posix()
+    ]
+    assert report["baseline_product_sha256"] == report["current_product_sha256"]
+
+
+def test_replay_receipt_binds_current_vegetation_policy_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.land_use.historical_comparison import (
+        POLICY_ROOT,
+    )
+
+    repository = tmp_path / "repository"
+    product = repository / PRODUCT_DIRECTORY
+    product.mkdir(parents=True)
+    for name in (*OUTPUT_FILES, *sweden_land_use_replay.UPSTREAM_FILES):
+        shutil.copyfile(REPOSITORY / PRODUCT_DIRECTORY / name, product / name)
+    shutil.copytree(REPOSITORY / POLICY_ROOT, repository / POLICY_ROOT)
+    for path in sweden_land_use_replay.SOURCE_FILES:
+        target = repository / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"fixture source\n")
+
+    def generate_country_report(**kwargs: object) -> None:
+        output = kwargs["output_dir"]
+        assert isinstance(output, Path)
+        shutil.copytree(product, output)
+
+    monkeypatch.setattr(
+        sweden_land_use_replay, "generate_country_report", generate_country_report
+    )
+    before = sweden_land_use_replay.replay(repository, tmp_path / "before")
+    vegetation = repository / POLICY_ROOT / "vegetation.py"
+    vegetation.write_text(
+        vegetation.read_text(encoding="utf-8") + "\n# changed vegetation policy\n",
+        encoding="utf-8",
+    )
+    after = sweden_land_use_replay.replay(repository, tmp_path / "after")
+    vegetation_path = (POLICY_ROOT / "vegetation.py").as_posix()
+    before_rows, after_rows = before["policy_files"], after["policy_files"]
+    assert isinstance(before_rows, list) and isinstance(after_rows, list)
+    before_policy = {row["path"]: row["sha256"] for row in before_rows}
+    after_policy = {row["path"]: row["sha256"] for row in after_rows}
+    assert before_policy.keys() == after_policy.keys()
+    assert before_policy[vegetation_path] != after_policy[vegetation_path]
+    assert {
+        key for key in before_policy if before_policy[key] != after_policy[key]
+    } == {vegetation_path}

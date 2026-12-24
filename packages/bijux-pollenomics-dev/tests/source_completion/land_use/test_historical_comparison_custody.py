@@ -17,6 +17,14 @@ from bijux_pollenomics_dev.source_completion.sweden_land_use_replay import (
 )
 
 
+def test_actual_land_use_source_tree_matches_publisher_inventory() -> None:
+    repository = Path(__file__).resolve().parents[5]
+    policy = repository / historical_comparison.POLICY_ROOT
+    assert tuple(path.name for path in sorted(policy.glob("*.py"))) == (
+        historical_comparison.POLICY_NAMES
+    )
+
+
 def _git(repository: Path, *arguments: str) -> str:
     result = subprocess.run(
         (
