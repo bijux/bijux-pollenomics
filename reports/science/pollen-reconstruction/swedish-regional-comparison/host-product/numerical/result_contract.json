@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "result_type": "reveals",
+  "primary_artifact": "reconstruction.csv",
+  "computation_content_identity": {
+    "version": "lra-typed-content-sha256-v1",
+    "sha256": "3b48918ce4d80827f0c64bdda357e50919223c7578bbbe7dcb4293ecaa294a8d"
+  },
+  "units": {
+    "cover": "percent",
+    "distance": "metre"
+  },
+  "taxon_statistic_column_pattern": "<taxon>.<mean|median|q90|q10|sd>"
+}

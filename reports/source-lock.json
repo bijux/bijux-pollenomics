@@ -60,6 +60,7 @@
     "reports/science/pollen-reconstruction/matched-pollen-forward/README.md",
     "reports/science/pollen-reconstruction/nordic-coupled-workflow/README.md",
     "reports/science/pollen-reconstruction/spatial-field-forward/README.md",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
     "reports/science/publication-correspondence.md",
     "reports/science/publication-correspondence/author-example-reexecution.md",
     "reports/science/publication-correspondence/author-example-site-replay.md",
@@ -1489,7 +1490,16 @@
     "reports/science/swedish-landscape-history/cell-histories/cells/932/history.svg": "ac67508f0ade40ff04ec48043406548c85926c99e382eb14a52cdd5fbd6e2280",
     "reports/science/swedish-landscape-history/cell-histories/cells/980/history.csv": "b81f21f04d96eb32b53b51839d968f42e829fbe3f7f9f35dc5c5c8ba9a43d92a",
     "reports/science/swedish-landscape-history/cell-histories/cells/980/history.svg": "6f2322c2a1cb23ca9be5649b2b83ff97be600b0521007235e8b68ed44b17f1d6",
-    "reports/science/swedish-landscape-history/cell-histories/receipt.json": "3d99b28f5f42a22596185c1d071ce0b0795f2d37a491d2932407299174462434"
+    "reports/science/swedish-landscape-history/cell-histories/receipt.json": "3d99b28f5f42a22596185c1d071ce0b0795f2d37a491d2932407299174462434",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/comparison.json": "cc6662bb00d0cd5b01978c80d0455034af5d41ed9c3296c42d0d1936939d90b1",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/manifest.json": "b6d8c41233345cf35628a26ff469e7fd7fb75ba8d12e86c3634c656c92afa9f1",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/checksums.json": "35d0cc95333653ad307881ac98c36835420f964f31772a69c3f417b033533390",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/deposition_factors.csv": "5a7e3b8154dcf999c84b1ace707f14238190a5c32f235396670a927bb2a6d24c",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/reconstruction.csv": "c70757ce8f38756fddc885c36c2ddf67e9c318f78f5dbc0ff99d90455137366a",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/result_contract.json": "f59ff0b5945f46d7f40bd20f79b92cc4f015ddf37e975a1f97ad377d75466d59",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/run_manifest.json": "b01370fe56c7df3882402bd6337640da6ea88b11bdb0a489580cc369fe2358d0",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/request.json": "94b6100dde68e2f84cb954576ef8de9947a33782eb9bc4a67dbda523f6c9545c",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/scientific_manifest.json": "cea453de1a601ef6f4442df376cc8a03435b720381d736bf09583aa23cd25f93"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -2458,6 +2468,7 @@
     "reports/science/pollen-reconstruction/bussjosjon-inflow-sensitivity/README.md",
     "reports/science/pollen-reconstruction/bussjosjon-point-reveals/README.md",
     "reports/science/pollen-reconstruction/count-score-targets/README.md",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
     "reports/science/publication-correspondence.md",
     "reports/science/publication-correspondence/author-example-reexecution.md",
     "reports/science/publication-correspondence/author-example-site-replay.md",

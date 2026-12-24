@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2248](https://github.com/bijux/bijux-pollenomics/pull/2248) — Swedish regional normalization comparison
+
+- Compare matched regional normalization with an independently derived exact-rational reference and retained source-qualified controls.
+- Complete [#2175](https://github.com/bijux/bijux-pollenomics/issues/2175); qualify shared GPM factors, sensitivity and refusal evidence.
+
 ### [#2247](https://github.com/bijux/bijux-pollenomics/pull/2247) — Swedish paired cover components
 
 - Publish source-bound OL, cereal and non-cereal changes on matched modeled whole-cell support.
