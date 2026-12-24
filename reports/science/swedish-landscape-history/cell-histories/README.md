@@ -1,6 +1,8 @@
 # Published Swedish-centred cell histories
 
-These 26 whole-degree cells come from the published Fyfe et al. (2021) [LandClim II REVEALS dataset](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0. Each CSV and figure retains 25 native windows with OL and AL in percentage cover, quality, source paths and status. Grid values are modeled regional estimates, not local lake estimates or Swedish land intersections.
+These 26 whole-degree cells derive from the published LandClim II REVEALS dataset, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each CSV and figure retains 25 native windows with OL and AL in percentage cover, quality, source paths and status. Grid values are modeled regional estimates, not local lake estimates or Swedish land intersections.
+
+Source citation: Fyfe, Ralph M; Githumbi, Esther; Trondmann, Anna-Kari; Mazier, Florence; Nielsen, Anne Birgitte; Poska, Anneli; Sugita, Shinya; Woodbridge, Jessie; LandClimII contributors; Gaillard, Marie-José (2021): A full Holocene record of transient gridded vegetation cover in Europe [dataset]. PANGAEA, [doi:10.1594/PANGAEA.937075](https://doi.org/10.1594/PANGAEA.937075).
 
 The pinned source contains 567 eligible, 82 no-data and one invalid cell-window. Non-estimates are blank and break plotted lines. Grid 1336 at 350–700 BP is invalid. Grids 932 and 1285 have no youngest estimate and therefore no recent paired difference; grid 932 has 24 eligible older windows. The evidence reviewed does not identify the boundaries of a reported 16-window earlier series; its exact membership remains unresolved.
 

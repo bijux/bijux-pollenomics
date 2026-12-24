@@ -43,13 +43,13 @@ def _figure(grid: str, rows: list[dict[str, Any]]) -> ET.ElementTree:
             "xmlns": "http://www.w3.org/2000/svg",
             "viewBox": "0 0 820 310",
             "role": "img",
-            "aria-label": f"Grid {grid}: modeled open land and agricultural cover by BP window; missing windows are gaps",
+            "aria-label": f"Grid {grid}: modeled open land (solid line and circles) and agricultural cover (dashed line and squares) by BP window; missing windows are gaps",
         },
     )
     ET.SubElement(svg, "title").text = f"Grid {grid}: published modeled cover"
     ET.SubElement(
         svg, "text", {"x": "20", "y": "24"}
-    ).text = f"Grid {grid}: modeled OL (blue) and AL (orange)"
+    ).text = f"Grid {grid}: modeled OL (solid, circles) and AL (dashed, squares)"
     ET.SubElement(
         svg, "text", {"x": "20", "y": "45", "font-size": "12"}
     ).text = "Percentage cover; horizontal axis BP1950, window midpoints; gaps indicate no valid estimate"
@@ -81,6 +81,7 @@ def _figure(grid: str, rows: list[dict[str, Any]]) -> ET.ElementTree:
             svg, "text", {"x": str(x), "y": "275", "font-size": "11"}
         ).text = str(value)
     for metric, color in (("source_OL", "#315a7a"), ("source_AL", "#b45309")):
+        line_style = {"stroke-dasharray": "6 4"} if metric == "source_AL" else {}
         run: list[str] = []
         for row in rows:
             value = row[metric]
@@ -94,6 +95,7 @@ def _figure(grid: str, rows: list[dict[str, Any]]) -> ET.ElementTree:
                             "fill": "none",
                             "stroke": color,
                             "stroke-width": "2",
+                            **line_style,
                         },
                     )
                     run = []
@@ -102,11 +104,24 @@ def _figure(grid: str, rows: list[dict[str, Any]]) -> ET.ElementTree:
             y = 255 - 200 * (float(value) - low) / (high - low)
             point = f"{x:.3f},{y:.3f}"
             run.append(point)
-            ET.SubElement(
-                svg,
-                "circle",
-                {"cx": f"{x:.3f}", "cy": f"{y:.3f}", "r": "2", "fill": color},
-            )
+            if metric == "source_OL":
+                ET.SubElement(
+                    svg,
+                    "circle",
+                    {"cx": f"{x:.3f}", "cy": f"{y:.3f}", "r": "2", "fill": color},
+                )
+            else:
+                ET.SubElement(
+                    svg,
+                    "rect",
+                    {
+                        "x": f"{x - 2:.3f}",
+                        "y": f"{y - 2:.3f}",
+                        "width": "4",
+                        "height": "4",
+                        "fill": color,
+                    },
+                )
         if run:
             ET.SubElement(
                 svg,
@@ -116,6 +131,7 @@ def _figure(grid: str, rows: list[dict[str, Any]]) -> ET.ElementTree:
                     "fill": "none",
                     "stroke": color,
                     "stroke-width": "2",
+                    **line_style,
                 },
             )
     return ET.ElementTree(svg)

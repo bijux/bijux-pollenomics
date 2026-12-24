@@ -112,6 +112,15 @@ def test_blank_slot_splits_figure_line() -> None:
     polylines = root.findall("polyline")
     assert len(polylines) == 4
     assert all(" " not in line.attrib["points"] for line in polylines)
+    assert [line.attrib.get("stroke-dasharray") for line in polylines] == [
+        None,
+        None,
+        "6 4",
+        "6 4",
+    ]
+    assert len(root.findall("circle")) == len(root.findall("rect")) == 2
+    assert "solid line and circles" in root.attrib["aria-label"]
+    assert "dashed line and squares" in root.attrib["aria-label"]
 
 
 def test_displayed_cell_values_match_original_archive() -> None:
@@ -178,6 +187,7 @@ def test_all_missing_figure_has_no_data_marks() -> None:
     ).getroot()
     assert svg is not None
     assert not svg.findall("polyline") and not svg.findall("circle")
+    assert not svg.findall("rect")
 
 
 def test_noncanonical_grid_is_refused_before_creating_output(
