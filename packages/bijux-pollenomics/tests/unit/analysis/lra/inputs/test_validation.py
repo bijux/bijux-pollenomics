@@ -289,3 +289,35 @@ def test_temporal_assumptions_and_sample_denominators_are_explicit(
         ] * 2
     with pytest.raises(LRARefusal):
         validate_request(payload, input_root=tmp_path)
+
+
+def test_reserved_coordinate_taxon_refused_before_dataframe_projection(
+    tmp_path: Path,
+) -> None:
+    payload = request_fixture(tmp_path, "lra")
+    payload["taxa"][0] = "coordinate"
+    payload["parameters"][0]["taxon"] = "coordinate"
+    with pytest.raises(LRARefusal) as error:
+        validate_request(payload, input_root=tmp_path)
+    assert error.value.reason_code == "reserved_taxon_identity"
+
+
+def test_padded_unrounded_precision_cannot_masquerade_as_source_profile(
+    tmp_path: Path,
+) -> None:
+    payload = request_fixture(tmp_path, "lra")
+    payload["configuration"]["reveals"]["draw_precision"] = " Unrounded-V1 "
+    with pytest.raises(LRARefusal) as error:
+        validate_request(payload, input_root=tmp_path)
+    assert error.value.reason_code == "method_profile_configuration_mismatch"
+
+
+def test_padded_analytical_method_and_precision_match_effective_profile(
+    tmp_path: Path,
+) -> None:
+    payload = request_fixture(tmp_path, "lra")
+    payload["method_profile"] = "unrounded-reveals-analytical-v1"
+    payload["configuration"]["love"]["method"] = " Analytical "
+    payload["configuration"]["reveals"]["draw_precision"] = " Unrounded-V1 "
+    request = validate_request(payload, input_root=tmp_path)
+    assert request.payload()["configuration"]["love"]["method"] == " Analytical "

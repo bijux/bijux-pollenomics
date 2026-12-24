@@ -4,6 +4,8 @@ import csv
 import json
 from pathlib import Path
 
+import pytest
+
 from bijux_pollenomics.analysis.lra.execution import service
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 
@@ -143,20 +145,25 @@ def test_draw_fed_host_product_reopens_with_ring_identity(tmp_path: Path) -> Non
     assert contract["ring_identity_profile"] == "ordered-ring-id-v1"
 
 
+@pytest.mark.parametrize(
+    ("method", "profile"),
+    [
+        ("optimized", "ring-taxon-preserving"),
+        (" Optimized ", " Ring-Taxon-Preserving "),
+    ],
+)
 def test_optimized_host_rejects_changed_or_missing_diagnostic_axis(
-    tmp_path: Path,
+    tmp_path: Path, method: str, profile: str
 ) -> None:
     import math
-
-    import pytest
 
     from bijux_pollenomics.analysis.lra.outputs.contracts import _local
 
     payload = request_fixture(tmp_path, "love")
     payload["method_profile"] = "ring-taxon-preserving"
     payload["configuration"]["love"].update(
-        method="optimized",
-        optimized_profile="ring-taxon-preserving",
+        method=method,
+        optimized_profile=profile,
         optimizer_backend="scipy.slsqp-simplex-uniform",
         optimizer_iterations=100,
         ring_identity_profile="ordered-ring-id-v1",

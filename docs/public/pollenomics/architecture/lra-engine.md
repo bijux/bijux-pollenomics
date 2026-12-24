@@ -1115,6 +1115,13 @@ Base requests for this joint profile must not supply independent joint PPE or
 regional/local pollen draw declarations or their contracts. Inherited draws can
 override the modeled realization, so these declarations are refused before execution.
 Reopening a retained joint product also refuses a conflicting base request.
+A parent series seed profile remains in the retained parent request but is not
+passed to the deterministic paired children. Each ready child is validated with
+its generated evidence and effective engine configuration before numerical
+execution. Engine enum labels are interpreted using their normalized spelling;
+the retained request bytes are not rewritten. The taxon identity `coordinate`
+is reserved for the host's generated coordinate column and is refused at
+admission, including for draw-fed LOVE requests.
 
 Explicit nonoverlapping bins allocate modeled points using
 `younger_bp <= age_bp < older_bp`. Each point must also lie in its original closed

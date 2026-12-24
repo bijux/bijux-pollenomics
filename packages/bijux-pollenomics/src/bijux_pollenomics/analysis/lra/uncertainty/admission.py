@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ..engine.errors import LRARefusal
+from ..engine.labels import normalized_engine_enum
 from ..inputs.validation import validate_request
 from .contracts import (
     JointLRAPlan,
@@ -59,7 +60,10 @@ def admit(plan: JointLRAPlan, input_root: Path) -> AdmittedJointPlan:
     validate_request(base, input_root=input_root)
     if base["data_kind"] != "synthetic" or base["operation"] not in ("lra", "series"):
         refuse("Joint catalogue requires an admitted synthetic paired/series request")
-    if base["configuration"].get("love", {}).get("method") != "analytical":
+    if (
+        normalized_engine_enum(base["configuration"].get("love", {}).get("method"))
+        != "analytical"
+    ):
         refuse("Only analytical paired realizations are supported")
     config = base["configuration"]
     supplied_draws = {

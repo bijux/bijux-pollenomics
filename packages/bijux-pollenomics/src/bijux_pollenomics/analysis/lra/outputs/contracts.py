@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 from typing import Any, cast
 
+from ..engine.labels import normalized_engine_enum
+
 
 def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
     """Project descriptive product fields from their single request authority."""
@@ -253,7 +255,12 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
                 or [tuple(row[1:4]) for row in rows] != expected_pairs
             ):
                 raise ValueError("Saved LOVE covariance axes differ from request")
-        if payload["configuration"]["love"].get("method", "analytical") == "optimized":
+        if (
+            normalized_engine_enum(
+                payload["configuration"]["love"].get("method", "analytical")
+            )
+            == "optimized"
+        ):
             if not (root / "aux_optimizer_axis.csv").is_file():
                 raise ValueError("Saved LOVE optimizer diagnostic axis is missing")
             fraction_header, fraction_rows = _table(
@@ -616,8 +623,8 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
                 raise ValueError(
                     "Saved LOVE ring identity contract differs from request"
                 )
-            if contract.get("method") != payload["configuration"]["love"].get(
-                "method", "analytical"
+            if contract.get("method") != normalized_engine_enum(
+                payload["configuration"]["love"].get("method", "analytical")
             ):
                 raise ValueError("Saved LOVE method differs from request")
             if contract.get("method") == "optimized" and contract.get(
