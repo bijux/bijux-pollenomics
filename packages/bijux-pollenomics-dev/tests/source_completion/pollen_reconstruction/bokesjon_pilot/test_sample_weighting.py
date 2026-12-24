@@ -3,8 +3,8 @@
 from copy import deepcopy
 from fractions import Fraction
 import hashlib
-import json
 from itertools import product
+import json
 import os
 from pathlib import Path
 

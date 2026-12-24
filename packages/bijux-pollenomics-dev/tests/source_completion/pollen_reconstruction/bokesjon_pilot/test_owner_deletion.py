@@ -182,3 +182,28 @@ def test_checker_refuses_forged_owner_mass_and_multiplicity() -> None:
         {**request, "denominator": 0},
     ):
         assert call(bad).returncode != 0
+
+
+def test_producer_owner_hashes_follow_package_boundaries(tmp_path: Path) -> None:
+    import hashlib
+
+    producer = tmp_path / "producer"
+    producer.mkdir()
+    ordinary = producer / "sample_weighting.py"
+    ordinary.write_bytes(b"ordinary")
+    custody = (
+        tmp_path
+        / "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/inputs/lock_custody.py"
+    )
+    custody.parent.mkdir(parents=True)
+    custody.write_bytes(b"custody")
+    hashes = {
+        "sample_weighting.py": hashlib.sha256(ordinary.read_bytes()).hexdigest(),
+        "lra/inputs/lock_custody.py": hashlib.sha256(custody.read_bytes()).hexdigest(),
+    }
+    assert owner_deletion._producer_files_match(tmp_path, producer, hashes)
+    custody.write_bytes(b"changed")
+    assert not owner_deletion._producer_files_match(tmp_path, producer, hashes)
+    custody.write_bytes(b"custody")
+    ordinary.write_bytes(b"changed")
+    assert not owner_deletion._producer_files_match(tmp_path, producer, hashes)
