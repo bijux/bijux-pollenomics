@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import replace
 
+from pyproj import Geod
 import pytest
 
 from bijux_pollenomics.adna import AdnaLocalitySummary
@@ -15,8 +16,24 @@ from bijux_pollenomics.analysis.fieldwork.ranking import (
 from bijux_pollenomics.analysis.propagation.candidates import CandidateSiteContext
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.core import haversine_km
+from bijux_pollenomics.core.geospatial.distance import EARTH_RADIUS_KM
 
 from .ranking_examples import _locality, _point
+
+
+def test_near_antipode_does_not_block_candidate_radius_filter() -> None:
+    locality = _locality("Near antipode", -42.472, -72.0)
+    sphere = Geod(a=EARTH_RADIUS_KM * 1000, f=0)
+    near_lon, near_lat, _ = sphere.fwd(-72.0, -42.472, 90.0, 24999.0)
+    far_lon, far_lat, _ = sphere.fwd(-72.0, -42.472, 90.0, 25001.0)
+    points = (
+        _point("antipode", 42.47199999, 108.0, layer_key="neotoma-sites"),
+        _point("within", near_lat, near_lon, layer_key="sead-sites"),
+        _point("outside", far_lat, far_lon, layer_key="neotoma-sites"),
+    )
+    context = build_candidate_context(locality, points, radius_km=25.0)
+    assert context.nearby_context_points == 1
+    assert context.nearby_context_layer_count == 1
 
 
 def _uncached_candidate_context(

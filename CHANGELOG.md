@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2243](https://github.com/bijux/bijux-pollenomics/pull/2243) — spherical antipodal distance
+
+- Bound the spherical distance calculation at antipodal precision limits while preserving its existing model.
+- Complete [#1575](https://github.com/bijux/bijux-pollenomics/issues/1575); exercise the candidate-context radius boundary.
+
 ### [#2242](https://github.com/bijux/bijux-pollenomics/pull/2242) — SVAR replay provenance
 
 - Preserve capture-bound WFS and configured provider references during offline SVAR replay.

@@ -1,12 +1,55 @@
 from __future__ import annotations
 
+import math
+
+from pyproj import Geod
 import pytest
 
 from bijux_pollenomics.core.geospatial.distance import (
+    EARTH_RADIUS_KM,
     InvalidCoordinateError,
     haversine_km,
     wgs84_inverse_geodesic,
 )
+
+
+@pytest.mark.parametrize(
+    ("latitude_a", "longitude_a", "latitude_b", "longitude_b"),
+    [
+        (-42.472, -72.0, 42.47199999, 108.0),
+        (0.0, 0.0, 0.0, 180.0),
+        (90.0, 0.0, -90.0, 180.0),
+        (59.3293, 18.0686, 59.3293, 18.0686),
+        (55.605, 13.0038, 55.7047, 13.191),
+    ],
+)
+def test_spherical_distance_matches_independent_geodesic(
+    latitude_a: float, longitude_a: float, latitude_b: float, longitude_b: float
+) -> None:
+    sphere = Geod(a=EARTH_RADIUS_KM * 1000, f=0)
+    _, _, expected_m = sphere.inv(longitude_a, latitude_a, longitude_b, latitude_b)
+    distance = haversine_km(
+        latitude_a=latitude_a,
+        longitude_a=longitude_a,
+        latitude_b=latitude_b,
+        longitude_b=longitude_b,
+    )
+    reverse = haversine_km(
+        latitude_a=latitude_b,
+        longitude_a=longitude_b,
+        latitude_b=latitude_a,
+        longitude_b=longitude_a,
+    )
+    assert distance == pytest.approx(expected_m / 1000, abs=0.00025)
+    assert reverse == pytest.approx(distance, abs=0.00025)
+
+
+def test_spherical_helper_does_not_admit_or_validate_invalid_coordinates() -> None:
+    assert math.isnan(
+        haversine_km(latitude_a=math.nan, longitude_a=0, latitude_b=0, longitude_b=0)
+    )
+    with pytest.raises(ValueError):
+        haversine_km(latitude_a=math.inf, longitude_a=0, latitude_b=0, longitude_b=0)
 
 
 def test_haversine_km_is_zero_for_identical_points() -> None:
