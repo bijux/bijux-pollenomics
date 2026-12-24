@@ -561,3 +561,22 @@ def test_varying_joint_draw_mean_respects_actual_component_hulls() -> None:
     assert np.all(result.mean_cover <= result.cover_draws.max(axis=0))
     assert abs(result.mean_cover.sum() - 1) <= 1e-6
     np.testing.assert_allclose(result.mean_cover, [0.5, 0.5], rtol=0, atol=3e-8)
+
+
+def test_wider_longdouble_near_constant_mean_preserves_hull() -> None:
+    from bijux_pollenomics_lra.reconstruction.uncertainty.joint_site_draws import (
+        _mean_closed_draws,
+    )
+
+    if np.finfo(np.longdouble).nmant <= np.finfo(np.float64).nmant:
+        pytest.skip("host longdouble has no additional mantissa precision")
+    first = np.longdouble(1) / np.longdouble(3)
+    row = np.array([first, np.longdouble(1) - first], dtype=np.longdouble)
+    closed = np.tile(row, (10_000, 1))
+    closed[-1, 0] = np.nextafter(first, np.longdouble(1))
+    closed[-1, 1] = np.longdouble(1) - closed[-1, 0]
+    mean = _mean_closed_draws(closed)
+    assert mean.dtype == np.dtype(np.longdouble)
+    assert np.all(mean >= closed.min(axis=0))
+    assert np.all(mean <= closed.max(axis=0))
+    assert abs(mean.sum() - 1) <= 1e-12
