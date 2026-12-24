@@ -1,0 +1,61 @@
+# Recent modeled open-land components
+
+[Component table](component-change.csv) · [Figure](diverging-bars.svg) · [Source and calculation receipt](receipt.json)
+
+These calculations compare published LandClim II REVEALS estimates for
+0–100 BP with 100–350 BP. They use the same matched Swedish-centred cells and
+full spherical cell-area weights as the [represented-cell comparison](../represented-cells/README.md).
+They are conditional on that model, the published source windows and whole-cell
+weights; they are not Swedish land-intersection estimates, observations of
+local forest, or estimates of land conversion or its cause.
+
+On the eight fixed-recent southern cells, open land decreases by **11.315657**
+percentage points: cereal cover decreases by **3.117853** points and the
+non-cereal remainder by **8.197804**. The cereal decrease comprises **3.020270**
+points of rye and **0.097583** of the other cereal type. Removing cell 779 or
+878 separately reverses the sign of the smaller other-cereal change. This is a
+leave-one-cell sensitivity, not a recommendation to discard either cell.
+
+The retained cell-level rows include grid 829, where cereal cover decreases by
+about 16.19 points while open land decreases by about 15.08 points, leaving a
+roughly 1.11-point increase in the remainder. The source-defined Calluna group
+and the remaining represented open component partition the non-cereal change
+on the same support. The table separately reports the source non-cereal-herb
+sum and the older, younger and change residuals for both cereal closure
+(`AL − Secale − Cerealia.t`) and open-land closure (`OL − AL − Calluna − herbs`).
+The admission tolerance is 1e-8 percentage points; residuals are reported,
+not silently set to zero. Source rounding and uncertainty limit those distinctions.
+
+The table gives individual cells, five latitude bands under each of the fixed
+recent, endpoint-pair and both-high-quality rosters, and all eight southern
+leave-one-out calculations. Unavailable bands have blank numerical fields.
+The figure shows the fixed-recent bands; 64–67°N has no complete eight-window
+cohort. A bar is an absolute percentage-point change; it is not a percentage
+of net change. The `level_term_pp` and `mix_term_pp` fields use midpoint open
+cover and midpoint cereal share so that their sum is the absolute cereal
+change. They are omitted when an endpoint's open cover is zero. This identity
+is descriptive and does not assign ecological cause.
+
+The modeled values use Fyfe, Ralph M.; Githumbi, Esther; Trondmann, Anna-Kari;
+Mazier, Florence; Nielsen, Anne Birgitte; Poska, Anneli; Sugita, Shinya;
+Woodbridge, Jessie; LandClimII contributors; and Gaillard, Marie-José (2021),
+*A full Holocene record of transient gridded vegetation cover in Europe*,
+[PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The publication
+inherits the source and scientific limitations documented in the
+[parent report](../README.md).
+
+With the locked development dependencies installed, reproduce into a new
+destination from the repository root:
+
+```sh
+uv sync --locked --group dev
+uv run python -m bijux_pollenomics_dev.landscape_history.landclim.component_publication \
+  --repository . --destination artifacts/component-change
+```
+
+The command refuses an existing destination and cleans up its own partial files
+on handled failure. Abrupt interruption can leave a partial directory. The
+receipt records the source revision, input and calculation-owner hashes, and
+the plotting-library version. Hashes and source reconciliation do not establish
+the truth of the source values, source independence, or model validity.
