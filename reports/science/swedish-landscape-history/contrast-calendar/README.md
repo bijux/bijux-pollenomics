@@ -58,8 +58,12 @@ Shinya; Woodbridge, Jessie; LandClimII contributors; and Gaillard, Marie-José
 Europe*, [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The separate
 [Bökesjön point request](../../pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json)
-and its raw Neotoma source are identified by SHA-256 in the receipt. These
-checks do not authenticate the underlying provider, validate pollen dates or
+and its raw Neotoma source are identified by SHA-256 in the receipt. The
+source is the Neotoma Paleoecology Database and European Pollen Database;
+the pollen contributor is Marie-José Gaillard-Lemdahl and the selected
+LANDCLIM chronology contributor is Anna-Kari Trondman. See the
+[Bökesjön source notice](../../../../data/neotoma/raw/bokesjon-core-sources/README.md)
+for CC BY 4.0 and additional attribution notices. These checks do not authenticate the underlying provider, validate pollen dates or
 establish independent vegetation accuracy.
 
 With locked development dependencies installed, regenerate into a new
