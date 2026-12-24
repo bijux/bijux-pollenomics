@@ -17,6 +17,7 @@ from bijux_pollenomics_lra.models.validation import (
     _float_array,
     _refuse_lost_pollen_support,
     _reject_nested_taxon_labels,
+    _taxon_labels,
     _validate_draw_taxa,
     fall_speed_bounds,
     frame,
@@ -60,14 +61,37 @@ def _fallspeeds(
     if isinstance(value, pd.DataFrame):
         table = value.copy(deep=True)
         table.columns = [str(column).strip().lower() for column in table.columns]
+        if table.columns.has_duplicates:
+            raise ValidationError("Fall-speed table has duplicate normalized columns")
         if "fallspeed" not in table.columns:
             raise ValidationError("Fall-speed table lacks a fallspeed column")
-        first = table.columns[0]
-        if first != "fallspeed":
-            table = table.set_index(first)
-        table.index = table.index.map(str)
-        if table.index.has_duplicates:
-            raise ValidationError("Fall-speed table contains duplicate taxa")
+        columns = [column for column in ("taxon", "species") if column in table]
+        if len(columns) > 1:
+            raise ValidationError("Fall-speed table has multiple taxon columns")
+        if columns:
+            column = columns[0]
+            index_values = table.index.tolist()
+            row_index = table.index.name is None and (
+                isinstance(table.index, pd.RangeIndex)
+                or (
+                    all(type(item) is int for item in index_values)
+                    and set(index_values) == set(range(len(table)))
+                )
+                or (
+                    all(type(item) is str for item in index_values)
+                    and set(index_values) == {str(i) for i in range(len(table))}
+                )
+            )
+            if not row_index and _taxon_labels(table.index) != _taxon_labels(
+                table[column]
+            ):
+                raise ValidationError(
+                    "Fall-speed taxon column conflicts with its index"
+                )
+            table = table.set_index(column)
+        elif table.index.name is None:
+            raise ValidationError("Fall-speed table requires a named taxon axis")
+        table.index = _taxon_labels(table.index)
         if taxa is not None:
             missing = sorted(set(taxa) - set(table.index))
             if missing:
@@ -77,6 +101,16 @@ def _fallspeeds(
             table["fallspeed"], fall_speed_profile, distance_weighting
         )
         names = list(table.index)
+    elif isinstance(value, pd.Series):
+        series = value.copy(deep=True)
+        series.index = _taxon_labels(series.index)
+        if taxa is not None:
+            missing = sorted(set(taxa) - set(series.index))
+            if missing:
+                raise ValidationError(f"Fall-speed series is missing taxa: {missing}")
+            series = series.loc[taxa]
+        values = validate_fall_speeds(series, fall_speed_profile, distance_weighting)
+        names = list(series.index)
     else:
         values = validate_fall_speeds(value, fall_speed_profile, distance_weighting)
         names = (
@@ -321,7 +355,14 @@ def _regional_cover(
         rng=rng,
         stochastic=stochastic,
     )
-    return result.filter(regex=r"\.mean$").iloc[0].to_numpy(dtype=float) / 100
+    columns = [f"{taxon}.mean" for taxon in _taxon_labels(ppe_table.index)]
+    if (
+        len(result) != 1
+        or result.columns.has_duplicates
+        or any(column not in result.columns for column in columns)
+    ):
+        raise ValidationError("REVEALS output does not identify unique taxon means")
+    return result.loc[:, columns].iloc[0].to_numpy(dtype=float) / 100
 
 
 SUMMARY_EXACT_WORK_BUDGET = 500_000

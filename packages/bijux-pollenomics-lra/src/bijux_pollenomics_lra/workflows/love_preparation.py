@@ -151,10 +151,7 @@ def _prepare_love_params(
         fall_speed_profile=config.fall_speed_profile,
         distance_weighting=config.distance_weighting,
     )
-    ppes = table.reset_index().rename(columns={table.index.name or "index": "Taxon"})
-    # reset_index uses "index" if the index had no explicit name.
-    if "Taxon" not in ppes.columns:
-        ppes = ppes.rename(columns={ppes.columns[0]: "Taxon"})
+    ppes = table.rename_axis("Taxon").reset_index()
     fallspeed = ppes[["Taxon", "fallspeed"]].copy(deep=True)
     result = {
         "ppes": ppes,
