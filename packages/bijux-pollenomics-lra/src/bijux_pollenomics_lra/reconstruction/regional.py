@@ -159,6 +159,25 @@ def _reveals_cover_batch(
     raise ValidationError("Unknown REVEALS draw_precision")
 
 
+def _unrounded_draw_standard_deviation(samples: np.ndarray) -> np.ndarray:
+    """Scale centered stored draws before squaring; refuse lost nonzero spread."""
+    lower = np.min(samples, axis=0)
+    upper = np.max(samples, axis=0)
+    span = upper - lower
+    varying = span > 0
+    with np.errstate(under="ignore", invalid="ignore"):
+        centered = np.divide(
+            samples - lower, span, out=np.zeros_like(samples), where=varying
+        )
+        result = np.std(centered, axis=0, ddof=1) * span
+    if np.any(varying & ((result == 0) | ~np.isfinite(result))):
+        raise ValidationError(
+            "Unrounded REVEALS draw spread cannot be represented",
+            reason_code="reveals_draw_spread_unresolved",
+        )
+    return np.asarray(result)
+
+
 def REVEALS(
     pollen: object,
     n: int = 1000,
@@ -279,10 +298,13 @@ def REVEALS(
     )
 
     if n > 1:
-        standard_deviation = samples.std(axis=0, ddof=1)
-        # Repeated identical stored values have no sample spread even when
-        # floating-point mean rounding would create a spurious residual.
-        standard_deviation[np.all(samples == samples[0], axis=0)] = 0
+        if draw_precision == RevealsDrawPrecision.UNROUNDED.value:
+            standard_deviation = _unrounded_draw_standard_deviation(samples)
+        else:
+            standard_deviation = samples.std(axis=0, ddof=1)
+            # Repeated identical stored values have no sample spread even when
+            # floating-point mean rounding would create a spurious residual.
+            standard_deviation[np.all(samples == samples[0], axis=0)] = 0
     else:
         standard_deviation = np.full(len(counts), np.nan)
 

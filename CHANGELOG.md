@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2234](https://github.com/bijux/bijux-pollenomics/pull/2234) — regional draw precision
+
+- Preserve the spread of represented regional draws and promote joint-site inputs before pooling.
+- Complete [#1221](https://github.com/bijux/bijux-pollenomics/issues/1221); distinguish numerical precision from ecological uncertainty.
+
 ### [#2233](https://github.com/bijux/bijux-pollenomics/pull/2233) — pollen resampling support
 
 - Preserve declared pollen support and consistent endpoint probabilities during multinomial sampling and validation.

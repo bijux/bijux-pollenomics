@@ -53,6 +53,9 @@ def _closed_joint_draws(
     calculation_dtype = np.result_type(
         sampled_counts.dtype, deposition.dtype, ppe.dtype, np.float64
     )
+    sampled_counts = np.asarray(sampled_counts, dtype=calculation_dtype)
+    deposition = np.asarray(deposition, dtype=calculation_dtype)
+    ppe = np.asarray(ppe, dtype=calculation_dtype)
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
         weights = (sampled_counts / deposition).sum(axis=1) / ppe
         totals = weights.sum(axis=1)
