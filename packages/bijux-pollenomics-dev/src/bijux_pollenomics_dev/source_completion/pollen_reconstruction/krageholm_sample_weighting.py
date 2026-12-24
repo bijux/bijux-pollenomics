@@ -10,7 +10,7 @@ import hashlib
 import json
 from math import isfinite
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
 from bijux_pollenomics.analysis.lra.inputs.lock_custody import prepare_current_request
@@ -26,6 +26,12 @@ SOURCE = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json")
 SOURCE_SHA = "93a673c6fa66522667be2292cda076489330cbe1b5da8cea6b000d9c124c10cc"
 REQUEST_SHA = "7244c33735377e8bf13e57fe2b2bbaf6bb1a5a908ce421f2ab58bdad8ee2c309"
 OWNERS = (233252, 233253, 233254, 233255)
+
+
+class _HostProductRow(TypedDict):
+    label: str
+    manifest_sha256: str
+    host_betula_percent: float
 
 
 def sample_request(base: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
@@ -134,7 +140,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     if any(not 2700 <= r["selected_age"]["age"] < 3200 for r in accounts):
         raise ValueError("Native point age differs")
     output.mkdir(parents=True)
-    rows = []
+    rows: list[_HostProductRow] = []
     products = [("pooled", request)] + [
         (str(r["sample_id"]), sample_request(request, r)) for r in accounts
     ]
