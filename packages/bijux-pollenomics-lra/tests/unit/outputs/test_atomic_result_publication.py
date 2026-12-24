@@ -1,6 +1,7 @@
 """Ordinary numerical bundles publish whole trees without replacing a destination."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 from pathlib import Path
 from typing import Any
 
@@ -123,6 +124,42 @@ def test_checksum_validation_detects_changed_staged_file(
     with pytest.raises(ValueError, match="checksum"):
         results["reveals"].write(tmp_path / "changed")
     assert not (tmp_path / "changed").exists()
+
+
+def test_invalid_inventory_size_refuses_real_result_publication(
+    results: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def invalid_inventory(directory: Path) -> Path:
+        manifest = _write_checksum_manifest(directory)
+        payload = json.loads(manifest.read_text())
+        payload[next(iter(payload))]["bytes"] = True
+        manifest.write_text(json.dumps(payload))
+        return manifest
+
+    monkeypatch.setattr(serialization, "_write_checksum_manifest", invalid_inventory)
+    destination = tmp_path / "invalid-inventory"
+    with pytest.raises(ValueError, match="byte count is invalid"):
+        results["reveals"].write(destination)
+    assert not destination.exists()
+
+
+def test_paired_result_requires_child_inventory(
+    results: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def remove_child_manifest(directory: Path) -> Path:
+        manifest = _write_checksum_manifest(directory)
+        child = directory / "regional_reveals" / "checksums.json"
+        if child.is_file():
+            child.unlink()
+        return manifest
+
+    monkeypatch.setattr(
+        serialization, "_write_checksum_manifest", remove_child_manifest
+    )
+    destination = tmp_path / "missing-child-inventory"
+    with pytest.raises(ValueError, match="missing required"):
+        results["paired"].write(destination)
+    assert not destination.exists()
 
 
 def test_missing_required_member_is_not_published(

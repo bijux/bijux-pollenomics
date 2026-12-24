@@ -8,6 +8,16 @@ from pathlib import Path
 from bijux_pollenomics_lra.provenance.identity import sha256_file
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject ambiguous JSON members at every object nesting level."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Staged bundle checksum manifest has duplicate keys")
+        result[key] = value
+    return result
+
+
 def _write_checksum_manifest(directory: Path) -> Path:
     """Write relative file sizes and SHA-256 digests for an output directory.
 
@@ -32,7 +42,11 @@ def _write_checksum_manifest(directory: Path) -> Path:
 
 
 def _validate_checksum_tree(directory: Path) -> None:
-    """Verify every nested bundle's complete file inventory and recorded bytes."""
+    """Verify the root and every present nested inventory and recorded bytes.
+
+    A nested directory is not assumed to be a bundle solely because it exists;
+    any nested manifest that is present is independently verified.
+    """
     entries = list(directory.rglob("*"))
     if directory.is_symlink() or any(path.is_symlink() for path in entries):
         raise ValueError("Staged bundle contains a symbolic link")
@@ -43,7 +57,9 @@ def _validate_checksum_tree(directory: Path) -> None:
         raise ValueError("Staged bundle checksum manifest is missing")
     for manifest_path in manifests:
         root = manifest_path.parent
-        recorded = json.loads(manifest_path.read_text(encoding="utf-8"))
+        recorded = json.loads(
+            manifest_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+        )
         if not isinstance(recorded, dict):
             raise ValueError("Staged bundle checksum manifest is invalid")
         files = {
@@ -54,6 +70,13 @@ def _validate_checksum_tree(directory: Path) -> None:
         if set(recorded) != set(files):
             raise ValueError("Staged bundle checksum inventory differs")
         for name, path in files.items():
+            entry = recorded[name]
+            if (
+                not isinstance(entry, dict)
+                or type(entry.get("bytes")) is not int
+                or entry["bytes"] < 0
+            ):
+                raise ValueError("Staged bundle checksum byte count is invalid")
             if recorded[name] != {
                 "sha256": sha256_file(path),
                 "bytes": path.stat().st_size,
