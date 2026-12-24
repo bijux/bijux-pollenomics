@@ -40,7 +40,7 @@ def test_float_collision_does_not_claim_equal_source_coordinates() -> None:
     leads, distance, status = owner._nearest_leads(point, exact, sites)
     assert [site["sequence"] for site in leads] == ["A", "B"]
     assert distance == 0
-    assert status == "computed_distance_tie"
+    assert status == "computed_distance_ambiguous"
 
 
 def test_separated_singleton_remains_a_computed_lead() -> None:
@@ -164,9 +164,17 @@ def test_duplicate_workbook_sequence_is_refused(
     first = {"A": "one", "B": "SAME", "E": "12", "F": "56", "I": "Sweden"}
     second = {"A": "two", "B": "SAME", "E": "13", "F": "56", "I": "Sweden"}
 
+    coordinate_crs = "decimal degrees longitute (WGS84)"
+    extra_definitions: list[tuple[int, dict[str, str]]] = []
+
     def fake_rows(_archive: object, member: str) -> list[tuple[int, dict[str, str]]]:
         if member.endswith("sheet1.xml"):
-            return [(1, {"A": "siteradius", "B": "radius of the site in meters"})]
+            return [
+                (1, {"A": "siteradius", "B": "radius of the site in meters"}),
+                (2, {"A": "londd", "B": coordinate_crs}),
+                (3, {"A": "latdd", "B": "decimal degrees latitude (WGS84)"}),
+                *extra_definitions,
+            ]
         return [(1, header), (2, first), (3, second)]
 
     monkeypatch.setattr(owner, "sheet_rows", fake_rows)
@@ -175,6 +183,14 @@ def test_duplicate_workbook_sequence_is_refused(
     first["E"] = "NaN"
     with pytest.raises(ValueError, match="outside geographic bounds"):
         owner.published_sites(workbook, receipt)
+    first["E"] = "375"
+    with pytest.raises(ValueError, match="outside geographic bounds"):
+        owner.published_sites(workbook, receipt)
+    first["E"] = "-12"
+    second["B"] = "OTHER"
+    assert owner.published_sites(workbook, receipt)[0]["point_exact"][0] == Decimal(
+        "-12"
+    )
 
 
 def test_cli_publishes_source_bound_ties(
@@ -253,4 +269,222 @@ def test_normalized_projection_matches_published_workbook_at_declared_precision(
         source_point = expected[row["record_id"]]
         assert (Decimal(row["longitude"]), Decimal(row["latitude"])) == tuple(
             value.quantize(quantum) for value in source_point
+        )
+
+
+@pytest.mark.parametrize(
+    ("distance", "field", "inside"),
+    [
+        (0.0099998, "same_name_within_10m", True),
+        (0.0100002, "same_name_within_10m", False),
+        (0.9999998, "same_name_within_1km", True),
+        (1.0000002, "same_name_within_1km", False),
+    ],
+)
+def test_report_cutoffs_use_unrounded_distances(
+    monkeypatch: pytest.MonkeyPatch, distance: float, field: str, inside: bool
+) -> None:
+    original = owner._nearest_leads
+
+    def controlled(point, exact, sites):
+        leads, value, status = original(point, exact, sites)
+        return leads, distance if value is not None else None, status
+
+    monkeypatch.setattr(owner, "_nearest_leads", controlled)
+    rows, report = owner.compare(
+        ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        ROOT / "data/landclim/raw/landclim_sources.json",
+        ROOT / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+        ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json",
+    )
+    assert report[field] == (report["same_name_point_candidates"] if inside else 0)
+    assert report["schema_version"] == "swedish-cross-source-site-comparison.v3"
+    assert all(row[field] is inside for row in rows if row[field] is not None)
+
+
+def test_duplicate_native_rows_must_agree_independent_of_order(tmp_path: Path) -> None:
+    path = ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json"
+    capture = json.loads(path.read_text())
+    row = capture["rows"][0]
+    capture["rows"].append(row.copy())
+    target = tmp_path / "sites.json"
+    args = (
+        ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        ROOT / "data/landclim/raw/landclim_sources.json",
+        ROOT / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+        target,
+    )
+    target.write_text(json.dumps(capture))
+    expected, _ = owner.compare(*args)
+    capture["rows"].reverse()
+    target.write_text(json.dumps(capture))
+    actual, _ = owner.compare(*args)
+    assert actual == expected
+    capture["rows"][0] = {
+        **row,
+        "source_payload": {**row["source_payload"], "sitename": "conflict"},
+    }
+    for population in (capture["rows"], list(reversed(capture["rows"]))):
+        target.write_text(json.dumps({**capture, "rows": population}))
+        with pytest.raises(ValueError, match="Conflicting native site records"):
+            owner.compare(*args)
+
+
+@pytest.mark.parametrize("reference", ["-1", "1", "x", "1.0"])
+def test_shared_strings_refuse_invalid_indexes(tmp_path: Path, reference: str) -> None:
+    from zipfile import ZipFile
+
+    workbook = tmp_path / "book.xlsx"
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr(
+            "xl/sharedStrings.xml",
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>one</t></si></sst>',
+        )
+        archive.writestr(
+            "xl/worksheets/sheet1.xml",
+            f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>{reference}</v></c></row></sheetData></worksheet>',
+        )
+    with ZipFile(workbook) as archive, pytest.raises(ValueError, match="shared-string"):
+        owner.sheet_rows(archive, "xl/worksheets/sheet1.xml")
+
+
+def test_duplicate_worksheet_cells_are_refused_even_if_empty(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    workbook = tmp_path / "book.xlsx"
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr(
+            "xl/sharedStrings.xml",
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>',
+        )
+        archive.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"/><c r="A1"><v>1</v></c></row></sheetData></worksheet>',
+        )
+    with (
+        ZipFile(workbook) as archive,
+        pytest.raises(ValueError, match="duplicate cells"),
+    ):
+        owner.sheet_rows(archive, "xl/worksheets/sheet1.xml")
+
+
+def test_boolean_worksheet_value_is_not_a_coordinate(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    workbook = tmp_path / "book.xlsx"
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr(
+            "xl/sharedStrings.xml",
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>',
+        )
+        archive.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="E1" t="b"><v>1</v></c></row></sheetData></worksheet>',
+        )
+    with ZipFile(workbook) as archive, pytest.raises(ValueError, match="Boolean"):
+        owner.sheet_rows(archive, "xl/worksheets/sheet1.xml")
+
+
+def test_symmetric_nearest_leads_are_not_lost_to_float_rounding() -> None:
+    exact = (Decimal("15"), Decimal("0"))
+    sites = [
+        {
+            "sequence": "east",
+            "row": 1,
+            "point": (15.1, 0.0),
+            "point_exact": (Decimal("15.1"), Decimal("0")),
+        },
+        {
+            "sequence": "west",
+            "row": 2,
+            "point": (14.9, 0.0),
+            "point_exact": (Decimal("14.9"), Decimal("0")),
+        },
+    ]
+    leads, _, status = owner._nearest_leads((15.0, 0.0), exact, sites)
+    assert [site["sequence"] for site in leads] == ["east", "west"]
+    assert status == "computed_distance_ambiguous"
+
+
+def test_duplicate_worksheet_row_cannot_hide_duplicate_cells(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    workbook = tmp_path / "book.xlsx"
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr(
+            "xl/sharedStrings.xml",
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>',
+        )
+        archive.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row><row r="1"><c r="A1"><v>2</v></c></row></sheetData></worksheet>',
+        )
+    with ZipFile(workbook) as archive, pytest.raises(ValueError, match="duplicate row"):
+        owner.sheet_rows(archive, "xl/worksheets/sheet1.xml")
+
+
+def test_cell_reference_must_belong_to_its_enclosing_row(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    workbook = tmp_path / "book.xlsx"
+    with ZipFile(workbook, "w") as archive:
+        archive.writestr(
+            "xl/sharedStrings.xml",
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>',
+        )
+        archive.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row><row r="2"><c r="A1"><v>2</v></c></row></sheetData></worksheet>',
+        )
+    with (
+        ZipFile(workbook) as archive,
+        pytest.raises(ValueError, match="does not match its row"),
+    ):
+        owner.sheet_rows(archive, "xl/worksheets/sheet1.xml")
+
+
+def test_near_antipodal_symmetric_leads_are_numerically_ambiguous() -> None:
+    exact = (Decimal("15"), Decimal("60"))
+    sites = [
+        {
+            "sequence": "south",
+            "row": 1,
+            "point": (-165.0, -60.0001),
+            "point_exact": (Decimal("-165"), Decimal("-60.0001")),
+        },
+        {
+            "sequence": "north",
+            "row": 2,
+            "point": (-165.0, -59.9999),
+            "point_exact": (Decimal("-165"), Decimal("-59.9999")),
+        },
+    ]
+    leads, _, status = owner._nearest_leads((15.0, 60.0), exact, sites)
+    assert [site["sequence"] for site in leads] == ["north", "south"]
+    assert status == "computed_distance_ambiguous"
+
+
+@pytest.mark.parametrize("values", [(0, False), (False, 0), (1, 1.0), (1.0, 1)])
+def test_duplicate_owner_preserves_json_value_types(
+    tmp_path: Path, values: tuple[object, object]
+) -> None:
+    path = ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json"
+    capture = json.loads(path.read_text())
+    row = capture["rows"][0]
+    capture["rows"] = [
+        item for item in capture["rows"] if item["site_id"] != row["site_id"]
+    ]
+    for value in values:
+        capture["rows"].append(
+            {**row, "source_payload": {**row["source_payload"], "altitude": value}}
+        )
+    sites = tmp_path / "sites.json"
+    sites.write_text(json.dumps(capture))
+    with pytest.raises(ValueError, match="Conflicting native site records"):
+        owner.compare(
+            ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+            ROOT / "data/landclim/raw/landclim_sources.json",
+            ROOT
+            / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+            sites,
         )
