@@ -61,3 +61,20 @@ def ratio_sensitivity_bounds(
         maximum = 100 * high * value / (high * value + low * other)
         bounds.append((minimum, maximum))
     return tuple(bounds)
+
+
+def log_weight_conditioning(reference: Sequence[Fraction]) -> tuple[Fraction, ...]:
+    """Return each closed share's absolute log-weight Jacobian row sum.
+
+    Holding structural zero weights fixed, for fractions p the derivative
+    with respect to an active positive log weight j is
+    p_i (1[j=i] - p_j). Its absolute row sum is 2 p_i (1-p_i).
+    This is a local deterministic sensitivity, not model uncertainty.
+    """
+    if (
+        not reference
+        or any(value < 0 for value in reference)
+        or sum(reference, Fraction()) != 100
+    ):
+        raise ValueError("closed nonnegative reference required")
+    return tuple(2 * (value / 100) * (1 - value / 100) for value in reference)

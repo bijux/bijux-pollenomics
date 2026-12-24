@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from math import exp
 
 import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.regional_comparison.reference import (
     exact_cover,
+    log_weight_conditioning,
     ratio_sensitivity_bounds,
 )
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
@@ -36,7 +38,7 @@ def test_exact_reference_matches_actual_operator(
     for observed, expected in zip(actual, reference, strict=True):
         if expected:
             assert observed > 0
-            assert 0.99 <= observed / float(expected) <= 1.01
+            assert observed == pytest.approx(float(expected), rel=1e-10, abs=0)
 
 
 def test_permutation_and_zero_support_are_preserved() -> None:
@@ -50,6 +52,22 @@ def test_permutation_and_zero_support_are_preserved() -> None:
         low <= value <= high
         for value, (low, high) in zip(reference, bounds, strict=True)
     )
+
+
+def test_log_weight_conditioning_has_exact_half_bound() -> None:
+    assert log_weight_conditioning((Fraction(50), Fraction(50))) == (
+        Fraction(1, 2),
+        Fraction(1, 2),
+    )
+    assert log_weight_conditioning((Fraction(0), Fraction(100))) == (
+        Fraction(),
+        Fraction(),
+    )
+    epsilon = 1e-6
+    raised = exact_cover([1, 1], [1, 1], [exp(-epsilon), 1])
+    lowered = exact_cover([1, 1], [1, 1], [exp(epsilon), 1])
+    observed_derivative = (float(raised[0]) - float(lowered[0])) / (200 * epsilon)
+    assert observed_derivative == pytest.approx(0.25, rel=1e-8)
 
 
 @pytest.mark.parametrize(
