@@ -41,6 +41,7 @@ def test_actual_cell_outputs_retain_every_window(output_root: Path) -> None:
             rows = list(csv.DictReader(stream))
         assert len(rows) == 25
         for row in rows:
+            assert (root / row["raw_archive_source"]).is_file()
             statuses[row["status"]] = statuses.get(row["status"], 0) + 1
             if row["status"] != "eligible":
                 assert all(

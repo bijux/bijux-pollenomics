@@ -27,6 +27,7 @@ FIELDS = (
     "source_Cerealia_t",
     "unit",
     "normalized_source",
+    "raw_archive_source",
     "mean_source_locator",
     "standard_error_source_locator",
     "quality_source",

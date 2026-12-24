@@ -117,6 +117,7 @@ def histories(repository: Path) -> dict[str, Any]:
                 else None,
                 "unit": "percentage_cover",
                 "normalized_source": SOURCE,
+                "raw_archive_source": "data/landclim/raw/landclim_ii_reveals_results.zip",
                 "mean_source_locator": native.mean_source_locator,
                 "standard_error_source_locator": native.standard_error_source_locator,
                 "quality_source": "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
