@@ -96,10 +96,19 @@ def source_components(repository: Path) -> dict[str, Any]:
     }.items():
         if hashlib.sha256((root / path).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Source changed during component calculation: {path}")
+    for name, expected in comparison["direct_owner_sha256"].items():
+        if (
+            hashlib.sha256((source_dir / f"{name}.py").read_bytes()).hexdigest()
+            != expected
+        ):
+            raise ValueError(
+                f"Represented-cohort owner changed during calculation: {name}"
+            )
     return {
         "source_identity": comparison["source_identity"],
         "published_source_sha256": comparison["published_source_sha256"],
         "calculation_sha256": owner_paths,
+        "represented_owner_sha256": comparison["direct_owner_sha256"],
         "windows_bp": {"older": [100, 350], "younger": [0, 100]},
         "weight": "represented full spherical grid-cell area; not Swedish land intersection",
         "rows": rows,
