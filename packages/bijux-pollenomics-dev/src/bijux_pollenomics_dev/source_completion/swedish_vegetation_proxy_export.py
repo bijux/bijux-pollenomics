@@ -172,6 +172,7 @@ def render_metadata(root: Path, csv_text: str) -> str:
 
 
 def main() -> None:
+    """Write the reproducible proxy table and its provenance metadata."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
