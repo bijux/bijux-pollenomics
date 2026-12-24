@@ -59,6 +59,13 @@ PPE standard error is finite/nonnegative; the current DISQOVER parameter domain
 requires fallspeed in [0.01, 0.15] m/s. The host supplies PPE reference, units and
 scientific-domain decisions. No taxon grouping or surrogate inference occurs here.
 
+For separate low-level LOVE fall-speed inputs, a Series is aligned by its index
+to the declared taxa; a default numeric index therefore does not supply string
+taxon identities. A DataFrame needs a `taxon` or `species` column or a named
+taxon index, and dual declarations must agree. Unnamed taxon-indexed frames
+previously accepted positionally are refused. Supply an explicitly named axis
+or taxon column. Unlabelled lists and arrays retain positional interpretation.
+
 ## Expanded LandClim GPM admission
 
 The explicit `fall_speed_profile="landclimii-2016-gpm-neutral-analytical-v1"`
