@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2246](https://github.com/bijux/bijux-pollenomics/pull/2246) — Swedish paired cell directions
+
+- Publish source-bound joint OL and cereal direction summaries for the declared modeled whole-cell cohorts.
+- Complete [#2144](https://github.com/bijux/bijux-pollenomics/issues/2144); retain ties, missing support and unresolved joint uncertainty.
+
 ### [#2245](https://github.com/bijux/bijux-pollenomics/pull/2245) — Swedish cell histories
 
 - Publish source-bound OL and cereal histories for 26 Swedish-centred modeled cells, retaining missing and invalid windows.
