@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2237](https://github.com/bijux/bijux-pollenomics/pull/2237) — Swedish vegetation proxy comparison
+
+- Publish a source-bound comparison of the ET + ST and tree-assigned modeled regional cover conventions, with definitions and attribution.
+- Complete [#1263](https://github.com/bijux/bijux-pollenomics/issues/1263); distinguish repeated targets from grids and retain the historical products unchanged.
+
 ### [#2236](https://github.com/bijux/bijux-pollenomics/pull/2236) — joint LRA child admission
 
 - Validate projected joint LRA child options and normalize method checks consistently without rewriting request identity.

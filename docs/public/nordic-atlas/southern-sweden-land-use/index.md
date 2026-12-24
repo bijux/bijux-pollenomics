@@ -47,7 +47,7 @@ The synthesis retains the source codes rather than inventing new categories:
 
 | Displayed field | Governed source value | Meaning |
 | --- | --- | --- |
-| source tree and tall-shrub proxy | `ET + ST` | published evergreen and summer-green plant-functional types, including tall shrubs |
+| source tree and tall-shrub proxy | `ET + ST` | published evergreen and summer-green land-cover aggregates, including tall shrubs |
 | operational tree-assigned proxy | 14 assigned taxa | three conifer and eleven broadleaved-tree taxa; an analytical grouping |
 | open land | `OL` | total open-land cover |
 | grassland | `GL` | grassland and herb plant-functional type |
@@ -69,7 +69,21 @@ source botanical classification. Neither proxy directly measures local forest.
 The historical `forest_cover` field retains the source `ET + ST` value; it is
 not a shrub-exclusive tree estimate. The retained historical JSON and CSV do
 not include the operational tree-assigned sum; the values below are calculated
-from the retained source taxa for the named cell and windows.
+from the retained source taxa for the named cell and windows. The separate
+[source-bound vegetation proxy export](vegetation-proxy-values.csv) and its
+[machine-readable definitions and provenance](vegetation-proxy-values.metadata.json)
+provide both definitions for all 150 retained target-window rows, with their grid
+and source-record identities. Six targets share two grids; repeated target rows
+are not independent grid observations. These derived values remain modeled
+regional estimates rather than observed local forest measurements.
+
+Source: Fyfe, Ralph M; Githumbi, Esther; Trondmann, Anna-Kari; Mazier, Florence;
+Nielsen, Anne Birgitte; Poska, Anneli; Sugita, Shinya; Woodbridge, Jessie;
+LandClimII contributors; Gaillard, Marie-José (2021): *A full Holocene record of
+transient gridded vegetation cover in Europe* [dataset]. PANGAEA,
+[doi:10.1594/PANGAEA.937075](https://doi.org/10.1594/PANGAEA.937075),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The export also uses
+the retained Swedish synthesis to identify target-window owners.
 
 The v2 JSON and CSV retain the legacy field names `cereal_type_pollen_cover`
 and `rye_pollen_cover`. Both hold reconstructed vegetation cover percentages,
