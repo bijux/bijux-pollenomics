@@ -71,6 +71,8 @@ def calculate(repository: Path) -> dict[str, Any]:
                 "ol_sensitivity": None,
                 "al_sensitivity": None,
                 "joint_uncertainty": "unavailable" if member is not None else None,
+                "ol_uncertainty_sign": "unresolved" if member is not None else None,
+                "al_uncertainty_sign": "unresolved" if member is not None else None,
             }
             if member is not None:
                 if any(
@@ -159,6 +161,14 @@ def publish(repository: Path, destination: Path) -> None:
         raise
 
 
+def verify_publication(repository: Path, generated: Path) -> None:
+    """Compare each published member with a fresh generated copy."""
+    retained = repository / "reports/science/swedish-landscape-history/joint-directions"
+    for name in ("receipt.json", "joint-directions.csv", "quadrant-map.svg"):
+        if (retained / name).read_bytes() != (generated / name).read_bytes():
+            raise ValueError(f"Published output differs from generated output: {name}")
+
+
 def _map(path: Path, rows: list[dict[str, Any]]) -> None:
     colors = {
         "decrease/decrease": "#346a8a",
@@ -180,7 +190,7 @@ def _map(path: Path, rows: list[dict[str, Any]]) -> None:
     ).text = "Paired OL and cereal directions: fixed eight-window cohort"
     ET.SubElement(
         svg, "text", {"x": "15", "y": "25"}
-    ).text = "Swedish-centred full cells; gray indicates no paired fixed-cohort result"
+    ).text = "Swedish-centred full cells; cell symbols show OL then cereal direction"
     for row in rows:
         if row["cohort"] != "fixed_recent":
             continue
@@ -207,15 +217,24 @@ def _map(path: Path, rows: list[dict[str, Any]]) -> None:
             f"{row['grid_id']}: {key if row['status'] == 'paired' else 'not in cohort'}"
         )
         ET.SubElement(
-            svg, "text", {"x": str(x + 1), "y": str(y + 15), "font-size": "7"}
+            svg, "text", {"x": str(x + 1), "y": str(y + 10), "font-size": "7"}
         ).text = row["grid_id"]
+        symbols = {"increase": "+", "decrease": "-", "tie": "0"}
+        symbol = (
+            symbols[row["ol_sign"]] + symbols[row["al_sign"]]
+            if row["status"] == "paired"
+            else "NA"
+        )
+        ET.SubElement(
+            svg, "text", {"x": str(x + 2), "y": str(y + 21), "font-size": "9"}
+        ).text = symbol
     for i, (label, color) in enumerate(colors.items()):
         ET.SubElement(
             svg, "text", {"x": "390", "y": str(75 + i * 24), "fill": color}
         ).text = label
     ET.SubElement(
         svg, "text", {"x": "390", "y": "180", "font-size": "12"}
-    ).text = "Beige: exact tie; gray: unavailable support"
+    ).text = "+ increase, - decrease, 0 tie; NA unavailable"
     ET.ElementTree(svg).write(path, encoding="unicode", xml_declaration=True)
 
 

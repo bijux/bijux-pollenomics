@@ -118,6 +118,13 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "count": len(rows),
         "whole_cell_area_km2": total_weight,
+        "uncertainty_qualified_joint_members": {
+            "unresolved/unresolved": sorted(row["grid_id"] for row in rows)
+        },
+        "uncertainty_qualified_margins": {
+            "ol": {"unresolved": len(rows)},
+            "al": {"unresolved": len(rows)},
+        },
         "joint_sign_members": {
             f"{ol}/{al}": sorted(table[f"{ol}/{al}"])
             for ol in ("decrease", "tie", "increase")

@@ -7,6 +7,7 @@ import csv
 from fractions import Fraction
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -19,6 +20,8 @@ from bijux_pollenomics_dev.landscape_history.landclim.joint_directions import (
 )
 from bijux_pollenomics_dev.landscape_history.landclim.joint_directions_publication import (
     calculate,
+    publish,
+    verify_publication,
 )
 
 
@@ -98,6 +101,18 @@ def test_retained_paired_results_and_missing_support() -> None:
     assert all(row["ol_change"] == "" for row in exported if row["status"] != "paired")
     figure = ET.parse(output / "quadrant-map.svg").getroot()
     assert figure.attrib["role"] == "img" and figure.attrib["aria-label"]
+    symbols = {"increase": "+", "decrease": "-", "tie": "0"}
+    expected_symbols = Counter(
+        symbols[row["ol_sign"]] + symbols[row["al_sign"]]
+        if row["status"] == "paired"
+        else "NA"
+        for row in result["rows"]
+        if row["cohort"] == "fixed_recent"
+    )
+    rendered = Counter(
+        element.text for element in figure.findall("{http://www.w3.org/2000/svg}text")
+    )
+    assert all(rendered[symbol] == count for symbol, count in expected_symbols.items())
     assert {key: value["count"] for key, value in result["cohorts"].items()} == {
         "fixed_recent": 21,
         "endpoint_pair": 24,
@@ -153,3 +168,34 @@ def test_retained_paired_results_and_missing_support() -> None:
     assert sum(len(ids) for ids in fixed["joint_sign_members"].values()) == 21
     assert all(not ids for ids in fixed["band_joint_sign_members"]["64–67°N"].values())
     assert "67–70°N" in fixed["band_opposes_overall"]["ol_change"]
+    assert all(
+        row["ol_uncertainty_sign"] == row["al_uncertainty_sign"] == "unresolved"
+        for row in rows
+    )
+    assert fixed["uncertainty_qualified_joint_members"] == {
+        "unresolved/unresolved": sorted(row["grid_id"] for row in rows)
+    }
+    assert fixed["uncertainty_qualified_margins"] == {
+        "ol": {"unresolved": 21},
+        "al": {"unresolved": 21},
+    }
+
+
+def test_generated_members_are_byte_bound_to_publication() -> None:
+    root = Path(__file__).resolve().parents[5]
+    artifacts = root / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    with TemporaryDirectory(
+        prefix="paired-cell-directions-", dir=artifacts
+    ) as directory:
+        generated = Path(directory) / "generated"
+        publish(root, generated)
+        verify_publication(root, generated)
+        for name in ("joint-directions.csv", "quadrant-map.svg", "receipt.json"):
+            path = generated / name
+            original = path.read_bytes()
+            path.write_bytes(original + b"altered")
+            with pytest.raises(ValueError, match=name):
+                verify_publication(root, generated)
+            path.write_bytes(original)
+        verify_publication(root, generated)
