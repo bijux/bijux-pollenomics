@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2228](https://github.com/bijux/bijux-pollenomics/pull/2228) — LRA sample input identity
+
+- Validate sample containers, scalar types, representability and sign before numeric narrowing.
+- Complete [#1851](https://github.com/bijux/bijux-pollenomics/issues/1851); reject opaque custom scalars and unordered sample containers.
+
 ### [#2227](https://github.com/bijux/bijux-pollenomics/pull/2227) — laminar covariance proof boundary
 
 - Specify the finite-forest premises and missing real-geometry foundations for a kernel-checked Gram witness.
