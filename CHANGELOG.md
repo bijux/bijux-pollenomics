@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2235](https://github.com/bijux/bijux-pollenomics/pull/2235) — joint REVEALS mean precision
+
+- Preserve constant stored draw means and check component bounds and closure without rescaling draws.
+- Complete [#1190](https://github.com/bijux/bijux-pollenomics/issues/1190); refuse numerically unresolved means.
+
 ### [#2234](https://github.com/bijux/bijux-pollenomics/pull/2234) — regional draw precision
 
 - Preserve the spread of represented regional draws and promote joint-site inputs before pooling.
