@@ -1,13 +1,14 @@
 """Regional ancestry and source-domain failures precede numerical submission."""
 
-import csv
-import json
 from copy import deepcopy
+import csv
 from dataclasses import replace
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
 from bijux_pollenomics.analysis.lra.api import LRABatchItem, run_lra_request
 from bijux_pollenomics.analysis.lra_validation import (
     ValidationRefusal,

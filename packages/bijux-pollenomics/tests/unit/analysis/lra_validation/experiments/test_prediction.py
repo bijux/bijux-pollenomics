@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.analysis.lra_validation import ValidationRefusal
 from bijux_pollenomics.analysis.lra_validation.experiments.configuration import (
     ExperimentSpec,
@@ -50,8 +51,9 @@ def test_same_explicit_bin_is_admitted(tmp_path: Path) -> None:
 def test_forward_age_types_match_paired_host_admission(
     tmp_path: Path, age_type: str
 ) -> None:
-    from bijux_pollenomics.analysis.lra.inputs.schema import SAMPLE
     from jsonschema import Draft202012Validator
+
+    from bijux_pollenomics.analysis.lra.inputs.schema import SAMPLE
 
     spec = ExperimentSpec(fixture_inputs(tmp_path))
     target = read_geometry(tmp_path, spec.sites[0], spec)
