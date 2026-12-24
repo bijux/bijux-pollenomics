@@ -177,6 +177,7 @@ def _cached_country_records(
     grouped_samples: dict[str, dict[str, AdnaSampleRecord]] = {}
     grouped_dataset_counts: dict[str, Counter[str]] = {}
     grouped_conflicts: dict[str, set[str]] = {}
+    grouped_errors: dict[str, str] = {}
     release = _cached_release_samples(cache_key)
     conflicting_ids = conflicting_location_ids(release)
     for sample in release:
@@ -192,14 +193,22 @@ def _cached_country_records(
         for dataset_name in sample.datasets:
             grouped_dataset_counts[country_key][dataset_name] += 1
         existing = grouped_samples[country_key].get(sample.genetic_id)
-        grouped_samples[country_key][sample.genetic_id] = (
-            sample if existing is None else merge_duplicate_samples(existing, sample)
-        )
+        try:
+            grouped_samples[country_key][sample.genetic_id] = (
+                sample
+                if existing is None
+                else merge_duplicate_samples(existing, sample)
+            )
+        except ValueError as error:
+            # Defer failure to requests selecting this country, rather than
+            # allowing an unrelated country's duplicate rows to poison the cache.
+            grouped_errors.setdefault(country_key, str(error))
     return {
         country_key: _CountryRecords(
             samples=tuple(sorted(rows.values(), key=sample_sort_key)),
             dataset_counts=tuple(sorted(grouped_dataset_counts[country_key].items())),
             conflicting_ids=tuple(sorted(grouped_conflicts.get(country_key, set()))),
+            reconciliation_error=grouped_errors.get(country_key),
         )
         for country_key, rows in grouped_samples.items()
     }

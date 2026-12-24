@@ -26,6 +26,7 @@ class CountryRecords:
     samples: tuple[AdnaSampleRecord, ...]
     dataset_counts: tuple[tuple[str, int], ...]
     conflicting_ids: tuple[str, ...] = ()
+    reconciliation_error: str | None = None
 
 
 EMPTY_COUNTRY_RECORDS = CountryRecords(samples=(), dataset_counts=())
@@ -51,7 +52,9 @@ def load_homo_sapiens_samples(
     release, including datasets or countries excluded by the query. Source
     decimal text is compared exactly; missing text uses the represented binary64
     value and cannot recover source precision. For time queries, any refused
-    date in the selected population holds that sample.
+    date in the selected population holds that sample. Duplicate chronology
+    reconciliation errors apply to the selected population, including when a
+    country-only result is served from the release cache.
     """
     if manifest.species.latin_name != "Homo sapiens":
         raise ValueError(
@@ -68,6 +71,8 @@ def load_homo_sapiens_samples(
         )
         if cached_records.conflicting_ids:
             raise ValueError("AADR selected sample has conflicting coordinates")
+        if cached_records.reconciliation_error is not None:
+            raise ValueError(cached_records.reconciliation_error)
         return list(cached_records.samples), Counter(
             dict(cached_records.dataset_counts)
         )
