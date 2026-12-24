@@ -1,9 +1,11 @@
 """Publication replay, missingness and source-identity controls."""
 
+from collections.abc import Iterator
 import csv
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -12,10 +14,21 @@ from bijux_pollenomics_dev.landscape_history.landclim import contrast_publicatio
 from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE
 
 
-def test_retained_publication_replays_from_source(tmp_path: Path) -> None:
+@pytest.fixture
+def local_scratch() -> Iterator[Path]:
+    """Keep publication scratch within its source repository."""
+    artifacts = Path(__file__).resolve().parents[5] / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        prefix="contrast-publication-", dir=artifacts
+    ) as name:
+        yield Path(name)
+
+
+def test_retained_publication_replays_from_source(local_scratch: Path) -> None:
     pytest.importorskip("pygal")
     root = Path(__file__).resolve().parents[5]
-    destination = tmp_path / "report"
+    destination = local_scratch / "report"
     contrast_publication.publish(root, destination)
     with (destination / "contrast-calendar.csv").open(
         newline="", encoding="utf-8"
