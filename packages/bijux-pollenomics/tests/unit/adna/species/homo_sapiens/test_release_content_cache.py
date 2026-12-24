@@ -144,6 +144,103 @@ def test_lru_eviction_does_not_retain_captured_bodies(tmp_path: Path) -> None:
     assert runtime._CAPTURED_RELEASE.get() is None
 
 
+def test_country_cache_defers_other_country_chronology_conflicts(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "v66" / "ho" / "fixture.anno"
+    header = "Genetic ID\tMaster ID\tGroup ID\tLocality\tPolitical Entity\tLat.\tLong.\tPublication abbreviation\tFull Date\tDate mean in BP\tDate standard deviation in BP\tData type\tMolecular Sex\tMethod for Determining Date"
+    rows = [
+        "G1\tM1\tG\tSwedish site\tSweden\t59\t18\tP\t900-1200 CE\t900\t87\tSG\tU\tContext: Archaeological",
+        "G2\tM2\tG\tDanish site\tDenmark\t55\t9\tP\t900-1200 CE\t900\t87\tSG\tU\tContext: Archaeological",
+        "G2\tM2\tG\tDanish site\tDenmark\t55\t9\tP\t900-1200 CE\t900\t87\tSG\tU\tDirect",
+    ]
+    write_anno_file(path, rows, header=header)
+    manifest = build_homo_sapiens_runtime_manifest_for_version_dir(path.parent.parent)
+    sweden = AdnaSampleQuery(political_entity="Sweden")
+    qualified = AdnaSampleQuery(political_entity="Sweden", dataset_names=("ho",))
+    assert load_species_samples(manifest, query=sweden) == load_species_samples(
+        manifest, query=qualified
+    )
+    assert load_species_samples(manifest, query=sweden)[0][0].genetic_id == "G1"
+    with pytest.raises(ValueError, match="different source date methods"):
+        load_species_samples(
+            manifest, query=AdnaSampleQuery(political_entity="Denmark")
+        )
+    with pytest.raises(ValueError, match="different source date methods"):
+        load_species_samples(
+            manifest,
+            query=AdnaSampleQuery(political_entity="Denmark", dataset_names=("ho",)),
+        )
+    with pytest.raises(ValueError, match="different source date methods"):
+        load_species_samples(manifest)
+    assert load_species_samples(manifest, query=sweden) == load_species_samples(
+        manifest, query=qualified
+    )
+
+
+def test_country_cache_merges_identical_duplicates_like_selected_release(
+    tmp_path: Path,
+) -> None:
+    row = "G1\tM1\tG\tSwedish site\tSweden\t59\t18\tP\t2020\t\t900\tSG\tU"
+    version = tmp_path / "v66"
+    for dataset in ("ho", "1240k"):
+        write_anno_file(version / dataset / "fixture.anno", [row])
+    manifest = build_homo_sapiens_runtime_manifest_for_version_dir(version)
+    cached = load_species_samples(
+        manifest, query=AdnaSampleQuery(political_entity="Sweden")
+    )
+    selected = load_species_samples(
+        manifest,
+        query=AdnaSampleQuery(political_entity="Sweden", dataset_names=("ho", "1240k")),
+    )
+    assert cached == selected
+    assert len(cached[0]) == 1
+    assert cached[1] == {"ho": 1, "1240k": 1}
+
+
+@pytest.mark.parametrize("dataset_filter", [(), ("ho",)])
+def test_country_selection_keeps_release_wide_coordinate_conflicts(
+    tmp_path: Path, dataset_filter: tuple[str, ...]
+) -> None:
+    version = tmp_path / "v66"
+    rows = [
+        "G1\tM1\tG\tSwedish site\tSweden\t59\t18\tP\t2020\t\t900\tSG\tU",
+        "G1\tM1\tG\tDanish site\tDenmark\t55\t9\tP\t2020\t\t900\tSG\tU",
+        "G2\tM2\tG\tNorwegian site\tNorway\t60\t10\tP\t2020\t\t900\tSG\tU",
+    ]
+    write_anno_file(version / "ho" / "fixture.anno", rows)
+    manifest = build_homo_sapiens_runtime_manifest_for_version_dir(version)
+    with pytest.raises(ValueError, match="conflicting coordinates"):
+        load_species_samples(
+            manifest,
+            query=AdnaSampleQuery(
+                political_entity="Sweden", dataset_names=dataset_filter
+            ),
+        )
+    unaffected, _ = load_species_samples(
+        manifest,
+        query=AdnaSampleQuery(political_entity="Norway", dataset_names=dataset_filter),
+    )
+    assert [sample.genetic_id for sample in unaffected] == ["G2"]
+
+
+@pytest.mark.parametrize("dataset_filter", [(), ("ho",)])
+def test_country_selection_refuses_invalid_selected_coordinate(
+    tmp_path: Path, dataset_filter: tuple[str, ...]
+) -> None:
+    version = tmp_path / "v66"
+    row = "G1\tM1\tG\tSwedish site\tSweden\tNaN\t18\tP\t2020\t\t900\tSG\tU"
+    write_anno_file(version / "ho" / "fixture.anno", [row])
+    manifest = build_homo_sapiens_runtime_manifest_for_version_dir(version)
+    with pytest.raises(ValueError, match="conflicting coordinates"):
+        load_species_samples(
+            manifest,
+            query=AdnaSampleQuery(
+                political_entity="Sweden", dataset_names=dataset_filter
+            ),
+        )
+
+
 def test_mutation_during_capture_refuses_input(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
