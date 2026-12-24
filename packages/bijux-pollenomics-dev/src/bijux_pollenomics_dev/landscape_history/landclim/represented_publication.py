@@ -24,7 +24,12 @@ def publish(repository: Path, destination: Path) -> None:
     try:
         _write_publication(destination, result)
     except BaseException:
-        for name in ("receipt.json", "represented-change.csv", "cohort-comparison.svg"):
+        for name in (
+            "receipt.json",
+            "represented-change.csv",
+            "cell-support.csv",
+            "cohort-comparison.svg",
+        ):
             (destination / name).unlink(missing_ok=True)
         destination.rmdir()
         raise
@@ -35,6 +40,21 @@ def _write_publication(destination: Path, result: dict[str, Any]) -> None:
     (destination / "receipt.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
+    with (destination / "cell-support.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as stream:
+        support_fields = (
+            "grid_id",
+            "younger_bp",
+            "older_bp",
+            "status",
+            "reason",
+            "source_OL",
+            "source_AL",
+        )
+        writer = csv.DictWriter(stream, fieldnames=support_fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(result["support"])
     fields = (
         "cohort",
         "metric",
@@ -147,7 +167,12 @@ def verify_publication(repository: Path, generated: Path) -> None:
     retained = (
         repository / "reports/science/swedish-landscape-history/represented-cells"
     )
-    for name in ("receipt.json", "represented-change.csv", "cohort-comparison.svg"):
+    for name in (
+        "receipt.json",
+        "represented-change.csv",
+        "cell-support.csv",
+        "cohort-comparison.svg",
+    ):
         if (retained / name).read_bytes() != (generated / name).read_bytes():
             raise ValueError(f"Published output differs from generated output: {name}")
 

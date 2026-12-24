@@ -16,6 +16,16 @@ def test_retained_rosters_and_weighted_changes() -> None:
     """Match all source identities and independently recompute each displayed mean."""
     root = Path(__file__).resolve().parents[5]
     result = represented_comparison(root)
+    unavailable = [
+        row
+        for row in result["support"]
+        if row["grid_id"] == "1285"
+        and row["younger_bp"] == 0
+        and row["older_bp"] == 100
+    ]
+    assert len(unavailable) == 1
+    assert unavailable[0]["status"] == "no_data"
+    assert unavailable[0]["source_OL"] is None and unavailable[0]["source_AL"] is None
     expected = {
         "fixed_recent": (21, -5.114929, -1.683120),
         "endpoint_pair": (24, -5.140942, -1.502404),

@@ -64,6 +64,39 @@ def represented_comparison(repository: Path) -> dict[str, Any]:
             raise ValueError("Duplicate grid-window identity")
         by_grid[cell.grid_id][window_key] = cell
     recent = ((0, 100), (100, 350))
+    support = []
+    for grid_id, windows in sorted(by_grid.items()):
+        for window in recent:
+            support_cell = windows.get(window)
+            if support_cell is None:
+                support.append(
+                    {
+                        "grid_id": grid_id,
+                        "younger_bp": window[0],
+                        "older_bp": window[1],
+                        "status": "missing_window",
+                        "reason": "missing_source_window",
+                        "source_OL": None,
+                        "source_AL": None,
+                    }
+                )
+                continue
+            values = (
+                classify_means(support_cell.estimates)
+                if support_cell.status == "eligible"
+                else {"source_OL": None, "source_AL": None}
+            )
+            support.append(
+                {
+                    "grid_id": grid_id,
+                    "younger_bp": window[0],
+                    "older_bp": window[1],
+                    "status": support_cell.status,
+                    "reason": support_cell.reason,
+                    "source_OL": values["source_OL"],
+                    "source_AL": values["source_AL"],
+                }
+            )
     paired = sorted(
         key
         for key, windows in by_grid.items()
@@ -84,6 +117,7 @@ def represented_comparison(repository: Path) -> dict[str, Any]:
         "source_identity": source["input_sha256"],
         "published_source_sha256": source["published_source_sha256"],
         "cohorts": {},
+        "support": support,
     }
     for name, keys in (
         ("fixed_recent", fixed),

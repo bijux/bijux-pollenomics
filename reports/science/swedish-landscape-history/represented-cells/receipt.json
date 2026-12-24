@@ -933,7 +933,7 @@
     "exclusion_witness": "56bc974bc3f811d0cd644ae8c80d9fa5e79cc61237a60b6f030752b19393107c",
     "inputs": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
     "paired_sensitivity": "98e8146e22d1a0657f3a3a8a3b6cc6b097f5182a5c0d7b885c0c523e97c7af3c",
-    "represented_comparison": "3a43bcb83b86bbf7659ce2d80d8140a99d9342bd1feed75b22c73cb3a53487c2"
+    "represented_comparison": "8c9335b47b76afa335a4961c4feca4f8ecabe7814ea4c16ebf9369eea62e5bcf"
   },
   "published_source_sha256": {
     "data/boundaries/raw/denmark.geojson": "90b4fb95c8368020620ccd1e94182304530bc79b4251b115fc496b52a35098b3",
@@ -958,5 +958,475 @@
     "reports/science/swedish-landscape-history/cell-dispositions.csv": "6c454e2f6729380f07d235bb6d03637e2388d2661f0f946c3b1b17db54acf92d",
     "reports/science/swedish-landscape-history/independent-check.json": "98fb8d33c65093242f40b4dca3befeb50b07164a30f69a8c9dd9b3bc175d3782",
     "reports/science/swedish-landscape-history/trajectories.csv": "17299c41e317053eb3a2a3e68640f0e083b1c34023aed61f017deeff6b207750"
-  }
+  },
+  "support": [
+    {
+      "grid_id": "1030",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.737429662318247,
+      "source_OL": 29.0510048529897,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1030",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 2.89439444095094,
+      "source_OL": 55.8189037449925,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1031",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 18.2171056431134,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1031",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 7.73372364885541,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1079",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 66.463560260339,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1079",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.703769442907371,
+      "source_OL": 81.1193231954492,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1082",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.709946766855641,
+      "source_OL": 32.6819677501646,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1082",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 1.80770027589165,
+      "source_OL": 29.6347919528455,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1128",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.348386739027539,
+      "source_OL": 60.760982472268,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1128",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.128251144912565,
+      "source_OL": 54.4591962102134,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1178",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 38.2565311963129,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1178",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 57.9602225452365,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1180",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 23.4085709071144,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1180",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.187936348616635,
+      "source_OL": 17.87512117519,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1235",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 15.5067241069746,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1235",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.450222027056275,
+      "source_OL": 21.6739870711789,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1285",
+      "older_bp": 100,
+      "reason": "no_pollen_data",
+      "source_AL": null,
+      "source_OL": null,
+      "status": "no_data",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1285",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 33.4302092111101,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1336",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 1.05270936637654,
+      "source_OL": 35.7959968320777,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1336",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 29.1119545815657,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1386",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 16.7860609414534,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1386",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 16.3668342130064,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1387",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 87.8181002312333,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1387",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 81.7175510715814,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1434",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 31.5757808210285,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1434",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 22.1137365633475,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "1436",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 34.3463141948331,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "1436",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.0,
+      "source_OL": 37.1788711156204,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "779",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 5.0995054657162,
+      "source_OL": 43.755409795858,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "779",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 6.96910305015595,
+      "source_OL": 60.6252941229005,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "829",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 5.94987536330027,
+      "source_OL": 55.7001065323569,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "829",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 22.13919817865,
+      "source_OL": 70.7760234613997,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "830",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 1.13710058356777,
+      "source_OL": 26.1875918656277,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "830",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 2.37973456832792,
+      "source_OL": 33.8381901340672,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "831",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 1.51340995415614,
+      "source_OL": 63.2846631907822,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "831",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 0.961609982752877,
+      "source_OL": 62.5655193488305,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "832",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 1.36905655756717,
+      "source_OL": 89.8378153551851,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "832",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 1.41302936364908,
+      "source_OL": 83.687672619345,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "878",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 2.4211119545358,
+      "source_OL": 40.7010698130912,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "878",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 7.07900868249561,
+      "source_OL": 65.6316091005147,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "880",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 4.47096527040129,
+      "source_OL": 49.1272587625722,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "880",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 5.82764695943873,
+      "source_OL": 54.5232451978005,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "882",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 1.52867015923019,
+      "source_OL": 26.8570527766066,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "882",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 1.60950698660155,
+      "source_OL": 54.8288625006632,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "927",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 8.60357619950407,
+      "source_OL": 38.5911289432853,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "927",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 12.2941632209659,
+      "source_OL": 39.2797598680918,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "929",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 3.58649659888948,
+      "source_OL": 29.7405519861338,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "929",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 4.00526925748962,
+      "source_OL": 24.6138943507441,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "932",
+      "older_bp": 100,
+      "reason": "no_pollen_data",
+      "source_AL": null,
+      "source_OL": null,
+      "status": "no_data",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "932",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 3.39200359890351,
+      "source_OL": 38.7963573175043,
+      "status": "eligible",
+      "younger_bp": 100
+    },
+    {
+      "grid_id": "980",
+      "older_bp": 100,
+      "reason": "",
+      "source_AL": 6.11198124172568,
+      "source_OL": 23.2186294140014,
+      "status": "eligible",
+      "younger_bp": 0
+    },
+    {
+      "grid_id": "980",
+      "older_bp": 350,
+      "reason": "",
+      "source_AL": 5.84963919013136,
+      "source_OL": 23.3735899186627,
+      "status": "eligible",
+      "younger_bp": 100
+    }
+  ]
 }

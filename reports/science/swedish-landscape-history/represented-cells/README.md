@@ -2,7 +2,7 @@
 
 This comparison uses published modeled REVEALS estimates from Fyfe et al. (2021), [PANGAEA 937075](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0. It compares the two most recent published windows, 0–100 BP and 100–350 BP, on three matched Swedish-centred cell rosters. Areas are complete spherical one-degree cell areas, not Swedish land intersections. The fixed eight-window, paired-endpoint and both-high-quality rosters contain 21, 24 and 11 cells respectively.
 
-[Table](represented-change.csv) · [cohort comparison](cohort-comparison.svg) · [source and cell receipt](receipt.json)
+[Table](represented-change.csv) · [recent-window cell support](cell-support.csv) · [cohort comparison](cohort-comparison.svg) · [source and cell receipt](receipt.json)
 
 The table records native published OL and AL, weighted numerators and denominators, cell identities and weights. Values are percentage points for younger minus older. The receipt preserves each contributing value. Omission witnesses minimize the **number of excluded cells**, not their total area; ties are deterministic and a strict sign reversal requires nonzero retained support and a nonzero opposite sign. These diagnostic exclusions are not a recommendation to remove sites.
 
@@ -31,7 +31,7 @@ Use a destination that does not already exist. The command refuses an existing d
 
 **Precise next acceptance route.** Admit independently reviewed land intersections and observations on matching temporal and taxonomic support.
 
-**Negative or refused result.** Unavailable source cells are not filled with zero or included in paired means.
+**Negative or refused result.** Unavailable source cells are not filled with zero or included in paired means. The recent-window support table retains their status with blank modeled values; grid 1285 is a no-data control in the youngest window.
 
 **Matched denominator.** Fixed, endpoint and both-high rosters have 21, 24 and 11 matched cells, respectively.
 

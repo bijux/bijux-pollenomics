@@ -46,6 +46,19 @@ def test_publication_reopens_exact_results(output_root: Path) -> None:
         assert float(row["change_percentage_points"]) == metric["change_pp"]
         assert json.loads(row["cell_weights_km2"]).keys() == set(actual["grid_ids"])
         assert row["older_weighted_numerator"] == metric["older_numerator"]
+    with (destination / "cell-support.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
+        support = list(csv.DictReader(stream))
+    unavailable = [
+        row
+        for row in support
+        if row["grid_id"] == "1285"
+        and row["younger_bp"] == "0"
+        and row["older_bp"] == "100"
+    ]
+    assert len(unavailable) == 1 and unavailable[0]["status"] == "no_data"
+    assert unavailable[0]["source_OL"] == unavailable[0]["source_AL"] == ""
     svg = ET.parse(destination / "cohort-comparison.svg").getroot()
     assert len(svg.findall("{http://www.w3.org/2000/svg}rect")) == 6
     (destination / "represented-change.csv").write_text("changed", encoding="utf-8")
