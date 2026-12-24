@@ -500,3 +500,64 @@ def test_budget_exhaustion_refuses_unverified_zero_between_varying_taxa(
             taxon_measured=np.ones_like(counts, dtype=bool),
         )
     assert error.value.reason_code == "joint_draw_covariance_unresolved"
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64, np.longdouble])
+def test_constant_joint_draw_mean_retains_the_stored_row(dtype: Any) -> None:
+    counts = np.array([[1, 2], [1, 2]], dtype=dtype)
+    indices = np.zeros((10_000, 2), dtype=np.int64)
+    draws = np.broadcast_to(counts, (10_000, 2, 2))
+    ppe = np.ones((10_000, 2), dtype=dtype)
+    result = joint_site_cover_draws(
+        counts,
+        np.ones((2, 2), dtype=dtype),
+        indices,
+        draws,
+        ppe,
+        taxon_measured=np.ones((2, 2), dtype=bool),
+    )
+    np.testing.assert_array_equal(result.mean_cover, result.cover_draws[0])
+    np.testing.assert_array_equal(result.standard_error, [0, 0])
+    assert result.mean_cover.dtype.itemsize >= np.dtype(np.float64).itemsize
+    tolerance = max(1e-12, np.finfo(result.cover_draws.dtype).eps * 2)
+    assert abs(float(result.mean_cover.sum()) - 1) <= tolerance
+    assert np.all(result.mean_cover >= result.cover_draws.min(axis=0))
+    assert np.all(result.mean_cover <= result.cover_draws.max(axis=0))
+
+
+def test_nearly_constant_draw_mean_stays_in_hull_without_rescaling() -> None:
+    from math import fsum
+
+    from bijux_pollenomics_lra.reconstruction.uncertainty.joint_site_draws import (
+        _mean_closed_draws,
+    )
+
+    row = np.array([1 / 3, 2 / 3])
+    closed = np.tile(row, (10_000, 1))
+    closed[-1, 0] = np.nextafter(row[0], 1.0)
+    closed[-1, 1] = 1.0 - closed[-1, 0]
+    expected = np.array([fsum(column) / len(column) for column in closed.T])
+    mean = _mean_closed_draws(closed)
+    np.testing.assert_array_equal(mean, expected)
+    assert np.all(mean >= closed.min(axis=0))
+    assert np.all(mean <= closed.max(axis=0))
+    assert abs(mean.sum() - 1) <= 1e-12
+
+
+def test_varying_joint_draw_mean_respects_actual_component_hulls() -> None:
+    counts = np.array([[1, 2], [1, 2]], dtype=np.float32)
+    indices = np.zeros((10_000, 2), dtype=np.int64)
+    draws = np.broadcast_to(counts, (10_000, 2, 2)).copy()
+    draws[::2, 0] = [2, 1]
+    result = joint_site_cover_draws(
+        counts,
+        np.ones((2, 2), dtype=np.float32),
+        indices,
+        draws,
+        np.ones((10_000, 2), dtype=np.float32),
+        taxon_measured=np.ones((2, 2), dtype=bool),
+    )
+    assert np.all(result.mean_cover >= result.cover_draws.min(axis=0))
+    assert np.all(result.mean_cover <= result.cover_draws.max(axis=0))
+    assert abs(result.mean_cover.sum() - 1) <= 1e-6
+    np.testing.assert_allclose(result.mean_cover, [0.5, 0.5], rtol=0, atol=3e-8)
