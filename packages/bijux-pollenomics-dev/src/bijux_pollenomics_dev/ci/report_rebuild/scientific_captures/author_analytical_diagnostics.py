@@ -74,8 +74,8 @@ SCIENTIFIC_SOURCES = {
 }
 PINS = {
     "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/report.json": {
-        "sha256": "6c174ccf083ce86557c6c9dd196f5e0b7d245ad419cef0b7dea5f0ac5d977315",
-        "bytes": 56592,
+        "sha256": "401e1bba84d70fe950269ce251742191b36522612faf84a559d180eb40aa9c36",
+        "bytes": 56654,
     },
     "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/trace-index.json": {
         "sha256": "d905dd1753420eb64b07456b8711771f77fe0803fc25e4fef9ac3b882d5d61a4",
@@ -124,7 +124,7 @@ def validate_products(
         "independent negative-diagnostic admission required",
     )
     require(
-        report["schema_version"] == "author-love-analytical-publication.v1"
+        report["schema_version"] == "author-love-analytical-publication.v2"
         and report["source_candidate"]
         == authority["candidate"]
         == authority["source_epoch"]
@@ -266,12 +266,26 @@ def validate_products(
         "exact raw extrema and taxon populations required",
     )
     require(
-        report["scientific_source_refs"] == SCIENTIFIC_SOURCES
-        and report["original_reference"] == authority["products"]["report.json"]
-        and report["raw_diagnostics_reference"]
-        == authority["products"]["analytical-diagnostics.json"],
-        "public source and original native product references differ",
+        report["scientific_source_refs"] == SCIENTIFIC_SOURCES,
+        "public scientific source references differ",
     )
+    for public_name, native_name in (
+        ("original_reference", "report.json"),
+        ("raw_diagnostics_reference", "analytical-diagnostics.json"),
+    ):
+        native = authority["products"][native_name]
+        digest = native["sha256"]
+        require(
+            report[public_name]
+            == {
+                "bytes": native["bytes"],
+                "sha256": digest,
+                "retention_key": "sha256:" + digest,
+                "retention": "recorded_outside_git",
+                "access": "not_publicly_available",
+            },
+            "portable native product reference differs from retained authority",
+        )
     require(
         report["direct_analytical_API_calls"] == 39
         and all(

@@ -24,7 +24,7 @@ The new execution has native exit zero. Its 39 analytical request hashes are dis
 
 The negative estimates are diagnostic evidence about this data and source profile. They do not establish that analytical LOVE fails universally. No predictions, scores, method choice, uncertainty intervals, independent vegetation validation or untouched confirmation are claimed here. Rights and qualified scientific decisions remain separate.
 
-The [trace index](trace-index.json) identifies the raw diagnostics, original native report and native terminal retained outside Git by exact content identity. It provides no public download endpoint. The compact reader does not open those private objects.
+The [trace index](trace-index.json) identifies the raw diagnostics, original native report and native terminal retained outside Git by exact content identity. It provides no public download endpoint. The compact report uses the `author-love-analytical-publication.v2` schema for portable references and identifies each object by SHA-256 and recorded size, with retention recorded outside Git and no public availability. These identities do not attest that a local copy is currently available. The compact reader does not open those private objects. The independent authority preserves the historical receipt, including its original execution location; that location is not a portable object identifier.
 
 The [source-location map](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/author-love-analytical-diagnostics/source-locations.json) links the exact executed two-source namespace and protocol to their canonical source library. Replaying requires the original 37 input files, nominal source/certificate/recovery lineage, borrowed computational sources, derived metadata and admitted runtime, then a fresh registered plan. The source library alone is not a standalone replay bundle. The current result's [independent authority](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/source-cohorts/author-love-analytical-diagnostics.json) binds the source epoch, native terminal, products and saved-equation check.
 
@@ -52,7 +52,7 @@ Expose the actual current analytical raw negative result as a separate source-bo
 
 **Matched denominator.** 39 unique current analytical request pairs / 15 sites / 30 taxa / 2 rings = 78 raw ring estimates and 2340 taxon-ring equation checks; 2715 logical ancestry references across 225 contexts, one source-declared 1250–1750 calendar BP TW5 bin, no independent observation multiplication.
 
-- [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/report.json](report.json) (SHA-256 `6c174ccf083ce86557c6c9dd196f5e0b7d245ad419cef0b7dea5f0ac5d977315`).
+- [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/report.json](report.json) (SHA-256 `401e1bba84d70fe950269ce251742191b36522612faf84a559d180eb40aa9c36`).
 
 - [Retained qualification evidence: docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/trace-index.json](trace-index.json) (SHA-256 `d905dd1753420eb64b07456b8711771f77fe0803fc25e4fef9ac3b882d5d61a4`).
 
