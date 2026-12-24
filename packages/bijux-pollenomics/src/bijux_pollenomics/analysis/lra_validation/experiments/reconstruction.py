@@ -191,10 +191,16 @@ def extract_reconstruction(
     product: LRAProduct, request: dict[str, object], spec: ExperimentScope
 ) -> tuple[dict[str, float], tuple[float, ...], dict[str, object]]:
     """Reopen and extract actual paired numerical output without clipping or normalization."""
+    captured = LRABatchItem("reconstruction", request)
+    request = captured.payload()
     verified = read_lra_product(
         product.directory, expected_manifest_sha256=product.manifest_sha256
     )
     manifest = verified.manifest()
+    if manifest["request_sha256"] != captured.request_sha256:
+        raise ValidationRefusal(
+            "reconstruction_request_mismatch", str(product.directory)
+        )
     taxa = tuple(str(value) for value in object_list(spec.template()["taxa"], "taxa"))
     local_rows = _table(product.directory / "numerical/local_love/cover_mean.csv")
     if len(local_rows) != spec.local_ring_count:
