@@ -1,6 +1,7 @@
 """Check the source-bound conditional BUS binomial calculation."""
 
 from fractions import Fraction as F
+from hashlib import sha256
 import json
 from math import comb
 import os
@@ -166,6 +167,13 @@ def test_current_host_factors_are_compared_with_retained_product(
     result = compare_current_host(ROOT, tmp_path / "current-host")
     assert result.manifest_sha256
     assert result.runtime_sha256
+    assert result.lock_custody.historical_lock_sha256 == (
+        "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b"
+    )
+    assert (
+        result.lock_custody.current_lock_sha256
+        == sha256((ROOT / "uv.lock").read_bytes()).hexdigest()
+    )
     assert all(
         abs(a - b) <= F(1, 10**15)
         for a, b in zip(result.current, result.retained, strict=True)

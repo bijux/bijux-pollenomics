@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+from bijux_pollenomics.analysis.lra.inputs.lock_custody import prepare_current_request
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
     sample_account,
@@ -94,7 +95,15 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     request_raw = (repository / REQUEST).read_bytes()
     if hashlib.sha256(request_raw).hexdigest() != REQUEST_SHA:
         raise ValueError("Pooled request identity differs")
-    request = json.loads(request_raw)
+    historical_request = json.loads(request_raw)
+    archived_lock = Path(
+        "data/provenance/dependency-locks/"
+        "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
+    )
+    custody = prepare_current_request(
+        historical_request, input_root=repository, archived_lock=archived_lock
+    )
+    request = custody.current_request()
     with (repository / SOURCE).open("rb") as stream:
         raw = stream.read(23953556)
     if len(raw) != 23953555 or hashlib.sha256(raw).hexdigest() != SOURCE_SHA:
@@ -182,6 +191,12 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     result.update(
         {
             "request_sha256": REQUEST_SHA,
+            "dependency_lock_custody": {
+                "historical_request_canonical_sha256": custody.historical_request_sha256,
+                "historical_lock_sha256": custody.historical_lock_sha256,
+                "current_lock_sha256": custody.current_lock_sha256,
+                "qualification": "The current lock is declared, not proof of the installed environment; each product records observed runtime and code identity separately.",
+            },
             "source_sha256": SOURCE_SHA,
             "source_sample_ids": list(OWNERS),
             "source_panel_counts": counts,
@@ -192,6 +207,10 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
             "scope": "Point-age technical singleton bins; equal-sample mean is a distinct conditional weighting, not a one-year ecological estimate or historical reconstruction.",
         }
     )
+    if (repository / REQUEST).read_bytes() != request_raw or prepare_current_request(
+        historical_request, input_root=repository, archived_lock=archived_lock
+    ) != custody:
+        raise ValueError("Historical or current lock custody changed during comparison")
     (output / "result.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )

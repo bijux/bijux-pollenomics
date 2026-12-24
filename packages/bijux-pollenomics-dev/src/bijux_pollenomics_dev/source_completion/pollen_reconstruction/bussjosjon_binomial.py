@@ -14,6 +14,10 @@ import subprocess
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+from bijux_pollenomics.analysis.lra.inputs.lock_custody import (
+    LockCustody,
+    prepare_current_request,
+)
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.taxa.native import (
     audit_native_window,
@@ -27,6 +31,10 @@ from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
 SOURCE = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json")
 SOURCE_SHA256 = "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134"
+ARCHIVED_LOCK = Path(
+    "data/provenance/dependency-locks/"
+    "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +65,7 @@ class CurrentHostComparison:
     manifest_sha256: str
     runtime_sha256: tuple[tuple[str, str], ...]
     current_cover: Fraction
+    lock_custody: LockCustody
 
 
 def _runtime_receipt(root: Path) -> tuple[tuple[str, str], ...]:
@@ -69,6 +78,7 @@ def _runtime_receipt(root: Path) -> tuple[tuple[str, str], ...]:
                 audit_native_window,
                 read_panel,
                 run_lra_request,
+                prepare_current_request,
                 read_lra_product,
                 reveals_cover,
             )
@@ -137,7 +147,11 @@ def compare_current_host(repository: Path, output: Path) -> CurrentHostCompariso
     panel, samples = source_panel(root)
     request_path = root / PRODUCT / "request.json"
     request_bytes = request_path.read_bytes()
-    request = json.loads(request_bytes)
+    historical_request = json.loads(request_bytes)
+    custody = prepare_current_request(
+        historical_request, input_root=root, archived_lock=ARCHIVED_LOCK
+    )
+    request = custody.current_request()
     result = run_lra_request(request, input_root=root, destination=output)
     read_lra_product(result.directory, expected_manifest_sha256=result.manifest_sha256)
     with (result.directory / "numerical/deposition_factors.csv").open(
@@ -180,6 +194,10 @@ def compare_current_host(repository: Path, output: Path) -> CurrentHostCompariso
         source_panel(root) != (panel, samples)
         or request_path.read_bytes() != request_bytes
         or _runtime_receipt(root) != runtime
+        or prepare_current_request(
+            historical_request, input_root=root, archived_lock=ARCHIVED_LOCK
+        )
+        != custody
     ):
         raise ValueError("Source or product changed during the fresh host comparison")
     return CurrentHostComparison(
@@ -188,6 +206,7 @@ def compare_current_host(repository: Path, output: Path) -> CurrentHostCompariso
         result.manifest_sha256,
         runtime,
         current_cover,
+        custody,
     )
 
 

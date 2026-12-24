@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+from bijux_pollenomics.analysis.lra.inputs.lock_custody import prepare_current_request
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
@@ -33,6 +34,10 @@ REQUEST = Path(
     "reports/science/pollen-reconstruction/bokesjon-pilot/regional-point-reveals/request.json"
 )
 REQUEST_SHA256 = "c5aea451438bda9f6dede0269fc1b03549702540cabeb6bc693908f2c791da8c"
+ARCHIVED_LOCK = Path(
+    "data/provenance/dependency-locks/"
+    "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
+)
 OWNERS = [552419, 552422, 552421]
 
 
@@ -352,7 +357,11 @@ def run(
     raw = (repository / REQUEST).read_bytes()
     if hashlib.sha256(raw).hexdigest() != REQUEST_SHA256:
         raise ValueError("Bokesjon host request identity differs")
-    base = json.loads(raw)
+    historical_request = json.loads(raw)
+    custody = prepare_current_request(
+        historical_request, input_root=repository, archived_lock=ARCHIVED_LOCK
+    )
+    base = custody.current_request()
     full_base = deepcopy(base) if three_taxon_panel else None
     before = read_contributions(
         repository, sites=("BOKE",), point_age_checker=point_age_checker
@@ -564,6 +573,12 @@ def run(
             "source_attribution": "Neotoma Paleoecology Database, European Pollen Database, Marie-José Gaillard-Lemdahl; LANDCLIM chronology: Anna-Kari Trondman",
             "source_terms": "Public pollen metadata declares CC BY 4.0; see the retained Bokesjon public core source packet for Neotoma policy and additional notices.",
             "request_sha256": REQUEST_SHA256,
+            "dependency_lock_custody": {
+                "historical_request_canonical_sha256": custody.historical_request_sha256,
+                "historical_lock_sha256": custody.historical_lock_sha256,
+                "current_lock_sha256": custody.current_lock_sha256,
+                "qualification": "The current lock is declared, not proof of the installed environment; each product records observed runtime and code identity separately.",
+            },
             "deposition_factors": factors,
             "products": products,
             "scope": "Conditional Bokesjon regional REVEALS two-taxon point-age panel; sample bounds are unreported. Not a full vegetation estimate, historical membership, chronology validation, or scientific admission.",
@@ -670,6 +685,13 @@ def run(
             raise ValueError(
                 "Source support or request changed during grain resampling"
             )
+    if (
+        prepare_current_request(
+            historical_request, input_root=repository, archived_lock=ARCHIVED_LOCK
+        )
+        != custody
+    ):
+        raise ValueError("Historical or current lock custody changed during comparison")
     (output / "result.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )
