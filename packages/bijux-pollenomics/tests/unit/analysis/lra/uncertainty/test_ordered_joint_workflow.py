@@ -210,3 +210,50 @@ def test_joint_product_reopens_ordered_ring_geometry(
     assert all(
         row["reason_code"] == "nonfinite_child_cover" for row in reopened["rows"]
     )
+
+
+@requires_engine
+@pytest.mark.parametrize(
+    "seed_profile", ["position-v1", "coordinate-rational-sha256-v1"]
+)
+def test_ordered_children_accept_normalized_method_and_parent_seed(
+    tmp_path: Path, seed_profile: str
+) -> None:
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    base["configuration"]["series_seed_profile"] = seed_profile
+    base["configuration"]["love"].update(
+        method=" Analytical ", ring_identity_profile="ordered-ring-id-v1"
+    )
+    update_base(source, base, plan)
+    product = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan), input_root=source, destination=tmp_path / "joint"
+    )
+    manifest = read_joint_lra_ensemble(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert manifest["status"] == "complete"
+    assert len(manifest["rows"]) == 4
+    assert all(row["status"] == "success" for row in manifest["rows"])
+
+
+@requires_engine
+def test_unrounded_child_precision_uses_normalized_profile_at_readback(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    base, plan = fixture(source)
+    base["method_profile"] = "unrounded-reveals-analytical-v1"
+    base["configuration"]["reveals"]["draw_precision"] = " Unrounded-V1 "
+    base["configuration"]["love"].update(
+        method=" Analytical ", ring_identity_profile="ordered-ring-id-v1"
+    )
+    update_base(source, base, plan)
+    product = run_joint_lra_ensemble(
+        JointLRAPlan.from_dict(plan), input_root=source, destination=tmp_path / "joint"
+    )
+    manifest = read_joint_lra_ensemble(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    ).manifest()
+    assert manifest["status"] == "complete"
+    assert all(row["status"] == "success" for row in manifest["rows"])

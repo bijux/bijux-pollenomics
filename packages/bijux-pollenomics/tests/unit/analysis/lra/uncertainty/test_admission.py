@@ -129,3 +129,49 @@ def test_joint_realization_refuses_inherited_draws_before_execution(
     assert value in str(caught.value)
     assert not destination.exists()
     assert not list(tmp_path.glob(".product.joint-*"))
+
+
+@pytest.mark.parametrize(
+    "seed_profile", ["position-v1", "coordinate-rational-sha256-v1"]
+)
+def test_series_seed_profile_is_consumed_before_validating_each_ready_child(
+    tmp_path: Path, seed_profile: str
+) -> None:
+    from bijux_pollenomics.analysis.lra.engine.discovery import EngineBinding
+    from bijux_pollenomics.analysis.lra.execution.adapter import (
+        validate_engine_configuration,
+    )
+    from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
+    from bijux_pollenomics.analysis.lra.uncertainty.projection import projections
+    from bijux_pollenomics_lra import api as engine_api
+
+    source = tmp_path / "source"
+    base, payload = fixture(source)
+    base["configuration"]["series_seed_profile"] = seed_profile
+    update_base(source, base, payload)
+    admitted = admit(JointLRAPlan.from_dict(payload), source)
+    assert admitted.base()["configuration"]["series_seed_profile"] == seed_profile
+    generated_root = tmp_path / "generated"
+    generated_root.mkdir()
+    for name, data in admitted.files:
+        path = generated_root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    binding = EngineBinding(
+        "bijux-pollenomics-lra", "0", "python-numpy-scipy", engine_api
+    )
+    rows = projections(admitted)
+    ready = [
+        (row, request, files) for row, request, files in rows if request is not None
+    ]
+    assert ready
+    for row, request, files in ready:
+        assert row["status"] == "ready" and request is not None
+        assert "series_seed_profile" not in request["configuration"]
+        for name, data in files.items():
+            path = generated_root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        validate_engine_configuration(
+            binding, validate_request(request, input_root=generated_root)
+        )

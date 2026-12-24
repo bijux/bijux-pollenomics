@@ -153,6 +153,7 @@ def project(
         if s["sample_id"] not in included
     ]
     config = child["configuration"]
+    config.pop("series_seed_profile", None)
     config.setdefault("reveals", {}).update(
         iterations=1, stochastic=False, retain_samples=True
     )

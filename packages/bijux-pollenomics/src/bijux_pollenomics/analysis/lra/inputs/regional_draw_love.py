@@ -28,6 +28,7 @@ from .validation import (
     _finite_json,
     _ReceiptEvidenceBuffer,
     _refuse,
+    _require_unreserved_taxa,
     _temporal_and_denominators,
 )
 
@@ -336,6 +337,7 @@ def validate_regional_draw_love_request(
         _refuse(
             "invalid_lra_schema", f"{'/'.join(map(str, error.path))}: {error.message}"
         )
+    _require_unreserved_taxa(copy["taxa"])
     _finite_json(copy)
     omissions = {
         "chronology",

@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator
 
 from ....core.filesystem import BoundedInputTree, read_regular_file
 from ..engine.errors import LRARefusal
+from ..engine.labels import normalized_engine_enum
 from .point_age_schema import POINT_REVEALS_SCHEMA
 from .point_age_source import validate_point_source
 from .schema import REQUEST_SCHEMA
@@ -33,6 +34,15 @@ class ValidatedRequest:
 
 def _refuse(reason: str, detail: str) -> NoReturn:
     raise LRARefusal(reason, detail)
+
+
+def _require_unreserved_taxa(taxa: list[str]) -> None:
+    """Keep host-generated coordinate columns distinct from taxon identities."""
+    if "coordinate" in taxa:
+        _refuse(
+            "reserved_taxon_identity",
+            "Taxon identity 'coordinate' conflicts with the generated coordinate column",
+        )
 
 
 def _finite_json(value: object) -> None:
@@ -247,11 +257,13 @@ def _method_profile(payload: dict[str, Any]) -> None:
         )
     reveals = payload["configuration"].get("reveals", {})
     unrounded = payload["method_profile"] == "unrounded-reveals-analytical-v1"
-    if unrounded != (reveals.get("draw_precision") == "unrounded-v1") or (
+    method = normalized_engine_enum(love.get("method"))
+    precision = normalized_engine_enum(reveals.get("draw_precision"))
+    if unrounded != (precision == "unrounded-v1") or (
         unrounded
         and (
             payload["operation"] not in {"lra", "series"}
-            or love.get("method") != "analytical"
+            or method != "analytical"
             or payload["configuration"].get("couple_regional_draws", True) is not True
         )
     ):
@@ -260,12 +272,14 @@ def _method_profile(payload: dict[str, Any]) -> None:
             "Unrounded REVEALS requires the paired analytical profile",
         )
     revised = payload["method_profile"] == "ring-taxon-preserving"
-    selected = love.get("optimized_profile") == "ring-taxon-preserving"
+    selected = (
+        normalized_engine_enum(love.get("optimized_profile")) == "ring-taxon-preserving"
+    )
     if revised != selected or (
         revised
         and (
             payload["operation"] not in {"love", "lra", "series"}
-            or love.get("method") != "optimized"
+            or method != "optimized"
         )
     ):
         _refuse(
@@ -279,12 +293,15 @@ def _method_profile(payload: dict[str, Any]) -> None:
         ("optimized", "ordered-radial-optimized-v1", "optimized_profile"),
     ):
         labelled = payload["method_profile"] == label
-        configured = love.get(field) == partition
+        configured_value = love.get(field)
+        if field == "optimized_profile":
+            configured_value = normalized_engine_enum(configured_value)
+        configured = configured_value == partition
         if labelled != configured or (
             labelled
             and (
                 payload["operation"] not in {"love", "lra", "series"}
-                or love.get("method") != method
+                or normalized_engine_enum(love.get("method")) != method
             )
         ):
             _refuse(
@@ -303,8 +320,12 @@ def _method_profile(payload: dict[str, Any]) -> None:
             config = payload["configuration"].get(method, {})
             if (
                 config.get("fall_speed_profile") != named
-                or config.get("distance_weighting") != "gpm neutral"
-                or (method == "love" and config.get("method") != "analytical")
+                or normalized_engine_enum(config.get("distance_weighting"))
+                != "gpm neutral"
+                or (
+                    method == "love"
+                    and normalized_engine_enum(config.get("method")) != "analytical"
+                )
             ):
                 _refuse(
                     "unsupported_fall_speed_profile",
@@ -345,6 +366,7 @@ def validate_request(
         _refuse(
             "invalid_lra_schema", f"{'/'.join(map(str, error.path))}: {error.message}"
         )
+    _require_unreserved_taxa(copy["taxa"])
     _method_profile(copy)
     _finite_json(copy)
     omissions = {

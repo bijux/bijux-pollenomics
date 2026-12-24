@@ -358,3 +358,32 @@ def test_asymmetric_modeled_counts_remain_specific_to_each_stage(
             )
             assert modeled["draw"]["draw_id"] == row["draw_id"]
             assert modeled["detail"]["realized_counts"] == sample["counts"]
+
+
+@requires_engine
+def test_invalid_ready_child_is_refused_before_any_child_execution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.lra.uncertainty.projection import projections
+
+    source = tmp_path / "source"
+    _, plan = fixture(source)
+
+    def corrupt(admitted: Any) -> Any:
+        rows = projections(admitted)
+        first = next(request for _, request, _ in rows if request is not None)
+        first["configuration"]["series_seed_profile"] = "position-v1"
+        return rows
+
+    def no_child(*args: Any, **kwargs: Any) -> Any:
+        pytest.fail("Invalid ready child reached numerical execution")
+
+    monkeypatch.setattr(workflow, "projections", corrupt)
+    monkeypatch.setattr(workflow, "run_lra_request", no_child)
+    destination = tmp_path / "joint"
+    with pytest.raises(LRARefusal) as error:
+        run_joint_lra_ensemble(
+            JointLRAPlan.from_dict(plan), input_root=source, destination=destination
+        )
+    assert error.value.reason_code == "unused_lra_configuration"
+    assert not destination.exists()

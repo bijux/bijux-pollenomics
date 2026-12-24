@@ -245,3 +245,16 @@ def test_source_overlap_requires_explicit_method_control_label(
     assert accepted.payload()["regional_draw_source"]["cohort_disposition"] == (
         "included_method_control"
     )
+
+
+def test_reserved_coordinate_taxon_is_refused_before_source_loading(
+    tmp_path: Path,
+) -> None:
+    payload = _payload(tmp_path)
+    taxa = payload["taxa"]
+    assert isinstance(taxa, list)
+    taxa[0] = "coordinate"
+    _rows(payload["parameters"])[0]["taxon"] = "coordinate"
+    with pytest.raises(LRARefusal) as error:
+        validate_regional_draw_love_request(payload, input_root=tmp_path)
+    assert error.value.reason_code == "reserved_taxon_identity"
