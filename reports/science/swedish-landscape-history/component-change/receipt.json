@@ -514,7 +514,7 @@
     "name": "pygal",
     "version": "3.1.3"
   },
-  "publication_sha256": "2e3544b631867ef4987f1b6310f3cc2d37a094f96c7907a7fa1edf4aef8a5336",
+  "publication_sha256": "86cbf845aa13cd26254168fb0cc53e989872119518845c1e3f37f1febdb94333",
   "published_source_sha256": {
     "data/boundaries/raw/denmark.geojson": "90b4fb95c8368020620ccd1e94182304530bc79b4251b115fc496b52a35098b3",
     "data/boundaries/raw/finland.geojson": "b00a276689d1865811303b764ef219900e764d4f5908a9a5749be64b81c6dca7",
@@ -905,7 +905,11 @@
     "reports/science/swedish-landscape-history/independent-check.json": "98fb8d33c65093242f40b4dca3befeb50b07164a30f69a8c9dd9b3bc175d3782",
     "reports/science/swedish-landscape-history/trajectories.csv": "17299c41e317053eb3a2a3e68640f0e083b1c34023aed61f017deeff6b207750"
   },
-  "source_revision": "2aca421284aa92e1b9fcace8b1c1e997668fdfab",
+  "source_revision": {
+    "kind": "git_blob",
+    "object_id": "683a11cca21a6bf4d4d29cdf5b11b180804747a5",
+    "path": "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+  },
   "southern_fixed_recent_leave_one_out": [
     {
       "al_change_pp": -3.3029539339901826,
