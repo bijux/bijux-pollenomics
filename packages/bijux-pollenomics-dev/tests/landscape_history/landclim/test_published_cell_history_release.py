@@ -2,11 +2,13 @@
 
 from collections.abc import Iterator
 import csv
+from io import TextIOWrapper
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 import pytest
 
@@ -110,6 +112,31 @@ def test_blank_slot_splits_figure_line() -> None:
     polylines = root.findall("polyline")
     assert len(polylines) == 4
     assert all(" " not in line.attrib["points"] for line in polylines)
+
+
+def test_displayed_cell_values_match_original_archive() -> None:
+    """Reconcile displayed values against native rows independently of the producer."""
+    root = Path(__file__).resolve().parents[5]
+    archive = root / "data/landclim/raw/landclim_ii_reveals_results.zip"
+    member = "LANDCLIMII.RV.means.JUN2021/TW2.RV.estimates.jun21.csv"
+    with ZipFile(archive) as source, source.open(member) as raw:
+        rows = list(csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig")))
+    matches = [row for row in rows if row["LCGRID_ID"] == "829"]
+    assert len(matches) == 1
+    history = (
+        root
+        / "reports/science/swedish-landscape-history/cell-histories/cells/829/history.csv"
+    )
+    with history.open(newline="", encoding="utf-8") as stream:
+        windows = [
+            row
+            for row in csv.DictReader(stream)
+            if row["younger_bp"] == "100" and row["older_bp"] == "350"
+        ]
+    assert len(windows) == 1
+    assert windows[0]["status"] == "eligible"
+    assert windows[0]["source_OL"] == matches[0]["OL"]
+    assert windows[0]["source_AL"] == matches[0]["AL"]
 
 
 def test_handled_failure_removes_own_partial_release(
