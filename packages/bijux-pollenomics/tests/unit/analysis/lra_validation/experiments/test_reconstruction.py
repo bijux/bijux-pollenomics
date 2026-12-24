@@ -3,6 +3,7 @@
 from pathlib import Path
 from copy import deepcopy
 import csv
+from dataclasses import replace
 import json
 from types import SimpleNamespace
 
@@ -51,6 +52,9 @@ def test_real_ordered_and_legacy_products_preserve_selected_ring(
     )
     assert ordered_composition == legacy_composition
     assert ordered_regional == legacy_regional
+    false_identity = replace(second, scientific_content_sha256="0" * 64)
+    _, _, identity = extract_reconstruction(false_identity, ordered, spec)
+    assert identity["scientific_content_sha256"] == second.scientific_content_sha256
     reordered = json.loads(json.dumps(ordered, sort_keys=True))
     assert extract_reconstruction(second, reordered, spec)[0] == ordered_composition
     assert (
@@ -102,10 +106,11 @@ def test_real_ordered_and_legacy_products_preserve_selected_ring(
     monkeypatch.setattr(
         "bijux_pollenomics.analysis.lra_validation.experiments.reconstruction.read_lra_product",
         lambda *args, **kwargs: SimpleNamespace(
+            product=second,
             manifest=lambda: {
                 "scientific_identity": {},
                 "request_sha256": LRABatchItem("controlled", duplicate).request_sha256,
-            }
+            },
         ),
     )
     duplicate_composition, _, _ = extract_reconstruction(second, duplicate, spec)

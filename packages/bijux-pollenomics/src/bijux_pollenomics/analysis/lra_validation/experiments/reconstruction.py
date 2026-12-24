@@ -270,7 +270,7 @@ def extract_reconstruction(
         product.directory, expected_manifest_sha256=product.manifest_sha256
     )
     extracted: dict[str, object] = {
-        "scientific_content_sha256": product.scientific_content_sha256,
+        "scientific_content_sha256": verified.product.scientific_content_sha256,
         "scientific_identity_sha256": manifest_sha256(manifest["scientific_identity"]),
         "source_radius_label_m": finite_number(ring["mean_m"]),
         "local_support_radius_m": finite_number(ring["outer_m"]),
