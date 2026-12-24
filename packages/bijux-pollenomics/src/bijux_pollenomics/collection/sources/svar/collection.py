@@ -79,7 +79,7 @@ def collect_svar_data(
     digest = capture_svar_wfs(capture_root)
     features = _replay_features(capture_root, digest)
     matched_count = len(features)
-    generated_on = _capture_date(capture_root, digest)
+    generated_on, wfs_url = _capture_metadata(capture_root, digest)
 
     raw_manifest_path = raw_dir / "svar_lake_registry_manifest.json"
     normalized_lake_geojson_path = SVAR_LAKE_GEOJSON.source_path_under(output_root)
@@ -90,7 +90,7 @@ def collect_svar_data(
             "generated_on": generated_on,
             "source": "SMHI SVAR",
             "source_url": SVAR_SOURCE_URL,
-            "wfs_url": SVAR_WFS_URL,
+            "wfs_url": wfs_url,
             "typename": SVAR_TYPENAME,
             "page_size": SVAR_PAGE_SIZE,
             "matched_lake_count": matched_count,
@@ -118,13 +118,16 @@ def _replay_features(capture_root: Path, digest: str) -> list[dict[str, object]]
     return features
 
 
-def _capture_date(directory: Path, digest: str) -> str:
+def _capture_metadata(directory: Path, digest: str) -> tuple[str, str]:
     payload = (directory / "capture.json").read_bytes()
     if sha256(payload).hexdigest() != digest:
         raise ValueError("svar_capture_changed_during_replay")
     manifest = json.loads(payload)
     value: str = manifest["members"][0]["retrieved_at"]
-    return value.split("T", 1)[0]
+    wfs_url = manifest["wfs_url"]
+    if not isinstance(wfs_url, str) or wfs_url != SVAR_WFS_URL:
+        raise ValueError("svar_capture_contract_mismatch")
+    return value.split("T", 1)[0], wfs_url
 
 
 def _publish_normalized(
@@ -190,13 +193,17 @@ def replay_svar_data(
     # Preserve symlinks rather than following them; replay rejects them.
     shutil.copytree(capture_root, copied_capture, symlinks=True)
     features = _replay_features(copied_capture, expected_sha256)
-    generated_on = _capture_date(copied_capture, expected_sha256)
+    generated_on, wfs_url = _capture_metadata(copied_capture, expected_sha256)
     manifest_path = staging / "raw/svar_lake_registry_manifest.json"
     write_json(
         manifest_path,
         {
             "generated_on": generated_on,
             "source": "SMHI SVAR",
+            "source_url": SVAR_SOURCE_URL,
+            "source_url_basis": "configured_provider_reference",
+            "wfs_url": wfs_url,
+            "wfs_url_basis": "verified_capture",
             "matched_lake_count": len(features),
             "normalized_lake_count": len(features),
             "capture_sha256": expected_sha256,

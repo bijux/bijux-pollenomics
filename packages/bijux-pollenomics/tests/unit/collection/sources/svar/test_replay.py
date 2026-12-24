@@ -18,6 +18,95 @@ from bijux_pollenomics.collection.sources.svar.replay import replay_svar_capture
 from .test_capture import fixture_capture, page
 
 
+def test_replayed_capture_retains_endpoint_provenance(tmp_path: Path) -> None:
+    from bijux_pollenomics.collection.contracts.capabilities.evidence import (
+        _valid_json_evidence,
+    )
+    from bijux_pollenomics.collection.contracts.families.authority import (
+        _svar_authority_state,
+    )
+    from bijux_pollenomics.collection.sources.svar.collection import SVAR_SOURCE_URL
+    from bijux_pollenomics.collection.sources.svar.replay import SVAR_WFS_URL
+
+    source = tmp_path / "capture"
+    digest = fixture_capture(source)
+    report = replay_svar_data(source, tmp_path / "data/svar", expected_sha256=digest)
+    manifest = json.loads(report.raw_manifest_path.read_text())
+    assert manifest["source_url"] == SVAR_SOURCE_URL
+    assert manifest["source_url_basis"] == "configured_provider_reference"
+    assert manifest["wfs_url"] == SVAR_WFS_URL
+    assert manifest["wfs_url_basis"] == "verified_capture"
+    assert manifest["capture_sha256"] == digest
+    assert _valid_json_evidence(
+        report.raw_manifest_path, "data/svar/raw/svar_lake_registry_manifest.json"
+    )
+    authority = _svar_authority_state(tmp_path / "data")
+    assert authority.status == "review_required"
+    assert "qualified_svar_publication_review_missing" in authority.reason_codes
+
+
+def test_replay_refuses_capture_without_recorded_wfs_endpoint(tmp_path: Path) -> None:
+    from hashlib import sha256
+
+    source = tmp_path / "capture"
+    fixture_capture(source)
+    capture = source / "capture.json"
+    manifest = json.loads(capture.read_text())
+    del manifest["wfs_url"]
+    encoded = (json.dumps(manifest, sort_keys=True) + "\n").encode()
+    capture.write_bytes(encoded)
+    with pytest.raises(ValueError, match="capture_contract_mismatch"):
+        replay_svar_data(
+            source, tmp_path / "data/svar", expected_sha256=sha256(encoded).hexdigest()
+        )
+    assert not (tmp_path / "data/svar").exists()
+
+
+@pytest.mark.parametrize(
+    ("matched", "normalized", "source_url", "wfs_url", "valid"),
+    [
+        (2, 2, "https://example.org", "https://example.org/wfs", True),
+        (2, 3, "https://example.org", "https://example.org/wfs", False),
+        ("bad", "bad", "https://example.org", "https://example.org/wfs", False),
+        (None, None, "https://example.org", "https://example.org/wfs", False),
+        (True, True, "https://example.org", "https://example.org/wfs", False),
+        (0, 0, "https://example.org", "https://example.org/wfs", False),
+        (2, 2, "", "https://example.org/wfs", False),
+        (2, 2, "https://example.org", "", False),
+        (2, 2, None, "https://example.org/wfs", False),
+        (2, 2, "https://example.org", "  ", False),
+    ],
+)
+def test_svar_provenance_requires_positive_equal_counts_and_endpoints(
+    tmp_path: Path,
+    matched: object,
+    normalized: object,
+    source_url: object,
+    wfs_url: object,
+    valid: bool,
+) -> None:
+    from bijux_pollenomics.collection.contracts.capabilities.evidence import (
+        _valid_json_evidence,
+    )
+
+    path = tmp_path / "manifest.json"
+    path.write_text(
+        json.dumps(
+            {
+                "source": "SMHI SVAR",
+                "matched_lake_count": matched,
+                "normalized_lake_count": normalized,
+                "source_url": source_url,
+                "wfs_url": wfs_url,
+            }
+        )
+    )
+    assert (
+        _valid_json_evidence(path, "data/svar/raw/svar_lake_registry_manifest.json")
+        is valid
+    )
+
+
 def test_offline_replay_is_exact_and_preserves_zero_null(tmp_path: Path) -> None:
     source = tmp_path / "capture"
     digest = fixture_capture(source)
