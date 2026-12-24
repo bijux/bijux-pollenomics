@@ -174,6 +174,31 @@ def _write_release(destination: Path, receipt: dict[str, Any]) -> None:
         )
 
 
+def verify_release(repository: Path, generated: Path) -> None:
+    """Compare every retained release artifact to a fresh generated copy."""
+    retained = repository / "reports/science/swedish-landscape-history/cell-histories"
+    source_files = {
+        p.relative_to(retained)
+        for p in retained.rglob("*")
+        if p.is_file() and p.name != "README.md"
+    }
+    generated_files = {
+        p.relative_to(generated) for p in generated.rglob("*") if p.is_file()
+    }
+    if source_files != generated_files:
+        raise ValueError("Generated history inventory differs from retained release")
+    for relative in source_files:
+        original, fresh = retained / relative, generated / relative
+        if (
+            original.is_symlink()
+            or fresh.is_symlink()
+            or original.read_bytes() != fresh.read_bytes()
+        ):
+            raise ValueError(
+                f"Retained history differs from generated output: {relative}"
+            )
+
+
 def main() -> None:
     """Accept the pinned repository and fresh output location."""
     parser = argparse.ArgumentParser(description=__doc__)

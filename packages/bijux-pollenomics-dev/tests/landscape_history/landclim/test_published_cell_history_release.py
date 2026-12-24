@@ -12,6 +12,7 @@ import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.published_cell_history_release import (
     publish,
+    verify_release,
 )
 
 
@@ -61,6 +62,7 @@ def test_actual_cell_outputs_retain_every_window(output_root: Path) -> None:
             row = next(row for row in rows if row["younger_bp"] == "350")
             assert row["status"] == "invalid" and row["source_OL"] == ""
     assert statuses == receipt["counts"]
+    verify_release(root, destination)
     with (
         root / "reports/science/swedish-landscape-history/cell-dispositions.csv"
     ).open(newline="", encoding="utf-8") as stream:
@@ -81,6 +83,12 @@ def test_actual_cell_outputs_retain_every_window(output_root: Path) -> None:
         )
     assert float(published["source_OL"]) == pytest.approx(float(source["source_OL"]))
     assert float(published["source_AL"]) == pytest.approx(float(source["source_AL"]))
+    csv_path = destination / "cells/829/history.csv"
+    original_bytes = csv_path.read_bytes()
+    csv_path.write_bytes(original_bytes + b"altered")
+    with pytest.raises(ValueError, match="Retained history differs"):
+        verify_release(root, destination)
+    csv_path.write_bytes(original_bytes)
     with pytest.raises(FileExistsError):
         publish(root, destination)
 
