@@ -4,6 +4,7 @@ These results describe modeled vegetation on published Swedish-centred grid cell
 
 - [Five latitude bands and regional histories](../swedish-landscape-history/README.md).
 - [Matched represented-cell comparison](../swedish-landscape-history/represented-cells/README.md), including fixed, paired-endpoint and both-high-quality cohorts.
+- [Published individual-cell histories](../swedish-landscape-history/cell-histories/README.md), including unavailable and invalid windows.
 - [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
 
 <!-- scientific-verification-and-limits:begin -->
