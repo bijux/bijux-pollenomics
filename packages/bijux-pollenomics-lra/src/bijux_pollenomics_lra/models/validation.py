@@ -586,9 +586,11 @@ def _admit_sample_scalars(values: Iterable[object], name: str) -> None:
             raise ValidationError(f"{name} must contain numbers, excluding booleans")
         if type(value) in (int, float, str, bytes, Decimal, Fraction):
             continue
-        if isinstance(value, (np.integer, np.floating, np.str_, np.bytes_)):
-            if type(value) is value.dtype.type:
-                continue
+        if (
+            isinstance(value, (np.integer, np.floating, np.str_, np.bytes_))
+            and type(value) is value.dtype.type
+        ):
+            continue
         if isinstance(value, int):
             raise ValidationError(f"{name} integer is not exactly representable")
         raise ValidationError(f"{name} contains an unsupported numeric scalar type")
