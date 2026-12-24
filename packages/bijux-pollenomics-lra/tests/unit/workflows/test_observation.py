@@ -232,3 +232,21 @@ def test_extreme_tail_search_has_logarithmic_exact_comparison_budget(
         == 0
     )
     assert calls <= 9
+
+
+def test_observation_refuses_contradictory_endpoint_support() -> None:
+    from bijux_pollenomics_lra.models.observation import _probability_closure
+
+    for values in ((1.0, 1e-17), (1e-17, 1.0)):
+        with pytest.raises(ValidationError, match="support"):
+            _probability_closure(values)
+    with pytest.raises(ValidationError, match="support"):
+        sample_pollen_observations(
+            {"a": 1.0, "b": 1e-17},
+            effort=2_147_483_647,
+            repeats=2,
+            seed=824,
+            coverage=0.95,
+            prediction_sha256="a" * 64,
+            effort_evidence_sha256="b" * 64,
+        )

@@ -20,7 +20,7 @@ PROFILE = "fixed-probability-multinomial-observation-v1"
 def _probability_closure(
     values: tuple[float, ...],
 ) -> tuple[tuple[int, ...], tuple[float, ...]]:
-    """Single numerical authority for declared binary64 normalization/residual."""
+    """Normalize and refuse endpoint probabilities that contradict positive support."""
     original = np.asarray(values, dtype=float)
     normalized = original / fsum(original)
     largest = int(np.argmax(normalized))
@@ -29,6 +29,10 @@ def _probability_closure(
     effective[-1] = 1 - fsum(effective[:-1])
     if not 0 < effective[-1] <= 1:
         raise ValidationError("Binary64 probability closure failed")
+    if any(original[i] > 0 and effective[j] == 0 for j, i in enumerate(order)) or (
+        any(value == 1 for value in effective) and np.count_nonzero(effective) != 1
+    ):
+        raise ValidationError("Binary64 probability closure contradicts pollen support")
     return order, tuple(float(value) for value in effective)
 
 
@@ -208,12 +212,11 @@ def _validate_payload(result: dict[str, Any]) -> None:
             raise ValueError("Count draw violates its taxon denominator or effort")
     for row in draws:
         if any(
-            expected_probabilities[taxon] == 0 and count != 0
+            (expected_probabilities[taxon] == 0 and count != 0)
+            or (expected_probabilities[taxon] == 1 and count != effort)
             for taxon, count in zip(taxa, row, strict=True)
         ):
-            raise ValueError(
-                "Count draw is impossible under a zero-probability category"
-            )
+            raise ValueError("Count draw is impossible under endpoint probability")
     if result["draw_ids"] != [
         f"{result['declaration_sha256']}:{i}" for i in range(repeats)
     ]:

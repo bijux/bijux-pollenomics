@@ -319,3 +319,64 @@ def test_reveals_alternative_draw_paths_do_not_use_default_multinomial(
         [0.0, 675.0, 1e-15], 1, parameters, deposition=[1.0, 1.0], **options
     )
     assert result["samples"].shape == (1, 2)
+
+
+@pytest.mark.parametrize("regional", [False, True])
+def test_trailing_zero_cannot_receive_implicit_residual(regional: bool) -> None:
+    values = [111111111111111, 888888888888889, 0]
+    generator = np.random.default_rng(33)
+    control = np.random.default_rng(33)
+    with pytest.raises(ValidationError, match="Zero.*support"):
+        if regional:
+            rmultinom_reveals(1, values, rng=generator)
+        else:
+            multidraw(values, rng=generator)
+    assert generator.random() == control.random()
+
+
+def test_fractional_reveals_total_below_trial_refuses_before_sampling() -> None:
+    generator = np.random.default_rng(33)
+    control = np.random.default_rng(33)
+    with pytest.raises(ValidationError, match="percentage"):
+        rmultinom_reveals(1, [1 - 8e-9, 0], rng=generator)
+    assert generator.random() == control.random()
+    assert sum(multidraw([1 - 8e-9, 0], rng=33)) == 1
+
+
+def test_large_exact_total_certain_category_stays_at_100_percent() -> None:
+    result = rmultinom_reveals(1, [27341722554553736, 0], rng=3)
+    np.testing.assert_array_equal(result[:, 0], [100.0, 0.0])
+
+
+def test_reveals_refuses_fractional_percentage_before_ppe_sampling() -> None:
+    import pandas as pd
+
+    from bijux_pollenomics_lra.reconstruction.regional import REVEALS
+
+    generator = np.random.default_rng(33)
+    control = np.random.default_rng(33)
+    parameters = pd.DataFrame({"ppe": [1.0, 1.0], "ppe.error": [0.1, 0.1]})
+    with pytest.raises(ValidationError, match="percentage"):
+        REVEALS([0.0, 1 - 8e-9, 0.0], 1, parameters, deposition=[1, 1], rng=generator)
+    assert generator.random() == control.random()
+
+
+def test_regional_love_refuses_fractional_percentage_before_ppe_sampling() -> None:
+    from bijux_pollenomics_lra.reconstruction.analytical import _prepared_regional_cover
+    from bijux_pollenomics_lra.reconstruction.preparation import (
+        PreparedAnalyticalInputs,
+    )
+
+    prepared = PreparedAnalyticalInputs(
+        local_counts=np.array([1.0, 1.0]),
+        regional_counts=np.array([1 - 8e-9, 0.0]),
+        ppe_means=np.array([1.0, 1.0]),
+        ppe_errors=np.array([0.1, 0.1]),
+        regional_deposition=np.array([1.0, 1.0]),
+        local_error=True,
+    )
+    generator = np.random.default_rng(33)
+    control = np.random.default_rng(33)
+    with pytest.raises(ValidationError, match="percentage"):
+        _prepared_regional_cover(prepared, generator, True)
+    assert generator.random() == control.random()

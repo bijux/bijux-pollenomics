@@ -42,16 +42,12 @@ def test_fraction_lost_at_binary64_boundary_refuses_before_rng(
         draw({"a": value, "b": 0 if value > Fraction(1, 2) else 1})
 
 
-def test_zero_one_representable_subnormal_and_fraction_keep_support() -> None:
+def test_zero_one_and_fraction_keep_support() -> None:
     assert draw({"a": Fraction(0), "b": Fraction(1)})["declaration"][
         "input_pollen_fraction"
     ] == {"a": 0, "b": 1}
-    assert (
-        draw({"a": Fraction(1, 2**1074), "b": 1})["declaration"][
-            "input_pollen_fraction"
-        ]["a"]
-        == 5e-324
-    )
+    with pytest.raises(ValidationError, match="support"):
+        draw({"a": Fraction(1, 2**1074), "b": 1})
     assert draw({"a": Fraction(1, 4), "b": Fraction(3, 4)})["declaration"][
         "input_pollen_fraction"
     ] == {"a": 0.25, "b": 0.75}
