@@ -366,3 +366,14 @@ seed and retain the original configuration for stages without a receipt.
 Each series member records its own stage receipts. The `stochastic` flag describes model sampling: optimized LOVE can also
 consume randomness for differential evolution when that flag is false. The
 receipt covers the engine-owned generator, not randomness in external code.
+
+## REVEALS draw arithmetic
+
+For the `unrounded-v1` draw profile, sample standard deviations use centered,
+scaled stored draws so that squaring does not discard a representable small
+spread. Distinct draws whose resulting spread cannot be represented are refused.
+The source-rounded profile retains its existing summary arithmetic. Joint-site
+draws promote count, deposition and PPE arrays to at least binary64 before
+pooling and closure; wider input dtypes retain their wider calculation dtype.
+These rules describe numerical processing of supplied values, not ecological
+uncertainty, source truth or proof of the stochastic sampling model.
