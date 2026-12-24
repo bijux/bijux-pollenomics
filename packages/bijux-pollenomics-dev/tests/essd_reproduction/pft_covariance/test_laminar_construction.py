@@ -178,3 +178,22 @@ def test_retained_row_conditional_nonclosure_and_repair() -> None:
     }
     too_narrow["total"] = _point(0)
     assert not assess_laminar_uncertainty(too_narrow, groups).feasible
+
+
+def test_disconnected_incompatible_root_refuses_the_forest() -> None:
+    """One feasible component cannot conceal a contradictory separate root."""
+    lengths = {
+        "a": _point(1),
+        "b": _point(1),
+        "compatible": _point(2),
+        "c": _point(1),
+        "d": _point(1),
+        "incompatible": _point(3),
+    }
+    groups = {"compatible": ("a", "b"), "incompatible": ("c", "d")}
+    assessment = assess_laminar_uncertainty(lengths, groups)
+    by_name = {node.variable: node for node in assessment.nodes}
+    assert set(assessment.roots) == {"compatible", "incompatible"}
+    assert by_name["compatible"].attainable is not None
+    assert by_name["incompatible"].refusal == "sum_length_outside_supplied_interval"
+    assert not assessment.feasible

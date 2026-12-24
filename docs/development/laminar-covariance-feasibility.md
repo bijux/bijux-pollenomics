@@ -106,3 +106,52 @@ The [independent tests](../../packages/bijux-pollenomics-dev/tests/essd_reproduc
 exercise actual consumer decisions and explicit synthetic planar Gram and
 three-draw witnesses. They and this prose proof do not constitute a checked
 Python-to-Lean refinement or verify ecological premises.
+
+## Kernel-checking boundary
+
+The governed formal package pins Lean 4.28.0 and declares no external Lean
+packages. In that environment, `import Std` does not provide `Real` or
+`Real.sqrt`: running the two `#check` commands below reports unknown
+identifiers. This is an observed limitation of this environment, not a claim
+that real analysis cannot be formalized in Lean.
+
+```lean
+import Std
+#check Real
+#check Real.sqrt
+```
+
+A kernel-checked real-vector forest theorem needs, at minimum, a governed real
+number and ordered-field foundation; a two-dimensional inner product, norm and
+square root; the triangle inequalities and their constructive converse; and a
+finite arbitrary-arity result showing that the reachable sum norms fill the
+closed interval stated above. Constructive sufficiency also requires finite
+choice of compatible child lengths and a proof that rotations preserve each
+subtree's sums and norms. To express the covariance conclusion, a Gram
+construction and the positive-semidefinite implication are required; the
+converse additionally needs a finite PSD Gram representation. The finite
+forest induction must carry single-parent ownership, acyclicity, disconnected
+roots, empty sums and zero lengths explicitly.
+
+None of those real-geometry or Gram lemmas is supplied by the rational
+interval consumer as a kernel proof. The maintained Python consumer uses exact
+`Fraction` interval arithmetic to decide the represented forest; its result
+is not a checked Python-to-Lean refinement. Its structural validation refuses
+cycles and shared children. The synthetic planar and three-draw tests exercise
+specific examples but are not a proof over arbitrary real vectors, source
+correctness, biological closure or empirical covariance. No new axiom is
+introduced by this account. A later formalization must name and audit its
+real-analysis dependencies and axioms and connect the checked theorem to an
+actual consumer before claiming that bridge.
+
+The foundation probe can be repeated with the repository's pinned Lean 4.28.0:
+
+```sh
+lean path/to/probe.lean
+```
+
+Run the consumer controls with:
+
+```sh
+python -m pytest packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_lengths.py
+```
