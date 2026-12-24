@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import fsum
 
 import numpy as np
 
@@ -95,6 +96,42 @@ def _closed_joint_draws(
     return np.asarray(closed)
 
 
+def _mean_closed_draws(closed: np.ndarray) -> np.ndarray:
+    """Preserve constant columns and bound the mean by its stored closed draws."""
+    accumulation_dtype = np.result_type(closed.dtype, np.float64)
+    mean = np.mean(closed, axis=0, dtype=accumulation_dtype)
+    minimum = closed.min(axis=0)
+    maximum = closed.max(axis=0)
+    constant = minimum == maximum
+    mean[constant] = minimum[constant]
+    tolerance = max(1e-12, np.finfo(closed.dtype).eps * closed.shape[1])
+
+    def unresolved() -> bool:
+        return bool(
+            not np.isfinite(mean).all()
+            or np.any(mean < minimum)
+            or np.any(mean > maximum)
+            or abs(mean.sum() - 1) > tolerance
+        )
+
+    if unresolved():
+        if np.dtype(accumulation_dtype).itemsize <= np.dtype(np.float64).itemsize:
+            mean = np.array(
+                [
+                    fsum(float(value) for value in column) / len(column)
+                    for column in closed.T
+                ],
+                dtype=accumulation_dtype,
+            )
+        else:
+            anchor = closed[0]
+            mean = anchor + np.mean(closed - anchor, axis=0, dtype=accumulation_dtype)
+        mean[constant] = minimum[constant]
+    if unresolved():
+        raise ValidationError("Joint REVEALS draw mean is numerically unresolved")
+    return np.asarray(mean)
+
+
 def joint_site_cover_draws(
     counts: np.ndarray,
     deposition: np.ndarray,
@@ -117,7 +154,10 @@ def joint_site_cover_draws(
     calculation neither infers a random seed nor treats site rows as independent
     when the same site was selected twice. If any positive-count taxon closes
     to zero in any replicate, the entire result is refused. Exact zero-count taxa
-    remain valid. A positive draw mean or a variance of distinct draw values
+    remain valid. Mean accumulation uses at least binary64 precision, preserves
+    constant stored columns exactly, and checks component hulls and closure;
+    it does not renormalize the stored draws or certify their numerical accuracy.
+    A positive draw mean or a variance of distinct draw values
     that rounds to zero is also refused; nonzero floating-point results do not
     certify their precision. Binary64 sample covariance is calculated exactly
     from stored closed draws within a bounded work budget, then rounded. Above
@@ -212,7 +252,7 @@ def joint_site_cover_draws(
         raise ValidationError("Joint REVEALS count totals are invalid")
     rows = np.arange(indices.shape[0])[:, None]
     closed = _closed_joint_draws(sampled[rows, indices], k[indices], ppe)
-    mean = closed.mean(axis=0)
+    mean = _mean_closed_draws(closed)
     if np.any(np.any(closed > 0, axis=0) & (mean == 0)):
         raise ValidationError(
             "Joint REVEALS positive draw mean rounded to zero",
