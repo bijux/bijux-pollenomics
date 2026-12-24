@@ -13,12 +13,14 @@ from uuid import UUID
 def validate_normalized_surface_identities(root: Path) -> dict[str, str]:
     """Validate matching record and site identities across normalized formats."""
     normalized_site_identities: dict[str, str] = {}
+    normalized_site_countries: dict[str, str] = {}
     for stem in ("nordic_environmental_sites", "nordic_temporal_evidence"):
         csv_rows = _csv_dict_rows(root / "normalized" / f"{stem}.csv")
         csv_identities = [
             (
                 _required_text(row.get("record_id"), f"{stem} CSV record_id"),
                 _required_site_uuid(row.get("site_uuid"), f"{stem} CSV site_uuid"),
+                _required_text(row.get("country"), f"{stem} CSV country"),
             )
             for row in csv_rows
         ]
@@ -47,25 +49,37 @@ def validate_normalized_surface_identities(root: Path) -> dict[str, str]:
                     _required_site_uuid(
                         properties.get("site_uuid"), f"{stem} GeoJSON site_uuid"
                     ),
+                    _required_text(
+                        properties.get("country"), f"{stem} GeoJSON country"
+                    ),
                 )
             )
         if csv_identities != geojson_identities:
-            raise ValueError(f"SEAD candidate normalized UUIDs differ: {stem}")
-        record_ids = [record_id for record_id, _ in csv_identities]
+            raise ValueError(f"SEAD candidate normalized identities differ: {stem}")
+        record_ids = [record_id for record_id, _, _ in csv_identities]
         if len(record_ids) != len(set(record_ids)):
             raise ValueError(f"SEAD candidate normalized record IDs repeat: {stem}")
         if stem == "nordic_environmental_sites":
-            normalized_site_identities = dict(csv_identities)
+            normalized_site_identities = {
+                record_id: site_uuid for record_id, site_uuid, _ in csv_identities
+            }
+            normalized_site_countries = {
+                record_id: country for record_id, _, country in csv_identities
+            }
             if len(normalized_site_identities) != len(
-                {site_uuid for _, site_uuid in csv_identities}
+                {site_uuid for _, site_uuid, _ in csv_identities}
             ):
                 raise ValueError("SEAD candidate normalized site UUIDs repeat")
         else:
-            for record_id, site_uuid in csv_identities:
+            for record_id, site_uuid, country in csv_identities:
                 site_id = record_id.split(":", 1)[0]
                 if normalized_site_identities.get(site_id) != site_uuid:
                     raise ValueError(
                         "SEAD candidate temporal UUID differs from normalized site"
+                    )
+                if normalized_site_countries.get(site_id) != country:
+                    raise ValueError(
+                        "SEAD candidate temporal country differs from normalized site"
                     )
     return normalized_site_identities
 
@@ -95,6 +109,33 @@ def validate_discovery_surface_identities(
         for site_id, site_uuid in registry_identities.items()
     ):
         raise ValueError("SEAD candidate discovery UUID differs from normalized site")
+    swedish_sites = {
+        _required_text(row.get("record_id"), "SEAD normalized site record_id")
+        for row in _csv_dict_rows(
+            root / "normalized" / "nordic_environmental_sites.csv"
+        )
+        if _required_text(row.get("country"), "SEAD normalized site country")
+        == "Sweden"
+    }
+    if set(registry_identities) != swedish_sites:
+        raise ValueError("SEAD candidate discovery site identities differ from source")
+    expected: set[str] = set()
+    sites_with_temporal: set[str] = set()
+    for row in _csv_dict_rows(root / "normalized" / "nordic_temporal_evidence.csv"):
+        record_id = _required_text(row.get("record_id"), "SEAD temporal record_id")
+        country = _required_text(row.get("country"), "SEAD temporal country")
+        site_id = record_id.split(":", 1)[0]
+        if country == "Sweden" and site_id in registry_identities:
+            discovery_id = f"{record_id}:discovery"
+            if discovery_id in expected:
+                raise ValueError("SEAD candidate temporal record IDs repeat")
+            expected.add(discovery_id)
+            sites_with_temporal.add(site_id)
+    expected.update(
+        f"{site_id}:unresolved:discovery"
+        for site_id in registry_identities.keys() - sites_with_temporal
+    )
+    actual: set[str] = set()
     for feature in features:
         if not isinstance(feature, dict):
             raise ValueError(  # noqa: TRY004 - malformed contract payload
@@ -114,6 +155,13 @@ def validate_discovery_surface_identities(
         )
         if registry_identities.get(site_id) != site_uuid:
             raise ValueError("SEAD candidate discovery feature UUID differs")
+        if record_id in actual:
+            raise ValueError("SEAD candidate discovery feature IDs repeat")
+        actual.add(record_id)
+    if actual != expected:
+        raise ValueError(
+            "SEAD candidate discovery feature identities differ from source"
+        )
 
 
 def _json_object(path: Path) -> dict[str, Any]:

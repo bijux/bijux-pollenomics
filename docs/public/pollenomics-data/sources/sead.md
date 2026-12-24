@@ -111,6 +111,13 @@ products when auditing its source. The discovery surface keeps every Swedish
 site, preserves each eligible linked interval, and represents missing numeric
 chronology explicitly rather than as a static or timeless point.
 
+Before a candidate discovery surface is published, its feature IDs are checked
+against the Swedish temporal records and the site registry. Each linked temporal
+record contributes one discovery ID; a site without linked records contributes
+one unresolved ID. Duplicate, missing and substituted feature IDs are refused.
+This establishes correspondence with the selected source surfaces, not the
+scientific validity of their chronology.
+
 For encoded relative-age calendar labels ending in a trailing hyphen, the
 site-inventory reader conservatively withholds a closed interval. This is a
 refusal to invent an endpoint, not a claim that every such label has a known

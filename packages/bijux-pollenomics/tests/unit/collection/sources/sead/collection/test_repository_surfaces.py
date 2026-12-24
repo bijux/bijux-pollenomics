@@ -225,20 +225,26 @@ def test_cross_format_validation_requires_direct_uuid_reconciliation(
     for directory in (normalized, derived, review):
         directory.mkdir(parents=True)
     for stem in ("nordic_environmental_sites", "nordic_temporal_evidence"):
+        temporal = stem == "nordic_temporal_evidence"
         (normalized / f"{stem}.csv").write_text(
-            f"record_id,site_uuid\n1,{site_uuid}\n", encoding="utf-8"
+            "record_id,site_uuid,country\n"
+            + ("" if temporal else f"1,{site_uuid},Sweden\n"),
+            encoding="utf-8",
         )
         (normalized / f"{stem}.geojson").write_text(
             json.dumps(
                 {
                     "type": "FeatureCollection",
-                    "features": [
+                    "features": []
+                    if temporal
+                    else [
                         {
                             "type": "Feature",
                             "geometry": None,
                             "properties": {
                                 "record_id": "1",
                                 "site_uuid": site_uuid,
+                                "country": "Sweden",
                             },
                         }
                     ],
