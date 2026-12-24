@@ -4,7 +4,7 @@ These 26 whole-degree cells come from the published Fyfe et al. (2021) [LandClim
 
 The pinned source contains 567 eligible, 82 no-data and one invalid cell-window. Non-estimates are blank and break plotted lines. Grid 1336 at 350–700 BP is invalid. Grids 932 and 1285 have no youngest estimate and therefore no recent paired difference; grid 932 has 24 eligible older windows. The evidence reviewed does not identify the boundaries of a reported 16-window earlier series; its exact membership remains unresolved.
 
-[Source and calculation receipt](receipt.json). Each linked CSV includes recent change only when both native endpoints are eligible.
+The reviewed source baseline is [repository revision e7a18ef6](https://github.com/bijux/bijux-pollenomics/tree/e7a18ef6ba7ae9ec99e81ef7dce7292acd3079e8). The [source and calculation receipt](receipt.json) records byte identities; later revisions must be checked independently. Each linked CSV includes recent change only when both native endpoints are eligible.
 
 | Grid | History table | Figure |
 | --- | --- | --- |
