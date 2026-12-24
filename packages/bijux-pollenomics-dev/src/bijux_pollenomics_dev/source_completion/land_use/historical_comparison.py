@@ -45,6 +45,7 @@ POLICY_NAMES = (
     "synthesis.py",
     "targets.py",
     "temporal.py",
+    "vegetation.py",
 )
 
 
