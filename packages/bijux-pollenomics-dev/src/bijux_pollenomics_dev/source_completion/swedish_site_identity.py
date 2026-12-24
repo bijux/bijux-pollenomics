@@ -168,7 +168,8 @@ def published_sites(workbook: Path, receipt_path: Path) -> list[dict[str, Any]]:
                 "Published geometry unit is not documented radius in metres"
             )
         if (
-            definitions.get("londd") != "decimal degrees longitute (WGS84)"
+            definitions.get("londd")
+            != "decimal degrees longitute (WGS84)"  # codespell:ignore longitute
             or definitions.get("latdd") != "decimal degrees latitude (WGS84)"
         ):
             raise ValueError("Published coordinate reference is not declared WGS84")

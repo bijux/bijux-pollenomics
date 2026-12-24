@@ -165,7 +165,7 @@ def test_duplicate_workbook_sequence_is_refused(
     first = {"A": "one", "B": "SAME", "E": "12", "F": "56", "I": "Sweden"}
     second = {"A": "two", "B": "SAME", "E": "13", "F": "56", "I": "Sweden"}
 
-    coordinate_crs = "decimal degrees longitute (WGS84)"
+    coordinate_crs = "decimal degrees longitute (WGS84)"  # codespell:ignore longitute
     extra_definitions: list[tuple[int, dict[str, str]]] = []
 
     def fake_rows(_archive: object, member: str) -> list[tuple[int, dict[str, str]]]:
