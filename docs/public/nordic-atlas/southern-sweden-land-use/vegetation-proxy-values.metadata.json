@@ -1,0 +1,37 @@
+{
+  "cover_unit": "percent",
+  "dataset_citation": "Fyfe, Ralph M; Githumbi, Esther; Trondmann, Anna-Kari; Mazier, Florence; Nielsen, Anne Birgitte; Poska, Anneli; Sugita, Shinya; Woodbridge, Jessie; LandClimII contributors; Gaillard, Marie-José (2021): A full Holocene record of transient gridded vegetation cover in Europe [dataset]. PANGAEA, https://doi.org/10.1594/PANGAEA.937075.",
+  "dataset_doi": "https://doi.org/10.1594/PANGAEA.937075",
+  "dataset_license": "https://creativecommons.org/licenses/by/4.0/",
+  "derivation": "Source ET and ST and the declared operational taxon sums; not local forest measurements.",
+  "grid_ownership": "Six target rosters share two grids; repeated target rows are not independent grid observations.",
+  "operational_assignment": "Analytical convention; not an authenticated source botanical classification.",
+  "schema_version": "swedish-vegetation-proxy-export.v1",
+  "source_sha256": {
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "docs/report/countries/sweden/sweden_land_use_synthesis_v66.json": "c9aa7a1a57aabd0673c4411677da29b8add4a8d604c5db30aab6003a2a4d0380"
+  },
+  "source_tree_shrub_definition": "ET + ST: source evergreen and summer-green land-cover aggregates, including tall shrubs.",
+  "table_sha256": "d1609a0b7de787bb5087a418bb5f78c5e26855badc68b94f2a666939f5ea1c95",
+  "target_window_rows": 150,
+  "time_unit": "source-defined years BP",
+  "tree_assigned_broadleaved_trees": [
+    "Alnus.glutinosa",
+    "Betula",
+    "Carpinus.betulus",
+    "Carpinus.orientalis",
+    "Castanea",
+    "Fagus.sylvatica",
+    "Fraxinus",
+    "Quercus.deciduous",
+    "Quercus.evergreen",
+    "Tilia",
+    "Ulmus"
+  ],
+  "tree_assigned_conifers": [
+    "Abies.alba",
+    "Picea",
+    "Pinus"
+  ],
+  "unique_grid_windows": 50
+}

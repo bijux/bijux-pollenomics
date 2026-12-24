@@ -243,7 +243,9 @@ def test_reassigning_a_shrub_changes_the_operational_direction() -> None:
     assert reassigned is not None and _sign(reassigned - assigned_old) == "positive"
 
 
-def test_checked_retained_proxy_join_and_quality_counts() -> None:
+def test_checked_retained_proxy_join_and_quality_counts(
+    retained: tuple[list[dict[str, Any]], dict[str, dict[str, Any]]],
+) -> None:
     checker = os.environ.get("BIJUX_LRA_SWEDISH_VEGETATION_CHECKER")
     if checker is None:
         pytest.skip("Compiled Swedish vegetation checker was not selected")
@@ -423,6 +425,7 @@ def test_checked_retained_proxy_join_and_quality_counts() -> None:
         )
 
     checked(request, True)
+    _assert_published_proxy_export(retained)
     repeated = deepcopy(request)
     repeated["rows"][1] = deepcopy(repeated["rows"][0])
     checked(repeated, False)
@@ -443,3 +446,120 @@ def test_checked_retained_proxy_join_and_quality_counts() -> None:
         source["937075:779:9700-10200-bp"]["reconstruction_values"]["Corylus.avellana"]
     )
     checked(changed_definition, False)
+
+
+def _assert_published_proxy_export(
+    retained: tuple[list[dict[str, Any]], dict[str, dict[str, Any]]],
+) -> None:
+    from bijux_pollenomics.analysis.fieldwork.land_use.vegetation import (
+        BROADLEAVED_TREE_TAXA,
+        CONIFER_TAXA,
+    )
+    from bijux_pollenomics_dev.source_completion.swedish_vegetation_proxy_export import (
+        PINS,
+        render,
+        render_metadata,
+    )
+
+    path = (
+        REPOSITORY_ROOT
+        / "docs/public/nordic-atlas/southern-sweden-land-use/vegetation-proxy-values.csv"
+    )
+    encoded = render(REPOSITORY_ROOT)
+    assert path.read_text(encoding="utf-8") == encoded
+    rows = list(csv.DictReader(io.StringIO(encoded, newline="")))
+    assert len(rows) == 150
+    retained_rows, source = retained
+    expected_cells = _join(retained_rows, source)
+    for row in rows:
+        key = (
+            row["landclim_grid_record_id"],
+            int(row["time_start_bp"]),
+            int(row["time_end_bp"]),
+        )
+        original, assigned, quality = expected_cells[key]
+        assert float(row["source_tree_shrub_cover_percent"]) == original
+        assert float(row["tree_assigned_cover_percent"]) == assigned
+        assert row["quality_class"] == quality
+    metadata_path = path.with_name("vegetation-proxy-values.metadata.json")
+    assert metadata_path.read_text(encoding="utf-8") == render_metadata(
+        REPOSITORY_ROOT, encoded
+    )
+    with pytest.raises(ValueError, match="differs from the pinned source"):
+        render_metadata(REPOSITORY_ROOT, encoded + "\n")
+    metadata = json.loads(metadata_path.read_bytes())
+    assert (
+        metadata["table_sha256"] == hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    )
+    assert metadata["source_sha256"] == {str(key): value for key, value in PINS.items()}
+    assert metadata["tree_assigned_conifers"] == list(CONIFER_TAXA)
+    assert metadata["tree_assigned_broadleaved_trees"] == list(BROADLEAVED_TREE_TAXA)
+    assert (
+        metadata["target_window_rows"] == 150 and metadata["unique_grid_windows"] == 50
+    )
+    assert (
+        len({(row["landclim_grid_record_id"], row["time_start_bp"]) for row in rows})
+        == 50
+    )
+    before = next(
+        row for row in rows if row["landclim_record_id"] == "937075:779:10200-10700-bp"
+    )
+    after = next(
+        row for row in rows if row["landclim_record_id"] == "937075:779:9700-10200-bp"
+    )
+    assert float(after["source_tree_shrub_cover_percent"]) > float(
+        before["source_tree_shrub_cover_percent"]
+    )
+    assert float(after["tree_assigned_cover_percent"]) < float(
+        before["tree_assigned_cover_percent"]
+    )
+    page = (path.parent / "index.md").read_text(encoding="utf-8")
+    assert "(vegetation-proxy-values.csv)" in page
+    assert "(vegetation-proxy-values.metadata.json)" in page
+    assert "not independent grid observations" in " ".join(page.split())
+
+
+def test_published_proxy_export_replays_pinned_source(
+    retained: tuple[list[dict[str, Any]], dict[str, dict[str, Any]]],
+) -> None:
+    _assert_published_proxy_export(retained)
+
+
+def test_proxy_export_refuses_ambiguous_or_missing_owner_and_window(
+    retained: tuple[list[dict[str, Any]], dict[str, dict[str, Any]]],
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_vegetation_proxy_export import (
+        build_rows,
+    )
+
+    rows, source = retained
+    features = [{"properties": value} for value in source.values()]
+    product = {"rows": rows}
+    assert len(build_rows(product, {"features": features})) == 150
+    with pytest.raises(ValueError, match="Duplicate target/window"):
+        build_rows({"rows": [*rows, rows[0]]}, {"features": features})
+    with pytest.raises(ValueError, match="roster is incomplete"):
+        build_rows({"rows": rows[:-1]}, {"features": features})
+    changed = deepcopy(rows)
+    changed[0]["landclim_record_id"] = "missing-source"
+    with pytest.raises(ValueError, match="unavailable LandClim"):
+        build_rows({"rows": changed}, {"features": features})
+    changed = deepcopy(rows)
+    changed[0]["forest_cover"] += 1
+    with pytest.raises(ValueError, match="display and source proxy"):
+        build_rows({"rows": changed}, {"features": features})
+    with pytest.raises(ValueError, match="Duplicate LandClim"):
+        build_rows(product, {"features": [*features, features[0]]})
+
+
+def test_proxy_export_refuses_changed_pinned_source(tmp_path: Path) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_vegetation_proxy_export import (
+        PRODUCT,
+        render,
+    )
+
+    path = tmp_path / PRODUCT
+    path.parent.mkdir(parents=True)
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="source identity differs"):
+        render(tmp_path)
