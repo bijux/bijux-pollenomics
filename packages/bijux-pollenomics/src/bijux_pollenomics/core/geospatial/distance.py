@@ -96,7 +96,11 @@ def haversine_km(
     latitude_b: float,
     longitude_b: float,
 ) -> float:
-    """Return the great-circle distance between two latitude/longitude points."""
+    """Return a great-circle distance on the declared mean-radius sphere.
+
+    Valid latitude/longitude inputs are assumed; this is not an ellipsoidal
+    WGS84 inverse or a source-coordinate admission check.
+    """
     latitude_delta = radians(latitude_b - latitude_a)
     longitude_delta = radians(longitude_b - longitude_a)
     latitude_a_radians = radians(latitude_a)
@@ -110,4 +114,10 @@ def haversine_km(
         * sin_longitude
         * sin_longitude
     )
+    # For valid spherical coordinates the exact haversine is in [0, 1];
+    # rounding at the antipode can put its computed value just outside it.
+    if arc > 1.0:
+        arc = 1.0
+    elif arc < 0.0:
+        arc = 0.0
     return 2.0 * EARTH_RADIUS_KM * asin(sqrt(arc))
