@@ -7,6 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.sead.catalog.discovery_temporal import (
+    unresolved_discovery_semantics,
+)
 from bijux_pollenomics.collection.sources.sead.collection.repository_surfaces import (
     SEAD_REPOSITORY_SURFACE_PATHS,
     RepositorySurfaceCandidate,
@@ -245,6 +248,8 @@ def test_cross_format_validation_requires_direct_uuid_reconciliation(
                                 "record_id": "1",
                                 "site_uuid": site_uuid,
                                 "country": "Sweden",
+                                "name": "Site 1",
+                                "source_url": "https://example.org/1",
                             },
                         }
                     ],
@@ -312,6 +317,15 @@ def test_cross_format_validation_requires_direct_uuid_reconciliation(
                         "properties": {
                             "record_id": "1:unresolved:discovery",
                             "site_uuid": site_uuid,
+                            "country": "Sweden",
+                            "name": "Site 1",
+                            "source_url": "https://example.org/1",
+                            "record_count": 1,
+                            "time_start_bp": None,
+                            "time_end_bp": None,
+                            "time_mean_bp": None,
+                            "time_label": "",
+                            "temporal_semantics": unresolved_discovery_semantics("1"),
                         },
                     }
                 ],

@@ -115,6 +115,8 @@ Before a candidate discovery surface is published, its feature IDs are checked
 against the Swedish temporal records and the site registry. Each linked temporal
 record contributes one discovery ID; a site without linked records contributes
 one unresolved ID. Duplicate, missing and substituted feature IDs are refused.
+Each feature's site and temporal payload must also match its named normalized
+source; an unresolved fallback must retain its complete unresolved posture.
 This establishes correspondence with the selected source surfaces, not the
 scientific validity of their chronology.
 

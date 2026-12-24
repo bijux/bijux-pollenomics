@@ -14,10 +14,8 @@ from .contract import (
     RepositorySurfaceCandidate,
     file_sha256,
 )
-from .identity import (
-    validate_discovery_surface_identities,
-    validate_normalized_surface_identities,
-)
+from .discovery_identity import validate_discovery_surface_identities
+from .identity import validate_normalized_surface_identities
 from .lineage import json_object as json_object
 from .lineage import validate_normalized_lineage as validate_normalized_lineage
 

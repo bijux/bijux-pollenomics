@@ -11,9 +11,9 @@ import json
 from pathlib import Path
 
 from .....core.files import write_json
-from .....core.temporal_semantics import build_temporal_semantics
 from ....contracts.models import ContextPointRecord
 from ....exports.context_points import write_context_points_geojson
+from .discovery_temporal import unresolved_discovery_semantics
 
 DISCOVERY_LAYER_KEY = "sweden-archaeology-site-discovery"
 DISCOVERY_LAYER_LABEL = "Sweden archaeology site discovery"
@@ -329,21 +329,7 @@ def _map_records_for_site(
             )
             for item in chronology
         ]
-    semantics = build_temporal_semantics(
-        source_family="sead",
-        evidence_class="sead_site_inventory",
-        precision_posture="no_linked_numeric_chronology",
-        comparability_posture="unresolved",
-        time_start_bp=None,
-        time_end_bp=None,
-        summary_label="Chronology unresolved in repository sources",
-        comparison_note=(
-            "This site remains discoverable but cannot participate in numeric time filtering "
-            "until linked chronology is available."
-        ),
-        provenance_locator=f"site/{site.record_id}",
-        uncertainty_notes=("No linked numeric SEAD chronology was captured.",),
-    ).as_dict()
+    semantics = unresolved_discovery_semantics(site.record_id)
     return [
         ContextPointRecord(
             source="SEAD",

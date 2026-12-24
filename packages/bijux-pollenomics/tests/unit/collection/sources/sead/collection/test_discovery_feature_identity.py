@@ -4,11 +4,17 @@ from collections.abc import Sequence
 from copy import deepcopy
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from bijux_pollenomics.collection.sources.sead.collection.repository_surfaces.identity import (
+from bijux_pollenomics.collection.sources.sead.catalog.discovery_temporal import (
+    unresolved_discovery_semantics,
+)
+from bijux_pollenomics.collection.sources.sead.collection.repository_surfaces.discovery_identity import (
     validate_discovery_surface_identities,
+)
+from bijux_pollenomics.collection.sources.sead.collection.repository_surfaces.identity import (
     validate_normalized_surface_identities,
 )
 
@@ -35,10 +41,79 @@ def test_discovery_reconciles_temporal_features_and_undated_fallback(
         {"site_id": "1", "site_uuid": FIRST},
         {"site_id": "2", "site_uuid": SECOND},
     ]
-    valid = [
-        {"properties": {"record_id": "1:dating:7:discovery", "site_uuid": FIRST}},
-        {"properties": {"record_id": "1:dating:8:discovery", "site_uuid": FIRST}},
-        {"properties": {"record_id": "2:unresolved:discovery", "site_uuid": SECOND}},
+    site_features: list[dict[str, Any]] = [
+        {
+            "geometry": None,
+            "properties": {
+                "record_id": site_id,
+                "site_uuid": site_uuid,
+                "country": "Sweden",
+                "name": f"Site {site_id}",
+                "source_url": f"https://example.org/{site_id}",
+            },
+        }
+        for site_id, site_uuid in (("1", FIRST), ("2", SECOND))
+    ]
+    temporal_features: list[dict[str, Any]] = [
+        {
+            "properties": {
+                "record_id": f"1:dating:{number}",
+                "record_count": 1,
+                "time_start_bp": number * 100,
+                "time_end_bp": number * 100,
+                "time_mean_bp": number * 100,
+                "time_label": f"{number * 100} BP",
+                "temporal_semantics": {
+                    "comparability_posture": "numeric_interval_with_caveat"
+                },
+            }
+        }
+        for number in (7, 8)
+    ]
+    (tmp_path / "normalized/nordic_environmental_sites.geojson").write_text(
+        json.dumps({"features": site_features}), encoding="utf-8"
+    )
+    (tmp_path / "normalized/nordic_temporal_evidence.geojson").write_text(
+        json.dumps({"features": temporal_features}), encoding="utf-8"
+    )
+    shared = {
+        key: site_features[0]["properties"][key]
+        for key in ("country", "name", "source_url", "site_uuid")
+    }
+    fallback = {
+        key: site_features[1]["properties"][key]
+        for key in ("country", "name", "source_url", "site_uuid")
+    }
+    valid: list[dict[str, Any]] = [
+        {
+            "geometry": None,
+            "properties": {
+                **shared,
+                **temporal_features[0]["properties"],
+                "record_id": "1:dating:7:discovery",
+            },
+        },
+        {
+            "geometry": None,
+            "properties": {
+                **shared,
+                **temporal_features[1]["properties"],
+                "record_id": "1:dating:8:discovery",
+            },
+        },
+        {
+            "geometry": None,
+            "properties": {
+                **fallback,
+                "record_id": "2:unresolved:discovery",
+                "record_count": 1,
+                "time_start_bp": None,
+                "time_end_bp": None,
+                "time_mean_bp": None,
+                "time_label": "",
+                "temporal_semantics": unresolved_discovery_semantics("2"),
+            },
+        },
     ]
 
     def check(features: Sequence[object]) -> None:
@@ -67,6 +142,29 @@ def test_discovery_reconciles_temporal_features_and_undated_fallback(
     substituted[1]["properties"]["record_id"] = "1:dating:9:discovery"
     with pytest.raises(ValueError, match="discovery.*differ"):
         check(substituted)
+    swap = deepcopy(valid)
+    swap[0]["properties"]["record_id"], swap[1]["properties"]["record_id"] = (
+        swap[1]["properties"]["record_id"],
+        swap[0]["properties"]["record_id"],
+    )
+    with pytest.raises(ValueError, match="temporal payload differs"):
+        check(swap)
+    wrong_country = deepcopy(valid)
+    wrong_country[0]["properties"]["country"] = "Finland"
+    with pytest.raises(ValueError, match="site payload differs"):
+        check(wrong_country)
+    false_fallback = deepcopy(valid)
+    false_fallback[2]["properties"]["temporal_semantics"]["comparability_posture"] = (
+        "numeric_interval"
+    )
+    with pytest.raises(ValueError, match="unresolved fallback differs"):
+        check(false_fallback)
+    false_window = deepcopy(valid)
+    false_window[2]["properties"]["temporal_semantics"]["temporal_window_key"] = (
+        "recent_historical"
+    )
+    with pytest.raises(ValueError, match="unresolved fallback differs"):
+        check(false_window)
 
     temporal = tmp_path / "normalized/nordic_temporal_evidence.csv"
     temporal.write_text(
@@ -156,3 +254,42 @@ def test_retained_discovery_refuses_same_site_feature_replacement() -> None:
         pytest.fail("retained discovery has no site with multiple temporal features")
     with pytest.raises(ValueError, match="discovery feature IDs repeat"):
         check(duplicate)
+    wrong_country = list(features)
+    wrong_country[0] = deepcopy(features[0])
+    wrong_country[0]["properties"]["country"] = "Finland"
+    with pytest.raises(ValueError, match="site payload differs"):
+        check(wrong_country)
+    source_positions: dict[str, int] = {}
+    swapped = list(features)
+    for position, feature in enumerate(features):
+        properties = feature["properties"]
+        site = properties["record_id"].split(":", 1)[0]
+        other = source_positions.get(site)
+        if other is not None and (
+            features[other]["properties"]["time_start_bp"],
+            features[other]["properties"]["time_end_bp"],
+        ) != (properties["time_start_bp"], properties["time_end_bp"]):
+            swapped[other] = deepcopy(features[other])
+            swapped[position] = deepcopy(feature)
+            left = swapped[other]["properties"]
+            right = swapped[position]["properties"]
+            left["record_id"], right["record_id"] = (
+                right["record_id"],
+                left["record_id"],
+            )
+            break
+        source_positions[site] = position
+    else:
+        pytest.fail("retained discovery has no differing same-site intervals")
+    with pytest.raises(ValueError, match="temporal payload differs"):
+        check(swapped)
+    fallback_index = next(
+        i
+        for i, feature in enumerate(features)
+        if feature["properties"]["record_id"].endswith(":unresolved:discovery")
+    )
+    false_fallback = list(features)
+    false_fallback[fallback_index] = deepcopy(features[fallback_index])
+    false_fallback[fallback_index]["properties"]["time_start_bp"] = 100
+    with pytest.raises(ValueError, match="unresolved fallback differs"):
+        check(false_fallback)
