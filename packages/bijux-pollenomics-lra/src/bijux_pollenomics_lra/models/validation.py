@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence, Set
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import Any, cast
@@ -538,8 +538,10 @@ def _refuse_lost_pollen_support(values: object, name: str) -> None:
             finite_number(value, name)
 
 
-def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
-    """Refuse known integer observations changed by binary64 conversion."""
+def _refuse_inexact_integer_counts(
+    values: Iterable[object], name: str, *, kind: str = "count"
+) -> None:
+    """Refuse integer sample values changed by binary64 conversion."""
     for value in values:
         if type(value) in (str, bytes, np.str_, np.bytes_, Decimal):
             try:
@@ -573,8 +575,25 @@ def _refuse_inexact_integer_counts(values: Iterable[object], name: str) -> None:
                 exact = False
             if not exact:
                 raise ValidationError(
-                    f"{name} integer count is not exactly representable as a float"
+                    f"{name} integer {kind} is not exactly representable as a float"
                 )
+
+
+def _admit_sample_scalars(values: Iterable[object], name: str) -> None:
+    """Require scalar types whose original numeric value can be inspected."""
+    for value in values:
+        if isinstance(value, (bool, np.bool_)):
+            raise ValidationError(f"{name} must contain numbers, excluding booleans")
+        if type(value) in (int, float, str, bytes, Decimal, Fraction):
+            continue
+        if (
+            isinstance(value, (np.integer, np.floating, np.str_, np.bytes_))
+            and type(value) is value.dtype.type
+        ):
+            continue
+        if isinstance(value, int):
+            raise ValidationError(f"{name} integer is not exactly representable")
+        raise ValidationError(f"{name} contains an unsupported numeric scalar type")
 
 
 def sample_counts(
@@ -583,6 +602,15 @@ def sample_counts(
 ) -> tuple[np.ndarray, list[str], float]:
     """Extract one age/depth-prefixed pollen sample.
 
+    Data frames preserve taxon column labels; series and other ordered
+    iterables use positional taxon identities. Text and mappings are not
+    sample containers, even when their characters or keys are numeric.
+    Scalars may be built-in integers, floats, numeric text or bytes, Decimal,
+    Fraction, or native NumPy integer, floating and text scalars. Opaque
+    float-convertible objects are refused because their source precision and
+    sign cannot be established. Nonzero values lost to binary64 zero and
+    integer counts changed by conversion are refused. Boolean, complex,
+    nonfinite and negative count values are not admitted.
     Returns ``(counts, taxa, sample_coordinate)``.
     """
     if isinstance(frame_or_vector, pd.DataFrame):
@@ -596,13 +624,25 @@ def sample_counts(
         source_counts = _snapshot_scalar_arrays(
             table.iloc[:, 1:].to_numpy(dtype=object).reshape(-1).tolist(), name
         )
+        source_coordinate = _snapshot_scalar_arrays([table.iat[0, 0]], name)[0]
+        _admit_sample_scalars(source_counts, name)
+        _admit_sample_scalars([source_coordinate], f"{name} coordinate")
         _refuse_inexact_integer_counts(source_counts, name)
+        _refuse_inexact_integer_counts(
+            [source_coordinate], f"{name} coordinate", kind="coordinate"
+        )
         taxa = _taxon_labels(table.columns[1:])
-        coordinate = finite_number(table.iat[0, 0], f"{name} coordinate")
+        coordinate = finite_number(source_coordinate, f"{name} coordinate")
         counts = vector(source_counts, name, nonnegative=True)
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_counts, name)
     else:
+        if isinstance(
+            frame_or_vector, (str, bytes, bytearray, memoryview, Mapping, Set)
+        ):
+            raise ValidationError(
+                f"{name} must be an ordered sample, not text, bytes, a mapping or a set"
+            )
         source_vector: Any
         if isinstance(frame_or_vector, np.ndarray):
             source_vector = frame_or_vector.copy()
@@ -619,6 +659,10 @@ def sample_counts(
                     f"{name} must be a non-empty one-dimensional vector"
                 ) from None
         if not isinstance(source_vector, np.ndarray) or source_vector.ndim == 1:
+            _admit_sample_scalars(source_vector, name)
+            _refuse_inexact_integer_counts(
+                source_vector[:1], f"{name} coordinate", kind="coordinate"
+            )
             _refuse_inexact_integer_counts(source_vector[1:], name)
         values = vector(source_vector, name)
         if len(values) < 2:
@@ -626,6 +670,8 @@ def sample_counts(
                 f"{name} must contain a coordinate and at least one taxon"
             )
         coordinate = finite_number(values[0], f"{name} coordinate")
+        if coordinate == 0:
+            _refuse_lost_pollen_support(source_vector[:1], f"{name} coordinate")
         counts = vector(values[1:], name, nonnegative=True)
         if np.any(counts == 0):
             _refuse_lost_pollen_support(source_vector[1:], name)

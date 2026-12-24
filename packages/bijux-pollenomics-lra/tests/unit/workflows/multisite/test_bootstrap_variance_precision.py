@@ -13,6 +13,12 @@ from bijux_pollenomics_lra.models.publication import (
 from bijux_pollenomics_lra.models.results import MultisiteRevealsResult
 
 
+def _constant_deposition(*_args: object, stable_peatland: bool) -> np.ndarray:
+    """Keep geometry fixed while checking the historical profile selection."""
+    assert stable_peatland is False
+    return np.ones(2)
+
+
 def _run(second_count: int) -> MultisiteRevealsResult:
     """Run two equal-geometry sites with explicitly alternating site draws."""
     inputs = MultisiteRevealsInput(
@@ -52,7 +58,7 @@ def test_near_equal_site_draws_expose_source_variance_cancellation(
         pytest.skip("Control requires IEEE binary64 precision")
     monkeypatch.setattr(
         "bijux_pollenomics_lra.workflows.multisite.publication_deposition",
-        lambda *_args: np.ones(2),
+        _constant_deposition,
     )
     result = _run(100_000_001)
     repeated = _run(100_000_001)
@@ -76,7 +82,7 @@ def test_identical_site_draws_have_no_observed_variation(
     """Identical input sites give a constant draw and zero source variance."""
     monkeypatch.setattr(
         "bijux_pollenomics_lra.workflows.multisite.publication_deposition",
-        lambda *_args: np.ones(2),
+        _constant_deposition,
     )
     result = _run(100_000_000)
     draws = result.regional_cover_draws["recent"]
