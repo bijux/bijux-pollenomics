@@ -1024,7 +1024,7 @@
   "comparison": "0\u2013100 BP minus 100\u2013350 BP",
   "direction_owner_sha256": {
     "joint_directions.py": "a8593e5528f01aa8b097edf404d54eeb625136eb99db9ef423b25df6c5a82524",
-    "joint_directions_publication.py": "1c3cd6332c123001f1c49baf470c08d67406232de6bd3eb5893935fe27258657"
+    "joint_directions_publication.py": "8fa0098424223934fe5de12d7ece0c23b955c51b056724f386fdfc2941f19a15"
   },
   "joint_uncertainty": "unavailable; statistical direction not established",
   "published_source_sha256": {

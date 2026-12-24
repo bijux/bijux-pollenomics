@@ -239,6 +239,7 @@ def _map(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def main() -> None:
+    """Publish the source-bound comparison to a new output directory."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
