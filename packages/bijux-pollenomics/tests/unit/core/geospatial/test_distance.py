@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from pyproj import Geod
 import pytest
 
@@ -40,6 +42,14 @@ def test_spherical_distance_matches_independent_geodesic(
     )
     assert distance == pytest.approx(expected_m / 1000, abs=0.00025)
     assert reverse == pytest.approx(distance, abs=0.00025)
+
+
+def test_spherical_helper_does_not_admit_or_validate_invalid_coordinates() -> None:
+    assert math.isnan(
+        haversine_km(latitude_a=math.nan, longitude_a=0, latitude_b=0, longitude_b=0)
+    )
+    with pytest.raises(ValueError):
+        haversine_km(latitude_a=math.inf, longitude_a=0, latitude_b=0, longitude_b=0)
 
 
 def test_haversine_km_is_zero_for_identical_points() -> None:
