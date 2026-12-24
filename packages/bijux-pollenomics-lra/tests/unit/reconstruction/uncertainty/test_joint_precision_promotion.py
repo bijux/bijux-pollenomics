@@ -46,3 +46,25 @@ def test_binary16_site_draws_remain_distinct_after_pooling() -> None:
         taxon_measured=np.ones((2, 2), dtype=bool),
     )
     np.testing.assert_array_equal(reversed_result.cover_draws, expected)
+
+
+def test_wider_joint_input_retains_its_calculation_dtype() -> None:
+    if np.finfo(np.longdouble).eps >= np.finfo(np.float64).eps:
+        pytest.skip("host longdouble has no extra precision")
+    counts = np.array([[1024, 1024], [1024, 1024]], dtype=np.float16)
+    deposition = np.ones((2, 2), dtype=np.longdouble)
+    ppe = np.ones((2, 2), dtype=np.float16)
+    indices = np.array([[0, 1], [0, 1]])
+    draws = np.stack([counts, counts]).astype(np.float16)
+    draws[1, 0] = [1025, 1023]
+    result = joint_site_cover_draws(
+        counts,
+        deposition,
+        indices,
+        draws,
+        ppe,
+        taxon_measured=np.ones((2, 2), dtype=bool),
+    )
+    assert result.cover_draws.dtype == np.dtype(np.longdouble)
+    assert result.cover_draws[1, 0] == np.longdouble(2049) / np.longdouble(4096)
+    assert result.covariance_status == "floating_point_unverified"
