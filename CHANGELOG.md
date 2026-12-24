@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2227](https://github.com/bijux/bijux-pollenomics/pull/2227) — laminar covariance proof boundary
+
+- Specify the finite-forest premises and missing real-geometry foundations for a kernel-checked Gram witness.
+- Complete [#2185](https://github.com/bijux/bijux-pollenomics/issues/2185) using its documented foundation-boundary outcome; do not claim a Lean proof or consumer bridge.
+
 ### [#2226](https://github.com/bijux/bijux-pollenomics/pull/2226) — unambiguous LRA checksum inventories
 
 - Reject duplicate JSON keys and non-integer, negative or Boolean byte counts in output checksum inventories.
