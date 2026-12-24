@@ -3710,7 +3710,7 @@
         "evidence_pins": [
           {
             "path": "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/report.json",
-            "sha256": "6c174ccf083ce86557c6c9dd196f5e0b7d245ad419cef0b7dea5f0ac5d977315"
+            "sha256": "5da016888824de1d729032879e2247da92d036c0a687a864a543bf0208954bb8"
           },
           {
             "path": "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/trace-index.json",

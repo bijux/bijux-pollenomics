@@ -119,3 +119,59 @@ def test_changed_population_source_or_scientific_promotion_refuses(case: str) ->
         authority["actual_exit"] = False
     with pytest.raises(ReportRebuildError):
         GUARD["validate_products"](report, index, authority)
+
+
+def test_portable_references_do_not_require_private_objects(tmp_path: Path) -> None:
+    from shutil import copyfile
+
+    reports = []
+    entries = {
+        name: InventoryEntry(name, "file", row["bytes"], row["sha256"], row["sha256"])
+        for name, row in GUARD["PINS"].items()
+        if name.startswith(GUARD["PREFIX"])
+    }
+    owners = [
+        {
+            "owner_id": GUARD["OWNER"],
+            "role": "retained_source",
+            "paths": [GUARD["PREFIX"] + name for name in GUARD["PRODUCTS"]],
+        }
+    ]
+    for root in (tmp_path / "first", tmp_path / "different" / "second"):
+        for name in GUARD["PINS"]:
+            destination = root / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(REPOSITORY / name, destination)
+        _, evidence = GUARD["validated_author_analytical_capture"](
+            root, entries, owners
+        )
+        assert evidence["private_trace_payloads_read"] == 0
+        report = json.loads((root / GUARD["PREFIX"] / "report.json").read_bytes())
+        for name in ("original_reference", "raw_diagnostics_reference"):
+            reference = report[name]
+            assert reference["retention_key"] == "sha256:" + reference["sha256"]
+            assert reference["access"] == "not_publicly_available"
+            assert reference["retention"] == "recorded_outside_git"
+            assert "path" not in reference
+        reports.append(report)
+    assert reports[0] == reports[1]
+
+
+@pytest.mark.parametrize("mutation", ["path", "digest", "access", "retention", "size"])
+def test_portable_reference_rejects_misleading_identity_or_access(
+    mutation: str,
+) -> None:
+    report, index, authority = deepcopy(publication())
+    ref = report["raw_diagnostics_reference"]
+    if mutation == "path":
+        ref["path"] = "/local/diagnostics.json"
+    elif mutation == "digest":
+        ref["sha256"] = "0" * 64
+    elif mutation == "access":
+        ref["access"] = "public_download"
+    elif mutation == "retention":
+        ref["retention"] = "available_locally"
+    else:
+        ref["bytes"] += 1
+    with pytest.raises(ReportRebuildError):
+        GUARD["validate_products"](report, index, authority)

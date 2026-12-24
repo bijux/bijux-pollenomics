@@ -13,15 +13,19 @@
     "training_protocol_sha256": "7953aec717a0bf440eca6d26e5c4d9bca03e3d783a005ab311f09d3d9b4db4dd"
   },
   "original_reference": {
+    "access": "not_publicly_available",
     "bytes": 1116,
-    "path": "/Users/bijan/bijux/bijux-pollenomics/artifacts/science/author-love-analytical-cohort-execution/native/products/report.json",
+    "retention": "recorded_outside_git",
+    "retention_key": "sha256:8ee6895e658235e6f0b140781ee4e34c1b9d02f0d3d9919170c78e7250a1319f",
     "sha256": "8ee6895e658235e6f0b140781ee4e34c1b9d02f0d3d9919170c78e7250a1319f"
   },
   "prediction_compositions_admitted": false,
   "protocol_sha256": "17a56327cab995eb3f44b3c2fd03a68d0de31261c87d13d0a236bf3d5ba55b89",
   "raw_diagnostics_reference": {
+    "access": "not_publicly_available",
     "bytes": 332259,
-    "path": "/Users/bijan/bijux/bijux-pollenomics/artifacts/science/author-love-analytical-cohort-execution/native/products/analytical-diagnostics.json",
+    "retention": "recorded_outside_git",
+    "retention_key": "sha256:d1224689e66220c50182a819ddde14e6ba5d09f4f009c777128ceefab6382fc1",
     "sha256": "d1224689e66220c50182a819ddde14e6ba5d09f4f009c777128ceefab6382fc1"
   },
   "request_joins": [
