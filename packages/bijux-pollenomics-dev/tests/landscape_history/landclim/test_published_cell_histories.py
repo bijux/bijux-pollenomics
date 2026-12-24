@@ -88,3 +88,36 @@ def test_detects_source_fixture_mutation_after_loading(
     monkeypatch.setattr(module, "load_cells", load_then_mutate)
     with pytest.raises(ValueError, match="Source changed while calculating"):
         module.histories(root)
+
+
+def test_grid_932_raw_source_has_one_missing_and_24_older_windows() -> None:
+    """Check the full native window roster rather than inferring a 16-window subset."""
+    from collections import Counter
+    import csv
+    from io import TextIOWrapper
+    from zipfile import ZipFile
+
+    from bijux_pollenomics.collection.sources.landclim.quality import (
+        landclim_ii_quality_lookup,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    quality = landclim_ii_quality_lookup(
+        root / "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx"
+    )["932"]
+    assert Counter(quality.values()) == {"low": 24, "no_pollen_data": 1}
+    assert [
+        window for window, value in quality.items() if value == "no_pollen_data"
+    ] == ["0-100 BP"]
+    with ZipFile(root / "data/landclim/raw/landclim_ii_reveals_results.zip") as archive:
+        means = [
+            name
+            for name in archive.namelist()
+            if name.startswith("LANDCLIMII.RV.means.JUN2021/TW")
+            and name.endswith(".csv")
+        ]
+        assert len(means) == 25
+        for name in means:
+            with archive.open(name) as raw:
+                rows = csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig"))
+                assert sum(row["LCGRID_ID"] == "932" for row in rows) == 1
