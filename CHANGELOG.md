@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2244](https://github.com/bijux/bijux-pollenomics/pull/2244) — SEAD discovery feature identity
+
+- Reconcile discovery feature identities, ownership and temporal or fallback payloads with normalized source records before publication.
+- Complete [#1639](https://github.com/bijux/bijux-pollenomics/issues/1639); reject substitutions without relying on totals alone.
+
 ### [#2243](https://github.com/bijux/bijux-pollenomics/pull/2243) — spherical antipodal distance
 
 - Bound the spherical distance calculation at antipodal precision limits while preserving its existing model.

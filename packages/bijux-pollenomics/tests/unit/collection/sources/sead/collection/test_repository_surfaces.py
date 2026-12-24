@@ -7,6 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.sead.catalog.discovery_temporal import (
+    unresolved_discovery_semantics,
+)
 from bijux_pollenomics.collection.sources.sead.collection.repository_surfaces import (
     SEAD_REPOSITORY_SURFACE_PATHS,
     RepositorySurfaceCandidate,
@@ -225,20 +228,28 @@ def test_cross_format_validation_requires_direct_uuid_reconciliation(
     for directory in (normalized, derived, review):
         directory.mkdir(parents=True)
     for stem in ("nordic_environmental_sites", "nordic_temporal_evidence"):
+        temporal = stem == "nordic_temporal_evidence"
         (normalized / f"{stem}.csv").write_text(
-            f"record_id,site_uuid\n1,{site_uuid}\n", encoding="utf-8"
+            "record_id,site_uuid,country\n"
+            + ("" if temporal else f"1,{site_uuid},Sweden\n"),
+            encoding="utf-8",
         )
         (normalized / f"{stem}.geojson").write_text(
             json.dumps(
                 {
                     "type": "FeatureCollection",
-                    "features": [
+                    "features": []
+                    if temporal
+                    else [
                         {
                             "type": "Feature",
                             "geometry": None,
                             "properties": {
                                 "record_id": "1",
                                 "site_uuid": site_uuid,
+                                "country": "Sweden",
+                                "name": "Site 1",
+                                "source_url": "https://example.org/1",
                             },
                         }
                     ],
@@ -306,6 +317,15 @@ def test_cross_format_validation_requires_direct_uuid_reconciliation(
                         "properties": {
                             "record_id": "1:unresolved:discovery",
                             "site_uuid": site_uuid,
+                            "country": "Sweden",
+                            "name": "Site 1",
+                            "source_url": "https://example.org/1",
+                            "record_count": 1,
+                            "time_start_bp": None,
+                            "time_end_bp": None,
+                            "time_mean_bp": None,
+                            "time_label": "",
+                            "temporal_semantics": unresolved_discovery_semantics("1"),
                         },
                     }
                 ],
