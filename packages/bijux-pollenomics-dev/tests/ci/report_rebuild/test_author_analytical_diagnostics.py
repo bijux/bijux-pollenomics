@@ -157,13 +157,17 @@ def test_portable_references_do_not_require_private_objects(tmp_path: Path) -> N
     assert reports[0] == reports[1]
 
 
-@pytest.mark.parametrize("mutation", ["path", "digest", "access", "retention", "size"])
+@pytest.mark.parametrize(
+    "mutation", ["path", "digest", "access", "retention", "size", "schema"]
+)
 def test_portable_reference_rejects_misleading_identity_or_access(
     mutation: str,
 ) -> None:
     report, index, authority = deepcopy(publication())
     ref = report["raw_diagnostics_reference"]
-    if mutation == "path":
+    if mutation == "schema":
+        report["schema_version"] = "author-love-analytical-publication.v1"
+    elif mutation == "path":
         ref["path"] = "/local/diagnostics.json"
     elif mutation == "digest":
         ref["sha256"] = "0" * 64

@@ -1319,7 +1319,7 @@
       "status": "invalid_composition"
     }
   ],
-  "schema_version": "author-love-analytical-publication.v1",
+  "schema_version": "author-love-analytical-publication.v2",
   "scientific_source_refs": {
     "reports/science/author-love-analytical-diagnostics/protocol.json": {
       "bytes": 28142,

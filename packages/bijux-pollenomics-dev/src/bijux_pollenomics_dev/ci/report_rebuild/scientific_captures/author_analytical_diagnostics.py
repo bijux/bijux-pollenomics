@@ -74,7 +74,7 @@ SCIENTIFIC_SOURCES = {
 }
 PINS = {
     "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/report.json": {
-        "sha256": "5da016888824de1d729032879e2247da92d036c0a687a864a543bf0208954bb8",
+        "sha256": "401e1bba84d70fe950269ce251742191b36522612faf84a559d180eb40aa9c36",
         "bytes": 56654,
     },
     "docs/report/pollen-reconstruction/author-lra-constrained/analytical-diagnostics/trace-index.json": {
@@ -124,7 +124,7 @@ def validate_products(
         "independent negative-diagnostic admission required",
     )
     require(
-        report["schema_version"] == "author-love-analytical-publication.v1"
+        report["schema_version"] == "author-love-analytical-publication.v2"
         and report["source_candidate"]
         == authority["candidate"]
         == authority["source_epoch"]
