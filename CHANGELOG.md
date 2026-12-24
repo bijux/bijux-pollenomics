@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2239](https://github.com/bijux/bijux-pollenomics/pull/2239) — held-out LOVE identities
+
+- Preserve declared ring geometry and the shared calendar/calibrated age vocabulary in held-out LOVE reconstruction.
+- Complete [#1397](https://github.com/bijux/bijux-pollenomics/issues/1397); bind extracted results to the verified request and product identity.
+
 ### [#2238](https://github.com/bijux/bijux-pollenomics/pull/2238) — LRA publication axis labels
 
 - Refuse collisions between taxon names and serialized axis labels in multisite and LOVE outputs.
