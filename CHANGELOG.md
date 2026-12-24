@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2233](https://github.com/bijux/bijux-pollenomics/pull/2233) — pollen resampling support
+
+- Preserve declared pollen support and consistent endpoint probabilities during multinomial sampling and validation.
+- Complete [#1220](https://github.com/bijux/bijux-pollenomics/issues/1220); refuse unsafe historical denominators instead of producing percentages above 100.
+
 ### [#2232](https://github.com/bijux/bijux-pollenomics/pull/2232) — portable analytical diagnostic references
 
 - Identify retained analytical diagnostics by content digest, size and explicit access status instead of workstation paths.
