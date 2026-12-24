@@ -16,7 +16,9 @@ from typing import Any
 import numpy as np
 
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
-from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
+from bijux_pollenomics.analysis.lra.inputs.lock_custody import (
+    validate_historical_request,
+)
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics.analysis.lra_validation.metrics import (
     hellinger_distance,
@@ -30,6 +32,10 @@ from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
 )
 from bijux_pollenomics_lra.reconstruction.regional import reveals_cover
 
+ARCHIVED_LOCK = Path(
+    "data/provenance/dependency-locks/"
+    "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
+)
 HERE = Path(__file__).resolve().parent
 PROTOCOL_SHA = "79af5e7a8b58df8affc2204192b57590e562cec145de878ad6c75c819738255b"
 SUMMARY_SHA = "2e4068fdbddd5db6c5b86c212704d4639ccf3e86e3ba891b9e70242b94cb7678"
@@ -129,7 +135,11 @@ def _compute(
 
 def _refusal(request: dict[str, Any], root: Path, expected: str) -> None:
     try:
-        validate_request(request, input_root=root)
+        validate_historical_request(
+            request,
+            input_root=root,
+            archived_lock=ARCHIVED_LOCK,
+        )
     except LRARefusal as error:
         if error.reason_code == expected:
             return
@@ -498,8 +508,16 @@ def verify(input_root: Path, *, ordered_output: Path | None = None) -> dict[str,
     read_lra_product(five, expected_manifest_sha256=FIVE_MANIFEST)
     request_two = json.loads((two / "request.json").read_bytes())
     request_five = json.loads((five / "request.json").read_bytes())
-    validate_request(request_two, input_root=input_root)
-    validate_request(request_five, input_root=input_root)
+    validate_historical_request(
+        request_two,
+        input_root=input_root,
+        archived_lock=ARCHIVED_LOCK,
+    )
+    validate_historical_request(
+        request_five,
+        input_root=input_root,
+        archived_lock=ARCHIVED_LOCK,
+    )
     _check_parameters(input_root, request_two, request_five)
     if (
         request_two["taxa"] != protocol["panels"]["two"]

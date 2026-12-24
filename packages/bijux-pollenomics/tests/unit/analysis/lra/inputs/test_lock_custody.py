@@ -122,3 +122,31 @@ def test_persistent_archive_mutation_during_validation_is_refused(
     monkeypatch.setattr(lock_custody, "validate_request", mutate_after_current)
     with pytest.raises(LRARefusal, match="dependency_lock"):
         prepare_current_request(historical, input_root=tmp_path, archived_lock=archive)
+
+
+def test_historical_validation_never_rebinds_current_execution(tmp_path: Path) -> None:
+    historical = request_fixture(tmp_path)
+    lock = next(
+        row for row in historical["evidence"] if row["role"] == "dependency_lock"
+    )
+    archive = tmp_path / "retained.lock"
+    archive.write_bytes((tmp_path / lock["path"]).read_bytes())
+    lock["path"] = "uv.lock"
+    original = deepcopy(historical)
+    # Historical validation must not depend on a current lock at all.
+    lock_custody.validate_historical_request(
+        historical, input_root=tmp_path, archived_lock=archive
+    )
+    assert historical == original
+    with pytest.raises(LRARefusal, match="dependency_lock"):
+        validate_request(historical, input_root=tmp_path)
+    archive.write_bytes(b"altered")
+    with pytest.raises(LRARefusal, match="dependency_lock"):
+        lock_custody.validate_historical_request(
+            historical, input_root=tmp_path, archived_lock=archive
+        )
+    archive.unlink()
+    with pytest.raises(LRARefusal, match="dependency_lock"):
+        lock_custody.validate_historical_request(
+            historical, input_root=tmp_path, archived_lock=archive
+        )

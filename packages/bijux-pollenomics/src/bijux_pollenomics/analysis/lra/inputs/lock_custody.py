@@ -30,6 +30,30 @@ class LockCustody:
         return json.loads(self.current_request_json)
 
 
+def _retained_request(
+    historical: Mapping[str, object], *, root: Path, archived_lock: Path
+) -> dict[str, Any]:
+    retained = json.loads(json.dumps(dict(historical), allow_nan=False))
+    rows = [row for row in retained["evidence"] if row["role"] == "dependency_lock"]
+    if len(rows) != 1 or rows[0]["path"] != "uv.lock":
+        raise ValueError("Historical request must declare exactly one root uv.lock")
+    archive = archived_lock if archived_lock.is_absolute() else root / archived_lock
+    relative = archive.relative_to(root)
+    if not archive.resolve().is_relative_to(root):
+        raise ValueError("Historical lock must be inside the input root")
+    rows[0]["path"] = relative.as_posix()
+    return retained
+
+
+def validate_historical_request(
+    historical: Mapping[str, object], *, input_root: Path, archived_lock: Path
+) -> None:
+    """Check frozen evidence against its retained lock without declaring execution."""
+    root = input_root.resolve()
+    retained = _retained_request(historical, root=root, archived_lock=archived_lock)
+    validate_request(retained, input_root=root)
+
+
 def prepare_current_request(
     historical: Mapping[str, object], *, input_root: Path, archived_lock: Path
 ) -> LockCustody:
@@ -44,16 +68,7 @@ def prepare_current_request(
     original = json.loads(json.dumps(dict(historical), allow_nan=False))
     historical_json = json.dumps(original, sort_keys=True, separators=(",", ":"))
     rows = [row for row in original["evidence"] if row["role"] == "dependency_lock"]
-    if len(rows) != 1 or rows[0]["path"] != "uv.lock":
-        raise ValueError("Historical request must declare exactly one root uv.lock")
-    archive = archived_lock if archived_lock.is_absolute() else root / archived_lock
-    relative = archive.relative_to(root)
-    if not archive.resolve().is_relative_to(root):
-        raise ValueError("Historical lock must be inside the input root")
-    retained = deepcopy(original)
-    next(row for row in retained["evidence"] if row["role"] == "dependency_lock")[
-        "path"
-    ] = relative.as_posix()
+    retained = _retained_request(original, root=root, archived_lock=archived_lock)
     validate_request(retained, input_root=root)
     current_lock = read_regular_file(root / "uv.lock", max_bytes=8 * 1024 * 1024)
     current_digest = hashlib.sha256(current_lock).hexdigest()

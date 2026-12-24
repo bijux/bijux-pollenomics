@@ -12,13 +12,19 @@ from typing import Any
 
 import numpy as np
 
-from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
+from bijux_pollenomics.analysis.lra.inputs.lock_custody import (
+    validate_historical_request,
+)
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_lra.dispersal.receiver_annulus import circular_receiver_annulus
 from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     fixed_site_cover_covariance,
 )
 
+ARCHIVED_LOCK = Path(
+    "data/provenance/dependency-locks/"
+    "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
+)
 HERE = Path(__file__).resolve().parent
 BOUND = {
     "protocol.json": "0b46b07dace86f11a1e50c7b624ae6aed8236b30cbe6bd60d084768e7c84bdf1",
@@ -51,7 +57,11 @@ def replay(root: Path) -> None:
         source, expected_manifest_sha256=protocol["source_manifest_sha256"]
     )
     request = json.loads((source / "request.json").read_bytes())
-    validate_request(request, input_root=root)
+    validate_historical_request(
+        request,
+        input_root=root,
+        archived_lock=ARCHIVED_LOCK,
+    )
     sample = request["regional"]["samples"][0]
     if (
         request["taxa"] != protocol["taxa"]
