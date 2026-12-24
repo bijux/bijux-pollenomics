@@ -53,6 +53,14 @@ def _pin(root: Path) -> str:
     return _digest(root / "checksums.json")
 
 
+@pytest.mark.parametrize(
+    "header", [b"bin_id,bin_id\n1,2\n", b"draw_index,draw_index\n1,2\n"]
+)
+def test_publication_reader_refuses_ambiguous_axis_headers(header: bytes) -> None:
+    with pytest.raises(ValueError, match="malformed"):
+        publication_draws._csv(header)
+
+
 def _repin_member(root: Path, name: str) -> str:
     checksums = root / "checksums.json"
     inventory = json.loads(checksums.read_text())

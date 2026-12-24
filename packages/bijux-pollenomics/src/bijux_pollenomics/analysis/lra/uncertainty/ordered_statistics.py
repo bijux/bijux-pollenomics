@@ -42,7 +42,7 @@ def _table(path: Path, header: list[str]) -> list[dict[str, str]]:
     try:
         with path.open(encoding="utf-8", newline="") as stream:
             reader = csv.DictReader(stream)
-            if reader.fieldnames != header:
+            if reader.fieldnames != header or len(set(header)) != len(header):
                 raise ChildStructureError(f"Child table columns differ: {path.name}")
             rows = list(reader)
     except (OSError, UnicodeError, csv.Error) as error:

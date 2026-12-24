@@ -24,6 +24,7 @@ from bijux_pollenomics_lra.outputs.checksums import (
     _validate_checksum_tree,
     _write_checksum_manifest,
 )
+from bijux_pollenomics_lra.outputs.csv_axes import validate_indexed_csv_axes
 from bijux_pollenomics_lra.provenance.content_identity import (
     CONTENT_IDENTITY_VERSION,
     UnsupportedContentIdentity,
@@ -56,10 +57,15 @@ def _safe_name(value: object) -> str:
 
 
 def _write_frame(frame: pd.DataFrame, path: Path) -> None:
-    frame.to_csv(path, index=True, index_label=str(frame.index.name or "index"))
+    index_label = str(frame.index.name or "index")
+    validate_indexed_csv_axes(index_label, frame.columns)
+    frame.to_csv(path, index=True, index_label=index_label)
 
 
 def _write_series(series: pd.Series, path: Path) -> None:
+    validate_indexed_csv_axes(
+        str(series.index.name or "index"), [series.name or "value"]
+    )
     series.to_frame(name=series.name or "value").to_csv(
         path, index=True, index_label=str(series.index.name or "index")
     )

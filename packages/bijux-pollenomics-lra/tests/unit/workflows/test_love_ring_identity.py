@@ -149,3 +149,32 @@ def test_ring_identity_profile_requires_a_known_exact_string(profile: object) ->
         LoveConfig(
             "analytical", "lake", 300, 12.9, 2, ring_identity_profile=cast(Any, profile)
         )
+
+
+@pytest.mark.parametrize(
+    ("profile", "taxon"),
+    [("ordered-ring-id-v1", "ring_id"), ("legacy-radius-v1", "index")],
+)
+def test_love_refuses_taxon_matching_serialized_ring_axis(
+    profile: str, taxon: str, tmp_path: Path
+) -> None:
+    local, regional, data, rings = load_love_example()
+    local = local.rename(columns={"Alnus": taxon})
+    regional = regional.rename(columns={"Alnus": taxon})
+    ppes = data["ppes"].copy()
+    ppes.loc[ppes["Taxon"] == "Alnus", "Taxon"] = taxon
+    config = LoveConfig(
+        "analytical",
+        "lake",
+        300,
+        12.9,
+        2,
+        repeats=2,
+        stochastic=False,
+        ring_identity_profile=profile,
+    )
+    result = run_love(local, regional, ppes, rings.iloc[8:10], config)
+    destination = tmp_path / "love"
+    with pytest.raises(ValueError, match="CSV index and data column labels"):
+        result.write(destination)
+    assert not destination.exists()

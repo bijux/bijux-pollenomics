@@ -21,6 +21,7 @@ from bijux_pollenomics_lra.outputs.checksums import (
     _validate_checksum_tree,
     _write_checksum_manifest,
 )
+from bijux_pollenomics_lra.outputs.csv_axes import validate_indexed_csv_axes
 from bijux_pollenomics_lra.provenance.content_identity import (
     CONTENT_IDENTITY_VERSION,
     UnsupportedContentIdentity,
@@ -45,6 +46,11 @@ def _validated_result_axes(result: MultisiteRevealsResult) -> None:
     ):
         raise ValueError("Regional parameter identity differs from the computed result")
     bins, taxa = result.bin_ids, result.taxon_ids
+    validate_indexed_csv_axes("bin_id", taxa)
+    validate_indexed_csv_axes("bin_id", result.site_ids)
+    validate_indexed_csv_axes("bin_id", [result.site_count.name or ""])
+    if result.regional_cover_draws:
+        validate_indexed_csv_axes("draw_index", taxa)
     source_axes = {
         "site_ids": list(result.site_ids),
         "bin_ids": list(bins),

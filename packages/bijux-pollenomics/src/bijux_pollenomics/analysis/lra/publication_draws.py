@@ -136,7 +136,7 @@ def _member(
 
 def _csv(content: bytes) -> list[list[str]]:
     rows = list(csv.reader(StringIO(content.decode("utf-8"))))
-    if not rows or any(not row for row in rows):
+    if not rows or any(not row for row in rows) or len(set(rows[0])) != len(rows[0]):
         raise ValueError("Published CSV is empty or malformed")
     return rows
 

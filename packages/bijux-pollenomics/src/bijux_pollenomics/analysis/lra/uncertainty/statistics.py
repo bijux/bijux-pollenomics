@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-import csv
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from math import fsum, isfinite
@@ -11,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .contracts import mass
+from .csv_tables import read_child_rows
 
 EXACT_ZERO_WORK_BUDGET = 100_000
 
@@ -54,14 +54,8 @@ def legacy_v2_child_values(
     directory: Path, request: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[float]]:
     root = directory / "numerical"
-    with (root / "regional_reveals/reconstruction.csv").open(
-        encoding="utf-8", newline=""
-    ) as stream:
-        regional = list(csv.DictReader(stream))
-    with (root / "local_love/cover_mean.csv").open(
-        encoding="utf-8", newline=""
-    ) as stream:
-        local = list(csv.DictReader(stream))
+    regional = read_child_rows(root / "regional_reveals/reconstruction.csv")
+    local = read_child_rows(root / "local_love/cover_mean.csv")
     if len(regional) != 1:
         raise ValueError("Expected one regional output row")
     coordinates: list[dict[str, Any]] = []

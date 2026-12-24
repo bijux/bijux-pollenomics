@@ -28,6 +28,32 @@ def draws() -> dict[str, np.ndarray]:
     return {"recent": np.tile([[0, 0], [0, 1], [1, 0], [1, 1]], (250, 1))}
 
 
+@pytest.mark.parametrize("taxon", ["bin_id", "draw_index"])
+def test_multisite_refuses_taxon_matching_serialized_axis(
+    publication_inputs: MultisiteRevealsInput, taxon: str, tmp_path: Path
+) -> None:
+    inputs = replace(publication_inputs, taxon_ids=(taxon, "B", "C"))
+    result = run_reveals_multisite(
+        inputs, PublicationRevealsConfig("synthetic-bp-v1"), bootstrap_indices=draws()
+    )
+    destination = tmp_path / "multisite"
+    with pytest.raises(ValueError, match="CSV index and data column labels"):
+        result.write(destination)
+    assert not destination.exists()
+
+
+def test_multisite_refuses_site_matching_availability_axis(
+    publication_inputs: MultisiteRevealsInput, tmp_path: Path
+) -> None:
+    inputs = replace(publication_inputs, site_ids=("bin_id", "large"))
+    result = run_reveals_multisite(
+        inputs, PublicationRevealsConfig("synthetic-bp-v1"), bootstrap_indices=draws()
+    )
+    with pytest.raises(ValueError, match="CSV index and data column labels"):
+        result.write(tmp_path / "multisite")
+    assert not (tmp_path / "multisite").exists()
+
+
 @pytest.mark.parametrize(
     ("field", "value"),
     [

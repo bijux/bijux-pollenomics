@@ -195,6 +195,13 @@ reopening an opt-in product. Default source-compatible results retain their
 historical mean-radius indices and schema. The labels do not validate the
 physical suitability of the ring geometry.
 
+Indexed numerical CSVs require distinct rendered index and data-column names.
+For example, `ring_id` cannot also name a taxon in an ordered-ring output,
+and `index` cannot name a taxon in a legacy-radius output. Multisite outputs
+likewise reserve `bin_id` where it labels the bin axis and `draw_index` when
+draw tables are present. Publication refuses a collision rather than renaming
+the taxon; relevant readers also refuse ambiguous historical headers.
+
 Direct paired and series LRA can opt into a `RadialSupportContract` on
 `LRAConfig` for coupled optimized LOVE with snapshot ownership, so the checked
 rings are the rings consumed by the numerical stages. Capture remains sequential,
