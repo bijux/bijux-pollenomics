@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2242](https://github.com/bijux/bijux-pollenomics/pull/2242) — SVAR replay provenance
+
+- Preserve capture-bound WFS and configured provider references during offline SVAR replay.
+- Complete [#1684](https://github.com/bijux/bijux-pollenomics/issues/1684); require valid positive matching counts for nonempty provenance.
+
 ### [#2241](https://github.com/bijux/bijux-pollenomics/pull/2241) — filtered AADR country queries
 
 - Align cached and dataset-qualified chronology validation for selected countries while preserving release-wide coordinate checks.

@@ -79,12 +79,17 @@ def _valid_json_evidence(path: Path, repository_path: str) -> bool:
     if repository_path == "data/aadr/v66/release_manifest.json":
         return receipts._valid_aadr_receipt(path, payload)
     if repository_path == "data/svar/raw/svar_lake_registry_manifest.json":
+        matched = _positive_int(payload.get("matched_lake_count"))
+        normalized = _positive_int(payload.get("normalized_lake_count"))
         return (
             payload.get("source") == "SMHI SVAR"
-            and _positive_int(payload.get("matched_lake_count"))
-            == _positive_int(payload.get("normalized_lake_count"))
+            and matched is not None
+            and normalized is not None
+            and matched == normalized
             and isinstance(payload.get("source_url"), str)
+            and bool(payload["source_url"].strip())
             and isinstance(payload.get("wfs_url"), str)
+            and bool(payload["wfs_url"].strip())
         )
     if repository_path == "data/raa/normalized/sweden_archaeology_layer.json":
         counts = payload.get("counts")

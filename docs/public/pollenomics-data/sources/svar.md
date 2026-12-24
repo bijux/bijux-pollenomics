@@ -118,6 +118,13 @@ all occurrences of the ten consumed scalar fields as decoded native text and
 attributes. Absent elements, empty elements, nil attributes and numeric zero
 remain distinguishable. Raw XML retains lexical byte authority.
 
+The replay manifest takes its WFS endpoint and capture identity from the
+verified capture. Its provider portal URL is a configured reference, not a
+claim that the portal was accessed during replay. A zero-feature capture is
+retained and replayable, but it does not satisfy the nonempty provenance
+capability. That capability requires two valid, equal positive counts and
+nonblank source and WFS URLs; it does not confer publication approval.
+
 Legacy display labels and the absent-country default remain explicitly labelled
 derivations; they do not become source-native assertions. Capturing and replaying
 a registry does not supply rights verification, scientific review, historical
