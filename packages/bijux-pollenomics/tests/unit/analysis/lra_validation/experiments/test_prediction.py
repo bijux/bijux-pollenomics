@@ -47,6 +47,37 @@ def test_same_explicit_bin_is_admitted(tmp_path: Path) -> None:
     assert _support(spec, left, right) == "test-bin"
 
 
+@pytest.mark.parametrize("age_type", ["calendar_bp", "calibrated_bp", "radiocarbon_bp"])
+def test_forward_age_types_match_paired_host_admission(
+    tmp_path: Path, age_type: str
+) -> None:
+    from jsonschema import Draft202012Validator
+    from bijux_pollenomics.analysis.lra.inputs.schema import SAMPLE
+
+    spec = ExperimentSpec(fixture_inputs(tmp_path))
+    target = read_geometry(tmp_path, spec.sites[0], spec)
+    anchor = read_geometry(tmp_path, spec.sites[1], spec)
+    target["sample_metadata"]["age_type"] = age_type
+    anchor["sample_metadata"]["age_type"] = age_type
+    sample = dict(target["sample_metadata"], raw_evidence_id="source", counts=[1, 1])
+    admitted = Draft202012Validator(SAMPLE).is_valid(sample)
+    if admitted:
+        assert _support(spec, target, anchor) == "test-bin"
+    else:
+        with pytest.raises(ValidationRefusal, match="chronology"):
+            _support(spec, target, anchor)
+    assert admitted == (age_type != "radiocarbon_bp")
+
+
+def test_forward_refuses_mixed_calendar_and_calibrated_types(tmp_path: Path) -> None:
+    spec = ExperimentSpec(fixture_inputs(tmp_path))
+    target = read_geometry(tmp_path, spec.sites[0], spec)
+    anchor = read_geometry(tmp_path, spec.sites[1], spec)
+    target["sample_metadata"]["age_type"] = "calibrated_bp"
+    with pytest.raises(ValidationRefusal, match="age_type"):
+        _support(spec, target, anchor)
+
+
 def test_same_bin_wrapper_refuses_before_mapping(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

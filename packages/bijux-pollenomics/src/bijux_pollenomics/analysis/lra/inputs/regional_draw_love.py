@@ -14,6 +14,7 @@ from ..engine.errors import LRARefusal
 from ..publication_draws import read_multisite_regional_draw_source
 from .schema import (
     BASIN,
+    CALENDAR_AGE_TYPES,
     DIGEST,
     IDENTITY,
     INTERVAL,
@@ -41,7 +42,7 @@ _SAMPLE = _object(
         "raw_evidence_id": IDENTITY,
         "chronology_evidence_id": IDENTITY,
         "bin_id": IDENTITY,
-        "age_type": {"enum": ["calendar_bp", "calibrated_bp"]},
+        "age_type": {"enum": list(CALENDAR_AGE_TYPES)},
         "age_support_bp": {"type": "array", "items": INTERVAL, "minItems": 1},
         "coordinate": NUMBER,
         "counts": {

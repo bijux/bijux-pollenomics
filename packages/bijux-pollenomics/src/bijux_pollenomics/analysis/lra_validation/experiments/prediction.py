@@ -9,6 +9,7 @@ from typing import Protocol, cast
 
 from ....core.geospatial.distance import wgs84_inverse_geodesic
 from ...lra.engine.discovery import EngineBinding, load_engine
+from ...lra.inputs.schema import CALENDAR_AGE_TYPES
 from ...lra.outputs.publication import LRAProduct
 from ..contracts import (
     Fold,
@@ -83,10 +84,10 @@ def _support(
             "unsupported_experiment_time", "Initial profile requires one declared bin"
         )
     bounds = object_mapping(bins[0], "bin")
-    if bounds["bin_id"] != metadata["bin_id"] or metadata["age_type"] not in {
-        "calendar_bp",
-        "radiocarbon_bp",
-    }:
+    if (
+        bounds["bin_id"] != metadata["bin_id"]
+        or metadata["age_type"] not in CALENDAR_AGE_TYPES
+    ):
         raise ValidationRefusal(
             "incompatible_target_time", "Target bin or chronology unit differs"
         )

@@ -442,6 +442,12 @@ predictions have no predictive intervals, and overlapping-fold scores do not
 constitute independent fixed-model evaluation units. The synthetic profile does
 not admit final evaluation or empirical source observations.
 
+Held-out extraction accepts the legacy mean-radius axis or the declared ordered
+ring IDs. For ordered results it checks the complete saved geometry against the
+request before selecting the ring at the requested outer support radius. Target
+and anchor observations must use the same admitted calendar or calibrated BP
+code; uncalibrated radiocarbon ages are not converted implicitly.
+
 The host CLI exposes the same two phases. Set the existing batch service's
 numerical thread controls, prepare the declared synthetic experiment, and retain
 its reported `manifest_sha256` before scoring:
