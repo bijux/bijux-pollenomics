@@ -7,14 +7,17 @@ import csv
 from decimal import Decimal
 import hashlib
 import json
-from math import asin, cos, radians, sin, sqrt
+from math import atan2, cos, hypot, radians, sin
 from pathlib import Path
+import re
 from typing import Any
 import unicodedata
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 XML = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+# One displayed distance increment (1 mm), used only to retain ambiguous leads.
+DISTANCE_RESOLUTION_KM = 0.000001
 
 
 def digest(path: Path) -> str:
@@ -31,13 +34,11 @@ def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     """Great-circle distance between (longitude, latitude) WGS84 point labels."""
     lon_a, lat_a = map(radians, a)
     lon_b, lat_b = map(radians, b)
-    angle = 2 * asin(
-        sqrt(
-            sin((lat_b - lat_a) / 2) ** 2
-            + cos(lat_a) * cos(lat_b) * sin((lon_b - lon_a) / 2) ** 2
-        )
-    )
-    return 6371.0088 * angle
+    delta_lon = lon_b - lon_a
+    east = cos(lat_b) * sin(delta_lon)
+    north = cos(lat_a) * sin(lat_b) - sin(lat_a) * cos(lat_b) * cos(delta_lon)
+    dot = sin(lat_a) * sin(lat_b) + cos(lat_a) * cos(lat_b) * cos(delta_lon)
+    return 6371.0088 * atan2(hypot(east, north), dot)
 
 
 def exact_point_geometry(payload: dict[str, object]) -> tuple[Decimal, Decimal] | None:
@@ -76,20 +77,24 @@ def _nearest_leads(
     exact_point: tuple[Decimal, Decimal] | None,
     sites: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], float | None, str]:
-    """Keep equal unrounded distances and identify source-coordinate ties."""
+    """Retain indistinguishable display-resolution leads without asserting equality."""
     if point is None or exact_point is None or not sites:
         return [], None, "not_evaluated"
     distances = [(distance_km(point, site["point"]), site) for site in sites]
     minimum = min(distance for distance, _ in distances)
     leads = sorted(
-        (site for distance, site in distances if distance == minimum),
+        (
+            site
+            for distance, site in distances
+            if distance - minimum <= DISTANCE_RESOLUTION_KM
+        ),
         key=lambda site: (site["sequence"], site["row"]),
     )
     if len(leads) > 1:
         status = (
             "represented_coordinate_tie"
             if all(site["point_exact"] == leads[0]["point_exact"] for site in leads)
-            else "computed_distance_tie"
+            else "computed_distance_ambiguous"
         )
     else:
         status = "single_computed_lead"
@@ -105,18 +110,37 @@ def sheet_rows(archive: ZipFile, member: str) -> list[tuple[int, dict[str, str]]
     ]
     sheet = ET.fromstring(archive.read(member))
     result = []
+    seen_rows: set[int] = set()
     for row in sheet.findall(".//x:sheetData/x:row", XML):
+        row_number = int(row.attrib["r"])
+        if row_number in seen_rows:
+            raise ValueError("Worksheet has duplicate row identity")
+        seen_rows.add(row_number)
         cells = {}
+        seen_columns: set[str] = set()
         for cell in row.findall("x:c", XML):
+            reference = re.fullmatch(r"([A-Z]+)([1-9][0-9]*)", cell.attrib.get("r", ""))
+            if reference is None or int(reference.group(2)) != row_number:
+                raise ValueError("Worksheet cell reference does not match its row")
+            column = reference.group(1)
+            if column in seen_columns:
+                raise ValueError("Worksheet row has duplicate cells")
+            seen_columns.add(column)
             value = cell.find("x:v", XML)
             if value is None or value.text is None:
                 continue
             value_text = value.text
-            column = "".join(letter for letter in cell.attrib["r"] if letter.isalpha())
-            cells[column] = (
-                strings[int(value_text)] if cell.attrib.get("t") == "s" else value_text
-            )
-        result.append((int(row.attrib["r"]), cells))
+            if cell.attrib.get("t") == "b":
+                raise ValueError("Boolean worksheet values are not supported")
+            if cell.attrib.get("t") == "s":
+                if not value_text.isascii() or not value_text.isdecimal():
+                    raise ValueError("Invalid shared-string reference")
+                index = int(value_text)
+                if index >= len(strings):
+                    raise ValueError("Invalid shared-string reference")
+                value_text = strings[index]
+            cells[column] = value_text
+        result.append((row_number, cells))
     return result
 
 
@@ -131,14 +155,24 @@ def published_sites(workbook: Path, receipt_path: Path) -> list[dict[str, Any]]:
     if digest(workbook) != asset["sha256"]:
         raise ValueError("Pinned LandClim II workbook digest differs")
     with ZipFile(workbook) as archive:
-        definitions = {
-            row.get("A"): row.get("B")
-            for _, row in sheet_rows(archive, "xl/worksheets/sheet1.xml")
-        }
+        definitions: dict[str, str | None] = {}
+        for _, row in sheet_rows(archive, "xl/worksheets/sheet1.xml"):
+            key = row.get("A")
+            if not key:
+                continue
+            if key in definitions:
+                raise ValueError(f"Duplicate workbook definition: {key}")
+            definitions[key] = row.get("B")
         if definitions.get("siteradius") != "radius of the site in meters":
             raise ValueError(
                 "Published geometry unit is not documented radius in metres"
             )
+        if (
+            definitions.get("londd")
+            != "decimal degrees longitute (WGS84)"  # codespell:ignore longitute
+            or definitions.get("latdd") != "decimal degrees latitude (WGS84)"
+        ):
+            raise ValueError("Published coordinate reference is not declared WGS84")
         rows = sheet_rows(archive, "xl/worksheets/sheet2.xml")
     header = rows[0][1]
     if [header.get(column) for column in "ABCDEFHIK"] != [
@@ -197,10 +231,19 @@ def compare(
     if projection["denominators"]["accepted_samples"] != 0 or not selected:
         raise ValueError("Swedish candidate projection is not a refused cohort")
     site_capture = json.loads(sites_path.read_text())
-    source_sites = {row["site_id"]: row for row in site_capture["rows"]}
+    source_sites: dict[str, dict[str, Any]] = {}
+    for row in site_capture["rows"]:
+        site_id = row["site_id"]
+        if site_id in source_sites and json.dumps(
+            source_sites[site_id], sort_keys=True, allow_nan=False
+        ) != json.dumps(row, sort_keys=True, allow_nan=False):
+            raise ValueError(f"Conflicting native site records: {site_id}")
+        source_sites[site_id] = row
     if not selected <= source_sites.keys():
         raise ValueError("Selected Neotoma site identity is absent")
     rows: list[dict[str, Any]] = []
+    within_10m = 0
+    within_1km = 0
     for site_id in sorted(selected, key=lambda value: int(value.rsplit(":", 1)[1])):
         source = source_sites[site_id]["source_payload"]
         name = source["sitename"]
@@ -217,6 +260,9 @@ def compare(
         name_leads, name_distance, name_status = _nearest_leads(
             point, exact_point, namesakes
         )
+        if name_distance is not None:
+            within_10m += name_distance < 0.01
+            within_1km += name_distance < 1
         nearest = nearest_leads[0] if len(nearest_leads) == 1 else None
         name_match = name_leads[0] if len(name_leads) == 1 else None
         rows.append(
@@ -255,6 +301,12 @@ def compare(
                 "same_name_distance_km": (
                     round(name_distance, 6) if name_distance is not None else None
                 ),
+                "same_name_within_10m": name_distance < 0.01
+                if name_distance is not None
+                else None,
+                "same_name_within_1km": name_distance < 1
+                if name_distance is not None
+                else None,
                 "same_name_radius_m": name_match["radius_m"] if name_match else None,
                 "same_name_site_type": name_match["site_type"] if name_match else None,
                 "same_name_source_row": name_match["row"] if name_match else None,
@@ -271,7 +323,7 @@ def compare(
     if klot["same_name_sequence"] != "KLO":
         raise ValueError("Klotjärnen source comparison did not close")
     report = {
-        "schema_version": "swedish-cross-source-site-comparison.v2",
+        "schema_version": "swedish-cross-source-site-comparison.v3",
         "landclim_workbook_sha256": digest(workbook),
         "landclim_receipt_sha256": digest(receipt_path),
         "neotoma_projection_sha256": digest(projection_path),
@@ -285,16 +337,8 @@ def compare(
         "same_name_point_candidates": sum(
             row["same_name_distance_km"] is not None for row in rows
         ),
-        "same_name_within_10m": sum(
-            row["same_name_distance_km"] is not None
-            and row["same_name_distance_km"] < 0.01
-            for row in rows
-        ),
-        "same_name_within_1km": sum(
-            row["same_name_distance_km"] is not None
-            and row["same_name_distance_km"] < 1
-            for row in rows
-        ),
+        "same_name_within_10m": within_10m,
+        "same_name_within_1km": within_1km,
         "nearest_tied_sites": sum(
             len(row["nearest_landclim_candidates"]) > 1 for row in rows
         ),
@@ -304,7 +348,7 @@ def compare(
         "identity_admitted": 0,
         "lra_samples_admitted": 0,
         "klotjarnen": klot,
-        "distance_method": "haversine_wgs84_point_labels_km",
+        "distance_method": "spherical_atan2_wgs84_point_labels_km",
         "identity_rule": "name_and_coordinates_are_review_leads_not_transfer_authority",
     }
     return rows, report
@@ -368,9 +412,10 @@ def main() -> int:
             for row in tied
         ],
         "scope": (
-            "Ties in the unrounded computed distance; represented coordinate "
-            "equality identifies equal source point labels, not physical identity "
-            "or coordinate uncertainty. Other numerical near-ties are unresolved."
+            "Leads within 1 mm of the minimum computed distance are retained "
+            "as unresolved; the cutoff is display resolution, not a numerical "
+            "error bound. Equal source point labels do not establish physical "
+            "identity or coordinate uncertainty."
         ),
     }
     (output / "nearest-ties.json").write_text(

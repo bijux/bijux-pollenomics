@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2230](https://github.com/bijux/bijux-pollenomics/pull/2230) — Swedish site-comparison validation
+
+- Validate coordinate and workbook identities before comparing source and published Swedish sites.
+- Complete [#1854](https://github.com/bijux/bijux-pollenomics/issues/1854); preserve unresolved distance ties and classify cutoffs before rounding.
+
 ### [#2229](https://github.com/bijux/bijux-pollenomics/pull/2229) — LOVE taxon-axis identity
 
 - Preserve declared taxon order through LOVE preparation and align labelled fall speeds by identity.

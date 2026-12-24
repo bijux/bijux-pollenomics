@@ -17,7 +17,13 @@ unique lead. Site 28874 also has a same-name tie between STOR and STORA.
 Each tied sequence retains its workbook row. Equal published point
 labels do not establish a shared physical site or core, and other numerical
 near-ties and coordinate uncertainty are not resolved. The original ledger,
-report and manifest remain as the recorded earlier comparison.
+report and manifest remain as the recorded earlier comparison. New comparisons
+validate both sources' coordinate reference declarations and classify distance
+thresholds before rounding for display. Their row-level threshold flags record
+that decision; the rounded distance alone cannot reproduce a boundary decision.
+New comparisons retain leads within 1 mm of the minimum computed distance as
+unresolved. This is the distance display resolution, not a proven arithmetic
+error bound or a statement about physical coordinate uncertainty.
 
 A source-bound Lean checker also compares exact integer encodings of the point
 labels. On the pinned roster it finds the same HOLK/KALV/TRAL coordinate
