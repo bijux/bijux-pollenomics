@@ -3,6 +3,7 @@
 from decimal import Decimal
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -286,7 +287,11 @@ def test_report_cutoffs_use_unrounded_distances(
 ) -> None:
     original = owner._nearest_leads
 
-    def controlled(point, exact, sites):
+    def controlled(
+        point: tuple[float, float] | None,
+        exact: tuple[Decimal, Decimal] | None,
+        sites: list[dict[str, Any]],
+    ) -> tuple[list[dict[str, Any]], float | None, str]:
         leads, value, status = original(point, exact, sites)
         return leads, distance if value is not None else None, status
 
