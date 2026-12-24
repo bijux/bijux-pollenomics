@@ -2,7 +2,7 @@
 
 These 26 whole-degree cells come from the published Fyfe et al. (2021) [LandClim II REVEALS dataset](https://doi.org/10.1594/PANGAEA.937075), CC BY 4.0. Each CSV and figure retains 25 native windows with OL and AL in percentage cover, quality, source paths and status. Grid values are modeled regional estimates, not local lake estimates or Swedish land intersections.
 
-The pinned source contains 567 eligible, 82 no-data and one invalid cell-window. Non-estimates are blank and break plotted lines. Grid 1336 at 350–700 BP is invalid. Grids 932 and 1285 have no youngest estimate and therefore no recent paired difference; grid 932 has 24 eligible older windows, including the previously described earlier series.
+The pinned source contains 567 eligible, 82 no-data and one invalid cell-window. Non-estimates are blank and break plotted lines. Grid 1336 at 350–700 BP is invalid. Grids 932 and 1285 have no youngest estimate and therefore no recent paired difference; grid 932 has 24 eligible older windows. The evidence reviewed does not identify the boundaries of a reported 16-window earlier series; its exact membership remains unresolved.
 
 [Source and calculation receipt](receipt.json). Each linked CSV includes recent change only when both native endpoints are eligible.
 
