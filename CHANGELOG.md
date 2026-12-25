@@ -5,6 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#2250](https://github.com/bijux/bijux-pollenomics/pull/2250) — Source-bound cereal window witnesses
 
 - Check finite paired native cereal observations with Lean and a source-bound Bökesjön roster.
+- Route witness source, test and retained roster changes through the exact-input checks.
 - Complete [#2177](https://github.com/bijux/bijux-pollenomics/issues/2177); retain chronology, taxon-policy, checker-custody and finite-roster limitations.
 
 ### [#2249](https://github.com/bijux/bijux-pollenomics/pull/2249) — Swedish matched temporal contrasts
