@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "name": "conditional_low_background",
+      "ratio": "37/100"
+    },
+    {
+      "name": "conditional_high_background",
+      "ratio": "131/100"
+    }
+  ],
+  "comparison": {
+    "absolute_tolerance": 1e-12,
+    "projected_cover": "clip negative entries to zero and renormalize; algorithmic projection, not physical validation",
+    "reference_protocol": "inputs and both implementations frozen before executing the comparison; source scenario and earlier outcomes already exposed; this is not independent human blinding",
+    "relative_tolerance": 1e-12,
+    "signed_cover": "unclipped analytical vector; feasibility assessed separately",
+    "transport": "source-compatible GPM only; no LSM equivalence asserted"
+  },
+  "response": {
+    "land_mask": "all terrestrial assumed; not geographically verified",
+    "local_response": [
+      0.6935990304952765,
+      0.1164270170653248
+    ],
+    "outer_radius_m": 100000,
+    "pollen_fraction": [
+      0.8811881188118812,
+      0.1188118811881188
+    ],
+    "ppe": [
+      5.106,
+      1.0
+    ],
+    "receiver_radius_m": 80,
+    "split_radius_m": 1000,
+    "unit_background": [
+      0.02443736346962538,
+      0.09716114274314847
+    ],
+    "wind_m_s": 3
+  },
+  "schema": "swedish-conditional-local-operator-input.v1",
+  "source": {
+    "identifiability_path": "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json",
+    "identifiability_sha256": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
+    "role": "previously exposed conditional two-taxon source scenario, not a blinded historical study",
+    "source_report_path": "docs/report/pollen-reconstruction/swedish-conditional-love/report.json",
+    "source_report_sha256": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60"
+  },
+  "target": {
+    "age_bounds": "not_reported",
+    "chronology": 38422,
+    "collection": 39241,
+    "dataset": 54001,
+    "raw_local_panel_counts": [
+      623,
+      84
+    ],
+    "regional_dataset_ids": [
+      23013,
+      53999
+    ],
+    "regional_panel_counts": [
+      [
+        434,
+        957
+      ],
+      [
+        673,
+        4625
+      ]
+    ],
+    "site": "B\u00f6kesj\u00f6n",
+    "support_note": "source sample identity and permitted-use status remain subject to the retained source account",
+    "taxa": [
+      "Betula",
+      "Poaceae"
+    ],
+    "window_cal_bp": [
+      100,
+      350
+    ]
+  }
+}
