@@ -38,12 +38,17 @@ def _pin(root: Path, path: Path) -> str:
     blob = subprocess.check_output(
         ["git", "-C", str(root), "rev-parse", f"HEAD:{path}"], text=True
     ).strip()
-    actual = subprocess.check_output(
-        ["git", "-C", str(root), "hash-object", "--no-filters", str(file)], text=True
-    ).strip()
+    body = file.read_bytes()
+    actual = (
+        subprocess.check_output(
+            ["git", "-C", str(root), "hash-object", "--stdin"], input=body
+        )
+        .decode("ascii")
+        .strip()
+    )
     if blob != actual:
         raise ValueError(f"Working source differs from selected Git blob: {path}")
-    return hashlib.sha256(file.read_bytes()).hexdigest()
+    return hashlib.sha256(body).hexdigest()
 
 
 def review(root: Path) -> dict[str, Any]:
@@ -54,10 +59,18 @@ def review(root: Path) -> dict[str, Any]:
         or Path(lineage.__file__).resolve() != (root / LINEAGE).resolve()
     ):
         raise ValueError("Loaded chronology owner differs from selected checkout")
-    protocol = json.loads((root / PROTOCOL).read_bytes())
-    retained = json.loads((root / RESULT).read_bytes())
-    attribution = json.loads((root / ATTRIBUTION).read_bytes())
-    manifest = json.loads((root / RAW / "manifest.json").read_bytes())
+    fixed_paths = (PROTOCOL, RESULT, ATTRIBUTION, RAW / "manifest.json")
+    pins = {str(path): _pin(root, path) for path in fixed_paths}
+    metadata = {path: (root / path).read_bytes() for path in fixed_paths}
+    if any(
+        hashlib.sha256(body).hexdigest() != pins[str(path)]
+        for path, body in metadata.items()
+    ):
+        raise ValueError("Source metadata changed before decoding")
+    protocol = json.loads(metadata[PROTOCOL])
+    retained = json.loads(metadata[RESULT])
+    attribution = json.loads(metadata[ATTRIBUTION])
+    manifest = json.loads(metadata[RAW / "manifest.json"])
     pairs = protocol["dataset_chronology_pairs"]
     if (
         len(pairs) != 5
@@ -87,14 +100,12 @@ def review(root: Path) -> dict[str, Any]:
         raise ValueError("Unsafe source part identity")
     if len({part["filename"] for part in selected_parts}) != len(selected_parts):
         raise ValueError("Repeated source part")
-    paths = [
-        PROTOCOL,
-        RESULT,
-        ATTRIBUTION,
-        RAW / "manifest.json",
-        *(RAW / part["filename"] for part in selected_parts),
-    ]
-    pins = {str(path): _pin(root, path) for path in paths}
+    pins.update(
+        {
+            str(RAW / part["filename"]): _pin(root, RAW / part["filename"])
+            for part in selected_parts
+        }
+    )
     owner_pins = {
         str(path): hashlib.sha256((root / path).read_bytes()).hexdigest()
         for path in (OWNER, LINEAGE)
@@ -106,7 +117,10 @@ def review(root: Path) -> dict[str, Any]:
         path = RAW / part["filename"]
         if Path(part["filename"]).name != part["filename"]:
             raise ValueError("Unsafe source part identity")
-        for item in json.loads((root / path).read_bytes())["rows"]:
+        raw_bytes = (root / path).read_bytes()
+        if hashlib.sha256(raw_bytes).hexdigest() != pins[str(path)]:
+            raise ValueError("Native source changed before decoding")
+        for item in json.loads(raw_bytes)["rows"]:
             site = item["site"]
             dataset = site.get("dataset", {}).get("datasetid")
             if dataset not in expected:

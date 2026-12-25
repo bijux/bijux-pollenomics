@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -80,3 +81,31 @@ def test_foreign_control_owner_and_non_artifact_output_refuse(
     )
     with pytest.raises(ValueError, match="limited to repository artifacts"):
         account.main()
+
+
+def test_source_hash_refuses_changed_git_blob(tmp_path: Path) -> None:
+    root = tmp_path / "source"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    source = root / "metadata.json"
+    source.write_text('{"datum": 1}\n', encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "metadata.json"], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "commit",
+            "-qm",
+            "source",
+        ],
+        check=True,
+    )
+    assert account._pin(root, Path("metadata.json"))
+    source.write_text('{"datum": 2}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from selected Git blob"):
+        account._pin(root, Path("metadata.json"))
