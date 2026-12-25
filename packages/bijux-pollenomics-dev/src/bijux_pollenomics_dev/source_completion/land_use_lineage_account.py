@@ -23,6 +23,15 @@ AUTHORITY = Path(
 LINEAGE_OWNER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use_lineage.py"
 )
+POLLEN_MODEL_RESULT = Path(
+    "docs/report/countries/sweden/pollen-model-lineage/report.json"
+)
+POLLEN_MODEL_OWNER = Path(
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_model_lineage.py"
+)
+OPENLAND_INTAKE_OWNER = Path(
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py"
+)
 ACCOUNT_OWNER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use_lineage_account.py"
 )
@@ -120,6 +129,9 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
         HYDE,
         LANDCLIM,
         ARCHAEOLOGY,
+        POLLEN_MODEL_RESULT,
+        POLLEN_MODEL_OWNER,
+        OPENLAND_INTAKE_OWNER,
         AUTHORITY,
         LINEAGE_OWNER,
         ACCOUNT_OWNER,
@@ -233,6 +245,8 @@ def review(root: Path) -> dict[str, Any]:
                 "shared_nodes": list(decision.shared),
                 "unresolved_nodes": list(decision.unresolved),
                 "evidence_needed": NEXT_EVIDENCE[(left, right)],
+                "place_support": "European source domains; common physical support not established",
+                "time_support": "Source-specific windows or ages; matched temporal support not established",
             }
         )
     if any(_sha(root / name) != value for name, value in pins.items()):
@@ -253,6 +267,8 @@ def review(root: Path) -> dict[str, Any]:
         "comparisons": comparisons,
         "openland_windows": windows,
         "rights": "public account metadata only; OpenLand members remain private-source-review only",
+        "result_boundary": "standalone lineage account; no governed OpenLand/KK10/HYDE comparison consumer has been established or guarded by this account",
+        "existing_pollen_model_boundary": "separate maintained Neotoma-versus-LandClim report; not an OpenLand or HYDE validation decision",
         "limitations": [
             "DOI succession does not establish shared source rows",
             "Paper-described KK10 is not identified with the retained native file",

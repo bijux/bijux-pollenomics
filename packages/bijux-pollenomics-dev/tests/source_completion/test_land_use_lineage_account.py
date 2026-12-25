@@ -27,6 +27,10 @@ def test_actual_source_windows_and_comparisons() -> None:
     )
     windows = review["openland_windows"]
     assert len(windows) == 25
+    assert all(
+        row["place_support"] and row["time_support"] for row in review["comparisons"]
+    )
+    assert "standalone" in review["result_boundary"]
     assert windows[0]["younger_bp"] == 0 and windows[0]["older_bp"] == 100
     assert all(row["native_kk10_edition_per_slice"] == "unresolved" for row in windows)
     assert all(row["member_use"] == "private_source_review_only" for row in windows)
@@ -68,6 +72,9 @@ def test_duplicate_member_and_mixed_checkout_refuse(
             account.HYDE,
             account.LANDCLIM,
             account.ARCHAEOLOGY,
+            account.POLLEN_MODEL_RESULT,
+            account.POLLEN_MODEL_OWNER,
+            account.OPENLAND_INTAKE_OWNER,
             account.AUTHORITY,
             account.LINEAGE_OWNER,
             account.ACCOUNT_OWNER,

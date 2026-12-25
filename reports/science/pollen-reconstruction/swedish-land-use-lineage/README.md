@@ -57,7 +57,16 @@ statistical independence. The retained empirical source graph is incomplete
 and does not clear any new independent comparison. Existing source results have
 already been examined; no untouched holdout is established by this account.
 A restricted source or unqualified derivative is not released by a successful
-lineage check.
+lineage check. Each comparison records its common place and time support as
+unestablished; the source-level window labels are not matched-area evidence.
+
+This is a standalone metadata review. It does not enforce its decisions at an
+OpenLand/KK10/HYDE comparison or independent-validation result boundary: no
+applicable governed consumer was established in this review. The existing
+[Swedish pollen-model lineage](../../../../docs/report/countries/sweden/pollen-model-lineage/README.md)
+reports Neotoma versus LandClim reuse risk, a different comparison. Integration
+with the actual comparison owner remains required before this lineage check can
+be claimed to prevent circular validation in that workflow.
 
 Regenerate the account from a complete checkout and locked development
 installation:
