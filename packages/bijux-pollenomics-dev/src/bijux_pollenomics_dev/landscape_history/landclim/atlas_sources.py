@@ -11,6 +11,8 @@ from typing import Any
 
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
 
+from .inputs import SOURCE
+
 CELL_TABLE = "reports/science/swedish-landscape-history/cell-dispositions.csv"
 CELL_RECEIPT = "reports/science/swedish-landscape-history/cell-histories/receipt.json"
 SITE_WORKBOOK = "data/landclim/raw/landclim_ii_site_metadata.xlsx"
@@ -73,6 +75,7 @@ def source_frames(repository: Path) -> dict[str, Any]:
 
     cell_bytes = read(CELL_TABLE, lock[CELL_TABLE])
     receipt = json.loads(read(CELL_RECEIPT, lock[CELL_RECEIPT]))
+    read(SOURCE, receipt["source_identity"][SOURCE])
     if receipt["source_identity"][CELL_TABLE] != identity[CELL_TABLE]:
         raise ValueError("Cell receipt identifies a different source table")
     cells = list(csv.DictReader(cell_bytes.decode("utf-8").splitlines()))
