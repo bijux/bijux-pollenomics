@@ -16,6 +16,7 @@ from . import land_use_lineage as lineage
 INTAKE = Path("docs/report/source-relations/openland-intake")
 HYDE = Path("reports/science/hyde-cropland-source-account.md")
 LANDCLIM = Path("data/landclim/raw/landclim_sources.json")
+ARCHAEOLOGY = Path("reports/science/uppakra-landscape-source.md")
 AUTHORITY = Path(
     "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/open_land/authority.py"
 )
@@ -68,10 +69,10 @@ SOURCE_CONTEXT = {
         "scope": "modeled country and grid contexts; calendar and common support unresolved",
         "evidence": "reports/science/hyde-cropland-source-account.md",
     },
-    "archaeological_reference": {
-        "edition": "unspecified proposed archaeological source; no source-level accession admitted",
-        "scope": "common observation and validation use unknown",
-        "evidence": "https://github.com/bijux/bijux-pollenomics/issues/2187",
+    "uppakra_archaeological_article": {
+        "edition": "Stjernquist Uppåkra article, 1995/1996; article-specific reuse licence not established",
+        "scope": "Uppåkra settlement and wetland context; archaeological observations are not pollen",
+        "evidence": "reports/science/uppakra-landscape-source.md",
     },
 }
 
@@ -98,7 +99,7 @@ NEXT_EVIDENCE = {
     ): "Obtain release-specific demographic and historical source inventories.",
     (
         "hyde_retained",
-        "archaeological_reference",
+        "uppakra_archaeological_article",
     ): "Identify reference accessions and verify whether they informed HYDE calibration.",
 }
 
@@ -118,6 +119,7 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
         INTAKE / "doi-lineage.json",
         HYDE,
         LANDCLIM,
+        ARCHAEOLOGY,
         AUTHORITY,
         LINEAGE_OWNER,
         ACCOUNT_OWNER,
@@ -208,7 +210,7 @@ def review(root: Path) -> dict[str, Any]:
         lineage.Source("landclim_937075", "model", (), False),
         lineage.Source("local_native_kk10", "model", (), False),
         lineage.Source("hyde_retained", "model", (), False),
-        lineage.Source("archaeological_reference", "observation", (), False),
+        lineage.Source("uppakra_archaeological_article", "observation", (), False),
     )
     pairs = (
         ("openland_2022", "paper_reveals_931856"),
@@ -216,7 +218,7 @@ def review(root: Path) -> dict[str, Any]:
         ("openland_2022", "landclim_937075"),
         ("openland_2022", "local_native_kk10"),
         ("local_native_kk10", "hyde_retained"),
-        ("hyde_retained", "archaeological_reference"),
+        ("hyde_retained", "uppakra_archaeological_article"),
     )
     comparisons = []
     for left, right in pairs:

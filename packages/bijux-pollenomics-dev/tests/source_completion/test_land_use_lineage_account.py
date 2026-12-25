@@ -1,6 +1,7 @@
 """Verify retained source boundaries and explicit ancestry refusals."""
 
 import csv
+import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -15,6 +16,11 @@ from bijux_pollenomics_dev.source_completion import land_use_lineage_account as 
 def test_actual_source_windows_and_comparisons() -> None:
     root = Path(__file__).resolve().parents[4]
     review = account.review(root)
+    retained = (
+        root
+        / "reports/science/pollen-reconstruction/swedish-land-use-lineage/account.json"
+    )
+    assert review == json.loads(retained.read_bytes())
     windows = review["openland_windows"]
     assert len(windows) == 25
     assert windows[0]["younger_bp"] == 0 and windows[0]["older_bp"] == 100
@@ -34,7 +40,9 @@ def test_actual_source_windows_and_comparisons() -> None:
         == "unresolved"
     )
     assert (
-        comparisons[("hyde_retained", "archaeological_reference")]["lineage_decision"]
+        comparisons[("hyde_retained", "uppakra_archaeological_article")][
+            "lineage_decision"
+        ]
         == "unresolved"
     )
 
@@ -55,6 +63,7 @@ def test_duplicate_member_and_mixed_checkout_refuse(
             account.INTAKE / "doi-lineage.json",
             account.HYDE,
             account.LANDCLIM,
+            account.ARCHAEOLOGY,
             account.AUTHORITY,
             account.LINEAGE_OWNER,
             account.ACCOUNT_OWNER,
