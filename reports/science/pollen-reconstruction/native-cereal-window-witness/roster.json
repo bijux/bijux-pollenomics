@@ -1,0 +1,784 @@
+{
+  "chronology": 38422,
+  "formal_sources_sha256": {
+    "formal/Pollenomics/Commands/Data/CerealWindowWitness.lean": "2826a9d7c819428be00ab90c189f2b03852eafcce276c2e5b7ca6c7e5c5afe3c",
+    "formal/Pollenomics/Data/CerealWindowWitness.lean": "282cb62215f3be92c95f39c97309bfee11a10c692cbdc25e93c1a42f51922605",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "7fdf35a15be5ed346861d99f1c2132c57b67ed8915fde3985139f6800f0b8508"
+  },
+  "interval_convention": "lower inclusive, upper exclusive; calibrated point ages",
+  "policy": {
+    "name": "Secale cereale",
+    "native_taxon": 3926,
+    "source_code": 1,
+    "taxon_policy_code": 1,
+    "unit": "NISP"
+  },
+  "profile": {
+    "collection": 39241,
+    "dataset": 54001,
+    "site": 28872
+  },
+  "request": {
+    "observations": [
+      {
+        "ageTenthsBp": -396,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 17,
+        "dataset": 54001,
+        "occurrenceSample": 552387,
+        "sample": 552387,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": -221,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 9,
+        "dataset": 54001,
+        "occurrenceSample": 552388,
+        "sample": 552388,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 1463,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 6,
+        "dataset": 54001,
+        "occurrenceSample": 552389,
+        "sample": 552389,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 590,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 12,
+        "dataset": 54001,
+        "occurrenceSample": 552390,
+        "sample": 552390,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 100,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 11,
+        "dataset": 54001,
+        "occurrenceSample": 552391,
+        "sample": 552391,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 1848,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 3,
+        "dataset": 54001,
+        "occurrenceSample": 552392,
+        "sample": 552392,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 1108,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 8,
+        "dataset": 54001,
+        "occurrenceSample": 552394,
+        "sample": 552394,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 4113,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 2,
+        "dataset": 54001,
+        "occurrenceSample": 552395,
+        "sample": 552395,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 2826,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 1,
+        "dataset": 54001,
+        "occurrenceSample": 552396,
+        "sample": 552396,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 5013,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 6,
+        "dataset": 54001,
+        "occurrenceSample": 552397,
+        "sample": 552397,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 6120,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 6,
+        "dataset": 54001,
+        "occurrenceSample": 552398,
+        "sample": 552398,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 9023,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 3,
+        "dataset": 54001,
+        "occurrenceSample": 552399,
+        "sample": 552399,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 7457,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 3,
+        "dataset": 54001,
+        "occurrenceSample": 552400,
+        "sample": 552400,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 9877,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 1,
+        "dataset": 54001,
+        "occurrenceSample": 552401,
+        "sample": 552401,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      },
+      {
+        "ageTenthsBp": 15526,
+        "chronology": 38422,
+        "collection": 39241,
+        "count": 1,
+        "dataset": 54001,
+        "occurrenceSample": 552408,
+        "sample": 552408,
+        "site": 28872,
+        "source": 1,
+        "taxon": 3926,
+        "taxonPolicy": 1
+      }
+    ],
+    "older": {
+      "ageTenthsBp": 1108,
+      "chronology": 38422,
+      "collection": 39241,
+      "count": 8,
+      "dataset": 54001,
+      "occurrenceSample": 552394,
+      "sample": 552394,
+      "site": 28872,
+      "source": 1,
+      "taxon": 3926,
+      "taxonPolicy": 1
+    },
+    "olderLower": 1000,
+    "olderUpper": 3500,
+    "younger": {
+      "ageTenthsBp": 100,
+      "chronology": 38422,
+      "collection": 39241,
+      "count": 11,
+      "dataset": 54001,
+      "occurrenceSample": 552391,
+      "sample": 552391,
+      "site": 28872,
+      "source": 1,
+      "taxon": 3926,
+      "taxonPolicy": 1
+    },
+    "youngerLower": 0,
+    "youngerUpper": 1000
+  },
+  "rows": [
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": -396,
+      "chronology": 38422,
+      "count": 17,
+      "point_window": "outside",
+      "sample": 552387,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": -221,
+      "chronology": 38422,
+      "count": 9,
+      "point_window": "outside",
+      "sample": 552388,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 1463,
+      "chronology": 38422,
+      "count": 6,
+      "point_window": "older",
+      "sample": 552389,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 590,
+      "chronology": 38422,
+      "count": 12,
+      "point_window": "younger",
+      "sample": 552390,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 100,
+      "chronology": 38422,
+      "count": 11,
+      "point_window": "younger",
+      "sample": 552391,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 1848,
+      "chronology": 38422,
+      "count": 3,
+      "point_window": "older",
+      "sample": 552392,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 2056,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "older",
+      "sample": 552393,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 1108,
+      "chronology": 38422,
+      "count": 8,
+      "point_window": "older",
+      "sample": 552394,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 4113,
+      "chronology": 38422,
+      "count": 2,
+      "point_window": "outside",
+      "sample": 552395,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 2826,
+      "chronology": 38422,
+      "count": 1,
+      "point_window": "older",
+      "sample": 552396,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 5013,
+      "chronology": 38422,
+      "count": 6,
+      "point_window": "outside",
+      "sample": 552397,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 6120,
+      "chronology": 38422,
+      "count": 6,
+      "point_window": "outside",
+      "sample": 552398,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 9023,
+      "chronology": 38422,
+      "count": 3,
+      "point_window": "outside",
+      "sample": 552399,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 7457,
+      "chronology": 38422,
+      "count": 3,
+      "point_window": "outside",
+      "sample": 552400,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 9877,
+      "chronology": 38422,
+      "count": 1,
+      "point_window": "outside",
+      "sample": 552401,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 10767,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552402,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 10318,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552403,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 11687,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552404,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 12630,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552405,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 13588,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552406,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 14554,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552407,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 15526,
+      "chronology": 38422,
+      "count": 1,
+      "point_window": "outside",
+      "sample": 552408,
+      "status": "positive",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 16507,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552409,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 17999,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552410,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 17498,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552411,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 20562,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552412,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 19524,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552413,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 21619,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552414,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 18504,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552415,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 22697,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552416,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 23797,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552417,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 24919,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552418,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 27233,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552419,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 37881,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552420,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 30781,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552421,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 29606,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552422,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 41150,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552423,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 34092,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552424,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 45620,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552425,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 44876,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552426,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 44143,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552427,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 46395,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552428,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 47220,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552429,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 48114,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552430,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 49078,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552431,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 51122,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552432,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 50088,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552433,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 52157,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552434,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 54167,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552435,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 53176,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552436,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 55124,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552437,
+      "status": "unreported",
+      "taxon": 3926
+    },
+    {
+      "age_bounds": "not_reported",
+      "age_tenths_bp": 56052,
+      "chronology": 38422,
+      "count": null,
+      "point_window": "outside",
+      "sample": 552438,
+      "status": "unreported",
+      "taxon": 3926
+    }
+  ],
+  "source": "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+  "source_sha256": "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134",
+  "windows_tenths_bp": {
+    "older": [
+      1000,
+      3500
+    ],
+    "younger": [
+      0,
+      1000
+    ]
+  }
+}

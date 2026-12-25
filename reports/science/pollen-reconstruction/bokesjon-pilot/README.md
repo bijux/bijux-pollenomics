@@ -20,6 +20,10 @@ The [public source packet](../../../../data/neotoma/raw/bokesjon-core-sources/RE
 and [independent verification](independent-check.json) retain the exact identities.
 This assessment does not merge database membership with physical-field acceptance.
 
+A separate [native cereal window witness](../native-cereal-window-witness/README.md)
+checks two conditional point-age observations from Bökesjön. It is not a
+full cereal parameter profile or a vegetation reconstruction.
+
 For a local audit, `--workbook` uses the protocol-pinned private edition by
 default. To inspect a separately supplied edition, also provide its independently
 recorded lowercase SHA-256 with `--workbook-sha256`. The caller-declared hash

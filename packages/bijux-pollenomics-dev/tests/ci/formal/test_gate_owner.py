@@ -1074,6 +1074,8 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     # These are curated imports and pinned inputs used by selected consumers;
     # the list does not claim to model every transitive dependency.
     dependencies = {
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py",
+        "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_chronology.py",
         "docs/report/propagation/source-first-observed/report.json",
         "data/neotoma/relational/manifest.json",
