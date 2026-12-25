@@ -75,6 +75,7 @@ def review(root: Path) -> dict[str, Any]:
     if (
         len(pairs) != 5
         or len({item[0] for item in pairs}) != 5
+        or any(item[1] == item[2] for item in pairs)
         or retained["pair_count"] != 5
     ):
         raise ValueError("Paired chronology roster changed")
@@ -84,13 +85,20 @@ def review(root: Path) -> dict[str, Any]:
         expected
     ):
         raise ValueError("Retained paired profiles differ from source protocol")
-    credits = {
-        item["native_dataset_id"]: item
+    credit_rows = [
+        item
         for item in attribution["dataset_attribution_accounts"]
         if item["native_dataset_id"] in expected
-    }
-    if len(credits) != len(expected) or set(credits) != set(expected):
-        raise ValueError("Source attribution missing for a selected dataset")
+    ]
+    credits = {item["native_dataset_id"]: item for item in credit_rows}
+    if (
+        len(credit_rows) != len(expected)
+        or len(credits) != len(expected)
+        or set(credits) != set(expected)
+    ):
+        raise ValueError(
+            "Source attribution missing or repeated for a selected dataset"
+        )
     selected_parts = [
         part
         for part in manifest["parts"]
@@ -135,6 +143,10 @@ def review(root: Path) -> dict[str, Any]:
                     source_pair["alternative_chronology_id"],
                 )
                 != expected[dataset]
+                or site["dataset"]["database"] != "European Pollen Database"
+                or collection["dataset"]["datasetid"] != dataset
+                or credits[dataset]["native_constituent_database"]
+                != "European Pollen Database"
                 or collection["collectionunitid"]
                 != source_pair["native_collection_unit_id"]
                 or len(collection["dataset"]["samples"])
