@@ -32,6 +32,36 @@ def read_contract(root: Path) -> dict[str, Any]:
             != data["source"][name + "_sha256"]
         ):
             raise ValueError("The retained source identity differs")
+    captured = json.loads((root / data["source"]["identifiability_path"]).read_bytes())
+    support, family, physical = (
+        captured["support"],
+        captured["conditional_family"],
+        captured["physical_inputs"],
+    )
+    if (
+        data["target"]["taxa"] != support["literal_axis"]
+        or data["target"]["raw_local_panel_counts"] != support["local_panel_counts"]
+        or data["response"]["local_response"] != family["local_response"]
+        or data["response"]["unit_background"] != family["unit_background"]
+        or data["response"]["ppe"] != physical["ppe"]
+        or data["target"]["dataset"] != support["local_native_dataset"]
+        or data["target"]["collection"] != support["local_collection_unit"]
+        or data["target"]["chronology"] != support["local_chronology"]
+        or data["target"]["window_cal_bp"] != support["window_cal_bp"]
+        or data["target"]["regional_dataset_ids"] != support["regional_datasets"]
+        or data["target"]["regional_panel_counts"] != support["regional_panel_counts"]
+        or any(
+            data["response"][name] != physical[name]
+            for name in (
+                "receiver_radius_m",
+                "split_radius_m",
+                "outer_radius_m",
+                "wind_m_s",
+            )
+        )
+        or physical["all_terrestrial_mask_assumed"] is not True
+    ):
+        raise ValueError("The comparison inputs differ from the retained source")
     validate_axes(
         data["target"]["taxa"],
         data["target"]["raw_local_panel_counts"],

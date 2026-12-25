@@ -8,8 +8,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from bijux_pollenomics_lra.reconstruction.analytical import lov
-from bijux_pollenomics_lra.reconstruction.composition import condition_love_cover
+from bijux_pollenomics_lra.reconstruction import analytical, composition
+
+from .contract import validate_axes
 
 
 def execute(data: dict[str, Any], ratio: str) -> dict[str, object]:
@@ -19,7 +20,12 @@ def execute(data: dict[str, Any], ratio: str) -> dict[str, object]:
     ppe = data["response"]["ppe"]
     a = data["response"]["local_response"]
     c = data["response"]["unit_background"]
+    validate_axes(taxa, counts, a, c)
+    if len(ppe) != 2 or any(not np.isfinite(value) or value <= 0 for value in ppe):
+        raise ValueError("Invalid productivity axis")
     lam = float(Fraction(ratio))
+    if not np.isfinite(lam) or lam < 0:
+        raise ValueError("Invalid background ratio")
     local_factors = np.asarray(a, dtype=float) / np.asarray(ppe, dtype=float)
     adjusted = pd.Series(np.asarray(counts, dtype=float) / local_factors, index=taxa)
     sr = pd.Series(
@@ -42,8 +48,8 @@ def execute(data: dict[str, Any], ratio: str) -> dict[str, object]:
         ),
         "error": False,
     }
-    signed = lov(pollen, sr, parameters, counts=adjusted, stochastic=False)
-    projected, status = condition_love_cover(
+    signed = analytical.lov(pollen, sr, parameters, counts=adjusted, stochastic=False)
+    projected, status = composition.condition_love_cover(
         signed.reshape((1, 1, 2)), np.array([True])
     )
     weights = np.asarray(a) * signed + lam * np.asarray(c)
