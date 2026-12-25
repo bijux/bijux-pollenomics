@@ -29,6 +29,11 @@ checker. Lean does not prove that source decoding, the selected executable,
 taxonomy, chronology or the underlying measurements are correct.
 In particular, the formal predicate cannot recognize a forged but internally
 consistent new sample ID; the source-bound bridge rejects that changed roster.
+The bridge independently checks point-window membership, verifies a caller-pinned
+checker digest before and after execution, and requires a changed-boundary
+request to be refused. A caller-supplied digest and behavioral challenge do not
+authenticate a malicious executable or its runtime. The repository formal gate
+separately validates its build receipt and loader environment.
 The finite existence theorem characterizes pairs in the supplied roster, and
 the checker reports `no-pair-in-roster` without interpreting ecological absence.
 The Lean 4.28 axiom audits report `propext` for the pair theorems and
@@ -48,11 +53,12 @@ records the public pollen metadata's [CC BY 4.0](https://creativecommons.org/lic
 declaration and additional notices. No private workbook is used.
 
 To regenerate a new copy using the pinned Lean 4.28 checker built by the formal
-gate, set `CHECKER` to that executable and run from the repository root:
+gate, set `CHECKER` to that executable and `CHECKER_SHA256` to its independently
+verified build digest, then run from the repository root:
 
 ```sh
 python -m bijux_pollenomics_dev.source_completion.neotoma.cereal_window_witness \
-  --repository "$PWD" --checker "$CHECKER" \
+  --repository "$PWD" --checker "$CHECKER" --checker-sha256 "$CHECKER_SHA256" \
   --output "$PWD/artifacts/native-cereal-window-witness/roster.json"
 BIJUX_LRA_CEREAL_WINDOW_WITNESS_CHECKER="$CHECKER" \
   python -m pytest -c configs/pytest.ini -q \

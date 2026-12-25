@@ -1,6 +1,7 @@
 """Source ownership and formal refusal controls for a finite cereal witness."""
 
 from copy import deepcopy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,6 +40,10 @@ def _invoke(
     )
 
 
+def _digest(checker: Path) -> str:
+    return hashlib.sha256(checker.read_bytes()).hexdigest()
+
+
 def test_pinned_source_retains_reported_and_unreported_samples() -> None:
     roster = source_roster(_root())
     assert len(roster["rows"]) == 52
@@ -54,7 +59,9 @@ def test_actual_checker_accepts_source_pair_and_refuses_reidentified_controls() 
     checker = _checker("BIJUX_LRA_CEREAL_WINDOW_WITNESS_CHECKER")
     root = _root()
     request = source_roster(root)["request"]
-    check_source_request(root, request, checker)
+    check_source_request(
+        root, request, checker, expected_checker_sha256=_digest(checker)
+    )
     accepted = _invoke(request, checker)
     assert (accepted.returncode, accepted.stdout) == (
         0,
@@ -80,12 +87,16 @@ def test_actual_checker_accepts_source_pair_and_refuses_reidentified_controls() 
     ):
         assert _invoke(case, checker).returncode != 0
         with pytest.raises(ValueError, match="differs from its native source"):
-            check_source_request(root, case, checker)
+            check_source_request(
+                root, case, checker, expected_checker_sha256=_digest(checker)
+            )
     changed_boundary = deepcopy(request)
     changed_boundary["youngerUpper"] = 1001
     assert _invoke(changed_boundary, checker).returncode != 0
     with pytest.raises(ValueError, match="differs from its native source"):
-        check_source_request(root, changed_boundary, checker)
+        check_source_request(
+            root, changed_boundary, checker, expected_checker_sha256=_digest(checker)
+        )
 
 
 def test_another_admitted_source_pair_is_accepted() -> None:
@@ -95,7 +106,9 @@ def test_another_admitted_source_pair_is_accepted() -> None:
     by_sample = {row["sample"]: row for row in request["observations"]}
     request["younger"] = by_sample[552390]
     request["older"] = by_sample[552389]
-    check_source_request(root, request, checker)
+    check_source_request(
+        root, request, checker, expected_checker_sha256=_digest(checker)
+    )
 
 
 def test_repeated_physical_occurrence_cannot_be_aliased() -> None:
@@ -110,7 +123,9 @@ def test_repeated_physical_occurrence_cannot_be_aliased() -> None:
     # the invented owner before the request can be used as source evidence.
     assert _invoke(case, checker).returncode == 0
     with pytest.raises(ValueError, match="differs from its native source"):
-        check_source_request(_root(), case, checker)
+        check_source_request(
+            _root(), case, checker, expected_checker_sha256=_digest(checker)
+        )
 
 
 def test_roster_absence_is_not_ecological_absence() -> None:
@@ -130,7 +145,7 @@ def test_retained_roster_replays_from_native_source() -> None:
     artifacts.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="cereal-window-witness-", dir=artifacts) as scratch:
         output = Path(scratch) / "roster.json"
-        publish(root, checker, output)
+        publish(root, checker, output, expected_checker_sha256=_digest(checker))
         retained = (
             root
             / "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json"
@@ -146,3 +161,33 @@ def test_changed_native_source_is_refused(tmp_path: Path) -> None:
     source.write_text("{}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="source identity differs"):
         source_roster(tmp_path)
+
+
+def test_untrusted_checker_and_wrong_window_are_refused() -> None:
+    checker = _checker("BIJUX_LRA_CEREAL_WINDOW_WITNESS_CHECKER")
+    root = _root()
+    request = source_roster(root)["request"]
+    artifacts = root / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    with TemporaryDirectory(prefix="cereal-fake-checker-", dir=artifacts) as scratch:
+        fake = Path(scratch) / "checker"
+        fake.write_text(
+            "#!/bin/sh\nprintf 'cereal-window-witness-accepted\\n'\n", encoding="utf-8"
+        )
+        fake.chmod(0o755)
+        with pytest.raises(ValueError, match="expected identity"):
+            check_source_request(
+                root, request, fake, expected_checker_sha256=_digest(checker)
+            )
+        with pytest.raises(ValueError, match="boundary refusal"):
+            check_source_request(
+                root, request, fake, expected_checker_sha256=_digest(fake)
+            )
+        wrong_window = deepcopy(request)
+        wrong_window["older"] = next(
+            row for row in request["observations"] if row["sample"] == 552390
+        )
+        with pytest.raises(ValueError, match="declared point windows"):
+            check_source_request(
+                root, wrong_window, fake, expected_checker_sha256=_digest(fake)
+            )

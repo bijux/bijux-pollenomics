@@ -3568,6 +3568,10 @@ CHECKERS = (
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_cereal_window_witness",
+                "test_untrusted_checker_and_wrong_window_are_refused",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_cereal_window_witness",
                 "test_retained_roster_replays_from_native_source",
             ),
         ),

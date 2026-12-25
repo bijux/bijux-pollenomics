@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 from decimal import Decimal
 import hashlib
 import json
@@ -153,7 +154,11 @@ def _encoded_identity(value: object) -> str:
 
 
 def check_source_request(
-    repository: Path, request: dict[str, Any], checker: Path
+    repository: Path,
+    request: dict[str, Any],
+    checker: Path,
+    *,
+    expected_checker_sha256: str,
 ) -> None:
     """Admit any source-owned pair on the exact roster and fixed boundaries."""
     expected = source_roster(repository)["request"]
@@ -173,6 +178,31 @@ def check_source_request(
         authentic = False
     if not authentic:
         raise ValueError("The supplied witness request differs from its native source")
+    younger, older = request["younger"], request["older"]
+    if (
+        younger["sample"] == older["sample"]
+        or not 0 <= younger["ageTenthsBp"] < 1000
+        or not 1000 <= older["ageTenthsBp"] < 3500
+    ):
+        raise ValueError("The source pair does not meet the declared point windows")
+    if (
+        len(expected_checker_sha256) != 64
+        or any(char not in "0123456789abcdef" for char in expected_checker_sha256)
+        or checker.is_symlink()
+        or not checker.is_file()
+        or hashlib.sha256(checker.read_bytes()).hexdigest() != expected_checker_sha256
+    ):
+        raise ValueError("The supplied checker differs from its expected identity")
+    challenge = deepcopy(request)
+    challenge["youngerUpper"] = 1001
+    refused = subprocess.run(
+        [str(checker)],
+        input=json.dumps(challenge).encode(),
+        capture_output=True,
+        check=False,
+    )
+    if (refused.returncode, refused.stdout) != (1, b"rejected\n"):
+        raise ValueError("The supplied checker failed its boundary refusal control")
     result = subprocess.run(
         [str(checker)],
         input=json.dumps(request).encode(),
@@ -181,15 +211,27 @@ def check_source_request(
     )
     if (result.returncode, result.stdout) != (0, b"cereal-window-witness-accepted\n"):
         raise ValueError("The formal cereal witness checker refused")
+    if (
+        checker.is_symlink()
+        or hashlib.sha256(checker.read_bytes()).hexdigest() != expected_checker_sha256
+    ):
+        raise ValueError("The supplied checker changed during verification")
 
 
-def publish(repository: Path, checker: Path, output: Path) -> None:
+def publish(
+    repository: Path, checker: Path, output: Path, *, expected_checker_sha256: str
+) -> None:
     """Write the finite source roster only after its selected pair is checked."""
     root, destination = repository.resolve(), output.resolve()
     if not destination.is_relative_to(root) or destination.exists():
         raise ValueError("Output must be a new path within the repository")
     result = source_roster(root)
-    check_source_request(root, result["request"], checker)
+    check_source_request(
+        root,
+        result["request"],
+        checker,
+        expected_checker_sha256=expected_checker_sha256,
+    )
     proof = root / "formal/Pollenomics/Data/CerealWindowWitness.lean"
     command = root / "formal/Pollenomics/Commands/Data/CerealWindowWitness.lean"
     owner = Path(__file__).resolve()
@@ -220,9 +262,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--checker", type=Path, required=True)
+    parser.add_argument("--checker-sha256", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    publish(args.repository, args.checker, args.output)
+    publish(
+        args.repository,
+        args.checker,
+        args.output,
+        expected_checker_sha256=args.checker_sha256,
+    )
 
 
 if __name__ == "__main__":

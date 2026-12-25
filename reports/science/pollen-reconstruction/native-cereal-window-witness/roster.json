@@ -3,7 +3,7 @@
   "formal_sources_sha256": {
     "formal/Pollenomics/Commands/Data/CerealWindowWitness.lean": "2826a9d7c819428be00ab90c189f2b03852eafcce276c2e5b7ca6c7e5c5afe3c",
     "formal/Pollenomics/Data/CerealWindowWitness.lean": "282cb62215f3be92c95f39c97309bfee11a10c692cbdc25e93c1a42f51922605",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "367f57c9ea157194e78f00f9feba27427cb5a24d0feec96b859c344e58490e0a"
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "7fdf35a15be5ed346861d99f1c2132c57b67ed8915fde3985139f6800f0b8508"
   },
   "interval_convention": "lower inclusive, upper exclusive; calibrated point ages",
   "policy": {
