@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
     allocate,
+    non_cereal_remainder,
     union_bounds,
     used_fraction_bounds,
 )
@@ -34,6 +35,7 @@ def test_exact_witnesses_cover_all_feasible_used_fractions() -> None:
 
 def test_nested_area_and_zero_cereal_do_not_identify_use() -> None:
     assert union_bounds(F(3, 5), F(1, 2)) == (F(3, 5), F(1))
+    assert non_cereal_remainder(F(3, 5), F(1, 10)) == F(1, 2)
     assert used_fraction_bounds(F(3, 5), F(0)) == (F(0), F(1))
     non_cereal = allocate(F(3, 5), F(3, 10), F(0))
     assert non_cereal.used == F(3, 10)
@@ -58,3 +60,20 @@ def test_equal_openness_and_canopy_retention_controls() -> None:
     assert cleared.open_in_used + cleared.open_in_unused == observed
     with pytest.raises(ValueError, match="common support"):
         allocate(observed, F(1, 2), F(0), open_used=F(0))
+
+
+def test_only_matching_quantities_can_be_subtracted() -> None:
+    from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
+        Measure,
+        difference,
+    )
+
+    observed = Measure(F(1, 2), "pollen_fraction", "fraction", "grid", "window", True)
+    same = Measure(F(1, 4), "pollen_fraction", "fraction", "grid", "window", True)
+    cropland = Measure(F(1, 4), "cropland_fraction", "fraction", "grid", "window", True)
+    unknown = Measure(F(1, 4), "pollen_fraction", "fraction", "grid", "window", False)
+    assert difference(observed, same) == F(1, 4)
+    with pytest.raises(ValueError, match="Quantities"):
+        difference(observed, cropland)
+    with pytest.raises(ValueError, match="support"):
+        difference(observed, unknown)

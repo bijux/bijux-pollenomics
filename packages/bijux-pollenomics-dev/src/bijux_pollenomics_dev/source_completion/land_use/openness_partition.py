@@ -40,6 +40,12 @@ def used_fraction_bounds(
     return cereal_in_used, Fraction(1)
 
 
+def non_cereal_remainder(open_cover: Fraction, cereal: Fraction) -> Fraction:
+    """Return the explicitly nested source remainder without double counting."""
+    used_fraction_bounds(open_cover, cereal)
+    return open_cover - cereal
+
+
 def allocate(
     open_cover: Fraction,
     used: Fraction,
@@ -77,3 +83,36 @@ def union_bounds(first: Fraction, second: Fraction) -> tuple[Fraction, Fraction]
     _fraction(first, "first area")
     _fraction(second, "second area")
     return max(first, second), min(Fraction(1), first + second)
+
+
+@dataclass(frozen=True)
+class Measure:
+    """One source quantity with explicit units and matched support identity."""
+
+    value: Fraction
+    quantity: str
+    unit: str
+    place: str
+    period: str
+    support_verified: bool
+
+
+def difference(first: Measure, second: Measure) -> Fraction:
+    """Subtract only the same quantity, unit and verified place-period support."""
+    for measure in (first, second):
+        _fraction(measure.value, "measurement")
+        if any(
+            not isinstance(value, str) or not value.strip()
+            for value in (measure.quantity, measure.unit, measure.place, measure.period)
+        ):
+            raise ValueError("Measurement identity is incomplete")
+        if type(measure.support_verified) is not bool or not measure.support_verified:
+            raise ValueError("Matched support is not established")
+    if (first.quantity, first.unit, first.place, first.period) != (
+        second.quantity,
+        second.unit,
+        second.place,
+        second.period,
+    ):
+        raise ValueError("Quantities, units or place-period support differ")
+    return first.value - second.value
