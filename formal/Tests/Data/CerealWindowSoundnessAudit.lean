@@ -1,0 +1,3 @@
+import Pollenomics.Data.CerealWindowWitness
+
+#print axioms Pollenomics.CerealWindowWitness.accepted_observations_admitted

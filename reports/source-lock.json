@@ -58,6 +58,7 @@
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/README.md",
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/README.md",
     "reports/science/pollen-reconstruction/matched-pollen-forward/README.md",
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/README.md",
     "reports/science/pollen-reconstruction/nordic-coupled-workflow/README.md",
     "reports/science/pollen-reconstruction/spatial-field-forward/README.md",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
@@ -1500,7 +1501,8 @@
     "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/result_contract.json": "f59ff0b5945f46d7f40bd20f79b92cc4f015ddf37e975a1f97ad377d75466d59",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/run_manifest.json": "b01370fe56c7df3882402bd6337640da6ea88b11bdb0a489580cc369fe2358d0",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/request.json": "94b6100dde68e2f84cb954576ef8de9947a33782eb9bc4a67dbda523f6c9545c",
-    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/scientific_manifest.json": "cea453de1a601ef6f4442df376cc8a03435b720381d736bf09583aa23cd25f93"
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/scientific_manifest.json": "cea453de1a601ef6f4442df376cc8a03435b720381d736bf09583aa23cd25f93",
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json": "2d4fc131f03944d241663ec150b18b3ac4f0a533422d5d4c7f88dafd3f3faae6"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -2469,6 +2471,7 @@
     "reports/science/pollen-reconstruction/bussjosjon-inflow-sensitivity/README.md",
     "reports/science/pollen-reconstruction/bussjosjon-point-reveals/README.md",
     "reports/science/pollen-reconstruction/count-score-targets/README.md",
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/README.md",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
     "reports/science/publication-correspondence.md",
     "reports/science/publication-correspondence/author-example-reexecution.md",
