@@ -187,6 +187,7 @@ def test_untrusted_checker_and_wrong_window_are_refused() -> None:
         wrong_window["older"] = next(
             row for row in request["observations"] if row["sample"] == 552390
         )
+        assert _invoke(wrong_window, checker).returncode != 0
         with pytest.raises(ValueError, match="declared point windows"):
             check_source_request(
                 root, wrong_window, fake, expected_checker_sha256=_digest(fake)
