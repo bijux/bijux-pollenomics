@@ -63,3 +63,19 @@ def test_shared_id_without_lab_is_not_qualified_assay() -> None:
         pair_controls(first, second)["relationship"]
         == "unresolved_no_shared_assay_witness"
     )
+
+
+def test_same_lab_label_with_different_ids_is_only_a_candidate() -> None:
+    first = read_controls([row(1, 7, "L-7", 10, 100)])
+    second = read_controls([row(2, 8, "L-7", 10, 100)])
+    result = pair_controls(first, second)
+    assert result["relationship"] == "possible_shared_lab_label"
+    assert result["shared_assays"] == []
+    assert (
+        result["candidate_lab_links"][0]["status"]
+        == "same_lab_label_identity_unresolved"
+    )
+    missing_id = read_controls([row(3, None, "L-7", 10, 100)])
+    assert (
+        pair_controls(first, missing_id)["relationship"] == "possible_shared_lab_label"
+    )

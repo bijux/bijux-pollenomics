@@ -119,6 +119,23 @@ def pair_controls(
                 ),
             }
         )
+    candidate_labs = [
+        {
+            "laboratory": x.laboratory,
+            "first_geochron_id": x.geochron_id,
+            "second_geochron_id": y.geochron_id,
+            "status": "same_lab_label_identity_unresolved",
+        }
+        for x in first
+        for y in second
+        if x.laboratory
+        and x.laboratory == y.laboratory
+        and (
+            x.geochron_id is None
+            or y.geochron_id is None
+            or x.geochron_id != y.geochron_id
+        )
+    ]
     return {
         "first_control_count": len(first),
         "second_control_count": len(second),
@@ -129,9 +146,12 @@ def pair_controls(
             item.geochron_id is None for item in second
         ),
         "shared_assays": shared,
+        "candidate_lab_links": candidate_labs,
         "relationship": (
             "shared_source_assay"
             if any(item["assay_qualification"] == "documented" for item in shared)
+            else "possible_shared_lab_label"
+            if candidate_labs
             else "unresolved_no_shared_assay_witness"
         ),
         "complete_overlap": "unresolved",
