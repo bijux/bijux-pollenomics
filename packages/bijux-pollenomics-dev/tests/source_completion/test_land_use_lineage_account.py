@@ -21,6 +21,10 @@ def test_actual_source_windows_and_comparisons() -> None:
         / "reports/science/pollen-reconstruction/swedish-land-use-lineage/account.json"
     )
     assert review == json.loads(retained.read_bytes())
+    assert (
+        retained.read_text(encoding="utf-8")
+        == json.dumps(review, indent=2, sort_keys=True) + "\n"
+    )
     windows = review["openland_windows"]
     assert len(windows) == 25
     assert windows[0]["younger_bp"] == 0 and windows[0]["older_bp"] == 100
