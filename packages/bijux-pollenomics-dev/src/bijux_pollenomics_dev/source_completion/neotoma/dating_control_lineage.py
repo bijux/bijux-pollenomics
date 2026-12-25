@@ -95,10 +95,16 @@ def pair_controls(
         x, y = a[identifier], b[identifier]
         if x.native_payload != y.native_payload or x.depth != y.depth:
             raise ValueError("Conflicting native assay identity or source depth")
+        native = json.loads(x.native_payload)
         shared.append(
             {
                 "geochron_id": identifier,
                 "laboratory": x.laboratory,
+                "dated_material": x.material,
+                "dating_type": x.dating_type,
+                "reservoir_field": native.get("reservoir"),
+                "delta13c_field": native.get("delta13c"),
+                "other_corrections_and_splits": "unresolved",
                 "native_assay_payload": "same",
                 "assay_qualification": "documented"
                 if x.laboratory and x.age is not None and x.dating_type
