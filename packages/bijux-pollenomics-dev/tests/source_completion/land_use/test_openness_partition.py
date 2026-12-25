@@ -1,0 +1,60 @@
+"""Exact witnesses preserve common-denominator and nesting assumptions."""
+
+from fractions import Fraction as F
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
+    allocate,
+    union_bounds,
+    used_fraction_bounds,
+)
+
+
+def test_exact_witnesses_cover_all_feasible_used_fractions() -> None:
+    for openness in (F(0), F(1, 4), F(1, 2), F(3, 4), F(1)):
+        for cereal in (F(0), openness):
+            assert used_fraction_bounds(openness, cereal) == (cereal, F(1))
+            for used in (cereal, (1 + cereal) / 2, F(1)):
+                witness = allocate(openness, used, cereal)
+                assert witness.open_in_used + witness.open_in_unused == openness
+                assert cereal <= witness.open_in_used <= used
+                assert witness.open_in_unused <= 1 - used
+                if used:
+                    assert witness.used_openness == witness.open_in_used / used
+                else:
+                    assert witness.used_openness is None
+                if used < 1:
+                    assert witness.unused_openness == witness.open_in_unused / (
+                        1 - used
+                    )
+                else:
+                    assert witness.unused_openness is None
+
+
+def test_nested_area_and_zero_cereal_do_not_identify_use() -> None:
+    assert union_bounds(F(3, 5), F(1, 2)) == (F(3, 5), F(1))
+    assert used_fraction_bounds(F(3, 5), F(0)) == (F(0), F(1))
+    non_cereal = allocate(F(3, 5), F(3, 10), F(0))
+    assert non_cereal.used == F(3, 10)
+    with pytest.raises(ValueError, match="exceeds"):
+        used_fraction_bounds(F(1, 4), F(1, 2))
+    with pytest.raises(ValueError, match="cannot contain"):
+        allocate(F(1, 2), F(1, 8), F(1, 4))
+    with pytest.raises(ValueError, match="exact fraction"):
+        allocate(F(1, 2), True, F(0))  # type: ignore[arg-type]
+
+
+def test_equal_openness_and_canopy_retention_controls() -> None:
+    observed = F(3, 5)
+    for used in (F(1, 4), F(1, 2), F(3, 4)):
+        equal = allocate(observed, used, F(0), open_used=used * observed)
+        assert equal.used_openness == equal.unused_openness == observed
+    wooded = allocate(observed, F(1, 2), F(0), open_used=F(1, 10))
+    cleared = allocate(observed, F(1, 2), F(0), open_used=F(1, 2))
+    assert wooded.used_openness == F(1, 5)
+    assert cleared.used_openness == 1
+    assert wooded.open_in_used + wooded.open_in_unused == observed
+    assert cleared.open_in_used + cleared.open_in_unused == observed
+    with pytest.raises(ValueError, match="common support"):
+        allocate(observed, F(1, 2), F(0), open_used=F(0))

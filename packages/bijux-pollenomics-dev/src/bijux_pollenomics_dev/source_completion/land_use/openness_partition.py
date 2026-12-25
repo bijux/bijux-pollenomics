@@ -1,0 +1,79 @@
+"""Bound an assumed land-use partition without identifying historical causes."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+
+@dataclass(frozen=True)
+class Witness:
+    """One exact physical allocation on a common declared area denominator."""
+
+    used: Fraction
+    open_in_used: Fraction
+    open_in_unused: Fraction
+    used_openness: Fraction | None
+    unused_openness: Fraction | None
+
+
+def _fraction(value: Fraction, name: str) -> None:
+    """Require exact unit-interval fractions at the calculation boundary."""
+    if type(value) is not Fraction or not 0 <= value <= 1:
+        raise ValueError(f"{name} must be an exact fraction in [0,1]")
+
+
+def used_fraction_bounds(
+    open_cover: Fraction, cereal_in_used: Fraction
+) -> tuple[Fraction, Fraction]:
+    """Give sharp physical bounds when the cereal subset is assumed used land.
+
+    This assumes one common denominator and a nonnegative cereal component
+    nested in both open cover and used land. It says nothing about whether the
+    source cereal type represents cultivation or whether extreme allocations
+    are ecologically plausible.
+    """
+    _fraction(open_cover, "open cover")
+    _fraction(cereal_in_used, "cereal component")
+    if cereal_in_used > open_cover:
+        raise ValueError("Nested cereal component exceeds open cover")
+    return cereal_in_used, Fraction(1)
+
+
+def allocate(
+    open_cover: Fraction,
+    used: Fraction,
+    cereal_in_used: Fraction,
+    *,
+    open_used: Fraction | None = None,
+) -> Witness:
+    """Construct a feasible allocation or refuse incompatible nested inputs."""
+    low, high = used_fraction_bounds(open_cover, cereal_in_used)
+    _fraction(used, "used fraction")
+    if not low <= used <= high:
+        raise ValueError("Used fraction cannot contain the assumed cereal subset")
+    lower = max(cereal_in_used, open_cover + used - 1, Fraction(0))
+    upper = min(used, open_cover)
+    if open_used is None:
+        open_used = lower
+    else:
+        _fraction(open_used, "open used fraction")
+    if not lower <= open_used <= upper:
+        raise ValueError("Open used allocation violates common support")
+    open_unused = open_cover - open_used
+    if open_used > used or open_unused > 1 - used:
+        raise ValueError("No common physical allocation")
+    return Witness(
+        used=used,
+        open_in_used=open_used,
+        open_in_unused=open_unused,
+        used_openness=open_used / used if used else None,
+        unused_openness=open_unused / (1 - used) if used < 1 else None,
+    )
+
+
+def union_bounds(first: Fraction, second: Fraction) -> tuple[Fraction, Fraction]:
+    """Return attainable union bounds without assuming disjoint area."""
+    _fraction(first, "first area")
+    _fraction(second, "second area")
+    return max(first, second), min(Fraction(1), first + second)
