@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 import hashlib
+from pathlib import Path
 from typing import Any
 
 from ..client import decode_neotoma_json_object, positive_native_id
@@ -57,3 +58,33 @@ def verify_selected_download_receipt(
     if receipt != expected:
         raise ValueError("Selected download disposition differs from source evidence")
     return expected
+
+
+def read_marked_archive_dispositions(
+    raw_archive_root: Path, downloads: Sequence[Mapping[str, object]]
+) -> dict[str, Any] | None:
+    """Validate new archive ownership evidence; return None for legacy archives.
+
+    Legacy means that the archive has no ownership marker. It is not evidence
+    that its selected source owners match, nor an admission of its downloads.
+    """
+    from bijux_pollenomics.core.filesystem import read_regular_file
+
+    root = Path(raw_archive_root).absolute()
+    manifest_bytes = read_regular_file(
+        root / "manifest.json", max_bytes=4 * 1024 * 1024
+    )
+    manifest = decode_neotoma_json_object(manifest_bytes)
+    if "selected_inventory_sha256" not in manifest:
+        return None
+    inventory_bytes = read_regular_file(
+        root.parent / "neotoma_pollen_dataset_inventory.json",
+        max_bytes=32 * 1024 * 1024,
+    )
+    receipt_bytes = read_regular_file(
+        root.parent / "neotoma_selected_download_dispositions.json",
+        max_bytes=32 * 1024 * 1024,
+    )
+    return verify_selected_download_receipt(
+        inventory_bytes, manifest_bytes, receipt_bytes, downloads
+    )

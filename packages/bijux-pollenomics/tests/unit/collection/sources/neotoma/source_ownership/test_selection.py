@@ -221,3 +221,43 @@ def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
         verify_selected_download_receipt(
             selected, manifest, json.dumps(false_receipt).encode(), downloads
         )
+
+
+def test_marked_archive_requires_its_recomputable_owner_evidence(tmp_path, monkeypatch):
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        read_marked_archive_dispositions,
+    )
+    from tests.support.neotoma import country_boundaries
+
+    inventory, downloads = [_inventory()], [_download()]
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+    )
+    out = tmp_path / "neotoma"
+    collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
+    raw = out / "raw"
+    archive = raw / "neotoma_pollen_dataset_downloads"
+    result = read_marked_archive_dispositions(archive, downloads)
+    assert result is not None and result["accepted_download_count"] == 1
+    (raw / "neotoma_selected_download_dispositions.json").unlink()
+    with pytest.raises((ValueError, OSError)):
+        read_marked_archive_dispositions(archive, downloads)
+
+
+def test_unmarked_archive_remains_explicitly_unverified(tmp_path):
+    import json
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        read_marked_archive_dispositions,
+    )
+
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    (archive / "manifest.json").write_text(json.dumps({"source": "Neotoma"}))
+    assert read_marked_archive_dispositions(archive, []) is None
