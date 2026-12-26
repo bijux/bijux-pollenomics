@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2298](https://github.com/bijux/bijux-pollenomics/pull/2298) — Swedish source-use authority
+
+- Address [#2127](https://github.com/bijux/bijux-pollenomics/issues/2127) with source-qualified permission decisions, private review products and controlled disclosure checks.
+- Bind internal use of matched public observations and selected chronology fields to publisher evidence; retain unavailable sources, attribution, scientific review and public-release limits separately.
+
 ### [#2284](https://github.com/bijux/bijux-pollenomics/pull/2284) — preserve Neotoma source identities in count review
 
 - Address [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369) by reconciling compact screen samples and country partitions with the validated source roster.
