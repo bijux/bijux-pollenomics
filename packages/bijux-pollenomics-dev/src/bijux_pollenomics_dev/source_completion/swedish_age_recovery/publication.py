@@ -107,6 +107,7 @@ def _priority_html(
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Swedish evidence recovery review</title>',
         "<h1>Swedish evidence recovery review</h1>",
         "<p>Private source-review artifact. Affected source sites are not independent basins, recovered samples or LRA admissions. Source rights, physical identities, costs, recent paired-window gains and regional effects are not established; no budget ranking is asserted.</p>",
+        "<p>No separately qualified depth table or depth-to-age mapping is established here; the age categories describe screen evidence and do not select a recovery decision.</p>",
         '<p>Missing ages are not BP zero. Retained count observations are in <a href="depth-count-observations.jsonl">the private source observation file</a>; a count candidate is not an admitted pollen denominator.</p>',
         '<p>Available and unavailable age cases, exact sample keys and claim references are in <a href="age-recovery.csv">the recovery list</a>. Native chronology rows and unresolved controls are in <a href="site-chronology.csv">the site review</a>; linked model, control, orphan and conflict rows are retained in <a href="chronology-evidence.jsonl">the source evidence file</a>.</p>',
         f"<p>The broader register retains {binding.total_registered_samples} samples: {binding.assigned_swedish_samples} assigned Swedish samples and {binding.other_registered_samples} other registered samples. Only the assigned Swedish frame is screened here.</p>",
