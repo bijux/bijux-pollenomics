@@ -1,0 +1,66 @@
+"""Request attribution preserves ambiguous and repeated responses."""
+
+from copy import deepcopy
+
+import pytest
+
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_capture import (
+    request_capture,
+)
+from tests.support.neotoma import download_row
+
+
+def test_request_capture_preserves_occurrences_and_content_identity():
+    row = download_row(201)
+    before = deepcopy(row)
+    result = request_capture(201, [row, row])
+    assert result["coverage_status"] == "conflict"
+    assert [item["ordinal"] for item in result["occurrences"]] == [0, 1]
+    assert (
+        result["occurrences"][0]["decoded_sha256"]
+        == result["occurrences"][1]["decoded_sha256"]
+    )
+    assert row == before
+    assert request_capture(201, [row])["coverage_status"] == "matched"
+
+
+def test_request_capture_keeps_missing_and_contradictory_ids_distinct():
+    row = download_row(201)
+    row["site"]["dataset"]["datasetid"] = 202
+    result = request_capture(201, [row])
+    assert result["coverage_status"] == "conflict"
+    assert result["occurrences"][0]["request_relation"] == "identity_conflicting_paths"
+    row["site"]["collectionunit"]["dataset"]["datasetid"] = 202
+    result = request_capture(201, [row])
+    assert result["coverage_status"] == "conflict"
+    assert result["occurrences"][0]["source_dataset_id"] == 202
+    assert request_capture(201, [])["coverage_status"] == "unresolved"
+
+
+def test_request_capture_refuses_invalid_request_and_non_json_rows():
+    for value in (True, 0, -1):
+        with pytest.raises(ValueError):
+            request_capture(value, [])
+    with pytest.raises(ValueError):
+        request_capture(201, [{"bad": float("nan")}])
+
+
+def test_request_capture_marks_malformed_present_identity_unresolved():
+    row = download_row(201)
+    row["site"]["dataset"]["datasetid"] = True
+    result = request_capture(201, [row])
+    assert result["coverage_status"] == "unresolved"
+    assert result["occurrences"][0]["identity_paths"]["site.dataset"] is None
+    assert result["occurrences"][0]["request_relation"] == "identity_unresolved"
+
+
+def test_request_capture_binds_every_decoded_field():
+    row = download_row(201)
+    original = request_capture(201, [row])
+    row["site"]["siteid"] = 987
+    changed = request_capture(201, [row])
+    assert original["coverage_status"] == changed["coverage_status"] == "matched"
+    assert (
+        original["occurrences"][0]["decoded_sha256"]
+        != changed["occurrences"][0]["decoded_sha256"]
+    )
