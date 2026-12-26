@@ -36,6 +36,7 @@ OUTPUT_FILES = (
 ROW_FIELDS = {
     "normalized_identity_or_value": frozenset(
         {
+            "registry_id",
             "landclim_grid_record_id",
             "latitude",
             "longitude",
@@ -92,6 +93,7 @@ DECISION_FIELDS = {
     "policy_or_weighting": frozenset({"lake_rank"}),
     "admission_or_exclusion": frozenset(
         {
+            "registry_identity_status",
             "target_class",
             "lake_decision",
             "landclim_coverage_posture",
@@ -167,6 +169,7 @@ def semantic_diff(
             known.update(fields)
         optional = (
             {
+                "registry_id",
                 "landclim_value_posture",
                 "source_tree_shrub_cover",
                 "tree_assigned_cover",
@@ -174,6 +177,8 @@ def semantic_diff(
                 "tree_assigned_broadleaved_trees",
             }
             if path.startswith("rows[")
+            else {"registry_identity_status"}
+            if path.startswith("target_decisions[")
             else set()
         )
         for row in (before, after):
@@ -215,8 +220,39 @@ def semantic_diff(
         ("target_decisions", ("requested_name",), DECISION_FIELDS),
         ("rows", ("target_name", "landclim_record_id"), ROW_FIELDS),
     ):
-        before = _index(baseline[kind], keys)
-        after = _index(candidate[kind], keys)
+        identity_schema = any(
+            "registry_id" in row
+            for product in (baseline, candidate)
+            for row in product["rows"]
+        )
+        if identity_schema:
+
+            def identity_index(
+                product: dict[str, Any], kind: str, keys: tuple[str, ...]
+            ) -> dict[str, dict[str, Any]]:
+                indexed = {}
+                for row in product[kind]:
+                    identity = row.get("registry_id", "")
+                    if not isinstance(identity, str) or identity != identity.strip():
+                        raise ValueError("Invalid SVAR registry identity")
+                    # Old time rows lack a source key; their names cannot establish one.
+                    label = row[keys[0]]
+                    parts: tuple[object, ...] = (
+                        ("registry", identity) if identity else ("name-only", label)
+                    )
+                    if kind == "rows":
+                        parts += (row["landclim_record_id"],)
+                    key = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
+                    if key in indexed:
+                        raise ValueError(f"Duplicate semantic product key: {key}")
+                    indexed[key] = row
+                return indexed
+
+            before = identity_index(baseline, kind, keys)
+            after = identity_index(candidate, kind, keys)
+        else:
+            before = _index(baseline[kind], keys)
+            after = _index(candidate[kind], keys)
         for key in sorted(before.keys() ^ after.keys()):
             changes["source_membership"].append(
                 {

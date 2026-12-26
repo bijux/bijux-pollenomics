@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from .interpretation import context_without_pollen
-from .models import _Target as Target
+from .models import _Target, resolve_target_identities
 from .quality import (
     AVAILABLE_POSTURE,
     QUALITY_CLASSES,
@@ -23,9 +23,9 @@ def build_synthesis(
     human_localities: Iterable[Any],
     animal_localities: Iterable[Any],
     load_features: Callable[[Path], list[dict[str, object]]],
-    synthesis_targets: Callable[[Any], tuple[Target, ...]],
+    synthesis_targets: Callable[[Any], tuple[_Target, ...]],
     target_landclim_features: Callable[
-        [Target, list[dict[str, object]]], list[dict[str, object]]
+        [_Target, list[dict[str, object]]], list[dict[str, object]]
     ],
     target_row: Callable[..., dict[str, object]],
     overlapping_geojson_context: Callable[..., dict[str, int]],
@@ -49,7 +49,7 @@ def build_synthesis(
         context_root / "sead" / "normalized" / "nordic_temporal_evidence.geojson"
     )
     lake_candidates = tuple(lake_report.assessments)
-    targets = synthesis_targets(lake_report)
+    targets = resolve_target_identities(synthesis_targets(lake_report), named_registry)
     landclim_by_target = {
         target: target_landclim_features(target, landclim_features)
         for target in targets
@@ -62,7 +62,9 @@ def build_synthesis(
         )
         for target in targets
     ]
-    bind_named_registry_rows(target_rows, named_registry)
+    for target, row in zip(targets, target_rows, strict=True):
+        if getattr(target, "target_origin", "governed") == "governed":
+            bind_named_registry_rows([row], named_registry)
     rows = []
     for target in targets:
         for feature in landclim_by_target[target]:
@@ -125,6 +127,7 @@ def build_synthesis(
             rows.append(
                 {
                     "target_name": target.requested_name,
+                    "registry_id": getattr(target, "registry_id", ""),
                     "target_class": target.target_class,
                     "lake_decision": target.lake_decision,
                     "latitude": target.latitude,
@@ -164,6 +167,7 @@ def build_synthesis(
     rows.sort(
         key=lambda row: (
             row["target_name"],
+            row["registry_id"],
             -int(row["time_end_bp"]),
             -int(row["time_start_bp"]),
         )

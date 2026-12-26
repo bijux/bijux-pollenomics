@@ -259,3 +259,29 @@ def test_replay_receipt_binds_current_vegetation_policy_bytes(
     assert {
         key for key in before_policy if before_policy[key] != after_policy[key]
     } == {vegetation_path}
+
+
+def test_registry_keyed_replay_keeps_same_name_lakes_distinct() -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    candidate = deepcopy(published)
+    decision = candidate["target_decisions"][0]
+    duplicate = deepcopy(decision)
+    decision["registry_id"] = "SE-A"
+    duplicate["registry_id"] = "SE-B"
+    candidate["target_decisions"].append(duplicate)
+    first = candidate["rows"][0]
+    second = deepcopy(first)
+    first["registry_id"] = "SE-A"
+    second["registry_id"] = "SE-B"
+    candidate["rows"].append(second)
+    changes = semantic_diff(published, candidate, renderings_equal=False)
+    assert any("SE-A" in _change_path(item) for item in changes["source_membership"])
+    assert any("SE-B" in _change_path(item) for item in changes["source_membership"])
+
+
+def test_registry_keyed_replay_rejects_ambiguous_source_identity() -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    candidate = deepcopy(published)
+    candidate["rows"][0]["registry_id"] = " SE-A"
+    with pytest.raises(ValueError, match="Invalid SVAR registry identity"):
+        semantic_diff(published, candidate, renderings_equal=False)

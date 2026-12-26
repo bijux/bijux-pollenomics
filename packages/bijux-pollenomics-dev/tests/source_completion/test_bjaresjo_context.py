@@ -39,3 +39,16 @@ def test_official_lake_screen_retains_refused_core_and_sead_roles(
         ]
         == "0"
     )
+
+
+def test_registry_keyed_windows_do_not_borrow_same_name_lake() -> None:
+    from bijux_pollenomics_dev.source_completion.bjaresjo_context import (
+        _bjaresjo_windows,
+    )
+
+    rows = [
+        {"target_name": "Bjäresjösjön", "registry_id": "SE-A"},
+        {"target_name": "Bjäresjösjön", "registry_id": "SE-B"},
+    ]
+    assert _bjaresjo_windows(rows, "SE-A") == rows[:1]
+    assert _bjaresjo_windows(rows[::-1], "SE-A") == rows[:1]

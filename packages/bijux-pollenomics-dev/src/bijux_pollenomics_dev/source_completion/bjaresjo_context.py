@@ -61,6 +61,18 @@ def _display_interval_members(
     ]
 
 
+def _bjaresjo_windows(
+    rows: list[dict[str, Any]], registry_id: str
+) -> list[dict[str, Any]]:
+    """Keep the explicitly reviewed registry identity in keyed products."""
+    windows = [row for row in rows if row["target_name"] == "Bjäresjösjön"]
+    if any("registry_id" in row for row in windows):
+        if any("registry_id" not in row for row in windows):
+            raise ValueError("mixed historical and registry-keyed land-use rows")
+        windows = [row for row in windows if row["registry_id"] == registry_id]
+    return windows
+
+
 def produce(repository: Path, output: Path) -> None:
     """Retain spatial/nominal-time overlap without admitting an ecological join."""
     repository = repository.resolve()
@@ -179,7 +191,7 @@ def produce(repository: Path, output: Path) -> None:
         )
     )
     synthesis = json.loads(paths["land_use_synthesis"].read_text())
-    windows = [row for row in synthesis["rows"] if row["target_name"] == "Bjäresjösjön"]
+    windows = _bjaresjo_windows(synthesis["rows"], props["record_id"])
     if len(windows) != 25:
         raise ValueError("published Bjäresjösjön window denominator changed")
     overlap_rows: list[dict[str, Any]] = []
