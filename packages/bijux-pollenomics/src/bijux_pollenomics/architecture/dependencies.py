@@ -177,11 +177,17 @@ def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
             )
         module_paths[name] = path
     module_names = frozenset(module_paths)
+    package_bindings = {
+        name: _package_bindings(path)
+        for name, path in module_paths.items()
+        if path.name == "__init__.py"
+    }
     dependencies = {
         module_name: _eager_dependencies(
             path,
             module_name=module_name,
             module_names=module_names,
+            package_bindings=package_bindings,
         )
         for module_name, path in module_paths.items()
     }
@@ -207,6 +213,7 @@ def _eager_dependencies(
     *,
     module_name: str,
     module_names: frozenset[str],
+    package_bindings: dict[str, tuple[frozenset[str], bool]],
 ) -> frozenset[str]:
     syntax_tree = ast.parse(
         path.read_text(encoding="utf-8"),
@@ -218,7 +225,10 @@ def _eager_dependencies(
     dependencies: set[str] = set()
     for node in _module_initialization_imports(syntax_tree):
         for dependency in _import_targets(
-            node, package_name=package_name, module_names=module_names
+            node,
+            package_name=package_name,
+            module_names=module_names,
+            package_bindings=package_bindings,
         ):
             if dependency != module_name:
                 dependencies.add(dependency)
@@ -357,11 +367,38 @@ def _is_type_checking_guard(
     )
 
 
+def _package_bindings(path: Path) -> tuple[frozenset[str], bool]:
+    """Conservatively identify package attributes that can shadow child imports."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    names: set[str] = set()
+    dynamic = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            names.add(node.id)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+            if node.name == "__getattr__":
+                dynamic = True
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                if alias.name == "*":
+                    dynamic = True
+                elif not (
+                    isinstance(node, ast.ImportFrom)
+                    and node.level == 1
+                    and node.module is None
+                    and (alias.asname is None or alias.asname == alias.name)
+                ):
+                    names.add(alias.asname or alias.name.split(".")[0])
+    return frozenset(names), dynamic
+
+
 def _import_targets(
     node: ast.Import | ast.ImportFrom,
     *,
     package_name: str,
     module_names: frozenset[str],
+    package_bindings: dict[str, tuple[frozenset[str], bool]],
 ) -> tuple[str, ...]:
     if isinstance(node, ast.Import):
         return tuple(alias.name for alias in node.names if alias.name in module_names)
@@ -372,19 +409,27 @@ def _import_targets(
             return ()
     else:
         base = node.module or ""
-    # An explicit module must exist as named. In particular, a missing
-    # optional generated module is not an attribute of its nearest package.
-    # Keep explicit-base dependencies even if an imported attribute shares
-    # its name with a child file: the package may already define that value.
-    if node.module:
-        return (base,) if base in module_names else ()
-    # In "from . import name", name may instead be a package attribute.
-    targets: set[str] = set()
+    # Explicit bases are preserved; implicit package imports follow the
+    # selected child unless a package attribute makes it ambiguous.
+    targets: set[str] = {base} if node.module and base in module_names else set()
+    # Explicit but absent bases are not attributes of a nearby package.
+    if (
+        node.module
+        and base not in module_names
+        and not any(name.startswith(base + ".") for name in module_names)
+    ):
+        return ()
+    names, dynamic = package_bindings.get(base, (frozenset(), False))
     for alias in node.names:
         child = f"{base}.{alias.name}"
-        if alias.name != "*" and child in module_names:
+        if (
+            alias.name != "*"
+            and child in module_names
+            and not dynamic
+            and alias.name not in names
+        ):
             targets.add(child)
-        elif base in module_names:
+        elif not node.module and base in module_names:
             targets.add(base)
     return tuple(sorted(targets))
 

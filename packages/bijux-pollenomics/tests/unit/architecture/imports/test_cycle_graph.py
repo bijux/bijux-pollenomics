@@ -62,3 +62,67 @@ def test_reported_cycle_witness_follows_actual_directed_imports(tmp_path: Path) 
         match=r"owned_package\.a -> owned_package\.c -> owned_package\.b -> owned_package\.a",
     ):
         assert_acyclic_package_imports(source)
+
+
+@pytest.mark.parametrize(
+    "statement", ["from owned_package.sub import child", "from .sub import child"]
+)
+def test_provable_from_package_child_cycle_is_detected(
+    tmp_path: Path, statement: str
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "sub" / "__init__.py", "")
+    _write(source / "first.py", statement + "\n")
+    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
+        ("owned_package.first", "owned_package.sub.child")
+    ]
+
+
+@pytest.mark.parametrize(
+    "export", ["child = 42\n", "def __getattr__(name):\n    return 42\n"]
+)
+def test_package_attribute_does_not_imply_shadowed_child_import(
+    tmp_path: Path, export: str
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "sub" / "__init__.py", export)
+    _write(source / "first.py", "from owned_package.sub import child\n")
+    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    assert find_package_import_cycles(source) == ()
+
+
+def test_package_relative_alias_remains_an_ambiguous_attribute(tmp_path: Path) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "sub" / "__init__.py", "from . import other as child\n")
+    _write(source / "sub" / "other.py", "")
+    _write(source / "first.py", "from owned_package.sub import child\n")
+    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    assert find_package_import_cycles(source) == ()
+
+
+def test_type_only_from_package_child_does_not_create_a_cycle(tmp_path: Path) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "sub" / "__init__.py", "")
+    _write(
+        source / "first.py",
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from .sub import child\n",
+    )
+    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    assert find_package_import_cycles(source) == ()
+
+
+def test_namespace_package_child_import_uses_canonical_module_name(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "first.py", "from .namespace import child\n")
+    _write(source / "namespace" / "child.py", "import owned_package.first\n")
+    assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
+        ("owned_package.first", "owned_package.namespace.child")
+    ]
