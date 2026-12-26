@@ -21,6 +21,7 @@ from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
 
+from ..svar_ownership import native_owner_text
 from .candidates import (
     _build_lake_token,
     _clean_lake_name_display,
@@ -229,7 +230,9 @@ def _load_sweden_density_cells(path: Path) -> tuple[_DensityCell, ...]:
     return tuple(cells)
 
 
-def _load_sweden_svar_lakes(path: Path) -> tuple[_SvarLakeRecord, ...]:
+def _load_sweden_svar_lakes(
+    path: Path, *, include_unnamed: bool = False
+) -> tuple[_SvarLakeRecord, ...]:
     if not path.exists():
         return ()
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -253,20 +256,20 @@ def _load_sweden_svar_lakes(path: Path) -> tuple[_SvarLakeRecord, ...]:
             (
                 value.strip()
                 for value in (
-                    str(properties.get("name", "")),
-                    str(properties.get("register_name", "")),
-                    str(properties.get("water_name", "")),
-                    str(properties.get("fallback_name", "")),
+                    properties.get("name"),
+                    properties.get("register_name"),
+                    properties.get("water_name"),
+                    properties.get("fallback_name"),
                 )
-                if value.strip()
+                if isinstance(value, str) and value.strip()
             ),
             "",
         )
-        if not lake_name:
+        if not lake_name and not include_unnamed:
             continue
         cleaned_name = _clean_lake_name_display(lake_name)
         name_key = _lake_name_key(cleaned_name)
-        if not name_key:
+        if not name_key and not include_unnamed:
             continue
         area_km2 = properties.get("area_km2")
         lakes.append(
@@ -282,8 +285,8 @@ def _load_sweden_svar_lakes(path: Path) -> tuple[_SvarLakeRecord, ...]:
                 latitude=round(float(latitude), 6),
                 longitude=round(float(longitude), 6),
                 source_url=str(properties.get("source_url", "")).strip(),
-                lake_registry_id=str(properties.get("sjoid", "")).strip(),
-                lake_registry_uuid=str(properties.get("sj_uuid", "")).strip(),
+                lake_registry_id=native_owner_text(properties.get("sjoid")),
+                lake_registry_uuid=native_owner_text(properties.get("sj_uuid")),
                 lake_water_identity=str(properties.get("sj_vatten_id", "")).strip(),
                 lake_name_status=str(properties.get("lake_name_status", "")).strip(),
                 lake_area_km2=float(area_km2)

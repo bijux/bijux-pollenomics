@@ -51,6 +51,8 @@ def _derive_svar_lake_candidates(
     neotoma_position_notes: dict[str, str],
     human_points: Sequence[_PointEvidence],
 ) -> tuple[LakeEvidenceCandidate, ...]:
+    if any(not lake.lake_registry_id for lake in svar_lakes):
+        raise ValueError("SVAR candidates require a qualified registry ID")
     del neotoma_position_notes
     lake_basin_pollen_points = tuple(
         point

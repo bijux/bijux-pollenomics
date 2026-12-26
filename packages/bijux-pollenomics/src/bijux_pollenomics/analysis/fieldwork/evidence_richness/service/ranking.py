@@ -52,6 +52,9 @@ def _build_candidate_score_rows(
     total_score_policy: _TotalScorePolicy,
     pollen_points: Sequence[ContextPointRecord] | None = None,
 ) -> list[_CandidateScoreRow]:
+    tokens = [candidate.lake_token for candidate in candidates]
+    if len(tokens) != len(set(tokens)):
+        raise ValueError("Lake candidate owner tokens are duplicated")
     raw_scores = {
         candidate.lake_token: {
             radius: _build_raw_band_metrics(
