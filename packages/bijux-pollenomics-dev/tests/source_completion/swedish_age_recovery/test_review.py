@@ -1,5 +1,7 @@
 """Screen and native owners remain distinct from chronology recovery."""
 
+from typing import Any
+
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_age_recovery.review import (
@@ -7,7 +9,7 @@ from bijux_pollenomics_dev.source_completion.swedish_age_recovery.review import 
 )
 
 
-def sample(key, site, depth):
+def sample(key: str, site: str, depth: int) -> dict[str, Any]:
     return {
         "sample_id": key,
         "site_id": site,
@@ -19,7 +21,9 @@ def sample(key, site, depth):
     }
 
 
-def decision(key, site, status, claims=()):
+def decision(
+    key: str, site: str, status: str, claims: tuple[str, ...] = ()
+) -> dict[str, Any]:
     return {
         "sample_id": key,
         "site_id": site,
@@ -35,7 +39,15 @@ def decision(key, site, status, claims=()):
     }
 
 
-def age(key, sample_id, site, status, reason=None, value=None, younger=None):
+def age(
+    key: str,
+    sample_id: str,
+    site: str,
+    status: str,
+    reason: str | None = None,
+    value: int | None = None,
+    younger: int | None = None,
+) -> dict[str, Any]:
     return {
         "chronology_claim_id": key,
         "subject_id": sample_id,
@@ -53,7 +65,9 @@ def age(key, sample_id, site, status, reason=None, value=None, younger=None):
     }
 
 
-def fixture():
+def fixture() -> tuple[
+    list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]
+]:
     samples = [
         sample("a", "lost", 0),
         sample("b", "mixed", 4),
@@ -76,7 +90,7 @@ def fixture():
     return samples, decisions, claims
 
 
-def test_site_partition_and_claim_alternative_do_not_invent_recovery():
+def test_site_partition_and_claim_alternative_do_not_invent_recovery() -> None:
     samples, decisions, claims = fixture()
     review = review_chronology_gaps(samples, decisions, claims)
     assert review.summary["samples_before_screen"] == 4
@@ -109,7 +123,7 @@ def test_site_partition_and_claim_alternative_do_not_invent_recovery():
         "invented_state",
     ],
 )
-def test_source_or_screen_mismatch_is_refused(alteration):
+def test_source_or_screen_mismatch_is_refused(alteration: str) -> None:
     samples, decisions, claims = fixture()
     if alteration == "missing_screen":
         decisions.pop()
@@ -127,7 +141,7 @@ def test_source_or_screen_mismatch_is_refused(alteration):
         review_chronology_gaps(samples, decisions, claims)
 
 
-def test_count_only_refusal_is_retained_without_losing_its_comparable_age():
+def test_count_only_refusal_is_retained_without_losing_its_comparable_age() -> None:
     samples, decisions, claims = fixture()
     decisions[2]["screen_status"] = "refused"
     decisions[2]["reason_codes"] = ["no_numeric_count_candidate"]
@@ -140,7 +154,7 @@ def test_count_only_refusal_is_retained_without_losing_its_comparable_age():
     assert row["age_refusal_reasons"] == ["negative_bp"]
 
 
-def test_multiple_comparable_claims_remain_attributed_to_source_site():
+def test_multiple_comparable_claims_remain_attributed_to_source_site() -> None:
     samples, decisions, claims = fixture()
     decisions[2]["owned_comparable_age_claim_ids"].append("second")
     claims.append(age("second", "c", "mixed", "comparable"))

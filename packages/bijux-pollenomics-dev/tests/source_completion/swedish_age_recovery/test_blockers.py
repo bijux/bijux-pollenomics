@@ -1,5 +1,7 @@
 """Shared source decisions are counted once and do not imply full recovery."""
 
+from typing import Any
+
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_age_recovery.blockers import (
@@ -8,7 +10,9 @@ from bijux_pollenomics_dev.source_completion.swedish_age_recovery.blockers impor
 )
 
 
-def test_shared_regional_dependency_and_other_missing_input_are_not_double_counted():
+def test_shared_regional_dependency_and_other_missing_input_are_not_double_counted() -> (
+    None
+):
     shared = EvidenceDependency(
         "regional", "source_availability", "unresolved", "source review"
     )
@@ -47,9 +51,11 @@ def test_shared_regional_dependency_and_other_missing_input_are_not_double_count
         "orphan_dependency",
     ],
 )
-def test_incomplete_dependency_roster_is_refused(kind):
+def test_incomplete_dependency_roster_is_refused(kind: str) -> None:
     item = EvidenceDependency("age", "chronology", "unresolved", "chronology review")
-    samples = [{"sample_id": "s", "site_id": "site", "required_dependencies": ["age"]}]
+    samples: list[dict[str, Any]] = [
+        {"sample_id": "s", "site_id": "site", "required_dependencies": ["age"]}
+    ]
     dependencies = [item]
     if kind == "duplicate_sample":
         samples.append(dict(samples[0]))
@@ -65,7 +71,7 @@ def test_incomplete_dependency_roster_is_refused(kind):
         describe_dependencies(samples, dependencies)
 
 
-def test_recorded_screen_and_unassessed_requirements_remain_separate():
+def test_recorded_screen_and_unassessed_requirements_remain_separate() -> None:
     from bijux_pollenomics_dev.source_completion.swedish_age_recovery.blockers import (
         recorded_dependencies,
     )

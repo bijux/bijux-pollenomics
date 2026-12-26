@@ -2,9 +2,12 @@
 
 from hashlib import sha256
 import json
+from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics_dev.source_completion.swedish_age_recovery import register
 from bijux_pollenomics_dev.source_completion.swedish_age_recovery.review import (
     ChronologyRecoveryReview,
@@ -14,11 +17,15 @@ from bijux_pollenomics_dev.source_completion.swedish_age_recovery.source import 
 )
 
 
-def entity(kind, identity, country):
+def entity(kind: str, identity: int, country: str) -> dict[str, Any]:
     site = "site-" + country
     unit = "unit-" + country
     dataset = "dataset-" + country
-    row = {"entity_kind": kind, "site_id": site, "country_code": country}
+    row: dict[str, Any] = {
+        "entity_kind": kind,
+        "site_id": site,
+        "country_code": country,
+    }
     if kind == "site":
         row.update(
             source_site_id=identity,
@@ -45,10 +52,10 @@ def entity(kind, identity, country):
 
 
 class SourceRow:
-    def __init__(self, row):
+    def __init__(self, row: dict[str, Any]) -> None:
         self.row = row
 
-    def payload(self):
+    def payload(self) -> dict[str, Any]:
         return self.row
 
 
@@ -58,23 +65,25 @@ class Evidence:
         ("dataset-UNASSIGNED", "accepted"),
     )
 
-    def __init__(self, rows):
+    def __init__(self, rows: dict[str, list[dict[str, Any]]]) -> None:
         self.source = rows
 
-    def rows(self, surface):
+    def rows(self, surface: str) -> list[SourceRow]:
         return [SourceRow(row) for row in self.source[surface]]
 
-    def assert_unchanged(self):
+    def assert_unchanged(self) -> None:
         return None
 
 
-def test_register_binding_reconciles_all_selected_source_members(tmp_path, monkeypatch):
+def test_register_binding_reconciles_all_selected_source_members(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     rows = [
         entity(kind, identity, country)
         for country, identity in [("SE", 1), ("UNASSIGNED", 2)]
         for kind in ("site", "collection_unit", "dataset", "sample")
     ]
-    source_rows = {
+    source_rows: dict[str, list[dict[str, Any]]] = {
         name: [] for name in ("sites", "collection_units", "datasets", "samples")
     }
     for row in rows:
@@ -106,7 +115,7 @@ def test_register_binding_reconciles_all_selected_source_members(tmp_path, monke
         "screen",
         "legacy_unverified",
         0,
-        Evidence(source_rows),
+        cast(NeotomaEvidence, Evidence(source_rows)),
     )
     provenance = {
         "schema_version": "swedish-source-register.v2",
@@ -127,7 +136,7 @@ def test_register_binding_reconciles_all_selected_source_members(tmp_path, monke
     class Table:
         schema = Schema()
 
-        def to_pylist(self):
+        def to_pylist(self) -> list[dict[str, Any]]:
             return rows
 
     monkeypatch.setattr(register, "_load_register", lambda _: Table())
