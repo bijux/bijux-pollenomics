@@ -44,9 +44,11 @@ with open(sys.argv[1], encoding="utf-8") as source:
     features = json.load(source)["features"]
 rows = []
 for index, feature in enumerate(features):
-    properties = feature["properties"]
-    identity = properties.get("sjoid") or properties.get("record_id")
-    rows.append([index, identity, bool(_lake_rows([feature]))])
+    result = _lake_rows([feature]) if isinstance(feature, dict) else []
+    properties = feature.get("properties") if isinstance(feature, dict) else None
+    properties = properties if isinstance(properties, dict) else {}
+    identity = result[0]["lake_id"] if result else properties.get("sjoid") or properties.get("record_id")
+    rows.append([index, identity, bool(result)])
 json.dump(rows, sys.stdout, separators=(",", ":"))
 """
 

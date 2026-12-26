@@ -14,22 +14,19 @@ def compare_screening(
 ) -> dict[str, object]:
     """Compare occurrences without returning source names, identifiers or geometry."""
     expected_selected: list[str] = []
-    expected_excluded: list[tuple[int, str]] = []
-    identities: set[str] = set()
+    expected_excluded: list[tuple[int, object]] = []
     for index, item in enumerate(historical):
         if (
             len(item) != 3
             or type(item[0]) is not int
             or item[0] != index
-            or not isinstance(item[1], str)
-            or not item[1].strip()
-            or item[1] in identities
             or type(item[2]) is not bool
         ):
             raise ValueError("Historical source occurrence identity is invalid")
         identity = item[1]
-        identities.add(identity)
         if item[2]:
+            if not isinstance(identity, str) or not identity:
+                raise ValueError("Historical selected identity is invalid")
             expected_selected.append(identity)
         else:
             expected_excluded.append((index, identity))

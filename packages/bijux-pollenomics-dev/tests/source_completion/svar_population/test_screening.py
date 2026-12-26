@@ -46,7 +46,7 @@ def test_matching_occurrences_return_only_aggregate_evidence() -> None:
     [
         "equal_count_substitution",
         "excluded_owner",
-        "duplicate_source",
+        "historical_substitution",
         "order",
         "reason",
     ],
@@ -57,7 +57,7 @@ def test_refuses_identity_or_partition_changes(damage: str) -> None:
         selected[1]["lake_id"] = "one"
     elif damage == "excluded_owner":
         account["screening_exclusions"][0]["source_fields"]["sjoid"] = "other"
-    elif damage == "duplicate_source":
+    elif damage == "historical_substitution":
         historic[2][1] = "one"
     elif damage == "order":
         selected.reverse()
