@@ -78,10 +78,12 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
         assert match, "The browser did not execute the atlas controls"
         seen = json.loads(unescape(match.group(1)))
         assert "Native rye pollen" not in seen["pangaea"]
+        assert "13.4375°E, 55.57556°N (CRS84)" in seen["older"]
         assert "4 positive, 1 unreported" in seen["older"]
         assert "2 positive, 0 unreported" in seen["younger"]
         assert "Grid 779; 0–100 BP" in seen["colocated"]
         assert "Grid 1436" in seen["zero"] and "0%" in seen["zero"]
+        assert "longitude 20–21°E, latitude 68–69°N" in seen["zero"]
         assert seen["history"] == "../cell-histories/cells/1436/history.csv"
         assert (
             root
