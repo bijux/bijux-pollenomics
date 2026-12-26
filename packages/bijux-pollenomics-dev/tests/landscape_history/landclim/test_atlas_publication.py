@@ -48,6 +48,12 @@ def test_published_layers_replay_and_detect_tampering() -> None:
         changed[source] = "0" * 64
         with pytest.raises(ValueError, match="frozen source revision"):
             _validate_source_frame(changed)
+        account = (
+            root / "reports/science/swedish-landscape-history/atlas/README.md"
+        ).read_text()
+        assert "three source metadata records" in account
+        assert manifest["support"]["site_metadata_records"] == 3
+        assert "two metadata points" not in account
         assert "unresolved" in manifest["independent_validation"]
         assert manifest["layers"]["kk10"]["status"] == "unavailable"
         assert manifest["layers"]["waterbodies"]["status"] == "unavailable"

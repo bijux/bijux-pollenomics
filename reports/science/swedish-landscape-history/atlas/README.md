@@ -64,11 +64,11 @@ the neighbouring published histories in a complete repository release.
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** The admitted source records support the displayed modeled grid windows, two metadata points and the finite point-age pollen summary, conditional on their identified owners.
+**Supported claim.** The admitted source records support the displayed modeled grid windows, three source metadata records and the finite point-age pollen summary, conditional on their identified owners.
 
 **Unsupported claim.** The atlas does not establish Swedish land-area coverage, local lake reconstructions, source-window and sample-age equivalence, causal land-use history or independent ecological validation.
 
-**Actual verification performed.** Source identities, cell-window support and publication replay are checked; browser controls, two distinct site and grid denominators, true zero, unavailable values and geometry round trips are checked on the retained release.
+**Actual verification performed.** Source identities, cell-window support and publication replay are checked; browser controls, distinct site and grid denominators, true zero, unavailable values and geometry round trips are checked on the retained release.
 
 **Remaining input or review.** Qualified waterbody geometry, local site dossiers, source-matched KK10 and independent land-use evidence remain unavailable. Resolver: source, geometry and scientific custodians. Reopen when: permitted source-qualified layers and matched support are available.
 
