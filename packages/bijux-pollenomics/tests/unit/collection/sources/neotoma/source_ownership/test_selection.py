@@ -45,11 +45,20 @@ def test_owner_change_quarantines_only_affected_dataset_and_preserves_input():
         (202, "quarantined"),
     ]
     assert outcomes[1]["download_rows"] == [1]
+    assert outcomes[1]["expected_owner"] == {
+        "dataset_id": 202,
+        "site_id": 21,
+        "collection_unit_id": 302,
+        "dataset_type": "pollen",
+        "database": "European Pollen Database",
+    }
     assert "site owner" in outcomes[1]["reason"]
     assert downloads == before
 
 
-@pytest.mark.parametrize("change", ["unit", "type", "database", "outer"])
+@pytest.mark.parametrize(
+    "change", ["unit", "type", "database", "outer", "outer_database"]
+)
 def test_each_source_owner_claim_is_bound(change):
     row = _download()
     site = row["site"]
@@ -59,6 +68,8 @@ def test_each_source_owner_claim_is_bound(change):
         site["collectionunit"]["dataset"]["datasettype"] = "diatom"
     elif change == "database":
         site["collectionunit"]["dataset"]["database"] = "other"
+    elif change == "outer_database":
+        site["dataset"]["database"] = "other"
     else:
         site["dataset"]["datasettype"] = "diatom"
     assert (
@@ -148,3 +159,14 @@ def test_collector_preserves_quarantined_download_and_excludes_its_site(
     assert [site["siteid"] for site in sites["rows"]] == [20]
     assert archive["requested_dataset_ids"] == [201, 202]
     assert archive["downloaded_dataset_ids"] == [201, 202]
+
+
+def test_non_pollen_inventory_and_matching_download_are_not_admitted():
+    inventory = _inventory()
+    inventory["site"]["datasets"][0]["datasettype"] = "diatom"
+    row = _download()
+    row["site"]["dataset"]["datasettype"] = "diatom"
+    row["site"]["collectionunit"]["dataset"]["datasettype"] = "diatom"
+    assert (
+        reconcile_selected_downloads([inventory], [row])[0]["status"] == "quarantined"
+    )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 from ..client import (
@@ -37,6 +37,8 @@ def _owner(site: Mapping[str, object], dataset: Mapping[str, object]) -> Invento
     ):
         raise ValueError("Selected inventory source type or database is unavailable")
     assert isinstance(dataset_type, str) and isinstance(database, str)
+    if dataset_type != "pollen":
+        raise ValueError("Selected inventory is not a pollen dataset")
     return InventoryOwner(dataset_id, site_id, unit_id, dataset_type, database)
 
 
@@ -137,6 +139,11 @@ def reconcile_selected_downloads(
         outcomes.append(
             {
                 "dataset_id": dataset_id,
+                "expected_owner": (
+                    asdict(inventory[0][1])
+                    if len(inventory) == 1 and inventory[0][1] is not None
+                    else None
+                ),
                 "inventory_rows": [i for i, _ in inventory],
                 "download_rows": [i for i, _ in available],
                 "status": status,
