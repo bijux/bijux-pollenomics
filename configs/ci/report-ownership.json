@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2284,
-  "paths_sha256": "7e5c69882fa42b834ac149b6c17717c0b6268d949acbfd616ed241ccdfb0af33",
+  "path_count": 2285,
+  "paths_sha256": "a48d551f8e7f0c33cf4bce52482c26496bcd38a9ca18512dedc6b154a8768379",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53415,6 +53415,16 @@
       "producer_paths": [],
       "producer_inputs": [],
       "verification": "Maintain this source-accounting description against the identified register, byte-verified source inventories and private count-balance receipts. Editorial ownership does not admit a terrestrial pollen sum, original grain counts, source rights or LRA readiness."
+    },
+    {
+      "owner_id": "source-relations/neotoma/swedish-recent-age-support/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md"
+      ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "Maintain this account against source-authorized signed-age and transfer receipts. It does not select a chronology, grant public release or admit LRA observations."
     }
   ]
 }
