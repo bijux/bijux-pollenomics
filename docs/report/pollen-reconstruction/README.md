@@ -23,6 +23,8 @@ The [publication sequence and grid-selection account](../source-relations/landcl
 
 The [Swedish depositional context inventory](swedish-depositional-context/README.md) preserves lake, bog and transitional source labels without granting receptor-model eligibility.
 
+The [Swedish count-balance account](../source-relations/neotoma/swedish-count-balance/README.md) reconciles every registered sample and source observation, separating native, digitized, fractional and refused measurements from an approved pollen denominator.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

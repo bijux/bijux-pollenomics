@@ -9,6 +9,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/swedish_register/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/depositional_context/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/test_depositional_context_route.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_count_balance/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/**'
@@ -49,4 +50,5 @@ jobs:
           uv run --no-sync python -c 'import pyarrow'
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_register --basetemp=artifacts/swedish-register-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/depositional_context --basetemp=artifacts/depositional-context-tests
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/pollen_count_balance --basetemp=artifacts/pollen-count-balance-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py packages/bijux-pollenomics-dev/tests/ci/test_depositional_context_route.py --basetemp=artifacts/swedish-register-route-tests
