@@ -255,7 +255,7 @@ def _priority_html(
                 + "</td>"
                 for key in (
                     "screen_priority_rank",
-                    "mechanism",
+                    "dependency_id",
                     "role",
                     "status",
                     "conditional_new_screen_sites_upper_bound",

@@ -184,6 +184,7 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope() -> None:
     )
     ranked = [row for row in blockers if row["screen_priority_rank"]]
     assert len(ranked) == 1
+    assert all(row["dependency_id"] in page for row in blockers)
     assert ranked[0]["conditional_screen_samples_upper_bound"] == "1"
     assert ranked[0]["conditional_new_screen_sites_upper_bound"] == "0"
     assert "not feasible or achieved gains" in page
