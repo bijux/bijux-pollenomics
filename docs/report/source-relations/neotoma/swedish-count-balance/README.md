@@ -65,7 +65,12 @@ feasible denominators, shared versus distinct scan denominators, and an
 unavailable protocol. Candidate percentage constraints require supplied original
 values and their documented precision; no original percentage check is claimed
 where those inputs are absent. A source-labelled non-pollen addition cannot
-change the pollen candidate sum. Equal-size measurements swapped across native
+change the pollen candidate sum. A separate explicitly synthetic counting
+protocol declares terrestrial component identities and an exotic Lycopodium
+marker identity. Its exact terrestrial percentages stay at 40% and 60% after
+adding 1,000 marker counts; aquatic, spore and unidentified fractions remain
+separately visible. This control is not assigned to any real dataset or original
+investigator's sum. Equal-size measurements swapped across native
 sample owners fail reconciliation even when their overall numeric total stays
 unchanged.
 

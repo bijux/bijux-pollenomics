@@ -5,6 +5,7 @@ import pytest
 from bijux_pollenomics_dev.source_completion.pollen_count_balance.denominators import (
     combine_scan_totals,
     dataset_constraints,
+    declared_sum_account,
     percentage_candidates,
 )
 
@@ -71,3 +72,56 @@ def test_source_note_assumed_sum_is_not_a_measured_denominator() -> None:
         dataset_constraints(dataset, has_digitized=True)["source_backcalculation_sum"]
         is None
     )
+
+
+def test_explicit_marker_identity_does_not_change_declared_terrestrial_percentages() -> (
+    None
+):
+    counts = {
+        "control:taxon:betula": 2,
+        "control:taxon:poaceae": 3,
+        "control:taxon:lycopodium-marker": 0,
+        "control:taxon:aquatic": 4,
+        "control:taxon:spore": 5,
+        "control:taxon:unidentified": 6,
+    }
+    roles = {
+        "control:taxon:betula": "terrestrial",
+        "control:taxon:poaceae": "terrestrial",
+        "control:taxon:lycopodium-marker": "exotic_marker",
+        "control:taxon:aquatic": "aquatic",
+        "control:taxon:spore": "spore",
+        "control:taxon:unidentified": "unidentified",
+    }
+    before = declared_sum_account(
+        counts, roles, protocol_evidence_id="synthetic-terrestrial-counting-protocol"
+    )
+    counts["control:taxon:lycopodium-marker"] = 1000
+    after = declared_sum_account(
+        counts, roles, protocol_evidence_id="synthetic-terrestrial-counting-protocol"
+    )
+    assert (
+        before["terrestrial_percentages"]
+        == after["terrestrial_percentages"]
+        == {"control:taxon:betula": "40", "control:taxon:poaceae": "60"}
+    )
+    assert before["terrestrial_sum"] == after["terrestrial_sum"] == 5
+    assert after["reported_total"] - before["reported_total"] == 1000
+    assert after["count_sums_by_declared_role"] == {
+        "terrestrial": 5,
+        "aquatic": 4,
+        "spore": 5,
+        "exotic_marker": 1000,
+        "unidentified": 6,
+    }
+    assert (
+        after["scope"]
+        == "conditional_declared_definition_not_an_authenticated_original_sum"
+    )
+
+
+def test_missing_component_definition_cannot_form_a_terrestrial_sum() -> None:
+    with pytest.raises(ValueError, match="exhaustive identified"):
+        declared_sum_account(
+            {"taxon": 3}, {}, protocol_evidence_id="synthetic-protocol"
+        )

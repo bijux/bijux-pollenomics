@@ -27,6 +27,51 @@ REVIEWED_NOTES = {
 }
 
 
+def declared_sum_account(
+    counts: dict[str, int], roles: dict[str, str], *, protocol_evidence_id: str
+) -> dict[str, Any]:
+    """Compare exact percentages under supplied component and protocol assumptions.
+
+    Callers own source identity, units, permission and protocol verification.
+    This bounded arithmetic does not authenticate an original investigator's sum.
+    """
+    allowed = {"terrestrial", "aquatic", "spore", "exotic_marker", "unidentified"}
+    if (
+        not counts
+        or counts.keys() != roles.keys()
+        or not isinstance(protocol_evidence_id, str)
+        or not protocol_evidence_id.strip()
+        or protocol_evidence_id != protocol_evidence_id.strip()
+        or any(not isinstance(key, str) or not key for key in counts)
+        or any(type(value) is not int or value < 0 for value in counts.values())
+        or any(
+            not isinstance(role, str) or role not in allowed for role in roles.values()
+        )
+    ):
+        raise ValueError(
+            "An exhaustive identified component roster and declared protocol are required"
+        )
+    totals = {
+        role: sum(value for key, value in counts.items() if roles[key] == role)
+        for role in sorted(allowed)
+    }
+    terrestrial = totals["terrestrial"]
+    if terrestrial == 0:
+        raise ValueError("The declared terrestrial denominator has no count support")
+    return {
+        "protocol_evidence_id": protocol_evidence_id,
+        "count_sums_by_declared_role": totals,
+        "reported_total": sum(counts.values()),
+        "terrestrial_sum": terrestrial,
+        "terrestrial_percentages": {
+            key: str(Fraction(100 * value, terrestrial))
+            for key, value in counts.items()
+            if roles[key] == "terrestrial"
+        },
+        "scope": "conditional_declared_definition_not_an_authenticated_original_sum",
+    }
+
+
 def percentage_candidates(
     numerator: int,
     reported_percentage: str,
