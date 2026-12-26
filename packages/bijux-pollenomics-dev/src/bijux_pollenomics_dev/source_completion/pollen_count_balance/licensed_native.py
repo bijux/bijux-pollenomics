@@ -212,7 +212,11 @@ def materialize_count_details(
     fields for computation. Captured parts may contain excluded fields, but no
     coordinate, age or unrestricted source export is returned.
     """
-    if access.purpose not in {"swedish-count-balance", "swedish-repeat-dataset-review"}:
+    if access.purpose not in {
+        "swedish-count-balance",
+        "swedish-repeat-dataset-review",
+        "swedish-counting-protocol-review",
+    }:
         raise ValueError("Native count purpose is not supported")
     if access.metadata or access.qualifications:
         raise ValueError("A fresh current public count access assessment is required")
