@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 
 import pytest
@@ -33,6 +34,16 @@ def test_published_layers_replay_and_detect_tampering() -> None:
             "native_windows": 25,
             "site_metadata_records": 2,
         }
+        source = "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+        blob = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", f"HEAD:{source}"], text=True
+        ).strip()
+        change = subprocess.check_output(
+            ["git", "-C", str(root), "log", "-1", "--format=%H", "HEAD", "--", source],
+            text=True,
+        ).strip()
+        assert manifest["source_blob_oid"] == blob
+        assert manifest["source_last_change_commit"] == change
         assert "unresolved" in manifest["independent_validation"]
         assert manifest["layers"]["kk10"]["status"] == "unavailable"
         assert manifest["layers"]["waterbodies"]["status"] == "unavailable"

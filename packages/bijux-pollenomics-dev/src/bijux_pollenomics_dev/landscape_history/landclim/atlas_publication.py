@@ -28,7 +28,7 @@ def _json(value: object) -> bytes:
     ).encode()
 
 
-def _source_revision(root: Path) -> str:
+def _source_blob_oid(root: Path) -> str:
     result = subprocess.run(
         ["git", "-C", str(root), "rev-parse", f"HEAD:{SOURCE}"],
         check=True,
@@ -36,6 +36,19 @@ def _source_revision(root: Path) -> str:
         text=True,
     )
     return result.stdout.strip()
+
+
+def _source_last_change_commit(root: Path) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), "log", "-1", "--format=%H", "HEAD", "--", SOURCE],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    commit = result.stdout.strip()
+    if not commit:
+        raise ValueError("The source has no tracked change revision")
+    return commit
 
 
 def verify_published(destination: Path) -> None:
@@ -92,7 +105,8 @@ def publish(repository: Path, destination: Path) -> None:
     }
     manifest: dict[str, Any] = {
         "schema": "swedish-landscape-atlas-manifest.v1",
-        "source_revision": _source_revision(root),
+        "source_blob_oid": _source_blob_oid(root),
+        "source_last_change_commit": _source_last_change_commit(root),
         "source_sha256": frames["sources"],
         "owner_sha256": owners,
         "independent_validation": "unresolved: point pollen and modeled grid may share source observations",
