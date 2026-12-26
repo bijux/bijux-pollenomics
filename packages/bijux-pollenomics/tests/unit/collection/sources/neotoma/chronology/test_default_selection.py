@@ -160,3 +160,48 @@ def test_claim_array_order_cannot_choose_the_default_chronology(
 
     assert projected(original) == projected(reverse)
     assert len(rows(reverse["age_claims"])) == 2
+
+
+def test_replayed_default_is_not_a_competing_model() -> None:
+    from copy import deepcopy
+
+    source = download_row()
+    unit = nested(source, "site", "collectionunit")
+    values = rows(unit["chronologies"])
+    unit["chronologies"] = [*values, deepcopy(values[0])]
+    snapshot = build_neotoma_relational_snapshot(
+        [source], source_snapshot_id="sha256:fixture", build_id="fixture-build"
+    )
+    assert not any(
+        row["conflict_kind"] == "default_chronology_assertions_conflict"
+        for row in rows(snapshot["conflicts"])
+    )
+    assert len(rows(snapshot["chronologies"])) == 2
+    reconciliation = mapping(snapshot["reconciliation"])
+    occurrences = mapping(reconciliation["source_occurrence_accounting"])
+    chronology = mapping(occurrences["chronologies"])
+    assert chronology["registered_occurrences"] == 3
+    assert (
+        mapping(chronology["excluded_occurrence_counts"])[
+            "repeated_identical_entity_record"
+        ]
+        == 1
+    )
+
+
+def test_replayed_default_cannot_conceal_missing_age_type() -> None:
+    from copy import deepcopy
+
+    source = download_row()
+    unit = nested(source, "site", "collectionunit")
+    values = rows(unit["chronologies"])
+    duplicate = deepcopy(values[0])
+    nested(duplicate, "chronology", "chronology")["modelagetype"] = None
+    unit["chronologies"] = [*values, duplicate]
+    snapshot = build_neotoma_relational_snapshot(
+        [source], source_snapshot_id="sha256:fixture", build_id="fixture-build"
+    )
+    assert any(
+        row["conflict_kind"] == "default_chronology_assertions_conflict"
+        for row in rows(snapshot["conflicts"])
+    )
