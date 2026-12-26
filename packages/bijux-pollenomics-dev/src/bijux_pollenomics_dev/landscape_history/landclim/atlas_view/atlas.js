@@ -66,11 +66,11 @@
     const feature = sites.find(row => row.id === site.value);
     if (!byId('show-sites').checked || !feature) { selected.textContent = 'Site metadata layer unavailable or hidden.'; return; }
     const p = feature.properties;
-    selected.textContent = `${p.name}: source site metadata, ${p.source_sample_count} source samples and ${p.source_window_count} source windows in the metadata. Selected display period ${period.options[period.selectedIndex].text}; these counts are not period-specific. Local fit and site dossier unavailable.`;
+    selected.textContent = `${p.name}: source site metadata, ${p.source_sample_count} source samples and ${p.source_window_count === null ? "an unreported number of" : p.source_window_count} source windows in the metadata. Selected display period ${period.options[period.selectedIndex].text}; metadata counts are not period-specific. Local fit and site dossier unavailable.`;
     const key = period.value === '0' ? 'younger' : period.value === '100' ? 'older' : null;
-    if (feature.id === '937075:BOKE' && key) {
+    if (feature.id === 'neotoma:28872:39241:54001' && key) {
       const pollen = data.pollen[key];
-      selected.textContent += ` Native rye pollen: ${pollen.positive} positive, ${pollen.unreported} unreported samples in this half-open point-age screen. Missing age bounds and source-window membership do not establish exact correspondence.`;
+      selected.textContent += ` Native rye pollen: ${pollen.positive} positive, ${pollen.unreported} unreported samples in this half-open point-age screen. Missing age bounds and cross-provider identity remain unresolved; point ages do not establish grid-window correspondence.`;
       const record = document.createElement('a');
       record.href = '../../pollen-reconstruction/native-cereal-window-witness/README.md';
       record.textContent = ' Read the point-age source account.';

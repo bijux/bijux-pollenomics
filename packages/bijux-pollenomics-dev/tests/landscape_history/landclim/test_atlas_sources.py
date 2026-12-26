@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.atlas_sources import (
+    _native_pollen_geography,
     _read_locked,
     source_frames,
 )
@@ -49,3 +50,33 @@ def test_changed_source_bytes_are_refused(tmp_path: Path) -> None:
     source.write_text("changed\n", encoding="utf-8")
     with pytest.raises(ValueError, match="differ from their authority"):
         _read_locked(tmp_path, "source.csv", digest)
+
+
+def test_native_pollen_site_rejects_shifted_or_other_provider_identity() -> None:
+    from copy import deepcopy
+    import json
+
+    site = {
+        "siteid": 28872,
+        "sitename": "Bökesjön",
+        "geopolitical": ["Sweden", "Skåne"],
+        "geography": json.dumps(
+            {
+                "type": "Point",
+                "crs": {"properties": {"name": "EPSG:4326"}},
+                "coordinates": [13.4375, 55.57556],
+            }
+        ),
+    }
+    source = {"rows": [{"site": site}]}
+    assert _native_pollen_geography(source) == [13.4375, 55.57556]
+    shifted = deepcopy(source)
+    geo = json.loads(shifted["rows"][0]["site"]["geography"])
+    geo["coordinates"][0] = 13.45
+    shifted["rows"][0]["site"]["geography"] = json.dumps(geo)
+    with pytest.raises(ValueError, match="geography differs"):
+        _native_pollen_geography(shifted)
+    wrong_id = deepcopy(source)
+    wrong_id["rows"][0]["site"]["siteid"] = 28873
+    with pytest.raises(ValueError, match="identity"):
+        _native_pollen_geography(wrong_id)

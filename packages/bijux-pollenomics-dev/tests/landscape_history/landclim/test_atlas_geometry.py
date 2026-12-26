@@ -39,6 +39,11 @@ def test_grid_and_site_layers_keep_native_support_and_refusals() -> None:
     assert ring[0][0] < lon < ring[2][0] and ring[0][1] < lat < ring[2][1]
     assert paired["properties"]["local_estimate"] == "unavailable"
     assert "open_land" not in paired["properties"]
+    pollen = result["sites"]["features"][2]
+    assert pollen["id"] == "neotoma:28872:39241:54001"
+    assert pollen["geometry"]["coordinates"] == [13.4375, 55.57556]
+    assert pollen["properties"]["cross_provider_link"] == "unresolved"
+    assert "pollen" not in paired["properties"]
 
 
 def test_geojson_round_trips_through_independent_geometry_library() -> None:

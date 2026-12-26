@@ -16,7 +16,7 @@ def test_payload_retains_window_support_zero_and_site_denominators() -> None:
     data = payload(frames, layers(root, frames))
     assert len(data["windows"]) == 25
     assert len(data["grids"]["features"]) == 26
-    assert len(data["sites"]["features"]) == 2
+    assert len(data["sites"]["features"]) == 3
     assert data["pollen"] == {
         "younger": {"positive": 2, "unreported": 0},
         "older": {"positive": 4, "unreported": 1},

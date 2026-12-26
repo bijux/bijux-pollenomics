@@ -31,7 +31,7 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
                 m=d.getElementById('metric'), q=d.getElementById('quality');
           const change=e=>e.dispatchEvent(new Event('change'));
           p.value='100';change(p);
-          d.querySelector('[aria-label="Source site Bökesjön"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+          d.querySelector('[aria-label="Source site Bökesjön (Neotoma dataset 54001)"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
           const older=d.getElementById('selection').textContent;
           p.value='0';change(p);const younger=d.getElementById('selection').textContent;
           d.querySelector('[aria-label^="Grid 779,"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));

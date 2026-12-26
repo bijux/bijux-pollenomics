@@ -99,6 +99,26 @@ def layers(repository: Path, frames: dict[str, Any]) -> dict[str, Any]:
                 },
             }
         )
+    source_site = frames["pollen_site"]
+    points.append(
+        {
+            "type": "Feature",
+            "id": source_site["id"],
+            "geometry": {
+                "type": "Point",
+                "coordinates": [source_site["longitude"], source_site["latitude"]],
+            },
+            "properties": {
+                "name": source_site["name"],
+                "source": "Neotoma EPD site 28872, collection 39241, dataset 54001",
+                "source_sample_count": source_site["source_sample_count"],
+                "source_window_count": None,
+                "local_estimate": "unavailable",
+                "dossier": "unavailable",
+                "cross_provider_link": "unresolved",
+            },
+        }
+    )
     return {
         "grids": {"type": "FeatureCollection", "features": features},
         "sites": {"type": "FeatureCollection", "features": points},

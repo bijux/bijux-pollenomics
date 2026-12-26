@@ -67,6 +67,29 @@ def _read_tracked(root: Path, path: str) -> bytes:
     return retained
 
 
+def _native_pollen_geography(source: dict[str, Any]) -> list[float]:
+    """Reject a changed native-site identity or point, without crosswalk inference."""
+    source_sites = [
+        row["site"] for row in source["rows"] if row["site"].get("siteid") == 28872
+    ]
+    if len(source_sites) != 1:
+        raise ValueError("Native pollen site identity is missing or ambiguous")
+    source_site = source_sites[0]
+    geography = json.loads(source_site["geography"])
+    coords = geography.get("coordinates")
+    if (
+        geography.get("type") != "Point"
+        or geography.get("crs", {}).get("properties", {}).get("name") != "EPSG:4326"
+        or not isinstance(coords, list)
+        or len(coords) != 2
+        or coords != [13.4375, 55.57556]
+        or source_site.get("sitename") != "Bökesjön"
+        or "Sweden" not in source_site.get("geopolitical", [])
+    ):
+        raise ValueError("Native pollen site geography differs from its source")
+    return coords
+
+
 def source_frames(repository: Path) -> dict[str, Any]:
     """Read retained grids, site metadata and holdout as separate evidence frames.
 
@@ -133,7 +156,8 @@ def source_frames(repository: Path) -> dict[str, Any]:
             "local_estimate": "unavailable",
         }
 
-    read(POLLEN_SOURCE.as_posix(), lock[POLLEN_SOURCE.as_posix()])
+    pollen_bytes = read(POLLEN_SOURCE.as_posix(), lock[POLLEN_SOURCE.as_posix()])
+    coords = _native_pollen_geography(json.loads(pollen_bytes))
     recorded_roster = json.loads(read(POLLEN_ROSTER, lock[POLLEN_ROSTER]))
     pollen = source_roster(root)
     if any(
@@ -167,6 +191,14 @@ def source_frames(repository: Path) -> dict[str, Any]:
         "site": sites["KAS"],
         "paired_site": sites["BOKE"],
         "pollen": pollen["rows"],
+        "pollen_site": {
+            "id": "neotoma:28872:39241:54001",
+            "name": "Bökesjön (Neotoma dataset 54001)",
+            "longitude": coords[0],
+            "latitude": coords[1],
+            "source_sample_count": len(pollen["rows"]),
+            "source_window_count": None,
+        },
         "holdout": {
             **report["country_source_denominators"]["SE"],
             **coverage[0],
