@@ -63,3 +63,43 @@ def test_incomplete_dependency_roster_is_refused(kind):
         )
     with pytest.raises(ValueError):
         describe_dependencies(samples, dependencies)
+
+
+def test_recorded_screen_and_unassessed_requirements_remain_separate():
+    from bijux_pollenomics_dev.source_completion.swedish_age_recovery.blockers import (
+        recorded_dependencies,
+    )
+
+    rows = [
+        {
+            "sample_id": "s",
+            "site_id": "site",
+            "collection_unit_id": "unit",
+            "dataset_id": "dataset",
+            "age_route": "no_typed_or_numeric_age",
+            "screen_refusal_reasons": [
+                "no_sample_owned_comparable_typed_age",
+                "no_numeric_count_candidate",
+            ],
+        }
+    ]
+    dependencies = recorded_dependencies(tuple(rows))
+    age = next(
+        row
+        for row in dependencies
+        if row["mechanism"] == "age_screen:no_typed_or_numeric_age"
+    )
+    count = next(
+        row for row in dependencies if row["mechanism"] == "no_numeric_count_candidate"
+    )
+    assert age["affected_samples"] == count["affected_samples"] == 1
+    assert age["samples_with_other_unresolved_requirements"] == 1
+    assert age["recovered_samples"] is None
+    assert any(
+        row["mechanism"] == "source_use_rights" and row["status"] == "not_assessed"
+        for row in dependencies
+    )
+    assert any(
+        row["mechanism"] == "pollen_count_balance" and row["status"] == "not_assessed"
+        for row in dependencies
+    )

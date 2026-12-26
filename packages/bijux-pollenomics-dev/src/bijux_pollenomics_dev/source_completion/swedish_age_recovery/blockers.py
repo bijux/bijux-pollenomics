@@ -96,3 +96,99 @@ def describe_dependencies(
             }
         )
     return tuple(result)
+
+
+def recorded_dependencies(
+    withheld: tuple[dict[str, Any], ...],
+) -> tuple[dict[str, Any], ...]:
+    """Group observed refusals and separately unassessed scientific prerequisites.
+
+    These identities group source review leads by unit or dataset, not a proven
+    single repair, common physical basin, model admission or funding request.
+    """
+    definitions: dict[str, EvidenceDependency] = {}
+    requirements = []
+    owners = {
+        "age": "https://github.com/bijux/bijux-pollenomics/issues/2115",
+        "chronology": "https://github.com/bijux/bijux-pollenomics/issues/2116",
+        "window": "https://github.com/bijux/bijux-pollenomics/issues/2117",
+        "counts": "https://github.com/bijux/bijux-pollenomics/issues/2133",
+        "source": "https://github.com/bijux/bijux-pollenomics/issues/2112",
+    }
+    for row in withheld:
+        sample, site = row.get("sample_id"), row.get("site_id")
+        unit, dataset = row.get("collection_unit_id"), row.get("dataset_id")
+        reasons, route = row.get("screen_refusal_reasons"), row.get("age_route")
+        if (
+            any(
+                not isinstance(value, str) or not value
+                for value in (sample, site, unit, dataset, route)
+            )
+            or not isinstance(reasons, list)
+            or not reasons
+        ):
+            raise ValueError("Withheld sample lacks a source owner or screen reason")
+        selected: list[str] = []
+        for reason in reasons:
+            if not isinstance(reason, str) or not reason:
+                raise ValueError("Screen refusal reason is invalid")
+            if reason == "no_sample_owned_comparable_typed_age":
+                item = EvidenceDependency(
+                    f"age:{unit}:{route}",
+                    f"age_screen:{route}",
+                    "unresolved",
+                    owners["age"],
+                )
+            elif reason in {
+                "no_numeric_count_candidate",
+                "no_agreeing_pollen_labelled_count",
+            }:
+                item = EvidenceDependency(
+                    f"count:{dataset}:{reason}", reason, "unresolved", owners["counts"]
+                )
+            elif reason == "selected_source_owner_not_accepted":
+                item = EvidenceDependency(
+                    f"owner:{dataset}", reason, "unresolved", owners["source"]
+                )
+            else:
+                item = EvidenceDependency(
+                    f"screen:{dataset}:{reason}", reason, "unresolved", owners["age"]
+                )
+            previous = definitions.setdefault(item.dependency_id, item)
+            if previous != item:
+                raise ValueError("Conflicting evidence dependency identity")
+            selected.append(item.dependency_id)
+        for item in (
+            EvidenceDependency(
+                f"chronology-selection:{unit}",
+                "chronology_selection",
+                "not_assessed",
+                owners["chronology"],
+            ),
+            EvidenceDependency(
+                f"sample-window:{unit}",
+                "sample_window_assignment",
+                "not_assessed",
+                owners["window"],
+            ),
+            EvidenceDependency(
+                f"count-review:{dataset}",
+                "pollen_count_balance",
+                "not_assessed",
+                owners["counts"],
+            ),
+            EvidenceDependency(
+                f"source-use:{dataset}",
+                "source_use_rights",
+                "not_assessed",
+                owners["source"],
+            ),
+        ):
+            previous = definitions.setdefault(item.dependency_id, item)
+            if previous != item:
+                raise ValueError("Conflicting evidence dependency identity")
+            selected.append(item.dependency_id)
+        requirements.append(
+            {"sample_id": sample, "site_id": site, "required_dependencies": selected}
+        )
+    return describe_dependencies(requirements, list(definitions.values()))
