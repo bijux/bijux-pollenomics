@@ -67,6 +67,7 @@ def test_refused_and_candidate_alternatives_remain_separate() -> None:
         "necessary_candidate:nonnegative_point_crossing_zero": 1,
     }
     assert result["lra_admitted_samples"] == 0
+    assert all("count_candidate_observations" not in row for row in result["samples"])
     assert result["chronology_selected"] is False
     assert result["point_lead_accounting"] == {
         "baseline_screen_samples": 1,

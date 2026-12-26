@@ -130,9 +130,6 @@ def review_signed_claims(
                 **{field: sample[field] for field in owners},
                 "screen_status": status,
                 "screen_reason_codes": sorted(selected[identity]["reason_codes"]),
-                "count_candidate_observations": selected[identity][
-                    "count_candidate_observations"
-                ],
                 "site_loss": site_loss,
                 "route": route,
                 "claims": sorted(sample_claims, key=lambda row: row["claim_id"]),
