@@ -13,12 +13,12 @@ from xml.etree import ElementTree as ET
 
 from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 
-from ...ci.report_rebuild.artifact_paths import require_absent_artifact_output
-from ...ci.report_rebuild.contracts import ReportRebuildError
-from ..pollen_count_balance.products import csv_bytes
-from ..pollen_count_balance.source import collect
-from .counting_protocol_inventory import build_inventory
-from .counting_stopping import compare_stopping_rules
+from ....ci.report_rebuild.artifact_paths import require_absent_artifact_output
+from ....ci.report_rebuild.contracts import ReportRebuildError
+from ...pollen_count_balance.products import csv_bytes
+from ...pollen_count_balance.source import collect
+from .inventory import build_inventory
+from .stopping import compare_stopping_rules
 
 
 def _figure(rows: list[dict[str, Any]]) -> bytes:
@@ -118,10 +118,10 @@ def publish(
         "revision_scope": "repository_head_not_executing_code_or_clean_checkout_attestation",
         "producer_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
         "model_sha256": sha256(
-            Path(__file__).with_name("counting_stopping.py").read_bytes()
+            Path(__file__).with_name("stopping.py").read_bytes()
         ).hexdigest(),
         "inventory_sha256": sha256(
-            Path(__file__).with_name("counting_protocol_inventory.py").read_bytes()
+            Path(__file__).with_name("inventory.py").read_bytes()
         ).hexdigest(),
         "command": command,
         "source_snapshot_id": product["source_snapshot_id"],
@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
         [
             "python",
             "-m",
-            "bijux_pollenomics_dev.source_completion.neotoma.counting_protocol_review",
+            "bijux_pollenomics_dev.source_completion.neotoma.counting_protocols.review",
             *(sys.argv[1:] if argv is None else argv),
         ],
     )

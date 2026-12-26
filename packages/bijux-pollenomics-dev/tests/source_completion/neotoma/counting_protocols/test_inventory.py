@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.neotoma.counting_protocol_inventory import (
+from bijux_pollenomics_dev.source_completion.neotoma.counting_protocols.inventory import (
     build_inventory,
 )
 

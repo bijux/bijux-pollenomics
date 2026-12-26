@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.neotoma.counting_stopping import (
+from bijux_pollenomics_dev.source_completion.neotoma.counting_protocols.stopping import (
     compare_stopping_rules,
 )
 

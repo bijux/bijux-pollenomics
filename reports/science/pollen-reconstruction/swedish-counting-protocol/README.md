@@ -9,7 +9,7 @@ The controlled figure and table compare a fixed count of 100, a Poisson-area cou
 A complete checkout with its locked development environment can build the private bundle using the registered source snapshot, source-use capture and source register:
 
 ```sh
-python -m bijux_pollenomics_dev.source_completion.neotoma.counting_protocol_review \
+python -m bijux_pollenomics_dev.source_completion.neotoma.counting_protocols.review \
   --repository . --raw-root "$RAW_ROOT" --normalized-root "$NORMALIZED_ROOT" \
   --register "$REGISTER" --register-sha256 "$REGISTER_SHA256" \
   --retained-screen "$SCREEN" --policy "$POLICY" \

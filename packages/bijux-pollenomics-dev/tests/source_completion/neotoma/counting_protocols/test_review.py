@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.neotoma import (
-    counting_protocol_review as review,
+from bijux_pollenomics_dev.source_completion.neotoma.counting_protocols import (
+    review,
 )
 from bijux_pollenomics_dev.source_completion.pollen_count_balance.products import (
     csv_bytes,
