@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
+    age_temporal_posture,
+)
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import (
     optional_source_id,
 )
+
+from bijux_pollenomics.core.text import clean_optional_text
 
 from .models import SourceRow
 
@@ -17,6 +22,45 @@ OWNERSHIP_FIELDS = (
     "site_id",
     "country_code",
 )
+
+
+def chronology_model_status(
+    sample: Mapping[str, object],
+    claim: Mapping[str, object],
+    models: Mapping[str, SourceRow],
+) -> str:
+    """Check retained model identity and owner without selecting a chronology."""
+    identity = claim.get("chronology_id")
+    model = models.get(identity) if isinstance(identity, str) else None
+    if model is None:
+        return "model_unavailable"
+    row = model.payload()
+    payload = row.get("source_payload")
+    claimed = claim.get("source_payload")
+    model_native = optional_source_id(row.get("source_chronology_id"))
+    payload_native = (
+        optional_source_id(payload.get("chronologyid"))
+        if isinstance(payload, Mapping)
+        else None
+    )
+    claim_native = (
+        optional_source_id(claimed.get("chronologyid"))
+        if isinstance(claimed, Mapping)
+        else None
+    )
+    if (
+        row.get("chronology_id") != identity
+        or model_native is None
+        or model_native != payload_native
+        or model_native != claim_native
+    ):
+        return "model_identity_conflict"
+    if any(
+        row.get(field) != sample.get(field)
+        for field in ("collection_unit_id", "site_id", "country_code")
+    ):
+        return "model_owner_conflict"
+    return "matching_retained_model"
 
 
 def chronology_projection(
@@ -64,27 +108,47 @@ def chronology_projection(
                 != f"neotoma:chronology:{unit.removeprefix(prefix)}:{native_id}"
             ):
                 mismatches.append("chronology_id")
-        model_status = "not_checked"
-        if models is not None:
-            model = (
-                models.get(chronology_id) if isinstance(chronology_id, str) else None
-            )
-            if model is None:
-                model_status = "model_unavailable"
-            elif any(
-                model.payload().get(field) != sample.get(field)
-                for field in ("collection_unit_id", "site_id", "country_code")
+        payload = claim.get("source_payload")
+        if isinstance(payload, Mapping):
+            temporal = age_temporal_posture(payload)
+            expected = {
+                "source_age_type": payload.get("agetype"),
+                "source_age_unit": "year"
+                if "year" in clean_optional_text(payload.get("agetype")).casefold()
+                else None,
+                "source_age_value": payload.get("age"),
+                "source_age_younger": payload.get("ageyounger"),
+                "source_age_older": payload.get("ageolder"),
+                **{
+                    field: temporal[field]
+                    for field in (
+                        "calibration_status",
+                        "comparability_status",
+                        "younger_bp",
+                        "older_bp",
+                    )
+                },
+                "admission_reason": temporal["reason_code"],
+                "refusal_reason": temporal["reason_code"]
+                if temporal["comparability_status"] == "refused"
+                else None,
+            }
+            if any(
+                type(claim.get(key)) is not type(value) or claim.get(key) != value
+                for key, value in expected.items()
             ):
-                model_status = "model_owner_conflict"
-                mismatches.append("chronology_model_owner")
-            else:
-                model_status = "matching_retained_model"
+                mismatches.append("age_source_projection")
+        else:
+            mismatches.append("age_source_projection")
+        if models is not None:
+            status = chronology_model_status(sample, claim, models)
+            if status in {"model_owner_conflict", "model_identity_conflict"}:
+                mismatches.append(status)
         projected.append(
             {
                 "source_locator": source.locator(),
                 "source_claim": claim,
                 "ownership_mismatches": sorted(mismatches),
-                "chronology_model_status": model_status,
             }
         )
     return {
