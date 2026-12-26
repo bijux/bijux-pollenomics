@@ -7,7 +7,10 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim import aggregation
-from bijux_pollenomics_dev.source_completion.land_use import comparison
+from bijux_pollenomics_dev.source_completion.land_use import (
+    comparison,
+    native_window_support,
+)
 
 
 def test_actual_source_frame_retains_unavailable_model_rows() -> None:
@@ -138,4 +141,18 @@ def test_foreign_area_weight_owner_is_rejected(monkeypatch: pytest.MonkeyPatch) 
         aggregation, "__file__", str(root / "artifacts/foreign-aggregation.py")
     )
     with pytest.raises(ValueError, match="area-weight owner"):
+        comparison.build(root)
+
+
+def test_changed_native_grid_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path(__file__).resolve().parents[5]
+    original_hash = native_window_support._hash
+
+    def changed_grid(path: Path) -> str:
+        if path.name == "nordic_reveals_temporal_grid_cells.geojson":
+            return "changed-grid"
+        return original_hash(path)
+
+    monkeypatch.setattr(native_window_support, "_hash", changed_grid)
+    with pytest.raises(ValueError, match="Native scan input changed"):
         comparison.build(root)

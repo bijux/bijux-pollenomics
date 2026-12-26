@@ -158,6 +158,7 @@ def build(repository: Path) -> dict[str, Any]:
         for row in values
     }
     native = json.loads((root / _NATIVE).read_bytes())
+    native_window_support._verify_input_hashes(root, native["input_sha256"])
     if (
         native["native_source_sha256"] != SOURCE_SHA256
         or native["spatial_receipt_sha256"] != native_window_support._SPATIAL_SHA
@@ -306,6 +307,7 @@ def build(repository: Path) -> dict[str, Any]:
         or any(_hash(root / name) != digest for name, digest in _PINS.items())
     ):
         raise ValueError("Comparison source changed during analysis")
+    native_window_support._verify_input_hashes(root, native["input_sha256"])
     return {
         "schema": "swedish-pollen-land-use-comparison.v1",
         "source_sha256": {str(k): v for k, v in _PINS.items()},
