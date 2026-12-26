@@ -66,6 +66,41 @@ def coastal_denominator_sensitivity(
     return total * use, land * use, total * use > land
 
 
+def read_chunked(
+    variable: object,
+    time_index: int,
+    rows: slice,
+    cols: slice,
+    *,
+    reverse: bool = False,
+) -> np.ndarray:
+    """Read every requested row once, independent of chunk traversal order."""
+    if (
+        rows.start is None
+        or rows.stop is None
+        or cols.start is None
+        or cols.stop is None
+    ):
+        raise ValueError("Bounded explicit slice endpoints are required")
+    if rows.step not in (None, 1) or cols.step not in (None, 1):
+        raise ValueError("Strided reads are not supported")
+    if (
+        rows.start < 0
+        or cols.start < 0
+        or rows.stop <= rows.start
+        or cols.stop <= cols.start
+    ):
+        raise ValueError("Slice bounds must be nonnegative and nonempty")
+    result = np.empty((rows.stop - rows.start, cols.stop - cols.start), dtype=np.int16)
+    chunks = list(range(rows.start, rows.stop, 32))
+    for start in reversed(chunks) if reverse else chunks:
+        stop = min(start + 32, rows.stop)
+        result[start - rows.start : stop - rows.start] = variable[
+            time_index, start:stop, cols
+        ]  # type: ignore[index]
+    return result
+
+
 def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, object]:
     """Cross-check bounded native source samples using two reader interfaces.
 
@@ -113,7 +148,10 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
         var = nc.variables["land_use"]
         for ti in (0, 3950, 7900):
             var.set_auto_maskandscale(False)
-            slab = np.asarray(raw[ti, rows, cols])
+            slab = read_chunked(raw, ti, rows, cols)
+            np.testing.assert_array_equal(
+                slab, read_chunked(raw, ti, rows, cols, reverse=True)
+            )
             np.testing.assert_array_equal(slab, var[ti, rows, cols])
             for i, j in (
                 (0, 0),

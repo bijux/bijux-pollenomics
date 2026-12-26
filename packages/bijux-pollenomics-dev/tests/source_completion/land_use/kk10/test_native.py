@@ -24,6 +24,13 @@ def test_global_axes_require_full_ordered_centers_and_years():
     bp[100] = bp[99]
     with pytest.raises(AssertionError):
         kk10.validate_axes(lat, lon, bp, year)
+    valid_bp = axes()[2]
+    with pytest.raises(AssertionError):
+        kk10.validate_axes(lat, lon, valid_bp[::-1], year)
+    skipped = valid_bp.copy()
+    skipped[100:] -= 1
+    with pytest.raises(AssertionError):
+        kk10.validate_axes(lat, lon, skipped, year)
     year[6050] = 0
     with pytest.raises(AssertionError):
         kk10.validate_axes(lat, lon, *axes()[2:3], year)
@@ -153,3 +160,25 @@ def test_coastal_denominators_retain_explicit_investigation():
     ) == (Fraction(80), Fraction(48), True)
     with pytest.raises(ValueError, match="physical domains"):
         kk10.coastal_denominator_sensitivity(Fraction(100), Fraction(101), Fraction(1))
+
+
+def test_chunk_order_and_interrupted_reader():
+    data = np.arange(2 * 80 * 5, dtype=np.int16).reshape(2, 80, 5)
+    expected = data[1, 7:75, 1:4]
+    np.testing.assert_array_equal(
+        kk10.read_chunked(data, 1, slice(7, 75), slice(1, 4)), expected
+    )
+    np.testing.assert_array_equal(
+        kk10.read_chunked(data, 1, slice(7, 75), slice(1, 4), reverse=True), expected
+    )
+
+    class Interrupted:
+        def __getitem__(self, key):
+            if key[1].start >= 39:
+                raise OSError("interrupted source read")
+            return data[key]
+
+    with pytest.raises(OSError, match="interrupted"):
+        kk10.read_chunked(Interrupted(), 1, slice(7, 75), slice(1, 4))
+    with pytest.raises(ValueError, match="Strided"):
+        kk10.read_chunked(data, 1, slice(7, 75, 2), slice(1, 4))
