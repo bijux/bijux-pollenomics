@@ -176,6 +176,14 @@ def build(root: Path) -> dict[str, Any]:
     for row in histories:
         lower, upper = int(row["younger_bp"]), int(row["older_bp"])
         coverage = temporal.annual_label_coverage(lower, upper, 100, 8000)
+        if coverage.status == "no_labels":
+            kk10_reason = "unavailable: no native integer labels in this window"
+        elif coverage.status == "partial_labels":
+            kk10_reason = (
+                "unavailable: native integer labels cover only part of this window"
+            )
+        else:
+            kk10_reason = "unavailable: interval meaning and spatial aggregation are not qualified"
         records.append(
             {
                 "grid_id": row["grid_id"],
@@ -191,7 +199,7 @@ def build(root: Path) -> dict[str, Any]:
                 "native_integer_labels": coverage.available,
                 "missing_integer_labels": coverage.requested - coverage.available,
                 "native_label_status": coverage.status,
-                "kk10_window_mean": "unavailable: annual point support and spatial aggregation not qualified",
+                "kk10_window_mean": kk10_reason,
                 "hyde_window_mean": "unavailable: release, calendar correspondence and reuse remain unqualified",
             }
         )

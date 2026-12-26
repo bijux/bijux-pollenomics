@@ -37,7 +37,7 @@ def test_frozen_grid_windows_preserve_complete_and_missing_rows() -> None:
     )
     assert observed["modeled_OL_percent"] == "38.7963573175043"
     assert observed["native_integer_labels"] == 250
-    assert "unavailable" in observed["kk10_window_mean"]
+    assert "interval meaning and spatial aggregation" in observed["kk10_window_mean"]
     assert "unavailable" in observed["hyde_window_mean"]
     partial = next(
         row for row in rows if (row["grid_id"], row["younger_bp"]) == ("932", 7700)
@@ -45,6 +45,11 @@ def test_frozen_grid_windows_preserve_complete_and_missing_rows() -> None:
     assert partial["native_integer_labels"] == 301
     assert partial["native_label_status"] == "partial_labels"
     assert partial["missing_integer_labels"] == 199
+    assert "only part" in partial["kk10_window_mean"]
+    recent = next(
+        row for row in rows if (row["grid_id"], row["younger_bp"]) == ("932", 0)
+    )
+    assert "no native integer labels" in recent["kk10_window_mean"]
     assert [row["annual_points"] for row in data["native_point_examples"]] == [250, 350]
 
 
