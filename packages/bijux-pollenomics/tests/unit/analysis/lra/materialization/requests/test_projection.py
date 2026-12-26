@@ -207,3 +207,180 @@ def test_consistent_raw_pollen_labels_preserve_selected_count_denominators(
         validate_request(request, input_root=result.output_directory).sha256
         == result.request_sha256
     )
+
+
+def test_request_bound_owner_and_expected_source_roster(tmp_path: Path) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=1)
+    inputs["cell_bindings"].reverse()
+    inputs["chronology_bindings"].reverse()
+    result = project_synthetic_neotoma_request(**inputs)
+    request = json.loads((result.output_directory / "request.json").read_bytes())
+    assert [
+        (
+            role,
+            request[role]["samples"][0]["sample_id"],
+            request[role]["samples"][0]["counts"],
+        )
+        for role in ("regional", "local")
+    ] == [
+        ("regional", "neotoma:sample:100", [0, 100]),
+        ("local", "neotoma:sample:200", [70, 30]),
+    ]
+
+
+def test_request_bound_quarantined_owner_cannot_enter_request(tmp_path: Path) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=999)
+    with _refuses("source_cell_not_count"):
+        project_synthetic_neotoma_request(**inputs)
+    assert not inputs["output_directory"].exists()
+
+
+def test_request_bound_missing_value_is_not_observed_zero(tmp_path: Path) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=1, omit_first_value=True)
+    with _refuses("source_cell_not_count|invalid_count_denominator"):
+        project_synthetic_neotoma_request(**inputs)
+    assert not inputs["output_directory"].exists()
+
+
+def test_request_bound_repeated_sample_with_changed_parent_refuses(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(ValueError, match="contradicts parent"):
+        projection_fixture(tmp_path, selected_owner_site=1, repeated_sample=True)
+    assert not (tmp_path / "projection").exists()
+
+
+@pytest.mark.parametrize("mutation", ["reused", "wrong_owner"])
+def test_request_bound_occurrence_cannot_be_reused_or_reparented(
+    tmp_path: Path, mutation: str
+) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=1)
+    cells = inputs["cell_bindings"]
+    if mutation == "reused":
+        cells[1] = replace(cells[1], observation_id=cells[0].observation_id)
+    else:
+        cells[0], cells[2] = (
+            replace(cells[0], observation_id=cells[2].observation_id),
+            replace(cells[2], observation_id=cells[0].observation_id),
+        )
+    with _refuses("source_cell_inventory_mismatch|source_cell_identity_mismatch"):
+        project_synthetic_neotoma_request(**inputs)
+    assert not inputs["output_directory"].exists()
+
+
+@pytest.mark.parametrize("scenario", ["accepted", "omitted", "quarantined"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_compact_bound_source_roster_drives_synthetic_request(
+    tmp_path: Path, scenario: str, reverse: bool
+) -> None:
+    from bijux_pollenomics.analysis.lra.materialization.requests import (
+        SourceCellBinding,
+    )
+    from bijux_pollenomics.collection.sources.neotoma import (
+        read_compact_source_evidence,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.client import (
+        neotoma_download_dataset_id,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.compact_source import (
+        COMPACT_INVENTORY_SCHEMA,
+        compact_source_binding,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.site_inventory import (
+        build_neotoma_site_rows_from_downloads,
+        build_neotoma_site_snapshot_rows,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_marked_archive_dispositions,
+    )
+
+    inputs = projection_fixture(
+        tmp_path,
+        selected_owner_site=999 if scenario == "quarantined" else 1,
+        omit_first_value=scenario == "omitted",
+    )
+    raw = inputs["raw_root"]
+    rows, source_id = load_validated_neotoma_raw_archive(raw)
+    receipt, _ = capture_marked_archive_dispositions(raw, rows)
+    assert receipt is not None
+    accepted = {
+        row["dataset_id"]
+        for row in receipt["dispositions"]
+        if row["status"] == "accepted"
+    }
+    accepted_rows = [
+        row
+        for row in rows
+        if neotoma_download_dataset_id(row, clean_optional_text_fn=str) in accepted
+    ]
+    compact_rows = build_neotoma_site_snapshot_rows(
+        build_neotoma_site_rows_from_downloads(accepted_rows)
+    )
+    compact_path = tmp_path / "compact.json"
+    compact_path.write_text(
+        json.dumps(
+            {
+                "schema_version": COMPACT_INVENTORY_SCHEMA,
+                "source_authority": compact_source_binding(source_id),
+                "site_count": len(compact_rows),
+                "dataset_count": len(accepted_rows),
+                "rows": compact_rows,
+            }
+        )
+    )
+    detail = read_compact_source_evidence(compact_path, raw, inputs["normalized_root"])
+    roles = {"neotoma:sample:100": "regional", "neotoma:sample:200": "local"}
+    observations = [
+        row.payload()
+        for row in detail.rows("observations")
+        if row.payload()["sample_id"] in roles
+    ]
+    actual = sorted(
+        (
+            row["sample_id"],
+            row["source_reported_name"],
+            "value" in row["source_payload"],
+            row["source_payload"].get("value"),
+        )
+        for row in observations
+    )
+    expected = [
+        (
+            "neotoma:sample:100",
+            "Alnus",
+            scenario != "omitted",
+            None if scenario == "omitted" else 0,
+        ),
+        ("neotoma:sample:100", "Betula", True, 100),
+        ("neotoma:sample:200", "Alnus", True, 70),
+        ("neotoma:sample:200", "Betula", True, 30),
+    ]
+    if scenario == "quarantined":
+        expected = expected[2:]
+    assert actual == expected
+    inputs["cell_bindings"] = [
+        SourceCellBinding(
+            roles[row["sample_id"]],
+            row["sample_id"],
+            row["source_reported_name"],
+            row["observation_id"],
+        )
+        for row in observations
+    ]
+    if reverse:
+        inputs["cell_bindings"].reverse()
+        inputs["chronology_bindings"].reverse()
+    if scenario != "accepted":
+        with _refuses(
+            "source_cell_inventory_mismatch|source_cell_not_count|invalid_count_denominator"
+        ):
+            project_synthetic_neotoma_request(**inputs)
+        assert not inputs["output_directory"].exists()
+        return
+    result = project_synthetic_neotoma_request(**inputs)
+    request = json.loads((result.output_directory / "request.json").read_bytes())
+    assert request["regional"]["samples"][0]["counts"] == [0, 100]
+    assert request["local"]["samples"][0]["counts"] == [70, 30]

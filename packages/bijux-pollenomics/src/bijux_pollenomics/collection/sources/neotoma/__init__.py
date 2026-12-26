@@ -22,6 +22,7 @@ if _typing.TYPE_CHECKING:
         validate_neotoma_download_coverage,
         validate_neotoma_selected_download,
     )
+    from .compact_source import read_compact_source_evidence
     from .context_points import normalize_neotoma_rows
     from .country import (
         build_neotoma_site_country_decisions,
@@ -62,6 +63,7 @@ __all__ = [
     "neotoma_download_dataset_id",
     "neotoma_site_raw_country",
     "normalize_neotoma_rows",
+    "read_compact_source_evidence",
     "require_neotoma_point_age",
     "render_neotoma_temporal_review_markdown",
     "validate_neotoma_download_coverage",
@@ -83,6 +85,7 @@ _EXPORT_MODULES = {
     "neotoma_download_dataset_id": ".client",
     "validate_neotoma_download_coverage": ".client",
     "validate_neotoma_selected_download": ".client",
+    "read_compact_source_evidence": ".compact_source",
     "require_neotoma_point_age": ".relational.chronology",
     "is_native_pollen": ".relational.variables",
     "normalize_neotoma_rows": ".context_points",

@@ -53,18 +53,53 @@ def run_neotoma_relational_production(
 def load_validated_neotoma_raw_archive(
     raw_archive_root: Path,
 ) -> tuple[list[dict[str, object]], str]:
-    """Load a checked-in nine-part archive and return rows plus its content ID."""
+    """Load a verified frozen or request-bound archive and return its content ID."""
     archive = _surface()._load_validated_raw_archive(raw_archive_root)
     return list(archive.rows), archive.source_snapshot_id
 
 
 def _load_validated_raw_archive(raw_archive_root: Path) -> _RawArchive:
+    from bijux_pollenomics.core.filesystem import read_regular_file
+
+    from .validation import json_object
+
+    manifest_path = Path(raw_archive_root) / "manifest.json"
+    manifest = json_object(
+        read_regular_file(manifest_path, max_bytes=16 * 1024 * 1024), manifest_path
+    )
+    schema = manifest.get("request_bound_archive")
+    if schema is None:
+        return _load_raw_archive_with_part_count(
+            raw_archive_root, _surface().EXPECTED_RAW_PART_COUNT
+        )
+    if schema != "neotoma-request-bound.v2":
+        raise ValueError("Unrecognized Neotoma request-bound archive schema")
+    archive = _load_request_bound_raw_archive_unverified(raw_archive_root)
+    from ..source_ownership.receipt import capture_marked_archive_dispositions
+
+    receipt, _ = capture_marked_archive_dispositions(raw_archive_root, archive.rows)
+    if (
+        receipt is None
+        or receipt.get("schema_version") != "neotoma-request-bound-dispositions.v2"
+    ):
+        raise ValueError("Request-bound archive lacks its verified source receipt")
+    return archive
+
+
+def _load_request_bound_raw_archive_unverified(raw_archive_root: Path) -> _RawArchive:
+    """Load a bounded v2 archive; caller must verify its request receipt."""
+    return _load_raw_archive_with_part_count(raw_archive_root, None)
+
+
+def _load_raw_archive_with_part_count(
+    raw_archive_root: Path, part_count: int | None
+) -> _RawArchive:
     surface = _surface()
     return cast(
         _RawArchive,
         surface.load_raw_archive(
             raw_archive_root,
-            expected_part_count=surface.EXPECTED_RAW_PART_COUNT,
+            expected_part_count=part_count,
             raw_source=surface.RAW_SOURCE,
             archive_label=surface.RAW_ARCHIVE_LABEL,
             endpoint=surface.RAW_ENDPOINT,

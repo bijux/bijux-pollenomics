@@ -263,3 +263,19 @@ def test_map_exposes_unavailable_counts_without_claiming_zero() -> None:
     rows[0]["count_availability_schema"] = "unknown"
     with pytest.raises(ValueError, match="count availability"):
         normalize_neotoma_rows(rows, (4, 54, 35, 72), boundaries)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("different_site", [False, True])
+def test_sample_identity_cannot_be_shared_by_distinct_dataset_owners(
+    reverse: bool,
+    different_site: bool,
+) -> None:
+    sample = {"sampleid": 11, "analysisunitid": 21, "datum": [{"taxonid": 31}]}
+    rows = [_download(3, [sample]), _download(4, [sample])]
+    if different_site:
+        rows[1]["site"]["siteid"] = 2
+    if reverse:
+        rows.reverse()
+    with pytest.raises(ValueError, match="sample 11 has conflicting dataset owners"):
+        build_neotoma_site_rows_from_downloads(rows)

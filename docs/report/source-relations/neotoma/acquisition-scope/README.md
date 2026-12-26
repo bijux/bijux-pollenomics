@@ -26,6 +26,10 @@ capture can verify its own scope but cannot retroactively certify the April
 capture. Neither this receipt nor the manifest establishes source rights, age
 choice, count denominator or LRA admission.
 
+The ordinary collector does not resume interrupted downloads: partial response
+rows are neither returned nor saved for resumption. A later run is a separate
+capture; it cannot establish continuity with an interrupted one.
+
 Replay from the repository root:
 
 ```sh

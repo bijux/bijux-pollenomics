@@ -6,6 +6,7 @@ import math
 from typing import Any
 
 from .relational.variables import unit_family
+from .source_ownership.native_dataset import native_dataset
 
 
 class _FloatToken(str):
@@ -50,8 +51,7 @@ def _native_values(payload: object) -> list[object]:
     values: list[object] = []
     for root in roots:
         site = _mapping(_mapping(root).get("site"))
-        unit = _mapping(site.get("collectionunit"))
-        dataset = _mapping(unit.get("dataset"))
+        dataset = _mapping(native_dataset(site))
         for sample in _rows(dataset.get("samples")):
             for raw in _rows(_mapping(sample).get("datum")):
                 datum = _mapping(raw)

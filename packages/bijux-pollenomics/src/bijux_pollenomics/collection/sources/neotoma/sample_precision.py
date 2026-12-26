@@ -1,9 +1,11 @@
-"""Refuse changed IDs in nested collection-unit sample rows."""
+"""Refuse changed IDs in native dataset sample rows."""
 
 from decimal import Decimal, InvalidOperation
 import json
 import math
 from typing import Any
+
+from .source_ownership.native_dataset import native_dataset
 
 
 class _FloatToken(str):
@@ -26,8 +28,7 @@ def _sample_ids(payload: object) -> list[object]:
     values: list[object] = []
     for root in roots:
         site = _mapping(_mapping(root).get("site"))
-        unit = _mapping(site.get("collectionunit"))
-        dataset = _mapping(unit.get("dataset"))
+        dataset = _mapping(native_dataset(site))
         for sample in _rows(dataset.get("samples")):
             values.append(_mapping(sample).get("sampleid"))
     return values

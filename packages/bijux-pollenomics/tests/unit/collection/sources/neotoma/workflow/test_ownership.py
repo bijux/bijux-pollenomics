@@ -114,7 +114,9 @@ def test_complete_collection_manifest_records_bytes_without_provider_admission(
     manifest = json.loads((output / "collection-manifest.json").read_bytes())
     assert manifest["http_custody"] == "not_recorded_by_legacy_collector"
     assert manifest["scientific_admission"] == "not_asserted"
-    assert len(manifest["files"]) == 9
+    assert "raw/neotoma_selected_download_dispositions.json" in manifest["files"]
+    assert "raw/neotoma_selected_request_responses.json" in manifest["files"]
+    assert len(manifest["files"]) == 11
     assert manifest["source_bytes"] == sum(
         row["bytes"] for row in manifest["files"].values()
     )

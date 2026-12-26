@@ -52,6 +52,7 @@ def _download_row(dataset_id: int) -> dict[str, object]:
                 "dataset": {
                     "datasetid": dataset_id,
                     "datasettype": "pollen",
+                    "database": "fixture",
                     "samples": [
                         {
                             "sampleid": 1_000 + dataset_id,
@@ -82,7 +83,11 @@ def _download_row(dataset_id: int) -> dict[str, object]:
                     ],
                 },
             },
-            "dataset": {"datasetid": dataset_id, "datasettype": "pollen"},
+            "dataset": {
+                "datasetid": dataset_id,
+                "datasettype": "pollen",
+                "database": "fixture",
+            },
         }
     }
 
@@ -149,6 +154,28 @@ def _fixture(
     compact_path = root / "compact.geojson"
     lineage_path = root / "lineage.json"
     _raw_archive(raw_root)
+    _write_json(
+        raw_root.parent / "neotoma_pollen_dataset_inventory.json",
+        {
+            "retained_dataset_count": 9,
+            "retained_rows": [
+                {
+                    "site": {
+                        "siteid": identity,
+                        "collectionunitid": 100 + identity,
+                        "datasets": [
+                            {
+                                "datasetid": identity,
+                                "datasettype": "pollen",
+                                "database": "fixture",
+                            }
+                        ],
+                    }
+                }
+                for identity in range(1, 10)
+            ],
+        },
+    )
     raw_rows, source_snapshot_id = load_validated_neotoma_raw_archive(raw_root)
     snapshot = build_neotoma_relational_snapshot(
         raw_rows,
@@ -185,6 +212,7 @@ def _fixture(
         lineage_path,
         compact_geojson_path=compact_path,
         relational_root=relational_root,
+        raw_archive_root=raw_root,
         compact_public_path="data/neotoma/normalized/fixture.geojson",
         relational_public_root="data/neotoma/relational",
     )
@@ -202,7 +230,7 @@ def _rehash_baseline(payload: dict[str, object]) -> None:
 def test_compact_lineage_provides_complete_forward_and_reverse_traces(
     tmp_path: Path,
 ) -> None:
-    _, relational_root, compact_path, lineage_path = _fixture(tmp_path)
+    raw_root, relational_root, compact_path, lineage_path = _fixture(tmp_path)
 
     lineage = json.loads(lineage_path.read_text(encoding="utf-8"))
     assert lineage["schema_version"] == LINEAGE_SCHEMA_VERSION
@@ -237,6 +265,7 @@ def test_compact_lineage_provides_complete_forward_and_reverse_traces(
     second = build_neotoma_compact_lineage(
         compact_geojson_path=compact_path,
         relational_root=relational_root,
+        raw_archive_root=raw_root,
         compact_public_path="data/neotoma/normalized/fixture.geojson",
     )
     assert second == lineage
@@ -253,13 +282,14 @@ def test_compact_lineage_refuses_absent_or_unmatched_inputs(tmp_path: Path) -> N
         "missing_relational_detail",
     ]
 
-    _, relational_root, compact_path, _ = _fixture(tmp_path / "unmatched")
+    raw_root, relational_root, compact_path, _ = _fixture(tmp_path / "unmatched")
     compact = json.loads(compact_path.read_text(encoding="utf-8"))
     compact["features"][0]["properties"]["record_id"] = "999"
     _write_json(compact_path, compact)
     unmatched = build_neotoma_compact_lineage(
         compact_geojson_path=compact_path,
         relational_root=relational_root,
+        raw_archive_root=raw_root,
     )
     assert unmatched["status"] == "refused"
     unmatched_summary = unmatched["summary"]
@@ -353,6 +383,20 @@ def test_compact_lineage_refuses_missing_site_without_exact_governed_exclusion(
     assert lineage["unexplained_relational_without_compact_site_ids"] == [
         "neotoma:site:9"
     ]
+
+
+def test_legacy_archive_lineage_cannot_drop_owner_authority(tmp_path: Path) -> None:
+    raw_root, relational_root, compact_path, lineage_path = _fixture(tmp_path)
+    lineage = json.loads(lineage_path.read_text(encoding="utf-8"))
+    del lineage["input_artifacts"]["selected_source_owner"]
+    lineage_path.write_text(json.dumps(lineage), encoding="utf-8")
+    with pytest.raises(ValueError, match="lineage selected source owner"):
+        build_neotoma_refresh_baseline(
+            raw_archive_root=raw_root,
+            relational_root=relational_root,
+            compact_geojson_path=compact_path,
+            lineage_path=lineage_path,
+        )
 
 
 def test_refresh_baseline_is_immutable_and_fixed_point_is_zero_diff(
@@ -477,3 +521,16 @@ def test_refresh_diff_reports_counts_and_requires_explanation_review(
     assert refusal["baseline_update_permitted"] is False
     assert "missing_prior_baseline" in refusal["refusal_reasons"]
     assert "missing_candidate_raw_archive" in refusal["refusal_reasons"]
+
+
+def test_compact_lineage_refuses_unverified_source_owners(tmp_path: Path) -> None:
+    raw_root, relational_root, compact_path, _ = _fixture(tmp_path)
+    (raw_root.parent / "neotoma_pollen_dataset_inventory.json").unlink()
+    report = build_neotoma_compact_lineage(
+        compact_geojson_path=compact_path,
+        relational_root=relational_root,
+        raw_archive_root=raw_root,
+    )
+    assert report["status"] == "refused"
+    assert report["refusal_reasons"] == ["unverified_selected_source_owner_authority"]
+    assert report["compact_to_relational"] == []

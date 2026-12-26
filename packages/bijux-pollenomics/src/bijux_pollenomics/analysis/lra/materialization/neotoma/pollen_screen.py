@@ -244,6 +244,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
 
     decisions = []
     candidate_ids = []
+    selected_owners = dict(evidence.selected_owner_statuses)
     old_count_age_leads = 0
     sample_refusals: Counter[str] = Counter()
     for sample_id, source in sorted(accounting.indexes["samples"].items()):
@@ -272,6 +273,11 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         if pollen_lead:
             country_counts["samples_with_pollen_count"] += 1
         reasons = []
+        if (
+            evidence.owner_files
+            and selected_owners.get(sample["dataset_id"]) != "accepted"
+        ):
+            reasons.append("selected_source_owner_not_accepted")
         if not count_lead:
             reasons.append("no_numeric_count_candidate")
         elif not pollen_lead:
@@ -425,6 +431,57 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
             "four_country_lra_admission",
         ],
     }
+    if evidence.owner_files:
+        payload["selected_source_owner_evidence"] = {
+            "status": evidence.owner_evidence_status,
+            "accepted_datasets": sum(
+                status == "accepted" for status in selected_owners.values()
+            ),
+            "quarantined_datasets": sum(
+                status != "accepted" for status in selected_owners.values()
+            ),
+            "claims_not_made": [
+                "original_acquisition_custody",
+                "source_rights",
+                "scientific_admission",
+            ],
+        }
+        if evidence.owner_evidence_status == "request_bound_receipt_reconciled":
+            missing_datasets = set(selected_owners) - set(
+                accounting.indexes["datasets"]
+            )
+            payload["selected_source_owner_evidence"].update(
+                selected_datasets=(
+                    None
+                    if evidence.unresolved_inventory_occurrences
+                    else len(selected_owners)
+                ),
+                identified_selected_datasets=len(selected_owners),
+                unresolved_inventory_occurrences=evidence.unresolved_inventory_occurrences,
+                datasets_without_materialized_source=len(missing_datasets),
+                sample_denominator_scope="materialized_source_datasets_only",
+            )
+            if missing_datasets:
+                payload["selected_source_owner_evidence"]["claims_not_made"].append(
+                    "sample_counts_of_unmaterialized_datasets"
+                )
+            if evidence.unresolved_inventory_occurrences:
+                payload["selected_source_owner_evidence"]["claims_not_made"].append(
+                    "dataset_count_for_unresolved_inventory_occurrences"
+                )
+    else:
+        payload["selected_source_owner_evidence"] = {
+            "status": "legacy_unverified",
+            "accepted_datasets": None,
+            "quarantined_datasets": None,
+            "claims_not_made": [
+                "selected_source_owner_correspondence",
+                "original_acquisition_custody",
+                "source_rights",
+                "scientific_admission",
+            ],
+        }
+        payload["claims_not_made"].append("selected_source_owner_correspondence")
     evidence.assert_unchanged()
     content = canonical_bytes(payload)
     return NeotomaPollenScreen(content, hashlib.sha256(content).hexdigest())

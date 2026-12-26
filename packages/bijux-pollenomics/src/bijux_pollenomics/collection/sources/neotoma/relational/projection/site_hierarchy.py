@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import copy
 
+from ...source_ownership.native_dataset import native_dataset
 from ..country import (
     NeotomaCountryAttribution,
     missing_country_attribution,
@@ -137,14 +138,14 @@ def project_download_row(
         occurrence_counts=state.registered_occurrences,
     )
 
-    dataset = unit.get("dataset")
-    if not isinstance(dataset, Mapping):
+    dataset = native_dataset(site)
+    if dataset is None:
         add_orphan(
             state.orphans,
             "collection_unit",
             unit_id,
             "missing_dataset",
-            source_value=dataset,
+            source_value=unit.get("dataset"),
             source_field_present="dataset" in unit,
             excluded_source_row_counts={},
         )

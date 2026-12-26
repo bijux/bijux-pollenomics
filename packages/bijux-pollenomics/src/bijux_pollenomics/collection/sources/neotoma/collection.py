@@ -4,11 +4,12 @@ from collections.abc import Iterable, Mapping
 import copy
 from dataclasses import dataclass, replace
 from datetime import date
+import hashlib
 import json
 from pathlib import Path
 
 from ....core.files import write_json
-from ....core.filesystem import OwnedTreeWriter
+from ....core.filesystem import OwnedTreeWriter, read_regular_file
 from ....core.owned_tree import build_staging_output_dir
 from ....core.text import clean_optional_text
 from ...contracts.artifacts import NEOTOMA_POINT_CSV, NEOTOMA_POINT_GEOJSON
@@ -45,6 +46,12 @@ from .client import (
 from .client import (
     fetch_neotoma_dataset_inventory_rows as fetch_neotoma_dataset_inventory_rows_from_client,
 )
+from .client import (
+    fetch_neotoma_dataset_response as fetch_neotoma_dataset_response_from_client,
+)
+from .client import (
+    fetch_neotoma_dataset_responses as fetch_neotoma_dataset_responses_from_client,
+)
 from .client import fetch_neotoma_json as fetch_json
 from .client import (
     neotoma_download_dataset_id as neotoma_download_dataset_id_from_client,
@@ -64,6 +71,9 @@ from .site_inventory import (
     build_neotoma_site_snapshot_rows,
 )
 from .site_inventory.source_projection import require_download_chronology_populations
+from .source_ownership.request_receipt import build_request_receipt
+from .source_ownership.request_reconciliation import reconcile_request_batches
+from .source_ownership.response_archive import encode_responses
 
 # Neotoma bbox searches drop valid Nordic sites when paginated in smaller chunks.
 # Keep the inventory query large enough to fit in one response under current coverage.
@@ -99,11 +109,19 @@ def fetch_neotoma_pollen_rows(
         bbox=bbox,
         country_boundaries=country_boundaries,
     )
-    download_rows = fetch_neotoma_dataset_download_rows(
+    batches = fetch_neotoma_dataset_response_batches(
         extract_neotoma_dataset_ids(matched_inventory_rows)
     )
-    require_download_chronology_populations(download_rows)
-    return build_neotoma_site_rows_from_downloads(download_rows)
+    dispositions = reconcile_request_batches(matched_inventory_rows, batches)
+    if any(item["status"] != "accepted" for item in dispositions):
+        raise ValueError("Neotoma site summary has unresolved selected source owners")
+    accepted = [
+        batches[item["dataset_id"]][0]
+        for item in dispositions
+        if item["status"] == "accepted"
+    ]
+    require_download_chronology_populations(accepted)
+    return build_neotoma_site_rows_from_downloads(accepted)
 
 
 def fetch_neotoma_dataset_inventory_rows(
@@ -125,6 +143,27 @@ def fetch_neotoma_dataset_download_rows(
         download_workers=NEOTOMA_DOWNLOAD_WORKERS,
         fetch_neotoma_dataset_download_row_fn=fetch_neotoma_dataset_download_row,
         validate_neotoma_download_coverage_fn=validate_neotoma_download_coverage,
+    )
+
+
+def fetch_neotoma_dataset_response_batches(
+    dataset_ids: Iterable[int],
+) -> dict[int, list[dict[str, object]]]:
+    """Retain decoded responses under the IDs used to request them."""
+
+    def fetch_response(identity: int) -> list[dict[str, object]]:
+        return fetch_neotoma_dataset_response_from_client(
+            identity,
+            fetch_json_fn=fetch_json,
+            neotoma_data_url=NEOTOMA_DATA_URL,
+            request_timeout_seconds=NEOTOMA_REQUEST_TIMEOUT_SECONDS,
+            download_retries=NEOTOMA_DOWNLOAD_RETRIES,
+        )
+
+    return fetch_neotoma_dataset_responses_from_client(
+        dataset_ids,
+        download_workers=NEOTOMA_DOWNLOAD_WORKERS,
+        fetch_response_fn=fetch_response,
     )
 
 
@@ -257,11 +296,17 @@ def write_neotoma_download_archive(
     download_rows: Iterable[Mapping[str, object]],
     rows_per_part: int = NEOTOMA_DOWNLOAD_ROWS_PER_PART,
     writer: OwnedTreeWriter | None = None,
+    selected_inventory_sha256: str | None = None,
+    request_bound: bool = False,
+    request_response_sha256: str | None = None,
 ) -> Path:
     """Write the full Neotoma dataset downloads into a chunked archive directory."""
     return write_neotoma_download_archive_to_dir(
         raw_dir,
         writer=writer,
+        selected_inventory_sha256=selected_inventory_sha256,
+        request_bound=request_bound,
+        request_response_sha256=request_response_sha256,
         requested_dataset_ids=requested_dataset_ids,
         downloaded_dataset_ids=downloaded_dataset_ids,
         download_rows=download_rows,
@@ -329,36 +374,75 @@ def _collect_neotoma_data_into_dir(
         country_boundaries=country_boundaries,
     )
     dataset_ids = extract_neotoma_dataset_ids(matched_inventory_rows)
-    download_rows = fetch_neotoma_dataset_download_rows(dataset_ids)
-    downloaded_dataset_ids = extract_neotoma_download_dataset_ids(download_rows)
-    rows = build_neotoma_site_rows_from_downloads(download_rows)
-    require_download_chronology_populations(download_rows)
+    batches = fetch_neotoma_dataset_response_batches(dataset_ids)
+    dispositions = reconcile_request_batches(matched_inventory_rows, batches)
+    matched_ids = [
+        item["dataset_id"]
+        for item in dispositions
+        if "dataset_id" in item and item["request_capture"]["strict_archive_eligible"]
+    ]
+    download_rows = [batches[identity][0] for identity in matched_ids]
+    accepted_downloads = [
+        batches[item["dataset_id"]][0]
+        for item in dispositions
+        if item["status"] == "accepted"
+    ]
+    matched_id_set = set(matched_ids)
+    exceptional_batches = {
+        identity: batches[identity]
+        for identity in dataset_ids
+        if identity not in matched_id_set
+    }
+    rows = build_neotoma_site_rows_from_downloads(accepted_downloads)
+    require_download_chronology_populations(accepted_downloads)
     if any("count_availability_schema" in row for row in rows):
         raise ValueError("Neotoma collection has unavailable sample or taxon counts")
 
     inventory_path = raw_dir / "neotoma_pollen_dataset_inventory.json"
-    write_json(
-        inventory_path,
-        {
-            "generated_on": str(date.today()),
-            "source": "Neotoma",
-            "endpoint": f"{NEOTOMA_DATA_URL}/{NEOTOMA_INVENTORY_ENDPOINT}",
-            "datasettype": NEOTOMA_DATASETTYPE,
-            "loc": build_neotoma_bbox_geojson(bbox),
-            "queried_row_count": len(inventory_rows),
-            "retained_row_count": len(matched_inventory_rows),
-            "retained_dataset_count": len(dataset_ids),
-            "rows": inventory_rows,
-            "retained_rows": matched_inventory_rows,
-        },
+    inventory_payload = {
+        "generated_on": str(date.today()),
+        "source": "Neotoma",
+        "endpoint": f"{NEOTOMA_DATA_URL}/{NEOTOMA_INVENTORY_ENDPOINT}",
+        "datasettype": NEOTOMA_DATASETTYPE,
+        "loc": build_neotoma_bbox_geojson(bbox),
+        "queried_row_count": len(inventory_rows),
+        "retained_row_count": len(matched_inventory_rows),
+        "retained_dataset_count": len(dataset_ids),
+        "rows": inventory_rows,
+        "retained_rows": matched_inventory_rows,
+    }
+    inventory_bytes = json.dumps(
+        inventory_payload, indent=2, ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+    write_json(inventory_path, inventory_payload, writer=writer)
+    inventory_digest = hashlib.sha256(inventory_bytes).hexdigest()
+    response_name = "neotoma_selected_request_responses.json"
+    response_bytes = encode_responses(exceptional_batches)
+    writer.write_bytes(f"raw/{response_name}", response_bytes)
+    archive_manifest = write_neotoma_download_archive(
+        raw_dir,
+        selected_inventory_sha256=inventory_digest,
+        requested_dataset_ids=matched_ids,
+        downloaded_dataset_ids=matched_ids,
+        download_rows=download_rows,
+        request_bound=True,
+        request_response_sha256=hashlib.sha256(response_bytes).hexdigest(),
         writer=writer,
     )
-    write_neotoma_download_archive(
-        raw_dir,
-        requested_dataset_ids=dataset_ids,
-        downloaded_dataset_ids=downloaded_dataset_ids,
-        download_rows=download_rows,
-        writer=writer,
+    receipt = build_request_receipt(
+        inventory_bytes,
+        read_regular_file(archive_manifest, max_bytes=16 * 1024 * 1024),
+        response_bytes,
+        download_rows,
+    )
+    write_json(
+        raw_dir / "neotoma_selected_download_dispositions.json", receipt, writer=writer
+    )
+    from .compact_source import COMPACT_INVENTORY_SCHEMA, compact_source_binding
+    from .production import load_validated_neotoma_raw_archive
+
+    _, source_snapshot_id = load_validated_neotoma_raw_archive(
+        archive_manifest.parent.absolute()
     )
     raw_path = raw_dir / "neotoma_pollen_sites.json"
     write_json(
@@ -366,9 +450,11 @@ def _collect_neotoma_data_into_dir(
         {
             "generated_on": str(date.today()),
             "source": "Neotoma",
+            "schema_version": COMPACT_INVENTORY_SCHEMA,
             "datasettype": NEOTOMA_DATASETTYPE,
             "site_count": len(rows),
-            "dataset_count": len(dataset_ids),
+            "dataset_count": len(accepted_downloads),
+            "source_authority": compact_source_binding(source_snapshot_id),
             "rows": build_neotoma_site_snapshot_rows(rows),
         },
         writer=writer,
@@ -391,13 +477,49 @@ def _collect_neotoma_data_into_dir(
     )
 
 
-def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataReport:
-    """Refresh normalized and review Neotoma surfaces from the checked-in raw inventory."""
+def materialize_neotoma_repository_surfaces(
+    data_root: Path, *, legacy_snapshot_sha256: str | None = None
+) -> NeotomaDataReport:
+    """Refresh surfaces from a bound source or an explicitly pinned legacy snapshot.
+
+    A caller-supplied legacy digest identifies the bytes to use; it does not
+    authenticate original acquisition, source rights, or scientific admission.
+    """
     data_root = Path(data_root)
     output_root = data_root / "neotoma"
     raw_path = output_root / "raw" / "neotoma_pollen_sites.json"
-    content = raw_path.read_text(encoding="utf-8")
+    content_bytes = read_regular_file(raw_path, max_bytes=512 * 1024 * 1024)
+    content = content_bytes.decode("utf-8")
     payload = json.loads(content, object_pairs_hook=_unique_json_members)
+    from .compact_source import COMPACT_INVENTORY_SCHEMA, validate_compact_source
+
+    schema = payload.get("schema_version")
+    if schema == COMPACT_INVENTORY_SCHEMA:
+        validate_compact_source(
+            raw_path.absolute(),
+            (raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME).absolute(),
+            expected_content=content_bytes,
+        )
+    else:
+        if schema is not None or "source_authority" in payload:
+            raise ValueError("Neotoma compact inventory schema is unavailable")
+        manifest_path = (
+            raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME / "manifest.json"
+        )
+        if manifest_path.is_file():
+            archive_manifest = json.loads(
+                manifest_path.read_text(encoding="utf-8"),
+                object_pairs_hook=_unique_json_members,
+            )
+            if (
+                archive_manifest.get("request_bound_archive")
+                == "neotoma-request-bound.v2"
+            ):
+                raise ValueError("Neotoma compact source authority is unavailable")
+        if legacy_snapshot_sha256 != hashlib.sha256(content_bytes).hexdigest():
+            raise ValueError(
+                "Neotoma legacy compact inventory requires its pinned SHA-256"
+            )
     check_flat_site_tokens(content, payload)
     check_flat_count_tokens(content, payload)
     raw_rows = payload.get("rows", [])
@@ -412,6 +534,8 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
     )
     normalized_csv_path = NEOTOMA_POINT_CSV.path_under(data_root)
     normalized_geojson_path = NEOTOMA_POINT_GEOJSON.path_under(data_root)
+    if read_regular_file(raw_path, max_bytes=512 * 1024 * 1024) != content_bytes:
+        raise ValueError("Neotoma compact inventory changed before publication")
     normalized_csv_path.parent.mkdir(parents=True, exist_ok=True)
     write_context_points_csv(normalized_csv_path, records)
     write_context_points_geojson(normalized_geojson_path, records)

@@ -120,6 +120,8 @@ def build_neotoma_candidate_series(
             claim["source_claim"].get("comparability_status") == "comparable"
             for claim in claims
         )
+        if sample_record.get("source_owner_status") not in (None, "accepted"):
+            comparable = 0
         counts["comparable_age_claims"] += comparable
         if comparable:
             counts["samples_with_comparable_age_claims"] += 1
@@ -137,6 +139,8 @@ def build_neotoma_candidate_series(
             }
         )
         reasons = list(MISSING_LRA_EVIDENCE)
+        if sample_record.get("source_owner_status") not in (None, "accepted"):
+            reasons.append("selected_source_owner_not_accepted")
         if not pollen_candidates:
             reasons.append("no_pollen_labelled_count_candidates")
         if len(exact_units) > 1:
@@ -151,6 +155,11 @@ def build_neotoma_candidate_series(
             {
                 "sample_id": sample_id,
                 "source_sample": sample,
+                **(
+                    {"source_owner_status": sample_record["source_owner_status"]}
+                    if "source_owner_status" in sample_record
+                    else {}
+                ),
                 "source_locator": source.locator(),
                 "chronology": chronology,
                 "observations": sample_observations,

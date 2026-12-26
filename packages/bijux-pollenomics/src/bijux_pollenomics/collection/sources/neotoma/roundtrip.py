@@ -12,8 +12,9 @@ from bijux_pollenomics.evidence.sources.neotoma import (
     validate_neotoma_relational_materialization,
 )
 
-from .production import load_validated_neotoma_raw_archive
+from .production import _load_validated_raw_archive
 from .relational.identifiers import optional_source_id
+from .source_ownership.native_dataset import native_dataset
 
 SURFACES = (
     "sites",
@@ -91,7 +92,7 @@ def native_hierarchy(rows: Iterable[Mapping[str, object]]) -> dict[str, Counter[
                 },
             )
         ] += 1
-        dataset = _object(unit.get("dataset"), "dataset")
+        dataset = _object(native_dataset(site), "dataset")
         dataset_id = _id("dataset", dataset.get("datasetid"))
         parents = (site_id, unit_id, dataset_id)
         found["datasets"][
@@ -236,7 +237,8 @@ def reconcile_hierarchy(
 
 def audit_neotoma_roundtrip(raw_root: Path, relational_root: Path) -> dict[str, object]:
     """Validate both archives and compare every nested native source payload."""
-    rows, source_id = load_validated_neotoma_raw_archive(raw_root)
+    archive = _load_validated_raw_archive(raw_root)
+    rows, source_id = list(archive.rows), archive.source_snapshot_id
     manifest = validate_neotoma_relational_materialization(relational_root.resolve())
     if manifest["source_snapshot_id"] != source_id:
         raise ValueError("Raw and relational Neotoma source identities differ")
@@ -253,12 +255,41 @@ def audit_neotoma_roundtrip(raw_root: Path, relational_root: Path) -> dict[str, 
     result = reconcile_hierarchy(
         native_hierarchy(rows), surfaces, surfaces["conflicts"]
     )
-    return {
+    report: dict[str, object] = {
         "schema_version": "neotoma-native-roundtrip.v1",
         "source_snapshot_id": source_id,
         "materialization_sha256": manifest["materialization_sha256"],
-        "raw_part_count": 9,
+        "raw_part_count": len(archive.part_digests),
         "download_count": len(rows),
         "status": "complete" if result["match"] else "refused",
         "reconciliation": result,
     }
+    from .source_ownership.receipt import capture_marked_archive_dispositions
+
+    owner_receipt, _ = capture_marked_archive_dispositions(raw_root, rows)
+    if (
+        owner_receipt is not None
+        and owner_receipt.get("schema_version")
+        == "neotoma-request-bound-dispositions.v2"
+    ):
+        report["status_scope"] = "strict_archive_and_selected_owner_correspondence"
+        unresolved = sum(
+            item.get("status") == "unresolved_inventory"
+            for item in owner_receipt["dispositions"]
+        )
+        if unresolved or (
+            owner_receipt["accepted_dataset_count"]
+            != owner_receipt["selected_dataset_count"]
+        ):
+            report["status"] = "refused"
+        report["selected_owner_correspondence"] = {
+            "selected_datasets": None
+            if unresolved
+            else owner_receipt["selected_dataset_count"],
+            "identified_selected_datasets": owner_receipt["selected_dataset_count"],
+            "unresolved_inventory_occurrences": unresolved,
+            "strict_archive_datasets": owner_receipt["archived_dataset_count"],
+            "accepted_datasets": owner_receipt["accepted_dataset_count"],
+            "scientific_admission": "not_asserted",
+        }
+    return report

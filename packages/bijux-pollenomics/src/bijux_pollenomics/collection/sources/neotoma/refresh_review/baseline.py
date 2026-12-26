@@ -92,6 +92,25 @@ def build_baseline(
     for field in ("source_snapshot_id", "build_id"):
         if lineage_relational.get(field) != relational_manifest.get(field):
             raise ValueError(f"Neotoma lineage does not bind candidate {field}")
+    from ..lineage import build_neotoma_compact_lineage
+
+    lineage_owner = parse_mapping(
+        lineage_inputs.get("selected_source_owner"), "lineage selected source owner"
+    )
+    expected_lineage = build_neotoma_compact_lineage(
+        compact_geojson_path=Path(compact_geojson_path),
+        relational_root=Path(relational_root),
+        raw_archive_root=Path(raw_archive_root),
+        raw_public_root=required_text(lineage_owner.get("path"), "lineage owner path"),
+        compact_public_path=required_text(
+            lineage_compact.get("path"), "lineage compact path"
+        ),
+        relational_public_root=required_text(
+            lineage_relational.get("path"), "lineage relational path"
+        ),
+    )
+    if canonical_json(expected_lineage) != canonical_json(lineage):
+        raise ValueError("Neotoma lineage differs from selected source authority")
 
     surfaces = parse_mapping(relational_manifest.get("surfaces"), "relational surfaces")
     counts = {

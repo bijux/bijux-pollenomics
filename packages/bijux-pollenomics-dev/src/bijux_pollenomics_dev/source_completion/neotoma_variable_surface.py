@@ -17,6 +17,9 @@ from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import 
 from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
     variable_id,
 )
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
+    native_dataset,
+)
 from bijux_pollenomics.core.text import clean_optional_text
 from bijux_pollenomics.evidence.sources.neotoma import (
     validate_neotoma_relational_materialization,
@@ -43,8 +46,8 @@ def native_datums(
     """Walk every native datum without dropping unknown taxon or group labels."""
     for download in downloads:
         site = _child(download.get("site"), "site")
-        unit = _child(site.get("collectionunit"), "collection unit")
-        dataset = _child(unit.get("dataset"), "dataset")
+        _child(site.get("collectionunit"), "collection unit")
+        dataset = _child(native_dataset(site), "dataset")
         for sample in _rows(dataset.get("samples"), "samples"):
             yield from _rows(sample.get("datum"), "datum")
 
@@ -297,7 +300,7 @@ def build(repository: Path) -> dict[str, object]:
             path = relational_root / str(part["path"])
             rows.extend(_rows(json.loads(path.read_bytes()).get("rows"), name))
         surfaces[name] = rows
-    return {
+    report: dict[str, object] = {
         "schema_version": "neotoma-native-variable-surface.v1",
         "source_family": "neotoma",
         "source_snapshot_id": source_id,
@@ -319,6 +322,36 @@ def build(repository: Path) -> dict[str, object]:
             "lra_admission",
         ],
     }
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_marked_archive_dispositions,
+    )
+
+    owner, _ = capture_marked_archive_dispositions(raw_root, downloads)
+    if (
+        owner is not None
+        and owner.get("schema_version") == "neotoma-request-bound-dispositions.v2"
+    ):
+        report["source_scope"] = "strict_archive_only"
+        unresolved = sum(
+            item.get("status") == "unresolved_inventory"
+            for item in owner["dispositions"]
+        )
+        report["selected_owner_correspondence"] = {
+            "selected_datasets": None
+            if unresolved
+            else owner["selected_dataset_count"],
+            "identified_selected_datasets": owner["selected_dataset_count"],
+            "unresolved_inventory_occurrences": unresolved,
+            "strict_archive_datasets": owner["archived_dataset_count"],
+            "accepted_datasets": owner["accepted_dataset_count"],
+            "status": (
+                "matched"
+                if not unresolved
+                and owner["selected_dataset_count"] == owner["accepted_dataset_count"]
+                else "quarantined"
+            ),
+        }
+    return report
 
 
 def main() -> None:
@@ -335,9 +368,14 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     reconciliation = report["reconciliation"]
+    owner_correspondence = report.get("selected_owner_correspondence")
     if (
         not isinstance(reconciliation, Mapping)
         or reconciliation.get("match") is not True
+        or (
+            isinstance(owner_correspondence, Mapping)
+            and owner_correspondence.get("status") != "matched"
+        )
     ):
         raise SystemExit(1)
 

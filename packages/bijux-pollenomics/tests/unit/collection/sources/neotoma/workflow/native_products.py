@@ -16,7 +16,21 @@ def source(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     def inventory(*args: Any) -> list[dict[str, object]]:
         calls.append("inventory")
-        return [{"site": {"datasets": [{"datasetid": 201}]}}]
+        return [
+            {
+                "site": {
+                    "siteid": 1,
+                    "collectionunitid": 2,
+                    "datasets": [
+                        {
+                            "datasetid": 201,
+                            "datasettype": "pollen",
+                            "database": "fixture",
+                        }
+                    ],
+                }
+            }
+        ]
 
     monkeypatch.setattr(collection, "fetch_neotoma_dataset_inventory_rows", inventory)
     monkeypatch.setattr(
@@ -24,8 +38,31 @@ def source(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     )
     monkeypatch.setattr(
         collection,
-        "fetch_neotoma_dataset_download_rows",
-        lambda _: [{"site": {"dataset": {"datasetid": 201}, "chronologies": []}}],
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {
+            201: [
+                {
+                    "site": {
+                        "siteid": 1,
+                        "dataset": {
+                            "datasetid": 201,
+                            "datasettype": "pollen",
+                            "database": "fixture",
+                        },
+                        "collectionunit": {
+                            "collectionunitid": 2,
+                            "chronologies": [],
+                            "dataset": {
+                                "datasetid": 201,
+                                "datasettype": "pollen",
+                                "database": "fixture",
+                                "samples": [],
+                            },
+                        },
+                    }
+                }
+            ]
+        },
     )
     monkeypatch.setattr(
         collection, "build_neotoma_site_rows_from_downloads", lambda _: []

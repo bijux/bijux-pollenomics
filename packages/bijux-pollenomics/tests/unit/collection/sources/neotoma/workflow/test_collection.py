@@ -55,8 +55,8 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
                     return_value=[201],
                 ),
                 patch(
-                    "bijux_pollenomics.collection.sources.neotoma.collection.fetch_neotoma_dataset_download_rows",
-                    return_value=download_rows,
+                    "bijux_pollenomics.collection.sources.neotoma.collection.fetch_neotoma_dataset_response_batches",
+                    return_value={201: download_rows},
                 ),
                 patch(
                     "bijux_pollenomics.collection.sources.neotoma.collection.build_neotoma_site_rows_from_downloads",
@@ -110,6 +110,7 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
                 "site": {
                     "siteid": 20,
                     "collectionunit": {
+                        "collectionunitid": 301,
                         "chronologies": [],
                         "dataset": {"datasetid": 201, "datasettype": "pollen"},
                     },
@@ -133,8 +134,8 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
                     return_value=[201],
                 ),
                 patch(
-                    "bijux_pollenomics.collection.sources.neotoma.collection.fetch_neotoma_dataset_download_rows",
-                    return_value=download_rows,
+                    "bijux_pollenomics.collection.sources.neotoma.collection.fetch_neotoma_dataset_response_batches",
+                    return_value={201: download_rows},
                 ),
                 patch(
                     "bijux_pollenomics.collection.sources.neotoma.collection.build_neotoma_site_rows_from_downloads",

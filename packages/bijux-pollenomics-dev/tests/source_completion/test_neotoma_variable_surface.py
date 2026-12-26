@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import copy
 import itertools
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -210,3 +212,87 @@ def test_real_builder_canonical_ledger_reconciles_all_generated_datums() -> None
     assert result["native_datum_rows"] == 4
     observations = snapshot["observations"]
     assert isinstance(observations, list) and len(observations) == 4
+
+
+def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+    import sys
+
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership import receipt
+    from bijux_pollenomics_dev.source_completion import (
+        neotoma_variable_surface as surface,
+    )
+
+    raw = tmp_path / "data/neotoma/raw/neotoma_pollen_dataset_downloads"
+    relational = tmp_path / "data/neotoma/relational"
+    raw.mkdir(parents=True)
+    relational.mkdir(parents=True)
+    (raw / "manifest.json").write_text("{}")
+    (relational / "manifest.json").write_text("{}")
+    monkeypatch.setattr(
+        surface, "load_validated_neotoma_raw_archive", lambda root: ([], "source")
+    )
+    monkeypatch.setattr(
+        surface,
+        "validate_neotoma_relational_materialization",
+        lambda root: {
+            "source_snapshot_id": "source",
+            "surfaces": {"variables": {"parts": []}, "conflicts": {"parts": []}},
+            "materialization_sha256": "fixture",
+            "build_id": "fixture",
+        },
+    )
+    monkeypatch.setattr(
+        receipt,
+        "capture_marked_archive_dispositions",
+        lambda root, rows: (
+            {
+                "schema_version": "neotoma-request-bound-dispositions.v2",
+                "selected_dataset_count": 1,
+                "archived_dataset_count": 1,
+                "accepted_dataset_count": 1,
+                "dispositions": [{"status": "unresolved_inventory"}],
+            },
+            (),
+        ),
+    )
+    result = surface.build(tmp_path)
+    assert result["source_scope"] == "strict_archive_only"
+    correspondence = result["selected_owner_correspondence"]
+    assert isinstance(correspondence, dict)
+    assert correspondence["status"] == "quarantined"
+    assert correspondence["selected_datasets"] is None
+    assert correspondence["unresolved_inventory_occurrences"] == 1
+    output = tmp_path / "artifacts" / "variable-report.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["variable-surface", "--repository", str(tmp_path), "--output", str(output)],
+    )
+    with pytest.raises(SystemExit) as error:
+        surface.main()
+    assert error.value.code == 1
+    assert (
+        json.loads(output.read_bytes())["selected_owner_correspondence"]["status"]
+        == "quarantined"
+    )
+
+
+def test_outer_only_dataset_preserves_native_datum_occurrences() -> None:
+    from bijux_pollenomics_dev.source_completion.neotoma_variable_surface import (
+        native_datums,
+    )
+
+    datum = {"taxonid": 309, "variablename": "Typha", "units": "NISP", "value": 3}
+    row: dict[str, Any] = {
+        "site": {
+            "dataset": {"datasetid": 1, "samples": [{"sampleid": 2, "datum": [datum]}]},
+            "collectionunit": {"collectionunitid": 3},
+        }
+    }
+    assert list(native_datums([row])) == [datum]
+    row["site"]["collectionunit"]["dataset"] = None
+    with pytest.raises(ValueError, match="dataset"):
+        list(native_datums([row]))

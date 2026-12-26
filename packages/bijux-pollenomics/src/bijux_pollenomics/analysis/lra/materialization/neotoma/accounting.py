@@ -43,6 +43,7 @@ class SourceAccounting:
     claims: dict[str, list[SourceRow]]
     conflicts_by_subject: dict[str, tuple[str, ...]]
     chronology_quality: dict[str, Any]
+    owner_statuses: dict[str, str] = field(init=False)
     observations: Counter[str] = field(default_factory=Counter)
     count_candidates: Counter[str] = field(default_factory=Counter)
     value_statuses: dict[str, Counter[str]] = field(
@@ -55,12 +56,24 @@ class SourceAccounting:
         default_factory=lambda: defaultdict(Counter)
     )
 
+    def __post_init__(self) -> None:
+        self.owner_statuses = dict(self.evidence.selected_owner_statuses)
+
+    def owner_status(self, dataset_id: object) -> str:
+        """Keep legacy uncertainty separate from a verified marked-source refusal."""
+        if not self.evidence.owner_files:
+            return "legacy_unverified"
+        return self.owner_statuses.get(str(dataset_id), "unresolved")
+
     def observation(self, source: SourceRow) -> dict[str, Any]:
         row = source.payload()
         sample_id = row["sample_id"]
         selected = sample_id in self.selected_samples
         assessment = assess_count(row)
         reasons = []
+        owner_status = self.owner_status(row.get("dataset_id"))
+        if self.evidence.owner_files and owner_status != "accepted":
+            reasons.append("selected_source_owner_not_accepted")
         for identifier, surface in PARENT_SURFACES.items():
             parent_id = row.get(identifier)
             parent = (
@@ -106,9 +119,19 @@ class SourceAccounting:
                 unit_key, (row.get("source_unit"), 0)
             )
             self.sums[sample_id][unit_key] = (unit, total + assessment.exact_count)
+        owner_reason = (
+            ["selected_source_owner_not_accepted"]
+            if self.evidence.owner_files and owner_status != "accepted"
+            else []
+        )
         return {
             "source_locator": source.locator(),
             "source_observation": row,
+            **(
+                {"source_owner_status": owner_status}
+                if self.evidence.owner_files
+                else {}
+            ),
             "selected": selected,
             "count_status": "count_candidate" if not reasons else "refused",
             "typed_count": assessment.exact_count if not reasons else None,
@@ -119,7 +142,7 @@ class SourceAccounting:
             "primary_lra_reason": MISSING_LRA_EVIDENCE[0]
             if selected
             else "not_selected",
-            "lra_reason_codes": list(MISSING_LRA_EVIDENCE)
+            "lra_reason_codes": list(MISSING_LRA_EVIDENCE) + owner_reason
             if selected
             else ["not_selected"],
         }
@@ -133,6 +156,12 @@ class SourceAccounting:
         claims = self.claims.get(identity, [])
         chronology = chronology_projection(
             row, claims, models=self.indexes["chronologies"]
+        )
+        owner_status = self.owner_status(row.get("dataset_id"))
+        owner_reason = (
+            ["selected_source_owner_not_accepted"]
+            if self.evidence.owner_files and owner_status != "accepted"
+            else []
         )
         diagnostics = {
             claim.payload()["chronology_claim_id"]: self.chronology_quality[
@@ -166,6 +195,11 @@ class SourceAccounting:
         return {
             "source_locator": source.locator(),
             "source_sample": row,
+            **(
+                {"source_owner_status": owner_status}
+                if self.evidence.owner_files
+                else {}
+            ),
             "selected": selected,
             "observation_count": total,
             "count_candidate_observations": candidates,
@@ -185,7 +219,7 @@ class SourceAccounting:
             "primary_lra_reason": MISSING_LRA_EVIDENCE[0]
             if selected
             else "not_selected",
-            "lra_reason_codes": list(MISSING_LRA_EVIDENCE)
+            "lra_reason_codes": list(MISSING_LRA_EVIDENCE) + owner_reason
             if selected
             else ["not_selected"],
         }

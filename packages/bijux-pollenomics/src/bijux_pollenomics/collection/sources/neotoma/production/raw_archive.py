@@ -7,6 +7,7 @@ from typing import Any
 
 from bijux_pollenomics.core.filesystem.regular_inputs import BoundedInputTree
 
+from ..source_ownership.request_receipt import request_bound_part_count
 from .models import _RawArchive
 
 SOURCE_MAX_BYTES = 512 * 1024 * 1024
@@ -17,7 +18,7 @@ MANIFEST_MAX_BYTES = 16 * 1024 * 1024
 def load_raw_archive(
     raw_archive_root: Path,
     *,
-    expected_part_count: int,
+    expected_part_count: int | None,
     raw_source: str,
     archive_label: str,
     endpoint: str,
@@ -72,7 +73,7 @@ def load_raw_archive(
 def _load_raw_archive(
     root: Path,
     *,
-    expected_part_count: int,
+    expected_part_count: int | None,
     raw_source: str,
     archive_label: str,
     endpoint: str,
@@ -91,6 +92,8 @@ def _load_raw_archive(
     manifest_path = root / "manifest.json"
     manifest_bytes = read_file(manifest_path)
     manifest = parse_object(manifest_bytes, manifest_path)
+    if expected_part_count is None:
+        expected_part_count = request_bound_part_count(manifest, SOURCE_MAX_FILES - 1)
     expected_manifest = {
         "source": raw_source,
         "archive_dir": archive_label,
@@ -103,7 +106,7 @@ def _load_raw_archive(
 
     parts = manifest.get("parts")
     if not isinstance(parts, list) or len(parts) != expected_part_count:
-        raise ValueError("Raw manifest must contain exactly nine part records")
+        raise ValueError("Raw manifest part records differ from declared count")
     rows_per_part = parse_positive_integer(
         manifest.get("rows_per_part"), "rows_per_part"
     )
@@ -184,9 +187,7 @@ def _load_raw_archive(
         path.name for path in root.iterdir() if path.is_file() or path.is_symlink()
     }
     if actual_files != expected_files:
-        raise ValueError(
-            "Raw archive files do not exactly match its nine-part manifest"
-        )
+        raise ValueError("Raw archive files do not exactly match its part manifest")
     if len(all_dataset_ids) != len(set(all_dataset_ids)):
         raise ValueError("Raw archive contains duplicate downloaded dataset IDs")
     manifest_ids = parse_integer_list(
