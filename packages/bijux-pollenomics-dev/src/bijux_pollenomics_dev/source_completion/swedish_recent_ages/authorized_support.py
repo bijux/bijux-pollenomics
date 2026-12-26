@@ -95,18 +95,23 @@ def reconcile_authorized_support(
         != f"neotoma:chronology:{unit}:{native_model['chronologyid']}"
     ):
         raise ValueError("Authorized model identity is invalid")
+    wrapped = chronologies["value"]
     if any(
-        isinstance(row, dict)
-        and row.get("chronologyid") is not None
+        not isinstance(row, dict) or not isinstance(row.get("chronology"), dict)
+        for row in wrapped
+    ):
+        raise ValueError("Authorized chronology wrapper is invalid")
+    native_rows = [row["chronology"] for row in wrapped]
+    if any(
+        row.get("chronologyid") is not None
         and (type(row["chronologyid"]) is not int or row["chronologyid"] <= 0)
-        for row in chronologies["value"]
+        for row in native_rows
     ):
         raise ValueError("Authorized chronology identity is invalid")
     matching = [
         {key: value for key, value in row.items() if key != "chroncontrols"}
-        for row in chronologies["value"]
-        if isinstance(row, dict)
-        and type(row.get("chronologyid")) is int
+        for row in native_rows
+        if type(row.get("chronologyid")) is int
         and row["chronologyid"] == native_model["chronologyid"]
     ]
     if not matching or any(

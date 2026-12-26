@@ -26,7 +26,9 @@ def inputs() -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
         },
         "chronologies": {
             "present": True,
-            "value": [{**native_model, "chroncontrols": [{"depth": 1}]}],
+            "value": [
+                {"chronology": {**native_model, "chroncontrols": [{"depth": 1}]}}
+            ],
         },
     }
     samples = [
@@ -73,11 +75,11 @@ def test_conflicting_native_model_variant_is_refused() -> None:
     selected, samples, model = inputs()
     changed = deepcopy(selected)
     changed["chronologies"]["value"].append(
-        {"chronologyid": 9, "chronology": {"isdefault": False}}
+        {"chronology": {"chronologyid": 9, "chronology": {"isdefault": False}}}
     )
     with pytest.raises(ValueError, match="native models"):
         reconcile_authorized_support(changed, samples, model)
     changed = deepcopy(selected)
-    changed["chronologies"]["value"].append({"chronologyid": 9.0})
+    changed["chronologies"]["value"].append({"chronology": {"chronologyid": 9.0}})
     with pytest.raises(ValueError, match="chronology identity"):
         reconcile_authorized_support(changed, samples, model)
