@@ -1,5 +1,6 @@
 """The flat inventory materializer refuses ambiguous object members."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -44,7 +45,12 @@ def test_duplicate_site_ids_refuse_before_writing(
     _write(data, '{"rows": [' + _site().replace('"siteid": 7', pair) + "]}")
     captured = _capture_outputs(monkeypatch)
     with pytest.raises(ValueError, match="duplicate member"):
-        collection.materialize_neotoma_repository_surfaces(data)
+        collection.materialize_neotoma_repository_surfaces(
+            data,
+            legacy_snapshot_sha256=hashlib.sha256(
+                (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+            ).hexdigest(),
+        )
     assert captured == []
     assert not (data / "neotoma/normalized").exists()
 
@@ -62,7 +68,12 @@ def test_duplicate_members_anywhere_in_flat_document_refuse(
     _write(data, raw)
     _capture_outputs(monkeypatch)
     with pytest.raises(ValueError, match="duplicate member"):
-        collection.materialize_neotoma_repository_surfaces(data)
+        collection.materialize_neotoma_repository_surfaces(
+            data,
+            legacy_snapshot_sha256=hashlib.sha256(
+                (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+            ).hexdigest(),
+        )
 
 
 def test_unique_object_with_unrelated_nan_retains_existing_behavior(
@@ -71,7 +82,12 @@ def test_unique_object_with_unrelated_nan_retains_existing_behavior(
     data = tmp_path / "data"
     _write(data, '{"metadata": {"unknown": NaN}, "rows": [' + _site() + "]}")
     records = _capture_outputs(monkeypatch)
-    report = collection.materialize_neotoma_repository_surfaces(data)
+    report = collection.materialize_neotoma_repository_surfaces(
+        data,
+        legacy_snapshot_sha256=hashlib.sha256(
+            (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+        ).hexdigest(),
+    )
     assert report.point_count == 1
     assert [row.record_id for row in records] == ["7"]
 
@@ -89,6 +105,11 @@ def test_same_key_in_distinct_objects_remains_accepted(
         + "]}",
     )
     records = _capture_outputs(monkeypatch)
-    report = collection.materialize_neotoma_repository_surfaces(data)
+    report = collection.materialize_neotoma_repository_surfaces(
+        data,
+        legacy_snapshot_sha256=hashlib.sha256(
+            (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+        ).hexdigest(),
+    )
     assert report.point_count == 2
     assert [row.record_id for row in records] == ["7", "8"]

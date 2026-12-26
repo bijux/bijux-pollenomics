@@ -1,5 +1,6 @@
 """Flat site counts must not be silently truncated before publication."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -73,7 +74,12 @@ def test_lossy_raw_count_refused_before_map_or_review(
     records = _capture_outputs(monkeypatch)
     reviews = _capture_review(monkeypatch)
     with pytest.raises(ValueError, match="count"):
-        collection.materialize_neotoma_repository_surfaces(data)
+        collection.materialize_neotoma_repository_surfaces(
+            data,
+            legacy_snapshot_sha256=hashlib.sha256(
+                (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+            ).hexdigest(),
+        )
     assert records == []
     assert reviews == []
 
@@ -86,7 +92,12 @@ def test_exact_legacy_count_reaches_map_and_review(
     _source(data, "dataset_count", token)
     records = _capture_outputs(monkeypatch)
     reviews = _capture_review(monkeypatch)
-    collection.materialize_neotoma_repository_surfaces(data)
+    collection.materialize_neotoma_repository_surfaces(
+        data,
+        legacy_snapshot_sha256=hashlib.sha256(
+            (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+        ).hexdigest(),
+    )
     assert records[0].record_count == 2
     review_rows = reviews[0]["rows"]
     assert isinstance(review_rows, list)
@@ -100,7 +111,12 @@ def test_absent_dataset_count_is_unavailable_in_review_but_map_retains_fallback(
     _source(data, None)
     records = _capture_outputs(monkeypatch)
     reviews = _capture_review(monkeypatch)
-    collection.materialize_neotoma_repository_surfaces(data)
+    collection.materialize_neotoma_repository_surfaces(
+        data,
+        legacy_snapshot_sha256=hashlib.sha256(
+            (data / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+        ).hexdigest(),
+    )
     assert records[0].record_count == 2
     review_rows = reviews[0]["rows"]
     assert isinstance(review_rows, list)

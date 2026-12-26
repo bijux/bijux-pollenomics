@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -121,7 +122,12 @@ class NeotomaRepositorySurfaceTests(unittest.TestCase):
                 )
 
             write_synthetic_boundary_manifest(data_root / "boundaries" / "raw")
-            report = materialize_neotoma_repository_surfaces(data_root)
+            report = materialize_neotoma_repository_surfaces(
+                data_root,
+                legacy_snapshot_sha256=hashlib.sha256(
+                    (data_root / "neotoma/raw/neotoma_pollen_sites.json").read_bytes()
+                ).hexdigest(),
+            )
 
             normalized_payload = json.loads(
                 report.normalized_geojson_path.read_text(encoding="utf-8")

@@ -991,6 +991,37 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     assert refreshed.raw_path == collection_report.raw_path
     collection_report.normalized_geojson_path.write_bytes(original_geojson)
     original_compact = collection_report.raw_path.read_bytes()
+    from bijux_pollenomics.collection.sources.neotoma import compact_source
+
+    tampered = json.loads(original_compact)
+    tampered["rows"][0]["siteid"] = 999
+    collection_report.raw_path.write_text(json.dumps(tampered))
+    original_validator = compact_source.validate_compact_source
+
+    def swap_before_validation(path, archive, **kwargs):
+        collection_report.raw_path.write_bytes(original_compact)
+        return original_validator(path, archive, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(compact_source, "validate_compact_source", swap_before_validation)
+        with pytest.raises(ValueError, match="changed before source validation"):
+            collection.materialize_neotoma_repository_surfaces(tmp_path)
+        collection_report.raw_path.write_text(json.dumps(tampered))
+        with pytest.raises(ValueError, match="changed before source validation"):
+            read_compact_source_evidence(collection_report.raw_path, raw, normalized)
+    collection_report.raw_path.write_bytes(original_compact)
+    original_normalize = collection.normalize_neotoma_rows
+
+    def change_before_publication(*args, **kwargs):
+        records = original_normalize(*args, **kwargs)
+        collection_report.raw_path.write_text(json.dumps(tampered))
+        return records
+
+    with monkeypatch.context() as patch:
+        patch.setattr(collection, "normalize_neotoma_rows", change_before_publication)
+        with pytest.raises(ValueError, match="changed before publication"):
+            collection.materialize_neotoma_repository_surfaces(tmp_path)
+    collection_report.raw_path.write_bytes(original_compact)
     stripped = json.loads(original_compact)
     del stripped["source_authority"]
     collection_report.raw_path.write_text(json.dumps(stripped))
@@ -1004,6 +1035,15 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     try:
         with pytest.raises(ValueError, match="compact source authority is unavailable"):
             collection.materialize_neotoma_repository_surfaces(tmp_path)
+        del stripped["schema_version"]
+        stripped["rows"][0]["siteid"] = 999
+        collection_report.raw_path.write_text(json.dumps(stripped))
+        with pytest.raises(ValueError, match="requires its pinned SHA-256"):
+            collection.materialize_neotoma_repository_surfaces(tmp_path)
+        with pytest.raises(ValueError, match="requires its pinned SHA-256"):
+            collection.materialize_neotoma_repository_surfaces(
+                tmp_path, legacy_snapshot_sha256="0" * 64
+            )
         collection_report.raw_path.write_bytes(original_compact)
         with pytest.raises((OSError, ValueError)):
             collection.materialize_neotoma_repository_surfaces(tmp_path)

@@ -477,12 +477,19 @@ def _collect_neotoma_data_into_dir(
     )
 
 
-def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataReport:
-    """Refresh normalized and review Neotoma surfaces from the checked-in raw inventory."""
+def materialize_neotoma_repository_surfaces(
+    data_root: Path, *, legacy_snapshot_sha256: str | None = None
+) -> NeotomaDataReport:
+    """Refresh surfaces from a bound source or an explicitly pinned legacy snapshot.
+
+    A caller-supplied legacy digest identifies the bytes to use; it does not
+    authenticate original acquisition, source rights, or scientific admission.
+    """
     data_root = Path(data_root)
     output_root = data_root / "neotoma"
     raw_path = output_root / "raw" / "neotoma_pollen_sites.json"
-    content = raw_path.read_text(encoding="utf-8")
+    content_bytes = read_regular_file(raw_path, max_bytes=512 * 1024 * 1024)
+    content = content_bytes.decode("utf-8")
     payload = json.loads(content, object_pairs_hook=_unique_json_members)
     from .compact_source import COMPACT_INVENTORY_SCHEMA, validate_compact_source
 
@@ -491,6 +498,7 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
         validate_compact_source(
             raw_path.absolute(),
             (raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME).absolute(),
+            expected_content=content_bytes,
         )
     else:
         if schema is not None or "source_authority" in payload:
@@ -508,6 +516,10 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
                 == "neotoma-request-bound.v2"
             ):
                 raise ValueError("Neotoma compact source authority is unavailable")
+        if legacy_snapshot_sha256 != hashlib.sha256(content_bytes).hexdigest():
+            raise ValueError(
+                "Neotoma legacy compact inventory requires its pinned SHA-256"
+            )
     check_flat_site_tokens(content, payload)
     check_flat_count_tokens(content, payload)
     raw_rows = payload.get("rows", [])
@@ -522,6 +534,8 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
     )
     normalized_csv_path = NEOTOMA_POINT_CSV.path_under(data_root)
     normalized_geojson_path = NEOTOMA_POINT_GEOJSON.path_under(data_root)
+    if read_regular_file(raw_path, max_bytes=512 * 1024 * 1024) != content_bytes:
+        raise ValueError("Neotoma compact inventory changed before publication")
     normalized_csv_path.parent.mkdir(parents=True, exist_ok=True)
     write_context_points_csv(normalized_csv_path, records)
     write_context_points_geojson(normalized_geojson_path, records)

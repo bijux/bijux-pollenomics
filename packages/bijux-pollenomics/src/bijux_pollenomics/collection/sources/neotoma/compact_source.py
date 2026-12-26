@@ -40,11 +40,14 @@ def compact_source_binding(snapshot: str) -> dict[str, object]:
     }
 
 
-def validate_compact_source(compact_path: Path, raw_root: Path) -> str:
-    """Replay the compact inventory against accepted, verified source owners."""
-    payload = decode_neotoma_json_object(
-        read_regular_file(compact_path, max_bytes=512 * 1024 * 1024)
-    )
+def validate_compact_source(
+    compact_path: Path, raw_root: Path, *, expected_content: bytes | None = None
+) -> str:
+    """Replay the exact compact inventory against accepted, verified owners."""
+    content = read_regular_file(compact_path, max_bytes=512 * 1024 * 1024)
+    if expected_content is not None and content != expected_content:
+        raise ValueError("Neotoma compact inventory changed before source validation")
+    payload = decode_neotoma_json_object(content)
     if payload.get("schema_version") != COMPACT_INVENTORY_SCHEMA:
         raise ValueError("Neotoma compact inventory schema is unavailable")
     binding = payload.get("source_authority")
@@ -89,6 +92,8 @@ def validate_compact_source(compact_path: Path, raw_root: Path) -> str:
     _, rechecked_snapshot = load_validated_neotoma_raw_archive(raw_root)
     if rechecked_snapshot != snapshot:
         raise ValueError("Neotoma compact source changed during validation")
+    if read_regular_file(compact_path, max_bytes=512 * 1024 * 1024) != content:
+        raise ValueError("Neotoma compact inventory changed during source validation")
     return snapshot
 
 
@@ -127,7 +132,9 @@ def read_compact_source_evidence(
     from .lineage_owner import lineage_owner_scope
 
     compact_bytes = read_regular_file(compact_path, max_bytes=512 * 1024 * 1024)
-    snapshot = validate_compact_source(compact_path, raw_root)
+    snapshot = validate_compact_source(
+        compact_path, raw_root, expected_content=compact_bytes
+    )
     scope = lineage_owner_scope(raw_root, relational_root)
     evidence = read_neotoma_evidence(raw_root, relational_root)
     if (
