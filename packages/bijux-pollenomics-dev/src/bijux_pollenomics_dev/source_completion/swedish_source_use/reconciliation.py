@@ -62,7 +62,8 @@ def reconcile_public_counts(
                 or authority.request.data_class != "counts"
                 or authority.request.use not in {"analysis", "internal"}
                 or authority.request.purpose != result.plan.purpose
-                or authority.conditions != (("license", "CC-BY-4.0"),)
+                or authority.conditions
+                != (("attribution", "required"), ("license", "CC-BY-4.0"))
                 or authority.request.use in grants
             ):
                 raise ValueError("Public source authority is incomplete or foreign")

@@ -90,6 +90,51 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         2: "source_observations_changed",
         3: "source_or_public_capture_unavailable",
     }
+    balance, balance_refusals = module.materialize_public_observations(
+        Evidence(),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        purpose="swedish-count-balance",
+    )
+    assert not balance_refusals
+    assert {(a.request.data_class, a.request.use) for a in balance[1].authorities} == {
+        ("counts", "analysis"),
+        ("counts", "internal"),
+        ("counts", "derivative"),
+        ("exports", "internal"),
+    }
+    assert all(
+        ("attribution", "required") in a.conditions for a in balance[1].authorities
+    )
+    source_for_balance = SourceIdentity(
+        "neotoma:dataset:1", "a" * 64, hashlib.sha256(public[1]).hexdigest()
+    )
+    derivative_denial = DecisionRecord(
+        "deny-derivative",
+        UseRequest(source_for_balance, "counts", "derivative", "swedish-count-balance"),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied_balance, balance_reasons = module.materialize_public_observations(
+        Evidence(),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        purpose="swedish-count-balance",
+        reviewer_records=(derivative_denial,),
+    )
+    assert not denied_balance and balance_reasons == {
+        1: "review_decision_or_condition_refused"
+    }
+
     # A recomputed public capture must not turn a Boolean into native ID 1.
     mutated_dataset = dataset(1, 12)
     mutated_dataset["samples"][0]["datum"][0]["taxonid"] = True

@@ -107,6 +107,7 @@ def materialize_public_observations(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    purpose: str = "swedish-observation-review",
 ) -> tuple[dict[int, InternalResult], dict[int, str]]:
     """Materialize independently corroborated public observations under CC BY.
 
@@ -119,6 +120,8 @@ def materialize_public_observations(
     Correspondence verification reads retained custody material before the
     analytical callback; this is not a guard against every raw-source parse.
     """
+    if purpose not in {"swedish-observation-review", "swedish-count-balance"}:
+        raise ValueError("Public observation purpose is not supported")
     if (
         not isinstance(dataset_ids, tuple)
         or not dataset_ids
@@ -232,6 +235,7 @@ def materialize_public_observations(
                 tuple(reviewer_records),
                 dict(reviewer_context or {}),
                 verify_reviewer,
+                purpose,
             )
         except SourceUseRefusal:
             refusals[identity] = "review_decision_or_condition_refused"
@@ -247,24 +251,31 @@ def _materialize_checked(
     reviewer_records: tuple[DecisionRecord, ...],
     reviewer_context: dict[str, str],
     verify_reviewer: DecisionVerifier | None,
+    purpose: str = "swedish-observation-review",
 ) -> InternalResult:
     source = SourceIdentity(
         f"neotoma:dataset:{identity}",
         snapshot.removeprefix("sha256:"),
         sha256(public).hexdigest(),
     )
-    plan = MaterializationPlan((source,), ("counts",), _PURPOSE)
+    plan = MaterializationPlan((source,), ("counts",), purpose)
+    scopes: tuple[tuple[str, str], ...] = (
+        ("counts", "analysis"),
+        ("counts", "internal"),
+    )
+    if purpose == "swedish-count-balance":
+        scopes += (("counts", "derivative"), ("exports", "internal"))
     grants = tuple(
         PublishedLicenseGrant(
-            f"neotoma-public:{identity}:{use}",
+            f"neotoma-public:{identity}:{data_class}:{use}:{purpose}",
             "Neotoma Paleoecology Database",
             _POLICY_URL,
             _POLICY_SHA256,
             capture_sha256,
-            UseRequest(source, "counts", use, _PURPOSE),
-            (("license", "CC-BY-4.0"),),
+            UseRequest(source, data_class, use, purpose),
+            (("attribution", "required"), ("license", "CC-BY-4.0")),
         )
-        for use in ("analysis", "internal")
+        for data_class, use in scopes
     )
 
     def verify(grant: PublishedLicenseGrant) -> bool:
@@ -273,10 +284,13 @@ def _materialize_checked(
     return materialize_internal(
         plan,
         reviewer_records,
-        context={**reviewer_context, "license": "CC-BY-4.0"},
+        context={**reviewer_context, "license": "CC-BY-4.0", "attribution": "required"},
         verify=verify_reviewer,
         license_grants=grants,
         verify_license=verify,
+        additional_requirements=(("counts", "derivative"), ("exports", "internal"))
+        if purpose == "swedish-count-balance"
+        else (),
         load_source=lambda _source: public,
         compute=lambda captured: _samples(
             _dataset_response(captured[source.native_key], identity)

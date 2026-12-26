@@ -76,7 +76,9 @@ def test_scoped_license_can_authorize_internal_bytes_but_not_override_denial():
     result = materialize_internal(plan, (), **args)
     assert result.value == 23
     assert result.authorities == grants
-    assert all(authority.issuer == "source-publisher" for authority in result.authorities)
+    assert all(
+        authority.issuer == "source-publisher" for authority in result.authorities
+    )
     deny = DecisionRecord(
         "review-denial",
         UseRequest(source, "counts", "analysis", "internal-review"),
@@ -90,3 +92,49 @@ def test_scoped_license_can_authorize_internal_bytes_but_not_override_denial():
         materialize_internal(plan, (deny,), **args)
     with pytest.raises(SourceUseRefusal):
         materialize_internal(plan, (), **{**args, "verify_license": None})
+
+
+def test_private_composite_requires_every_derivative_and_export_authority():
+    first = SourceIdentity("source:1", "c" * 64, sha256(b"23").hexdigest())
+    second = SourceIdentity("source:2", "d" * 64, sha256(b"11").hexdigest())
+    plan = MaterializationPlan((first, second), ("counts",), "internal-review")
+    grants = tuple(
+        replace(grant(source, use), grant_id=f"{source.native_key}:{use}")
+        for source in (first, second)
+        for use in ("analysis", "internal", "derivative")
+    )
+
+    def export(source):
+        return PublishedLicenseGrant(
+            f"export:{source.native_key}",
+            "source-publisher",
+            "https://example.org/licence",
+            "a" * 64,
+            "b" * 64,
+            UseRequest(source, "exports", "internal", "internal-review"),
+            (("attribution", "required"),),
+        )
+
+    contents = {first.native_key: b"23", second.native_key: b"11"}
+    loads = []
+
+    def load(source):
+        loads.append(source.native_key)
+        return contents[source.native_key]
+
+    args = {
+        "context": {"attribution": "required"},
+        "verify": None,
+        "verify_license": lambda _: True,
+        "load_source": load,
+        "compute": lambda values: sum(int(v) for v in values.values()),
+        "additional_requirements": (("exports", "internal"),),
+    }
+    with pytest.raises(SourceUseRefusal):
+        materialize_internal(plan, (), license_grants=grants + (export(first),), **args)
+    assert not loads
+    result = materialize_internal(
+        plan, (), license_grants=grants + (export(first), export(second)), **args
+    )
+    assert result.value == 34
+    assert len(result.authorities) == 8

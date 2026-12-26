@@ -174,6 +174,7 @@ def materialize_internal(
     compute: Callable[[Mapping[str, bytes]], Any],
     license_grants: Sequence[PublishedLicenseGrant] = (),
     verify_license: LicenseVerifier | None = None,
+    additional_requirements: tuple[tuple[str, str], ...] = (),
 ) -> InternalResult:
     """Authorize all inputs, then compute only from exact captured evidence bytes.
 
@@ -199,6 +200,33 @@ def materialize_internal(
     )
     if authorities is None:
         raise SourceUseRefusal("Required source-use decision is unavailable or refused")
+    if (
+        not isinstance(additional_requirements, tuple)
+        or any(
+            not isinstance(requirement, tuple)
+            or len(requirement) != 2
+            or not all(isinstance(value, str) for value in requirement)
+            for requirement in additional_requirements
+        )
+        or len(set(additional_requirements)) != len(additional_requirements)
+    ):
+        raise ValueError("Additional source-use requirements are invalid")
+    for data_class, use in additional_requirements:
+        extra = _plan_authorities(
+            plan,
+            (data_class,),
+            (use,),
+            records,
+            context=context,
+            verify=verify,
+            license_grants=license_grants,
+            verify_license=verify_license,
+        )
+        if extra is None:
+            raise SourceUseRefusal(
+                "Required source-use decision is unavailable or refused"
+            )
+        authorities += extra
     captured: dict[str, bytes] = {}
     for source in plan.sources:
         content = load_source(source)
