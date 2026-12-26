@@ -340,3 +340,21 @@ def test_even_reviewed_bytes_need_native_version_date_and_licence_correspondence
             (changed, (tmp_path / "datacite-2-1.json").read_bytes()),
             declared_source_date="2026-04-01",
         )
+
+
+@pytest.mark.parametrize(
+    "field", ["depthunits", "depthunit", "depth_unit", "depth_units"]
+)
+def test_source_metadata_preserves_each_depth_unit_alias(field: str) -> None:
+    site = {
+        "siteid": 1,
+        "collectionunit": {
+            "collectionunitid": 2,
+            "dataset": {
+                "datasetid": 3,
+                "samples": [{"sampleid": 4, "datum": [], field: "mm"}],
+            },
+        },
+    }
+    projected = count_metadata(site, 3)
+    assert projected["samples"]["4"][field] == {"present": True, "value": "mm"}
