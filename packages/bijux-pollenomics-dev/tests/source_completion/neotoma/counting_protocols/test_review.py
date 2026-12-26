@@ -19,19 +19,35 @@ def complete_product() -> dict[str, Any]:
         "source_use": {"purpose": "swedish-counting-protocol-review"},
         "counts": {"datasets": 2, "samples": 2},
         "denominator_constraints": [
-            {"dataset_id": "neotoma:dataset:1", "metadata_use_status": "permitted"},
-            {"dataset_id": "neotoma:dataset:2", "metadata_use_status": "unresolved"},
+            {
+                "dataset_id": "neotoma:dataset:1",
+                "site_id": "neotoma:site:1",
+                "collection_unit_id": "neotoma:collection-unit:1",
+                "country_code": "SE",
+                "metadata_use_status": "permitted",
+            },
+            {
+                "dataset_id": "neotoma:dataset:2",
+                "site_id": "neotoma:site:2",
+                "collection_unit_id": "neotoma:collection-unit:2",
+                "country_code": "SE",
+                "metadata_use_status": "unresolved",
+            },
         ],
         "samples": [
             {
                 "sample_id": "neotoma:sample:1",
                 "dataset_id": "neotoma:dataset:1",
+                "site_id": "neotoma:site:1",
+                "collection_unit_id": "neotoma:collection-unit:1",
                 "country_code": "SE",
                 "source_use_status": "permitted",
             },
             {
                 "sample_id": "neotoma:sample:2",
                 "dataset_id": "neotoma:dataset:2",
+                "site_id": "neotoma:site:2",
+                "collection_unit_id": "neotoma:collection-unit:2",
                 "country_code": "SE",
                 "source_use_status": "blocked",
             },

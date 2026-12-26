@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -131,6 +132,12 @@ def publish(
         "source_use": product["source_use"],
         "dataset_count": len(datasets),
         "sample_count": len(samples),
+        "dataset_countries": dict(
+            sorted(Counter(row["country_code"] for row in datasets).items())
+        ),
+        "sample_countries": dict(
+            sorted(Counter(row["country_code"] for row in samples).items())
+        ),
         "scope": "private protocol inventory and controlled model; no empirical endpoint comparison or original counting effort established",
         "model": "independent constant target fraction; fixed count, Poisson area conditional on nonempty, or first detection capped at 100",
         "outputs_sha256": {

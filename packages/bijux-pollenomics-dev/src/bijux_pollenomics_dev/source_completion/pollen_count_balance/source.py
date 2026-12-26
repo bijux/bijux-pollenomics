@@ -268,6 +268,9 @@ def collect(
         if metadata is None:
             constraint = {
                 "dataset_id": key,
+                "collection_unit_id": owner["collection_unit_id"],
+                "site_id": owner["site_id"],
+                "country_code": owner["country_code"],
                 "terrestrial_sum_status": "source_method_metadata_unresolved",
                 "original_terrestrial_sum": None,
                 "denominator_admission": "not_admitted",

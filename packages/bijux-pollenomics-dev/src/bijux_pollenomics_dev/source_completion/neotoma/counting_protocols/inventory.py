@@ -35,12 +35,22 @@ def build_inventory(
         "neotoma:dataset:19913": "https://www.diva-portal.org/smash/get/diva2%3A165274/FULLTEXT01.pdf",
         "neotoma:dataset:53995": "https://lup.lub.lu.se/luur/download?fileOId=8985529&func=downloadFile&recordOId=8985524",
     }
+    for row in samples:
+        owner = evidence[row["dataset_id"]]
+        if any(
+            row[field] != owner[field]
+            for field in ("site_id", "collection_unit_id", "country_code")
+        ):
+            raise ValueError("Registered sample owner differs from its source dataset")
     dataset_rows = []
     for row in sorted(datasets, key=lambda item: item["dataset_id"]):
         permitted = row["metadata_use_status"] == "permitted"
         dataset_rows.append(
             {
                 "dataset_id": row["dataset_id"],
+                "site_id": row["site_id"],
+                "collection_unit_id": row["collection_unit_id"],
+                "country_code": row["country_code"],
                 "metadata_use_status": row["metadata_use_status"],
                 "same_site_literature_lead": leads.get(row["dataset_id"]),
                 "lead_to_source_sample_link": "not_verified",
@@ -85,6 +95,8 @@ def build_inventory(
             {
                 "sample_id": row["sample_id"],
                 "dataset_id": row["dataset_id"],
+                "site_id": row["site_id"],
+                "collection_unit_id": row["collection_unit_id"],
                 "country_code": row["country_code"],
                 "source_use_status": row["source_use_status"],
                 "primary_stopping_rule": status,
