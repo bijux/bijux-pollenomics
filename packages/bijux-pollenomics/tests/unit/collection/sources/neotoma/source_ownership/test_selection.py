@@ -855,6 +855,7 @@ def test_live_site_summary_does_not_admit_owner_mismatch(monkeypatch):
 def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     tmp_path, monkeypatch, shared_unit
 ):
+    from collections import Counter
     import json
 
     from bijux_pollenomics.collection.sources.neotoma import collection
@@ -892,6 +893,7 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
         "value"
     ]
     accepted_samples = batches[202][0]["site"]["collectionunit"]["dataset"]["samples"]
+    accepted_samples[0]["datum"].append(deepcopy(accepted_samples[0]["datum"][0]))
     empty_sample = deepcopy(accepted_samples[0])
     empty_sample["sampleid"] = 1
     empty_sample["datum"] = []
@@ -945,7 +947,7 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
         "neotoma:dataset:202",
         "neotoma:dataset:204",
     }
-    assert {
+    assert Counter(
         (
             row["dataset_id"],
             row["sample_id"],
@@ -954,12 +956,15 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
             row["source_payload"].get("value"),
         )
         for row in observations
-    } == {
-        ("neotoma:dataset:202", "neotoma:sample:9203", 1947, True, 0),
-        ("neotoma:dataset:202", "neotoma:sample:9203", 8000, True, 12.5),
-        ("neotoma:dataset:204", "neotoma:sample:9205", 1947, False, None),
-        ("neotoma:dataset:204", "neotoma:sample:9205", 8000, True, 12.5),
-    }
+    ) == Counter(
+        {
+            ("neotoma:dataset:202", "neotoma:sample:9203", 1947, True, 0): 2,
+            ("neotoma:dataset:202", "neotoma:sample:9203", 8000, True, 12.5): 1,
+            ("neotoma:dataset:204", "neotoma:sample:9205", 1947, False, None): 1,
+            ("neotoma:dataset:204", "neotoma:sample:9205", 8000, True, 12.5): 1,
+        }
+    )
+    assert len({row["observation_id"] for row in observations}) == len(observations)
     altered = json.loads(collection_report.raw_path.read_text())
     altered["rows"][0]["siteid"] = float(altered["rows"][0]["siteid"])
     altered_path = tmp_path / "altered-compact.json"
