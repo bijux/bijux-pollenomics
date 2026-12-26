@@ -100,6 +100,11 @@ def test_svg_labels_unselected_uniform_shift_and_rejects_mutation() -> None:
         scenario, ("0", "1", "2", "3"), cereal_observations=cereal
     )
     assert "NISP: 13" in " ".join(ET.fromstring(with_counts).itertext())
+    unqualified = deepcopy(cereal)
+    unqualified[0]["status"] = "source_label_unqualified"
+    unqualified[0]["count"] = None
+    labelled = endpoint_shifts_svg(scenario, ("0",), cereal_observations=unqualified)
+    assert "NISP: unqualified" in " ".join(ET.fromstring(labelled).itertext())
     changed_cereal = deepcopy(cereal)
     changed_cereal[0]["count"] = True
     with pytest.raises(ValueError, match="cereal observation"):

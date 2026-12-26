@@ -96,6 +96,7 @@ def test_joint_scenario_binds_ages_model_and_literal_cereal() -> None:
             {
                 "variablename": "Poaceae (Cerealia-type)",
                 "element": "pollen",
+                "elementtype": "pollen",
                 "units": "NISP",
                 "value": 13,
             }
@@ -111,6 +112,30 @@ def test_joint_scenario_binds_ages_model_and_literal_cereal() -> None:
     )
     assert result["scenario"]["samples"][0]["shifted_window"] == "100-350"
     assert result["literal_cereal_observations"][0]["count"] == 13
+    mixed = deepcopy(observations)
+    mixed[4][0]["elementtype"] = "spore"
+    refused = source_scenario(
+        cast(NeotomaEvidence, Evidence()),
+        fields,
+        mixed,
+        chronology_id=model_id,
+        shift=Fraction(26),
+        edges=EDGES,
+    )
+    assert (
+        refused["literal_cereal_observations"][0]["status"]
+        == "source_label_unqualified"
+    )
+    assert refused["literal_cereal_observations"][0]["count"] is None
+    with pytest.raises(ValueError, match="ambiguous"):
+        source_scenario(
+            cast(NeotomaEvidence, Evidence()),
+            fields,
+            {4: observations[4] + mixed[4]},
+            chronology_id=model_id,
+            shift=Fraction(26),
+            edges=EDGES,
+        )
     duplicated = {4: observations[4] * 2}
     with pytest.raises(ValueError, match="ambiguous"):
         source_scenario(

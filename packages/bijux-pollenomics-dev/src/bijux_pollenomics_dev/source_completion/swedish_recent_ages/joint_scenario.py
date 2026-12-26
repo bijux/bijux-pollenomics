@@ -5,6 +5,9 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.native_elements import (
+    is_native_pollen,
+)
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 
 from .authorized_claims import reconcile_authorized_claims
@@ -74,22 +77,35 @@ def source_scenario(
     for sample_id, rows in sorted(observations.items()):
         if not isinstance(rows, list):
             raise ValueError("Selected native observations are unavailable")
-        matches = [
+        named = [
             row
             for row in rows
             if isinstance(row, dict)
             and row.get("variablename") == "Poaceae (Cerealia-type)"
-            and row.get("element") == "pollen"
             and row.get("units") == "NISP"
         ]
-        if len(matches) > 1 or any(
-            type(row.get("value")) is not int or row["value"] < 0 for row in matches
+        matches = [
+            row
+            for row in named
+            if is_native_pollen(row.get("element"), row.get("elementtype"))
+        ]
+        unqualified = len(named) != len(matches)
+        if (
+            len(matches) > 1
+            or any(
+                type(row.get("value")) is not int or row["value"] < 0 for row in matches
+            )
+            or (matches and unqualified)
         ):
             raise ValueError("Literal cereal source observation is ambiguous")
         cereals.append(
             {
                 "sample_id": f"neotoma:sample:{sample_id}",
-                "status": "reported" if matches else "not_reported",
+                "status": "reported"
+                if matches
+                else "source_label_unqualified"
+                if unqualified
+                else "not_reported",
                 "count": matches[0]["value"] if matches else None,
             }
         )

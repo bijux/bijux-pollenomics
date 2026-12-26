@@ -197,11 +197,21 @@ def endpoint_shifts_svg(
                 or sid in cereal_labels
                 or sid not in rows
                 or (status == "reported" and (type(count) is not int or count < 0))
-                or (status == "not_reported" and count is not None)
-                or status not in {"reported", "not_reported"}
+                or (
+                    status in {"not_reported", "source_label_unqualified"}
+                    and count is not None
+                )
+                or status
+                not in {"reported", "not_reported", "source_label_unqualified"}
             ):
                 raise ValueError("Literal cereal observation is invalid")
-            cereal_labels[sid] = str(count) if status == "reported" else "not reported"
+            cereal_labels[sid] = (
+                str(count)
+                if status == "reported"
+                else "unqualified"
+                if status == "source_label_unqualified"
+                else "not reported"
+            )
         if not set(highlighted).issubset(cereal_labels):
             raise ValueError("Highlighted cereal observations are unavailable")
     offset = Fraction(scenario["shift_bp"])
