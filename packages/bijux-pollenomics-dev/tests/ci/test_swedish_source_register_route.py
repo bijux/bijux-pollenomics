@@ -52,3 +52,24 @@ def test_register_route_installs_and_exercises_the_optional_extra() -> None:
         in command
     )
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
+
+
+def test_recent_age_route_runs_source_and_authority_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    recent = (
+        "packages/bijux-pollenomics-dev/tests/source_completion/swedish_recent_ages"
+    )
+    chronology = "packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_chronology.py"
+    observations = "packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_public.py"
+    for changed in (f"{recent}/test_capture.py", chronology, observations):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths)
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and recent in line
+    ]
+    assert len(controls) == 1
+    assert chronology in controls[0] and observations in controls[0]
+    assert "--basetemp=artifacts/" in controls[0]
