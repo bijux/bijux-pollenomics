@@ -56,7 +56,7 @@ def csv_bytes(rows: list[dict[str, Any]]) -> bytes:
             for key, value in row.items()
         }
         if any(
-            isinstance(value, str) and value.lstrip().startswith(("=", "+", "@"))
+            isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@"))
             for value in encoded.values()
         ):
             raise ValueError("Context text is unsafe for spreadsheet CSV")

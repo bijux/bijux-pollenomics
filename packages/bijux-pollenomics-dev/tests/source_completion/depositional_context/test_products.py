@@ -32,13 +32,16 @@ def _rows() -> list[dict[str, Any]]:
     ]
 
 
-def test_csv_preserves_null_and_empty_literal_without_formula_execution() -> None:
+@pytest.mark.parametrize("formula", ["=1+2", "+1+2", "-1+2", "@SUM(1,2)", "\t-1+2"])
+def test_csv_preserves_null_and_empty_literal_without_formula_execution(
+    formula: str,
+) -> None:
     rows = _rows()
     decoded = list(csv.DictReader(io.StringIO(products.csv_bytes(rows).decode())))
     assert [json.loads(row["literal_context"]) for row in decoded] == [None, ""]
     assert len(products.context_matrix(rows)) == 1
     assert products.context_matrix(rows)[0]["context_claims"] == 2
-    rows[0]["source_record_id"] = '=HYPERLINK("https://invalid")'
+    rows[0]["source_record_id"] = formula
     with pytest.raises(ValueError, match="spreadsheet"):
         products.csv_bytes(rows)
 
