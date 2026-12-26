@@ -2,9 +2,9 @@
 
 import csv
 import hashlib
+from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register.country_difference import (
     write_difference,
 )
@@ -16,7 +16,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.parquet import (
 )
 
 
-def test_country_difference_retains_both_sides_and_support(tmp_path):
+def test_country_difference_retains_both_sides_and_support(tmp_path: Path) -> None:
     (tmp_path / "artifacts").mkdir()
     sites = [
         {
@@ -91,7 +91,7 @@ def test_country_difference_retains_both_sides_and_support(tmp_path):
         write_difference(tmp_path, source, "0" * 64, tmp_path / "artifacts/wrong.csv")
 
 
-def test_spreadsheet_formula_source_name_is_refused(tmp_path):
+def test_spreadsheet_formula_source_name_is_refused(tmp_path: Path) -> None:
     (tmp_path / "artifacts").mkdir()
     sites = [
         {

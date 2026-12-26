@@ -1,16 +1,16 @@
 """Source membership and owner-chain controls for the Swedish register."""
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,
     register_records,
 )
 
 
-def fixture():
+def fixture() -> Any:
     sites = [
         {"site_id": "s1", "source_site_id": 1, "country_code": "SE"},
         {"site_id": "s2", "source_site_id": 2, "country_code": "UNASSIGNED"},
@@ -51,7 +51,7 @@ def fixture():
     return [sites, units, datasets, samples, screen, {2}]
 
 
-def test_union_preserves_unassigned_and_empty_unit():
+def test_union_preserves_unassigned_and_empty_unit() -> None:
     register = reconcile_register(*fixture())
     assert [(x["site_id"], x["query_member"]) for x in register.sites] == [
         ("s1", False),
@@ -61,7 +61,7 @@ def test_union_preserves_unassigned_and_empty_unit():
     assert all(x["lra_admission_status"] == "refused" for x in register.samples)
 
 
-def test_records_keep_all_entities_and_attach_site_membership():
+def test_records_keep_all_entities_and_attach_site_membership() -> None:
     records = register_records(reconcile_register(*fixture()))
     assert len(records) == 9
     assert {row["source_partition"] for row in records} == {"neotoma"}
@@ -75,7 +75,7 @@ def test_records_keep_all_entities_and_attach_site_membership():
     assert refused["lra_admission_status"] == "refused"
 
 
-def test_owner_swap_is_refused_even_when_counts_are_unchanged():
+def test_owner_swap_is_refused_even_when_counts_are_unchanged() -> None:
     args = fixture()
     args[4][0]["dataset_id"], args[4][1]["dataset_id"] = (
         args[4][1]["dataset_id"],
@@ -96,7 +96,7 @@ def test_owner_swap_is_refused_even_when_counts_are_unchanged():
         "dataset_moved_out",
     ],
 )
-def test_missing_duplicated_and_changed_owners_are_refused(change):
+def test_missing_duplicated_and_changed_owners_are_refused(change: str) -> None:
     args = deepcopy(fixture())
     if change == "missing_site":
         args[5].add(99)
@@ -116,7 +116,9 @@ def test_missing_duplicated_and_changed_owners_are_refused(change):
         reconcile_register(*args)
 
 
-def test_source_label_union_retains_unqueried_unassigned_site_and_owner_status():
+def test_source_label_union_retains_unqueried_unassigned_site_and_owner_status() -> (
+    None
+):
     sites, units, datasets, samples, screen, query = fixture()
     sites[2]["source_geopolitical"] = ["Sweden", "unresolved subdivision"]
     sites[2]["country_code"] = "UNASSIGNED"
@@ -143,7 +145,7 @@ def test_source_label_union_retains_unqueried_unassigned_site_and_owner_status()
     } == {"quarantined"}
 
 
-def test_source_owner_disposition_cannot_promote_historical_screen():
+def test_source_owner_disposition_cannot_promote_historical_screen() -> None:
     sites, units, datasets, samples, screen, query = fixture()
     screen[0]["lra_admission_status"] = "admitted"
     register = reconcile_register(

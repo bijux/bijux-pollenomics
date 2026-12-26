@@ -1,18 +1,18 @@
 """Compare native source occurrences without claiming complete archive coverage."""
 
-from copy import deepcopy
 import hashlib
 import json
+from copy import deepcopy
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register import (
     dataset_capture_delta as delta,
 )
 
 
-def record() -> dict:
+def record() -> dict[str, Any]:
     return {
         "site": {
             "siteid": 1,
@@ -38,8 +38,10 @@ def record() -> dict:
     }
 
 
-def samples(value: dict) -> list:
-    return value["site"]["collectionunit"]["dataset"]["samples"]
+def samples(value: dict[str, Any]) -> list[dict[str, Any]]:
+    return cast(
+        list[dict[str, Any]], value["site"]["collectionunit"]["dataset"]["samples"]
+    )
 
 
 def test_replacement_changes_membership_despite_equal_totals() -> None:

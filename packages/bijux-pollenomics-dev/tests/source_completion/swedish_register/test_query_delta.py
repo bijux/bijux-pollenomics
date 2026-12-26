@@ -2,16 +2,17 @@
 
 import hashlib
 import json
+from pathlib import Path
+from typing import Any
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register.query_delta import (
     compare,
     write_delta,
 )
 
 
-def response(rows):
+def response(rows: Any) -> Any:
     return {
         "status": "success",
         "data": [
@@ -27,7 +28,7 @@ def response(rows):
     }
 
 
-def test_equal_total_site_replacement_changes_membership_digest():
+def test_equal_total_site_replacement_changes_membership_digest() -> None:
     before = response([(1, 10, 100), (2, 20, 200)])
     after = response([(1, 10, 100), (3, 30, 300)])
     result = compare(before, after)
@@ -40,7 +41,7 @@ def test_equal_total_site_replacement_changes_membership_digest():
     assert "sample_membership" in result["not_assessed"]
 
 
-def test_same_count_dataset_owner_swap_is_reported():
+def test_same_count_dataset_owner_swap_is_reported() -> None:
     before = response([(1, 10, 100), (2, 20, 200)])
     after = response([(1, 10, 200), (2, 20, 100)])
     result = compare(before, after)
@@ -51,7 +52,7 @@ def test_same_count_dataset_owner_swap_is_reported():
     ]
 
 
-def test_duplicate_owner_and_limit_are_refused():
+def test_duplicate_owner_and_limit_are_refused() -> None:
     before = response([(1, 10, 100), (2, 10, 200)])
     with pytest.raises(ValueError, match="collection-unit identity is duplicated"):
         compare(before, response([]))
@@ -59,7 +60,7 @@ def test_duplicate_owner_and_limit_are_refused():
         compare(response([(1, 10, 100)] * 500), response([]))
 
 
-def test_capture_time_and_bytes_are_bound_before_writing(tmp_path):
+def test_capture_time_and_bytes_are_bound_before_writing(tmp_path: Path) -> None:
     (tmp_path / "artifacts").mkdir()
     before = tmp_path / "before.json"
     after = tmp_path / "after.json"

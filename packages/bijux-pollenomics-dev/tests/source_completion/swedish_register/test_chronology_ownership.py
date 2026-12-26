@@ -1,9 +1,9 @@
 """Age-claim counts cannot hide swaps or missing sample ownership."""
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register.chronology_ownership import (
     verify_age_claims,
 )
@@ -12,7 +12,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.model import (
 )
 
 
-def evidence():
+def evidence() -> Any:
     site = {"site_id": "s", "source_site_id": 1, "country_code": "SE"}
     unit = {"site_id": "s", "collection_unit_id": "u", "country_code": "SE"}
     dataset = dict(unit, dataset_id="d")
@@ -40,7 +40,7 @@ def evidence():
     return reconcile_register([site], [unit], [dataset], samples, screen, {1}), claims
 
 
-def test_comparable_claims_match_each_sample_without_selecting_model():
+def test_comparable_claims_match_each_sample_without_selecting_model() -> None:
     register, claims = evidence()
     verify_age_claims(register, claims)
     assert register.samples[0]["owned_comparable_age_claim_ids"] == ["c1"]
@@ -50,7 +50,9 @@ def test_comparable_claims_match_each_sample_without_selecting_model():
     "mutation",
     ["swap", "duplicate", "foreign_owner", "unknown_sample", "noncomparable"],
 )
-def test_equal_count_claim_substitution_and_invalid_owners_are_refused(mutation):
+def test_equal_count_claim_substitution_and_invalid_owners_are_refused(
+    mutation: str,
+) -> None:
     register, original = evidence()
     claims = deepcopy(original)
     if mutation == "swap":

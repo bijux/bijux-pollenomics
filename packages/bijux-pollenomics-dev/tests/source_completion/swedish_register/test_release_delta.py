@@ -1,9 +1,9 @@
 """Native membership and owner changes are not hidden by equal totals."""
 
 import json
+from typing import Any
 
-import pyarrow as pa
-
+import pyarrow as pa  # type: ignore[import-untyped]
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,
     register_records,
@@ -14,7 +14,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.release_delta impo
 )
 
 
-def table(placements):
+def table(placements: Any) -> Any:
     sites = [
         {"site_id": "s1", "source_site_id": 1, "country_code": "SE"},
         {"site_id": "s2", "source_site_id": 2, "country_code": "SE"},
@@ -50,7 +50,7 @@ def table(placements):
     )
 
 
-def test_same_count_replaced_sample_changes_membership_receipt():
+def test_same_count_replaced_sample_changes_membership_receipt() -> None:
     before = table([("p1", 1), ("p2", 2)])
     after = table([("p1", 1), ("p3", 2)])
     result = compare(before, after)["partitions"]["sample"]
@@ -59,7 +59,7 @@ def test_same_count_replaced_sample_changes_membership_receipt():
     assert result["before_membership_sha256"] != result["after_membership_sha256"]
 
 
-def test_equal_membership_owner_swap_is_reported():
+def test_equal_membership_owner_swap_is_reported() -> None:
     before = table([("p1", 1), ("p2", 2)])
     after = table([("p1", 2), ("p2", 1)])
     result = compare(before, after)
@@ -69,7 +69,7 @@ def test_equal_membership_owner_swap_is_reported():
     assert "sample_age_changes" in result["not_assessed"]
 
 
-def test_identical_register_has_no_reported_key_changes():
+def test_identical_register_has_no_reported_key_changes() -> None:
     source = table([("p1", 1), ("p2", 2)])
     result = compare(source, source)
     assert all(
@@ -79,7 +79,7 @@ def test_identical_register_has_no_reported_key_changes():
     assert "dependent_figures_and_analyses" in result["not_assessed"]
 
 
-def test_changed_screen_outcome_is_not_hidden_by_stable_membership():
+def test_changed_screen_outcome_is_not_hidden_by_stable_membership() -> None:
     before = table([("p1", 1), ("p2", 2)])
     rows = before.to_pylist()
     target = next(row for row in rows if row["sample_id"] == "p1")
@@ -89,7 +89,7 @@ def test_changed_screen_outcome_is_not_hidden_by_stable_membership():
     assert changes == [{"id": "p1", "fields": ["reason_codes"]}]
 
 
-def test_current_source_and_admission_postures_are_explicitly_unassessed():
+def test_current_source_and_admission_postures_are_explicitly_unassessed() -> None:
     before = table([("p1", 1)])
     rows = before.to_pylist()
     site = next(row for row in rows if row["entity_kind"] == "site")

@@ -2,9 +2,11 @@
 
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
-import pyarrow.parquet as pq
+import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_register.capture import (
@@ -17,7 +19,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.capture import (
 
 
 @pytest.fixture(autouse=True)
-def source_evidence_fixture(monkeypatch):
+def source_evidence_fixture(monkeypatch: pytest.MonkeyPatch) -> None:
     from bijux_pollenomics_dev.source_completion.swedish_register import (
         capture as module,
     )
@@ -32,22 +34,26 @@ def source_evidence_fixture(monkeypatch):
     monkeypatch.setattr(module, "read_neotoma_evidence", lambda *_: evidence)
 
 
-def put(path, obj):
+def put(path: Path, obj: object) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = json.dumps(obj, sort_keys=True).encode()
     path.write_bytes(raw)
     return hashlib.sha256(raw).hexdigest()
 
 
-def prepared(root):
+def prepared(root: Path) -> Path:
     (root / "artifacts").mkdir()
     query = root / "query.json"
     query_sha = put(query, {"status": "success", "data": [{"site": {"siteid": 2}}]})
-    sites = [
+    sites: list[dict[str, Any]] = [
         {"site_id": "s1", "source_site_id": 1, "country_code": "SE"},
         {"site_id": "s2", "source_site_id": 2, "country_code": "UNASSIGNED"},
     ]
-    unit = {"site_id": "s2", "collection_unit_id": "u", "country_code": "UNASSIGNED"}
+    unit: dict[str, Any] = {
+        "site_id": "s2",
+        "collection_unit_id": "u",
+        "country_code": "UNASSIGNED",
+    }
     dataset = dict(unit, dataset_id="d")
     sample = dict(dataset, sample_id="p")
     decisions = [
@@ -59,7 +65,7 @@ def prepared(root):
             owned_comparable_age_claim_ids=[],
         )
     ]
-    manifest = {
+    manifest: dict[str, Any] = {
         "schema_version": "neotoma-relational-materialization-manifest.v1",
         "source_family": "neotoma",
         "relational_snapshot_schema_version": "snapshot.v1",
@@ -138,7 +144,7 @@ def prepared(root):
     return query
 
 
-def test_capture_roundtrips_declared_union(tmp_path):
+def test_capture_roundtrips_declared_union(tmp_path: Path) -> None:
     query = prepared(tmp_path)
     output = tmp_path / "artifacts/register.parquet"
     screen_sha = hashlib.sha256((tmp_path / SCREEN).read_bytes()).hexdigest()
@@ -159,7 +165,9 @@ def test_capture_roundtrips_declared_union(tmp_path):
 
 
 @pytest.mark.parametrize("changed", ["query", "part", "screen", "availability"])
-def test_capture_rejects_changed_evidence_before_output(tmp_path, changed):
+def test_capture_rejects_changed_evidence_before_output(
+    tmp_path: Path, changed: str
+) -> None:
     query = prepared(tmp_path)
     screen_sha = hashlib.sha256((tmp_path / SCREEN).read_bytes()).hexdigest()
     availability_sha = hashlib.sha256(
@@ -183,7 +191,7 @@ def test_capture_rejects_changed_evidence_before_output(tmp_path, changed):
     assert not output.exists()
 
 
-def test_equal_count_query_replacement_fails_membership_digest(tmp_path):
+def test_equal_count_query_replacement_fails_membership_digest(tmp_path: Path) -> None:
     query = prepared(tmp_path)
     query_sha = put(query, {"status": "success", "data": [{"site": {"siteid": 1}}]})
     declaration = json.loads((tmp_path / QUERY_DECLARATION).read_text())
@@ -199,7 +207,7 @@ def test_equal_count_query_replacement_fails_membership_digest(tmp_path):
     assert not output.exists()
 
 
-def test_capture_refuses_conflicting_query_vintage(tmp_path):
+def test_capture_refuses_conflicting_query_vintage(tmp_path: Path) -> None:
     query = prepared(tmp_path)
     availability = json.loads((tmp_path / AVAILABILITY).read_text())
     availability["source_capture_utc"] = "2026-10-02T00:00:00Z"

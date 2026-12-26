@@ -2,10 +2,13 @@
 
 import hashlib
 import json
+from pathlib import Path
+from typing import Any
 
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_register import coastal_leads
+from bijux_pollenomics_dev.source_completion.swedish_register.capture import RELATIONAL
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,
 )
@@ -15,20 +18,20 @@ from bijux_pollenomics_dev.source_completion.swedish_register.parquet import (
 
 
 def test_coastal_leads_keep_source_owner_and_withhold_receptor_and_rights(
-    tmp_path, monkeypatch
-):
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     (tmp_path / "artifacts").mkdir()
-    relational = tmp_path / coastal_leads.RELATIONAL
+    relational = tmp_path / RELATIONAL
     relational.mkdir(parents=True)
     manifest_bytes = json.dumps({"source_snapshot_id": "snapshot"}).encode()
     (relational / "manifest.json").write_bytes(manifest_bytes)
-    site = {
+    site: dict[str, Any] = {
         "site_id": "s",
         "source_site_id": 1,
         "country_code": "SE",
         "source_payload": {"description": "riverside lagoon"},
     }
-    unit = {
+    unit: dict[str, Any] = {
         "site_id": "s",
         "collection_unit_id": "u",
         "country_code": "SE",

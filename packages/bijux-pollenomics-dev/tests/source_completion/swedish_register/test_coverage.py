@@ -2,10 +2,12 @@
 
 import hashlib
 import json
+from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree as ET
 
-import pyarrow as pa
-import pyarrow.parquet as pq
+import pyarrow as pa  # type: ignore[import-untyped]
+import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_register.coverage import (
@@ -20,7 +22,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.parquet import (
 )
 
 
-def register_file(root):
+def register_file(root: Path) -> Path:
     (root / "artifacts").mkdir()
     register = reconcile_register(
         [
@@ -47,7 +49,7 @@ def register_file(root):
     return path
 
 
-def test_flow_uses_unioned_sites_and_preserves_unassigned(tmp_path):
+def test_flow_uses_unioned_sites_and_preserves_unassigned(tmp_path: Path) -> None:
     source = register_file(tmp_path)
     summary = coverage(pq.read_table(source))
     assert summary["query_sites"] == 1
@@ -59,7 +61,9 @@ def test_flow_uses_unioned_sites_and_preserves_unassigned(tmp_path):
         tmp_path, source, hashlib.sha256(source.read_bytes()).hexdigest(), output
     )
     svg = ET.fromstring(output.read_bytes())
-    metadata = json.loads(svg.find("{http://www.w3.org/2000/svg}metadata").text)
+    metadata_element = svg.find("{http://www.w3.org/2000/svg}metadata")
+    assert metadata_element is not None and metadata_element.text is not None
+    metadata = json.loads(metadata_element.text)
     assert (
         metadata["register_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
     )
@@ -69,7 +73,7 @@ def test_flow_uses_unioned_sites_and_preserves_unassigned(tmp_path):
     assert "not LRA readiness or a national census" in text
 
 
-def test_flow_rejects_wrong_hash_and_changed_owner(tmp_path):
+def test_flow_rejects_wrong_hash_and_changed_owner(tmp_path: Path) -> None:
     source = register_file(tmp_path)
     output = tmp_path / "artifacts/coverage-flow.svg"
     with pytest.raises(ValueError, match="expected identity"):
@@ -82,7 +86,7 @@ def test_flow_rejects_wrong_hash_and_changed_owner(tmp_path):
         coverage(pa.Table.from_pylist(rows, schema=table.schema))
 
 
-def test_flow_rejects_duplicate_entity(tmp_path):
+def test_flow_rejects_duplicate_entity(tmp_path: Path) -> None:
     source = register_file(tmp_path)
     table = pq.read_table(source)
     rows = table.to_pylist()
@@ -91,7 +95,7 @@ def test_flow_rejects_duplicate_entity(tmp_path):
         coverage(pa.Table.from_pylist(rows, schema=table.schema))
 
 
-def test_flow_refuses_mixed_partition_within_a_site(tmp_path):
+def test_flow_refuses_mixed_partition_within_a_site(tmp_path: Path) -> None:
     source = register_file(tmp_path)
     table = pq.read_table(source)
     rows = table.to_pylist()
@@ -101,7 +105,7 @@ def test_flow_refuses_mixed_partition_within_a_site(tmp_path):
         coverage(pa.Table.from_pylist(rows, schema=table.schema))
 
 
-def test_empty_neotoma_source_frame_is_an_explicit_zero(tmp_path):
+def test_empty_neotoma_source_frame_is_an_explicit_zero(tmp_path: Path) -> None:
     (tmp_path / "artifacts").mkdir()
     register = reconcile_register([], [], [], [], [], set())
     path = tmp_path / "artifacts/empty.parquet"
@@ -119,7 +123,7 @@ def test_empty_neotoma_source_frame_is_an_explicit_zero(tmp_path):
     assert summary["query_sites"] == 0 and summary["totals"]["site"] == 0
 
 
-def test_flow_does_not_overwrite_or_follow_escape(tmp_path):
+def test_flow_does_not_overwrite_or_follow_escape(tmp_path: Path) -> None:
     source = register_file(tmp_path)
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     output = tmp_path / "artifacts/coverage-flow.svg"
@@ -134,9 +138,9 @@ def test_flow_does_not_overwrite_or_follow_escape(tmp_path):
     assert not (tmp_path / "out.svg").exists()
 
 
-def test_source_label_query_and_assignment_all_appear_in_union(tmp_path):
+def test_source_label_query_and_assignment_all_appear_in_union(tmp_path: Path) -> None:
     (tmp_path / "artifacts").mkdir()
-    sites = [
+    sites: list[dict[str, Any]] = [
         {
             "site_id": "label",
             "source_site_id": 1,
@@ -169,7 +173,7 @@ def test_source_label_query_and_assignment_all_appear_in_union(tmp_path):
     assert "Union: 3 sites" in content
 
 
-def test_distinct_local_sites_cannot_share_a_native_identity(tmp_path):
+def test_distinct_local_sites_cannot_share_a_native_identity(tmp_path: Path) -> None:
     source = register_file(tmp_path)
     table = pq.read_table(source)
     rows = table.to_pylist()

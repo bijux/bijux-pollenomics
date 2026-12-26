@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree as ET
 
-import pyarrow.parquet as pq
+import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register.archive_overlap import (
     overlap,
     render_overlap,
@@ -20,7 +21,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.parquet import (
 )
 
 
-def source_register(root):
+def source_register(root: Path) -> Any:
     (root / "artifacts").mkdir()
     site = {"site_id": "neotoma:site:1", "source_site_id": 1, "country_code": "SE"}
     unit = {
@@ -45,7 +46,7 @@ def source_register(root):
     return path
 
 
-def report():
+def report() -> Any:
     return {
         "relational_manifest_sha256": "a" * 64,
         "neotoma_inventory": {"source_sha256": "b" * 64},
@@ -73,7 +74,7 @@ def report():
     }
 
 
-def test_bounded_overlap_retains_unknown_gains(tmp_path):
+def test_bounded_overlap_retains_unknown_gains(tmp_path: Path) -> None:
     source = source_register(tmp_path)
     records = overlap(pq.read_table(source), report(), "c" * 64, "d" * 64)
     assert [row["core_handle"] for row in records] == ["ADRAN", "SAMBOTOT"]
@@ -82,7 +83,9 @@ def test_bounded_overlap_retains_unknown_gains(tmp_path):
     assert all(row["additional_usable_ages_upper"] == "unknown" for row in records)
     assert records[0]["access_declaration"] == "access rights needed"
     image = ET.fromstring(render_overlap(records, "d" * 64, "c" * 64))
-    metadata = json.loads(image.find("{http://www.w3.org/2000/svg}metadata").text)
+    element = image.find("{http://www.w3.org/2000/svg}metadata")
+    assert element is not None and element.text is not None
+    metadata = json.loads(element.text)
     assert metadata == {"register_sha256": "d" * 64, "archive_report_sha256": "c" * 64}
     text = " ".join(node.text or "" for node in image.iter())
     assert "1 retained site/unit matches" in text
@@ -90,7 +93,7 @@ def test_bounded_overlap_retains_unknown_gains(tmp_path):
     assert "gains: unknown" in text
 
 
-def test_changed_owner_or_report_identity_is_refused(tmp_path):
+def test_changed_owner_or_report_identity_is_refused(tmp_path: Path) -> None:
     source = source_register(tmp_path)
     value = report()
     value["cross_archive_leads"][0]["neotoma_core_id"] = 99

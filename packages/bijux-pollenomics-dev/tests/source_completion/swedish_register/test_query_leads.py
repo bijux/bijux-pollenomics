@@ -1,16 +1,17 @@
 """New provider leads remain source metadata until independently qualified."""
 
-from copy import deepcopy
 import hashlib
 import json
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
 
 import pytest
-
 from bijux_pollenomics_dev.source_completion.swedish_register.query_delta import compare
 from bijux_pollenomics_dev.source_completion.swedish_register.query_leads import assess
 
 
-def prepared(root):
+def prepared(root: Path) -> Any:
     before = {"status": "success", "data": []}
     after = {
         "status": "success",
@@ -98,7 +99,9 @@ def prepared(root):
     )
 
 
-def test_new_section_keeps_source_age_label_and_unassessed_admission(tmp_path):
+def test_new_section_keeps_source_age_label_and_unassessed_admission(
+    tmp_path: Path,
+) -> None:
     before, after, delta, manifest = prepared(tmp_path)
     result = assess(before, after, delta, manifest, tmp_path)
     assert len(result["leads"]) == 1
@@ -117,7 +120,7 @@ def test_new_section_keeps_source_age_label_and_unassessed_admission(tmp_path):
     )
 
 
-def test_delta_or_provider_body_tampering_is_refused(tmp_path):
+def test_delta_or_provider_body_tampering_is_refused(tmp_path: Path) -> None:
     before, after, delta, manifest = prepared(tmp_path)
     altered = deepcopy(delta)
     altered["sites"]["added"] = []
@@ -128,7 +131,9 @@ def test_delta_or_provider_body_tampering_is_refused(tmp_path):
         assess(before, after, delta, manifest, tmp_path)
 
 
-def test_wrong_dataset_owner_is_refused_even_with_matching_source_hash(tmp_path):
+def test_wrong_dataset_owner_is_refused_even_with_matching_source_hash(
+    tmp_path: Path,
+) -> None:
     before, after, delta, manifest = prepared(tmp_path)
     path = tmp_path / "dataset.json"
     body = json.loads(path.read_text())
@@ -142,7 +147,7 @@ def test_wrong_dataset_owner_is_refused_even_with_matching_source_hash(tmp_path)
         assess(before, after, delta, manifest, tmp_path)
 
 
-def test_unit_type_conflict_remains_explicit(tmp_path):
+def test_unit_type_conflict_remains_explicit(tmp_path: Path) -> None:
     before, after, delta, manifest = prepared(tmp_path)
     path = tmp_path / "dataset.json"
     body = json.loads(path.read_text())
@@ -157,7 +162,7 @@ def test_unit_type_conflict_remains_explicit(tmp_path):
     assert result["leads"][0]["physical_receptor"] == "unassessed"
 
 
-def test_added_dataset_on_existing_site_is_not_silently_omitted(tmp_path):
+def test_added_dataset_on_existing_site_is_not_silently_omitted(tmp_path: Path) -> None:
     _, old_after, _, manifest = prepared(tmp_path)
     before = json.loads(old_after)
     after = deepcopy(before)
@@ -175,7 +180,7 @@ def test_added_dataset_on_existing_site_is_not_silently_omitted(tmp_path):
         assess(before_raw, after_raw, delta, manifest, tmp_path)
 
 
-def test_new_site_with_no_dataset_is_not_silently_omitted(tmp_path):
+def test_new_site_with_no_dataset_is_not_silently_omitted(tmp_path: Path) -> None:
     before_raw, after_raw, _, manifest = prepared(tmp_path)
     before, after = json.loads(before_raw), json.loads(after_raw)
     after["data"][0]["site"]["datasets"] = []
