@@ -183,5 +183,5 @@ def transfer_comparison(
         "sites": site_results,
         "chronology_selected": False,
         "scientific_admission": False,
-        "rights": "unresolved_for_age_model_and_derivative_use",
+        "rights": "caller_must_verify_scoped_source_use",
     }
