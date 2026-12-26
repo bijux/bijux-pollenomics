@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2266](https://github.com/bijux/bijux-pollenomics/pull/2266) — SVAR candidate source ownership
+
+- Address [#1529](https://github.com/bijux/bijux-pollenomics/issues/1529) by withholding conflicting or unqualified lake owners before matching and scoring.
+- Retain aggregate owner and pollen refusals without exposing withheld records; the filter is conservative and historical published products remain unchanged.
+
 ### [#2265](https://github.com/bijux/bijux-pollenomics/pull/2265) — SVAR lake identity in fieldwork
 
 - Address [#1212](https://github.com/bijux/bijux-pollenomics/issues/1212) by preserving distinct registry identities through synthesis and its consumers, with explicit name-only refusals.
