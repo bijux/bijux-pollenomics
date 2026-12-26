@@ -27,6 +27,7 @@ CLASSES = {
     "reports/science/swedish-landscape-history/kk10-native/README.md": "native land-use source values",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "time-support and source values",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "native spatial support balances",
+    "reports/science/swedish-landscape-history/land-use-comparison/README.md": "pollen and land-use comparison support",
     "reports/science/swedish-landscape-history/contrast-calendar/README.md": "published-window contrasts",
     "reports/science/swedish-landscape-history/component-change/README.md": "modeled component changes",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "regional operator comparison",
@@ -37,6 +38,69 @@ PATTERN = re.compile(r"^- \[([^]]+)\]\(([^)]+)\)")
 # These statements summarize the linked account, not an independent numerical
 # certificate or a claim that every output in the account has been audited.
 ACCOUNT_LIMITS = {
+    "reports/science/swedish-landscape-history/README.md": {
+        "rounding": "source and display rounding are not quantified in this account",
+        "numerical_approximation": "weighted means use source values; no general numerical error bound is claimed",
+        "sampling_uncertainty": "spatial minima and maxima are not confidence or prediction intervals",
+        "scientific_uncertainty": "joint covariance and matched independent observations remain unavailable",
+        "model_scenarios": "alternative latitude bands and changing cell support are not probabilistic samples",
+    },
+    "reports/science/swedish-landscape-history/represented-cells/README.md": {
+        "rounding": "source and display rounding are not quantified in this account",
+        "numerical_approximation": "a fixed-cohort mean was independently recomputed; no general error bound is reported",
+        "sampling_uncertainty": "not quantified in this account",
+        "scientific_uncertainty": "source-age uncertainty and matched independent observations remain unestablished",
+        "model_scenarios": "fixed, endpoint and both-high rosters are alternative represented-support cohorts",
+    },
+    "reports/science/swedish-landscape-history/cell-histories/README.md": {
+        "rounding": "source and display rounding are not quantified in this account",
+        "numerical_approximation": "source rows were reconciled; this is not a numerical error bound",
+        "sampling_uncertainty": "not quantified in this account",
+        "scientific_uncertainty": "chronology, within-cell allocation and model uncertainty are unresolved",
+        "model_scenarios": "the catalogue-label screen is conditional and does not identify historical participation",
+    },
+    "reports/science/swedish-landscape-history/turnover/README.md": {
+        "rounding": "source and display rounding are not quantified in this account",
+        "numerical_approximation": "an independent source-row recomputation is reported, not a general error bound",
+        "sampling_uncertainty": "no uncertainty interval is inferred",
+        "scientific_uncertainty": "joint uncertainty and independent vegetation observations are unavailable",
+        "model_scenarios": "fixed represented-cell support and five source-defined groups are conditional",
+    },
+    "reports/science/swedish-landscape-history/contrast-calendar/README.md": {
+        "rounding": "source and display rounding are not quantified in this account",
+        "numerical_approximation": "exact signs refer to retained modeled values; a general numerical bound is not reported",
+        "sampling_uncertainty": "joint temporal uncertainty is unresolved",
+        "scientific_uncertainty": "source sample identities, collection dates and age bounds are not established for the comparison",
+        "model_scenarios": "fixed and endpoint rosters and the illustrative 1750 CE boundary are declared alternatives",
+    },
+    "reports/science/swedish-landscape-history/atlas/README.md": {
+        "rounding": "the atlas uses unrounded modeled caption inputs; display rounding is not assessed here",
+        "numerical_approximation": "geometry roundtrip and source reconciliation are checks, not general numerical bounds",
+        "sampling_uncertainty": "not assessed by the atlas account",
+        "scientific_uncertainty": "site identity, local fits and external model matches remain unresolved",
+        "model_scenarios": "fixed and high-quality cohorts are support alternatives, not probability-weighted draws",
+    },
+    "reports/science/swedish-landscape-history/kk10-native/README.md": {
+        "rounding": "packed int16 values use a float32 scale near 0.0001; the account does not bound original source rounding",
+        "numerical_approximation": "reader agreement and raster sentinel checks are not an error or source-truth certificate",
+        "sampling_uncertainty": "the source is one scenario and does not supply an ensemble spread",
+        "scientific_uncertainty": "datum, historical land mask and interval meaning remain unqualified",
+        "model_scenarios": "point-label means and the land-fraction example use explicitly declared conventions",
+    },
+    "reports/science/swedish-landscape-history/temporal-support/README.md": {
+        "rounding": "source and display rounding are not quantified in this account",
+        "numerical_approximation": "point-label means are reproduced from packed sums; no general error bound is reported",
+        "sampling_uncertainty": "not assessed for the time-label inventory",
+        "scientific_uncertainty": "point-label interval semantics and HYDE calendar and identity remain unresolved",
+        "model_scenarios": "interpolation and missing-exposure controls are synthetic assumptions, not admitted HYDE values",
+    },
+    "reports/science/swedish-landscape-history/land-use-comparison/README.md": {
+        "rounding": "the displayed pollen-only change is rounded; a source-rounding bound is not reported",
+        "numerical_approximation": "source keys and native point-label counts are reconciled; this is not a general numerical error bound",
+        "sampling_uncertainty": "not quantified for the pollen-only contrast",
+        "scientific_uncertainty": "joint scientific uncertainty, independent evidence and a common estimand remain unavailable",
+        "model_scenarios": "all cross-source numerical comparisons are withheld; the 25-grid contrast is pollen-only",
+    },
     "reports/science/swedish-landscape-history/country-allocation/README.md": {
         "rounding": "reported range endpoints are rounded outward; source rounding is not quantified",
         "numerical_approximation": "exact fractions after binary64 polygon areas; no geometric error bound is established",
