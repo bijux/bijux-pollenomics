@@ -23,6 +23,8 @@ The [publication sequence and grid-selection account](../source-relations/landcl
 
 The [Swedish depositional context inventory](swedish-depositional-context/README.md) preserves lake, bog and transitional source labels without granting receptor-model eligibility.
 
+The [Swedish repeat-dataset account](../source-relations/neotoma/swedish-repeat-datasets/README.md) reconciles repeated source owners and preserves unresolved physical-core and pooling decisions.
+
 The [Swedish count-balance account](../source-relations/neotoma/swedish-count-balance/README.md) reconciles every registered sample and source observation, separating native, digitized, fractional and refused measurements from an approved pollen denominator.
 
 The [Swedish recent-age account](../source-relations/neotoma/swedish-recent-age-support/README.md) separates negative source points, crossing intervals and collection-date conflicts, with a private source-qualified reproduction route.
