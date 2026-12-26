@@ -98,10 +98,10 @@ def prioritize_neotoma_candidate_taxa(
         concept_source = cast(dict[str, Any], review_row["supporting_evidence"])
         if review_row["review_row_id"] != concept_source["classification_concept_id"]:
             raise ValueError("Review identity differs from source concept")
-        if (
-            review_row.get("source_identity_sha256") != _review_digest(concept_source)
-            or review_row.get("source_reported_name")
-            != concept_source.get("source_reported_name")
+        if review_row.get("source_identity_sha256") != _review_digest(
+            concept_source
+        ) or review_row.get("source_reported_name") != concept_source.get(
+            "source_reported_name"
         ):
             raise ValueError("Review label or digest differs from source concept")
         key = _identity(concept_source)

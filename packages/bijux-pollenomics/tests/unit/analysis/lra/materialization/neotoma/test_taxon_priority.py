@@ -211,7 +211,9 @@ def test_rejects_mismatched_screen_or_review(monkeypatch: pytest.MonkeyPatch) ->
         _prioritize(evidence, screen, review)
 
 
-@pytest.mark.parametrize("changed_field", ["source_reported_name", "source_identity_sha256"])
+@pytest.mark.parametrize(
+    "changed_field", ["source_reported_name", "source_identity_sha256"]
+)
 def test_rehashed_review_cannot_relabel_source_concept(
     monkeypatch: pytest.MonkeyPatch, changed_field: str
 ) -> None:
