@@ -14,6 +14,9 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
 )
 from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefusal
 from bijux_pollenomics_dev.source_completion.swedish_recent_ages import capture
+from bijux_pollenomics_dev.source_completion.swedish_recent_ages.authorized_claims import (
+    reconcile_authorized_claims,
+)
 
 
 def test_capture_requires_all_scoped_sources_before_review(
@@ -117,6 +120,31 @@ def test_capture_requires_all_scoped_sources_before_review(
         tmp_path, tmp_path, path, sha256(screen_bytes).hexdigest(), **args
     )
     assert account["review"]["sample_routes"] == {"refused:negative_source_point": 1}
+    assert "native_age_presence" not in account
+    with_presence = capture.capture_signed_frame(
+        tmp_path,
+        tmp_path,
+        path,
+        sha256(screen_bytes).hexdigest(),
+        include_native_age_presence=True,
+        **args,
+    )
+    assert {
+        key: value
+        for key, value in with_presence.items()
+        if key != "native_age_presence"
+    } == account
+    assert with_presence["native_age_presence"]["neotoma:sample:4"] == {
+        "dataset_id": "neotoma:dataset:3",
+        "collection_unit_id": "neotoma:collection-unit:2",
+        "site_id": "neotoma:site:1",
+        "ages_present": True,
+        "ages_null": False,
+        "native_age_occurrences": 1,
+        "normalized_age_occurrences": 1,
+        "typed_or_numeric_age_occurrences": 1,
+        "native_correspondence_verified": True,
+    }
     protocol = tmp_path / "protocol.json"
     protocol.write_bytes(b"{}")
     with pytest.raises(ValueError, match="protocol differs"):
@@ -152,3 +180,52 @@ def test_capture_requires_all_scoped_sources_before_review(
         capture.capture_signed_frame(
             tmp_path, tmp_path, path, sha256(screen_bytes).hexdigest(), **args
         )
+
+
+def test_native_presence_distinguishes_absent_null_empty_and_null_valued_record() -> (
+    None
+):
+    selected = {
+        "dataset_id": 3,
+        "collection_unit_id": 2,
+        "site_id": 1,
+        "sample_ages": {
+            "4": {"present": False, "value": None},
+            "5": {"present": True, "value": None},
+            "6": {"present": True, "value": []},
+            "7": {"present": True, "value": [{"age": None, "agetype": None}]},
+        },
+    }
+    null_claim = build_age_claim(
+        {"age": None, "agetype": None},
+        occurrence=1,
+        sample_id="neotoma:sample:7",
+        dataset_id="neotoma:dataset:3",
+        collection_unit_id="neotoma:collection-unit:2",
+        site_id="neotoma:site:1",
+        country_code="SE",
+        default_source_id=None,
+        chronology_ids_by_source={},
+        source_snapshot_id="source",
+        build_id="build",
+        orphans=[],
+    )
+    bound = reconcile_authorized_claims(selected, [null_claim])
+    rows = capture._age_presence(selected, bound)
+    for suffix, present, null, count in (
+        ("4", False, False, 0),
+        ("5", True, True, 0),
+        ("6", True, False, 0),
+        ("7", True, False, 1),
+    ):
+        row = rows[f"neotoma:sample:{suffix}"]
+        assert (
+            row["ages_present"],
+            row["ages_null"],
+            row["native_age_occurrences"],
+            row["normalized_age_occurrences"],
+        ) == (present, null, count, count)
+        assert row["typed_or_numeric_age_occurrences"] == 0
+        assert row["native_correspondence_verified"] is True
+    with pytest.raises(ValueError, match="occurrence counts"):
+        reconcile_authorized_claims(selected, [])
