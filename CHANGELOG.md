@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2267](https://github.com/bijux/bijux-pollenomics/pull/2267) — SEAD observation count qualification
+
+- Address [#1634](https://github.com/bijux/bijux-pollenomics/issues/1634) by describing 177,763 source observation records without implying uniformly quantitative measurements or independent samples.
+- Preserve the source-table breakdown and require a separately qualified denominator for quantitative subsets.
+
 ### [#2266](https://github.com/bijux/bijux-pollenomics/pull/2266) — SVAR candidate source ownership
 
 - Address [#1529](https://github.com/bijux/bijux-pollenomics/issues/1529) by withholding conflicting or unqualified lake owners before matching and scoring.
