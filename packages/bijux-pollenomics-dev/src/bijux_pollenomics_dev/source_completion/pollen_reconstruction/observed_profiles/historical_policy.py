@@ -72,13 +72,16 @@ def classify_occurrences(
             or source.get("native_pollen_status") != "literal_source_pollen"
         ):
             continue
-        key = (
-            source.get("source_taxon_id"),
-            source.get("source_reported_name"),
-            source.get("source_unit"),
-        )
-        if any(isinstance(value, (dict, list)) for value in key):
+        identity = source.get("source_taxon_id")
+        name, unit = source.get("source_reported_name"), source.get("source_unit")
+        if (
+            type(identity) is not int
+            or identity <= 0
+            or not isinstance(name, str)
+            or not isinstance(unit, str)
+        ):
             continue
+        key = identity, name, unit
         lookup = targets.get(key)
         if lookup not in DIRECT_LABELS and not (
             source.get("source_taxon_id") in UNMATCHED_CEREAL_LEADS

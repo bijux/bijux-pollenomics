@@ -108,6 +108,12 @@ def test_all_sites_and_samples_survive_missing_age_depth_and_channel() -> None:
         "missing_source_depth": 1
     }
     assert product["coverage"]["country_assignments"] == {"SE": 1, "UNASSIGNED": 1}
+    gaps = product["coverage"]["retained_age_gap_by_country"]
+    assert gaps["SE"]["site_ids"] == ["neotoma:site:1"]
+    assert gaps["UNASSIGNED"]["site_ids"] == ["neotoma:site:2"]
+    assert gaps["SE"]["sites_with_numeric_pollen_depth_panel"] == 1
+    assert gaps["UNASSIGNED"]["sites_with_qualified_depth"] == 0
+    assert "not_an_approved_chronology_criterion" in gaps["SE"]["criterion"]
 
 
 def test_zero_is_observed_but_missing_middle_is_unknown() -> None:

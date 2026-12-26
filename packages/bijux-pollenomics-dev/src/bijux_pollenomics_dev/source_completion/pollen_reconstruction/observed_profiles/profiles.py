@@ -372,6 +372,37 @@ def build_profiles(counts: dict[str, Any]) -> dict[str, Any]:
             "sites_without_approved_age_with_depth": sum(
                 site["depth_sample_count"] > 0 for site in sites
             ),
+            "retained_age_gap_by_country": {
+                country: {
+                    "criterion": "no_sample_owned_retained_claim_with_neutral_comparable_posture;not_an_approved_chronology_criterion",
+                    "site_ids": [
+                        site["site_id"]
+                        for site in sites
+                        if "|".join(site["country_codes"]) == country
+                        and site["retained_comparable_age_sample_count"] == 0
+                    ],
+                    "sites": sum(
+                        "|".join(site["country_codes"]) == country
+                        and site["retained_comparable_age_sample_count"] == 0
+                        for site in sites
+                    ),
+                    "sites_with_qualified_depth": sum(
+                        "|".join(site["country_codes"]) == country
+                        and site["retained_comparable_age_sample_count"] == 0
+                        and site["depth_sample_count"] > 0
+                        for site in sites
+                    ),
+                    "sites_with_numeric_pollen_depth_panel": sum(
+                        "|".join(site["country_codes"]) == country
+                        and site["retained_comparable_age_sample_count"] == 0
+                        and site["plotted_occurrences"] > 0
+                        for site in sites
+                    ),
+                }
+                for country in sorted(
+                    {"|".join(site["country_codes"]) for site in sites}
+                )
+            },
             "latitude_bands": dict(Counter(site["latitude_band"] for site in sites)),
             "latitude_bands_by_country": {
                 country: dict(

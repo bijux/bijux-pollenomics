@@ -295,7 +295,9 @@ def review_endpoints(
                 "source_rye_lookup_sample_ids": sorted(rye),
                 "source_other_lookup_sample_ids": sorted(other),
                 "same_sample_codetection_ids": sorted(rye & other),
-                "window_only_codetection": bool(rye and other and not rye & other),
+                "different_sample_codetection_within_window": bool(
+                    rye and other and not rye & other
+                ),
                 "same_native_analysis_unit_keys": sorted(rye_horizons & other_horizons),
                 "native_analysis_unit_missing_for_positive_samples": sorted(
                     sid for sid in rye | other if native_horizons[sid] is None

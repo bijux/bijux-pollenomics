@@ -231,7 +231,7 @@ def test_window_coincidence_does_not_imply_same_sample_or_physical_horizon() -> 
     }
     product = review_endpoints(raw, raw["observations"], ages, {})
     cell = product["pairs"][0]["younger"]
-    assert cell["window_only_codetection"] is True
+    assert cell["different_sample_codetection_within_window"] is True
     assert cell["same_sample_codetection_ids"] == []
     assert cell["same_native_analysis_unit_keys"] == [
         "neotoma:collection-unit:1/native-analysis-unit:201"
@@ -264,3 +264,21 @@ def test_ancient_only_model_retains_all_empty_declared_windows() -> None:
     assert result["pairs"] == []
     assert len(result["source_age_rows"]) == 4
     assert result["sites"][0]["pattern"] == "unresolved_no_same_profile_endpoint_pair"
+
+
+@pytest.mark.parametrize("identity", [True, False, 1.0, 1947.0, "1", 0, -1, None])
+def test_native_taxon_identity_cannot_alias_integer_lookup_or_unmatched_lead(
+    identity: Any,
+) -> None:
+    raw = frame()
+    raw["observations"] = [raw["observations"][0]]
+    raw["observations"][0].update(
+        source_taxon_id=identity,
+        source_reported_name="source cereal",
+        source_unit="NISP",
+    )
+    assert classify_occurrences(raw, {(1, "source cereal", "NISP"): "Secale"}) == []
+    raw["observations"][0]["source_taxon_id"] = 1
+    assert len(classify_occurrences(raw, {(1, "source cereal", "NISP"): "Secale"})) == 1
+    raw["observations"][0]["source_taxon_id"] = 1947
+    assert classify_occurrences(raw, {})[0]["historical_lookup"] == "unmatched"
