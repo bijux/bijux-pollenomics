@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import copy
 import itertools
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -213,8 +215,8 @@ def test_real_builder_canonical_ledger_reconciles_all_generated_datums() -> None
 
 
 def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
-    tmp_path, monkeypatch
-):
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import json
     import sys
 
@@ -258,11 +260,11 @@ def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
     )
     result = surface.build(tmp_path)
     assert result["source_scope"] == "strict_archive_only"
-    assert result["selected_owner_correspondence"]["status"] == "quarantined"
-    assert result["selected_owner_correspondence"]["selected_datasets"] is None
-    assert (
-        result["selected_owner_correspondence"]["unresolved_inventory_occurrences"] == 1
-    )
+    correspondence = result["selected_owner_correspondence"]
+    assert isinstance(correspondence, dict)
+    assert correspondence["status"] == "quarantined"
+    assert correspondence["selected_datasets"] is None
+    assert correspondence["unresolved_inventory_occurrences"] == 1
     output = tmp_path / "artifacts" / "variable-report.json"
     monkeypatch.setattr(
         sys,
@@ -278,13 +280,13 @@ def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
     )
 
 
-def test_outer_only_dataset_preserves_native_datum_occurrences():
+def test_outer_only_dataset_preserves_native_datum_occurrences() -> None:
     from bijux_pollenomics_dev.source_completion.neotoma_variable_surface import (
         native_datums,
     )
 
     datum = {"taxonid": 309, "variablename": "Typha", "units": "NISP", "value": 3}
-    row = {
+    row: dict[str, Any] = {
         "site": {
             "dataset": {"datasetid": 1, "samples": [{"sampleid": 2, "datum": [datum]}]},
             "collectionunit": {"collectionunitid": 3},
