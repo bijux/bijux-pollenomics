@@ -6,6 +6,8 @@ from pathlib import Path, PurePosixPath
 import re
 from typing import Any, cast
 
+from .baseline_state import invalid_value_description
+
 
 def write_atomic(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -99,49 +101,6 @@ def present_at_path(value: Mapping[str, object], path: str) -> bool:
     return True
 
 
-def validate_baseline_counts(value: Mapping[str, object], label: str) -> None:
-    """Require producer-style integer counts, without coercing floats or bools."""
-    if set(value) != {
-        "schema_version",
-        "source_family",
-        "baseline_id",
-        "identity",
-        "schemas",
-        "counts",
-        "input_artifacts",
-    }:
-        raise ValueError(f"Invalid {label} Neotoma baseline fields")
-    counts = value.get("counts")
-    if not isinstance(counts, Mapping) or any(
-        type(count) is not int or count < 0 for count in counts.values()
-    ):
-        raise ValueError(f"Invalid {label} Neotoma count")
-    schemas = value.get("schemas")
-    upstream = (
-        schemas.get("upstream_archive_contract")
-        if isinstance(schemas, Mapping)
-        else None
-    )
-    if (
-        isinstance(schemas, Mapping)
-        and "surfaces" in schemas
-        and not isinstance(schemas["surfaces"], Mapping)
-    ):
-        raise ValueError(f"Invalid {label} Neotoma surface schemas")
-    artifacts = value.get("input_artifacts")
-    raw = artifacts.get("raw_archive") if isinstance(artifacts, Mapping) else None
-    if (
-        isinstance(raw, Mapping)
-        and "part_sha256" in raw
-        and not isinstance(raw["part_sha256"], Mapping)
-    ):
-        raise ValueError(f"Invalid {label} Neotoma raw part identities")
-    if isinstance(upstream, Mapping) and "part_count" in upstream:
-        count = upstream["part_count"]
-        if type(count) is not int or count < 0:
-            raise ValueError(f"Invalid {label} Neotoma part count")
-
-
 def validate_producer_fields(value: Mapping[str, object], label: str) -> None:
     """Refuse present values the baseline producer cannot emit."""
     identity = value.get("identity")
@@ -160,7 +119,9 @@ def validate_producer_fields(value: Mapping[str, object], label: str) -> None:
                 "lineage_sha256",
             }:
                 if not isinstance(entry, str) or not entry.strip():
-                    raise ValueError(f"Invalid {label} Neotoma identity {key}")
+                    raise ValueError(
+                        f"Invalid {label} Neotoma identity {key}: {invalid_value_description(entry)}"
+                    )
                 if key.endswith("sha256") and not re.fullmatch(r"[0-9a-f]{64}", entry):
                     raise ValueError(f"Invalid {label} Neotoma digest {key}")
     if isinstance(schemas, Mapping):
@@ -187,13 +148,22 @@ def validate_producer_fields(value: Mapping[str, object], label: str) -> None:
             if not isinstance(item, Mapping):
                 continue
             if "path" in item:
-                safe_public_path(required_text(item["path"], f"{label} {group} path"))
+                try:
+                    safe_public_path(
+                        required_text(item["path"], f"{label} {group} path")
+                    )
+                except ValueError as error:
+                    raise ValueError(
+                        f"Invalid {label} Neotoma {group} path: {invalid_value_description(item['path'])}"
+                    ) from error
             for key in ("manifest_sha256", "materialization_sha256", "sha256"):
                 if key in item and (
                     not isinstance(item[key], str)
                     or not re.fullmatch(r"[0-9a-f]{64}", item[key])
                 ):
-                    raise ValueError(f"Invalid {label} Neotoma {group} digest")
+                    raise ValueError(
+                        f"Invalid {label} Neotoma {group} digest: {invalid_value_description(item[key])}"
+                    )
             parts = item.get("part_sha256")
             if isinstance(parts, Mapping):
                 for name, digest in parts.items():
@@ -204,3 +174,10 @@ def validate_producer_fields(value: Mapping[str, object], label: str) -> None:
                         or not re.fullmatch(r"[0-9a-f]{64}", digest)
                     ):
                         raise ValueError(f"Invalid {label} Neotoma raw part identity")
+
+
+def optional_baseline_id(value: Mapping[str, object] | None) -> str | None:
+    if value is None:
+        return None
+    baseline_id = value.get("baseline_id")
+    return baseline_id if isinstance(baseline_id, str) else None

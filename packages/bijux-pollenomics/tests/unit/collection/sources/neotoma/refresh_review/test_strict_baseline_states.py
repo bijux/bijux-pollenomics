@@ -89,8 +89,10 @@ def test_invalid_count_cannot_become_fixed_point(invalid: object) -> None:
     candidate = deepcopy(prior)
     candidate["counts"]["sites"] = invalid
     rehash(candidate)
-    with pytest.raises(ValueError, match="count"):
-        refresh_review.build_neotoma_refresh_review(prior, candidate)
+    result = refresh_review.build_neotoma_refresh_review(prior, candidate)
+    assert result["status"] == "refused"
+    assert result["refusal_reasons"] == ["invalid_candidate_baseline"]
+    assert "count" in result["validation_errors"]["candidate"]
 
 
 def test_refused_markdown_does_not_claim_comparison_succeeded() -> None:
@@ -144,8 +146,9 @@ def test_invalid_upstream_part_count_is_refused(invalid: object) -> None:
     candidate = deepcopy(prior)
     candidate["schemas"]["upstream_archive_contract"]["part_count"] = invalid
     rehash(candidate)
-    with pytest.raises(ValueError, match="part count"):
-        refresh_review.build_neotoma_refresh_review(prior, candidate)
+    result = refresh_review.build_neotoma_refresh_review(prior, candidate)
+    assert result["status"] == "refused"
+    assert "part count" in result["validation_errors"]["candidate"]
 
 
 @pytest.mark.parametrize("kind", ["surface_schemas", "raw_parts"])
@@ -156,8 +159,12 @@ def test_invalid_mapping_cannot_be_a_fixed_point(kind: str) -> None:
     else:
         value["input_artifacts"]["raw_archive"]["part_sha256"] = None
     rehash(value)
-    with pytest.raises(ValueError, match="surface schemas|raw part identities"):
-        refresh_review.build_neotoma_refresh_review(value, value)
+    result = refresh_review.build_neotoma_refresh_review(value, value)
+    assert result["refusal_reasons"] == [
+        "invalid_candidate_baseline",
+        "invalid_prior_baseline",
+    ]
+    assert set(result["validation_errors"]) == {"prior", "candidate"}
 
 
 def test_unreviewed_top_level_content_is_not_silently_ignored() -> None:
@@ -165,8 +172,9 @@ def test_unreviewed_top_level_content_is_not_silently_ignored() -> None:
     candidate = deepcopy(prior)
     candidate["unexpected"] = "unreviewed"
     rehash(candidate)
-    with pytest.raises(ValueError, match="baseline fields"):
-        refresh_review.build_neotoma_refresh_review(prior, candidate)
+    result = refresh_review.build_neotoma_refresh_review(prior, candidate)
+    assert result["status"] == "refused"
+    assert "baseline fields" in result["validation_errors"]["candidate"]
 
 
 @pytest.mark.parametrize(
@@ -192,8 +200,10 @@ def test_invalid_producer_fields_are_refused_even_when_both_sides_match(
         target = target[component]
     target[path[-1]] = bad
     rehash(value)
-    with pytest.raises(ValueError):
-        refresh_review.build_neotoma_refresh_review(value, value)
+    result = refresh_review.build_neotoma_refresh_review(value, value)
+    assert result["status"] == "refused"
+    assert result["baseline_update_permitted"] is False
+    assert set(result["validation_errors"]) == {"prior", "candidate"}
 
 
 def test_nullable_raw_generation_date_is_retained() -> None:
@@ -203,3 +213,48 @@ def test_nullable_raw_generation_date_is_retained() -> None:
         refresh_review.build_neotoma_refresh_review(value, value)["status"]
         == "fixed_point"
     )
+
+
+@pytest.mark.parametrize("side", ["prior", "candidate"])
+@pytest.mark.parametrize("kind", ["float_count", "null_count", "null_digest"])
+def test_writer_emits_machine_and_markdown_refusals_for_invalid_count(
+    tmp_path, monkeypatch: pytest.MonkeyPatch, side: str, kind: str
+) -> None:
+    import json
+
+    valid = baseline()
+    invalid = deepcopy(valid)
+    if kind == "null_digest":
+        invalid["identity"]["compact_sha256"] = None
+    else:
+        invalid["counts"]["sites"] = 1.0 if kind == "float_count" else None
+    rehash(invalid)
+    prior = invalid if side == "prior" else valid
+    candidate = invalid if side == "candidate" else valid
+    prior_path = tmp_path / "baseline.json"
+    prior_path.write_text(json.dumps(prior))
+    monkeypatch.setattr(
+        refresh_review, "build_neotoma_refresh_baseline", lambda **_: candidate
+    )
+    output = tmp_path / "review.json"
+    markdown = tmp_path / "review.md"
+    refresh_review.write_neotoma_refresh_review(
+        output,
+        baseline_path=prior_path,
+        raw_archive_root=tmp_path,
+        relational_root=tmp_path,
+        compact_geojson_path=prior_path,
+        lineage_path=prior_path,
+        markdown_path=markdown,
+    )
+    result = json.loads(output.read_bytes())
+    assert result["status"] == "refused"
+    assert result["baseline_update_permitted"] is False
+    assert result["refusal_reasons"] == [f"invalid_{side}_baseline"]
+    expected_state = "float" if kind == "float_count" else "null"
+    assert expected_state in result["validation_errors"][side]
+    text = markdown.read_text()
+    assert expected_state in text
+    assert f"invalid_{side}_baseline" in text
+    assert f"Invalid {side} baseline" in text
+    assert "byte- and count-equivalent" not in text

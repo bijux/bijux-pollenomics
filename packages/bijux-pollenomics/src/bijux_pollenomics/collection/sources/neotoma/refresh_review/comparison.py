@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any, cast
+from typing import Any
 
+from . import baseline_state
 from .constants import REQUIRED_BASELINE_PATHS
 from .validation import (
     present_at_path,
     same_json,
-    validate_baseline_counts,
     validate_producer_fields,
 )
 
@@ -45,8 +45,14 @@ def build_review(
         }
     if prior is None or candidate is None:
         raise AssertionError("Neotoma baseline refusal did not terminate")
-    validate_baseline(prior, "prior")
-    validate_baseline(candidate, "candidate")
+    errors = baseline_state.invalid_baselines(prior, candidate, validate_baseline)
+    if errors:
+        return baseline_state.invalid_review(
+            errors,
+            schema_version,
+            optional_baseline_id(prior),
+            optional_baseline_id(candidate),
+        )
     normalized_explanations = {
         key: value.strip()
         for key, value in (explanations or {}).items()
@@ -164,10 +170,10 @@ def collect_changes(
             change["candidate_present"] = candidate_present
         if (
             section == "counts"
-            and _is_integer(prior_value)
-            and _is_integer(candidate_value)
+            and type(prior_value) is int
+            and type(candidate_value) is int
         ):
-            change["delta"] = cast(int, candidate_value) - cast(int, prior_value)
+            change["delta"] = candidate_value - prior_value
         changes.append(change)
 
 
@@ -176,8 +182,8 @@ def change_kind(*, section: str, prior: object, candidate: object) -> str:
         return "added"
     if candidate is None:
         return "removed"
-    if section == "counts" and _is_integer(prior) and _is_integer(candidate):
-        return "increased" if cast(int, candidate) > cast(int, prior) else "decreased"
+    if section == "counts" and type(prior) is int and type(candidate) is int:
+        return "increased" if candidate > prior else "decreased"
     return "changed"
 
 
@@ -205,16 +211,8 @@ def validate_baseline(
         raise ValueError(f"{label} Neotoma baseline_id does not match its content")
     for section in ("identity", "schemas", "counts", "input_artifacts"):
         parse_mapping(value.get(section), f"{label} {section}")
-    validate_baseline_counts(value, label)
-    validate_producer_fields(value, label)
-
-
-def optional_baseline_id(value: Mapping[str, object] | None) -> str | None:
-    if value is None:
-        return None
-    baseline_id = value.get("baseline_id")
-    return baseline_id if isinstance(baseline_id, str) else None
-
-
-def _is_integer(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
+    try:
+        baseline_state.validate_baseline_counts(value, label)
+        validate_producer_fields(value, label)
+    except ValueError as error:
+        raise baseline_state.InvalidBaselineState(str(error)) from error

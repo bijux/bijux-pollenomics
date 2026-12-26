@@ -106,6 +106,13 @@ def render_markdown(payload: Mapping[str, object]) -> str:
     refusals = payload.get("refusal_reasons")
     refusal_values = refusals if isinstance(refusals, list) else []
     refusal_text = ", ".join(str(value) for value in refusal_values) or "none"
+    errors = payload.get("validation_errors")
+    validation_text = ""
+    if isinstance(errors, Mapping):
+        validation_text = "".join(
+            f"- Invalid {name} baseline: `{str(reason).replace(chr(10), ' ').replace(chr(13), ' ').replace('`', '')}`\n"
+            for name, reason in sorted(errors.items())
+        )
     return f"""# Neotoma refresh review
 
 This generated review compares a retained governed baseline with the current candidate. It records drift but does not authorize replacing a changed baseline.
@@ -115,7 +122,7 @@ This generated review compares a retained governed baseline with the current can
 - Changes: `{payload.get("change_count", 0)}`
 - Unexplained changes: `{payload.get("unexplained_change_count", 0)}`
 - Refusal reasons: `{refusal_text}`
-- Baseline update permitted by this automated check: `{str(payload.get("baseline_update_permitted", False)).lower()}`
+{validation_text}- Baseline update permitted by this automated check: `{str(payload.get("baseline_update_permitted", False)).lower()}`
 
 | Change | Prior | Candidate | Explanation |
 | --- | --- | --- | --- |
