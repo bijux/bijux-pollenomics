@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -9,7 +10,7 @@ from bijux_pollenomics_dev.source_completion.svar_population.screening import (
 )
 
 
-def _fixture():
+def _fixture() -> tuple[list[list[Any]], list[dict[str, Any]], dict[str, Any]]:
     historic = [[0, "one", True], [1, "two", False], [2, "three", True]]
     selected = [{"lake_id": "one"}, {"lake_id": "three"}]
     account = {
