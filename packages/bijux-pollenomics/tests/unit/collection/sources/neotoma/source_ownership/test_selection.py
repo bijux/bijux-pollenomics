@@ -888,6 +888,9 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
         203: [_download(203, 30, 303)],
         204: [_download(204, 40, 304)],
     }
+    del batches[204][0]["site"]["collectionunit"]["dataset"]["samples"][0]["datum"][0][
+        "value"
+    ]
     accepted_samples = batches[202][0]["site"]["collectionunit"]["dataset"]["samples"]
     empty_sample = deepcopy(accepted_samples[0])
     empty_sample["sampleid"] = 1
@@ -947,14 +950,15 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
             row["dataset_id"],
             row["sample_id"],
             row["source_payload"]["taxonid"],
+            "value" in row["source_payload"],
             row["source_payload"].get("value"),
         )
         for row in observations
     } == {
-        ("neotoma:dataset:202", "neotoma:sample:9203", 1947, 0),
-        ("neotoma:dataset:202", "neotoma:sample:9203", 8000, 12.5),
-        ("neotoma:dataset:204", "neotoma:sample:9205", 1947, 0),
-        ("neotoma:dataset:204", "neotoma:sample:9205", 8000, 12.5),
+        ("neotoma:dataset:202", "neotoma:sample:9203", 1947, True, 0),
+        ("neotoma:dataset:202", "neotoma:sample:9203", 8000, True, 12.5),
+        ("neotoma:dataset:204", "neotoma:sample:9205", 1947, False, None),
+        ("neotoma:dataset:204", "neotoma:sample:9205", 8000, True, 12.5),
     }
     altered = json.loads(collection_report.raw_path.read_text())
     altered["rows"][0]["siteid"] = float(altered["rows"][0]["siteid"])
