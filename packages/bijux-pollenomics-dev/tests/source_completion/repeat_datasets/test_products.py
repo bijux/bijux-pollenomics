@@ -1,0 +1,85 @@
+"""Keep private overlap evidence legible, source-complete and non-overwriting."""
+
+import csv
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+from typing import Any
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
+from bijux_pollenomics_dev.source_completion.repeat_datasets import products
+
+
+def pair() -> dict[str, Any]:
+    return {
+        "site_id": "site:<unsafe>",
+        "first_dataset_id": "dataset:a",
+        "second_dataset_id": "dataset:b",
+        "decision": "unresolved_overlap_keep_separate",
+        "depth_unit_comparison": "source_depth_unit_not_recorded",
+        "horizons": [
+            {
+                "reported_depth": -2,
+                "first_sample_ids": ["sample:1", "sample:2"],
+                "second_sample_ids": ["sample:3"],
+                "literal_pollen_vectors_equal": None,
+            }
+        ],
+    }
+
+
+def test_csv_nested_null_and_signed_values_survive_roundtrip() -> None:
+    original = pair()
+    encoded = products.decision_csv([original]).decode()
+    decoded = next(csv.DictReader(io.StringIO(encoded)))
+    assert {key: json.loads(value) for key, value in decoded.items()} == original
+
+
+@pytest.mark.parametrize("prefix", ["=", "+", "-", "@", " \t-"])
+def test_formula_like_source_labels_are_refused(prefix: str) -> None:
+    row = pair()
+    row["site_id"] = prefix + "1+2"
+    with pytest.raises(ValueError, match="spreadsheet"):
+        products.decision_csv([row])
+
+
+def test_overlap_rendering_retains_ambiguous_ids_and_escapes_source_text() -> None:
+    raw = products.depth_overlap_svg([pair()])
+    document = ET.fromstring(raw)
+    text = " ".join(document.itertext())
+    assert all(identity in text for identity in ("sample:1", "sample:2", "sample:3"))
+    assert "unresolved comparison" in text and "not aligned physical horizons" in text
+    assert b"<unsafe>" not in raw and b"&lt;unsafe&gt;" in raw
+
+
+def test_private_bundle_is_hashed_and_existing_evidence_is_preserved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(
+        "bijux_pollenomics_dev.source_completion.repeat_datasets.products.subprocess.check_output",
+        lambda *a, **k: "revision\n",
+    )
+    product = {
+        "pairs": [pair()],
+        "selected_datasets": ["dataset:a", "dataset:b"],
+        "selected_samples": 3,
+        "register_sha256": "a" * 64,
+        "scientific_admission": "not established",
+    }
+    output = tmp_path / "artifacts/repeat-review"
+    products.publish(tmp_path, output, product, ["source comparison"])
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["selected_samples"] == 3
+    assert output.stat().st_mode & 0o077 == 0
+    before = {p.name: p.read_bytes() for p in output.iterdir()}
+    for name, digest in manifest["product_sha256"].items():
+        assert sha256((output / name).read_bytes()).hexdigest() == digest
+        assert (output / name).stat().st_mode & 0o077 == 0
+    with pytest.raises(ReportRebuildError, match="absent"):
+        products.publish(tmp_path, output, product, ["source comparison"])
+    assert {p.name: p.read_bytes() for p in output.iterdir()} == before
