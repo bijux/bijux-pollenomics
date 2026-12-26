@@ -29,10 +29,15 @@ def test_review_panels_are_derived_from_retained_authorities() -> None:
     svg = ET.fromstring(figure_bytes(document))
     content = " ".join(svg.itertext())
     assert "3 sites" in content and "228 samples" in content and "51 / 54" in content
-    assert "unavailable" in content and "increase" in content
+    assert "Unavailable bands: 1" in content
+    assert "unavailable: no fixed-recent cohort" in content
+    assert "increase" in content
     high = ET.fromstring(figure_bytes(document, "both_high"))
     high_content = " ".join(high.itertext())
     assert "Both endpoints high quality" in high_content
+    assert "Unavailable bands: 2" in high_content
+    assert "unavailable: no both-high endpoint cohort" in high_content
+    assert "unavailable: no fixed-recent cohort" not in high_content
     assert "-13.26" in high_content and "2 cells" in high_content
     assert high_content != content
 

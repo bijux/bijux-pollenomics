@@ -52,6 +52,12 @@ def figure_bytes(document: dict[str, Any], cohort: str = "fixed_recent") -> byte
         if cohort == "fixed_recent"
         else "Both endpoints high quality"
     )
+    missing_count = sum(band["status"] == "unavailable" for band in bands)
+    increase_count = sum(
+        band["open_land_change_pp"] is not None
+        and Decimal(band["open_land_change_pp"]) > 0
+        for band in bands
+    )
     text = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title description">',
         '<title id="title">Swedish pollen holdout and modeled grid change</title>',
@@ -60,7 +66,7 @@ def figure_bytes(document: dict[str, Any], cohort: str = "fixed_recent") -> byte
         f"{holdout['attempted_site_bins']} site-bins were scored and "
         f"{holdout['refused_site_bins']} refused. "
         "Five matched latitude bands report open-land and cereal change; "
-        "a missing band and an increase are labelled explicitly. "
+        f"Unavailable bands: {missing_count}; bands showing an increase: {increase_count}. "
         "Source and calculation details are in the adjacent caption record.</desc>",
         '<rect width="960" height="440" fill="white"/>',
         '<g fill="#172b39" font-family="sans-serif">',
@@ -77,7 +83,11 @@ def figure_bytes(document: dict[str, Any], cohort: str = "fixed_recent") -> byte
         y = 120 + index * 44
         label = f"{band['south_latitude']}–{band['north_latitude']}°N"
         if band["status"] == "unavailable":
-            detail = "unavailable: no fixed-recent cohort"
+            detail = (
+                "unavailable: no fixed-recent cohort"
+                if cohort == "fixed_recent"
+                else "unavailable: no both-high endpoint cohort"
+            )
         else:
             ol = Decimal(band["open_land_change_pp"])
             cereal = Decimal(band["cereal_change_pp"])
