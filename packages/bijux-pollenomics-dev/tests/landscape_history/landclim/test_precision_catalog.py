@@ -121,3 +121,33 @@ def test_same_directory_wrong_control_owner_is_refused(
     )
     with pytest.raises(ValueError, match="Precision control owner differs"):
         precision_catalog.build(root)
+
+
+def test_every_declared_class_has_source_qualified_units_and_components() -> None:
+    root = Path(__file__).resolve().parents[5]
+    result = precision_catalog.build(root)
+    declared = result["indexed_results"] + [
+        row
+        for row in result["additional_candidates"]
+        if row["result_class"] is not None
+    ]
+    assert len(declared) == 25
+    for row in declared:
+        assert row["units"]
+        assert row["precision_sources"][0]["path"] == row["entrypoint"]
+        assert all(
+            row[field] != "not_yet_assessed"
+            for field in precision_catalog.COMPONENT_FIELDS
+        )
+        assert all(
+            result["source_sha256"][source["path"]] == source["sha256"]
+            for source in row["precision_sources"]
+        )
+    observed = next(
+        row
+        for row in declared
+        if "/swedish-observed-site-profiles/" in row["entrypoint"]
+    )
+    assert "literal native measurement units" in observed["units"]
+    assert "no terrestrial percentage" in observed["numerical_approximation"]
+    assert "exact finite possibilities" in observed["numerical_approximation"]

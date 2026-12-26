@@ -249,6 +249,130 @@ ADDITIONAL_LIMITS = {
 }
 
 
+# Units refer to the retained result, not to an inferred vegetation estimand.
+RESULT_UNITS = {
+    **dict.fromkeys(
+        (
+            "reports/science/swedish-landscape-history/README.md",
+            "reports/science/swedish-landscape-history/represented-cells/README.md",
+            "reports/science/swedish-landscape-history/country-allocation/README.md",
+            "reports/science/swedish-landscape-history/atlas/README.md",
+            "reports/science/swedish-landscape-history/cell-histories/README.md",
+            "reports/science/swedish-landscape-history/joint-directions/README.md",
+            "reports/science/swedish-landscape-history/land-use-comparison/README.md",
+            "reports/science/swedish-landscape-history/contrast-calendar/README.md",
+            "reports/science/swedish-landscape-history/component-change/README.md",
+        ),
+        "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950",
+    ),
+    "reports/science/swedish-landscape-history/kk10-native/README.md": "native packed integers and decoded unit land-use fractions; source point labels in BP years",
+    "reports/science/swedish-landscape-history/temporal-support/README.md": "pollen modeled cover percent; KK10 unit-fraction point-label means; source-label counts and BP years, not inferred durations",
+    "reports/science/swedish-landscape-history/spatial-support/README.md": "square metres for areas/residuals; unit land-use fractions for means/allocation bounds",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "conditional cover/SE as fractions or explicitly converted percent/percentage points; covariance fraction squared",
+    "reports/science/swedish-landscape-history/turnover/README.md": "half-sum of absolute modeled changes and contrasts in percentage points; no area-conversion estimate",
+}
+
+ADDITIONAL_NUMERICS = {
+    "swedish-conditional-love": (
+        "cover/SE in conditional two-taxon fractions; covariance fraction squared; lambda dimensionless",
+        "Displayed decimals and approximate lambda endpoints are presentation precision; upstream source rounding is unquantified. Exact serialized endpoint residuals are distinguished from binary64 zero.",
+        "The account reports Decimal50 inverse/covariance checks and four finite-depth annulus-factor checks (maximum factor difference about 5.71e-12). Quadrature estimates are nonrigorous; exact rational identifiability checks do not enclose physical/model error.",
+        ("report.json", "identifiability.json", "source-proof.json"),
+    ),
+    "native-codetection": (
+        "integer sample/bin/taxon-pair/witness counts; reported NISP and Boolean relations, not pollen percentages",
+        "Integer finite-relation totals require no display-rounding interval; original measurement rounding/precision is not recovered.",
+        "Native source hashes and ownership are checked before the finite Lean witness/completion checks; decoding, bin assignment and executable identity are outside those proofs. No floating-point or biological error bound is inferred.",
+        (),
+    ),
+    "persistence": (
+        "MAE in observed 31-taxon pollen fractions; Hellinger dimensionless; conditional multinomial deviance/log scores dimensionless",
+        "Reader MAE decimals are rounded displays; original source rounding is unquantified and zero predicted support retains null deviance rather than smoothing.",
+        "The account reports a separate decimal comparison of the four means within1e-15 fraction units. Its Lean control checks bin/site-label separation, excluding score arithmetic and source parsing; no general numerical enclosure is established.",
+        (),
+    ),
+    "swedish-grouped-forward-development": (
+        "literal two-taxon pollen fractions; L1 fraction error and per-taxon error in percentage points; squared error fraction squared; multinomial negative log likelihood dimensionless",
+        "Tabulated L1/per-taxon losses are rounded displays; saved score/source rounding has no certified enclosure.",
+        "The account reports Decimal50/exact-integer checks of 1,890 saved scores (maximum discrepancy 1.1833e-11, tolerance 2e-9 absolute+2e-10 relative) and a separate prediction equation check. These case-specific tolerances are not confidence levels or a general physical/numerical bound.",
+        ("report.json", "source-proof.json"),
+    ),
+    "swedish-native-chronology-contrast": (
+        "conditional two-taxon cover fractions; displayed changes/SE in percentage points; covariance in squared cover fractions; native BP ages in years",
+        "Displayed extrema/SE are rounded; upstream age/count/PPE precision is not established by the serialized digits.",
+        "The retained comparison reports Decimal50 discrepancies below 2.04e-16 for cover/contrast checks at 2e-13 tolerance. The distinct joint aliquot scenario reports covariance discrepancy below 1.15e-18; neither is a global rounding enclosure or a chronology-error model.",
+        ("report.json", "paired-uncertainty.json", "paired-uncertainty-source.json"),
+    ),
+    "swedish-observed-common-panel": (
+        "two-taxon panel cover/SE in fractions; within-result covariance fraction squared; displayed panel changes in percentage points; physical response in its retained model units",
+        "Reader fractions are rounded for display; source input rounding is unquantified and published 31-taxon percentage-point units are kept distinct from normalized two-taxon fractions.",
+        "The account reports Decimal50 cover/covariance discrepancies up to 2.220446049250313e-16/1.3877787807814457e-17 and 150 independent factor tuples with maximum difference 1.4675954895793097e-11. Factor/convergence diagnostics are nonrigorous, not certified enclosures.",
+        (
+            "report.json",
+            "physical-factor-qualification.json",
+            "published-model-comparison.json",
+        ),
+    ),
+    "swedish-observed-lake-panels": (
+        "two-taxon cover/SE in fractions; covariance fraction squared; panel ratios dimensionless; stated changes percentage points",
+        "Reader fractions are rounded displays; the exact 1-q complement used by the separate Gram scenario is distinct from independently serialized floating-point complements. Source rounding is unquantified.",
+        "The account reports Decimal50 cover/covariance differences up to 2.220446049250313e-16/6.938893903907228e-18 and 284 factor tuples with maximum difference 7.875591845341035e-11. The separate shared-PPE check uses 1e-12 fraction-squared consistency tolerance, not a certified numerical/physical enclosure.",
+        (
+            "report.json",
+            "physical-factor-qualification.json",
+            "published-model-comparison.json",
+        ),
+    ),
+    "swedish-parameter-transfer-scenarios": (
+        "conditional mapped-panel cover/SE in fractions; covariance fraction squared; count-mass coverage percent and scenario changes percentage points; NISP counts",
+        "Displayed count-coverage and scenario changes are rounded; source measurement/parameter rounding is not quantified by byte-identical writer reproduction.",
+        "The reader reports selected independent scalar differences 3.33e-16 for ratios, 1.735e-18 counting covariance and 1.084e-19 PPE covariance; 300 physical tuples differ by at most 1.5019e-11. Selected scalar checks are not all-profile independent covariance checks; quadrature diagnostics do not enclose physical error.",
+        (
+            "report.json",
+            "execution/independent-source-mask-review.json",
+            "execution/independent-physical-response-review.json",
+        ),
+    ),
+    "swedish-static-basin-scenarios": (
+        "direct/corrected taxon-panel fractions; displayed cover percent, SE/changes percentage points; covariance fraction squared; reported pollen NISP counts",
+        "The reader's example percentages and SE are rounded; raw measurement and parameter precision are not established by those digits.",
+        "The account reports 385 scalar inverse/count/PPE controls, 77 zero-PPE controls and 55 physical factors with maximum discrepancy 7.50e-11. Native-R comparison tolerances 1e-8 absolute/2e-12 relative are consistency thresholds, not global error bounds or confidence levels.",
+        ("report.json", "execution/independent-math-review.json"),
+    ),
+    "agricultural-indicators": (
+        "modeled cover percent, changes percentage points; spatial extrema in cover percent; BP windows in years",
+        "Displayed two-decimal endpoints are rounded summaries; original source rounding is unquantified. Same-cell cereal extrema, not independently summed component extrema, retain the actual grouped support.",
+        "The reader reports an independent archive reconciliation of 2,250 rows, six metrics and 650 dispositions plus byte-identical export replay; it supplies no general numerical-error enclosure or regional covariance.",
+        ("result.json", "independent-check.json", "protocol.json"),
+    ),
+    "swedish-observed-site-profiles": (
+        "literal native measurement units and exact decimal tokens; integer-NISP eligibility separate; source depth midpoint centimetres; native record/sample/window counts and logical completion fractions",
+        "Native decimal tokens are preserved; original measurement precision is unrecovered. Scatter coordinates and labels are display approximations without a scientific rounding bound; missing cells are never measured zeros.",
+        "The reader reports identity/token/state reconciliation of 170,036 source occurrences and pinned historical witness accounting. Logical sample/window completion bounds are exact finite possibilities, not occurrence probabilities; no terrestrial percentage, cover, chronology or numerical model-error interval is inferred.",
+        (),
+    ),
+}
+
+
+def _qualify_result(root: Path, entry: dict[str, Any], sources: dict[str, str]) -> None:
+    relative = str(entry["entrypoint"])
+    directory = Path(relative).parent
+    records = [relative]
+    if relative in RESULT_UNITS:
+        entry["units"] = RESULT_UNITS[relative]
+    else:
+        units, rounding, numerical, products = ADDITIONAL_NUMERICS[directory.name]
+        entry.update(units=units, rounding=rounding, numerical_approximation=numerical)
+        records.extend((directory / name).as_posix() for name in products)
+    entry["precision_sources"] = []
+    for name in records:
+        sources[name] = _digest(root / name)
+        entry["precision_sources"].append({"path": name, "sha256": sources[name]})
+    entry["assessment_scope"] = (
+        "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle"
+    )
+
+
 def _digest(path: Path) -> str:
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Missing or unsafe catalog source: {path}")
@@ -360,6 +484,7 @@ def build(repository: Path) -> dict[str, Any]:
         elif relative in ACCOUNT_LIMITS:
             entry.update(ACCOUNT_LIMITS[relative])
             entry["precision_review"] = "documented_account_limits_only"
+        _qualify_result(root, entry, sources)
         entries.append(entry)
     if seen != set(CLASSES) | set(EVIDENCE_INDEX):
         raise ValueError("Indexed result identities changed; review catalog")
@@ -408,6 +533,16 @@ def build(repository: Path) -> dict[str, Any]:
         if path in ADDITIONAL_LIMITS:
             entry.update(ADDITIONAL_LIMITS[path])
             entry["precision_review"] = "documented_account_limits_only"
+        if path.endswith("/swedish-observed-site-profiles/README.md"):
+            entry.update(
+                result_class="native-depth observed pollen and conditional historical endpoint accounting",
+                precision_review="documented_account_limits_only",
+                sampling_uncertainty="not estimated; native record counts and logical completion bounds are not independent sampling probabilities",
+                scientific_uncertainty="terrestrial denominator, reviewed cereal/open-land classes, approved chronologies and calendar recurrence remain unestablished",
+                model_scenarios="unreviewed pinned historical lookup and source-point windows remain separate from depth evidence",
+            )
+        if entry["result_class"] is not None:
+            _qualify_result(root, entry, sources)
         extra.append(entry)
     candidate = acceptance_error.candidate_account()
     numerical = precision_controls.numerical_controls()
