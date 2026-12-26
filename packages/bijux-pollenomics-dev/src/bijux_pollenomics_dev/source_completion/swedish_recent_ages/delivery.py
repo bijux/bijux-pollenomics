@@ -166,8 +166,12 @@ def deliver(
         ),
         cereal_observations=scenario["literal_cereal_observations"],
     )
+    if not isinstance(capture.get("transfer"), dict):
+        raise ValueError("Transfer source reconciliation is unavailable")
     files = {
-        "recent-extension.csv": recent_extension_csv(capture["review"]),
+        "recent-extension.csv": recent_extension_csv(
+            capture["review"], transfer=capture["transfer"]
+        ),
         "endpoint-shifts.svg": svg,
         "signed-frame.json": _json(capture),
         "endpoint-scenario.json": _json(scenario),

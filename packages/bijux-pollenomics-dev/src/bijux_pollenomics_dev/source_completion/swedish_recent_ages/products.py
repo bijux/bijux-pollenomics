@@ -17,6 +17,7 @@ _FIELDS = (
     "screen_status",
     "site_loss",
     "screen_reason_codes",
+    "transfer_role",
     "claim_id",
     "chronology_id",
     "route",
@@ -57,7 +58,9 @@ def _number(value: object) -> int | float | str:
     return value
 
 
-def recent_extension_csv(review: dict[str, Any]) -> bytes:
+def recent_extension_csv(
+    review: dict[str, Any], *, transfer: dict[str, Any] | None = None
+) -> bytes:
     """Render authorized source-claim rows, preserving explicit missing bounds.
 
     This formatter is not an authority check; only a source-gated transaction
@@ -74,6 +77,24 @@ def recent_extension_csv(review: dict[str, Any]) -> bytes:
     samples = review.get("samples")
     if not isinstance(samples, list):
         raise ValueError("Recent review sample population is unavailable")
+    transfer_claims: set[str] = set()
+    if transfer is not None:
+        sites = transfer.get("sites")
+        if not isinstance(sites, list):
+            raise ValueError("Transfer source leads are unavailable")
+        for site in sites:
+            if not isinstance(site, dict) or not isinstance(
+                site.get("signed_claims"), list
+            ):
+                raise ValueError("Transfer source lead population is invalid")
+            for lead in site["signed_claims"]:
+                if (
+                    not isinstance(lead, dict)
+                    or not isinstance(lead.get("claim_id"), str)
+                    or lead["claim_id"] in transfer_claims
+                ):
+                    raise ValueError("Transfer source lead identity is invalid")
+                transfer_claims.add(lead["claim_id"])
     output = StringIO(newline="")
     writer = csv.writer(output, lineterminator="\n")
     writer.writerow(_FIELDS)
@@ -111,6 +132,9 @@ def recent_extension_csv(review: dict[str, Any]) -> bytes:
                 _text(sample.get("screen_status")),
                 _text(sample.get("site_loss")),
                 ";".join(_text(reason) for reason in reasons),
+                "signed_transfer_lead"
+                if identity in transfer_claims
+                else "other_source_claim",
                 identity,
                 _text(claim.get("chronology_id")),
                 _text(sample.get("route")),
@@ -131,6 +155,8 @@ def recent_extension_csv(review: dict[str, Any]) -> bytes:
             writer.writerow(values)
     if len(claim_ids) != review.get("negative_claim_rows"):
         raise ValueError("Recent review claim count differs")
+    if not transfer_claims.issubset(claim_ids):
+        raise ValueError("Transfer source leads differ from the recent review")
     return output.getvalue().encode("utf-8")
 
 

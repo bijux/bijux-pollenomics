@@ -31,7 +31,8 @@ ends at 100 BP.
 
 The private bundle contains `recent-extension.csv`, `endpoint-shifts.svg`,
 `signed-frame.json`, `endpoint-scenario.json` and `manifest.json`. The CSV
-retains source owners, point and interval support, screen reasons, collection
+retains source owners, point and interval support, screen reasons, the five
+signed transfer leads, collection
 year posture and explicit non-admission. The SVG labels literal source
 `Poaceae (Cerealia-type)` pollen NISP counts, not a terrestrial denominator.
 The source and authority records in the bundle are private; their presence here
@@ -66,7 +67,7 @@ with mode-0600 files; it refuses replacement. The manifest records the exact
 checkout revision, source snapshot, input pins, authority records and output
 hashes. A checkout revision alone does not authenticate the executing Python
 environment or the original source acquisition. The verified retained-frame CSV has SHA-256
-`4bc1156aa5e10330b9fa621ddb10cfd675d36b51453617e777242e7051e646bd`;
+`99e73c1a9629f1f487d880d2818b71fcbf7b53b9562260af645f30300d33253e`;
 the endpoint SVG has SHA-256
 `33f52b70b4b4d1eb29705fb49b9c6c29e86e0c19c5343b41a4185d4ecbad99c0`.
 Later source editions require their own reconciliation and product hashes.

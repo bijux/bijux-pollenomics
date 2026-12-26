@@ -55,6 +55,20 @@ def test_csv_keeps_signed_points_missing_bounds_and_no_grant_claim() -> None:
         "caller_must_verify_scoped_use"
     }
     assert {row["scientific_admission"] for row in rows} == {"not_admitted"}
+    transfer = {"sites": [{"signed_claims": [{"claim_id": "c1"}]}]}
+    rows = list(
+        csv.DictReader(
+            StringIO(recent_extension_csv(review, transfer=transfer).decode())
+        )
+    )
+    assert [row["transfer_role"] for row in rows] == [
+        "signed_transfer_lead",
+        "other_source_claim",
+    ]
+    with pytest.raises(ValueError, match="differ from the recent review"):
+        recent_extension_csv(
+            review, transfer={"sites": [{"signed_claims": [{"claim_id": "missing"}]}]}
+        )
     changed = deepcopy(review)
     changed["samples"][0]["site_id"] = "=malicious()"
     with pytest.raises(ValueError, match="Unsafe spreadsheet"):
