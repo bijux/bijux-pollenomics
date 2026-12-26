@@ -52,6 +52,40 @@ source dates as lake chronology, WFS parity, rights, qualified human review
 and ranking remain unqualified. The current ranked-candidate count stays zero.
 This authored evidence retention adds no new native execution claim.
 
+## Screening comparison on the retained export
+
+The [screening comparison](screen-comparison.json) replays the historical
+candidate-screening producer at commit `297fee2b1e204b30868dddb8464e5e2887c10c56`
+and the current occurrence-accounting owner on the same identified normalized
+export. Of 40,565 features, both select the same 40,523 ordered native identities
+and refuse the same 42 indexed occurrences; the current owner records each
+refusal as an empty name. This explains the 42-row difference for this export
+under those two screening rules. The comparison keeps native identifiers and
+geometry private and publishes only aggregate counts.
+
+The historical review's exact input and excluded IDs are still unidentified.
+Matching counts or screening behavior does not establish that it used this
+export, and the 42 current refusals are not a recovered historical omission
+list. The export is a retained normalized source, not an authenticated original
+WFS capture or a national lake census. Rights, geometry validity, source search
+and suitability for sampling or reconstruction remain separate decisions.
+
+With the governed private source available, reproduce the aggregate under the
+repository's Python environment, replacing `$SVAR_EXPORT` with the local source
+file and using a new output path:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
+  python -m bijux_pollenomics_dev.source_completion.svar_population.replay \
+  --repository . --source "$SVAR_EXPORT" \
+  --source-sha256 d9a1943d1a35e7ab6d48e06156fef625e7c62c8bc410cecf9d8f592ccb07dfd8 \
+  --output artifacts/svar-screen-population-comparison.json
+```
+
+The owner rechecks the source and named code files sequentially; this is not an
+atomic snapshot or an attestation of the executing Python environment. A caller
+must independently establish source access and permitted use.
+
 ## Provider identity and rights
 
 On 1 October 2026, the still reachable [SMHI SVAR WFS endpoint](https://vattenwebb.smhi.se/svarwebb/svar.map?SERVICE=WFS&REQUEST=GetCapabilities)
@@ -156,8 +190,10 @@ acquisition date. The measured 40,565-feature census and its 99 subset joins
 remain reusable evidence; they do not supply the historical 40,523 IDs.
 The next provider clarification needs this honest provenance inventory,
 the `_3` and identity rules, exact-layer terms and a supported route with
-comparable coverage. The arithmetic difference of 42 remains unexplained; zero
-ranked candidates and all existing field decisions remain unchanged.
+comparable coverage. The historical difference remains unresolved because the
+review input is unknown; the retained export yields 42 empty-name exclusions
+under both screens. Zero ranked candidates and existing field decisions remain
+unchanged.
 
 To replay the byte and refusal checks, supply the private source-store root and
 write a disposable receipt under `artifacts/`, then compare the resulting JSON
