@@ -19,10 +19,10 @@ sites. Source membership is not a country decision. All samples remain in
 occurrences. Multiple archive representations and repeated determinations are
 not thereby independent biological observations.
 
-The current count-purpose replay permits 102 datasets, 5,712 samples and
+Current-public correspondence alone permits 102 datasets, 5,712 samples and
 165,254 numeric observation occurrences. Four current-empty public responses
 (dataset IDs 53969, 53970, 54004 and 54005) leave 214 samples and 4,782
-observation identity rows blocked. Their numeric values, units, specimen labels,
+observation identity rows blocked. In that witness their numeric values, units, specimen labels,
 payloads and derived sums are not materialized; unknown counts are null rather
 than zero. The permitted numeric partition is 127,438 native pollen-labelled
 integer candidates, 295 digitized candidates, 34,301 non-pollen or
@@ -32,10 +32,20 @@ Observed counts do not require a chronology, radius, PPE or model-admission
 decision. Retained screen status is historical metadata; this producer does
 not rerun that screen to authorize or select observed counts.
 
-### Historical complete-frame regression evidence
+A separately reviewed historical route binds both dated DataCite DOI records
+for each of those four native dataset IDs. The records identify version 1.0,
+CC BY 4.0 and the native landing pages before the declared 2026 source snapshot.
+With those exact records supplied, all 106 retained datasets, 5,926 samples and
+170,036 observations pass the count-purpose source-use boundary. Both the
+102-source witness and the full-frame replay are retained independently.
+Historical licence coverage does not establish a current API download, original
+HTTP authenticity or a version field missing from the retained payload. An
+applicable reviewer refusal prevents historical fallback.
 
-Before the per-source use boundary, the retained baseline audit reconciled the
-Swedish-assigned partition of 162,683 observations to 159,337
+### Licensed complete-frame regression reconciliation
+
+The full source-use-qualified replay reconciles the Swedish-assigned partition
+of 162,683 observations to 159,337
 integer count candidates and 3,346 refusals. Of those candidates, 125,067 have
 agreeing pollen specimen labels: 108,167 belong to the 5,011 preliminary
 screen candidates and 16,900 remain outside that screen. The passing partition
@@ -44,7 +54,7 @@ observation rows, not numbers of grains, admitted LRA samples or recovered
 original counts. Other source units, including volume, concentration and
 influx, remain separate and never become count totals through unit conversion.
 
-In that historical complete-frame audit, the exclusive categories were 130,380 native
+In the complete-frame replay, the exclusive categories are 130,380 native
 pollen-labelled integer candidates, 295 digitized candidates, 35,855
 non-pollen or unresolved-element count candidates, and 3,506 actual-reader
 refusals. These sum to 170,036. The retained screen marks 5,090 register
@@ -53,12 +63,13 @@ is recorded separately from a current source-reader replay.
 
 ## Fractional values and original sums
 
-The historical complete-frame audit reported 204 fractional pollen `NISP` rows on
+The complete-frame replay checks 204 fractional pollen `NISP` rows on
 171 screened samples, in datasets 53966, 54003, 54004 and 54005. Their exact
 decimal spellings and rational residues remain attached to the native source
-locators. The guarded replay freshly identifies fractional pollen on 97
-permitted samples. It does not claim a fresh independent reconstruction of
-the full 204-row/171-sample target while four sources remain blocked.
+locators. The current-public-only witness has 97 affected samples; the
+separately licensed historical sources restore the full 171-sample frame.
+Omitting or failing that historical authority leaves the affected numeric
+fields blocked rather than forcing the frozen regression totals.
 Fractions are not rounded into the integer panel. Source-value totals,
 integer-candidate totals and excluded fractional source values are reported
 per exact unit and sample. Their difference quantifies reported source values;
@@ -112,17 +123,28 @@ require four separately recorded per-source publisher grants under the reviewed
 CC BY 4.0 policy. The manifest retains those authorities, exact source revisions,
 capture pins and attribution conditions; applicable reviewer refusals take
 precedence. Public availability alone does not establish correspondence to a
-retained source. The four uncorroborated contents remain unresolved. No coordinate,
+retained source. The four current downloads remain unavailable despite their
+separately qualified historical licences. No coordinate,
 public-release or scientific-admission permission follows from this product.
 The producer writes only a new directory under ignored repository `artifacts/`,
 mode 0700, with mode 0600 peers, and refuses replacement or output outside that
-boundary. Original method-note fields await their separately scoped metadata
-boundary; they cannot be imported through a datum-only count grant.
+boundary. Attribution, literal method notes and sample depth/thickness/support
+fields pass a separate metadata analysis/internal/derivative/export boundary.
+Their current fields must match the retained source, or the source must have the
+reviewed historical licence basis. Original notes and DOI attribution are retained
+in the constraints; sample support preserves absent versus explicitly null
+fields. No default depth unit, chronology or coordinate is inferred. A metadata
+refusal does not suppress independently permitted observed counts. Whitelisted
+source text is not anonymised or approved for public release.
 
 Set `NEOTOMA_RAW`, `NEOTOMA_RELATIONAL`, `SWEDISH_REGISTER` and `REGISTER_SHA`
 to the separately retained, identified inputs. Also provide the reviewed policy,
 independently pinned capture receipt and per-ID current response directory as
 `NEOTOMA_POLICY`, `PUBLIC_CAPTURE`, `CAPTURE_SHA` and `PUBLIC_RESPONSES`.
+For the reviewed historical route, `HISTORICAL_DOI_RECORDS` names the directory
+containing both pinned `datacite-<native-dataset-id>-<0|1>.json` files for each
+of the four datasets. This optional route is a bounded reviewed edition, not an
+automatic licence inference for arbitrary missing downloads.
 From a locked source-register
 environment at the repository root:
 
@@ -135,6 +157,7 @@ uv run --frozen --package bijux-pollenomics-dev --extra source-register python -
   --retained-screen docs/report/source-relations/neotoma/pollen-screen/report.json \
   --policy "$NEOTOMA_POLICY" --capture-receipt "$PUBLIC_CAPTURE" \
   --trusted-capture-sha256 "$CAPTURE_SHA" --public-responses "$PUBLIC_RESPONSES" \
+  --historical-records "$HISTORICAL_DOI_RECORDS" \
   --output artifacts/swedish-counts/count-balance
 ```
 
