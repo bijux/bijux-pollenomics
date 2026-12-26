@@ -33,6 +33,7 @@ def test_published_layers_replay_and_detect_tampering() -> None:
             "native_windows": 25,
             "site_metadata_records": 2,
         }
+        assert "unresolved" in manifest["independent_validation"]
         assert manifest["layers"]["kk10"]["status"] == "unavailable"
         assert manifest["layers"]["waterbodies"]["status"] == "unavailable"
         assert manifest["layers"]["local_fits"]["status"] == "unavailable"

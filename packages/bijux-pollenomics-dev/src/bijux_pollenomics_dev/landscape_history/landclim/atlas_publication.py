@@ -95,6 +95,7 @@ def publish(repository: Path, destination: Path) -> None:
         "source_revision": _source_revision(root),
         "source_sha256": frames["sources"],
         "owner_sha256": owners,
+        "independent_validation": "unresolved: point pollen and modeled grid may share source observations",
         "age_unit": "calibrated years BP relative to 1950; point and window supports distinct",
         "coordinates": "OGC:CRS84 longitude, latitude in decimal degrees",
         "grid_unit": "modeled percentage cover; change in percentage points",

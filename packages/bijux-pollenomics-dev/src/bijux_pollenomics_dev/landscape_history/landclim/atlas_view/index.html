@@ -15,7 +15,8 @@
 <label>Grid metric <select id="metric"><option value="open_land">Modeled open land</option><option value="cereals">Modeled cereals</option><option value="change">Open-land change from the next older window</option><option value="coverage">Availability</option></select></label>
 <label>Source quality <select id="quality"><option value="all">All represented cells</option><option value="high">High quality only</option></select></label>
 <fieldset><legend>Evidence layers</legend><label><input type="checkbox" id="show-grids" checked> Published modeled grids</label> <label><input type="checkbox" id="show-sites" checked> Source site metadata</label> <label><input type="checkbox" disabled> Waterbody geometry: unavailable</label> <label><input type="checkbox" disabled> Qualified local fits: unavailable</label></fieldset>
-<p id="support" aria-live="polite"></p><p id="comparison">KK10 comparison unavailable: source identity, coastal denominator and matched time support have not been qualified.</p>
+<p id="support" aria-live="polite"></p>
+<p id="evidence-lineage">Evidence lineage unresolved: the pollen point and modeled REVEALS grid may share source observations. Their presence together is not independent validation.</p><p id="comparison">KK10 comparison unavailable: source identity, coastal denominator and matched time support have not been qualified.</p>
 <p><strong>Legend:</strong> numeric values are percent modeled cover; change is percentage points. Pale gray hatch indicates unavailable; pale yellow indicates zero, teal indicates a positive cover value, purple indicates a negative change.</p>
 </section>
 <section aria-labelledby="features"><h2 id="features">Select an evidence record</h2><p>Use Tab and the arrow keys to select a grid or site. The selected source period is retained when switching records.</p>
