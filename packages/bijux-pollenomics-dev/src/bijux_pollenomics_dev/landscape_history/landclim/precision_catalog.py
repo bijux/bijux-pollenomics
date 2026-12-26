@@ -34,6 +34,39 @@ CLASSES = {
 }
 PATTERN = re.compile(r"^- \[([^]]+)\]\(([^)]+)\)")
 
+# These statements summarize the linked account, not an independent numerical
+# certificate or a claim that every output in the account has been audited.
+ACCOUNT_LIMITS = {
+    "reports/science/swedish-landscape-history/country-allocation/README.md": {
+        "rounding": "reported range endpoints are rounded outward; source rounding is not quantified",
+        "numerical_approximation": "exact fractions after binary64 polygon areas; no geometric error bound is established",
+        "sampling_uncertainty": "allocation ranges are not sampling intervals",
+        "scientific_uncertainty": "source and boundary uncertainty are not quantified",
+        "model_scenarios": "older and younger within-cell allocations vary independently; marginal extrema are not jointly asserted",
+    },
+    "reports/science/swedish-landscape-history/joint-directions/README.md": {
+        "rounding": "0.001 percentage-point small-change threshold is a scenario, not source precision",
+        "numerical_approximation": "signs use retained source values; a general numerical error bound is not established",
+        "sampling_uncertainty": "joint endpoint and component uncertainty is unavailable",
+        "scientific_uncertainty": "independent matched vegetation evidence is unavailable",
+        "model_scenarios": "small-change threshold is an unweighted sensitivity",
+    },
+    "reports/science/swedish-landscape-history/spatial-support/README.md": {
+        "rounding": "source rounding is not quantified in this account",
+        "numerical_approximation": "administrative area residual is a numerical reconciliation, not a geometric error bound",
+        "sampling_uncertainty": "not assessed for the spatial balance",
+        "scientific_uncertainty": "native datum, shoreline and terrestrial mask remain unqualified",
+        "model_scenarios": "inferred native edges and administrative intersections are conditional geometry assumptions",
+    },
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": {
+        "rounding": "the retained rounded host table is compared within 0.000501 percentage points",
+        "numerical_approximation": "case-specific rational comparison and tolerance; not a general floating-point error proof",
+        "sampling_uncertainty": "not assessed by the arithmetic comparison",
+        "scientific_uncertainty": "chronology, physical transport and ecological applicability remain conditional",
+        "model_scenarios": "one-percent weight boxes are deterministic sensitivities, not empirical intervals",
+    },
+}
+
 
 def _digest(path: Path) -> str:
     if path.is_symlink() or not path.is_file():
@@ -88,6 +121,9 @@ def build(repository: Path) -> dict[str, Any]:
             entry["sampling_uncertainty"] = "unavailable for the component summaries"
             entry["scientific_uncertainty"] = "unquantified"
             entry["model_scenarios"] = "unweighted cohort and omission sensitivities"
+        elif relative in ACCOUNT_LIMITS:
+            entry.update(ACCOUNT_LIMITS[relative])
+            entry["precision_review"] = "documented_account_limits_only"
         entries.append(entry)
     if seen != set(CLASSES):
         raise ValueError("Indexed result identities changed; review catalog")

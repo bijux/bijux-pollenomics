@@ -67,13 +67,13 @@
     {
       "entrypoint": "reports/science/swedish-landscape-history/country-allocation/README.md",
       "index_label": "Country-boundary allocation ranges",
-      "model_scenarios": "not_yet_assessed",
-      "numerical_approximation": "not_yet_assessed",
-      "precision_review": "not_yet_assessed",
+      "model_scenarios": "older and younger within-cell allocations vary independently; marginal extrema are not jointly asserted",
+      "numerical_approximation": "exact fractions after binary64 polygon areas; no geometric error bound is established",
+      "precision_review": "documented_account_limits_only",
       "result_class": "country-intersection allocation bounds",
-      "rounding": "not_yet_assessed",
-      "sampling_uncertainty": "not_yet_assessed",
-      "scientific_uncertainty": "not_yet_assessed"
+      "rounding": "reported range endpoints are rounded outward; source rounding is not quantified",
+      "sampling_uncertainty": "allocation ranges are not sampling intervals",
+      "scientific_uncertainty": "source and boundary uncertainty are not quantified"
     },
     {
       "entrypoint": "reports/science/swedish-landscape-history/atlas/README.md",
@@ -100,13 +100,13 @@
     {
       "entrypoint": "reports/science/swedish-landscape-history/joint-directions/README.md",
       "index_label": "Paired open-land and cereal directions",
-      "model_scenarios": "not_yet_assessed",
-      "numerical_approximation": "not_yet_assessed",
-      "precision_review": "not_yet_assessed",
+      "model_scenarios": "small-change threshold is an unweighted sensitivity",
+      "numerical_approximation": "signs use retained source values; a general numerical error bound is not established",
+      "precision_review": "documented_account_limits_only",
       "result_class": "paired component directions",
-      "rounding": "not_yet_assessed",
-      "sampling_uncertainty": "not_yet_assessed",
-      "scientific_uncertainty": "not_yet_assessed"
+      "rounding": "0.001 percentage-point small-change threshold is a scenario, not source precision",
+      "sampling_uncertainty": "joint endpoint and component uncertainty is unavailable",
+      "scientific_uncertainty": "independent matched vegetation evidence is unavailable"
     },
     {
       "entrypoint": "reports/science/swedish-landscape-history/kk10-native/README.md",
@@ -133,13 +133,13 @@
     {
       "entrypoint": "reports/science/swedish-landscape-history/spatial-support/README.md",
       "index_label": "Native spatial support",
-      "model_scenarios": "not_yet_assessed",
-      "numerical_approximation": "not_yet_assessed",
-      "precision_review": "not_yet_assessed",
+      "model_scenarios": "inferred native edges and administrative intersections are conditional geometry assumptions",
+      "numerical_approximation": "administrative area residual is a numerical reconciliation, not a geometric error bound",
+      "precision_review": "documented_account_limits_only",
       "result_class": "native spatial support balances",
-      "rounding": "not_yet_assessed",
-      "sampling_uncertainty": "not_yet_assessed",
-      "scientific_uncertainty": "not_yet_assessed"
+      "rounding": "source rounding is not quantified in this account",
+      "sampling_uncertainty": "not assessed for the spatial balance",
+      "scientific_uncertainty": "native datum, shoreline and terrestrial mask remain unqualified"
     },
     {
       "entrypoint": "reports/science/swedish-landscape-history/contrast-calendar/README.md",
@@ -166,13 +166,13 @@
     {
       "entrypoint": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
       "index_label": "Source-qualified regional operator comparison",
-      "model_scenarios": "not_yet_assessed",
-      "numerical_approximation": "not_yet_assessed",
-      "precision_review": "not_yet_assessed",
+      "model_scenarios": "one-percent weight boxes are deterministic sensitivities, not empirical intervals",
+      "numerical_approximation": "case-specific rational comparison and tolerance; not a general floating-point error proof",
+      "precision_review": "documented_account_limits_only",
       "result_class": "regional operator comparison",
-      "rounding": "not_yet_assessed",
-      "sampling_uncertainty": "not_yet_assessed",
-      "scientific_uncertainty": "not_yet_assessed"
+      "rounding": "the retained rounded host table is compared within 0.000501 percentage points",
+      "sampling_uncertainty": "not assessed by the arithmetic comparison",
+      "scientific_uncertainty": "chronology, physical transport and ecological applicability remain conditional"
     },
     {
       "entrypoint": "reports/science/swedish-landscape-history/turnover/README.md",
@@ -199,7 +199,7 @@
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "ab122373ab0a356816027b41c47241d88d9a7094e4997448bcf383ab1079875b",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "ff60f70f9d8b874ad03cf0d7481eb6fb04af18c599274591995c67c7e9b41c3d",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
@@ -215,6 +215,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "fbc9a9f5e68de5e409e5e90dd84d459d2a7f84fd582e3a72a2defca1db100bb6"
+    "reports/science/swedish-landscape-results/README.md": "e42f59f717430131d07a9a16e863cc7c1f8208fe07e91fcd6b87416bcfe37d4d"
   }
 }
