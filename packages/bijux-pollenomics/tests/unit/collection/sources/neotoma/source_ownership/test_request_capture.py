@@ -119,3 +119,21 @@ def test_decoded_response_can_be_retained_before_strict_admission():
     assert unadmitted == [row]
     with pytest.raises(ValueError, match="Neotoma"):
         fetch_neotoma_dataset_download_row(201, **options)
+
+
+def test_response_batches_preserve_request_association_and_every_occurrence():
+    from bijux_pollenomics.collection.sources.neotoma.client import (
+        fetch_neotoma_dataset_responses,
+    )
+
+    first = download_row(202)
+    second = download_row(202)
+    rows = {201: [first, second], 202: []}
+    result = fetch_neotoma_dataset_responses(
+        [202, 201],
+        download_workers=2,
+        fetch_response_fn=lambda identity: rows[identity],
+    )
+    assert result == rows
+    assert request_capture(201, result[201])["coverage_status"] == "conflict"
+    assert request_capture(202, result[202])["coverage_status"] == "unresolved"

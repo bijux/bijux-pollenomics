@@ -24,6 +24,7 @@ __all__ = [
     "fetch_neotoma_dataset_download_row",
     "fetch_neotoma_dataset_download_rows",
     "fetch_neotoma_dataset_response",
+    "fetch_neotoma_dataset_responses",
     "fetch_neotoma_dataset_inventory_rows",
     "fetch_neotoma_json",
     "neotoma_download_dataset_id",
@@ -136,15 +137,16 @@ def fetch_neotoma_dataset_inventory_rows(
     return rows
 
 
-def fetch_neotoma_dataset_download_rows(
+def _fetch_neotoma_response_batches(
     dataset_ids: Iterable[int],
     *,
     download_workers: int,
     fetch_neotoma_dataset_download_row_fn: Callable[[int], list[dict[str, object]]],
     validate_neotoma_download_coverage_fn: Callable[
         [Iterable[int], Iterable[dict[str, object]]], None
-    ],
-) -> list[dict[str, object]]:
+    ]
+    | None,
+) -> dict[int, list[dict[str, object]]]:
     """Fetch each requested dataset with at most one pending window of work.
 
     Once a failure is observed or signaled, remaining datasets are not submitted.
@@ -157,7 +159,7 @@ def fetch_neotoma_dataset_download_rows(
         {positive_native_id(dataset_id) for dataset_id in dataset_ids}
     )
     if not unique_dataset_ids:
-        return []
+        return {}
 
     rows_by_dataset_id: dict[int, list[dict[str, object]]] = {}
     worker_count = min(download_workers, len(unique_dataset_ids))
@@ -196,7 +198,10 @@ def fetch_neotoma_dataset_download_rows(
                     continue
                 try:
                     dataset_rows = future.result()
-                    validate_neotoma_download_coverage_fn([dataset_id], dataset_rows)
+                    if validate_neotoma_download_coverage_fn is not None:
+                        validate_neotoma_download_coverage_fn(
+                            [dataset_id], dataset_rows
+                        )
                 except Exception as error:
                     failures.append((dataset_id, error))
                 else:
@@ -218,11 +223,45 @@ def fetch_neotoma_dataset_download_rows(
             for _ in completed:
                 submit_one()
 
-    rows: list[dict[str, object]] = []
-    for dataset_id in unique_dataset_ids:
-        rows.extend(rows_by_dataset_id.get(dataset_id, []))
-    validate_neotoma_download_coverage_fn(unique_dataset_ids, rows)
+    return rows_by_dataset_id
+
+
+def fetch_neotoma_dataset_download_rows(
+    dataset_ids: Iterable[int],
+    *,
+    download_workers: int,
+    fetch_neotoma_dataset_download_row_fn: Callable[[int], list[dict[str, object]]],
+    validate_neotoma_download_coverage_fn: Callable[
+        [Iterable[int], Iterable[dict[str, object]]], None
+    ],
+) -> list[dict[str, object]]:
+    """Fetch all selected datasets, requiring exact coverage before returning."""
+    batches = _fetch_neotoma_response_batches(
+        dataset_ids,
+        download_workers=download_workers,
+        fetch_neotoma_dataset_download_row_fn=fetch_neotoma_dataset_download_row_fn,
+        validate_neotoma_download_coverage_fn=validate_neotoma_download_coverage_fn,
+    )
+    if not batches:
+        return []
+    rows = [row for dataset_id in sorted(batches) for row in batches[dataset_id]]
+    validate_neotoma_download_coverage_fn(sorted(batches), rows)
     return rows
+
+
+def fetch_neotoma_dataset_responses(
+    dataset_ids: Iterable[int],
+    *,
+    download_workers: int,
+    fetch_response_fn: Callable[[int], list[dict[str, object]]],
+) -> dict[int, list[dict[str, object]]]:
+    """Keep each decoded, unadmitted response associated with its request ID."""
+    return _fetch_neotoma_response_batches(
+        dataset_ids,
+        download_workers=download_workers,
+        fetch_neotoma_dataset_download_row_fn=fetch_response_fn,
+        validate_neotoma_download_coverage_fn=None,
+    )
 
 
 def fetch_neotoma_dataset_response(
