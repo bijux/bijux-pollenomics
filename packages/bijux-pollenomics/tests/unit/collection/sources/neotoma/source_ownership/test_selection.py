@@ -209,6 +209,12 @@ def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
     changed[1]["site"]["siteid"] = 21
     with pytest.raises(ValueError, match="disposition differs"):
         verify_selected_download_receipt(selected, manifest, receipt, changed)
+    missing_marker = json.loads(manifest)
+    del missing_marker["selected_inventory_sha256"]
+    with pytest.raises(ValueError, match="selected inventory differs"):
+        verify_selected_download_receipt(
+            selected, json.dumps(missing_marker).encode(), receipt, downloads
+        )
     bad_manifest = json.loads(manifest)
     bad_manifest["selected_inventory_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="selected inventory differs"):
