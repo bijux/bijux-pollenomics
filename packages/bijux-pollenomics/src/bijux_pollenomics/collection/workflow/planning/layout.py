@@ -14,12 +14,19 @@ from ....adna.workflow.paths import (
 )
 from ....config import DEFAULT_AADR_VERSION, DEFAULT_DATA_ROOT
 from ....core.files import write_text
+from .human_sources import (
+    HUMAN_LAYOUT_DIRECTORIES,
+    HUMAN_SOURCE_LINK,
+    human_material_state,
+    preflight_human_layout,
+)
+from .layout_publication import mark_layout_readme, preflight_layout_readme
 
 AVAILABLE_SOURCES = ("aadr", "boundaries", "landclim", "neotoma", "raa", "sead", "svar")
 DATA_SOURCE_INDEX = "../docs/public/pollenomics-data/sources/index.md"
 DATA_LAYOUT_INDEX = "../docs/public/pollenomics-data/overview/data-directory-layout.md"
-HOMO_SAPIENS_ADNA_SYMLINK_TARGET = "../../../../aadr"
-ADNA_LAYOUT_DIRS = ("raw", "normalized", "manifests", "reports", "review")
+HOMO_SAPIENS_ADNA_SYMLINK_TARGET = HUMAN_SOURCE_LINK
+ADNA_LAYOUT_DIRS = HUMAN_LAYOUT_DIRECTORIES
 
 
 def render_data_root_readme() -> str:
@@ -62,6 +69,10 @@ data and governed species-owned ancient-DNA views live directly under
 do not replace this state as authority for a scientific claim.
 
 ## Evidence Layout
+
+This is the requested layout, not an inventory of readable source artifacts.
+Inspect each source and the generated human-view material-state table before
+describing any capture or review as available.
 
 ```text
 {tree_text}
@@ -167,9 +178,10 @@ surfaces stay under `adna/governance/` so incomplete work remains visible.
 
 `Homo sapiens` ancient DNA is governed under
 `adna/species/homo_sapiens/`. Its `raw/aadr -> ../../../../aadr` link preserves
-the captured release without a copy. A compact, non-admitting source-accountability
-receipt is materialized under `review/`; normalized membership and scientific
-admission are not materialized in this checkout.
+the source-family route without a copy. A compact, non-admitting
+source-accountability receipt belongs under `review/` when materialized.
+The human-view README records observed availability at generation time;
+neither directories nor this requested layout establish scientific admission.
 
 The domesticated-animal curation program owns generated views under:
 
@@ -288,26 +300,32 @@ def build_source_output_roots(output_root: Path, version: str) -> dict[str, str]
 
 def write_data_directory_readme(output_root: Path, version: str) -> None:
     """Write the stable README that documents the generated data tree."""
+    destination = Path(output_root) / "README.md"
+    preflight_layout_readme(destination, "data-root")
     write_text(
-        Path(output_root) / "README.md",
-        render_data_root_readme_for(Path(output_root), version),
+        destination,
+        mark_layout_readme(
+            render_data_root_readme_for(Path(output_root), version), "data-root"
+        ),
     )
 
 
-def render_homo_sapiens_readme(version: str = DEFAULT_AADR_VERSION) -> str:
-    """Render the governed human ancient-DNA species-view contract."""
-    return Template("""# Homo Sapiens Ancient-DNA Evidence View
+def render_homo_sapiens_readme(
+    version: str = DEFAULT_AADR_VERSION, *, output_root: Path | None = None
+) -> str:
+    """Render planned paths or an explicitly inspected human evidence root."""
+    body = Template("""# Homo Sapiens Ancient-DNA Evidence View
 
-`Homo sapiens` is the species-owned route into the checked-in AADR metadata
-capture. The `raw/aadr` link preserves one source release under both its
-source-family identity and its human-species identity without copying or
-forking the captured files.
+`Homo sapiens` is the species-owned route for the requested AADR metadata
+release `${version}`. The planned `raw/aadr` link refers to the source-family
+root without copying or forking captured files. It may be dangling before
+capture. Planned paths and observed readable files are different states.
 
 ```mermaid
 flowchart LR
     Release["AADR release manifest"] --> Panels["1240K and Human Origins annotations"]
     Panels --> Raw["human species raw view"]
-    Raw -. "not materialized in this checkout" .-> Normalized["governed normalized human evidence"]
+    Raw -. "requires separate admission" .-> Normalized["governed normalized human evidence"]
     Panels --> Accountability["compact source accountability"]
     Accountability -. "does not admit records" .-> Product["product membership"]
 ```
@@ -316,18 +334,19 @@ flowchart LR
 
 | Surface | Present state | Supported conclusion |
 | --- | --- | --- |
-| `raw/aadr/${version}/release_manifest.json` | present through the governed symlink | release identity, requested members, retrieval metadata, and checksums are inspectable |
-| `raw/aadr/${version}/1240k/${version}.1240K.aadr.PUB.anno` | present | captured 1240K annotation rows can be inspected at release ${version} |
-| `raw/aadr/${version}/ho/${version}.HO.aadr.PUB.anno` | present | captured Human Origins annotation rows can be inspected at release ${version} |
-| `normalized/` | no governed member artifact | a current normalized human species database is not established here |
-| `manifests/` | no governed member artifact | no species-view build or membership identity is established here |
-| `review/aadr_${version}_source_accountability.json` | present | panel reconciliation, source-row and Genetic-ID denominators, and exact source-reported political-entity dispositions are reproducible without storing a full derived stream |
-| `reports/` | no governed member artifact | retained report products elsewhere cannot be inferred backward from this directory |
+${material_state}
 
-The present evidence supports source-capture inspection, metadata-level
-analysis of the retained annotation members, and a compact source-accountability
-review surface. It does not support a claim that the human species view has a
-complete raw-to-normalized-to-admitted lifecycle in this checkout.
+Availability is a read-only observation at generation time, or explicitly
+uninspected when no root was supplied.
+Readability does not establish source validity or redistribution rights.
+A matching manifest release label is not
+checksum verification, an authenticated capture, validated annotation content
+or scientific admission. Directory contents and any accountability receipt
+require their own governed validators. No source files are created by this
+layout command, and a complete raw-to-normalized-to-admitted lifecycle is not
+established by this table.
+A compact source-accountability receipt, when available, remains a separate
+non-admitting review surface.
 
 ## Inspect The Capture
 
@@ -344,7 +363,7 @@ complete raw-to-normalized-to-admitted lifecycle in this checkout.
    atlas or country membership.
 5. Use the compact accountability receipt for panel and source-label
    denominators, while stating that normalized membership and product admission
-   remain unavailable.
+   require their own current evidence.
 
 ## Evidence Boundary
 
@@ -365,9 +384,12 @@ are separate claims and must be reported separately.
 A complete human species lifecycle would still require a versioned normalized
 member set, locality and chronology semantics, product admission records, and
 traceability from every published member back to its AADR release member. The
-accountability receipt closes source-row and panel-reconciliation questions;
+validated accountability receipt can close source-row and panel-reconciliation questions;
 it does not close those downstream scientific boundaries.
-""").substitute(version=version)
+""").substitute(
+        version=version, material_state=human_material_state(version, output_root)
+    )
+    return mark_layout_readme(body, "human-source-view")
 
 
 def ensure_homo_sapiens_adna_layout(
@@ -375,6 +397,7 @@ def ensure_homo_sapiens_adna_layout(
 ) -> None:
     """Materialize the governed Homo sapiens aDNA layout under one data root."""
     output_root = Path(output_root)
+    preflight_human_layout(output_root, version)
     species_root = output_root / ADNA_SPECIES_DIR.removeprefix("data/") / "homo_sapiens"
     raw_root = species_root / "raw"
     for directory in (
@@ -382,20 +405,13 @@ def ensure_homo_sapiens_adna_layout(
         *(species_root / name for name in ADNA_LAYOUT_DIRS[1:]),
     ):
         directory.mkdir(parents=True, exist_ok=True)
-    write_text(species_root / "README.md", render_homo_sapiens_readme(version))
     raw_aadr = raw_root / "aadr"
-    if raw_aadr.exists() or raw_aadr.is_symlink():
-        if not raw_aadr.is_symlink():
-            raise ValueError(
-                f"expected Homo sapiens raw AADR path to be a symlink: {raw_aadr}"
-            )
-        if raw_aadr.readlink().as_posix() != HOMO_SAPIENS_ADNA_SYMLINK_TARGET:
-            raise ValueError(
-                f"unexpected Homo sapiens raw AADR symlink target for {raw_aadr}: "
-                f"{raw_aadr.readlink()}"
-            )
-        return
-    raw_aadr.symlink_to(Path(HOMO_SAPIENS_ADNA_SYMLINK_TARGET))
+    if not raw_aadr.is_symlink():
+        raw_aadr.symlink_to(Path(HOMO_SAPIENS_ADNA_SYMLINK_TARGET))
+    write_text(
+        species_root / "README.md",
+        render_homo_sapiens_readme(version, output_root=output_root),
+    )
 
 
 def ensure_curated_species_adna_layout(output_root: Path) -> None:

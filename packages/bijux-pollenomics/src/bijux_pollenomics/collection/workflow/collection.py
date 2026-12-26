@@ -37,6 +37,7 @@ from .materialization.reports import (
 )
 from .materialization.staging import build_staging_output_dir, collect_into_staging_dir
 from .materialization.summary import write_collection_summary
+from .planning.human_sources import preflight_human_layout
 from .planning.layout import (
     AVAILABLE_SOURCES,
     build_source_output_roots,
@@ -44,6 +45,7 @@ from .planning.layout import (
     ensure_homo_sapiens_adna_layout,
     write_data_directory_readme,
 )
+from .planning.layout_publication import preflight_layout_readme
 from .planning.requests import normalize_requested_sources
 from .planning.source_registry import CONTEXT_SOURCE_SPECS
 
@@ -64,6 +66,8 @@ def collect_data(
     """Collect one or more tracked data sources into the project data tree."""
     selected_sources = normalize_requested_sources(sources)
     output_root = Path(output_root)
+    preflight_human_layout(output_root, version)
+    preflight_layout_readme(output_root / "README.md", "data-root")
     source_output_roots = build_source_output_roots(
         output_root=output_root, version=version
     )

@@ -109,7 +109,9 @@ class DataLayoutUnitTests(unittest.TestCase):
             self.assertTrue(raw_aadr.is_symlink())
             self.assertEqual(raw_aadr.readlink().as_posix(), "../../../../aadr")
             readme = (species_root / "README.md").read_text(encoding="utf-8")
-            self.assertEqual(readme, render_homo_sapiens_readme())
+            self.assertEqual(
+                readme, render_homo_sapiens_readme(output_root=output_root)
+            )
             self.assertIn("## Current Material State", readme)
             self.assertIn("## Evidence Boundary", readme)
             self.assertIn("compact source-accountability", readme)
@@ -127,7 +129,9 @@ class DataLayoutUnitTests(unittest.TestCase):
             readme = (
                 output_root / "adna" / "species" / "homo_sapiens" / "README.md"
             ).read_text(encoding="utf-8")
-            self.assertEqual(readme, render_homo_sapiens_readme("v99.1"))
+            self.assertEqual(
+                readme, render_homo_sapiens_readme("v99.1", output_root=output_root)
+            )
             self.assertIn("raw/aadr/v99.1/release_manifest.json", readme)
             self.assertIn("review/aadr_v99.1_source_accountability.json", readme)
             self.assertNotIn("v66", readme)
