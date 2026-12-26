@@ -1,0 +1,155 @@
+"""Controls for native KK10 source qualification."""
+
+import numpy as np
+import pytest
+
+from bijux_pollenomics_dev.source_completion.land_use.kk10 import native as kk10
+
+
+def axes():
+    return (
+        -90 + (np.arange(2160) + 0.5) / 12,
+        -180 + (np.arange(4320) + 0.5) / 12,
+        np.arange(8000, 99, -1),
+        np.r_[np.arange(-6051, 0), np.arange(1, 1851)],
+    )
+
+
+def test_global_axes_require_full_ordered_centers_and_years():
+    lat, lon, bp, year = axes()
+    kk10.validate_axes(lat, lon, bp, year)
+    for replacement in (lat[::-1], lat + 1 / 12):
+        with pytest.raises(AssertionError):
+            kk10.validate_axes(replacement, lon, bp, year)
+    bp[100] = bp[99]
+    with pytest.raises(AssertionError):
+        kk10.validate_axes(lat, lon, bp, year)
+    year[6050] = 0
+    with pytest.raises(AssertionError):
+        kk10.validate_axes(lat, lon, *axes()[2:3], year)
+
+
+def test_wrong_source_identity_is_refused(tmp_path):
+    path = tmp_path / "wrong.nc"
+    path.write_bytes(b"OpenLand is not the original KK10 archive")
+    with pytest.raises(ValueError, match="size or digest"):
+        kk10.inspect_source(path)
+
+
+def test_bounded_native_fixture_preserves_fill_and_float32_scale(tmp_path, monkeypatch):
+    nc = pytest.importorskip("netCDF4")
+    pytest.importorskip("h5py")
+    path = tmp_path / "fixture.nc"
+    lat, lon, bp, year = axes()
+    with nc.Dataset(path, "w", format="NETCDF4") as ds:
+        for name, values in (("lat", lat), ("lon", lon), ("time", bp)):
+            ds.createDimension(name, len(values))
+            variable = ds.createVariable(
+                name, "f8" if name in ("lat", "lon") else "i4", (name,)
+            )
+            variable[:] = values
+        ds.createVariable("year", "i4", ("time",))[:] = year
+        v = ds.createVariable(
+            "land_use",
+            "i2",
+            ("time", "lat", "lon"),
+            fill_value=-32768,
+            chunksizes=(1, 216, 336),
+            zlib=True,
+        )
+        v.units = "fraction"
+        v.valid_range = np.array([0, 10000], dtype="i2")
+        v.scale_factor = np.float32(0.0001)
+        v.add_offset = np.float32(0)
+        v.set_auto_maskandscale(False)
+        lat_i = np.where((lat >= 54) & (lat <= 72))[0]
+        lon_i = np.where((lon >= 4) & (lon <= 32))[0]
+        for t in (0, 3950):
+            v[t, lat_i[0], lon_i[0]] = 2500
+    monkeypatch.setattr(kk10, "SOURCE_BYTES", path.stat().st_size)
+    monkeypatch.setattr(kk10, "SOURCE_SHA256", kk10.file_digest(path))
+    sample = tmp_path / "sample.npz"
+    receipt = kk10.inspect_source(path, sample)
+    with np.load(sample) as retained:
+        assert retained["land_use_packed"].shape == (3, 216, 336)
+        assert retained["land_use_packed"][0, 0, 0] == 2500
+        assert retained["land_use_packed"][0, 0, 1] == -32768
+    assert receipt["sample_sha256"] == kk10.file_digest(sample)
+    assert [sample["fill_count"] for sample in receipt["samples"]] == [
+        216 * 336 - 1,
+        216 * 336 - 1,
+        216 * 336,
+    ]
+    assert [sample["packed_max"] for sample in receipt["samples"]] == [2500, 2500, None]
+    assert receipt["samples"][2]["packed_min"] is None
+    assert receipt["packing"]["scale_float32"] == float(np.float32(0.0001))
+
+
+def test_publish_receipt_marks_only_completed_output(tmp_path, monkeypatch):
+    import json
+
+    def inspect(source, sample):
+        sample.write_bytes(b"sample")
+        return {"sample_sha256": kk10.file_digest(sample)}
+
+    monkeypatch.setattr(kk10, "inspect_source", inspect)
+    out = tmp_path / "result"
+    kk10.publish(tmp_path / "source", out)
+    receipt = json.loads((out / "receipt.json").read_text())
+    assert receipt["sample_sha256"] == kk10.file_digest(out / "sample.npz")
+    with pytest.raises(FileExistsError):
+        kk10.publish(tmp_path / "source", out)
+
+
+def test_publish_removes_owned_files_after_interruption(tmp_path, monkeypatch):
+    def interrupt(source, sample):
+        sample.write_bytes(b"incomplete")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(kk10, "inspect_source", interrupt)
+    out = tmp_path / "result"
+    with pytest.raises(KeyboardInterrupt):
+        kk10.publish(tmp_path / "source", out)
+    assert not out.exists()
+
+
+def test_failed_receipt_promotion_does_not_publish(tmp_path, monkeypatch):
+    def inspect(source, sample):
+        sample.write_bytes(b"sample")
+        return {"sample_sha256": kk10.file_digest(sample)}
+
+    def fail(*args):
+        raise OSError("receipt promotion failed")
+
+    monkeypatch.setattr(kk10, "inspect_source", inspect)
+    monkeypatch.setattr(kk10.os, "replace", fail)
+    out = tmp_path / "result"
+    with pytest.raises(OSError, match="receipt promotion failed"):
+        kk10.publish(tmp_path / "source", out)
+    assert not out.exists()
+
+
+def test_decode_preserves_fill_before_scaling_and_rejects_units():
+    raw = np.array([-32768, 0, 5000, 10000], dtype=np.int16)
+    decoded = kk10.decode_packed(raw, "fraction")
+    assert np.ma.getmaskarray(decoded).tolist() == [True, False, False, False]
+    assert decoded[1] == 0
+    assert decoded[2] == np.float32(0.5)
+    assert decoded[3] == 1
+    with pytest.raises(ValueError, match="fraction units"):
+        kk10.decode_packed(raw, "percent")
+    with pytest.raises(ValueError, match="admitted source domain"):
+        kk10.decode_packed(np.array([10001], dtype=np.int16), "fraction")
+
+
+def test_coastal_denominators_retain_explicit_investigation():
+    from fractions import Fraction
+
+    assert kk10.coastal_denominator_sensitivity(
+        Fraction(100), Fraction(60), Fraction(3, 10)
+    ) == (Fraction(30), Fraction(18), False)
+    assert kk10.coastal_denominator_sensitivity(
+        Fraction(100), Fraction(60), Fraction(4, 5)
+    ) == (Fraction(80), Fraction(48), True)
+    with pytest.raises(ValueError, match="physical domains"):
+        kk10.coastal_denominator_sensitivity(Fraction(100), Fraction(101), Fraction(1))
