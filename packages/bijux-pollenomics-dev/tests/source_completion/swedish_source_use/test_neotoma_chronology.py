@@ -1,0 +1,144 @@
+"""Licence chronology fields only when their selected native source agrees."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    SourceIdentity,
+    UseRequest,
+)
+from bijux_pollenomics_dev.source_completion.swedish_source_use import (
+    neotoma_chronology as module,
+)
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True).encode()
+
+
+def site(value=12):
+    return {
+        "siteid": 10,
+        "geography": "excluded-coordinates",
+        "collectionunit": {
+            "collectionunitid": 20,
+            "colldate": "1997",
+            "chronologies": [{"chronologyid": 3, "control": value}],
+            "dataset": {
+                "datasetid": 1,
+                "database": "European Pollen Database",
+                "doi": ["10.21233/example"],
+                "samples": [
+                    {"sampleid": 30, "ages": [{"age": value}]},
+                    {"sampleid": 31, "ages": [{"age": 100}]},
+                ],
+            },
+        },
+    }
+
+
+def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    policy = b"synthetic public policy"
+    monkeypatch.setattr(module, "_POLICY_SHA256", hashlib.sha256(policy).hexdigest())
+    part = encode({"rows": [{"site": site()}]})
+    (tmp_path / "part-001.json").write_bytes(part)
+
+    class Evidence:
+        raw_root = tmp_path
+        raw_files = (("part-001.json", hashlib.sha256(part).hexdigest()),)
+
+        def assert_unchanged(self):
+            assert (
+                hashlib.sha256((tmp_path / "part-001.json").read_bytes()).hexdigest()
+                == self.raw_files[0][1]
+            )
+
+        def manifest(self):
+            return {"source_snapshot_id": "sha256:" + "a" * 64}
+
+    public = encode({"status": "success", "data": [{"site": site()}]})
+
+    def receipt(body):
+        return encode(
+            {
+                "policy_sha256": hashlib.sha256(policy).hexdigest(),
+                "results": [
+                    {
+                        "dataset_id": 1,
+                        "url": "https://api.neotomadb.org/v2.0/data/downloads/1",
+                        "http_status": 200,
+                        "response_sha256": hashlib.sha256(body).hexdigest(),
+                    }
+                ],
+            }
+        )
+
+    pin = receipt(public)
+    args = {
+        "policy_bytes": policy,
+        "capture_receipt_bytes": pin,
+        "trusted_capture_sha256": hashlib.sha256(pin).hexdigest(),
+        "public_responses": {1: public},
+    }
+    results, refusals = module.materialize_public_chronology(
+        Evidence(), {1: (30,)}, **args
+    )
+    assert not refusals and set(results[1].value["sample_ages"]) == {"30"}
+    assert "excluded-coordinates" not in str(results[1].value)
+    assert {(a.request.data_class, a.request.use) for a in results[1].authorities} == {
+        (kind, use)
+        for kind in ("chronology", "metadata")
+        for use in ("analysis", "internal", "derivative")
+    } | {("exports", "internal")}
+    changed = site(True)
+    changed_body = encode({"status": "success", "data": [{"site": changed}]})
+    changed_pin = receipt(changed_body)
+    refused, why = module.materialize_public_chronology(
+        Evidence(),
+        {1: (30,)},
+        **{
+            **args,
+            "capture_receipt_bytes": changed_pin,
+            "trusted_capture_sha256": hashlib.sha256(changed_pin).hexdigest(),
+            "public_responses": {1: changed_body},
+        },
+    )
+    assert not refused and why == {1: "selected_chronology_or_owner_changed"}
+    source = SourceIdentity(
+        "neotoma:dataset:1", "a" * 64, hashlib.sha256(public).hexdigest()
+    )
+    deny = DecisionRecord(
+        "deny-age",
+        UseRequest(source, "chronology", "derivative", "swedish-chronology-review"),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied, why = module.materialize_public_chronology(
+        Evidence(), {1: (30,)}, **args, reviewer_records=(deny,)
+    )
+    assert not denied and why == {1: "review_decision_or_condition_refused"}
+
+
+def test_chronology_does_not_smuggle_nested_coordinates() -> None:
+    source = site()
+    source["collectionunit"]["chronologies"][0]["geography"] = {"coordinates": [20, 60]}
+    with pytest.raises(ValueError, match="geographic coordinates"):
+        module._fields(source, 1, (30,))
+
+
+def test_omitted_age_array_is_distinct_from_explicit_null() -> None:
+    first, second = site(), site()
+    del first["collectionunit"]["dataset"]["samples"][0]["ages"]
+    second["collectionunit"]["dataset"]["samples"][0]["ages"] = None
+    assert not module._same_native_value(
+        module._fields(first, 1, (30,)), module._fields(second, 1, (30,))
+    )

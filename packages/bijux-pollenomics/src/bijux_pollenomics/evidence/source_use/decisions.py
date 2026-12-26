@@ -7,7 +7,15 @@ from dataclasses import dataclass
 import re
 
 DATA_CLASSES = frozenset(
-    {"metadata", "counts", "derived_cover", "maps", "coordinates", "exports"}
+    {
+        "metadata",
+        "counts",
+        "chronology",
+        "derived_cover",
+        "maps",
+        "coordinates",
+        "exports",
+    }
 )
 USES = frozenset({"analysis", "internal", "derivative", "public", "coordinate"})
 STATES = frozenset({"allow", "deny", "pending"})

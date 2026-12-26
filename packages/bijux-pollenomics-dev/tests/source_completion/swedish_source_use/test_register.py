@@ -51,7 +51,7 @@ def test_every_source_class_and_use_remains_unassessed() -> None:
         "collection_units": 1,
         "datasets": 2,
         "samples": 3,
-        "matrix_rows": 60,
+        "matrix_rows": 70,
         "granted_use_decisions": 0,
     }
     assert {(row["source_key"], row["registered_samples"]) for row in result} == {
