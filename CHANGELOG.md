@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2270](https://github.com/bijux/bijux-pollenomics/pull/2270) — collection source selection
+
+- Address [#1905](https://github.com/bijux/bijux-pollenomics/issues/1905) by validating every selector before expanding all sources, refusing unknown or blank requests before collection.
+- Preserve valid redundant selectors and verify existing source strategies, counts, geography and specialized AADR dispatch.
+
 ### [#2269](https://github.com/bijux/bijux-pollenomics/pull/2269) — fieldwork coordinate and lake area evidence
 
 - Address [#1541](https://github.com/bijux/bijux-pollenomics/issues/1541) by qualifying coordinates and source area values before matching and suitability scoring.
