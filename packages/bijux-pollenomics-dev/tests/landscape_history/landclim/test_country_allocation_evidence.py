@@ -1,0 +1,41 @@
+"""Check source-bound allocation outcomes and loaded owner identity."""
+
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("shapely")
+pytest.importorskip("pyproj")
+
+from bijux_pollenomics_dev.landscape_history.landclim import (  # noqa: E402
+    country_allocation_evidence,
+    country_weights,
+)
+
+
+def test_eight_paired_cells_preserve_joint_witnesses_and_source_rounding() -> None:
+    root = Path(__file__).resolve().parents[5]
+    result = country_allocation_evidence.build(root)
+    assert len(result["rows"]) == 16
+    assert len({row["grid_id"] for row in result["rows"]}) == 8
+    rye = result["results"]["Secale"]["change_bounds_pp"]
+    openness = result["results"]["OL"]["change_bounds_pp"]
+    assert rye[0] < rye[1] < 0
+    assert openness[0] < 0 < openness[1]
+    assert all(
+        len(row["groups"]["OL"]["joint_witnesses"]) == 2 for row in result["rows"]
+    )
+    assert any(
+        row["other_cereal_rounding_difference_pp"] != "0" for row in result["rows"]
+    )
+
+
+def test_geometry_owner_from_another_checkout_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    monkeypatch.setattr(
+        country_weights, "__file__", str(root / "artifacts/foreign-country-weights.py")
+    )
+    with pytest.raises(ValueError, match="owner differs"):
+        country_allocation_evidence.build(root)
