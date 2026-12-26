@@ -26,15 +26,28 @@
     const result = row[key];
     return result === null || result === undefined ? 'Unavailable' : `${result}%`;
   }
+  function windowPair(feature) {
+    const index = feature.properties.windows.findIndex(row => String(row.younger_bp) === period.value);
+    return [feature.properties.windows[index], feature.properties.windows[index + 1]];
+  }
   function visibleGrids() {
     return grids.filter(feature => {
-      const row = feature.properties.windows.find(w => String(w.younger_bp) === period.value);
-      return row && (quality.value === 'all' || row.quality === 'high');
+      const [row, older] = windowPair(feature);
+      if (!row) return false;
+      if (quality.value !== 'high') return true;
+      return row.quality === 'high' && (metric.value !== 'change' || (older && older.quality === 'high'));
     });
+  }
+  function supported(feature) {
+    const [row, older] = windowPair(feature);
+    if (!row || row.status !== 'eligible') return false;
+    if (metric.value === 'change') return !!older && older.status === 'eligible' && row.open_land !== null && older.open_land !== null;
+    if (metric.value === 'coverage') return true;
+    return row[metric.value] !== null && row[metric.value] !== undefined;
   }
   function refreshSupport() {
     const current = visibleGrids();
-    const usable = current.filter(feature => feature.properties.windows.find(w => String(w.younger_bp) === period.value).status === 'eligible');
+    const usable = current.filter(supported);
     const review = data.review_cohorts[quality.value === 'high' ? 'both_high' : 'fixed_recent'];
     const reviewCount = review.bands.reduce((sum, band) => sum + band.grid_count, 0);
     byId('review-caption').textContent = `Landscape review: ${review.cohort}; ${reviewCount} cells across five bands. The historical holdout above is a separate fixed source.`;
@@ -48,7 +61,7 @@
     if (!byId('show-grids').checked || !feature) { selected.textContent = 'Grid layer unavailable or hidden.'; return; }
     const index = feature.properties.windows.findIndex(row => String(row.younger_bp) === period.value);
     const row = feature.properties.windows[index];
-    if (!row || (quality.value === 'high' && row.quality !== 'high')) { selected.textContent = 'Grid is outside the selected quality support.'; return; }
+    if (!row || !visibleGrids().includes(feature)) { selected.textContent = 'Grid is outside the selected quality support; change requires both endpoint windows to meet the filter.'; return; }
     let detail = value(row, metric.value);
     if (metric.value === 'coverage') detail = row.status;
     if (metric.value === 'change') {
