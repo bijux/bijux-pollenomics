@@ -62,11 +62,12 @@ def test_complete_repeat_roster_does_not_promote_unassigned_or_single_sites() ->
 
 
 def test_missing_duplicated_and_noncanonical_native_samples_refuse() -> None:
-    for change in ("missing", "duplicate", "noncanonical"):
+    missing = rows()
+    missing.pop()
+    assert repeat_targets(missing) == {1: (11, 12), 2: ()}
+    for change in ("duplicate", "noncanonical"):
         data = deepcopy(rows())
-        if change == "missing":
-            data.pop()
-        elif change == "duplicate":
+        if change == "duplicate":
             data[-1]["sample_id"] = data[-2]["sample_id"]
         else:
             data[-1]["sample_id"] = "neotoma:sample:021"

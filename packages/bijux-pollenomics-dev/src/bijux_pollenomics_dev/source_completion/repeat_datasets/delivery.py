@@ -19,6 +19,7 @@ from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     DecisionVerifier,
 )
+from bijux_pollenomics.evidence.source_use.materialization import InternalResult
 
 from ..pollen_count_balance.access import capture_access
 from ..pollen_count_balance.licensed_native import materialize_count_details
@@ -67,8 +68,6 @@ def repeat_targets(rows: list[dict[str, Any]]) -> dict[int, tuple[int, ...]]:
         if key != f"{prefix}{number}":
             raise ValueError("Repeat sample identity is not canonical")
         targets[int(dataset.removeprefix("neotoma:dataset:"))].append(number)
-    if any(not values for values in targets.values()):
-        raise ValueError("A repeated source dataset has no registered sample")
     return {key: tuple(sorted(values)) for key, values in sorted(targets.items())}
 
 
@@ -132,18 +131,25 @@ def deliver(
         for identity in targets
         if (path := authority / "public-downloads" / f"{identity}.json") in captured
     }
-    chronology, refusals = materialize_selected_chronology(
-        evidence,
-        targets,
-        policy_bytes=captured[policy],
-        capture_receipt_bytes=captured[capture],
-        trusted_capture_sha256=capture_sha256,
-        public_responses=public,
-        historical_records=authority,
-        purpose=PURPOSE,
-        reviewer_records=reviewer_records,
-        reviewer_context=reviewer_context,
-        verify_reviewer=verify_reviewer,
+    populated = {key: values for key, values in targets.items() if values}
+    chronology: dict[int, InternalResult] = {}
+    refusals: dict[int, str] = {}
+    if populated:
+        chronology, refusals = materialize_selected_chronology(
+            evidence,
+            populated,
+            policy_bytes=captured[policy],
+            capture_receipt_bytes=captured[capture],
+            trusted_capture_sha256=capture_sha256,
+            public_responses=public,
+            historical_records=authority,
+            purpose=PURPOSE,
+            reviewer_records=reviewer_records,
+            reviewer_context=reviewer_context,
+            verify_reviewer=verify_reviewer,
+        )
+    refusals.update(
+        {key: "no_registered_samples" for key, values in targets.items() if not values}
     )
     if set(chronology) & set(refusals) or set(chronology) | set(refusals) != set(
         targets
