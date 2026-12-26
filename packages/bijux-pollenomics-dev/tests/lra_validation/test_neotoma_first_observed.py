@@ -253,6 +253,7 @@ def test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner() -> 
         "percent",
         "fractional_percent",
         "fractional_count",
+        "denominator",
         "foreign",
         "deleted",
         "duplicate_first",
@@ -269,6 +270,8 @@ def test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner() -> 
             altered.remove(row)
         elif damage == "fractional_count":
             row["source_value"] = 0.5
+        elif damage == "denominator":
+            row["source_denominator"] = 100
         elif damage.startswith("duplicate_"):
             duplicate = deepcopy(row)
             duplicate["source_value"] = 9
@@ -300,6 +303,13 @@ def test_retained_betula_inventory_rejects_mutated_units_and_foreign_owner() -> 
             assert "native_positive_value_invalid" in cast(
                 list[str], actual["blocker_codes"]
             )
+        elif damage == "denominator":
+            assert "unexpected_native_denominator" in cast(
+                list[str], actual["blocker_codes"]
+            )
+            inventory = cast(list[JsonObject], actual["sample_inventory"])
+            changed = next(item for item in inventory if item["sample_id"] == old_id)
+            assert cast(JsonObject, changed["observation"])["source_denominator"] == 100
         else:
             assert "native_measure_not_count" in cast(
                 list[str], actual["blocker_codes"]

@@ -107,8 +107,13 @@ def fetch_neotoma_json(
     )
 
 
-def positive_native_id(value: object) -> int:
-    """Require a native positive integer before promoting an acquisition identity."""
+def positive_native_id(value: object, *, allow_decimal_text: bool = False) -> int:
+    """Require a positive native integer, optionally accepting ASCII decimal text."""
+    if allow_decimal_text and isinstance(value, str):
+        text = value.strip()
+        if not text or not text.isascii() or not text.isdecimal():
+            raise ValueError("Neotoma metadata identity must be a positive integer")
+        value = int(text)
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ValueError("Neotoma metadata identity must be a positive integer")
     return value
@@ -324,19 +329,12 @@ def neotoma_download_dataset_id(
     identities: set[int] = set()
     for dataset in datasets:
         value = dataset.get("datasetid")
-        if isinstance(value, bool):
-            return None
-        if isinstance(value, int):
-            identity = value
-        else:
-            text = clean_optional_text_fn(value)
-            if not text:
-                return None
-            try:
-                identity = int(text)
-            except ValueError:
-                return None
-        if identity <= 0:
+        try:
+            identity = positive_native_id(
+                clean_optional_text_fn(value) if isinstance(value, str) else value,
+                allow_decimal_text=True,
+            )
+        except ValueError:
             return None
         identities.add(identity)
     return next(iter(identities)) if len(identities) == 1 else None

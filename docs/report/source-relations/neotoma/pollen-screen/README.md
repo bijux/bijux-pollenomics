@@ -25,6 +25,18 @@ unassigned 194. The five partitions sum to 12,388 captured samples, with 1,751
 distinct refusals. The complete report retains source row locators and reasoned
 sample decisions, including alternatives rather than silently choosing an age.
 
+The screen also reconciles each Swedish-assigned and geographically unassigned
+sample's native datum occurrences with its projected sample, dataset, collection
+unit and site. Repeated identical native determinations retain their multiplicity;
+repeated projected occurrence IDs and reassigned occurrences are refused. The
+frozen capture contains 5,764 Swedish-assigned samples and 162,683 projected
+occurrences, plus 277 unassigned samples and 9,700 occurrences. Independently
+reconciled nonnegative integer `NISP` rows total 158,524 and 233,916,694 in the
+Swedish-assigned partition, and 9,348 and 535,691 in the unassigned partition.
+These are reported source-unit values across elements, not a terrestrial pollen
+denominator or a count of distinct biological grains. Unassigned is not a
+Swedish country decision; the screen remains bounded by its frozen input frame.
+
 The chronology projection now follows [Neotoma's rule](https://open.neotomadb.org/manual/chronology-age-related-tables-1.html)
 of one default chronology per age type. The previous cross-age-type conflict
 classification suppressed valid count observations; the corrected materialization
@@ -49,6 +61,26 @@ from `bijux_pollenomics.analysis.lra.materialization.api` with raw root
 `data/neotoma/relational`, and the 16 explicit sample IDs above. Write
 `result.canonical_json` without an added newline. Its SHA-256 is
 `77666e63575f5da0a82842d33d72b0527dc7a592691e8560e595b04d5cd69071`.
+
+To replay the source-occurrence and unit-count reconciliation, run the actual
+screen and print its separate native audit totals:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
+  .venv/bin/python - <<'PY'
+from pathlib import Path
+from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import source_accounting
+from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import assess_neotoma_pollen_screen
+from bijux_pollenomics.analysis.lra.materialization.neotoma.swedish_occurrences import swedish_native_occurrences
+from bijux_pollenomics.analysis.lra.materialization.reading import read_neotoma_evidence
+
+evidence = read_neotoma_evidence(Path('data/neotoma/raw/neotoma_pollen_dataset_downloads'), Path('data/neotoma/relational'))
+assess_neotoma_pollen_screen(evidence)
+_, totals = swedish_native_occurrences(evidence, source_accounting(evidence, None).indexes['samples'])
+for key, value in sorted(totals.items()):
+    print(*key, value)
+PY
+```
 
 To reproduce the compact summary from the retained complete sample decisions:
 

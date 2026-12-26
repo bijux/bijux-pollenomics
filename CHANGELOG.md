@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2260](https://github.com/bijux/bijux-pollenomics/pull/2260) — Neotoma count and source identities
+
+- Validate native identifiers before coverage and point-source joins, preserving explicit unit and denominator refusals.
+- Address [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369) by reconciling Swedish-assigned and unassigned source occurrences and count totals; retain unresolved geography and pollen-denominator limitations.
+
 ### [#2259](https://github.com/bijux/bijux-pollenomics/pull/2259) — Swedish pollen and land-use comparison support
 
 - Reconcile 650 published grid-window requests with native KK10 point-label and missing-pixel support, retaining pollen-only changes and explicit comparison refusals.
