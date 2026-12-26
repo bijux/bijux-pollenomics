@@ -1,6 +1,6 @@
 # Swedish landscape results
 
-These results describe modeled vegetation on published Swedish-centred grid cells. Each linked account identifies its own windows, support and limitations; the represented cells are not a census of Swedish land.
+These accounts describe modeled vegetation on published Swedish-centred grid cells and separately qualified source evidence. Each account identifies its own windows, support and limitations; source-screen candidates are not reconstructions, and the represented cells are not a census of Swedish land.
 
 - [Five latitude bands and regional histories](../swedish-landscape-history/README.md).
 - [Matched represented-cell comparison](../swedish-landscape-history/represented-cells/README.md), including fixed, paired-endpoint and both-high-quality cohorts.
@@ -17,6 +17,7 @@ These results describe modeled vegetation on published Swedish-centred grid cell
 - [Source-qualified regional operator comparison](../pollen-reconstruction/swedish-regional-comparison/README.md), with independent arithmetic and physical limitations.
 - [Swedish repeat-dataset source review](../../../docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md), including source identities and unresolved physical overlap.
 - [Swedish pollen counting protocols and controlled detection](../pollen-reconstruction/swedish-counting-protocol/README.md), with private source dispositions and explicit stopping-rule assumptions.
+- [Swedish chronology evidence recovery](../../../docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md), with the private sample-loss waterfall, source-age routes and conditional recovery bounds; preliminary screening is distinct from LRA admission.
 - [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
 
 <!-- scientific-verification-and-limits:begin -->
