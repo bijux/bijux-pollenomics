@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2259](https://github.com/bijux/bijux-pollenomics/pull/2259) — Swedish pollen and land-use comparison support
+
+- Reconcile 650 published grid-window requests with native KK10 point-label and missing-pixel support, retaining pollen-only changes and explicit comparison refusals.
+- Address [#2188](https://github.com/bijux/bijux-pollenomics/issues/2188); retain unresolved datum, terrestrial masks, interval semantics and HYDE source limitations.
+
 ### [#2258](https://github.com/bijux/bijux-pollenomics/pull/2258) — Swedish land-use spatial support
 
 - Reconcile retained KK10 pixels and modeled grid locations against conditional administrative-polygon support, preserving missing-source area and allocation bounds.
