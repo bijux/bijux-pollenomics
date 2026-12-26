@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2305](https://github.com/bijux/bijux-pollenomics/pull/2305) — Swedish result precision and error limits
+
+- Address [#2183](https://github.com/bijux/bijux-pollenomics/issues/2183) with source-qualified precision records for declared result classes and jointly feasible rounding bounds for reported component changes.
+- Distinguish the provisional 10-percentage-point criterion from relative error and unquantified scientific uncertainty; retain the unavailable empirical three-source comparison explicitly.
+
 ### [#2304](https://github.com/bijux/bijux-pollenomics/pull/2304) — Swedish chronology recovery evidence
 
 - Address [#2115](https://github.com/bijux/bijux-pollenomics/issues/2115) with a private source-qualified recovery list, sample-loss waterfall and unit chronology inventory for all 753 screened-out Swedish samples.

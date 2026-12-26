@@ -1,6 +1,15 @@
 # Recent modeled open-land components
 
-[Component table](component-change.csv) · [Figure](diverging-bars.svg) · [Source and calculation receipt](receipt.json)
+[Component table](component-change.csv) · [Figure](diverging-bars.svg) · [Source and calculation receipt](receipt.json) · [Precision and limitations](precision.json)
+
+The [precision inventory](precision-inventory.json) accounts for every row of
+the component table. It checks a proposed six-decimal rendering; it does not
+assert that every figure uses that rendering. Of 44 rows, all 41 available
+rows admit a common physical rounding witness, and three lack source support.
+Ten witnesses use exact rational vertex enumeration over the physical subset
+because their display intervals cross a boundary. The upstream
+numerical error and scientific uncertainty remain unquantified. These records
+cover this component table only, not every Swedish published result.
 
 These calculations compare published LandClim II REVEALS estimates for
 0–100 BP with 100–350 BP. They use the same matched Swedish-centred cells and
@@ -15,6 +24,31 @@ non-cereal remainder by **8.197804**. The cereal decrease comprises **3.020270**
 points of rye and **0.097583** of the other cereal type. Removing cell 779 or
 878 separately reverses the sign of the smaller other-cereal change. This is a
 leave-one-cell sensitivity, not a recommendation to discard either cell.
+
+The [precision record](precision.json) covers this eight-cell summary only.
+It records the older and younger open-land and cereal endpoint displays and the
+three displayed changes to six decimal places. Exact rational intervals use
+round-to-nearest with ties toward positive infinity. The reported residual range
+is jointly feasible with both endpoints and both changes, and an exact common
+witness is included. The checker admits only endpoint rounding intervals wholly
+within 0 ≤ cereal ≤ open land ≤ 100%; it refuses ambiguous boundary-crossing
+intervals, even when a narrower feasible subset may exist. This is a constraint
+on the displays, not a scientific
+confidence interval. The source precision, upstream binary64 numerical error,
+sampling uncertainty and model uncertainty are not established by this record.
+In particular, the six decimal places are not evidence for six-decimal ecological
+accuracy. This record does not certify the other table rows or the underlying
+physical model.
+
+Reproduce the precision record from the locked component table and receipt:
+
+```sh
+uv run python -m bijux_pollenomics_dev.landscape_history.landclim.component_precision \
+  --repository . --output artifacts/component-precision.json
+```
+
+The output path must not exist. A comparison against the retained record checks
+this finite display calculation; it does not independently validate the source.
 
 The retained cell-level rows include grid 829, where cereal cover decreases by
 about 16.19 points while open land decreases by about 15.08 points, leaving a
@@ -59,3 +93,39 @@ on handled failure. Abrupt interruption can leave a partial directory. The
 receipt records the source revision, input and calculation-owner hashes, and
 the plotting-library version. Hashes and source reconciliation do not establish
 the truth of the source values, source independence, or model validity.
+
+## Candidate acceptance error and numerical controls
+
+The retained research clarification interprets the proposed “±10%” as **10
+percentage points of reconstructed cover**. It is provisional acceptance
+guidance, not observed model accuracy, a pollen-loss threshold or an adopted
+validation protocol. Before evaluation, specify the component, scientific
+purpose, matched location, period, categories and footprint, observational
+uncertainty, metric and prospective decision rule. Do not choose the tolerance
+after viewing performance.
+
+The [precision review inventory](../../swedish-landscape-results/precision-inventory.json)
+retains an exact near-zero control: a reference of 0.01% and an estimate of
+0.02% differ by 0.01 percentage points but by 100% relative error. The ten-point
+candidate and a ten-percent relative rule therefore give different numerical
+comparisons. A zero reference makes relative error undefined; an unavailable
+reference withholds both comparisons and all error bounds. Even a supplied
+reference interval yields only a conditional deterministic bound, not a total
+scientific error or confidence interval. No matched observational reference or
+adopted evaluation protocol is supplied by this precision audit.
+
+A separate synthetic three-term control exercises percent conversion,
+near-cancellation and binary rounding at an explicit margin. Its exact rational
+residual is `1/2^53` percentage points; naive sequential binary64 arithmetic
+returns zero, while compensated summation retains the residual. The control
+records the common baseline shared by the first and third terms, rather than
+adding marginal extrema as independent probabilities. The existing operational
+31-taxon classification is also checked against its exact-binary owner on a
+synthetic composition.
+
+These numerical controls do **not** certify an empirical LandClim/OpenLand/KK10
+classifier. Matched three-source support, a justified common decision function
+and qualified material scientific uncertainty remain unavailable to this audit.
+That refusal is explicit in the machine record. The eight-cell strict rounding
+record and the 44-row physical-feasibility inventory retain their different
+stated domains; neither substitutes for these missing scientific quantities.

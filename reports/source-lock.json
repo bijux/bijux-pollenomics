@@ -1510,7 +1510,12 @@
     "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/numerical/run_manifest.json": "b01370fe56c7df3882402bd6337640da6ea88b11bdb0a489580cc369fe2358d0",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/request.json": "94b6100dde68e2f84cb954576ef8de9947a33782eb9bc4a67dbda523f6c9545c",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/host-product/scientific_manifest.json": "cea453de1a601ef6f4442df376cc8a03435b720381d736bf09583aa23cd25f93",
-    "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json": "f3a9399b996a0acea2cd2814f5a6a09dc8ecddaec334816192dc192cd62e7f92"
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json": "f3a9399b996a0acea2cd2814f5a6a09dc8ecddaec334816192dc192cd62e7f92",
+    "reports/science/swedish-landscape-history/component-change/component-change.csv": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
+    "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5",
+    "reports/science/swedish-landscape-history/component-change/precision.json": "a1744f57aaae21812c09c4f7b8d1073d5d9eadc4ea029be52acaf2dac8efaa87",
+    "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
+    "reports/science/swedish-landscape-results/precision-inventory.json": "533123bd70227b1c8740eac210dda0fe2afff6bb637d95243eb21377fe99fb3c"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -1890,7 +1895,13 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/common_cover/within_site_homogeneity.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/one_site.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_window_provenance.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_inventory.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_physical.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/latitude_boundary.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/turnover.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage_verification.py",

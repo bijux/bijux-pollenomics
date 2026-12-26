@@ -1,0 +1,2859 @@
+{
+  "display_rule": "a proposed six-decimal rendering, nearest with exact ties toward positive infinity; not a claim that every existing figure uses this format",
+  "limits": {
+    "numerical_computation": "upstream binary64 weighted calculations not certified",
+    "sampling": "unavailable for these summaries",
+    "scenario": "alternative cohorts and omissions are unweighted sensitivities",
+    "scientific_model": "unquantified; no probabilistic interval is claimed",
+    "source_rounding": "not quantified by displayed-rounding intervals"
+  },
+  "population": "all rows in the retained component-change table; not all Swedish published results",
+  "rows": [
+    {
+      "identity": [
+        "full",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "779 829 830 831 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.117853",
+          "noncereal_change_pp": "-8.197804",
+          "ol_change_pp": "-11.315657",
+          "older_al_percent": "6.062496",
+          "older_ol_percent": "60.833790",
+          "younger_al_percent": "2.944643",
+          "younger_ol_percent": "49.518133"
+        },
+        "feasible_residual_range": {
+          "lower": "-16395609/2000000",
+          "lower_inclusive": true,
+          "upper": "-16395607/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6235707/2000000",
+            "upper_exclusive": "-1247141/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-16395609/2000000",
+            "upper_exclusive": "-16395607/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-4526263/400000",
+            "upper_exclusive": "-22631313/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "12124991/2000000",
+            "upper_exclusive": "12124993/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "121667579/2000000",
+            "upper_exclusive": "121667581/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1177857/400000",
+            "upper_exclusive": "5889287/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "19807253/400000",
+            "upper_exclusive": "99036267/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3117853/1000000",
+          "noncereal_change_pp": "-2049451/250000",
+          "ol_change_pp": "-11315657/1000000",
+          "older_al_percent": "189453/31250",
+          "older_ol_percent": "6083379/100000",
+          "younger_al_percent": "2944643/1000000",
+          "younger_ol_percent": "49518133/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "fixed_recent",
+        "58",
+        "61",
+        "",
+        "1030 1031 927 929 980"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.212323",
+          "noncereal_change_pp": "-1.065089",
+          "ol_change_pp": "-2.277412",
+          "older_al_percent": "5.088162",
+          "older_ol_percent": "30.165788",
+          "younger_al_percent": "3.875840",
+          "younger_ol_percent": "27.888376"
+        },
+        "feasible_residual_range": {
+          "lower": "-2130179/2000000",
+          "lower_inclusive": true,
+          "upper": "-2130177/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-2424647/2000000",
+            "upper_exclusive": "-484929/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-2130179/2000000",
+            "upper_exclusive": "-2130177/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-182193/80000",
+            "upper_exclusive": "-4554823/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "10176323/2000000",
+            "upper_exclusive": "407053/80000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "2413263/80000",
+            "upper_exclusive": "60331577/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "7751679/2000000",
+            "upper_exclusive": "7751681/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "55776751/2000000",
+            "upper_exclusive": "55776753/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-4849291/4000000",
+          "noncereal_change_pp": "-1065089/1000000",
+          "ol_change_pp": "-9109647/4000000",
+          "older_al_percent": "40705299/8000000",
+          "older_ol_percent": "241326303/8000000",
+          "younger_al_percent": "31006717/8000000",
+          "younger_ol_percent": "223107009/8000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "fixed_recent",
+        "61",
+        "64",
+        "",
+        "1082 1128 1178 1180"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.276313",
+          "noncereal_change_pp": "-0.793365",
+          "ol_change_pp": "-1.069677",
+          "older_al_percent": "0.549137",
+          "older_ol_percent": "39.930325",
+          "younger_al_percent": "0.272825",
+          "younger_ol_percent": "38.860647"
+        },
+        "feasible_residual_range": {
+          "lower": "-158673/200000",
+          "lower_inclusive": false,
+          "upper": "-1586729/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-552627/2000000",
+            "upper_exclusive": "-4421/16000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-1586731/2000000",
+            "upper_exclusive": "-1586729/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-427871/400000",
+            "upper_exclusive": "-2139353/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "1098273/2000000",
+            "upper_exclusive": "43931/80000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "79860649/2000000",
+            "upper_exclusive": "79860651/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "545649/2000000",
+            "upper_exclusive": "545651/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "77721293/2000000",
+            "upper_exclusive": "15544259/400000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-2210501/8000000",
+          "noncereal_change_pp": "-3173459/4000000",
+          "ol_change_pp": "-8557419/8000000",
+          "older_al_percent": "8786197/16000000",
+          "older_ol_percent": "127777039/3200000",
+          "younger_al_percent": "873039/3200000",
+          "younger_ol_percent": "621770357/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "fixed_recent",
+        "64",
+        "67",
+        "",
+        ""
+      ],
+      "rounding": null,
+      "rounding_status": "source_unavailable",
+      "source_status": "unavailable"
+    },
+    {
+      "identity": [
+        "full",
+        "fixed_recent",
+        "67",
+        "70",
+        "",
+        "1386 1387 1434 1436"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "3.286723",
+          "ol_change_pp": "3.286723",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "39.553721",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "42.840445"
+        },
+        "feasible_residual_range": {
+          "lower": "1314689/400000",
+          "lower_inclusive": false,
+          "upper": "6573447/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "79107441/2000000",
+            "upper_exclusive": "79107443/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "85680889/2000000",
+            "upper_exclusive": "85680891/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "1/10000000",
+          "noncereal_change_pp": "1027101/312500",
+          "ol_change_pp": "32867233/10000000",
+          "older_al_percent": "1/5000000",
+          "older_ol_percent": "791074427/20000000",
+          "younger_al_percent": "3/10000000",
+          "younger_ol_percent": "856808893/20000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "endpoint_pair",
+        "55",
+        "58",
+        "",
+        "779 829 830 831 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.117853",
+          "noncereal_change_pp": "-8.197804",
+          "ol_change_pp": "-11.315657",
+          "older_al_percent": "6.062496",
+          "older_ol_percent": "60.833790",
+          "younger_al_percent": "2.944643",
+          "younger_ol_percent": "49.518133"
+        },
+        "feasible_residual_range": {
+          "lower": "-16395609/2000000",
+          "lower_inclusive": true,
+          "upper": "-16395607/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6235707/2000000",
+            "upper_exclusive": "-1247141/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-16395609/2000000",
+            "upper_exclusive": "-16395607/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-4526263/400000",
+            "upper_exclusive": "-22631313/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "12124991/2000000",
+            "upper_exclusive": "12124993/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "121667579/2000000",
+            "upper_exclusive": "121667581/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1177857/400000",
+            "upper_exclusive": "5889287/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "19807253/400000",
+            "upper_exclusive": "99036267/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3117853/1000000",
+          "noncereal_change_pp": "-2049451/250000",
+          "ol_change_pp": "-11315657/1000000",
+          "older_al_percent": "189453/31250",
+          "older_ol_percent": "6083379/100000",
+          "younger_al_percent": "2944643/1000000",
+          "younger_ol_percent": "49518133/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "endpoint_pair",
+        "58",
+        "61",
+        "",
+        "1030 1031 927 929 980"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.212323",
+          "noncereal_change_pp": "-1.065089",
+          "ol_change_pp": "-2.277412",
+          "older_al_percent": "5.088162",
+          "older_ol_percent": "30.165788",
+          "younger_al_percent": "3.875840",
+          "younger_ol_percent": "27.888376"
+        },
+        "feasible_residual_range": {
+          "lower": "-2130179/2000000",
+          "lower_inclusive": true,
+          "upper": "-2130177/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-2424647/2000000",
+            "upper_exclusive": "-484929/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-2130179/2000000",
+            "upper_exclusive": "-2130177/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-182193/80000",
+            "upper_exclusive": "-4554823/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "10176323/2000000",
+            "upper_exclusive": "407053/80000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "2413263/80000",
+            "upper_exclusive": "60331577/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "7751679/2000000",
+            "upper_exclusive": "7751681/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "55776751/2000000",
+            "upper_exclusive": "55776753/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-4849291/4000000",
+          "noncereal_change_pp": "-1065089/1000000",
+          "ol_change_pp": "-9109647/4000000",
+          "older_al_percent": "40705299/8000000",
+          "older_ol_percent": "241326303/8000000",
+          "younger_al_percent": "31006717/8000000",
+          "younger_ol_percent": "223107009/8000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "endpoint_pair",
+        "61",
+        "64",
+        "",
+        "1079 1082 1128 1178 1180"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.364668",
+          "noncereal_change_pp": "-3.513252",
+          "ol_change_pp": "-3.877919",
+          "older_al_percent": "0.581100",
+          "older_ol_percent": "48.444086",
+          "younger_al_percent": "0.216432",
+          "younger_ol_percent": "44.566166"
+        },
+        "feasible_residual_range": {
+          "lower": "-878313/250000",
+          "lower_inclusive": false,
+          "upper": "-7026503/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-729337/2000000",
+            "upper_exclusive": "-145867/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-1405301/400000",
+            "upper_exclusive": "-7026503/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-7755839/2000000",
+            "upper_exclusive": "-7755837/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "1162199/2000000",
+            "upper_exclusive": "1162201/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "96888171/2000000",
+            "upper_exclusive": "96888173/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "432863/2000000",
+            "upper_exclusive": "86573/400000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "89132331/2000000",
+            "upper_exclusive": "89132333/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-2917341/8000000",
+          "noncereal_change_pp": "-14053007/4000000",
+          "ol_change_pp": "-6204671/1600000",
+          "older_al_percent": "9297597/16000000",
+          "older_ol_percent": "775105371/16000000",
+          "younger_al_percent": "692583/3200000",
+          "younger_ol_percent": "713058661/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "endpoint_pair",
+        "64",
+        "67",
+        "",
+        "1235 1336"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.272461",
+          "noncereal_change_pp": "-0.260185",
+          "ol_change_pp": "0.012277",
+          "older_al_percent": "0.233733",
+          "older_ol_percent": "25.250528",
+          "younger_al_percent": "0.506194",
+          "younger_ol_percent": "25.262804"
+        },
+        "feasible_residual_range": {
+          "lower": "-52037/200000",
+          "lower_inclusive": false,
+          "upper": "-520369/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "544921/2000000",
+            "upper_exclusive": "544923/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-520371/2000000",
+            "upper_exclusive": "-520369/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "24553/2000000",
+            "upper_exclusive": "4911/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "93493/400000",
+            "upper_exclusive": "467467/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "10100211/400000",
+            "upper_exclusive": "50501057/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1012387/2000000",
+            "upper_exclusive": "1012389/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "50525607/2000000",
+            "upper_exclusive": "50525609/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "2179691/8000000",
+          "noncereal_change_pp": "-1040739/4000000",
+          "ol_change_pp": "98213/8000000",
+          "older_al_percent": "149589/640000",
+          "older_ol_percent": "404008443/16000000",
+          "younger_al_percent": "8099107/16000000",
+          "younger_ol_percent": "404204869/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "endpoint_pair",
+        "67",
+        "70",
+        "",
+        "1386 1387 1434 1436"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "3.286723",
+          "ol_change_pp": "3.286723",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "39.553721",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "42.840445"
+        },
+        "feasible_residual_range": {
+          "lower": "1314689/400000",
+          "lower_inclusive": false,
+          "upper": "6573447/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "79107441/2000000",
+            "upper_exclusive": "79107443/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "85680889/2000000",
+            "upper_exclusive": "85680891/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "1/10000000",
+          "noncereal_change_pp": "1027101/312500",
+          "ol_change_pp": "32867233/10000000",
+          "older_al_percent": "1/5000000",
+          "older_ol_percent": "791074427/20000000",
+          "younger_al_percent": "3/10000000",
+          "younger_ol_percent": "856808893/20000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "both_high",
+        "55",
+        "58",
+        "",
+        "779 829 830 831 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.117853",
+          "noncereal_change_pp": "-8.197804",
+          "ol_change_pp": "-11.315657",
+          "older_al_percent": "6.062496",
+          "older_ol_percent": "60.833790",
+          "younger_al_percent": "2.944643",
+          "younger_ol_percent": "49.518133"
+        },
+        "feasible_residual_range": {
+          "lower": "-16395609/2000000",
+          "lower_inclusive": true,
+          "upper": "-16395607/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6235707/2000000",
+            "upper_exclusive": "-1247141/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-16395609/2000000",
+            "upper_exclusive": "-16395607/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-4526263/400000",
+            "upper_exclusive": "-22631313/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "12124991/2000000",
+            "upper_exclusive": "12124993/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "121667579/2000000",
+            "upper_exclusive": "121667581/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1177857/400000",
+            "upper_exclusive": "5889287/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "19807253/400000",
+            "upper_exclusive": "99036267/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3117853/1000000",
+          "noncereal_change_pp": "-2049451/250000",
+          "ol_change_pp": "-11315657/1000000",
+          "older_al_percent": "189453/31250",
+          "older_ol_percent": "6083379/100000",
+          "younger_al_percent": "2944643/1000000",
+          "younger_ol_percent": "49518133/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "both_high",
+        "58",
+        "61",
+        "",
+        "1030 980"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.929027",
+          "noncereal_change_pp": "-12.331270",
+          "ol_change_pp": "-13.260297",
+          "older_al_percent": "4.394352",
+          "older_ol_percent": "39.351035",
+          "younger_al_percent": "3.465325",
+          "younger_ol_percent": "26.090738"
+        },
+        "feasible_residual_range": {
+          "lower": "-24662541/2000000",
+          "lower_inclusive": true,
+          "upper": "-24662539/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-371611/400000",
+            "upper_exclusive": "-1858053/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-24662541/2000000",
+            "upper_exclusive": "-24662539/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-5304119/400000",
+            "upper_exclusive": "-26520593/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "8788703/2000000",
+            "upper_exclusive": "1757741/400000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "78702069/2000000",
+            "upper_exclusive": "78702071/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "6930649/2000000",
+            "upper_exclusive": "6930651/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "2087259/80000",
+            "upper_exclusive": "52181477/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-929027/1000000",
+          "noncereal_change_pp": "-1233127/100000",
+          "ol_change_pp": "-13260297/1000000",
+          "older_al_percent": "274647/62500",
+          "older_ol_percent": "7870207/200000",
+          "younger_al_percent": "138613/40000",
+          "younger_ol_percent": "13045369/500000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "full",
+        "both_high",
+        "61",
+        "64",
+        "",
+        ""
+      ],
+      "rounding": null,
+      "rounding_status": "source_unavailable",
+      "source_status": "unavailable"
+    },
+    {
+      "identity": [
+        "full",
+        "both_high",
+        "64",
+        "67",
+        "",
+        ""
+      ],
+      "rounding": null,
+      "rounding_status": "source_unavailable",
+      "source_status": "unavailable"
+    },
+    {
+      "identity": [
+        "full",
+        "both_high",
+        "67",
+        "70",
+        "",
+        "1434"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "9.462044",
+          "ol_change_pp": "9.462044",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "22.113737",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "31.575781"
+        },
+        "feasible_residual_range": {
+          "lower": "18924087/2000000",
+          "lower_inclusive": true,
+          "upper": "18924089/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "44227473/2000000",
+            "upper_exclusive": "1769099/80000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "63151561/2000000",
+            "upper_exclusive": "63151563/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "2365511/250000",
+          "ol_change_pp": "2365511/250000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "22113737/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "31575781/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "779"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.869598",
+          "noncereal_change_pp": "-15.000287",
+          "ol_change_pp": "-16.869884",
+          "older_al_percent": "6.969103",
+          "older_ol_percent": "60.625294",
+          "younger_al_percent": "5.099505",
+          "younger_ol_percent": "43.755410"
+        },
+        "feasible_residual_range": {
+          "lower": "-15000287/1000000",
+          "lower_inclusive": false,
+          "upper": "-30000573/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-3739197/2000000",
+            "upper_exclusive": "-747839/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-1200023/80000",
+            "upper_exclusive": "-30000573/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-33739769/2000000",
+            "upper_exclusive": "-33739767/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "2787641/400000",
+            "upper_exclusive": "13938207/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "121250587/2000000",
+            "upper_exclusive": "121250589/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "10199009/2000000",
+            "upper_exclusive": "10199011/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "87510819/2000000",
+            "upper_exclusive": "87510821/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-14956781/8000000",
+          "noncereal_change_pp": "-60001147/4000000",
+          "ol_change_pp": "-5398363/320000",
+          "older_al_percent": "22301129/3200000",
+          "older_ol_percent": "970004707/16000000",
+          "younger_al_percent": "81592083/16000000",
+          "younger_ol_percent": "700086557/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "829"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-16.189323",
+          "noncereal_change_pp": "1.113406",
+          "ol_change_pp": "-15.075917",
+          "older_al_percent": "22.139198",
+          "older_ol_percent": "70.776023",
+          "younger_al_percent": "5.949875",
+          "younger_ol_percent": "55.700107"
+        },
+        "feasible_residual_range": {
+          "lower": "2226811/2000000",
+          "lower_inclusive": false,
+          "upper": "2226813/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-32378647/2000000",
+            "upper_exclusive": "-6475729/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "2226811/2000000",
+            "upper_exclusive": "2226813/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-6030367/400000",
+            "upper_exclusive": "-30151833/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "8855679/400000",
+            "upper_exclusive": "44278397/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "28310409/400000",
+            "upper_exclusive": "141552047/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "11899749/2000000",
+            "upper_exclusive": "11899751/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "111400213/2000000",
+            "upper_exclusive": "22280043/400000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-64757291/4000000",
+          "noncereal_change_pp": "556703/500000",
+          "ol_change_pp": "-60303667/4000000",
+          "older_al_percent": "177113583/8000000",
+          "older_ol_percent": "566208187/8000000",
+          "younger_al_percent": "47599001/8000000",
+          "younger_ol_percent": "445600853/8000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "830"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.242634",
+          "noncereal_change_pp": "-6.407964",
+          "ol_change_pp": "-7.650598",
+          "older_al_percent": "2.379735",
+          "older_ol_percent": "33.838190",
+          "younger_al_percent": "1.137101",
+          "younger_ol_percent": "26.187592"
+        },
+        "feasible_residual_range": {
+          "lower": "-12815929/2000000",
+          "lower_inclusive": true,
+          "upper": "-12815927/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-2485269/2000000",
+            "upper_exclusive": "-2485267/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-12815929/2000000",
+            "upper_exclusive": "-12815927/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-15301197/2000000",
+            "upper_exclusive": "-3060239/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "4759469/2000000",
+            "upper_exclusive": "4759471/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "67676379/2000000",
+            "upper_exclusive": "67676381/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "2274201/2000000",
+            "upper_exclusive": "2274203/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "52375183/2000000",
+            "upper_exclusive": "10475037/400000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-621317/500000",
+          "noncereal_change_pp": "-1601991/250000",
+          "ol_change_pp": "-3825299/500000",
+          "older_al_percent": "475947/200000",
+          "older_ol_percent": "3383819/100000",
+          "younger_al_percent": "1137101/1000000",
+          "younger_ol_percent": "3273449/125000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "831"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.551800",
+          "noncereal_change_pp": "0.167344",
+          "ol_change_pp": "0.719144",
+          "older_al_percent": "0.961610",
+          "older_ol_percent": "62.565519",
+          "younger_al_percent": "1.513410",
+          "younger_ol_percent": "63.284663"
+        },
+        "feasible_residual_range": {
+          "lower": "334687/2000000",
+          "lower_inclusive": true,
+          "upper": "334689/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "1103599/2000000",
+            "upper_exclusive": "1103601/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "334687/2000000",
+            "upper_exclusive": "334689/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "1438287/2000000",
+            "upper_exclusive": "1438289/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "1923219/2000000",
+            "upper_exclusive": "1923221/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "125131037/2000000",
+            "upper_exclusive": "125131039/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "3026819/2000000",
+            "upper_exclusive": "3026821/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "5062773/80000",
+            "upper_exclusive": "126569327/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "2759/5000",
+          "noncereal_change_pp": "10459/62500",
+          "ol_change_pp": "89893/125000",
+          "older_al_percent": "96161/100000",
+          "older_ol_percent": "62565519/1000000",
+          "younger_al_percent": "151341/100000",
+          "younger_ol_percent": "63284663/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "832"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.043973",
+          "noncereal_change_pp": "6.194116",
+          "ol_change_pp": "6.150143",
+          "older_al_percent": "1.413029",
+          "older_ol_percent": "83.687673",
+          "younger_al_percent": "1.369057",
+          "younger_ol_percent": "89.837815"
+        },
+        "feasible_residual_range": {
+          "lower": "12388231/2000000",
+          "lower_inclusive": true,
+          "upper": "1548529/250000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-87947/2000000",
+            "upper_exclusive": "-17589/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "12388231/2000000",
+            "upper_exclusive": "12388233/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "2460057/400000",
+            "upper_exclusive": "12300287/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "2826057/2000000",
+            "upper_exclusive": "2826059/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "33475069/400000",
+            "upper_exclusive": "167375347/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "2738113/2000000",
+            "upper_exclusive": "547623/400000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "179675629/2000000",
+            "upper_exclusive": "179675631/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-351783/8000000",
+          "noncereal_change_pp": "24776463/4000000",
+          "ol_change_pp": "49201143/8000000",
+          "older_al_percent": "22608471/16000000",
+          "older_ol_percent": "1339002761/16000000",
+          "younger_al_percent": "4380981/3200000",
+          "younger_ol_percent": "1437405047/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "878"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-4.657897",
+          "noncereal_change_pp": "-20.272643",
+          "ol_change_pp": "-24.930539",
+          "older_al_percent": "7.079009",
+          "older_ol_percent": "65.631609",
+          "younger_al_percent": "2.421112",
+          "younger_ol_percent": "40.701070"
+        },
+        "feasible_residual_range": {
+          "lower": "-20272643/1000000",
+          "lower_inclusive": false,
+          "upper": "-8109057/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1863159/400000",
+            "upper_exclusive": "-9315793/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-40545287/2000000",
+            "upper_exclusive": "-8109057/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-49861079/2000000",
+            "upper_exclusive": "-49861077/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "14158017/2000000",
+            "upper_exclusive": "14158019/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "131263217/2000000",
+            "upper_exclusive": "131263219/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "4842223/2000000",
+            "upper_exclusive": "193689/80000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "81402139/2000000",
+            "upper_exclusive": "81402141/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-37263173/8000000",
+          "noncereal_change_pp": "-81090571/4000000",
+          "ol_change_pp": "-39888863/1600000",
+          "older_al_percent": "113264141/16000000",
+          "older_ol_percent": "1050105747/16000000",
+          "younger_al_percent": "7747559/3200000",
+          "younger_ol_percent": "651217117/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "880"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.356682",
+          "noncereal_change_pp": "-4.039305",
+          "ol_change_pp": "-5.395986",
+          "older_al_percent": "5.827647",
+          "older_ol_percent": "54.523245",
+          "younger_al_percent": "4.470965",
+          "younger_ol_percent": "49.127259"
+        },
+        "feasible_residual_range": {
+          "lower": "-807861/200000",
+          "lower_inclusive": false,
+          "upper": "-8078609/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-542673/400000",
+            "upper_exclusive": "-2713363/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-8078611/2000000",
+            "upper_exclusive": "-8078609/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-10791973/2000000",
+            "upper_exclusive": "-10791971/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "11655293/2000000",
+            "upper_exclusive": "2331059/400000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "109046489/2000000",
+            "upper_exclusive": "109046491/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "8941929/2000000",
+            "upper_exclusive": "8941931/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "98254517/2000000",
+            "upper_exclusive": "98254519/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-10853453/8000000",
+          "noncereal_change_pp": "-16157219/4000000",
+          "ol_change_pp": "-43167891/8000000",
+          "older_al_percent": "93242349/16000000",
+          "older_ol_percent": "872371923/16000000",
+          "younger_al_percent": "71535443/16000000",
+          "younger_ol_percent": "786036141/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "55",
+        "58",
+        "",
+        "882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.080837",
+          "noncereal_change_pp": "-27.890973",
+          "ol_change_pp": "-27.971810",
+          "older_al_percent": "1.609507",
+          "older_ol_percent": "54.828863",
+          "younger_al_percent": "1.528670",
+          "younger_ol_percent": "26.857053"
+        },
+        "feasible_residual_range": {
+          "lower": "-55781947/2000000",
+          "lower_inclusive": true,
+          "upper": "-11156389/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6467/80000",
+            "upper_exclusive": "-161673/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-55781947/2000000",
+            "upper_exclusive": "-11156389/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-55943621/2000000",
+            "upper_exclusive": "-55943619/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "3219013/2000000",
+            "upper_exclusive": "643803/400000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "4386309/80000",
+            "upper_exclusive": "109657727/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "3057339/2000000",
+            "upper_exclusive": "3057341/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "10742821/400000",
+            "upper_exclusive": "53714107/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-80837/1000000",
+          "noncereal_change_pp": "-27890973/1000000",
+          "ol_change_pp": "-2797181/100000",
+          "older_al_percent": "1609507/1000000",
+          "older_ol_percent": "54828863/1000000",
+          "younger_al_percent": "152867/100000",
+          "younger_ol_percent": "26857053/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "58",
+        "61",
+        "",
+        "1030"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-2.156965",
+          "noncereal_change_pp": "-24.610934",
+          "ol_change_pp": "-26.767899",
+          "older_al_percent": "2.894394",
+          "older_ol_percent": "55.818904",
+          "younger_al_percent": "0.737430",
+          "younger_ol_percent": "29.051005"
+        },
+        "feasible_residual_range": {
+          "lower": "-49221869/2000000",
+          "lower_inclusive": true,
+          "upper": "-49221867/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-4313931/2000000",
+            "upper_exclusive": "-4313929/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-49221869/2000000",
+            "upper_exclusive": "-49221867/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-53535799/2000000",
+            "upper_exclusive": "-53535797/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "5788787/2000000",
+            "upper_exclusive": "5788789/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "111637807/2000000",
+            "upper_exclusive": "111637809/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1474859/2000000",
+            "upper_exclusive": "1474861/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "58102009/2000000",
+            "upper_exclusive": "58102011/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-8627859/4000000",
+          "noncereal_change_pp": "-12305467/500000",
+          "ol_change_pp": "-21414319/800000",
+          "older_al_percent": "4631031/1600000",
+          "older_ol_percent": "446551231/8000000",
+          "younger_al_percent": "5899437/8000000",
+          "younger_ol_percent": "232408041/8000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "58",
+        "61",
+        "",
+        "1031"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "10.483382",
+          "ol_change_pp": "10.483382",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "7.733724",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "18.217106"
+        },
+        "feasible_residual_range": {
+          "lower": "20966763/2000000",
+          "lower_inclusive": true,
+          "upper": "4193353/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "20966763/2000000",
+            "upper_exclusive": "4193353/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "20966763/2000000",
+            "upper_exclusive": "4193353/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "15467447/2000000",
+            "upper_exclusive": "15467449/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "36434211/2000000",
+            "upper_exclusive": "36434213/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "5241691/500000",
+          "ol_change_pp": "5241691/500000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "1933431/250000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "9108553/500000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "58",
+        "61",
+        "",
+        "927"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.690587",
+          "noncereal_change_pp": "3.001956",
+          "ol_change_pp": "-0.688631",
+          "older_al_percent": "12.294163",
+          "older_ol_percent": "39.279760",
+          "younger_al_percent": "8.603576",
+          "younger_ol_percent": "38.591129"
+        },
+        "feasible_residual_range": {
+          "lower": "6003911/2000000",
+          "lower_inclusive": true,
+          "upper": "6003913/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-295247/80000",
+            "upper_exclusive": "-7381173/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "6003911/2000000",
+            "upper_exclusive": "6003913/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-1377263/2000000",
+            "upper_exclusive": "-1377261/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "983533/80000",
+            "upper_exclusive": "24588327/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "78559519/2000000",
+            "upper_exclusive": "78559521/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "17207151/2000000",
+            "upper_exclusive": "17207153/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "77182257/2000000",
+            "upper_exclusive": "77182259/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3690587/1000000",
+          "noncereal_change_pp": "750489/250000",
+          "ol_change_pp": "-688631/1000000",
+          "older_al_percent": "12294163/1000000",
+          "older_ol_percent": "490997/12500",
+          "younger_al_percent": "1075447/125000",
+          "younger_ol_percent": "38591129/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "58",
+        "61",
+        "",
+        "929"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.418773",
+          "noncereal_change_pp": "5.545430",
+          "ol_change_pp": "5.126658",
+          "older_al_percent": "4.005269",
+          "older_ol_percent": "24.613894",
+          "younger_al_percent": "3.586497",
+          "younger_ol_percent": "29.740552"
+        },
+        "feasible_residual_range": {
+          "lower": "554543/100000",
+          "lower_inclusive": false,
+          "upper": "11090861/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-837547/2000000",
+            "upper_exclusive": "-167509/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "11090859/2000000",
+            "upper_exclusive": "11090861/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "2050663/400000",
+            "upper_exclusive": "10253317/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "8010537/2000000",
+            "upper_exclusive": "8010539/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "49227787/2000000",
+            "upper_exclusive": "49227789/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "7172993/2000000",
+            "upper_exclusive": "1434599/400000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "59481103/2000000",
+            "upper_exclusive": "11896221/400000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3350181/8000000",
+          "noncereal_change_pp": "22181721/4000000",
+          "ol_change_pp": "41013261/8000000",
+          "older_al_percent": "64084309/16000000",
+          "older_ol_percent": "393822307/16000000",
+          "younger_al_percent": "57383947/16000000",
+          "younger_ol_percent": "475848829/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "58",
+        "61",
+        "",
+        "980"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.262342",
+          "noncereal_change_pp": "-0.417303",
+          "ol_change_pp": "-0.154961",
+          "older_al_percent": "5.849639",
+          "older_ol_percent": "23.373590",
+          "younger_al_percent": "6.111981",
+          "younger_ol_percent": "23.218629"
+        },
+        "feasible_residual_range": {
+          "lower": "-834607/2000000",
+          "lower_inclusive": true,
+          "upper": "-166921/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "524683/2000000",
+            "upper_exclusive": "104937/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-834607/2000000",
+            "upper_exclusive": "-166921/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-309923/2000000",
+            "upper_exclusive": "-309921/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "11699277/2000000",
+            "upper_exclusive": "11699279/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "46747179/2000000",
+            "upper_exclusive": "46747181/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "12223961/2000000",
+            "upper_exclusive": "12223963/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "46437257/2000000",
+            "upper_exclusive": "46437259/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "131171/500000",
+          "noncereal_change_pp": "-417303/1000000",
+          "ol_change_pp": "-154961/1000000",
+          "older_al_percent": "5849639/1000000",
+          "older_ol_percent": "2337359/100000",
+          "younger_al_percent": "6111981/1000000",
+          "younger_ol_percent": "23218629/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "61",
+        "64",
+        "",
+        "1082"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.097754",
+          "noncereal_change_pp": "4.144929",
+          "ol_change_pp": "3.047176",
+          "older_al_percent": "1.807700",
+          "older_ol_percent": "29.634792",
+          "younger_al_percent": "0.709947",
+          "younger_ol_percent": "32.681968"
+        },
+        "feasible_residual_range": {
+          "lower": "4144929/1000000",
+          "lower_inclusive": false,
+          "upper": "8289859/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-2195509/2000000",
+            "upper_exclusive": "-2195507/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "8289857/2000000",
+            "upper_exclusive": "8289859/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "6094351/2000000",
+            "upper_exclusive": "6094353/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "3615399/2000000",
+            "upper_exclusive": "3615401/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "59269583/2000000",
+            "upper_exclusive": "11853917/400000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1419893/2000000",
+            "upper_exclusive": "283979/400000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "13072787/400000",
+            "upper_exclusive": "65363937/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-8782029/8000000",
+          "noncereal_change_pp": "16579717/4000000",
+          "ol_change_pp": "4875481/1600000",
+          "older_al_percent": "5784641/3200000",
+          "older_ol_percent": "18966267/640000",
+          "younger_al_percent": "11359147/16000000",
+          "younger_ol_percent": "104582297/3200000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "61",
+        "64",
+        "",
+        "1128"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.220136",
+          "noncereal_change_pp": "6.081651",
+          "ol_change_pp": "6.301786",
+          "older_al_percent": "0.128251",
+          "older_ol_percent": "54.459196",
+          "younger_al_percent": "0.348387",
+          "younger_ol_percent": "60.760982"
+        },
+        "feasible_residual_range": {
+          "lower": "12163301/2000000",
+          "lower_inclusive": true,
+          "upper": "6081651/1000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "440271/2000000",
+            "upper_exclusive": "440273/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "12163301/2000000",
+            "upper_exclusive": "12163303/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "12603571/2000000",
+            "upper_exclusive": "12603573/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "256501/2000000",
+            "upper_exclusive": "256503/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "108918391/2000000",
+            "upper_exclusive": "108918393/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "696773/2000000",
+            "upper_exclusive": "27871/80000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "121521963/2000000",
+            "upper_exclusive": "24304393/400000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "352217/1600000",
+          "noncereal_change_pp": "24326603/4000000",
+          "ol_change_pp": "50414291/8000000",
+          "older_al_percent": "2052019/16000000",
+          "older_ol_percent": "871347133/16000000",
+          "younger_al_percent": "5574189/16000000",
+          "younger_ol_percent": "194435143/3200000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "61",
+        "64",
+        "",
+        "1178"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "-19.703691",
+          "ol_change_pp": "-19.703691",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "57.960223",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "38.256531"
+        },
+        "feasible_residual_range": {
+          "lower": "-39407383/2000000",
+          "lower_inclusive": true,
+          "upper": "-39407381/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-39407383/2000000",
+            "upper_exclusive": "-39407381/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-39407383/2000000",
+            "upper_exclusive": "-39407381/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "23184089/400000",
+            "upper_exclusive": "115920447/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "76513061/2000000",
+            "upper_exclusive": "76513063/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "-1/10000000",
+          "noncereal_change_pp": "-12314807/625000",
+          "ol_change_pp": "-197036913/10000000",
+          "older_al_percent": "3/10000000",
+          "older_ol_percent": "1159204453/20000000",
+          "younger_al_percent": "1/5000000",
+          "younger_ol_percent": "765130627/20000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "61",
+        "64",
+        "",
+        "1180"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.187936",
+          "noncereal_change_pp": "5.721386",
+          "ol_change_pp": "5.533450",
+          "older_al_percent": "0.187936",
+          "older_ol_percent": "17.875121",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "23.408571"
+        },
+        "feasible_residual_range": {
+          "lower": "11442771/2000000",
+          "lower_inclusive": true,
+          "upper": "11442773/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-375873/2000000",
+            "upper_exclusive": "-375871/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "11442771/2000000",
+            "upper_exclusive": "11442773/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "11066899/2000000",
+            "upper_exclusive": "11066901/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "375871/2000000",
+            "upper_exclusive": "375873/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "35750241/2000000",
+            "upper_exclusive": "35750243/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "46817141/2000000",
+            "upper_exclusive": "46817143/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "-413459/2200000",
+          "noncereal_change_pp": "125870491/22000000",
+          "ol_change_pp": "121735901/22000000",
+          "older_al_percent": "826919/4400000",
+          "older_ol_percent": "786505323/44000000",
+          "younger_al_percent": "1/4400000",
+          "younger_ol_percent": "8239817/352000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "67",
+        "70",
+        "",
+        "1386"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "0.419227",
+          "ol_change_pp": "0.419227",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "16.366834",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "16.786061"
+        },
+        "feasible_residual_range": {
+          "lower": "838453/2000000",
+          "lower_inclusive": true,
+          "upper": "167691/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "838453/2000000",
+            "upper_exclusive": "167691/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "838453/2000000",
+            "upper_exclusive": "167691/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "32733667/2000000",
+            "upper_exclusive": "32733669/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "33572121/2000000",
+            "upper_exclusive": "33572123/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "419227/1000000",
+          "ol_change_pp": "419227/1000000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "8183417/500000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "16786061/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "67",
+        "70",
+        "",
+        "1387"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "6.100549",
+          "ol_change_pp": "6.100549",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "81.717551",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "87.818100"
+        },
+        "feasible_residual_range": {
+          "lower": "12201097/2000000",
+          "lower_inclusive": true,
+          "upper": "12201099/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "12201097/2000000",
+            "upper_exclusive": "12201099/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "12201097/2000000",
+            "upper_exclusive": "12201099/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "163435101/2000000",
+            "upper_exclusive": "163435103/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "175636199/2000000",
+            "upper_exclusive": "175636201/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "6100549/1000000",
+          "ol_change_pp": "6100549/1000000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "81717551/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "878181/10000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "67",
+        "70",
+        "",
+        "1434"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "9.462044",
+          "ol_change_pp": "9.462044",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "22.113737",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "31.575781"
+        },
+        "feasible_residual_range": {
+          "lower": "18924087/2000000",
+          "lower_inclusive": true,
+          "upper": "18924089/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "44227473/2000000",
+            "upper_exclusive": "1769099/80000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "63151561/2000000",
+            "upper_exclusive": "63151563/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "2365511/250000",
+          "ol_change_pp": "2365511/250000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "22113737/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "31575781/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "cell",
+        "fixed_recent",
+        "67",
+        "70",
+        "",
+        "1436"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "-2.832557",
+          "ol_change_pp": "-2.832557",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "37.178871",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "34.346314"
+        },
+        "feasible_residual_range": {
+          "lower": "-1133023/400000",
+          "lower_inclusive": true,
+          "upper": "-5665113/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-1133023/400000",
+            "upper_exclusive": "-5665113/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-1133023/400000",
+            "upper_exclusive": "-5665113/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "74357741/2000000",
+            "upper_exclusive": "74357743/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "68692627/2000000",
+            "upper_exclusive": "68692629/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "-2832557/1000000",
+          "ol_change_pp": "-2832557/1000000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "37178871/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "17173157/500000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "779",
+        "829 830 831 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.302954",
+          "noncereal_change_pp": "-7.189080",
+          "ol_change_pp": "-10.492034",
+          "older_al_percent": "5.928057",
+          "older_ol_percent": "60.864707",
+          "younger_al_percent": "2.625104",
+          "younger_ol_percent": "50.372673"
+        },
+        "feasible_residual_range": {
+          "lower": "-14378161/2000000",
+          "lower_inclusive": true,
+          "upper": "-14378159/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6605909/2000000",
+            "upper_exclusive": "-6605907/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-14378161/2000000",
+            "upper_exclusive": "-14378159/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-20984069/2000000",
+            "upper_exclusive": "-20984067/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "11856113/2000000",
+            "upper_exclusive": "2371223/400000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "121729413/2000000",
+            "upper_exclusive": "24345883/400000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "5250207/2000000",
+            "upper_exclusive": "5250209/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "20149069/400000",
+            "upper_exclusive": "100745347/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-2642363/800000",
+          "noncereal_change_pp": "-179727/25000",
+          "ol_change_pp": "-8393627/800000",
+          "older_al_percent": "47424459/8000000",
+          "older_ol_percent": "97383531/1600000",
+          "younger_al_percent": "21000829/8000000",
+          "younger_ol_percent": "80596277/1600000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "829",
+        "779 830 831 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-1.236161",
+          "noncereal_change_pp": "-9.538191",
+          "ol_change_pp": "-10.774352",
+          "older_al_percent": "3.748188",
+          "older_ol_percent": "59.402564",
+          "younger_al_percent": "2.512027",
+          "younger_ol_percent": "48.628212"
+        },
+        "feasible_residual_range": {
+          "lower": "-19076383/2000000",
+          "lower_inclusive": true,
+          "upper": "-19076381/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-2472323/2000000",
+            "upper_exclusive": "-2472321/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-19076383/2000000",
+            "upper_exclusive": "-19076381/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-4309741/400000",
+            "upper_exclusive": "-21548703/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "59971/16000",
+            "upper_exclusive": "7496377/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "118805127/2000000",
+            "upper_exclusive": "118805129/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "5024053/2000000",
+            "upper_exclusive": "1004811/400000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "97256423/2000000",
+            "upper_exclusive": "3890257/80000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-1236161/1000000",
+          "noncereal_change_pp": "-9538191/1000000",
+          "ol_change_pp": "-673397/62500",
+          "older_al_percent": "937047/250000",
+          "older_ol_percent": "14850641/250000",
+          "younger_al_percent": "2512027/1000000",
+          "younger_ol_percent": "12157053/250000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "830",
+        "779 829 831 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.387799",
+          "noncereal_change_pp": "-8.455459",
+          "ol_change_pp": "-11.843258",
+          "older_al_percent": "6.592645",
+          "older_ol_percent": "64.719919",
+          "younger_al_percent": "3.204846",
+          "younger_ol_percent": "52.876661"
+        },
+        "feasible_residual_range": {
+          "lower": "-16910919/2000000",
+          "lower_inclusive": true,
+          "upper": "-16910917/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6775599/2000000",
+            "upper_exclusive": "-6775597/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-16910919/2000000",
+            "upper_exclusive": "-16910917/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-23686517/2000000",
+            "upper_exclusive": "-4737303/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "13185289/2000000",
+            "upper_exclusive": "13185291/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "129439837/2000000",
+            "upper_exclusive": "129439839/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "6409691/2000000",
+            "upper_exclusive": "6409693/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "105753321/2000000",
+            "upper_exclusive": "105753323/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3387799/1000000",
+          "noncereal_change_pp": "-8455459/1000000",
+          "ol_change_pp": "-5921629/500000",
+          "older_al_percent": "1318529/200000",
+          "older_ol_percent": "64719919/1000000",
+          "younger_al_percent": "1602423/500000",
+          "younger_ol_percent": "52876661/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "831",
+        "779 829 830 832 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.646115",
+          "noncereal_change_pp": "-9.402002",
+          "ol_change_pp": "-13.048117",
+          "older_al_percent": "6.796790",
+          "older_ol_percent": "60.584500",
+          "younger_al_percent": "3.150675",
+          "younger_ol_percent": "47.536383"
+        },
+        "feasible_residual_range": {
+          "lower": "-3760801/400000",
+          "lower_inclusive": true,
+          "upper": "-18804003/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-7292231/2000000",
+            "upper_exclusive": "-7292229/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-3760801/400000",
+            "upper_exclusive": "-18804003/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-5219247/400000",
+            "upper_exclusive": "-26096233/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "13593579/2000000",
+            "upper_exclusive": "13593581/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "121168999/2000000",
+            "upper_exclusive": "121169001/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "6301349/2000000",
+            "upper_exclusive": "6301351/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "19014553/400000",
+            "upper_exclusive": "95072767/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-729223/200000",
+          "noncereal_change_pp": "-4701001/500000",
+          "ol_change_pp": "-13048117/1000000",
+          "older_al_percent": "679679/100000",
+          "older_ol_percent": "121169/2000",
+          "younger_al_percent": "126027/40000",
+          "younger_ol_percent": "47536383/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "832",
+        "779 829 830 831 878 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.560351",
+          "noncereal_change_pp": "-10.269581",
+          "ol_change_pp": "-13.829932",
+          "older_al_percent": "6.731806",
+          "older_ol_percent": "57.543878",
+          "younger_al_percent": "3.171455",
+          "younger_ol_percent": "43.713946"
+        },
+        "feasible_residual_range": {
+          "lower": "-20539163/2000000",
+          "lower_inclusive": true,
+          "upper": "-20539161/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-7120703/2000000",
+            "upper_exclusive": "-7120701/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-20539163/2000000",
+            "upper_exclusive": "-20539161/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-5531973/400000",
+            "upper_exclusive": "-27659863/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "13463611/2000000",
+            "upper_exclusive": "13463613/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "23017551/400000",
+            "upper_exclusive": "115087757/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "6342909/2000000",
+            "upper_exclusive": "6342911/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "87427891/2000000",
+            "upper_exclusive": "87427893/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3560351/1000000",
+          "noncereal_change_pp": "-10269581/1000000",
+          "ol_change_pp": "-3457483/250000",
+          "older_al_percent": "3365903/500000",
+          "older_ol_percent": "28771939/500000",
+          "younger_al_percent": "634291/200000",
+          "younger_ol_percent": "21856973/500000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "878",
+        "779 829 830 831 832 880 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-2.902858",
+          "noncereal_change_pp": "-6.512114",
+          "ol_change_pp": "-9.414971",
+          "older_al_percent": "5.920587",
+          "older_ol_percent": "60.163997",
+          "younger_al_percent": "3.017730",
+          "younger_ol_percent": "50.749026"
+        },
+        "feasible_residual_range": {
+          "lower": "-3256057/500000",
+          "lower_inclusive": false,
+          "upper": "-13024227/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-5805717/2000000",
+            "upper_exclusive": "-1161143/400000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-13024229/2000000",
+            "upper_exclusive": "-13024227/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-18829943/2000000",
+            "upper_exclusive": "-18829941/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "11841173/2000000",
+            "upper_exclusive": "473647/80000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "120327993/2000000",
+            "upper_exclusive": "24065599/400000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "6035459/2000000",
+            "upper_exclusive": "6035461/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "101498051/2000000",
+            "upper_exclusive": "101498053/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-23222861/8000000",
+          "noncereal_change_pp": "-5209691/800000",
+          "ol_change_pp": "-75319771/8000000",
+          "older_al_percent": "94729397/16000000",
+          "older_ol_percent": "192524791/3200000",
+          "younger_al_percent": "1931347/640000",
+          "younger_ol_percent": "811984413/16000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "880",
+        "779 829 830 831 832 878 882"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.363719",
+          "noncereal_change_pp": "-8.778345",
+          "ol_change_pp": "-12.142064",
+          "older_al_percent": "6.095282",
+          "older_ol_percent": "61.714764",
+          "younger_al_percent": "2.731563",
+          "younger_ol_percent": "49.572700"
+        },
+        "feasible_residual_range": {
+          "lower": "-17556691/2000000",
+          "lower_inclusive": true,
+          "upper": "-17556689/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-6727439/2000000",
+            "upper_exclusive": "-6727437/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-17556691/2000000",
+            "upper_exclusive": "-17556689/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-24284129/2000000",
+            "upper_exclusive": "-24284127/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "12190563/2000000",
+            "upper_exclusive": "2438113/400000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "123429527/2000000",
+            "upper_exclusive": "123429529/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "8741/3200",
+            "upper_exclusive": "5463127/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "99145399/2000000",
+            "upper_exclusive": "99145401/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3363719/1000000",
+          "noncereal_change_pp": "-1755669/200000",
+          "ol_change_pp": "-758879/62500",
+          "older_al_percent": "3047641/500000",
+          "older_ol_percent": "15428691/250000",
+          "younger_al_percent": "2731563/1000000",
+          "younger_ol_percent": "495727/10000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    },
+    {
+      "identity": [
+        "leave_one_out",
+        "fixed_recent",
+        "55",
+        "58",
+        "882",
+        "779 829 830 831 832 878 880"
+      ],
+      "rounding": {
+        "display": {
+          "al_change_pp": "-3.541831",
+          "noncereal_change_pp": "-5.448568",
+          "ol_change_pp": "-8.990399",
+          "older_al_percent": "6.684149",
+          "older_ol_percent": "61.672099",
+          "younger_al_percent": "3.142318",
+          "younger_ol_percent": "52.681700"
+        },
+        "feasible_residual_range": {
+          "lower": "-10897137/2000000",
+          "lower_inclusive": true,
+          "upper": "-2179427/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-7083663/2000000",
+            "upper_exclusive": "-7083661/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-10897137/2000000",
+            "upper_exclusive": "-2179427/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-17980799/2000000",
+            "upper_exclusive": "-17980797/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "13368297/2000000",
+            "upper_exclusive": "13368299/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "123344197/2000000",
+            "upper_exclusive": "123344199/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "1256927/400000",
+            "upper_exclusive": "6284637/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "105363399/2000000",
+            "upper_exclusive": "105363401/2000000"
+          }
+        },
+        "witness": {
+          "al_change_pp": "-3541831/1000000",
+          "noncereal_change_pp": "-681071/125000",
+          "ol_change_pp": "-8990399/1000000",
+          "older_al_percent": "6684149/1000000",
+          "older_ol_percent": "61672099/1000000",
+          "younger_al_percent": "1571159/500000",
+          "younger_ol_percent": "526817/10000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
+      "source_status": "available"
+    }
+  ],
+  "schema": "swedish-component-precision-inventory.v1",
+  "source_sha256": {
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision.py": "252f8949383da4f266d554af270328728917b6f6a0cbe9ebb2c905552c03dfc5",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_inventory.py": "4306392f141915ea9e5ef8afc1538d47a15beaad0e5f482786a9a754dfbea02e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_physical.py": "85b45af22494ecd30d471144ccb759bf02adcc3c5d3a772eaad6ef240e09beda",
+    "reports/science/swedish-landscape-history/component-change/component-change.csv": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
+    "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5"
+  },
+  "units": "endpoint percent; change percentage points"
+}
