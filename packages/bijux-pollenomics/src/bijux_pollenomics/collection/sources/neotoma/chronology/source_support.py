@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 import math
 from typing import Any
@@ -157,14 +158,20 @@ def _control_dispositions(
 ) -> dict[str, dict[str, Any]]:
     """Account for each control without treating source support as admission."""
     dispositions: dict[str, dict[str, Any]] = {}
+    profiles_by_model: dict[str, list[Row]] = defaultdict(list)
+    for profile in profiles:
+        model_id = profile.get("chronology_id")
+        if isinstance(model_id, str):
+            profiles_by_model[model_id].append(profile)
     for control in controls:
         control_id = control["chronology_control_id"]
         model_id = control.get("chronology_id")
         model = models.get(model_id) if isinstance(model_id, str) else None
+        candidate_profiles = (
+            profiles_by_model.get(model_id, []) if isinstance(model_id, str) else []
+        )
         matches = [
-            profile
-            for profile in profiles
-            if profile.get("chronology_id") == model_id and _owned(control, profile)
+            profile for profile in candidate_profiles if _owned(control, profile)
         ]
         if model is None:
             status = "chronology_model_unavailable"
