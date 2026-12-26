@@ -198,6 +198,8 @@ def test_sync_replaces_only_governed_blocks_and_then_reaches_fixed_point(
         assert "| source tables | 61 |" in text
         assert "raw-parent admission SHA-256 is `test-parent-admission-hash`" in text
         assert "| assigned four-country sites | 10 | SE 4, DK 3, NO 2, FI 1 |" in text
+        assert "| source-native observations | 8 | source observation records; not uniformly quantitative or independent samples |" in text
+        assert "quantitative observation denominator" not in text
         assert "| eligible / refused propagation events | 0 / 8 |" in text
 
 

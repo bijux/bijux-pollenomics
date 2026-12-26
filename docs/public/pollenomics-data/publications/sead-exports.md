@@ -30,7 +30,7 @@ The current governed full-evidence run is `sead-full-evidence-39bfff6a-ce80714e`
 | unassigned sites | 23 | retained without a governed country assignment |
 | atlas SEAD features | 10,868 | 2,069 four-country site features plus 8,799 Swedish chronology-discovery features; not a distinct-site count |
 | chronology claims | 25,109 | 13,170 comparable, 11,238 context-only, 60 refused by the numeric BP contract, 641 unresolved |
-| source-native observations | 177,763 | quantitative observation denominator |
+| source-native observations | 177,763 | source observation records; not uniformly quantitative or independent samples |
 | source-native taxon relations | 1,974 | preserved source taxonomy, not accepted cross-source classification |
 | dimension relations | 2,639 | explicit source-native measurement dimensions |
 | eligible / refused propagation events | 0 / 177,763 | `refused`: `source_classification_not_accepted` |
