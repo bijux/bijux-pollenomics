@@ -66,21 +66,66 @@ def csv_bytes(rows: list[dict[str, Any]]) -> bytes:
 
 def matrix_svg(rows: list[dict[str, Any]]) -> bytes:
     """Show literal context support without combining independent source denominators."""
-    matrix = context_matrix(rows)
-    height = 160 + 26 * len(matrix)
+    classes = (
+        "lake",
+        "bog",
+        "mixed",
+        "drained_lake",
+        "mire",
+        "fen",
+        "marsh",
+        "unknown",
+    )
+    groups = list(
+        dict.fromkeys((row["source_partition"], row["source_period"]) for row in rows)
+    )
+    counts = Counter(
+        (row["source_partition"], row["source_period"], row["context_class"])
+        for row in rows
+    )
+    height = 220 + 30 * len(groups)
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="{height}" role="img" aria-labelledby="title desc">',
         '<title id="title">Source depositional context and model review routes</title>',
         '<desc id="desc">Counts refer to source context claims within separate partitions and source periods. They are not independent basins, pollen observations or admitted models.</desc>',
         '<rect width="100%" height="100%" fill="white"/>',
-        '<g font-family="sans-serif" font-size="13" fill="#172b4d">',
+        '<g font-family="sans-serif" font-size="12" fill="#172b4d">',
         '<text x="20" y="28">Depositional context inventory</text>',
         '<text x="20" y="52">Separate source partitions and periods; all model footprints remain unqualified.</text>',
         '<text x="20" y="76">L/B windows are publication claims; a current lake label is not a timeless receptor model.</text>',
     ]
-    for index, row in enumerate(matrix):
-        label = f"{row['source_partition']} | {row['source_period'] or 'no dated context'} | {row['context_class']} | {row['review_route']} | {row['context_claims']}"
-        lines.append(f'<text x="20" y="{112 + 26 * index}">{escape(label)}</text>')
+    labels = {
+        "neotoma": "Neotoma collection units",
+        "landclim:897303:landclim_i_land_cover_types.xlsx": "LandClim I · LCT source rows",
+        "landclim:897303:landclim_i_plant_functional_types.xlsx": "LandClim I · PFT source rows",
+        "landclim:900966:marquer_2017_reveals_taxa_grid_cells.xlsx": "Marquer · publication rows",
+        "landclim:937075:landclim_ii_site_metadata.xlsx": "LandClim II · publication rows",
+    }
+    for column, category in enumerate(classes):
+        lines.append(
+            f'<text text-anchor="middle" x="{585 + 95 * column}" y="110">{escape(category.replace("_", " "))}</text>'
+        )
+    for index, (partition, period) in enumerate(groups):
+        y = 125 + 30 * index
+        label = f"{labels.get(partition, partition)} · {period or 'no dated context'}"
+        lines.append(f'<text x="20" y="{y + 18}">{escape(label)}</text>')
+        for column, category in enumerate(classes):
+            count = counts[(partition, period, category)]
+            x = 540 + 95 * column
+            fill = "#e3eef7" if count else "#fafafa"
+            lines.extend(
+                [
+                    f'<rect x="{x}" y="{y}" width="90" height="25" fill="{fill}" stroke="#dae1e7"/>',
+                    f'<text text-anchor="middle" x="{x + 45}" y="{y + 18}">{count}</text>',
+                ]
+            )
+    footer = 150 + 30 * len(groups)
+    lines.extend(
+        [
+            f'<text x="20" y="{footer}">Lake → lake-model review; bog → bog-model review; mixed/drained → dated regimes; mire/fen/marsh → wetland review; unknown → source review.</text>',
+            f'<text x="20" y="{footer + 22}">Counts are context claims, not independent sites. LCT/PFT may repeat sequences; windows do not establish qualified historical transitions.</text>',
+        ]
+    )
     return ("\n".join([*lines, "</g></svg>"]) + "\n").encode()
 
 
