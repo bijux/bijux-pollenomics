@@ -32,6 +32,9 @@ from bijux_pollenomics.analysis.lra.materialization.reading import (
     NeotomaEvidence,
     read_neotoma_evidence,
 )
+from bijux_pollenomics.collection.sources.neotoma.production import (
+    load_validated_neotoma_raw_archive,
+)
 
 from ..support import authorities
 
@@ -55,7 +58,7 @@ def test_identical_native_occurrences_keep_distinct_ordinals(
 ) -> None:
     raw, normalized = authorities(tmp_path)
     evidence = read_neotoma_evidence(raw, normalized)
-    rows, snapshot = swedish_occurrences.load_validated_neotoma_raw_archive(raw)
+    rows, snapshot = load_validated_neotoma_raw_archive(raw)
     native = cast(Any, rows[0])["site"]["collectionunit"]["dataset"]["samples"][0]
     native["datum"].append(dict(native["datum"][0]))
     monkeypatch.setattr(
