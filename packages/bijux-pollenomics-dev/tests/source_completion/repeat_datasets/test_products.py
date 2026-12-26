@@ -142,3 +142,11 @@ def test_parent_replacement_during_encoding_refuses_private_publication(
         products.publish(tmp_path, parent / "output", product, ["synthetic control"])
     assert not (parent / "output").exists()
     assert not (original / "output").exists()
+
+
+def test_documented_depth_unit_is_visible_without_claiming_physical_alignment() -> None:
+    row = pair()
+    row["documented_depth_unit"] = "cm"
+    text = " ".join(ET.fromstring(products.depth_overlap_svg([row])).itertext())
+    assert "depths: cm (documented Neotoma profile)" in text
+    assert "not aligned physical horizons" in text

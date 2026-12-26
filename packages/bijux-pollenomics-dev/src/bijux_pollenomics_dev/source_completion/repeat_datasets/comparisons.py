@@ -93,6 +93,10 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
     total_samples = len(first.samples) + len(second.samples)
     complete_parallel = (
         same_unit
+        and all(
+            record.dataset.get("depth_profile_status") != "explicit_unit_contradiction"
+            for record in (first, second)
+        )
         and unit_status
         not in {"conflicting_source_depth_units", "invalid_source_depth_unit"}
         and bool(shared)
@@ -125,6 +129,12 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         "joint_pool_status": "blocked_without_physical_independence_decision",
         "physical_core_identity": "not_established",
         "depth_unit_comparison": unit_status,
+        "depth_profile_status": {
+            record.dataset["dataset_id"]: record.dataset.get(
+                "depth_profile_status", "not_supplied"
+            )
+            for record in (first, second)
+        },
         "depth_axis_comparability": "same_collection_unit_source_labels_only"
         if same_unit
         else "offset_and_common_axis_not_established",

@@ -52,10 +52,16 @@ def depth_overlap_svg(pairs: list[dict[str, Any]]) -> bytes:
     for index, pair in enumerate(pairs):
         top = 90 + 470 * index
         label = f"{pair['site_id']}: {pair['first_dataset_id']} / {pair['second_dataset_id']}"
+        depth_unit = pair.get("documented_depth_unit")
+        unit_label = (
+            f"{depth_unit} (documented Neotoma profile)"
+            if depth_unit
+            else "unqualified native unit"
+        )
         lines.extend(
             [
                 f'<text x="20" y="{top}">{escape(label)}</text>',
-                f'<text x="20" y="{top + 22}">{escape(str(pair["decision"]))}; {escape(str(pair["depth_unit_comparison"]))}</text>',
+                f'<text x="20" y="{top + 22}">{escape(str(pair["decision"]))}; {escape(str(pair["depth_unit_comparison"]))}; depths: {escape(unit_label)}</text>',
             ]
         )
         statuses = {row["reported_depth"]: row for row in pair["horizons"]}
@@ -165,6 +171,7 @@ def publish(
         "selected_samples": product["selected_samples"],
         "register_sha256": product["register_sha256"],
         "scientific_admission": product["scientific_admission"],
+        "source_depth_profile": product.get("source_depth_profile"),
         "product_sha256": {
             name: sha256(raw).hexdigest() for name, raw in peers.items()
         },

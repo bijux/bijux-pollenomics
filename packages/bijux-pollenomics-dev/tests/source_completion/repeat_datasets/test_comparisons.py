@@ -143,3 +143,12 @@ def test_blocked_age_use_does_not_block_an_allowed_count_comparison() -> None:
     assert pair["matching_pollen_vectors_at_shared_depth"] == 2
     assert pair["age_claim_comparison_status"] == "source_use_blocked"
     assert all(row["literal_age_claims_equal"] is None for row in pair["horizons"])
+
+
+def test_explicit_source_profile_contradiction_blocks_parallel_axis_claim() -> None:
+    first, second = profile("first"), profile("second")
+    first.dataset["depth_profile_status"] = "explicit_unit_contradiction"
+    pair = compare_pair(first, second)
+    assert pair["decision"] == "unresolved_overlap_keep_separate"
+    assert pair["matching_pollen_vectors_at_shared_depth"] == 2
+    assert pair["depth_profile_status"]["first"] == "explicit_unit_contradiction"

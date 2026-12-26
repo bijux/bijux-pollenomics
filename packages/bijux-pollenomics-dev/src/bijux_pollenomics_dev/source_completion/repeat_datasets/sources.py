@@ -10,6 +10,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.chronology.quality import (
+    SOURCE_PROFILE,
+)
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
@@ -26,7 +29,7 @@ from .access import PURPOSE, checked_projection
 from .comparisons import compare_sites, literal_window_samples, matching_vector_leads
 from .metadata import bind_permitted_metadata
 from .methods import collect_method_fields
-from .records import dataset_records, same_owner, unique_rows
+from .records import dataset_records, same_owner, source_depth_units, unique_rows
 
 
 def reconcile_registered_records(
@@ -203,7 +206,26 @@ def collect(
         surfaces["observations"],
         surfaces["age_claims"],
     )
+    for record in records.values():
+        record.dataset["depth_profile_status"] = (
+            "explicit_unit_contradiction"
+            if any(
+                source_depth_units(sample) - {"cm"}
+                for sample in record.samples.values()
+            )
+            else "documented_neotoma_cm"
+        )
     pairs = compare_sites(records)
+    for pair in pairs:
+        pair["documented_depth_unit"] = (
+            None
+            if any(
+                records[pair[key]].dataset["depth_profile_status"]
+                == "explicit_unit_contradiction"
+                for key in ("first_dataset_id", "second_dataset_id")
+            )
+            else "cm"
+        )
     by_dataset = defaultdict(list)
     for row in surfaces["age_claims"]:
         if isinstance(row.get("chronology_id"), str):
@@ -243,6 +265,12 @@ def collect(
         "matching_vector_leads": matching_vector_leads(records),
         "endpoint_claims": endpoint_claims,
         "register_sha256": register_sha256,
+        "source_depth_profile": {
+            key: SOURCE_PROFILE[key]
+            if key != "depth_contract_sources"
+            else list(SOURCE_PROFILE[key])
+            for key in ("name", "depth_unit", "depth_basis", "depth_contract_sources")
+        },
         "register_support": support,
         "selected_sites": sorted(sites),
         "selected_datasets": sorted(selected),
