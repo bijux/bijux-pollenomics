@@ -150,3 +150,32 @@ def test_topology_reports_collision_and_keeps_namespace_policy_distinct(
         item.code == "missing_package_marker" and item.path == "namespace"
         for item in violations
     )
+
+
+def test_conditional_witness_edges_are_reported_without_hiding_possible_cycle(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "a.py", "if runtime_condition:\n    import owned_package.b\n")
+    _write(source / "b.py", "import owned_package.a\n")
+    cycle = find_package_import_cycles(source)[0]
+    assert cycle.conditional_edges == (("owned_package.a", "owned_package.b"),)
+    assert cycle.as_record()["conditional_edges"] == [
+        ["owned_package.a", "owned_package.b"]
+    ]
+    with pytest.raises(ValueError, match="conditional edges"):
+        assert_acyclic_package_imports(source)
+
+
+def test_unconditional_duplicate_takes_precedence_over_conditional_edge(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(
+        source / "a.py",
+        "if runtime_condition:\n    import owned_package.b\nimport owned_package.b\n",
+    )
+    _write(source / "b.py", "import owned_package.a\n")
+    assert find_package_import_cycles(source)[0].conditional_edges == ()

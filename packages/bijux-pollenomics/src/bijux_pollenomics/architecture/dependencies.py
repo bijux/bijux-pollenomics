@@ -157,10 +157,15 @@ class ImportCycle:
 
     modules: tuple[str, ...]
     witness: tuple[str, ...] = field(default=(), compare=False)
+    conditional_edges: tuple[tuple[str, str], ...] = field(default=(), compare=False)
 
-    def as_record(self) -> dict[str, list[str]]:
-        """Return a serialization-safe cycle record."""
-        return {"modules": list(self.modules)}
+    def as_record(self) -> dict[str, object]:
+        """Return the component, directed witness and conditional witness edges."""
+        return {
+            "modules": list(self.modules),
+            "witness": list(self.witness),
+            "conditional_edges": [list(edge) for edge in self.conditional_edges],
+        }
 
 
 def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
@@ -179,7 +184,7 @@ def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
         for name, path in module_paths.items()
         if path.name == "__init__.py"
     }
-    dependencies = {
+    imports = {
         module_name: _eager_dependencies(
             path,
             module_name=module_name,
@@ -188,12 +193,21 @@ def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
         )
         for module_name, path in module_paths.items()
     }
+    dependencies = {name: edges[0] for name, edges in imports.items()}
+    conditional = {name: edges[1] for name, edges in imports.items()}
     components = _strongly_connected_components(dependencies)
-    return tuple(
-        ImportCycle(tuple(sorted(component)), _cycle_witness(component, dependencies))
-        for component in sorted(components, key=lambda value: tuple(sorted(value)))
-        if len(component) > 1
-    )
+    cycles = []
+    for component in sorted(components, key=lambda value: tuple(sorted(value))):
+        if len(component) <= 1:
+            continue
+        witness = _cycle_witness(component, dependencies)
+        conditional_edges = tuple(
+            (left, right)
+            for left, right in zip(witness, witness[1:], strict=False)
+            if right in conditional[left]
+        )
+        cycles.append(ImportCycle(tuple(sorted(component)), witness, conditional_edges))
+    return tuple(cycles)
 
 
 def assert_acyclic_package_imports(source_root: Path) -> None:
@@ -201,7 +215,18 @@ def assert_acyclic_package_imports(source_root: Path) -> None:
     cycles = find_package_import_cycles(source_root)
     if not cycles:
         return
-    detail = "\n".join("- " + " -> ".join(cycle.witness) for cycle in cycles)
+    detail = "\n".join(
+        "- "
+        + " -> ".join(cycle.witness)
+        + (
+            " (conditional edges: "
+            + ", ".join(f"{a} -> {b}" for a, b in cycle.conditional_edges)
+            + ")"
+            if cycle.conditional_edges
+            else ""
+        )
+        for cycle in cycles
+    )
     raise ValueError(f"eager package import cycles:\n{detail}")
 
 
@@ -211,7 +236,7 @@ def _eager_dependencies(
     module_name: str,
     module_names: frozenset[str],
     package_bindings: dict[str, tuple[frozenset[str], bool]],
-) -> frozenset[str]:
+) -> tuple[frozenset[str], frozenset[str]]:
     syntax_tree = ast.parse(
         path.read_text(encoding="utf-8"),
         filename=path.as_posix(),
@@ -219,8 +244,9 @@ def _eager_dependencies(
     package_name = (
         module_name if path.name == "__init__.py" else module_name.rpartition(".")[0]
     )
-    dependencies: set[str] = set()
-    for node in _module_initialization_imports(syntax_tree):
+    unconditional: set[str] = set()
+    conditional: set[str] = set()
+    for node, guarded in _module_initialization_edges(syntax_tree):
         for dependency in _import_targets(
             node,
             package_name=package_name,
@@ -228,50 +254,53 @@ def _eager_dependencies(
             package_bindings=package_bindings,
         ):
             if dependency != module_name:
-                dependencies.add(dependency)
-    return frozenset(dependencies)
+                (conditional if guarded else unconditional).add(dependency)
+    return frozenset(unconditional | conditional), frozenset(
+        conditional - unconditional
+    )
 
 
 def _module_initialization_imports(
     tree: ast.Module,
 ) -> tuple[ast.Import | ast.ImportFrom, ...]:
-    imports: list[ast.Import | ast.ImportFrom] = []
+    return tuple(node for node, _ in _module_initialization_edges(tree))
+
+
+def _module_initialization_edges(
+    tree: ast.Module,
+) -> tuple[tuple[ast.Import | ast.ImportFrom, bool], ...]:
+    imports: list[tuple[ast.Import | ast.ImportFrom, bool]] = []
     typing_modules, typing_flags = _unshadowed_typing_bindings(tree)
 
-    def inspect_statements(statements: list[ast.stmt]) -> None:
+    def inspect_statements(statements: list[ast.stmt], guarded: bool) -> None:
         for statement in statements:
             if isinstance(statement, (ast.Import, ast.ImportFrom)):
-                imports.append(statement)
-                continue
-            if isinstance(statement, ast.ClassDef):
-                inspect_statements(statement.body)
-                continue
-            if isinstance(statement, ast.If):
-                if not _is_type_checking_guard(
+                imports.append((statement, guarded))
+            elif isinstance(statement, ast.ClassDef):
+                inspect_statements(statement.body, guarded)
+            elif isinstance(statement, ast.If):
+                type_only = _is_type_checking_guard(
                     statement.test, typing_modules, typing_flags
-                ):
-                    inspect_statements(statement.body)
-                inspect_statements(statement.orelse)
-                continue
-            if isinstance(statement, (ast.For, ast.AsyncFor, ast.While)):
-                inspect_statements(statement.body)
-                inspect_statements(statement.orelse)
-                continue
-            if isinstance(statement, (ast.Try, ast.TryStar)):
-                inspect_statements(statement.body)
+                )
+                if not type_only:
+                    inspect_statements(statement.body, True)
+                inspect_statements(statement.orelse, guarded if type_only else True)
+            elif isinstance(statement, (ast.For, ast.AsyncFor, ast.While)):
+                inspect_statements(statement.body, True)
+                inspect_statements(statement.orelse, True)
+            elif isinstance(statement, (ast.Try, ast.TryStar)):
+                inspect_statements(statement.body, True)
                 for handler in statement.handlers:
-                    inspect_statements(handler.body)
-                inspect_statements(statement.orelse)
-                inspect_statements(statement.finalbody)
-                continue
-            if isinstance(statement, (ast.With, ast.AsyncWith)):
-                inspect_statements(statement.body)
-                continue
-            if isinstance(statement, ast.Match):
+                    inspect_statements(handler.body, True)
+                inspect_statements(statement.orelse, True)
+                inspect_statements(statement.finalbody, guarded)
+            elif isinstance(statement, (ast.With, ast.AsyncWith)):
+                inspect_statements(statement.body, True)
+            elif isinstance(statement, ast.Match):
                 for case in statement.cases:
-                    inspect_statements(case.body)
+                    inspect_statements(case.body, True)
 
-    inspect_statements(tree.body)
+    inspect_statements(tree.body, False)
     return tuple(imports)
 
 
