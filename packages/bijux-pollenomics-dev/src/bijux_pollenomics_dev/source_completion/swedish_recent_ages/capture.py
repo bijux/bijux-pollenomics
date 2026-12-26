@@ -122,12 +122,40 @@ def capture_signed_frame(
     by_unit = {row["collection_unit_id"]: row for row in units}
     if len(by_unit) != len(units):
         raise ValueError("Collection unit source identities are duplicated")
+    models = [row.payload() for row in evidence.rows("chronologies")]
+    by_model = {row["chronology_id"]: row for row in models}
+    if len(by_model) != len(models):
+        raise ValueError("Chronology model source identities are duplicated")
     authorities = {}
     for target_dataset, result in granted.items():
         fields = result.value
-        reconcile_authorized_claims(
-            fields, by_dataset.pop(f"neotoma:dataset:{target_dataset}", [])
-        )
+        dataset_name = f"neotoma:dataset:{target_dataset}"
+        dataset_claims = by_dataset.pop(dataset_name, [])
+        reconcile_authorized_claims(fields, dataset_claims)
+        dataset_samples = [
+            row for row in selected if row.get("dataset_id") == dataset_name
+        ]
+        checked_models: set[str] = set()
+        for claim in dataset_claims:
+            model_id = claim.get("chronology_id")
+            if model_id is None:
+                continue
+            model = by_model.get(model_id)
+            if not isinstance(model_id, str) or not isinstance(model, dict):
+                raise ValueError("Age claim chronology owner is unavailable")
+            source_model = model.get("source_payload")
+            source_claim = claim.get("source_payload")
+            if (
+                not isinstance(source_model, dict)
+                or not isinstance(source_claim, dict)
+                or not same_native_value(
+                    source_claim.get("chronologyid"), source_model.get("chronologyid")
+                )
+            ):
+                raise ValueError("Age claim chronology reference differs from source")
+            if model_id not in checked_models:
+                reconcile_authorized_support(fields, dataset_samples, model)
+                checked_models.add(model_id)
         unit = by_unit.get(f"neotoma:collection-unit:{fields['collection_unit_id']}")
         native = fields.get("collection_date")
         if (
@@ -186,7 +214,6 @@ def capture_signed_frame(
             for row in transfer_claims
             if row.get("is_default_chronology") is True
         }
-        models = [row.payload() for row in evidence.rows("chronologies")]
         relevant_models = [
             row for row in models if row.get("chronology_id") in model_ids
         ]

@@ -68,6 +68,7 @@ def test_capture_requires_all_scoped_sources_before_review(
         "samples": [sample],
         "age_claims": [claim],
         "collection_units": [unit],
+        "chronologies": [],
     }
 
     class Evidence:
@@ -140,6 +141,12 @@ def test_capture_requires_all_scoped_sources_before_review(
     monkeypatch.setattr(
         capture, "materialize_selected_chronology", lambda *_a, **_k: ({3: result}, {})
     )
+    surfaces["age_claims"][0]["chronology_id"] = "neotoma:chronology:2:999"
+    with pytest.raises(ValueError, match="chronology owner"):
+        capture.capture_signed_frame(
+            tmp_path, tmp_path, path, sha256(screen_bytes).hexdigest(), **args
+        )
+    surfaces["age_claims"][0]["chronology_id"] = None
     surfaces["collection_units"][0]["site_id"] = "neotoma:site:99"
     with pytest.raises(ValueError, match="collection date owner"):
         capture.capture_signed_frame(
