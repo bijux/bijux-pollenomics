@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2254](https://github.com/bijux/bijux-pollenomics/pull/2254) — Swedish modeled-grid and site atlas
+
+- Publish a source-bound, accessible atlas with 25 modeled grid windows, distinct PANGAEA and Neotoma metadata records, review figures and qualified GIS exports.
+- Complete [#2164](https://github.com/bijux/bijux-pollenomics/issues/2164); retain unresolved cross-provider identity, local fits, lake geometry and unmatched land-use comparisons.
+
 ### [#2250](https://github.com/bijux/bijux-pollenomics/pull/2250) — Source-bound cereal window witnesses
 
 - Check finite paired native cereal observations with Lean and a source-bound Bökesjön roster.
