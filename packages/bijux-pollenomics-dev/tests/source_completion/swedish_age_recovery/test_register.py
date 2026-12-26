@@ -109,6 +109,11 @@ def test_register_binding_reconciles_all_selected_source_members(tmp_path, monke
         Evidence(source_rows),
     )
     provenance = {
+        "schema_version": "swedish-source-register.v2",
+        "query_sha256": "a" * 64,
+        "query_membership_sha256": "b" * 64,
+        "availability_sha256": "c" * 64,
+        "query_captured_at": "2026-01-01T00:00:00Z",
         "source_snapshot": "snapshot",
         "relational_manifest_sha256": "relational",
         "screen_sha256": "screen",

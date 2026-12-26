@@ -23,6 +23,10 @@ class RegisterBinding:
     total_registered_samples: int
     assigned_swedish_samples: int
     other_registered_samples: int
+    query_sha256: str
+    query_membership_sha256: str
+    availability_sha256: str
+    query_captured_at: str
 
 
 def _load_register(raw: bytes) -> Any:
@@ -152,7 +156,8 @@ def bind_register(
     table = _load_register(raw)
     provenance = json.loads((table.schema.metadata or {})[b"bijux.source_register"])
     if (
-        provenance.get("source_snapshot") != captured.source_snapshot_id
+        provenance.get("schema_version") != "swedish-source-register.v2"
+        or provenance.get("source_snapshot") != captured.source_snapshot_id
         or provenance.get("relational_manifest_sha256")
         != captured.normalized_manifest_sha256
         or provenance.get("screen_sha256") != captured.screen_sha256
@@ -161,6 +166,17 @@ def bind_register(
         != captured.unresolved_inventory_occurrences
     ):
         raise ValueError("Register provenance differs from screen source authority")
+    for field in ("query_sha256", "query_membership_sha256", "availability_sha256"):
+        value = provenance.get(field)
+        if (
+            not isinstance(value, str)
+            or len(value) != 64
+            or any(c not in "0123456789abcdef" for c in value)
+        ):
+            raise ValueError("Register query provenance is invalid")
+    captured_at = provenance.get("query_captured_at")
+    if not isinstance(captured_at, str) or not captured_at:
+        raise ValueError("Register query capture time is missing")
     rows = table.to_pylist()
     captured.source_evidence.assert_unchanged()
     _bind_source_roster(captured, rows)
@@ -198,5 +214,12 @@ def bind_register(
     if read_regular_file(path, max_bytes=128 * 1024 * 1024) != raw:
         raise ValueError("Register changed during source review")
     return RegisterBinding(
-        expected_sha256, len(registered), len(assigned), len(registered) - len(assigned)
+        expected_sha256,
+        len(registered),
+        len(assigned),
+        len(registered) - len(assigned),
+        provenance["query_sha256"],
+        provenance["query_membership_sha256"],
+        provenance["availability_sha256"],
+        captured_at,
     )

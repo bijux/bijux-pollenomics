@@ -106,7 +106,9 @@ def fixture(screen_sha, register_sha):
         0,
         evidence,
     )
-    binding = RegisterBinding(register_sha, 3, 2, 1)
+    binding = RegisterBinding(
+        register_sha, 3, 2, 1, "a" * 64, "b" * 64, "c" * 64, "2026-01-01T00:00:00Z"
+    )
     return captured, binding, evidence
 
 
