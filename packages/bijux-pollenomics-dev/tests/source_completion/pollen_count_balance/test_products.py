@@ -115,3 +115,49 @@ def test_observation_schema_preserves_nontext_source_fields() -> None:
     assert json.loads(second.to_pylist()[0]["source_context_json"]) == {
         "interpretation": "unresolved"
     }
+
+
+@pytest.mark.parametrize("redirected", [False, True])
+def test_replaced_validated_parent_refuses_before_creating_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, redirected: bool
+) -> None:
+    pytest.importorskip("pyarrow")
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    parent = artifacts / "private-counts"
+    parent.mkdir()
+    (parent / "essential.txt").write_bytes(b"preserved original")
+    survivor = artifacts / "original-counts-parent"
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    monkeypatch.setattr(
+        subprocess, "check_output", lambda *args, **kwargs: "b" * 40 + "\n"
+    )
+    encode = products.parquet_bytes
+    swapped = False
+
+    def replace_parent(
+        rows: list[dict[str, Any]], metadata: dict[str, Any], *, kind: str
+    ) -> bytes:
+        nonlocal swapped
+        if not swapped:
+            parent.rename(survivor)
+            if redirected:
+                parent.symlink_to(outside, target_is_directory=True)
+            else:
+                parent.mkdir()
+                (parent / "competing.txt").write_bytes(b"preserved competing entry")
+            swapped = True
+        return encode(rows, metadata, kind=kind)
+
+    monkeypatch.setattr(products, "parquet_bytes", replace_parent)
+    with pytest.raises(ValueError, match="parent changed|redirected"):
+        products.publish(
+            tmp_path, parent / "count-balance", product(), ["source-command"]
+        )
+    assert (survivor / "essential.txt").read_bytes() == b"preserved original"
+    assert not (survivor / "count-balance").exists()
+    assert not (outside / "count-balance").exists()
+    assert not (parent / "count-balance").exists()
+    if not redirected:
+        assert (parent / "competing.txt").read_bytes() == b"preserved competing entry"

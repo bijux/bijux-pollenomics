@@ -14,7 +14,10 @@ import sys
 from typing import Any, cast
 from xml.etree import ElementTree as ET
 
-from ..swedish_register.artifacts import new_artifact
+from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
+
+from ...ci.report_rebuild.artifact_paths import require_absent_artifact_output
+from ...ci.report_rebuild.contracts import ReportRebuildError
 from .schema import OBSERVATION_TEXT, SAMPLE_INTEGERS, SAMPLE_TEXT, SOURCE_JSON
 from .source import collect
 
@@ -136,19 +139,15 @@ def publish(
 ) -> dict[str, Any]:
     """Write only private audit peers; the call confers no analytical/export permission."""
     root = repository.resolve(strict=True)
-    artifacts = root / "artifacts"
     destination = output if output.is_absolute() else root / output
-    parent = destination.parent.resolve(strict=True)
-    if (
-        artifacts.is_symlink()
-        or not artifacts.is_dir()
-        or destination.is_symlink()
-        or destination.exists()
-        or not parent.is_relative_to(artifacts.resolve(strict=True))
-    ):
+    try:
+        destination = require_absent_artifact_output(root, destination)
+    except ReportRebuildError as error:
         raise ValueError(
             "A new ordinary directory under repository artifacts is required"
-        )
+        ) from error
+    parent = destination.parent.stat(follow_symlinks=False)
+    parent_identity = (parent.st_dev, parent.st_ino)
     metadata = {
         key: value
         for key, value in product.items()
@@ -197,10 +196,16 @@ def publish(
     peers["manifest.json"] = (
         json.dumps(metadata, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     ).encode()
-    destination.mkdir(mode=0o700)
-    for name, data in peers.items():
-        with new_artifact(root, destination / name, Path(name).suffix) as stream:
-            stream.write(data)
+    with OwnedTreeWriter(
+        destination,
+        max_bytes=sum(len(data) for data in peers.values()),
+        max_files=len(peers),
+        private=True,
+        expected_parent=parent_identity,
+    ) as writer:
+        for name, data in peers.items():
+            writer.write_bytes(name, data)
+        writer.validate_publication_attachment(destination)
     if any((destination / name).stat().st_mode & 0o077 for name in peers):
         raise ValueError("Private count audit permissions differ")
     return metadata
