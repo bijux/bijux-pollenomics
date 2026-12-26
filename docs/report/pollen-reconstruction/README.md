@@ -25,6 +25,8 @@ The [Swedish depositional context inventory](swedish-depositional-context/README
 
 The [Swedish count-balance account](../source-relations/neotoma/swedish-count-balance/README.md) reconciles every registered sample and source observation, separating native, digitized, fractional and refused measurements from an approved pollen denominator.
 
+The [Swedish recent-age account](../source-relations/neotoma/swedish-recent-age-support/README.md) separates negative source points, crossing intervals and collection-date conflicts, with a private source-qualified reproduction route.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

@@ -157,6 +157,23 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         ("exports", "internal"),
     }
 
+    joint, joint_refusals = module.materialize_public_observations(
+        cast(NeotomaEvidence, Evidence()),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        purpose="swedish-recent-age-cereal-review",
+    )
+    assert not joint_refusals
+    assert {(a.request.data_class, a.request.use) for a in joint[1].authorities} == {
+        ("counts", "analysis"),
+        ("counts", "internal"),
+        ("counts", "derivative"),
+        ("exports", "internal"),
+    }
+
     # A recomputed public capture must not turn a Boolean into native ID 1.
     mutated_dataset = dataset(1, 12)
     mutated_dataset["samples"][0]["datum"][0]["taxonid"] = True
