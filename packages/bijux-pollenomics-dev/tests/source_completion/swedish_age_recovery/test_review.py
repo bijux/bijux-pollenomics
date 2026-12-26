@@ -138,3 +138,14 @@ def test_count_only_refusal_is_retained_without_losing_its_comparable_age():
     assert row["count_candidate_observations"] == 0
     assert "valid" in row["age_claim_ids"]
     assert row["age_refusal_reasons"] == ["negative_bp"]
+
+
+def test_multiple_comparable_claims_remain_attributed_to_source_site():
+    samples, decisions, claims = fixture()
+    decisions[2]["owned_comparable_age_claim_ids"].append("second")
+    claims.append(age("second", "c", "mixed", "comparable"))
+    review = review_chronology_gaps(samples, decisions, claims)
+    assert review.summary["sites_with_multiple_comparable_claims"] == 1
+    assert review.summary["comparable_claim_counts"]["2"] == 1
+    site = next(row for row in review.sites if row["site_id"] == "mixed")
+    assert site["multiple_comparable_claim_samples"] == 1

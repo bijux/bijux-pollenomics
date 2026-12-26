@@ -73,6 +73,9 @@ def review_chronology_gaps(
     output = []
     candidate_negative_claims = 0
     candidate_negative_samples = 0
+    refused_negative_claims = 0
+    refused_negative_samples = 0
+    comparable_claim_counts: Counter[str] = Counter()
     for sample_id, sample in sorted(swedish_source.items()):
         decision = swedish_screen[sample_id]
         if any(
@@ -109,6 +112,9 @@ def review_chronology_gaps(
             for row in sample_claims
             if row.get("comparability_status") == "comparable"
         )
+        comparable_claim_counts[str(len(comparable))] += 1
+        if len(comparable) > 1:
+            site_counts[site_id]["multiple_comparable_claim_samples"] += 1
         declared = decision.get("owned_comparable_age_claim_ids")
         if (
             not isinstance(declared, list)
@@ -125,6 +131,9 @@ def review_chronology_gaps(
         if status == "necessary_candidate" and negatives:
             candidate_negative_samples += 1
             candidate_negative_claims += len(negatives)
+        if status == "refused" and negatives:
+            refused_negative_samples += 1
+            refused_negative_claims += len(negatives)
         if status != "refused":
             continue
         if "no_sample_owned_comparable_typed_age" in reasons:
@@ -178,6 +187,9 @@ def review_chronology_gaps(
                 "screen_refused": refused,
                 "screen_total": candidate + refused,
                 "site_loss": loss,
+                "multiple_comparable_claim_samples": counts[
+                    "multiple_comparable_claim_samples"
+                ],
             }
         )
     return ChronologyRecoveryReview(
@@ -186,13 +198,20 @@ def review_chronology_gaps(
         {
             "samples_before_screen": len(swedish_source),
             "sites_before_screen": len(sites),
+            "sites_with_multiple_comparable_claims": sum(
+                counts["multiple_comparable_claim_samples"] > 0
+                for counts in site_counts.values()
+            ),
             "samples_screen_candidates": sum(
                 c["necessary_candidate"] for c in site_counts.values()
             ),
             "samples_screen_refused": sum(c["refused"] for c in site_counts.values()),
             "age_route_counts": dict(sorted(route_counts.items())),
             "site_loss_counts": dict(sorted(loss_counts.items())),
+            "comparable_claim_counts": dict(sorted(comparable_claim_counts.items())),
             "candidate_samples_with_negative_alternatives": candidate_negative_samples,
             "candidate_negative_claim_rows": candidate_negative_claims,
+            "refused_samples_with_negative_claims": refused_negative_samples,
+            "refused_negative_claim_rows": refused_negative_claims,
         },
     )
