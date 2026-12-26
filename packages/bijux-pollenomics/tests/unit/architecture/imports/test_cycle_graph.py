@@ -185,3 +185,16 @@ def test_unconditional_duplicate_takes_precedence_over_conditional_edge(
     )
     _write(source / "b.py", "import owned_package.a\n")
     assert find_package_import_cycles(source)[0].conditional_edges == ()
+
+
+def test_module_file_cannot_silently_shadow_namespace_descendant(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "child.py", "")
+    _write(source / "child" / "nested.py", "")
+    with pytest.raises(
+        ValueError, match="non-package module owned_package.child shadows descendant"
+    ):
+        find_package_import_cycles(source)

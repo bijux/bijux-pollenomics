@@ -23,4 +23,13 @@ def module_paths(source_root: Path) -> dict[str, Path]:
                 f"ambiguous module identity {name}: {result[name]} and {path}"
             )
         result[name] = path
+    for name, path in result.items():
+        parent = name.rpartition(".")[0]
+        while parent:
+            owner = result.get(parent)
+            if owner is not None and owner.name != "__init__.py":
+                raise ValueError(
+                    f"non-package module {parent} shadows descendant {name}: {owner} and {path}"
+                )
+            parent = parent.rpartition(".")[0]
     return result
