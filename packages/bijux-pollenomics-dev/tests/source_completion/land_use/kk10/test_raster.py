@@ -1,7 +1,8 @@
 """Check native coordinate ownership in an independent raster interface."""
 
+import hashlib
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -31,7 +32,9 @@ def test_native_coordinate_mapping_and_shift_refusal(
     source = tmp_path / "source.nc"
     source.write_bytes(b"test source")
     monkeypatch.setattr(raster, "SOURCE_BYTES", source.stat().st_size)
-    monkeypatch.setattr(raster, "SOURCE_SHA256", raster.file_digest(source))
+    monkeypatch.setattr(
+        raster, "SOURCE_SHA256", hashlib.sha256(source.read_bytes()).hexdigest()
+    )
     values = sample(path)
 
     class Dataset:
@@ -45,7 +48,9 @@ def test_native_coordinate_mapping_and_shift_refusal(
 
         def read(self, band: int, *, window: Any) -> np.ndarray:
             assert (int(window.col_off), int(window.row_off)) == (2208, 216)
-            return values[{1: 0, 3951: 1, 7901: 2}[band]][::-1, :]
+            return cast(
+                np.ndarray[Any, Any], values[{1: 0, 3951: 1, 7901: 2}[band]][::-1, :]
+            )
 
         def xy(self, row: int, col: int) -> tuple[float, float]:
             return float(col), float(row)
@@ -85,12 +90,14 @@ def test_window_compares_all_points_and_refuses_missing(
     source = tmp_path / "native.nc"
     source.write_bytes(b"test source")
     monkeypatch.setattr(raster, "SOURCE_BYTES", source.stat().st_size)
-    monkeypatch.setattr(raster, "SOURCE_SHA256", raster.file_digest(source))
+    monkeypatch.setattr(
+        raster, "SOURCE_SHA256", hashlib.sha256(source.read_bytes()).hexdigest()
+    )
     values = np.arange(7901, dtype=np.int16) % 1000
 
     class Field:
         def __getitem__(self, key: Any) -> np.ndarray:
-            return values[key[0]]
+            return cast(np.ndarray[Any, Any], values[key[0]])
 
     class Native:
         def __enter__(self) -> "Native":
@@ -118,7 +125,9 @@ def test_window_compares_all_points_and_refuses_missing(
 
         def read(self, bands: list[int], *, window: Any) -> np.ndarray:
             assert (int(window.col_off), int(window.row_off)) == (2376, 323)
-            return values[np.asarray(bands) - 1].reshape(-1, 1, 1)
+            return cast(
+                np.ndarray[Any, Any], values[np.asarray(bands) - 1].reshape(-1, 1, 1)
+            )
 
     monkeypatch.setattr(h5py, "File", lambda *args: Native())
     monkeypatch.setattr(rasterio, "open", lambda _: Dataset())

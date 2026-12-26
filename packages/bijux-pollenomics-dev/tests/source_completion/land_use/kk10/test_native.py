@@ -1,6 +1,8 @@
 """Controls for native KK10 source qualification."""
 
+import os
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pytest
@@ -8,7 +10,12 @@ import pytest
 from bijux_pollenomics_dev.source_completion.land_use.kk10 import native as kk10
 
 
-def axes():
+def axes() -> tuple[
+    np.ndarray[Any, Any],
+    np.ndarray[Any, Any],
+    np.ndarray[Any, Any],
+    np.ndarray[Any, Any],
+]:
     return (
         -90 + (np.arange(2160) + 0.5) / 12,
         -180 + (np.arange(4320) + 0.5) / 12,
@@ -17,7 +24,7 @@ def axes():
     )
 
 
-def test_global_axes_require_full_ordered_centers_and_years():
+def test_global_axes_require_full_ordered_centers_and_years() -> None:
     lat, lon, bp, year = axes()
     kk10.validate_axes(lat, lon, bp, year)
     for replacement in (lat[::-1], lat + 1 / 12):
@@ -38,7 +45,9 @@ def test_global_axes_require_full_ordered_centers_and_years():
         kk10.validate_axes(lat, lon, *axes()[2:3], year)
 
 
-def test_wrong_source_identity_is_refused(tmp_path, monkeypatch):
+def test_wrong_source_identity_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     path = tmp_path / "wrong.nc"
     path.write_bytes(b"OpenLand is not the original KK10 archive")
     with pytest.raises(ValueError, match="size or digest"):
@@ -46,9 +55,15 @@ def test_wrong_source_identity_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(kk10, "SOURCE_BYTES", path.stat().st_size)
     with pytest.raises(ValueError, match="size or digest"):
         kk10.inspect_source(path)
+    path.write_bytes(b"KK10 with a synthetic post-1850 continuation")
+    monkeypatch.setattr(kk10, "SOURCE_BYTES", path.stat().st_size)
+    with pytest.raises(ValueError, match="size or digest"):
+        kk10.inspect_source(path)
 
 
-def test_bounded_native_fixture_preserves_fill_and_float32_scale(tmp_path, monkeypatch):
+def test_bounded_native_fixture_preserves_fill_and_float32_scale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     nc = pytest.importorskip("netCDF4")
     pytest.importorskip("h5py")
     path = tmp_path / "fixture.nc"
@@ -81,7 +96,7 @@ def test_bounded_native_fixture_preserves_fill_and_float32_scale(tmp_path, monke
     monkeypatch.setattr(kk10, "SOURCE_BYTES", path.stat().st_size)
     monkeypatch.setattr(kk10, "SOURCE_SHA256", kk10.file_digest(path))
     sample = tmp_path / "sample.npz"
-    receipt = kk10.inspect_source(path, sample)
+    receipt = cast(dict[str, Any], kk10.inspect_source(path, sample))
     with np.load(sample) as retained:
         assert retained["land_use_packed"].shape == (3, 216, 336)
         assert retained["land_use_packed"][0, 0, 0] == 2500
@@ -102,10 +117,12 @@ def test_bounded_native_fixture_preserves_fill_and_float32_scale(tmp_path, monke
     )
 
 
-def test_publish_receipt_marks_only_completed_output(tmp_path, monkeypatch):
+def test_publish_receipt_marks_only_completed_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import json
 
-    def inspect(source, sample):
+    def inspect(source: Path, sample: Path) -> dict[str, str]:
         sample.write_bytes(b"sample")
         return {"sample_sha256": kk10.file_digest(sample)}
 
@@ -118,8 +135,10 @@ def test_publish_receipt_marks_only_completed_output(tmp_path, monkeypatch):
         kk10.publish(tmp_path / "source", out)
 
 
-def test_publish_removes_owned_files_after_interruption(tmp_path, monkeypatch):
-    def interrupt(source, sample):
+def test_publish_removes_owned_files_after_interruption(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def interrupt(source: Path, sample: Path) -> None:
         sample.write_bytes(b"incomplete")
         raise KeyboardInterrupt
 
@@ -130,23 +149,25 @@ def test_publish_removes_owned_files_after_interruption(tmp_path, monkeypatch):
     assert not out.exists()
 
 
-def test_failed_receipt_promotion_does_not_publish(tmp_path, monkeypatch):
-    def inspect(source, sample):
+def test_failed_receipt_promotion_does_not_publish(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def inspect(source: Path, sample: Path) -> dict[str, str]:
         sample.write_bytes(b"sample")
         return {"sample_sha256": kk10.file_digest(sample)}
 
-    def fail(*args):
+    def fail(*args: object) -> None:
         raise OSError("receipt promotion failed")
 
     monkeypatch.setattr(kk10, "inspect_source", inspect)
-    monkeypatch.setattr(kk10.os, "replace", fail)
+    monkeypatch.setattr(os, "replace", fail)
     out = tmp_path / "result"
     with pytest.raises(OSError, match="receipt promotion failed"):
         kk10.publish(tmp_path / "source", out)
     assert not out.exists()
 
 
-def test_decode_preserves_fill_before_scaling_and_rejects_units():
+def test_decode_preserves_fill_before_scaling_and_rejects_units() -> None:
     raw = np.array([-32768, 0, 5000, 10000], dtype=np.int16)
     decoded = kk10.decode_packed(raw, "fraction")
     assert np.ma.getmaskarray(decoded).tolist() == [True, False, False, False]
@@ -159,7 +180,7 @@ def test_decode_preserves_fill_before_scaling_and_rejects_units():
         kk10.decode_packed(np.array([10001], dtype=np.int16), "fraction")
 
 
-def test_coastal_denominators_retain_explicit_investigation():
+def test_coastal_denominators_retain_explicit_investigation() -> None:
     from fractions import Fraction
 
     assert kk10.coastal_denominator_sensitivity(
@@ -172,7 +193,7 @@ def test_coastal_denominators_retain_explicit_investigation():
         kk10.coastal_denominator_sensitivity(Fraction(100), Fraction(101), Fraction(1))
 
 
-def test_chunk_order_and_interrupted_reader():
+def test_chunk_order_and_interrupted_reader() -> None:
     data = np.arange(2 * 80 * 5, dtype=np.int16).reshape(2, 80, 5)
     expected = data[1, 7:75, 1:4]
     np.testing.assert_array_equal(
@@ -183,10 +204,10 @@ def test_chunk_order_and_interrupted_reader():
     )
 
     class Interrupted:
-        def __getitem__(self, key):
+        def __getitem__(self, key: tuple[int, slice, slice]) -> np.ndarray[Any, Any]:
             if key[1].start >= 39:
                 raise OSError("interrupted source read")
-            return data[key]
+            return np.asarray(data[key])
 
     with pytest.raises(OSError, match="interrupted"):
         kk10.read_chunked(Interrupted(), 1, slice(7, 75), slice(1, 4))
