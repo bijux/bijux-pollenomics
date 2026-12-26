@@ -158,6 +158,12 @@ def test_transaction_preserves_chronology_refusal_before_private_output(
         ["synthetic"],
     )
     assert result == {"datasets": 2, "samples": 3, "pairs": 1, "chronology_refusals": 1}
+    assert captured[0]["conditional_followups"]["core_splice"]["status"].startswith(
+        "unavailable"
+    )
+    assert captured[0]["conditional_followups"]["within_basin_local_results"][
+        "status"
+    ].startswith("deferred")
     assert captured[0]["chronology_refusals"] == {
         "2": "review_decision_or_condition_refused"
     }

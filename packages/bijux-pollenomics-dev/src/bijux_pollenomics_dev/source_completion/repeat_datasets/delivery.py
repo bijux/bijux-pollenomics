@@ -158,6 +158,16 @@ def deliver(
     product = collect(
         root, register, register_sha256, source_use=access, chronology_use=chronology
     )
+    product["conditional_followups"] = {
+        "core_splice": {
+            "status": "unavailable_without_source_qualified_core_horizon_and_offset",
+            "scope": "No real physical sequence is combined by this source review.",
+        },
+        "within_basin_local_results": {
+            "status": "deferred_pending_qualified_local_reconstructions_and_physical_independence",
+            "scope": "No local OL or cereal estimate is inferred from source overlap.",
+        },
+    }
     product["chronology_refusals"] = {
         str(key): value for key, value in sorted(refusals.items())
     }
