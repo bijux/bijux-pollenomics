@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2301](https://github.com/bijux/bijux-pollenomics/pull/2301) — Swedish recent-age source support
+
+- Address [#2131](https://github.com/bijux/bijux-pollenomics/issues/2131) with private source-qualified signed-age, transfer-cohort and collection-date accounting, preserving crossing intervals and unresolved source claims.
+- Reconcile literal cereal observations with a coherent source-model boundary example; retain source-use conditions without selecting a chronology or admitting an LRA reconstruction.
+
 ### [#2300](https://github.com/bijux/bijux-pollenomics/pull/2300) — Swedish pollen counting protocols
 
 - Address [#2172](https://github.com/bijux/bijux-pollenomics/issues/2172) with private, source-qualified protocol dispositions for registered datasets and samples, retaining unknown effort and supplementary-scan rules.
