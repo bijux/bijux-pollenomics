@@ -131,7 +131,9 @@ class SourceAccounting:
         total = self.observations[identity]
         candidates = self.count_candidates[identity]
         claims = self.claims.get(identity, [])
-        chronology = chronology_projection(row, claims)
+        chronology = chronology_projection(
+            row, claims, models=self.indexes["chronologies"]
+        )
         diagnostics = {
             claim.payload()["chronology_claim_id"]: self.chronology_quality[
                 "claim_diagnostics"

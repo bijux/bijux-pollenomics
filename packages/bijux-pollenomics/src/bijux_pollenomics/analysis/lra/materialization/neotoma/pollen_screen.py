@@ -193,6 +193,22 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
             for projected in projected_claims
             if _comparable_owned_claim(projected)
         )
+        model_statuses = {
+            str(projected["chronology_model_status"])
+            for projected in projected_claims
+            if _comparable_owned_claim(projected)
+        }
+        if model_statuses - {"matching_retained_model", "model_unavailable"}:
+            raise ValueError("Comparable age has an invalid chronology model status")
+        if not model_statuses:
+            model_partition = "no_owned_comparable_age"
+        elif model_statuses == {"matching_retained_model"}:
+            model_partition = "matching_retained_model_only"
+        elif "matching_retained_model" in model_statuses:
+            model_partition = "matching_and_unresolved_models"
+        else:
+            model_partition = "model_unresolved"
+        country_counts[f"chronology_model_{model_partition}"] += 1
         count_lead = sample_counts["count_candidate_observations"] > 0
         pollen_lead = sample_counts["pollen_count_observations"] > 0
         age_lead = bool(owned_comparable)
@@ -234,6 +250,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
                 ],
                 "pollen_count_observations": sample_counts["pollen_count_observations"],
                 "owned_comparable_age_claim_ids": owned_comparable,
+                "chronology_model_partition": model_partition,
                 "source_quality": record["chronology"]["source_quality"],
                 "screen_status": "necessary_candidate" if not reasons else "refused",
                 "reason_codes": reasons,
@@ -326,6 +343,15 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
                 "sample_refusal_reason_occurrences": {
                     reason: counts[f"reason_{reason}"]
                     for reason in sorted(sample_refusals)
+                },
+                "chronology_model_partition": {
+                    status: counts[f"chronology_model_{status}"]
+                    for status in (
+                        "matching_retained_model_only",
+                        "matching_and_unresolved_models",
+                        "model_unresolved",
+                        "no_owned_comparable_age",
+                    )
                 },
             }
             for country, counts in sorted(by_country.items())
