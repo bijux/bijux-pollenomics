@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from functools import cache
 from pathlib import Path
 
 from ..coordinates import resolve_project_context_coordinate_provenance
 from ..sites import resolve_project_context_site_evidence
+from .cached_rows import isolated_cached_rows
 from .evidence_rows import build_project_sample_locality_evidence_rows
 from .semantics import (
     _classify_context_place,
@@ -17,7 +17,7 @@ from .semantics import (
 )
 
 
-@cache
+@isolated_cached_rows
 def build_project_locality_worksheet_rows(
     output_root: Path,
     project_accession: str,

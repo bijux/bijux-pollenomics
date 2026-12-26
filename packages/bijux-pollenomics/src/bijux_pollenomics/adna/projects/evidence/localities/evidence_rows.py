@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from functools import cache
 from pathlib import Path
 
 from ...registry.sites import build_project_sample_site_rows
+from .cached_rows import isolated_cached_rows
 from .semantics import (
     _classify_sample_site_row,
     _geocoding_safe_token,
@@ -13,7 +13,7 @@ from .semantics import (
 )
 
 
-@cache
+@isolated_cached_rows
 def build_project_sample_locality_evidence_rows(
     output_root: Path,
     project_accession: str,

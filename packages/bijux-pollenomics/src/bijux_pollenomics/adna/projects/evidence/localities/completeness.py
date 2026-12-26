@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from functools import cache
 from pathlib import Path
 
 from ....sources.archive import build_archive_project_catalog
+from .cached_rows import isolated_cached_rows
 from .evidence_rows import build_project_sample_locality_evidence_rows
 from .semantics import ADNA_LOCALITY_CLASSES
 
 
-@cache
+@isolated_cached_rows
 def build_species_locality_completeness_rows(
     output_root: Path,
 ) -> tuple[dict[str, object], ...]:
@@ -31,7 +31,7 @@ def build_species_locality_completeness_rows(
     return tuple(rows)
 
 
-@cache
+@isolated_cached_rows
 def build_project_locality_completeness_rows(
     output_root: Path,
 ) -> tuple[dict[str, object], ...]:

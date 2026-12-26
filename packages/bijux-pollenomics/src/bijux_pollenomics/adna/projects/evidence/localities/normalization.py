@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from functools import cache
 from pathlib import Path
 from typing import cast
 
 from ....sources.archive import build_archive_project_catalog
+from .cached_rows import isolated_cached_rows
 from .semantics import _geocoding_safe_token
 from .worksheets import build_project_locality_worksheet_rows
 
 
-@cache
+@isolated_cached_rows
 def build_site_name_normalization_dictionary_rows(
     output_root: Path,
 ) -> tuple[dict[str, object], ...]:
