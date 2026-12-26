@@ -1,0 +1,75 @@
+"""Source identities govern signed-claim accounting, not equal totals."""
+
+from copy import deepcopy
+from typing import Any
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.swedish_recent_ages.review import (
+    review_signed_claims,
+)
+
+from .test_claims import claim
+
+
+def fixture() -> tuple[
+    list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]
+]:
+    owner = {
+        "site_id": "site",
+        "collection_unit_id": "unit",
+        "dataset_id": "dataset",
+        "country_code": "SE",
+    }
+    samples = [{"sample_id": "one", **owner}, {"sample_id": "two", **owner}]
+    decisions = [
+        {**samples[0], "screen_status": "refused"},
+        {**samples[1], "screen_status": "necessary_candidate"},
+    ]
+    claims = [
+        {
+            **claim(-7.4, None, None),
+            **owner,
+            "subject_type": "sample",
+            "subject_id": "one",
+            "chronology_claim_id": "c1",
+            "chronology_id": "m",
+        },
+        {
+            **claim(19, -2, 30),
+            **owner,
+            "subject_type": "sample",
+            "subject_id": "two",
+            "chronology_claim_id": "c2",
+            "chronology_id": "m",
+        },
+    ]
+    return samples, decisions, claims
+
+
+def test_refused_and_candidate_alternatives_remain_separate() -> None:
+    samples, decisions, claims = fixture()
+    result = review_signed_claims(samples, decisions, claims)
+    assert result["sample_routes"] == {
+        "refused:negative_source_point": 1,
+        "necessary_candidate:nonnegative_point_crossing_zero": 1,
+    }
+    assert result["lra_admitted_samples"] == 0
+    assert result["chronology_selected"] is False
+    assert result == review_signed_claims(samples[::-1], decisions[::-1], claims[::-1])
+
+
+def test_roster_and_claim_owner_mutations_are_refused() -> None:
+    samples, decisions, claims = fixture()
+    changed = deepcopy(decisions)
+    changed[0]["sample_id"] = "other"
+    with pytest.raises(ValueError, match="rosters differ"):
+        review_signed_claims(samples, changed, claims)
+    changed_claims = deepcopy(claims)
+    changed_claims[0]["dataset_id"] = "other"
+    with pytest.raises(ValueError, match="claim owner"):
+        review_signed_claims(samples, decisions, changed_claims)
+    changed_claims = deepcopy(claims)
+    changed_claims.append(deepcopy(changed_claims[0]))
+    with pytest.raises(ValueError, match="duplicate"):
+        review_signed_claims(samples, decisions, changed_claims)

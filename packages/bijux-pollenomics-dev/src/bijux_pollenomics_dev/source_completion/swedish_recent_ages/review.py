@@ -1,0 +1,118 @@
+"""Reconcile signed age claims to source-owned Swedish screen decisions."""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from .claims import classify_claim
+
+
+def _index(
+    rows: Sequence[Mapping[str, Any]], field: str
+) -> dict[str, Mapping[str, Any]]:
+    result: dict[str, Mapping[str, Any]] = {}
+    for row in rows:
+        identity = row.get(field)
+        if not isinstance(identity, str) or not identity or identity in result:
+            raise ValueError(f"Missing or duplicate source {field}")
+        result[identity] = row
+    return result
+
+
+def review_signed_claims(
+    samples: Sequence[Mapping[str, Any]],
+    decisions: Sequence[Mapping[str, Any]],
+    claims: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Account for source claims and screen status without selecting a model.
+
+    The caller must independently validate the source and screen custody. This
+    function checks correspondence within the supplied Swedish frame only.
+    """
+    source = _index(samples, "sample_id")
+    screen = _index(decisions, "sample_id")
+    swedish = {
+        key: row for key, row in source.items() if row.get("country_code") == "SE"
+    }
+    selected = {
+        key: row for key, row in screen.items() if row.get("country_code") == "SE"
+    }
+    if swedish.keys() != selected.keys():
+        raise ValueError("Swedish source and screen sample rosters differ")
+    owners = ("site_id", "collection_unit_id", "dataset_id", "country_code")
+    for identity, sample in swedish.items():
+        if any(sample.get(field) != selected[identity].get(field) for field in owners):
+            raise ValueError("Screen owner differs from source sample")
+        if selected[identity].get("screen_status") not in {
+            "necessary_candidate",
+            "refused",
+        }:
+            raise ValueError("Screen sample status is invalid")
+    by_sample: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    claim_ids: set[str] = set()
+    for claim in claims:
+        subject_id = claim.get("subject_id")
+        if claim.get("subject_type") != "sample":
+            continue
+        if not isinstance(subject_id, str) or subject_id not in swedish:
+            if claim.get("country_code") == "SE":
+                raise ValueError("Swedish age claim lacks its source sample")
+            continue
+        if claim.get("refusal_reason") != "negative_bp":
+            continue
+        claim_id = claim.get("chronology_claim_id")
+        if not isinstance(claim_id, str) or not claim_id or claim_id in claim_ids:
+            raise ValueError("Missing or duplicate source claim identity")
+        claim_ids.add(claim_id)
+        sample = swedish[subject_id]
+        if claim.get("subject_type") != "sample" or any(
+            claim.get(field) != sample.get(field) for field in owners
+        ):
+            raise ValueError("Age claim owner differs from source sample")
+        category = classify_claim(claim)
+        if category not in {"negative_source_point", "nonnegative_point_crossing_zero"}:
+            raise ValueError(
+                "Negative refusal does not identify a signed point or bound"
+            )
+        by_sample[subject_id].append(
+            {
+                "claim_id": claim_id,
+                "classification": category,
+                "chronology_id": claim.get("chronology_id"),
+                "point_bp": claim.get("source_age_value"),
+                "younger_bp": claim.get("source_age_younger"),
+                "older_bp": claim.get("source_age_older"),
+            }
+        )
+    rows: list[dict[str, Any]] = []
+    statuses: Counter[str] = Counter()
+    for identity, sample_claims in sorted(by_sample.items()):
+        sample = swedish[identity]
+        categories = {claim["classification"] for claim in sample_claims}
+        route = (
+            "negative_source_point"
+            if "negative_source_point" in categories
+            else "nonnegative_point_crossing_zero"
+        )
+        status = selected[identity]["screen_status"]
+        statuses[f"{status}:{route}"] += 1
+        rows.append(
+            {
+                "sample_id": identity,
+                **{field: sample[field] for field in owners},
+                "screen_status": status,
+                "route": route,
+                "claims": sorted(sample_claims, key=lambda row: row["claim_id"]),
+            }
+        )
+    return {
+        "source_samples": len(swedish),
+        "source_sites": len({row["site_id"] for row in swedish.values()}),
+        "negative_claim_rows": len(claim_ids),
+        "sample_routes": dict(sorted(statuses.items())),
+        "samples": rows,
+        "chronology_selected": False,
+        "lra_admitted_samples": 0,
+    }
