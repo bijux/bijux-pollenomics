@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 import hashlib
 import json
@@ -35,7 +36,7 @@ class NeotomaPollenScreen:
         return cast(dict[str, Any], json.loads(self.canonical_json))
 
 
-def _check_observation_identity(row: dict[str, Any], seen: set[str]) -> None:
+def validate_observation_projection(row: dict[str, Any], seen: set[str]) -> None:
     """Keep each projected source occurrence bound to its sample and payload."""
     sample_id = row.get("sample_id")
     identity = row.get("observation_id")
@@ -97,6 +98,59 @@ def _comparable_owned_claim(projected: dict[str, Any]) -> bool:
     )
 
 
+def sample_screen_decision(
+    record: dict[str, Any],
+    *,
+    observation_counts: Mapping[str, int],
+    source_locator: dict[str, object],
+    source_owner_status: str | None,
+    require_source_owner: bool,
+) -> dict[str, Any]:
+    """Apply the source sample prerequisite policy without admitting an LRA input.
+
+    The caller supplies counts and owner status from its independently validated
+    source frame; this function does not authenticate or select that frame.
+    """
+    sample = cast(dict[str, Any], record["source_sample"])
+    projected_claims = cast(list[dict[str, Any]], record["chronology"]["claims"])
+    owned_comparable = sorted(
+        str(projected["source_claim"]["chronology_claim_id"])
+        for projected in projected_claims
+        if _comparable_owned_claim(projected)
+    )
+    count_lead = observation_counts.get("count_candidate_observations", 0) > 0
+    pollen_lead = observation_counts.get("pollen_count_observations", 0) > 0
+    reasons = []
+    if require_source_owner and source_owner_status != "accepted":
+        reasons.append("selected_source_owner_not_accepted")
+    if not count_lead:
+        reasons.append("no_numeric_count_candidate")
+    elif not pollen_lead:
+        reasons.append("no_agreeing_pollen_labelled_count")
+    if not owned_comparable:
+        reasons.append("no_sample_owned_comparable_typed_age")
+    return {
+        "sample_id": sample["sample_id"],
+        "country_code": str(sample["country_code"]),
+        "dataset_id": sample["dataset_id"],
+        "collection_unit_id": sample["collection_unit_id"],
+        "site_id": sample["site_id"],
+        "source_locator": source_locator,
+        "observation_count": observation_counts.get("observations", 0),
+        "count_candidate_observations": observation_counts.get(
+            "count_candidate_observations", 0
+        ),
+        "pollen_count_observations": observation_counts.get(
+            "pollen_count_observations", 0
+        ),
+        "owned_comparable_age_claim_ids": owned_comparable,
+        "source_quality": record["chronology"]["source_quality"],
+        "screen_status": "necessary_candidate" if not reasons else "refused",
+        "reason_codes": reasons,
+        "lra_admission_status": "refused",
+    }
+
+
 def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScreen:
     """Screen every source sample for necessary pollen/count/age evidence.
 
@@ -127,7 +181,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
     count_refusals: Counter[str] = Counter()
     seen_observations: set[str] = set()
     for source in evidence.rows("observations"):
-        _check_observation_identity(source.payload(), seen_observations)
+        validate_observation_projection(source.payload(), seen_observations)
         record = accounting.observation(source)
         observation = cast(dict[str, Any], record["source_observation"])
         sample_id = str(observation["sample_id"])
@@ -254,15 +308,16 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         sample_counts = by_sample[sample_id]
         country_counts = by_country[country]
         country_counts["samples"] += 1
-        projected_claims = cast(list[dict[str, Any]], record["chronology"]["claims"])
-        owned_comparable = sorted(
-            str(projected["source_claim"]["chronology_claim_id"])
-            for projected in projected_claims
-            if _comparable_owned_claim(projected)
+        decision = sample_screen_decision(
+            record,
+            observation_counts=sample_counts,
+            source_locator=source.locator(),
+            source_owner_status=selected_owners.get(sample["dataset_id"]),
+            require_source_owner=bool(evidence.owner_files),
         )
-        count_lead = sample_counts["count_candidate_observations"] > 0
-        pollen_lead = sample_counts["pollen_count_observations"] > 0
-        age_lead = bool(owned_comparable)
+        count_lead = decision["count_candidate_observations"] > 0
+        pollen_lead = decision["pollen_count_observations"] > 0
+        age_lead = bool(decision["owned_comparable_age_claim_ids"])
         if count_lead:
             country_counts["samples_with_count_candidates"] += 1
         if age_lead:
@@ -272,18 +327,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
             country_counts["samples_with_count_and_comparable_age"] += 1
         if pollen_lead:
             country_counts["samples_with_pollen_count"] += 1
-        reasons = []
-        if (
-            evidence.owner_files
-            and selected_owners.get(sample["dataset_id"]) != "accepted"
-        ):
-            reasons.append("selected_source_owner_not_accepted")
-        if not count_lead:
-            reasons.append("no_numeric_count_candidate")
-        elif not pollen_lead:
-            reasons.append("no_agreeing_pollen_labelled_count")
-        if not age_lead:
-            reasons.append("no_sample_owned_comparable_typed_age")
+        reasons = cast(list[str], decision["reason_codes"])
         if reasons:
             country_counts["screen_refused_samples"] += 1
             for reason in reasons:
@@ -292,26 +336,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         else:
             candidate_ids.append(sample_id)
             country_counts["screen_candidate_samples"] += 1
-        decisions.append(
-            {
-                "sample_id": sample_id,
-                "country_code": country,
-                "dataset_id": sample["dataset_id"],
-                "collection_unit_id": sample["collection_unit_id"],
-                "site_id": sample["site_id"],
-                "source_locator": source.locator(),
-                "observation_count": sample_counts["observations"],
-                "count_candidate_observations": sample_counts[
-                    "count_candidate_observations"
-                ],
-                "pollen_count_observations": sample_counts["pollen_count_observations"],
-                "owned_comparable_age_claim_ids": owned_comparable,
-                "source_quality": record["chronology"]["source_quality"],
-                "screen_status": "necessary_candidate" if not reasons else "refused",
-                "reason_codes": reasons,
-                "lra_admission_status": "refused",
-            }
-        )
+        decisions.append(decision)
 
     available_samples = len(accounting.indexes["samples"])
     expected_observations = manifest["surfaces"]["observations"]["row_count"]

@@ -13,7 +13,7 @@ from .authorized_claims import same_native_value
 def reconcile_authorized_support(
     selected: Mapping[str, Any],
     samples: Sequence[Mapping[str, Any]],
-    model: Mapping[str, Any],
+    model: Mapping[str, Any] | None,
 ) -> None:
     """Refuse mismatched depth, owner or model fields before calculation.
 
@@ -79,6 +79,9 @@ def reconcile_authorized_support(
                 raise ValueError("Projected sample support differs from native fields")
     if seen != expected:
         raise ValueError("Projected sample roster differs from authorized support")
+
+    if model is None:
+        return
 
     chronologies = selected.get("chronologies")
     native_model = model.get("source_payload")

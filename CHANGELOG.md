@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2304](https://github.com/bijux/bijux-pollenomics/pull/2304) — Swedish chronology recovery evidence
+
+- Address [#2115](https://github.com/bijux/bijux-pollenomics/issues/2115) with a private source-qualified recovery list, sample-loss waterfall and unit chronology inventory for all 753 screened-out Swedish samples.
+- Reconcile native age-field absence and null records, preserve age-only and combined-screen counts, and group evidence priorities without inventing recovered dates, physical independence, acquisition costs or LRA admission.
+
 ### [#2303](https://github.com/bijux/bijux-pollenomics/pull/2303) — Swedish native-depth observations and endpoint witnesses
 
 - Address [#2120](https://github.com/bijux/bijux-pollenomics/issues/2120) with private tables and figures for all 101 registered source sites, retaining native units, missingness and country-qualified age/depth support.

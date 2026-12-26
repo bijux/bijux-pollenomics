@@ -83,3 +83,13 @@ def test_conflicting_native_model_variant_is_refused() -> None:
     changed["chronologies"]["value"].append({"chronology": {"chronologyid": 9.0}})
     with pytest.raises(ValueError, match="chronology identity"):
         reconcile_authorized_support(changed, samples, model)
+
+
+def test_sample_support_can_be_checked_without_a_model() -> None:
+    selected, samples, _model = inputs()
+    reconcile_authorized_support(selected, samples, None)
+    changed = deepcopy(samples)
+    changed[0]["source_payload"]["depth"] = 0.2
+    changed[0]["source_depth"] = 0.2
+    with pytest.raises(ValueError, match="support differs"):
+        reconcile_authorized_support(selected, changed, None)

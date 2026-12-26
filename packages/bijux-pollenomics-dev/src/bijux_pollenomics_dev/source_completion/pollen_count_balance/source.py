@@ -11,7 +11,7 @@ from typing import Any
 
 from bijux_pollenomics.analysis.lra.materialization.counts import assess_count
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-    _check_observation_identity,
+    validate_observation_projection,
 )
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
@@ -201,7 +201,7 @@ def collect(
             }
         else:
             token = observation_token(row, native, seen)
-            _check_observation_identity(row, projected_seen)
+            validate_observation_projection(row, projected_seen)
             assessment = assess_count(row)
             record = {
                 "source_observation": row,

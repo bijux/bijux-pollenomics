@@ -18,9 +18,9 @@ from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
     source_accounting,
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-    _check_observation_identity,
     _comparable_owned_claim,
     assess_neotoma_pollen_screen,
+    validate_observation_projection,
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.series import (
     build_neotoma_candidate_series,
@@ -78,9 +78,9 @@ def test_identical_native_occurrences_keep_distinct_ordinals(
         and source.payload()["source_value"] == 0
     )
     seen: set[str] = set()
-    _check_observation_identity(row, seen)
+    validate_observation_projection(row, seen)
     row["observation_id"] = row["observation_id"].rsplit(":", 1)[0] + ":2"
-    _check_observation_identity(row, seen)
+    validate_observation_projection(row, seen)
     assert len(seen) == 2
 
 
@@ -116,6 +116,7 @@ def test_screen_refuses_duplicate_or_reassigned_source_occurrence(
     ("field", "changed"),
     [
         ("source_element", "stomata"),
+        ("source_element_type", "spores"),
         ("source_taxon_id", True),
         ("variable_id", "neotoma:variable:999"),
         ("source_denominator", 100),
@@ -349,3 +350,101 @@ def test_comparable_claim_requires_owner_type_and_ordered_numeric_bounds() -> No
     assert not _comparable_owned_claim(
         {**claim, "source_claim": {**source_claim, "older_bp": True}}
     )
+
+
+def test_sample_decision_matches_full_screen_and_preserves_refusals(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        sample_screen_decision,
+    )
+
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    screen = assess_neotoma_pollen_screen(evidence).as_dict()
+    accounting = source_accounting(evidence, None)
+    for source in evidence.rows("observations"):
+        accounting.observation(source)
+    for expected in screen["sample_decisions"]:
+        source = accounting.indexes["samples"][expected["sample_id"]]
+        decision = sample_screen_decision(
+            accounting.sample(source),
+            observation_counts={
+                "observations": expected["observation_count"],
+                "count_candidate_observations": expected[
+                    "count_candidate_observations"
+                ],
+                "pollen_count_observations": expected["pollen_count_observations"],
+            },
+            source_locator=source.locator(),
+            source_owner_status=None,
+            require_source_owner=False,
+        )
+        assert decision == expected
+        refused = sample_screen_decision(
+            accounting.sample(source),
+            observation_counts={},
+            source_locator=source.locator(),
+            source_owner_status="quarantined",
+            require_source_owner=True,
+        )
+        assert refused["reason_codes"][:2] == [
+            "selected_source_owner_not_accepted",
+            "no_numeric_count_candidate",
+        ]
+        assert refused["lra_admission_status"] == "refused"
+
+
+def test_scoped_quality_matches_complete_units_and_rejects_partial_units(
+    tmp_path: Path,
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    full = source_accounting(evidence, None)
+    samples = full.indexes["samples"]
+    first_id = next(iter(samples))
+    unit = samples[first_id].payload()["collection_unit_id"]
+    unit_ids = [
+        key
+        for key, source in samples.items()
+        if source.payload()["collection_unit_id"] == unit
+    ]
+    scoped = source_accounting(evidence, unit_ids, quality_sample_ids=unit_ids)
+    assert set(scoped.chronology_quality["sample_flags"]) == set(unit_ids)
+    for sample_id in unit_ids:
+        assert (
+            scoped.sample(samples[sample_id])["chronology"]["source_quality"]
+            == full.sample(samples[sample_id])["chronology"]["source_quality"]
+        )
+    if len(unit_ids) > 1:
+        with pytest.raises(ValueError, match="every sample"):
+            source_accounting(evidence, unit_ids[:1], quality_sample_ids=unit_ids[:1])
+    with pytest.raises(ValueError, match="included in the quality scope"):
+        source_accounting(evidence, unit_ids, quality_sample_ids=[])
+
+
+def test_scoped_quality_refuses_partial_shared_unit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    original_rows = NeotomaEvidence.rows
+    first: dict[str, Any] = {}
+
+    def shared_unit(self: NeotomaEvidence, surface: str) -> Iterator[SourceRow]:
+        for index, source in enumerate(original_rows(self, surface)):
+            if surface == "samples" and index == 0:
+                first.update(source.payload())
+            if surface == "samples" and index == 1:
+                row = source.payload()
+                row["collection_unit_id"] = first["collection_unit_id"]
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+            else:
+                yield source
+
+    monkeypatch.setattr(NeotomaEvidence, "rows", shared_unit)
+    sample_id = next(original_rows(evidence, "samples")).payload()["sample_id"]
+    with pytest.raises(ValueError, match="every sample"):
+        source_accounting(evidence, [sample_id], quality_sample_ids=[sample_id])

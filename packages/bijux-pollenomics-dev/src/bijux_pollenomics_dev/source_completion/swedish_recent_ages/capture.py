@@ -5,8 +5,10 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
+from decimal import Decimal
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import re
 from typing import Any
@@ -30,6 +32,56 @@ from .transfer import transfer_comparison
 from .windows import recent_window
 
 
+def _age_presence(
+    fields: Mapping[str, Any], reconciled: Mapping[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """Summarize already reconciled native occurrences without selecting ages."""
+
+    def typed_or_numeric(claim: dict[str, Any]) -> bool:
+        payload = claim["source_payload"]
+        age_type = payload.get("agetype")
+        if isinstance(age_type, str) and bool(age_type.strip()):
+            return True
+        return any(
+            type(value) is int
+            or (type(value) is float and math.isfinite(value))
+            or (isinstance(value, Decimal) and value.is_finite())
+            for key in ("age", "ageyounger", "ageolder")
+            for value in (payload.get(key),)
+        )
+
+    result = {}
+    for sample_id, bound in reconciled.items():
+        native = fields["sample_ages"][sample_id.removeprefix("neotoma:sample:")]
+        values = native["value"] if isinstance(native["value"], list) else []
+        result[sample_id] = {
+            "dataset_id": f"neotoma:dataset:{fields['dataset_id']}",
+            "collection_unit_id": f"neotoma:collection-unit:{fields['collection_unit_id']}",
+            "site_id": f"neotoma:site:{fields['site_id']}",
+            "ages_present": bound["ages_present"],
+            "ages_null": bound["ages_null"],
+            "native_age_occurrences": len(values),
+            "normalized_age_occurrences": len(bound["claims"]),
+            "typed_or_numeric_age_occurrences": sum(
+                typed_or_numeric(claim) for claim in bound["claims"]
+            ),
+            "null_valued_age_occurrences": sum(
+                any(
+                    key in claim["source_payload"]
+                    and claim["source_payload"][key] is None
+                    for key in ("agetype", "age", "ageyounger", "ageolder")
+                )
+                and all(
+                    claim["source_payload"].get(key) is None
+                    for key in ("agetype", "age", "ageyounger", "ageolder")
+                )
+                for claim in bound["claims"]
+            ),
+            "native_correspondence_verified": True,
+        }
+    return result
+
+
 def capture_signed_frame(
     raw_root: Path,
     relational_root: Path,
@@ -46,6 +98,7 @@ def capture_signed_frame(
     verify_reviewer: DecisionVerifier | None = None,
     transfer_protocol_path: Path | None = None,
     transfer_protocol_sha256: str | None = None,
+    include_native_age_presence: bool = False,
 ) -> dict[str, Any]:
     """Reconcile the complete assigned-SE screen to licensed native age arrays.
 
@@ -127,11 +180,14 @@ def capture_signed_frame(
     if len(by_model) != len(models):
         raise ValueError("Chronology model source identities are duplicated")
     authorities = {}
+    native_age_presence: dict[str, dict[str, Any]] = {}
     for target_dataset, result in granted.items():
         fields = result.value
         dataset_name = f"neotoma:dataset:{target_dataset}"
         dataset_claims = by_dataset.pop(dataset_name, [])
-        reconcile_authorized_claims(fields, dataset_claims)
+        reconciled = reconcile_authorized_claims(fields, dataset_claims)
+        if include_native_age_presence:
+            native_age_presence.update(_age_presence(fields, reconciled))
         dataset_samples = [
             row for row in selected if row.get("dataset_id") == dataset_name
         ]
@@ -266,6 +322,11 @@ def capture_signed_frame(
     if read_regular_file(screen_path, max_bytes=128 * 1024 * 1024) != screen_bytes:
         raise ValueError("Retained screen changed during capture")
     return {
+        **(
+            {"native_age_presence": native_age_presence}
+            if include_native_age_presence
+            else {}
+        ),
         "schema_version": "swedish-recent-source-claims.v1",
         "source_snapshot_id": manifest["source_snapshot_id"],
         "raw_manifest_sha256": screen["raw_manifest_sha256"],
