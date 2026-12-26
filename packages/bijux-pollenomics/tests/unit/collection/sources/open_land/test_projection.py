@@ -157,3 +157,67 @@ def test_projection_refuses_incomplete_nordic_boundary_authority() -> None:
             boundary_artifact_digest="b" * 64,
             boundary_version="synthetic-boundaries",
         )
+
+
+def test_distinct_decimal_centers_cannot_share_a_binary64_location() -> None:
+    cells = (
+        _cell("1", "1", row_number=1),
+        _cell("1.000000000000000000001", "1", row_number=2),
+    )
+    with pytest.raises(IntakeRefusal, match="open_land_projected_center_collision"):
+        project_nordic_modeled_land_cover(
+            cells,
+            country_boundaries=_boundaries(),
+            boundary_artifact_digest="b" * 64,
+            boundary_version="synthetic-boundaries",
+        )
+
+
+def test_distinct_centers_cannot_share_a_binary64_polygon() -> None:
+    cells = (
+        _cell("0", "1", row_number=1),
+        _cell("0.00000000000000000001", "1", row_number=2),
+    )
+    with pytest.raises(IntakeRefusal, match="open_land_projected_geometry_collision"):
+        project_nordic_modeled_land_cover(
+            cells,
+            country_boundaries=_boundaries(),
+            boundary_artifact_digest="b" * 64,
+            boundary_version="synthetic-boundaries",
+        )
+
+
+def test_representable_neighbor_centers_remain_distinct() -> None:
+    cells = (
+        _cell("1", "1", row_number=1),
+        _cell("1.0000000000000002", "1", row_number=2),
+    )
+    result = project_nordic_modeled_land_cover(
+        cells,
+        country_boundaries=_boundaries(),
+        boundary_artifact_digest="b" * 64,
+        boundary_version="synthetic-boundaries",
+    )
+    assert result.reconciliation["unique_source_center_count"] == 2
+    assert len(result.feature_collection["features"]) == 2
+
+
+def test_center_collision_is_refused_across_distinct_windows() -> None:
+    cells = (
+        _cell("1", "1", row_number=1),
+        _cell(
+            "1.000000000000000000001",
+            "1",
+            row_number=2,
+            time_slice_bp=1500,
+            younger_bp=1200,
+            older_bp=1700,
+        ),
+    )
+    with pytest.raises(IntakeRefusal, match="open_land_projected_center_collision"):
+        project_nordic_modeled_land_cover(
+            cells,
+            country_boundaries=_boundaries(),
+            boundary_artifact_digest="b" * 64,
+            boundary_version="synthetic-boundaries",
+        )

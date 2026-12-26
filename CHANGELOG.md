@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2268](https://github.com/bijux/bijux-pollenomics/pull/2268) — OpenLand projected center identity
+
+- Address [#1692](https://github.com/bijux/bijux-pollenomics/issues/1692) by refusing distinct source centers that collapse to the same emitted center or polygon before country attribution.
+- Pin the private geographic GeoJSON output and retain the separate KK10 comparison and historical source-capture boundaries.
+
 ### [#2267](https://github.com/bijux/bijux-pollenomics/pull/2267) — SEAD observation count qualification
 
 - Address [#1634](https://github.com/bijux/bijux-pollenomics/issues/1634) by describing 177,763 source observation records without implying uniformly quantitative measurements or independent samples.
