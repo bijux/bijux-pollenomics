@@ -2,7 +2,11 @@
   "axes": {
     "annual_bp_first": 8000,
     "annual_bp_last": 100,
+    "catalogue_discrepancy": "The source catalogue's stated 2180 intervals would span 181 degrees 40 minutes at five-minute spacing; its wording's origin is unverified.",
+    "catalogue_latitude_intervals": 2180,
+    "catalogue_latitude_span_arcminutes_at_five_minute_spacing": 10900,
     "latitude": 2160,
+    "latitude_intervals_per_180_degrees": 2160,
     "longitude": 4320,
     "years": 7901
   },
@@ -33,7 +37,7 @@
     "h5py_version": "3.16.0",
     "netcdf4_version": "1.7.6",
     "numpy_version": "2.4.6",
-    "owner_sha256": "8429b72d976ad18eda4ece05dc2a8623f2461b194dd4e5d59efdc819ba69e9ee"
+    "owner_sha256": "edf833b8863bf6e191496f77e490cbdca7f8b55ae829b2e44cd0542adca563d3"
   },
   "sample_sha256": "d8de0d84541dfeb92d834f336c73965f5aa9424793677d96d59e0a816ac0aff3",
   "samples": [
