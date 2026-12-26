@@ -20,9 +20,11 @@ def build_request_receipt(
 ) -> dict[str, Any]:
     """Recompute correspondence without treating conflicted responses as rows.
 
-    The caller must validate the strict archive's members and independently bind
-    the resulting receipt to its source authority. The hashes bind decoded
-    retained material; they do not authenticate HTTP acquisition.
+    The strict archive retains identity-matching rows in request order. The
+    response archive retains every other request batch, including empty ones.
+    The caller must validate strict archive members and independently bind the
+    resulting receipt to its source authority. The hashes bind decoded retained
+    material; they do not authenticate HTTP acquisition.
     """
     inventory = decode_neotoma_json_object(inventory_bytes)
     manifest = decode_neotoma_json_object(manifest_bytes)
@@ -40,22 +42,29 @@ def build_request_receipt(
         "retained_dataset_count"
     ] != len(requested):
         raise ValueError("Neotoma selected inventory population differs")
-    batches = decode_responses(responses_bytes, requested_dataset_ids=requested)
+    declared = manifest.get("requested_dataset_ids")
+    if not isinstance(declared, list):
+        raise ValueError("Neotoma strict archive request population differs")
+    archivable = [positive_native_id(value) for value in declared]
+    if (
+        archivable != sorted(set(archivable))
+        or not set(archivable).issubset(requested)
+        or len(archived_downloads) != len(archivable)
+    ):
+        raise ValueError("Neotoma strict archive request population differs")
+    exceptions = sorted(set(requested) - set(archivable))
+    batches = decode_responses(responses_bytes, requested_dataset_ids=exceptions)
+    batches.update(
+        {identity: [dict(row)] for identity, row in zip(archivable, archived_downloads)}
+    )
     outcomes = reconcile_request_batches(retained, batches)
-    archivable = [
+    matched = [
         item["dataset_id"]
         for item in outcomes
         if "dataset_id" in item
         and item["request_capture"]["coverage_status"] == "matched"
     ]
-    declared = manifest.get("requested_dataset_ids")
-    if (
-        not isinstance(declared, list)
-        or [positive_native_id(value) for value in declared] != archivable
-    ):
-        raise ValueError("Neotoma strict archive request population differs")
-    expected_rows = [batches[identity][0] for identity in archivable]
-    if list(archived_downloads) != expected_rows:
+    if matched != archivable:
         raise ValueError("Neotoma strict archive differs from request responses")
     return {
         "schema_version": "neotoma-request-bound-dispositions.v2",

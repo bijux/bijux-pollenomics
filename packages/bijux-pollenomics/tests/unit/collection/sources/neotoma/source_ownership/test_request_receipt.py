@@ -41,7 +41,7 @@ def inputs():
         row["site"]["collectionunit"]["collectionunitid"] = 301
         row["site"]["dataset"]["database"] = "European Pollen Database"
     rows[1]["site"]["dataset"]["datasetid"] = 999
-    responses = encode_responses({201: [rows[0]], 202: [rows[1]]})
+    responses = encode_responses({202: [rows[1]]})
     manifest = json.dumps(
         {
             "selected_inventory_sha256": hashlib.sha256(inventory_bytes).hexdigest(),
@@ -61,7 +61,7 @@ def test_receipt_retains_conflicting_response_outside_strict_archive():
 
 def test_receipt_refuses_wrong_strict_population_and_changed_archived_row():
     inventory, manifest, responses, rows = inputs()
-    with pytest.raises(ValueError, match="strict archive differs"):
+    with pytest.raises(ValueError, match="request population differs"):
         build_request_receipt(inventory, manifest, responses, rows)
     changed = json.loads(manifest)
     changed["requested_dataset_ids"] = [201, 202]
@@ -75,7 +75,7 @@ def test_owner_conflict_stays_in_strict_identity_archive_but_is_not_admitted():
     inventory, _, _, rows = inputs()
     rows[1]["site"]["dataset"]["datasetid"] = 202
     rows[1]["site"]["siteid"] = 777
-    responses = encode_responses({201: [rows[0]], 202: [rows[1]]})
+    responses = encode_responses({})
     manifest = json.dumps(
         {
             "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
@@ -110,3 +110,17 @@ def test_marked_reader_verifies_v2_responses_and_exposes_their_digest(tmp_path):
     response_path.write_bytes(responses + b" ")
     with pytest.raises(ValueError, match="disposition differs"):
         capture_marked_archive_dispositions(root, rows[:1])
+
+
+def test_matching_response_cannot_be_hidden_in_exception_archive():
+    inventory, _, _, rows = inputs()
+    rows[1]["site"]["dataset"]["datasetid"] = 202
+    responses = encode_responses({202: [rows[1]]})
+    manifest = json.dumps(
+        {
+            "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
+            "requested_dataset_ids": [201],
+        }
+    ).encode()
+    with pytest.raises(ValueError, match="strict archive differs"):
+        build_request_receipt(inventory, manifest, responses, rows[:1])
