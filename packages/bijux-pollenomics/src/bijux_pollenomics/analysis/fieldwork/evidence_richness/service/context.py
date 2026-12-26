@@ -43,9 +43,13 @@ def _load_report_context(
     animal_localities: Iterable[dict[str, object]],
 ) -> _ReportContext:
     pollen_refusals: Counter[str] = Counter()
+    pollen_inventory: Counter[str] = Counter()
     pollen_digests: list[str] = []
     pollen_points = _load_sweden_pollen_points(
-        context_root, coordinate_refusals=pollen_refusals, source_digests=pollen_digests
+        context_root,
+        coordinate_refusals=pollen_refusals,
+        source_inventory=pollen_inventory,
+        source_digests=pollen_digests,
     )
     sead_points = _load_sweden_context_points(
         context_root / "sead" / "normalized" / "nordic_environmental_sites.geojson",
@@ -85,6 +89,7 @@ def _load_report_context(
             "source_sha256": pollen_digests,
             "accepted_point_count": len(pollen_points),
             "refusal_counts": dict(sorted(pollen_refusals.items())),
+            "source_inventory_counts": dict(sorted(pollen_inventory.items())),
             "longitude_policy": "source_wgs84_without_implicit_wrapping",
             "literal_custody": "unchanged_source_bytes_identified_by_sha256",
         },

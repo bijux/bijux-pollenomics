@@ -16,6 +16,7 @@ from .source_qualification import (
     qualify_point_geometry,
     qualify_svar_area,
     read_svar_area_literals,
+    source_country_disposition,
 )
 from .svar_ownership import (
     SvarOwner,
@@ -326,6 +327,7 @@ def _load_pollen_points(
     """Refuse invalid source coordinates without coercion or implicit wrapping."""
     points: list[_PollenPoint] = []
     refusals: Counter[str] = Counter()
+    inventory: Counter[str] = Counter()
     sources = []
     for path in paths:
         source_bytes = path.read_bytes()
@@ -335,15 +337,14 @@ def _load_pollen_points(
             raise ValueError(f"{path} does not contain a GeoJSON feature list")
         sources.append({"sha256": hashlib.sha256(source_bytes).hexdigest()})
         for feature in features:
-            if not isinstance(feature, dict):
+            disposition = source_country_disposition(feature, "Sweden")
+            if disposition is not None:
+                inventory[disposition] += 1
                 continue
-            properties = feature.get("properties")
+            assert isinstance(feature, dict)
+            properties = feature["properties"]
+            assert isinstance(properties, dict)
             geometry = feature.get("geometry")
-            if (
-                not isinstance(properties, dict)
-                or str(properties.get("country", "")).strip() != "Sweden"
-            ):
-                continue
             point, reason = qualify_point_geometry(geometry)
             if point is None:
                 assert reason is not None
@@ -361,6 +362,7 @@ def _load_pollen_points(
         "sources": sources,
         "accepted_point_count": len(points),
         "refusal_counts": dict(sorted(refusals.items())),
+        "source_inventory_counts": dict(sorted(inventory.items())),
         "longitude_policy": "source_wgs84_without_implicit_wrapping",
         "literal_custody": "unchanged_source_bytes_identified_by_sha256",
     }

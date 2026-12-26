@@ -27,6 +27,21 @@ AreaStatus = Literal[
 ]
 
 
+def source_country_disposition(feature: object, country: str) -> str | None:
+    """Account for records whose country cannot be selected from the source."""
+    if not isinstance(feature, dict):
+        return "source_feature_not_object"
+    properties = feature.get("properties")
+    if not isinstance(properties, dict):
+        return "source_properties_unavailable"
+    value = properties.get("country")
+    if not isinstance(value, str) or not value.strip():
+        return "source_country_unavailable"
+    if value.strip() != country:
+        return "source_country_not_selected"
+    return None
+
+
 def qualify_point_geometry(
     geometry: object,
 ) -> tuple[tuple[float, float] | None, str | None]:

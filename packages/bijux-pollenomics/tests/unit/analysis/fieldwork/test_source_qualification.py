@@ -388,3 +388,45 @@ def test_missing_properties_with_valid_point_is_a_matching_blocker(tmp_path):
     assert registry["features"] == []
     assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
     assert review["owner_reconciliation"]["source_coordinate_refusal_counts"] == {}
+
+
+def test_pollen_readers_account_for_unselected_source_records(tmp_path):
+    from collections import Counter
+    import json
+
+    from bijux_pollenomics.analysis.fieldwork.candidate_registry import (
+        _load_pollen_points,
+    )
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_context_points,
+    )
+
+    point = {"type": "Point", "coordinates": [13, 57]}
+    features = [
+        None,
+        {"geometry": point, "properties": None},
+        {"geometry": point, "properties": {}},
+        {"geometry": point, "properties": {"country": 123}},
+        {"geometry": point, "properties": {"country": "Denmark"}},
+        {"geometry": point, "properties": {"country": "Sweden"}},
+    ]
+    source = tmp_path / "pollen.json"
+    raw = json.dumps({"features": features}).encode()
+    source.write_bytes(raw)
+    compact, review = _load_pollen_points([source])
+    inventory = Counter()
+    full = _load_sweden_context_points(
+        source, country="Sweden", source_inventory=inventory
+    )
+    assert len(compact) == len(full) == 1
+    assert (
+        review["source_inventory_counts"]
+        == dict(inventory)
+        == {
+            "source_feature_not_object": 1,
+            "source_properties_unavailable": 1,
+            "source_country_unavailable": 2,
+            "source_country_not_selected": 1,
+        }
+    )
+    assert source.read_bytes() == raw

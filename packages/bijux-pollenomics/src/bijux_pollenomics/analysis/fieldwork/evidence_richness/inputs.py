@@ -25,6 +25,7 @@ from ..source_qualification import (
     geometry_coordinate_refusal,
     qualify_point_geometry,
     qualify_svar_area,
+    source_country_disposition,
 )
 from ..svar_ownership import native_owner_text
 from .candidates import (
@@ -91,6 +92,7 @@ def _load_sweden_pollen_points(
     context_root: Path,
     *,
     coordinate_refusals: Counter[str] | None = None,
+    source_inventory: Counter[str] | None = None,
     source_digests: list[str] | None = None,
 ) -> tuple[ContextPointRecord, ...]:
     paths = (
@@ -107,6 +109,7 @@ def _load_sweden_pollen_points(
                 path,
                 country="Sweden",
                 coordinate_refusals=coordinate_refusals,
+                source_inventory=source_inventory,
                 source_digests=source_digests,
             )
         )
@@ -118,6 +121,7 @@ def _load_sweden_context_points(
     *,
     country: str,
     coordinate_refusals: Counter[str] | None = None,
+    source_inventory: Counter[str] | None = None,
     source_digests: list[str] | None = None,
 ) -> tuple[ContextPointRecord, ...]:
     if not path.exists():
@@ -129,14 +133,15 @@ def _load_sweden_context_points(
     features = payload.get("features", [])
     records: list[ContextPointRecord] = []
     for feature in features:
-        if not isinstance(feature, dict):
+        disposition = source_country_disposition(feature, country)
+        if disposition is not None:
+            if source_inventory is not None:
+                source_inventory[disposition] += 1
             continue
-        properties = feature.get("properties", {})
+        assert isinstance(feature, dict)
+        properties = feature["properties"]
+        assert isinstance(properties, dict)
         geometry = feature.get("geometry", {})
-        if not isinstance(properties, dict):
-            continue
-        if str(properties.get("country", "")).strip() != country:
-            continue
         point, coordinate_reason = qualify_point_geometry(geometry)
         if point is None:
             if coordinate_refusals is not None:

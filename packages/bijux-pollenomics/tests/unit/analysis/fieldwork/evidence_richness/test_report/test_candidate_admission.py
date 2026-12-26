@@ -713,3 +713,19 @@ def test_full_report_discloses_refused_pollen_coordinate_without_wrapping(
     assert review["refusal_counts"] == {"longitude_out_of_range": 1}
     assert review["source_sha256"] == [hashlib.sha256(original).hexdigest()]
     assert path.read_bytes() == original
+
+
+def test_full_report_discloses_unknown_pollen_source_country(tmp_path: Path) -> None:
+    path = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
+    _write_json(
+        path, {"type": "FeatureCollection", "features": [None, {"properties": {}}]}
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path, human_localities=[], animal_localities=[]
+    )
+    assert report.methodology["pollen_coordinate_review"][
+        "source_inventory_counts"
+    ] == {
+        "source_feature_not_object": 1,
+        "source_country_unavailable": 1,
+    }
