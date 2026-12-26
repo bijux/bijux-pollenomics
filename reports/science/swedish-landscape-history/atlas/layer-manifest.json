@@ -43,13 +43,14 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_geometry.py": "ba746628cfeb6de9b541d74422331cd2a6a2e53073133a1d9fb733b16f157958",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_panels.py": "44fc8d6ac0626fd1d709964b980e84befb15c1f64d65ca7c99d244d7488f7e89",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_payload.py": "d0ea536ee9702b6f10b240ee08407f74d48cbf852fab729571e449aac5fa0ba2",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "3ae4e5d7b5441cf3de451aa6918f5f87e87c9290a981668125bd24b64075a13d",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "c26fcc6996c5f89df67c734924473fae2df2b83ca11ab0f58a7ea152a82d8e50",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_sources.py": "f02db459d9b76c1a2ace4b477fb7b42de72ee1aef4c703183fd8cc8fd44f9e75",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "7fdf35a15be5ed346861d99f1c2132c57b67ed8915fde3985139f6800f0b8508"
   },
   "schema": "swedish-landscape-atlas-manifest.v1",
-  "source_revision": "683a11cca21a6bf4d4d29cdf5b11b180804747a5",
+  "source_blob_oid": "683a11cca21a6bf4d4d29cdf5b11b180804747a5",
+  "source_last_change_commit": "9e7a030204c1622bbfc35576ee7e51343157c767",
   "source_sha256": {
     "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
     "data/landclim/raw/landclim_ii_site_metadata.xlsx": "2d4a0cf1401e36c2606f7761cecc85c4bbc15272460c2a4926cb1702d4565ebb",
