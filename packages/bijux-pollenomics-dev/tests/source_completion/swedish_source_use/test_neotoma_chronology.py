@@ -250,6 +250,40 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         reviewer_records=(denial,),
     )
     assert not denied and why == {1: "review_decision_or_condition_refused"}
+    policy = b"synthetic policy"
+    monkeypatch.setattr(module, "_POLICY_SHA256", hashlib.sha256(policy).hexdigest())
+    receipt = encode(
+        {
+            "policy_sha256": hashlib.sha256(policy).hexdigest(),
+            "results": [{"dataset_id": 1, "result": "unresolved"}],
+        }
+    )
+    current_source = SourceIdentity("neotoma:dataset:1", "a" * 64, "c" * 64)
+    current_denial = DecisionRecord(
+        "deny-current-age",
+        UseRequest(
+            current_source, "chronology", "derivative", "swedish-repeat-dataset-review"
+        ),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied_fallback, fallback_reason = module.materialize_selected_chronology(
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses={},
+        historical_records=tmp_path,
+        purpose="swedish-repeat-dataset-review",
+        reviewer_records=(current_denial,),
+    )
+    assert not denied_fallback and fallback_reason == {
+        1: "review_decision_or_condition_refused"
+    }
     _, missing = module.materialize_historical_chronology(
         cast(NeotomaEvidence, Evidence()),
         {2: (30,)},
