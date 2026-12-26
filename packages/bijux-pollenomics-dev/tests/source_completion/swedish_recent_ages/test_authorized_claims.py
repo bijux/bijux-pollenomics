@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
 from bijux_pollenomics_dev.source_completion.swedish_recent_ages.authorized_claims import (
     reconcile_authorized_claims,
     same_native_value,
@@ -29,11 +30,25 @@ def inputs() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         "site_id": "neotoma:site:1",
         "collection_unit_id": "neotoma:collection-unit:2",
         "dataset_id": "neotoma:dataset:3",
-        "chronology_claim_id": "one",
+        "chronology_claim_id": "",
         "source_payload": {"age": 0.1, "chronologyid": 1, "ageyounger": None},
     }
+    key = digest(
+        {
+            "sample_id": claim["subject_id"],
+            "dataset_id": claim["dataset_id"],
+            "source_payload": claim["source_payload"],
+        }
+    )[:24]
+    claim["chronology_claim_id"] = f"neotoma:age-claim:{key}:1"
+    claim["source_relation_path"] = (
+        f"{claim['dataset_id']}/{claim['subject_id']}/ages/{key}:1"
+    )
     other = deepcopy(claim)
-    other["chronology_claim_id"] = "two"
+    other["chronology_claim_id"] = f"neotoma:age-claim:{key}:2"
+    other["source_relation_path"] = (
+        f"{claim['dataset_id']}/{claim['subject_id']}/ages/{key}:2"
+    )
     return selected, [claim, other]
 
 
@@ -58,7 +73,7 @@ def test_values_reject_boolean_aliasing_and_lost_decimal_digits() -> None:
     selected, claims = inputs()
     changed = deepcopy(claims)
     changed[0]["source_payload"]["chronologyid"] = True
-    with pytest.raises(ValueError, match="payloads differ"):
+    with pytest.raises(ValueError, match="occurrence identity"):
         reconcile_authorized_claims(selected, changed)
     changed = deepcopy(claims)
     changed[0]["dataset_id"] = "neotoma:dataset:99"
@@ -75,11 +90,20 @@ def test_native_owners_and_occurrences_cannot_be_reassigned() -> None:
             reconcile_authorized_claims(changed, claims)
     changed_claims = deepcopy(claims)
     changed_claims[0]["subject_id"] = "neotoma:sample:5"
-    with pytest.raises(ValueError, match="occurrence counts"):
+    with pytest.raises(ValueError, match="occurrence identity"):
         reconcile_authorized_claims(selected, changed_claims)
     changed_claims = deepcopy(claims)
-    changed_claims[1]["chronology_claim_id"] = "one"
+    changed_claims[1]["chronology_claim_id"] = changed_claims[0]["chronology_claim_id"]
     with pytest.raises(ValueError, match="identity or owner"):
+        reconcile_authorized_claims(selected, changed_claims)
+    changed_claims = deepcopy(claims)
+    changed_claims[1]["chronology_claim_id"] = (
+        changed_claims[1]["chronology_claim_id"].rsplit(":", 1)[0] + ":999"
+    )
+    changed_claims[1]["source_relation_path"] = (
+        changed_claims[1]["source_relation_path"].rsplit(":", 1)[0] + ":999"
+    )
+    with pytest.raises(ValueError, match="ordinals"):
         reconcile_authorized_claims(selected, changed_claims)
 
 

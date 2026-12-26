@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from decimal import Decimal
@@ -9,6 +10,7 @@ import math
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
+from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
 
 
 def same_native_value(left: object, right: object) -> bool:
@@ -88,6 +90,8 @@ def reconcile_authorized_claims(
             raise ValueError("Authorized age presence differs from its value")
         grouped[f"neotoma:sample:{key}"] = []
     seen: set[str] = set()
+    multiplicity: Counter[tuple[str, str]] = Counter()
+    ordinals: dict[tuple[str, str], set[int]] = defaultdict(set)
     for claim in claims:
         sid, cid = claim.get("subject_id"), claim.get("chronology_claim_id")
         if (
@@ -103,8 +107,35 @@ def reconcile_authorized_claims(
             or not isinstance(claim.get("source_payload"), dict)
         ):
             raise ValueError("Projected claim identity or owner differs")
+        payload = claim["source_payload"]
+        payload_digest = digest(payload)
+        key = digest(
+            {
+                "sample_id": sid,
+                "dataset_id": claim["dataset_id"],
+                "source_payload": payload,
+            }
+        )[:24]
+        prefix = f"neotoma:age-claim:{key}:"
+        suffix = cid[len(prefix) :] if cid.startswith(prefix) else ""
+        if not suffix.isascii() or not suffix.isdecimal() or suffix.startswith("0"):
+            raise ValueError("Projected age occurrence identity differs")
+        ordinal = int(suffix)
+        if (
+            claim.get("source_relation_path")
+            != f"{claim['dataset_id']}/{sid}/ages/{key}:{ordinal}"
+        ):
+            raise ValueError("Projected age occurrence identity differs")
+        occurrence_key = (sid, payload_digest)
+        multiplicity[occurrence_key] += 1
+        ordinals[occurrence_key].add(ordinal)
         seen.add(cid)
         grouped[sid].append(claim)
+    if any(
+        values != set(range(1, multiplicity[key] + 1))
+        for key, values in ordinals.items()
+    ):
+        raise ValueError("Projected age occurrence ordinals differ")
     result: dict[str, dict[str, Any]] = {}
     for sid, rows in grouped.items():
         native = native_ages[sid.removeprefix("neotoma:sample:")]
