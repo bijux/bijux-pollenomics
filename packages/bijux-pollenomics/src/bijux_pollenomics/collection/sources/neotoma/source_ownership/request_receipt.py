@@ -59,7 +59,10 @@ def build_request_receipt(
     exceptions = sorted(set(requested) - set(archivable))
     batches = decode_responses(responses_bytes, requested_dataset_ids=exceptions)
     batches.update(
-        {identity: [dict(row)] for identity, row in zip(archivable, archived_downloads)}
+        {
+            identity: [dict(row)]
+            for identity, row in zip(archivable, archived_downloads, strict=True)
+        }
     )
     outcomes = reconcile_request_batches(retained, batches)
     matched = [

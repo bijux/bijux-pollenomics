@@ -129,6 +129,7 @@ def read_compact_source_evidence(
     from bijux_pollenomics.analysis.lra.materialization.reading import (
         read_neotoma_evidence,
     )
+
     from .lineage_owner import lineage_owner_scope
 
     compact_bytes = read_regular_file(compact_path, max_bytes=512 * 1024 * 1024)

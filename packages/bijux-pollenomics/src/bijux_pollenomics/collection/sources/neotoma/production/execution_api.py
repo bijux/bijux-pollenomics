@@ -60,6 +60,7 @@ def load_validated_neotoma_raw_archive(
 
 def _load_validated_raw_archive(raw_archive_root: Path) -> _RawArchive:
     from bijux_pollenomics.core.filesystem import read_regular_file
+
     from .validation import json_object
 
     manifest_path = Path(raw_archive_root) / "manifest.json"

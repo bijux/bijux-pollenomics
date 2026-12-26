@@ -184,6 +184,7 @@ def test_v2_receipt_retains_inventory_occurrence_without_dataset_identity():
 
 def test_changed_exception_cannot_reuse_source_snapshot_identity(tmp_path):
     from copy import deepcopy
+
     from bijux_pollenomics.collection.sources.neotoma.collection import (
         write_neotoma_download_archive,
     )

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import copy
 
+from ...source_ownership.native_dataset import native_dataset
 from ..country import (
     NeotomaCountryAttribution,
     missing_country_attribution,
@@ -14,7 +15,6 @@ from ..diagnostics import add_orphan, register_record
 from ..identifiers import invalid_default_chronology_reference
 from ..source_payloads import copy_source_payload_excluding
 from ..state import RelationalBuildState
-from ...source_ownership.native_dataset import native_dataset
 from .chronologies import project_chronologies
 from .parent_refusals import (
     refuse_chronology_sibling,

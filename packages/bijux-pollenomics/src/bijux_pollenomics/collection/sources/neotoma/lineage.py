@@ -19,7 +19,6 @@ __all__ = [
 
 from .lineage_owner import LineageOwnerScope, lineage_owner_scope
 
-
 LINEAGE_SCHEMA_VERSION = "neotoma-compact-relational-lineage.v2"
 _DETAIL_SURFACES = (
     "collection_units",

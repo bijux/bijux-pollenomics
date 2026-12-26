@@ -141,6 +141,7 @@ def test_collector_preserves_quarantined_download_and_excludes_its_site(
 ):
     import hashlib
     import json
+
     from bijux_pollenomics.collection.sources.neotoma import collection
     from tests.support.neotoma import country_boundaries
 
@@ -155,7 +156,9 @@ def test_collector_preserves_quarantined_download_and_excludes_its_site(
     monkeypatch.setattr(
         collection,
         "fetch_neotoma_dataset_response_batches",
-        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
+        lambda ids: {
+            identity: [row] for identity, row in zip(ids, downloads, strict=True)
+        },
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
@@ -206,6 +209,7 @@ def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
     tmp_path, monkeypatch
 ):
     import json
+
     from bijux_pollenomics.collection.sources.neotoma import collection
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
         read_marked_archive_dispositions,
@@ -226,7 +230,9 @@ def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
     monkeypatch.setattr(
         collection,
         "fetch_neotoma_dataset_response_batches",
-        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
+        lambda ids: {
+            identity: [row] for identity, row in zip(ids, downloads, strict=True)
+        },
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
@@ -276,7 +282,9 @@ def test_marked_archive_requires_its_recomputable_owner_evidence(tmp_path, monke
     monkeypatch.setattr(
         collection,
         "fetch_neotoma_dataset_response_batches",
-        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
+        lambda ids: {
+            identity: [row] for identity, row in zip(ids, downloads, strict=True)
+        },
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
@@ -291,6 +299,7 @@ def test_marked_archive_requires_its_recomputable_owner_evidence(tmp_path, monke
 
 def test_unmarked_archive_remains_explicitly_unverified(tmp_path):
     import json
+
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
         read_marked_archive_dispositions,
     )
@@ -305,29 +314,30 @@ def test_unmarked_archive_remains_explicitly_unverified(tmp_path):
 def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path, request_bound):
     import hashlib
     import json
-    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-        assess_neotoma_pollen_screen,
-    )
-    from bijux_pollenomics.analysis.lra.materialization.reading import (
-        read_neotoma_evidence,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.production import (
-        load_validated_neotoma_raw_archive,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
-        build_neotoma_site_country_decisions,
-    )
+
     from bijux_pollenomics.analysis.lra.materialization.neotoma.frontier import (
         assess_neotoma_lra_frontier,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
     )
     from bijux_pollenomics.analysis.lra.materialization.neotoma.series.projection import (
         build_neotoma_candidate_series,
     )
-    from bijux_pollenomics.collection.sources.neotoma.relational import (
-        build_neotoma_relational_snapshot,
+    from bijux_pollenomics.analysis.lra.materialization.reading import (
+        read_neotoma_evidence,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
     )
     from bijux_pollenomics.collection.sources.neotoma.materialization import (
         materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
     )
     from tests.unit.analysis.lra.materialization.support import authorities
 
@@ -513,6 +523,7 @@ def test_legacy_inventory_is_locally_reconciled_without_fabricating_capture(
     tmp_path, monkeypatch
 ):
     import json
+
     from bijux_pollenomics.collection.sources.neotoma import collection
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
         capture_legacy_archive_dispositions,
@@ -532,7 +543,9 @@ def test_legacy_inventory_is_locally_reconciled_without_fabricating_capture(
     monkeypatch.setattr(
         collection,
         "fetch_neotoma_dataset_response_batches",
-        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
+        lambda ids: {
+            identity: [row] for identity, row in zip(ids, downloads, strict=True)
+        },
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
@@ -570,6 +583,7 @@ def test_collector_preserves_conflicting_identity_under_its_actual_request(
     tmp_path, monkeypatch
 ):
     import json
+
     from bijux_pollenomics.collection.sources.neotoma import collection
     from bijux_pollenomics.collection.sources.neotoma.production import (
         load_validated_neotoma_raw_archive,
@@ -611,20 +625,20 @@ def test_collector_preserves_conflicting_identity_under_its_actual_request(
         raw / "neotoma_pollen_dataset_downloads"
     )
     assert rows == [first]
-    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
-        build_neotoma_site_country_decisions,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.relational import (
-        build_neotoma_relational_snapshot,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.materialization import (
-        materialize_neotoma_relational_snapshot,
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
     )
     from bijux_pollenomics.analysis.lra.materialization.reading import (
         read_neotoma_evidence,
     )
-    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-        assess_neotoma_pollen_screen,
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
     )
 
     decisions = build_neotoma_site_country_decisions(
@@ -685,6 +699,7 @@ def test_collector_preserves_conflicting_identity_under_its_actual_request(
 
     import hashlib
     import shutil
+
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
         build_request_receipt,
     )
@@ -744,6 +759,7 @@ def test_collector_and_raw_reader_support_outer_only_legacy_dataset(
     tmp_path, monkeypatch
 ):
     import json
+
     from bijux_pollenomics.collection.sources.neotoma import collection
     from bijux_pollenomics.collection.sources.neotoma.production import (
         load_validated_neotoma_raw_archive,
@@ -777,23 +793,23 @@ def test_collector_and_raw_reader_support_outer_only_legacy_dataset(
     )
     assert rows == [row]
 
-    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
-        build_neotoma_site_country_decisions,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.relational import (
-        build_neotoma_relational_snapshot,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.materialization import (
-        materialize_neotoma_relational_snapshot,
-    )
-    from bijux_pollenomics.collection.sources.neotoma.roundtrip import (
-        audit_neotoma_roundtrip,
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
     )
     from bijux_pollenomics.analysis.lra.materialization.reading import (
         read_neotoma_evidence,
     )
-    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-        assess_neotoma_pollen_screen,
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.roundtrip import (
+        audit_neotoma_roundtrip,
     )
 
     decisions = build_neotoma_site_country_decisions(
@@ -1092,6 +1108,7 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     assert reverse["neotoma:site:30"]["relational_site_locator"] is None
     assert lineage["summary"]["selected_owner_exclusion_count"] == 1
     import json
+
     from bijux_pollenomics.collection.sources.neotoma.refresh_review import (
         build_neotoma_refresh_baseline,
     )

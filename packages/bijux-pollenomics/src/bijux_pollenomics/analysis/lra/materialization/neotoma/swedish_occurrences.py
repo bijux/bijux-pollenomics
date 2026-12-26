@@ -5,12 +5,12 @@ from collections import Counter
 from bijux_pollenomics.collection.sources.neotoma.production import (
     load_validated_neotoma_raw_archive,
 )
-from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
-    native_dataset,
-)
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import (
     digest,
     optional_source_id,
+)
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
+    native_dataset,
 )
 
 from ..counts import assess_nonnegative_integer

@@ -8,9 +8,8 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
-from bijux_pollenomics.core.filesystem import read_regular_file
-
 from bijux_pollenomics.analysis.lra.materialization.reading import read_neotoma_evidence
+from bijux_pollenomics.core.filesystem import read_regular_file
 
 from .client import decode_neotoma_json_object, positive_native_id
 from .roundtrip import audit_neotoma_roundtrip
