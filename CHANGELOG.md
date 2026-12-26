@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2273](https://github.com/bijux/bijux-pollenomics/pull/2273) — fieldwork ranking sensitivity profiles
+
+- Address [#1902](https://github.com/bijux/bijux-pollenomics/issues/1902) by validating sensitivity declarations before scoring and indexing unique matched profile owners without changing ordered ranks.
+- Preserve ties, refusals and recommendation flags; retained workload measurements support keeping the exact spatial scan and do not establish a whole-workflow speedup.
+
 ### [#2272](https://github.com/bijux/bijux-pollenomics/pull/2272) — worksheet source generations
 
 - Address [#1897](https://github.com/bijux/bijux-pollenomics/issues/1897) by binding worksheet caches and checked parsing to captured source bytes, preserving member and sheet identity.

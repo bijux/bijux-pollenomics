@@ -229,9 +229,13 @@ def build_ranking_sensitivity_report(
     baseline_profile_name: str = "atlas_exploration",
     compared_profiles: tuple[str, ...] | None = None,
 ) -> CandidateSensitivityReport:
-    """Compare candidate order across alternate ranking profiles."""
-    profile_names = compared_profiles or tuple(
-        profile.profile_name for profile in build_ranking_profiles()
+    """Compare an explicit unique profile selection containing the baseline.
+
+    None selects the supported defaults. An empty selection, duplicate or unknown
+    name, or a missing baseline is refused before building or scoring contexts.
+    """
+    profile_names = _validate_profile_selection(
+        baseline_profile_name, compared_profiles
     )
     points = tuple(context_points)
     contexts = _build_grouped_contexts(localities, points, radius_km=radius_km)
@@ -239,21 +243,24 @@ def build_ranking_sensitivity_report(
         profile_name: _rank_contexts(contexts, profile_name=profile_name)
         for profile_name in profile_names
     }
+    expected_keys = {locality_group_key(context.locality) for context in contexts}
+    indexes = {
+        profile_name: _index_profile_scores(scores, profile_name, expected_keys)
+        for profile_name, scores in results_by_profile.items()
+    }
     baseline_scores = results_by_profile[baseline_profile_name]
     rows: list[CandidateSensitivityRow] = []
     for baseline_rank, baseline_score in enumerate(baseline_scores, start=1):
         profile_ranks: dict[str, int] = {}
         profile_statuses: dict[str, str] = {}
         recommendation_ready_profiles: list[str] = []
-        for profile_name, scores in results_by_profile.items():
-            for rank, score in enumerate(scores, start=1):
-                if score.locality_group_key != baseline_score.locality_group_key:
-                    continue
-                profile_ranks[profile_name] = rank
-                profile_statuses[profile_name] = score.ranking_status
-                if score.sampling_recommendation_ready:
-                    recommendation_ready_profiles.append(profile_name)
-                break
+        owner_key = baseline_score.locality_group_key
+        for profile_name, index in indexes.items():
+            rank, score = index[owner_key]
+            profile_ranks[profile_name] = rank
+            profile_statuses[profile_name] = score.ranking_status
+            if score.sampling_recommendation_ready:
+                recommendation_ready_profiles.append(profile_name)
         max_rank_shift = (
             max(abs(baseline_rank - rank) for rank in profile_ranks.values())
             if profile_ranks
@@ -264,7 +271,7 @@ def build_ranking_sensitivity_report(
                 locality=baseline_score.locality,
                 locality_token=baseline_score.locality_token,
                 locality_namespace=baseline_score.locality_namespace,
-                locality_group_key=baseline_score.locality_group_key,
+                locality_group_key=owner_key,
                 baseline_profile=baseline_profile_name,
                 baseline_rank=baseline_rank,
                 profile_ranks=profile_ranks,
@@ -281,6 +288,48 @@ def build_ranking_sensitivity_report(
         compared_profiles=tuple(profile_names),
         rows=tuple(rows),
     )
+
+
+def _validate_profile_selection(
+    baseline: str, compared: tuple[str, ...] | None
+) -> tuple[str, ...]:
+    """Resolve profile declarations before any contextual evidence is consumed."""
+    resolve_ranking_profile(baseline)
+    names = (
+        tuple(profile.profile_name for profile in build_ranking_profiles())
+        if compared is None
+        else compared
+    )
+    if not names:
+        raise ValueError("At least one ranking profile is required")
+    if len(names) != len(set(names)):
+        raise ValueError("Ranking profile names must be unique")
+    for name in names:
+        resolve_ranking_profile(name)
+    if baseline not in names:
+        raise ValueError("The baseline ranking profile must be selected")
+    return names
+
+
+def _index_profile_scores(
+    scores: list[CandidateSiteScore],
+    profile_name: str,
+    expected_keys: set[tuple[str, ...]],
+) -> dict[tuple[str, ...], tuple[int, CandidateSiteScore]]:
+    """Index one ordered score population without changing its ranks or ties."""
+    indexed: dict[tuple[str, ...], tuple[int, CandidateSiteScore]] = {}
+    for rank, score in enumerate(scores, start=1):
+        key = score.locality_group_key
+        if score.profile_name != profile_name:
+            raise ValueError("Scored ranking profile differs from its selected profile")
+        if key in indexed:
+            raise ValueError("Ranking profile contains duplicate locality owners")
+        indexed[key] = (rank, score)
+    if indexed.keys() != expected_keys:
+        raise ValueError(
+            "Ranking profile locality owners differ from the context population"
+        )
+    return indexed
 
 
 def _build_grouped_contexts(
