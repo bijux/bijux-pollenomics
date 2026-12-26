@@ -73,3 +73,19 @@ def test_recent_age_route_runs_source_and_authority_controls() -> None:
     assert len(controls) == 1
     assert chronology in controls[0] and observations in controls[0]
     assert "--basetemp=artifacts/" in controls[0]
+
+
+def test_repeat_dataset_route_triggers_and_runs_behavioral_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    tests = "packages/bijux-pollenomics-dev/tests/source_completion/repeat_datasets"
+    for changed in (f"{tests}/test_delivery.py", f"{tests}/test_comparisons.py"):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths)
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and tests in line
+    ]
+    assert len(controls) == 1
+    assert "--basetemp=artifacts/swedish-repeat-dataset-tests" in controls[0]
