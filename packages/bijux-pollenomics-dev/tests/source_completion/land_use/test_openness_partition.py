@@ -77,3 +77,32 @@ def test_only_matching_quantities_can_be_subtracted() -> None:
         difference(observed, cropland)
     with pytest.raises(ValueError, match="support"):
         difference(observed, unknown)
+
+
+def test_two_partition_prediction_and_unidentified_equal_openness() -> None:
+    from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
+        openness_prediction,
+    )
+
+    assert openness_prediction(F(0), F(1, 5), F(4, 5)) == F(4, 5)
+    assert openness_prediction(F(1), F(1, 5), F(4, 5)) == F(1, 5)
+    for used in (F(0), F(1, 3), F(1)):
+        assert openness_prediction(used, F(2, 3), F(2, 3)) == F(2, 3)
+    with pytest.raises(ValueError, match="used fraction"):
+        openness_prediction(F(6, 5), F(1, 2), F(1, 2))
+
+
+def test_cereal_share_zero_preserves_non_cereal_crop_possibility() -> None:
+    from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
+        crop_fraction_bounds,
+    )
+
+    assert crop_fraction_bounds(F(0), F(0), F(1, 2)) == (F(0), F(1))
+    assert crop_fraction_bounds(F(1, 10), F(0), F(1, 2)) == (F(1, 5), F(1))
+    assert crop_fraction_bounds(F(1, 10), F(1, 4), F(1, 2)) == (F(1, 5), F(2, 5))
+    with pytest.raises(ValueError, match="incompatible"):
+        crop_fraction_bounds(F(1, 10), F(0), F(0))
+    with pytest.raises(ValueError, match="reversed"):
+        crop_fraction_bounds(F(0), F(1, 2), F(1, 4))
+    with pytest.raises(ValueError, match="feasible"):
+        crop_fraction_bounds(F(3, 4), F(1, 2), F(1, 2))

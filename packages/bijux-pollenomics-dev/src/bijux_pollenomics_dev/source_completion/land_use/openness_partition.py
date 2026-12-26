@@ -116,3 +116,42 @@ def difference(first: Measure, second: Measure) -> Fraction:
     ):
         raise ValueError("Quantities, units or place-period support differ")
     return first.value - second.value
+
+
+def openness_prediction(
+    used: Fraction, used_openness: Fraction, unused_openness: Fraction
+) -> Fraction:
+    """Predict whole-area openness under a declared two-part allocation."""
+    _fraction(used, "used fraction")
+    _fraction(used_openness, "used openness")
+    _fraction(unused_openness, "unused openness")
+    return used * used_openness + (1 - used) * unused_openness
+
+
+def crop_fraction_bounds(
+    cereal: Fraction, min_cereal_share: Fraction, max_cereal_share: Fraction
+) -> tuple[Fraction, Fraction]:
+    """Bound crop area conditional on a cereal fraction within crop area.
+
+    A zero lower share leaves the upper crop bound at the physical total area;
+    it does not justify division by zero or prove any crop area is observed.
+    """
+    for value, label in (
+        (cereal, "cereal fraction"),
+        (min_cereal_share, "minimum cereal share"),
+        (max_cereal_share, "maximum cereal share"),
+    ):
+        _fraction(value, label)
+    if min_cereal_share > max_cereal_share:
+        raise ValueError("Cereal share bounds are reversed")
+    if max_cereal_share == 0:
+        if cereal:
+            raise ValueError("Positive cereal is incompatible with zero cereal share")
+        return Fraction(0), Fraction(1)
+    lower = cereal / max_cereal_share
+    upper = (
+        min(Fraction(1), cereal / min_cereal_share) if min_cereal_share else Fraction(1)
+    )
+    if lower > upper:
+        raise ValueError("No physically feasible crop fraction")
+    return lower, upper
