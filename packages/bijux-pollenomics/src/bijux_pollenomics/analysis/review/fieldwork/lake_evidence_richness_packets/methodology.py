@@ -170,6 +170,44 @@ def _render_source_temporal_coverage(report: LakeEvidenceRichnessReport) -> str:
 
 
 def _render_source_temporal_posture(*, key: str, item: Mapping[str, object]) -> str:
+    qualification = item.get("source_posture")
+    if isinstance(qualification, dict):
+        availability = qualification.get("availability_status", "unavailable")
+        reasons = qualification.get("refusal_reasons")
+        reason_text = (
+            "; ".join(str(reason) for reason in reasons)
+            if isinstance(reasons, (list, tuple))
+            else ""
+        )
+        base = f"source posture {str(availability).replace('_', ' ')}"
+        if reason_text:
+            base += f"; {reason_text}"
+        dispositions = qualification.get("temporal_dispositions")
+        if isinstance(dispositions, dict):
+            populations = [
+                f"{count} {kind}"
+                for kind in ("point", "interval", "partial", "unknown", "invalid")
+                if type(count := dispositions.get(kind)) is int and count >= 0
+            ]
+            if populations:
+                base += "; governing-source feature support: " + ", ".join(populations)
+        if (
+            qualification.get("record_count") == 0
+            and type(qualification.get("record_count")) is int
+        ):
+            base += "; governing-source feature population is empty"
+        review_reasons = item.get("temporal_review_refusal_reasons")
+        if isinstance(review_reasons, list) and review_reasons:
+            base += "; current temporal review: " + "; ".join(
+                str(reason) for reason in review_reasons
+            )
+        if item.get("temporal_review_document_status") == "available" and item.get(
+            "capture_posture"
+        ):
+            declared = _render_source_capture_posture(key=key, item=item)
+            if declared != "no checked-in records":
+                base += "; declared temporal review: " + declared
+        return base
     source_posture = _render_source_capture_posture(key=key, item=item)
     if (
         _methodology_count(item, "record_count") > 0

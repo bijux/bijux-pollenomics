@@ -201,7 +201,8 @@ def test_lake_evidence_richness_packets_write_reviewable_outputs() -> None:
         assert "## 10 km Ranking" in markdown
         assert "Lake registry id" in markdown
         assert "not_available" in markdown
-        assert "no checked-in records" in markdown
+        assert "source posture unavailable" in markdown
+        assert "registry_missing" in markdown
         assert "compact numeric intervals withheld" in markdown
         assert "- Sampling note:" not in markdown
         assert (

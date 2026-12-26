@@ -1,4 +1,4 @@
-"""Safe readers and scalar coercions for posture evidence."""
+"""Source posture document observations and exact nonnegative counts."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-__all__ = []
+__all__ = ["PostureDocument", "read_posture_count", "read_posture_document"]
 
 
 @dataclass(frozen=True)
@@ -19,7 +19,7 @@ class PostureDocument:
     rejected_features: int = 0
 
 
-def _read_document(path: Path, *, geojson: bool = False) -> PostureDocument:
+def read_posture_document(path: Path, *, geojson: bool = False) -> PostureDocument:
     if not path.exists():
         return PostureDocument("missing", {})
     if not path.is_file():
@@ -78,7 +78,7 @@ def _dict(value: object) -> dict[str, object]:
     return value if isinstance(value, dict) else {}
 
 
-def _int(value: object) -> int | None:
+def read_posture_count(value: object) -> int | None:
     """Read an exact nonnegative count; missing and malformed remain unknown."""
     if type(value) is int and value >= 0:
         return value
@@ -114,3 +114,8 @@ def _temporal_observation_posture(feature: object) -> str:
             return "invalid"
         return "point" if start == end else "interval"
     return "unknown" if all(value is None for value in values) else "partial"
+
+
+# Compatibility names for the existing source producers.
+_read_document = read_posture_document
+_int = read_posture_count
