@@ -32,12 +32,14 @@ def public_surfaces(
     if not isinstance(result, InternalResult):
         raise ValueError("A guarded internal result is required")
     plan = result.plan
+    snapshot_records = tuple(records)
+    snapshot_context = dict(context)
     public = authorize_plan(
         plan,
         ("derived_cover", "exports"),
         ("public",),
-        records,
-        context=context,
+        snapshot_records,
+        context=snapshot_context,
         verify=verify,
     )
     value: int | float | None = None
@@ -46,14 +48,19 @@ def public_surfaces(
             raise ValueError("Public status card requires a finite numeric result")
         value = result.value
     map_allowed = public and authorize_plan(
-        plan, ("maps",), ("public",), records, context=context, verify=verify
+        plan,
+        ("maps",),
+        ("public",),
+        snapshot_records,
+        context=snapshot_context,
+        verify=verify,
     )
     coordinate_allowed = map_allowed and authorize_plan(
         plan,
         ("coordinates",),
         ("public", "coordinate"),
-        records,
-        context=context,
+        snapshot_records,
+        context=snapshot_context,
         verify=verify,
     )
     geometry: dict[str, Any] | None = None

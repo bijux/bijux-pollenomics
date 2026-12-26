@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+import hashlib
+from types import MappingProxyType
 from typing import Any
 
 from .decisions import (
@@ -83,12 +85,14 @@ def authorize_plan(
     """Require every declared source/class/use decision, never a union of rights."""
     if not isinstance(plan, MaterializationPlan) or not data_classes or not uses:
         raise ValueError("Source-use plan requires explicit classes and uses")
+    snapshot_records = tuple(records)
+    snapshot_context = dict(context)
     for source in plan.sources:
         for data_class in data_classes:
             for use in uses:
                 request = UseRequest(source, data_class, use, plan.purpose)
                 if not assess_use(
-                    request, records, context=context, verify=verify
+                    request, snapshot_records, context=snapshot_context, verify=verify
                 ).allowed:
                     return False
     return True
@@ -100,13 +104,15 @@ def materialize_internal(
     *,
     context: Mapping[str, str],
     verify: DecisionVerifier | None,
-    load_and_compute: Callable[[], Any],
+    load_source: Callable[[SourceIdentity], bytes],
+    compute: Callable[[Mapping[str, bytes]], Any],
 ) -> InternalResult:
-    """Check all inputs before any supplied loading or computation callback.
+    """Authorize all inputs, then compute only from exact captured evidence bytes.
 
     Composite input requires each component's derivative decision in addition to
-    analysis and internal use. This boundary governs only the declared roster;
-    the source owner must bind that roster to the actual input before invoking it.
+    analysis and internal use. The source owner must establish roster completeness
+    and authenticate source revision; the evidence digest binds immutable bytes
+    actually supplied to the computation. A refused plan opens no source.
     """
     uses = (
         ("analysis", "internal", "derivative")
@@ -117,4 +123,17 @@ def materialize_internal(
         plan, plan.data_classes, uses, records, context=context, verify=verify
     ):
         raise SourceUseRefusal("Required source-use decision is unavailable or refused")
-    return InternalResult(plan, load_and_compute(), _token=_MATERIALIZATION_TOKEN)
+    captured: dict[str, bytes] = {}
+    for source in plan.sources:
+        content = load_source(source)
+        if (
+            not isinstance(content, bytes)
+            or hashlib.sha256(content).hexdigest() != source.evidence_sha256
+        ):
+            raise SourceUseRefusal(
+                "Captured source evidence differs from its reviewed identity"
+            )
+        captured[source.native_key] = content
+    return InternalResult(
+        plan, compute(MappingProxyType(captured)), _token=_MATERIALIZATION_TOKEN
+    )

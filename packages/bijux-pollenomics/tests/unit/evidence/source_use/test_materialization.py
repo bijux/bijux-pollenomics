@@ -2,6 +2,7 @@
 
 import base64
 from dataclasses import replace
+from hashlib import sha256
 import json
 
 import pytest
@@ -18,6 +19,10 @@ from bijux_pollenomics.evidence.source_use.materialization import (
     materialize_internal,
 )
 from bijux_pollenomics.evidence.source_use.publication import public_surfaces
+
+
+def identity(key, content, revision="a"):
+    return SourceIdentity(key, revision * 64, sha256(content).hexdigest())
 
 
 def decision(source, data_class, use):
@@ -38,13 +43,13 @@ def verify(_record):
 
 
 def test_missing_or_unverified_decisions_refuse_before_loading():
-    source = SourceIdentity("private-source", "a" * 64, "b" * 64)
+    source = identity("private-source", b"3")
     plan = MaterializationPlan((source,), ("counts",), "controlled-research")
     calls = []
 
-    def loader():
+    def loader(_source):
         calls.append("opened")
-        return 3
+        return b"3"
 
     records = [
         decision(source, "counts", "analysis"),
@@ -52,15 +57,30 @@ def test_missing_or_unverified_decisions_refuse_before_loading():
     ]
     with pytest.raises(SourceUseRefusal):
         materialize_internal(
-            plan, records, context={}, verify=None, load_and_compute=loader
+            plan,
+            records,
+            context={},
+            verify=None,
+            load_source=loader,
+            compute=lambda _: 3,
         )
     with pytest.raises(SourceUseRefusal):
         materialize_internal(
-            plan, records[:1], context={}, verify=verify, load_and_compute=loader
+            plan,
+            records[:1],
+            context={},
+            verify=verify,
+            load_source=loader,
+            compute=lambda _: 3,
         )
     assert not calls
     result = materialize_internal(
-        plan, records, context={}, verify=verify, load_and_compute=loader
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=loader,
+        compute=lambda data: int(data["private-source"]),
     )
     assert result.value == 3 and calls == ["opened"]
     with pytest.raises(SourceUseRefusal):
@@ -70,32 +90,66 @@ def test_missing_or_unverified_decisions_refuse_before_loading():
     )
     with pytest.raises(SourceUseRefusal):
         materialize_internal(
-            stale, records, context={}, verify=verify, load_and_compute=loader
+            stale,
+            records,
+            context={},
+            verify=verify,
+            load_source=loader,
+            compute=lambda _: 3,
         )
     assert calls == ["opened"]
 
 
+def test_mismatched_evidence_never_reaches_computation():
+    source = identity("site", b"approved")
+    plan = MaterializationPlan((source,), ("counts",), "controlled-research")
+    records = [decision(source, "counts", use) for use in ("analysis", "internal")]
+    calls = []
+    with pytest.raises(SourceUseRefusal, match="evidence differs"):
+        materialize_internal(
+            plan,
+            records,
+            context={},
+            verify=verify,
+            load_source=lambda _: b"changed",
+            compute=lambda _: calls.append("computed"),
+        )
+    assert not calls
+
+
 def test_restricted_composite_is_internal_but_public_surfaces_reveal_no_input():
-    first = SourceIdentity("private-identifier-LEAKME", "a" * 64, "b" * 64)
-    second = SourceIdentity("second-source", "c" * 64, "d" * 64)
+    first = identity("private-identifier-LEAKME", b"private-secret-LEAKME")
+    second = identity("second-source", b"second", revision="c")
     plan = MaterializationPlan((first, second), ("counts",), "controlled-research")
     records = [
         decision(src, "counts", use)
         for src in plan.sources
         for use in ("analysis", "internal", "derivative")
     ]
+    content = {first.native_key: b"private-secret-LEAKME", second.native_key: b"second"}
     calls = []
+
+    def load(src):
+        calls.append(src.native_key)
+        return content[src.native_key]
+
     with pytest.raises(SourceUseRefusal):
         materialize_internal(
             plan,
             records[:-1],
             context={},
             verify=verify,
-            load_and_compute=lambda: calls.append("opened"),
+            load_source=load,
+            compute=lambda _: 987654321.125,
         )
     assert not calls
     internal = materialize_internal(
-        plan, records, context={}, verify=verify, load_and_compute=lambda: 987654321.125
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=load,
+        compute=lambda _: 987654321.125,
     )
     records += [
         decision(first, "derived_cover", "public"),
@@ -132,11 +186,16 @@ def test_restricted_composite_is_internal_but_public_surfaces_reveal_no_input():
 
 
 def test_public_numeric_result_and_coordinates_require_separate_decisions():
-    source = SourceIdentity("site", "a" * 64, "b" * 64)
+    source = identity("site", b"0")
     plan = MaterializationPlan((source,), ("counts",), "controlled-research")
     records = [decision(source, "counts", use) for use in ("analysis", "internal")]
     result = materialize_internal(
-        plan, records, context={}, verify=verify, load_and_compute=lambda: 0
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=lambda _: b"0",
+        compute=lambda _: 0,
     )
     records += [
         decision(source, "derived_cover", "public"),
@@ -159,7 +218,43 @@ def test_public_numeric_result_and_coordinates_require_separate_decisions():
         "coordinates"
     ] == [20.0, 60.0]
     invalid = materialize_internal(
-        plan, records, context={}, verify=verify, load_and_compute=lambda: True
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=lambda _: b"0",
+        compute=lambda _: True,
     )
     with pytest.raises(ValueError, match="finite numeric"):
         public_surfaces(invalid, records, context={}, verify=verify)
+
+
+def test_computation_receives_the_exact_immutable_captured_bytes():
+    source = identity("site", b"reviewed")
+    plan = MaterializationPlan((source,), ("counts",), "controlled-research")
+    records = [decision(source, "counts", use) for use in ("analysis", "internal")]
+
+    def compute(captured):
+        assert captured["site"] == b"reviewed"
+        with pytest.raises(TypeError):
+            captured["site"] = b"changed"
+        return len(captured["site"])
+
+    result = materialize_internal(
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=lambda _: b"reviewed",
+        compute=compute,
+    )
+    assert result.value == 8
+    with pytest.raises(SourceUseRefusal, match="evidence differs"):
+        materialize_internal(
+            plan,
+            records,
+            context={},
+            verify=verify,
+            load_source=lambda _: bytearray(b"reviewed"),
+            compute=compute,
+        )
