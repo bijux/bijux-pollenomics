@@ -554,7 +554,9 @@ def build(repository: Path) -> dict[str, Any]:
         "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
         "coverage": {
             "results_index_targets": len(seen),
-            "declared_numerical_result_classes": len(entries),
+            "declared_numerical_result_classes": len(entries)
+            + sum(row["result_class"] is not None for row in extra),
+            "indexed_numerical_result_classes": len(entries),
             "indexed_source_evidence_accounts": len(evidence),
             "pollen_parent_targets": len(parent_targets),
             "uncovered_pollen_parent_targets": sorted(

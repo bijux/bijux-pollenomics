@@ -132,6 +132,12 @@ def test_every_declared_class_has_source_qualified_units_and_components() -> Non
         if row["result_class"] is not None
     ]
     assert len(declared) == 25
+    assert result["coverage"]["declared_numerical_result_classes"] == len(declared)
+    assert (
+        result["coverage"]["indexed_numerical_result_classes"]
+        == len(result["indexed_results"])
+        == 14
+    )
     for row in declared:
         assert row["units"]
         assert row["precision_sources"][0]["path"] == row["entrypoint"]
