@@ -93,3 +93,16 @@ def test_new_discovered_entrypoint_changes_catalog(
         row["entrypoint"].endswith("bokesjon-pilot/README.md")
         for row in changed["additional_candidates"]
     )
+
+
+@pytest.mark.parametrize(
+    "name", ("classification", "partition_check", "metric_families", "vegetation")
+)
+def test_foreign_numerical_dependency_is_refused(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    module = getattr(precision_catalog, name)
+    monkeypatch.setattr(module, "__file__", str(root / "artifacts/foreign-owner.py"))
+    with pytest.raises(ValueError, match="Numerical dependency differs"):
+        precision_catalog.build(root)

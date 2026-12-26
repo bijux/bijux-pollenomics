@@ -10,7 +10,10 @@ import re
 import subprocess
 from typing import Any
 
-from . import acceptance_error, precision_controls
+from bijux_pollenomics.analysis.fieldwork.land_use import vegetation
+from bijux_pollenomics.reporting.modeled_context import metric_families
+
+from . import acceptance_error, classification, partition_check, precision_controls
 
 INDEX = Path("reports/science/swedish-landscape-results/README.md")
 OWNER = Path(
@@ -289,14 +292,24 @@ def build(repository: Path) -> dict[str, Any]:
         if module_path != expected.resolve():
             raise ValueError("Precision control owner differs from selected checkout")
         sources[module_path.relative_to(root).as_posix()] = _digest(module_path)
-    for dependency_path in (
-        owner.with_name("classification.py"),
-        owner.with_name("partition_check.py"),
-        root
-        / "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py",
-        root
-        / "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py",
-    ):
+    dependencies = (
+        (classification, owner.with_name("classification.py")),
+        (partition_check, owner.with_name("partition_check.py")),
+        (
+            metric_families,
+            root
+            / "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py",
+        ),
+        (
+            vegetation,
+            root
+            / "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py",
+        ),
+    )
+    for dependency, dependency_path in dependencies:
+        filename = dependency.__file__
+        if filename is None or Path(filename).resolve() != dependency_path.resolve():
+            raise ValueError("Numerical dependency differs from selected checkout")
         sources[dependency_path.relative_to(root).as_posix()] = _digest(dependency_path)
     entries: list[dict[str, Any]] = []
     evidence: list[dict[str, Any]] = []
