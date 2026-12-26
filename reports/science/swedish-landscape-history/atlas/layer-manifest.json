@@ -27,21 +27,22 @@
     }
   },
   "outputs_sha256": {
-    "atlas-data.js": "c5d0bb3e663b65bfe51a65fffc5f311a5a2de21984d6c588817ffbb7d393bd04",
+    "atlas-data.js": "407ce3ddd8fdf61f6815e45cb3e2a6908c71bb51cd31c380f135503bc6ad522d",
     "atlas.css": "ebb8f97c481f20bc9880bcd2e6a70ca648792e9f6e97734252a30f4f54101dc3",
-    "atlas.js": "8be0f9eaf14669a070c989e24724edfb4a9541f4747f3d5981401b8d90b8803e",
-    "caption-data.json": "79b2b0319d063f45567a49fa7df813f9d88740d40f155a7511b52df998eb607b",
+    "atlas.js": "a624a146727492e6fbab35396f883edbbc1d08024f779fabcef372815c0784f4",
+    "caption-data.json": "a5d570210a81161f5b60a56bdac6c025c490c089f2535b5d2f6ee30d3d7e6692",
     "grids.geojson": "c30b8d256bd7f13fe2473a5e3c3fbd6b1cd2536f92345d7b89916eeac05c5ab4",
-    "index.html": "c9da92cd2ba3f9c66869a2f2a1c40efcee065de49e63f053389c8b4d90adfc7d",
+    "index.html": "6950391e82a795be2f6706989429eb9672bf7f79c782197c6a8d25a146084676",
+    "review-figures-high-quality.svg": "5105487a3d1d21ed263a499531d43e0da4788c1a68c1dd13bf7e10e0dea2473b",
     "review-figures.svg": "6334a93c32ff88575ddbf6ba61b967991882a79cba493dd5bf3150f5edee860f",
     "sites.geojson": "414a905e5f321e04345f0634145235eba70d4577f9525b7aabbea47db58df667"
   },
   "owner_sha256": {
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_captions.py": "2223e5f15fe5eca4b665e270bfa1f09434c66e2236a13477a25ed7a8e9b2cef0",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_captions.py": "692a90429d7a407497838c7fd285b4bad9c8758edb043f50111251bddba843a5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_geometry.py": "ba746628cfeb6de9b541d74422331cd2a6a2e53073133a1d9fb733b16f157958",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_panels.py": "7c80a63eda99a80a12037cffc8a1193775f325c427dea0d56e4864b3cb5d7e9f",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_payload.py": "43c94eec0d8086712cf7f5403d27803050fd0b7c8bc66d7379f201084a7135c5",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "8abce40d5cdb988ab01f0701c63772edaead26da2ad28f0ffd49a5d1d21cb10e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_panels.py": "e194b713bb7ffa90b4aff41c0010e341c9dd0619557bc38a2e0e369aea99d2cd",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_payload.py": "d0ea536ee9702b6f10b240ee08407f74d48cbf852fab729571e449aac5fa0ba2",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "90b51719bf84cfb2d2296e058f8cbbe9fb5f3a0f2cf87ae3e1b8f77570bde831",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_sources.py": "f02db459d9b76c1a2ace4b477fb7b42de72ee1aef4c703183fd8cc8fd44f9e75",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "7fdf35a15be5ed346861d99f1c2132c57b67ed8915fde3985139f6800f0b8508"

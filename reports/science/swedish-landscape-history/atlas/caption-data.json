@@ -1,5 +1,71 @@
 {
   "evidence_boundary": "Three-site pollen prediction is not a local LOVE reconstruction; published grid values are modeled whole-cell cover, not independent vegetation observations or Swedish land-area totals.",
+  "high_quality_landscape": {
+    "bands": [
+      {
+        "cereal_change_pp": "-3.117853121134901197384150394",
+        "grid_count": 8,
+        "grid_ids": [
+          "779",
+          "829",
+          "830",
+          "831",
+          "832",
+          "878",
+          "880",
+          "882"
+        ],
+        "north_latitude": 58,
+        "open_land_change_pp": "-11.31565702129416170718706676",
+        "south_latitude": 55,
+        "status": "available"
+      },
+      {
+        "cereal_change_pp": "-0.9290269944114130747037919402",
+        "grid_count": 2,
+        "grid_ids": [
+          "1030",
+          "980"
+        ],
+        "north_latitude": 61,
+        "open_land_change_pp": "-13.26029738124148700121139369",
+        "south_latitude": 58,
+        "status": "available"
+      },
+      {
+        "cereal_change_pp": null,
+        "grid_count": 0,
+        "grid_ids": [],
+        "north_latitude": 64,
+        "open_land_change_pp": null,
+        "south_latitude": 61,
+        "status": "unavailable"
+      },
+      {
+        "cereal_change_pp": null,
+        "grid_count": 0,
+        "grid_ids": [],
+        "north_latitude": 67,
+        "open_land_change_pp": null,
+        "south_latitude": 64,
+        "status": "unavailable"
+      },
+      {
+        "cereal_change_pp": "0.0",
+        "grid_count": 1,
+        "grid_ids": [
+          "1434"
+        ],
+        "north_latitude": 70,
+        "open_land_change_pp": "9.462044257681",
+        "south_latitude": 67,
+        "status": "available"
+      }
+    ],
+    "cohort": "both endpoint windows high quality, represented full spherical cell area",
+    "comparison": "0–100 BP minus 100–350 BP",
+    "unit": "percentage points of modeled cover"
+  },
   "panels": {
     "holdout": {
       "attempted_site_bins": 54,

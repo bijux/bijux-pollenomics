@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title description">
+<title id="title">Swedish pollen holdout and modeled grid change</title>
+<desc id="description">The holdout has 3 sites and 228 samples; 51 of 54 site-bins were scored and 3 refused. Five matched latitude bands report open-land and cereal change; a missing band and an increase are labelled explicitly. Source and calculation details are in the adjacent caption record.</desc>
+<rect width="960" height="440" fill="white"/>
+<g fill="#172b39" font-family="sans-serif">
+<text x="30" y="38" font-size="22" font-weight="bold">Observed-pollen holdout</text>
+<text x="30" y="76" font-size="19">3 sites · 228 samples</text>
+<text x="30" y="110" font-size="19">51 / 54 scored site-bins</text>
+<text x="30" y="144" font-size="17">3 refused · 0 otherwise unscored</text>
+<text x="30" y="180" font-size="15">Prior-exposed baseline, not a local LOVE result.</text>
+<text x="480" y="38" font-size="22" font-weight="bold">Modeled cover change</text>
+<text x="480" y="65" font-size="14">0–100 minus 100–350 BP · percentage points</text>
+<text x="480" y="85" font-size="14">Both endpoints high quality · represented full-cell area</text>
+<text x="480" y="120" font-size="15">55–58°N: open land -11.32 (decrease); cereals -3.12; 8 cells</text>
+<text x="480" y="164" font-size="15">58–61°N: open land -13.26 (decrease); cereals -0.93; 2 cells</text>
+<text x="480" y="208" font-size="15">61–64°N: unavailable: no fixed-recent cohort</text>
+<text x="480" y="252" font-size="15">64–67°N: unavailable: no fixed-recent cohort</text>
+<text x="480" y="296" font-size="15">67–70°N: open land +9.46 (increase); cereals +0.00; 1 cells</text>
+<text x="30" y="385" font-size="14">Modeled regional estimates are not local lake results or independent vegetation validation.</text>
+<text x="30" y="410" font-size="14">Source: Fyfe et al. (2021), PANGAEA 937075, CC BY 4.0; retained pollen holdout.</text>
+</g></svg>

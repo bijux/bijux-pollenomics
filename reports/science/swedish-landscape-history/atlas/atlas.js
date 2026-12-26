@@ -35,6 +35,10 @@
   function refreshSupport() {
     const current = visibleGrids();
     const usable = current.filter(feature => feature.properties.windows.find(w => String(w.younger_bp) === period.value).status === 'eligible');
+    const review = data.review_cohorts[quality.value === 'high' ? 'both_high' : 'fixed_recent'];
+    const reviewCount = review.bands.reduce((sum, band) => sum + band.grid_count, 0);
+    byId('review-caption').textContent = `Landscape review: ${review.cohort}; ${reviewCount} cells across five bands. The historical holdout above is a separate fixed source.`;
+    byId('review-figure').src = quality.value === 'high' ? 'review-figures-high-quality.svg' : 'review-figures.svg';
     byId('comparison').textContent = `KK10 comparison unavailable for ${period.options[period.selectedIndex].text}: source identity, coastal denominator and matched time support have not been qualified.`;
     byId('support').textContent = `${usable.length} eligible modeled cells of ${current.length} represented after the quality filter; source frame ${grids.length} cells. Site metadata: ${sites.length} records; no site is implied to have a local estimate.`;
   }

@@ -1,6 +1,6 @@
 # Swedish-centred grid and site atlas
 
-[Open the atlas](index.html) · [Layer manifest](layer-manifest.json) · [Review figure](review-figures.svg) · [Caption data](caption-data.json)
+[Open the atlas](index.html) · [Layer manifest](layer-manifest.json) · [Fixed-cohort review figure](review-figures.svg) · [High-quality review figure](review-figures-high-quality.svg) · [Caption data](caption-data.json)
 
 This bounded atlas shows 26 published Swedish-centred whole-degree LandClim II
 modeled cells over 25 native windows. Their 650 cell-window statuses include
@@ -28,8 +28,9 @@ prediction baseline and its 51 of 54 site-bins scored; these are not a local
 LOVE result. The landscape panel derives all five latitude-band captions from
 unrounded, fixed recent-cohort modeled inputs and represented full-cell area;
 missing bands remain unavailable. The controls update the displayed filtered
-cell support and selection while the separately frozen holdout headline and
-figure remain unchanged. Coordinates are longitude and latitude in CRS84;
+cell support and selection. Switching quality also updates the landscape review
+figure and caption to the both-high endpoint cohort; the independently frozen
+three-site holdout headline remains unchanged. Coordinates are longitude and latitude in CRS84;
 GeoJSON exports preserve distinct feature IDs, nulls, units, BP direction and
 status. Waterbody geometry and qualified local fits are unavailable rather than
 invented layers. Source and output hashes are recorded in the manifest.
