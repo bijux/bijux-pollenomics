@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import ast
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib.util import resolve_name
 import os
 from pathlib import Path
@@ -150,6 +150,7 @@ class ImportCycle:
     """One strongly connected set of eager package imports."""
 
     modules: tuple[str, ...]
+    witness: tuple[str, ...] = field(default=(), compare=False)
 
     def as_record(self) -> dict[str, list[str]]:
         """Return a serialization-safe cycle record."""
@@ -165,11 +166,16 @@ def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
     source = source_root.resolve()
     if not source.is_dir():
         raise ValueError(f"source root is not a directory: {source}")
-    module_paths = {
-        _module_name(source, path): path
-        for path in source.rglob("*.py")
-        if "__pycache__" not in path.parts
-    }
+    module_paths: dict[str, Path] = {}
+    for path in sorted(source.rglob("*.py")):
+        if "__pycache__" in path.parts:
+            continue
+        name = _module_name(source, path)
+        if name in module_paths:
+            raise ValueError(
+                f"ambiguous module identity {name}: {module_paths[name]} and {path}"
+            )
+        module_paths[name] = path
     module_names = frozenset(module_paths)
     dependencies = {
         module_name: _eager_dependencies(
@@ -181,7 +187,7 @@ def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
     }
     components = _strongly_connected_components(dependencies)
     return tuple(
-        ImportCycle(tuple(sorted(component)))
+        ImportCycle(tuple(sorted(component)), _cycle_witness(component, dependencies))
         for component in sorted(components, key=lambda value: tuple(sorted(value)))
         if len(component) > 1
     )
@@ -192,7 +198,7 @@ def assert_acyclic_package_imports(source_root: Path) -> None:
     cycles = find_package_import_cycles(source_root)
     if not cycles:
         return
-    detail = "\n".join("- " + " -> ".join(cycle.modules) for cycle in cycles)
+    detail = "\n".join("- " + " -> ".join(cycle.witness) for cycle in cycles)
     raise ValueError(f"eager package import cycles:\n{detail}")
 
 
@@ -386,38 +392,67 @@ def _import_targets(
 def _strongly_connected_components(
     dependencies: dict[str, frozenset[str]],
 ) -> tuple[frozenset[str], ...]:
-    indices: dict[str, int] = {}
-    low_links: dict[str, int] = {}
-    stack: list[str] = []
-    active: set[str] = set()
-    components: list[frozenset[str]] = []
-
-    def visit(module: str) -> None:
-        indices[module] = len(indices)
-        low_links[module] = indices[module]
-        stack.append(module)
-        active.add(module)
-        for dependency in sorted(dependencies[module]):
-            if dependency not in indices:
-                visit(dependency)
-                low_links[module] = min(low_links[module], low_links[dependency])
-            elif dependency in active:
-                low_links[module] = min(low_links[module], indices[dependency])
-        if low_links[module] != indices[module]:
-            return
-        component: set[str] = set()
+    """Find components iteratively, including graphs deeper than Python's stack."""
+    visited: set[str] = set()
+    finished: list[str] = []
+    for root in sorted(dependencies):
+        if root in visited:
+            continue
+        visited.add(root)
+        stack = [(root, iter(sorted(dependencies[root])))]
         while stack:
-            dependency = stack.pop()
-            active.remove(dependency)
-            component.add(dependency)
-            if dependency == module:
-                break
+            node, neighbors = stack[-1]
+            neighbor = next(neighbors, None)
+            if neighbor is None:
+                finished.append(node)
+                stack.pop()
+            elif neighbor not in visited:
+                visited.add(neighbor)
+                stack.append((neighbor, iter(sorted(dependencies[neighbor]))))
+    reverse: dict[str, set[str]] = {node: set() for node in dependencies}
+    for node, outgoing in dependencies.items():
+        for neighbor in outgoing:
+            reverse[neighbor].add(node)
+    visited.clear()
+    components: list[frozenset[str]] = []
+    for root in reversed(finished):
+        if root in visited:
+            continue
+        component: set[str] = set()
+        pending = [root]
+        visited.add(root)
+        while pending:
+            node = pending.pop()
+            component.add(node)
+            for neighbor in sorted(reverse[node]):
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    pending.append(neighbor)
         components.append(frozenset(component))
-
-    for module in sorted(dependencies):
-        if module not in indices:
-            visit(module)
     return tuple(components)
+
+
+def _cycle_witness(
+    component: frozenset[str], dependencies: dict[str, frozenset[str]]
+) -> tuple[str, ...]:
+    """Return a closed, directed cycle, not an alphabetical component listing."""
+    root = min(component)
+    visited = {root}
+    path = [root]
+    stack = [(root, iter(sorted(dependencies[root] & component)))]
+    while stack:
+        _, neighbors = stack[-1]
+        neighbor = next(neighbors, None)
+        if neighbor is None:
+            stack.pop()
+            path.pop()
+        elif neighbor == root:
+            return (*path, root)
+        elif neighbor not in visited:
+            visited.add(neighbor)
+            path.append(neighbor)
+            stack.append((neighbor, iter(sorted(dependencies[neighbor] & component))))
+    raise ValueError("strongly connected component has no directed cycle")
 
 
 def _module_name(source_root: Path, path: Path) -> str:
