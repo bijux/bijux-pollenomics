@@ -30,6 +30,24 @@ def _json(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
 
 
+def public_responses(directory: Path) -> dict[int, bytes]:
+    """Read only unambiguous native dataset capture filenames."""
+    if not directory.is_dir() or directory.is_symlink():
+        raise ValueError("Public response capture directory is invalid")
+    result: dict[int, bytes] = {}
+    for path in directory.glob("*.json"):
+        stem = path.stem
+        if not stem.isascii() or not stem.isdecimal():
+            continue
+        if stem.startswith("0") or len(stem) > 18:
+            raise ValueError("Public response capture identity is not canonical")
+        identity = int(stem)
+        if identity in result:
+            raise ValueError("Public response capture identity is duplicated")
+        result[identity] = read_regular_file(path, max_bytes=128 * 1024 * 1024)
+    return result
+
+
 def publish_bundle(repository: Path, output: Path, files: dict[str, bytes]) -> None:
     """Atomically publish private files into a new repository artifact tree."""
     root = repository.resolve(strict=True)
@@ -91,14 +109,7 @@ def deliver(
     receipt = read_regular_file(
         authority / "current-public-dataset-comparison.json", max_bytes=32 * 1024 * 1024
     )
-    public_root = authority / "public-downloads"
-    if not public_root.is_dir() or public_root.is_symlink():
-        raise ValueError("Public response capture directory is invalid")
-    public = {
-        int(path.stem): read_regular_file(path, max_bytes=128 * 1024 * 1024)
-        for path in public_root.glob("*.json")
-        if path.stem.isascii() and path.stem.isdecimal()
-    }
+    public = public_responses(authority / "public-downloads")
     raw = root / "data/neotoma/raw/neotoma_pollen_dataset_downloads"
     relational = root / "data/neotoma/relational"
     screen = root / "docs/report/source-relations/neotoma/pollen-screen/report.json"
