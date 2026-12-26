@@ -3,6 +3,7 @@
 from collections import Counter
 import hashlib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -56,7 +57,7 @@ def test_native_pollen_site_rejects_shifted_or_other_provider_identity() -> None
     from copy import deepcopy
     import json
 
-    site = {
+    site: dict[str, Any] = {
         "siteid": 28872,
         "sitename": "Bökesjön",
         "geopolitical": ["Sweden", "Skåne"],
@@ -68,7 +69,7 @@ def test_native_pollen_site_rejects_shifted_or_other_provider_identity() -> None
             }
         ),
     }
-    source = {"rows": [{"site": site}]}
+    source: dict[str, Any] = {"rows": [{"site": site}]}
     assert _native_pollen_geography(source) == [13.4375, 55.57556]
     shifted = deepcopy(source)
     geo = json.loads(shifted["rows"][0]["site"]["geography"])
