@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from ....collection.sources.neotoma.client import positive_native_id
 from ....core.filesystem import BoundedInputTree
 from ..engine.errors import LRARefusal
 
@@ -118,16 +119,21 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         site, exact_site = _matching_sites(raw, source["dataset_id"])
         unit = site["collectionunit"]
         if (
-            str(site["siteid"]) != sample["site_id"]
-            or unit["collectionunitid"] != source["collection_unit_id"]
+            str(positive_native_id(site["siteid"])) != sample["site_id"]
+            or positive_native_id(unit["collectionunitid"])
+            != source["collection_unit_id"]
         ):
             raise ValueError("site or collection unit differs")
-        if unit["dataset"]["datasetid"] != source["dataset_id"]:
+        if (
+            positive_native_id(site["dataset"]["datasetid"]) != source["dataset_id"]
+            or positive_native_id(unit["dataset"]["datasetid"]) != source["dataset_id"]
+        ):
             raise ValueError("collection unit dataset differs")
         chronologies = [
             row["chronology"]
             for row in unit["chronologies"]
-            if row["chronology"]["chronologyid"] == source["chronology_id"]
+            if positive_native_id(row["chronology"]["chronologyid"])
+            == source["chronology_id"]
         ]
         if (
             len(chronologies) != 1
@@ -165,7 +171,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             ages = [
                 age
                 for age in owner["ages"]
-                if age["chronologyid"] == source["chronology_id"]
+                if positive_native_id(age["chronologyid"]) == source["chronology_id"]
             ]
             if len(ages) != 1 or ages[0]["agetype"] != _AGE_TYPES[sample["age_type"]]:
                 raise ValueError("point-window cohort has an unknown chronology")
@@ -179,7 +185,8 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             exact_ages = [
                 age
                 for age in exact_owner["ages"]
-                if _exact(age["chronologyid"]) == source["chronology_id"]
+                if positive_native_id(_exact(age["chronologyid"]))
+                == source["chronology_id"]
             ]
             if len(exact_ages) != 1:
                 raise ValueError("exact chronology identity differs")
@@ -210,7 +217,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             ages = [
                 age
                 for age in owner["ages"]
-                if age["chronologyid"] == source["chronology_id"]
+                if positive_native_id(age["chronologyid"]) == source["chronology_id"]
             ]
             if (
                 len(ages) != 1
@@ -249,6 +256,14 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
                 for cell in owner["datum"]
                 if cell["element"] == "pollen" and cell["units"] == "NISP"
             ]
+            for cell in pollen:
+                if cell.get("taxonid") is not None:
+                    try:
+                        positive_native_id(cell["taxonid"])
+                    except ValueError as exc:
+                        raise ValueError(
+                            "Invalid native pollen taxon identity"
+                        ) from exc
             if len({cell.get("taxonid") for cell in pollen}) != len(pollen) or len(
                 {cell.get("variablename") for cell in pollen}
             ) != len(pollen):

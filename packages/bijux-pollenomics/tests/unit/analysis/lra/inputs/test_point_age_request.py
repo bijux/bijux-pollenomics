@@ -183,6 +183,55 @@ def test_source_point_membership_binds_native_ages_counts_and_denominator(
         validate_request(request, input_root=tmp_path)
 
 
+def test_source_point_refuses_boolean_taxon_identity(tmp_path: Path) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0]["datum"][0][
+        "taxonid"
+    ] = True
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal, match="taxon"):
+        validate_request(request, input_root=tmp_path)
+
+
+@pytest.mark.parametrize(
+    "owner",
+    ["site", "unit", "outer_dataset", "inner_dataset", "chronology", "sample_age"],
+)
+def test_source_point_refuses_boolean_owner_id(tmp_path: Path, owner: str) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    site = source["rows"][0]["site"]
+    unit = site["collectionunit"]
+    native = request["regional"]["samples"][0]["native_source"]
+    if owner == "site":
+        request["regional"]["samples"][0]["site_id"] = "1"
+        site["siteid"] = True
+    elif owner == "unit":
+        native["collection_unit_id"] = 1
+        unit["collectionunitid"] = True
+    elif owner in {"outer_dataset", "inner_dataset"}:
+        native["dataset_id"] = 1
+        site["dataset"]["datasetid"] = True if owner == "outer_dataset" else 1
+        unit["dataset"]["datasetid"] = True if owner == "inner_dataset" else 1
+    else:
+        native["chronology_id"] = 1
+        unit["chronologies"][0]["chronology"]["chronologyid"] = (
+            True if owner == "chronology" else 1
+        )
+        for sample in unit["dataset"]["samples"]:
+            sample["ages"][0]["chronologyid"] = True if owner == "sample_age" else 1
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
 @pytest.mark.parametrize(
     ("element", "elementtype"), [("pollen", "stomata"), ("stomata", "pollen")]
 )
