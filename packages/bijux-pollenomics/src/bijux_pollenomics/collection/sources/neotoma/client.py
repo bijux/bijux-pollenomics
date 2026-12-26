@@ -23,6 +23,7 @@ __all__ = [
     "fetch_neotoma_api_rows",
     "fetch_neotoma_dataset_download_row",
     "fetch_neotoma_dataset_download_rows",
+    "fetch_neotoma_dataset_response",
     "fetch_neotoma_dataset_inventory_rows",
     "fetch_neotoma_json",
     "neotoma_download_dataset_id",
@@ -224,6 +225,34 @@ def fetch_neotoma_dataset_download_rows(
     return rows
 
 
+def fetch_neotoma_dataset_response(
+    dataset_id: int,
+    *,
+    fetch_json_fn: Callable[..., object],
+    neotoma_data_url: str,
+    request_timeout_seconds: float,
+    download_retries: int,
+) -> list[dict[str, object]]:
+    """Fetch decoded source occurrences without asserting dataset correspondence.
+
+    These rows are unadmitted. Callers must retain request association and
+    reconcile their native metadata before using them as selected datasets.
+    """
+    positive_native_id(dataset_id)
+    for attempt in range(download_retries):
+        try:
+            payload = fetch_json_fn(
+                f"{neotoma_data_url}/downloads/{dataset_id}",
+                timeout=request_timeout_seconds,
+            )
+            return copy.deepcopy(_validated_neotoma_rows(payload))
+        except (TimeoutError, URLError, HTTPError) as exc:
+            if not neotoma_retryable_error(exc) or attempt + 1 >= download_retries:
+                raise
+            time.sleep(float(attempt + 1))
+    return []
+
+
 def fetch_neotoma_dataset_download_row(
     dataset_id: int,
     *,
@@ -232,30 +261,24 @@ def fetch_neotoma_dataset_download_row(
     request_timeout_seconds: float,
     download_retries: int,
 ) -> list[dict[str, object]]:
-    """Fetch one full Neotoma dataset download with bounded retries."""
-    positive_native_id(dataset_id)
-    for attempt in range(download_retries):
-        try:
-            payload = fetch_json_fn(
-                f"{neotoma_data_url}/downloads/{dataset_id}",
-                timeout=request_timeout_seconds,
-            )
-            data = _validated_neotoma_rows(payload)
-            validate_neotoma_download_coverage(
-                [dataset_id],
-                data,
-                extract_neotoma_download_dataset_ids_fn=lambda rows: (
-                    extract_neotoma_download_dataset_ids(
-                        rows, clean_optional_text_fn=str
-                    )
-                ),
-            )
-            return copy.deepcopy(data)
-        except (TimeoutError, URLError, HTTPError) as exc:
-            if not neotoma_retryable_error(exc) or attempt + 1 >= download_retries:
-                raise
-            time.sleep(float(attempt + 1))
-    return []
+    """Fetch one full Neotoma download and require requested-ID coverage."""
+    data = fetch_neotoma_dataset_response(
+        dataset_id,
+        fetch_json_fn=fetch_json_fn,
+        neotoma_data_url=neotoma_data_url,
+        request_timeout_seconds=request_timeout_seconds,
+        download_retries=download_retries,
+    )
+    if download_retries <= 0:
+        return data
+    validate_neotoma_download_coverage(
+        [dataset_id],
+        data,
+        extract_neotoma_download_dataset_ids_fn=lambda rows: (
+            extract_neotoma_download_dataset_ids(rows, clean_optional_text_fn=str)
+        ),
+    )
+    return data
 
 
 def validate_neotoma_download_coverage(

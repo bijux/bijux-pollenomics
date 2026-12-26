@@ -97,3 +97,25 @@ def test_capture_verification_refuses_changed_or_reordered_occurrences():
     altered["occurrences"][0]["decoded_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="differs from retained response"):
         verify_request_capture(altered, [first, second])
+
+
+def test_decoded_response_can_be_retained_before_strict_admission():
+    from bijux_pollenomics.collection.sources.neotoma.client import (
+        fetch_neotoma_dataset_download_row,
+        fetch_neotoma_dataset_response,
+    )
+
+    row = download_row(201)
+    row["site"]["dataset"]["datasetid"] = 202
+    options = {
+        "fetch_json_fn": lambda *args, **kwargs: {"data": [row]},
+        "neotoma_data_url": "https://example.invalid",
+        "request_timeout_seconds": 1.0,
+        "download_retries": 1,
+    }
+    unadmitted = fetch_neotoma_dataset_response(201, **options)
+    receipt = request_capture(201, unadmitted)
+    assert receipt["coverage_status"] == "conflict"
+    assert unadmitted == [row]
+    with pytest.raises(ValueError, match="Neotoma"):
+        fetch_neotoma_dataset_download_row(201, **options)
