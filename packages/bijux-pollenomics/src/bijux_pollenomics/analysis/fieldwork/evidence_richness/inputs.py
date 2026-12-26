@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -21,7 +22,11 @@ from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
 
-from ..source_qualification import SourceFloat, qualify_svar_area
+from ..source_qualification import (
+    SourceFloat,
+    geometry_coordinate_refusal,
+    qualify_svar_area,
+)
 from ..svar_ownership import native_owner_text
 from .candidates import (
     _build_lake_token,
@@ -232,7 +237,10 @@ def _load_sweden_density_cells(path: Path) -> tuple[_DensityCell, ...]:
 
 
 def _load_sweden_svar_lakes(
-    path: Path, *, include_unnamed: bool = False
+    path: Path,
+    *,
+    include_unnamed: bool = False,
+    coordinate_refusals: Counter[str] | None = None,
 ) -> tuple[_SvarLakeRecord, ...]:
     if not path.exists():
         return ()
@@ -248,6 +256,11 @@ def _load_sweden_svar_lakes(
             continue
         country = str(properties.get("country", "")).strip()
         if country not in {"SE", "Sweden"}:
+            continue
+        coordinate_reason = geometry_coordinate_refusal(geometry)
+        if coordinate_reason:
+            if coordinate_refusals is not None:
+                coordinate_refusals[coordinate_reason] += 1
             continue
         representative_point = geometry_to_representative_point(geometry)
         if representative_point is None:

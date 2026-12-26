@@ -140,3 +140,159 @@ def test_source_tokens_refuse_underflow_and_keep_true_zero(tmp_path):
     assert lakes["Zero"].lake_area_km2 == 0.0
     assert json.loads(path.read_text())["type"] == "FeatureCollection"
     assert path.read_text() == raw
+
+
+@pytest.mark.parametrize(
+    ("geometry", "expected"),
+    [
+        ({"type": "Point", "coordinates": [373, 57]}, "longitude_out_of_range"),
+        ({"type": "Point", "coordinates": [10**400, 57]}, "longitude_out_of_range"),
+        ({"type": "Point", "coordinates": [True, 57]}, "non_numeric_coordinate"),
+        ({"type": "Point", "coordinates": [180, -90]}, None),
+        (
+            {
+                "type": "Polygon",
+                "coordinates": [[[13, 57], [373, 57], [13, 58], [13, 57]]],
+            },
+            "longitude_out_of_range",
+        ),
+    ],
+)
+def test_every_source_geometry_position_is_qualified(geometry, expected) -> None:
+    from bijux_pollenomics.analysis.fieldwork.source_qualification import (
+        geometry_coordinate_refusal,
+    )
+
+    assert geometry_coordinate_refusal(geometry) == expected
+
+
+def test_invalid_source_geometry_withholds_nearest_pollen(tmp_path):
+    import json
+
+    from bijux_pollenomics.analysis.fieldwork.candidate_registry import (
+        build_sweden_lake_candidate_registry,
+    )
+
+    raw = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [373, 57]},
+                "properties": {"sjoid": "invalid", "name": "Invalid"},
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [13, 57]},
+                "properties": {"sjoid": "valid", "name": "Valid"},
+            },
+        ],
+    }
+    pollen = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [13, 57]},
+                "properties": {"country": "Sweden", "record_id": "p1"},
+            }
+        ],
+    }
+    (tmp_path / "source.json").write_text(json.dumps(raw))
+    (tmp_path / "pollen.json").write_text(json.dumps(pollen))
+    registry, review = build_sweden_lake_candidate_registry(
+        svar_geojson_path=tmp_path / "source.json",
+        pollen_geojson_paths=[tmp_path / "pollen.json"],
+        named_targets=[],
+        generated_on="fixture",
+    )
+    assert registry["features"] == []
+    assert review["owner_reconciliation"]["source_coordinate_refusal_counts"] == {
+        "longitude_out_of_range": 1
+    }
+    assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
+
+
+def test_screened_out_boolean_geometry_still_blocks_matching(tmp_path):
+    import json
+
+    from bijux_pollenomics.analysis.fieldwork.candidate_registry import (
+        build_sweden_lake_candidate_registry,
+    )
+
+    raw = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [True, 57]},
+                "properties": {"sjoid": "invalid", "name": "Invalid"},
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [13, 57]},
+                "properties": {"sjoid": "valid", "name": "Valid"},
+            },
+        ],
+    }
+    pollen = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [13, 57]},
+                "properties": {"country": "Sweden", "record_id": "p1"},
+            }
+        ],
+    }
+    (tmp_path / "source.json").write_text(json.dumps(raw))
+    (tmp_path / "pollen.json").write_text(json.dumps(pollen))
+    registry, review = build_sweden_lake_candidate_registry(
+        svar_geojson_path=tmp_path / "source.json",
+        pollen_geojson_paths=[tmp_path / "pollen.json"],
+        named_targets=[],
+        generated_on="fixture",
+    )
+    assert registry["features"] == []
+    assert review["owner_reconciliation"]["source_coordinate_refusal_counts"] == {
+        "non_numeric_coordinate": 1
+    }
+    assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
+
+
+def test_invalid_nested_vertex_cannot_pass_via_a_valid_representative(tmp_path):
+    import json
+
+    from bijux_pollenomics.analysis.fieldwork.candidate_registry import (
+        build_sweden_lake_candidate_registry,
+    )
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_svar_lakes,
+    )
+
+    raw = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[[13, 57], [373, 57], [13.02, 57.02], [13, 57]]],
+                },
+                "properties": {"country": "SE", "sjoid": "invalid", "name": "Invalid"},
+            }
+        ],
+    }
+    path = tmp_path / "source.json"
+    path.write_text(json.dumps(raw))
+    registry, review = build_sweden_lake_candidate_registry(
+        svar_geojson_path=path,
+        pollen_geojson_paths=[],
+        named_targets=["Invalid"],
+        generated_on="fixture",
+    )
+    assert registry["features"] == []
+    assert review["owner_reconciliation"]["source_coordinate_refusal_counts"] == {
+        "longitude_out_of_range": 1
+    }
+    assert _load_sweden_svar_lakes(path) == ()

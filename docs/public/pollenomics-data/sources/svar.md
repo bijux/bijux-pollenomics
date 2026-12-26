@@ -220,9 +220,12 @@ recommendation.
 ### Qualify Coordinates And Mapped Area
 
 Fieldwork matching accepts finite WGS84 longitude and latitude within their
-standard ranges. It does not wrap source longitude automatically; rejected
-coordinates remain available in their original source bytes, identified by the
-review's input digest. These checks do not authenticate the source CRS.
+standard ranges. All positions in a source lake geometry are checked before a
+representative point is used. It does not wrap source longitude automatically;
+rejected coordinates remain in their original source bytes, identified by the
+review's input digest. If an invalid lake coordinate prevents a reliable nearest
+comparison, pollen matches are withheld. These checks do not authenticate the
+source CRS or establish geometry topology.
 
 A mapped-area value contributes to the sampling screen only when it is a finite,
 nonnegative number with an explicit `km2` unit declaration. Missing, invalid or

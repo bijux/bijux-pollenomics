@@ -15,6 +15,8 @@ from ...core import haversine_km
 from .candidate_accounting import LakeRow, normalize_name, read_screened_registry
 from .source_qualification import (
     SourceFloat,
+    audit_excluded_source_geometry,
+    geometry_coordinate_refusal,
     qualify_svar_area,
     read_svar_area_literals,
 )
@@ -84,15 +86,43 @@ def build_sweden_lake_candidate_registry(
     location_conflicts = count_conflicting_locations(
         [(row["lake_id"], row["latitude"], row["longitude"]) for row in lake_rows]
     )
+    coordinate_reasons = [
+        geometry_coordinate_refusal(row["feature"].get("geometry")) for row in lake_rows
+    ]
+    blocker_reasons = [
+        geometry_coordinate_refusal(row["feature"].get("geometry")) for row in blockers
+    ]
+    lake_coordinate_refusals = Counter(
+        reason for reason in (*coordinate_reasons, *blocker_reasons) if reason
+    )
+    lake_coordinate_refusals.update(
+        audit_excluded_source_geometry(svar_geojson_path, accounting)
+    )
     qualified_ids = {
         row["lake_id"]
-        for row, posture in zip(lake_rows, postures, strict=True)
-        if posture == "registry_id"
+        for row, posture, reason in zip(
+            lake_rows, postures, coordinate_reasons, strict=True
+        )
+        if posture == "registry_id" and reason is None
     }
     pollen_points, pollen_coordinate_review = _load_pollen_points(pollen_geojson_paths)
-    pollen_matches, unresolved_points = _match_pollen_points(
-        [*lake_rows, *blockers], pollen_points, qualified_ids
+    matchable = [
+        row
+        for row, reason in zip(lake_rows, coordinate_reasons, strict=True)
+        if reason is None
+    ]
+    matchable.extend(
+        row
+        for row, reason in zip(blockers, blocker_reasons, strict=True)
+        if reason is None
     )
+    if lake_coordinate_refusals:
+        pollen_matches: dict[str, list[tuple[float, str]]] = {}
+        unresolved_points = [point["source_record"] for point in pollen_points]
+    else:
+        pollen_matches, unresolved_points = _match_pollen_points(
+            matchable, pollen_points, qualified_ids
+        )
     all_target_matches, unresolved_targets = _match_named_targets(
         [*lake_rows, *blockers], named_targets
     )
@@ -112,8 +142,10 @@ def build_sweden_lake_candidate_registry(
     source_name_keys = {row["name_key"] for row in [*lake_rows, *blockers]}
     lake_rows = [
         row
-        for row, posture in zip(lake_rows, postures, strict=True)
-        if posture == "registry_id"
+        for row, posture, reason in zip(
+            lake_rows, postures, coordinate_reasons, strict=True
+        )
+        if posture == "registry_id" and reason is None
     ]
 
     selection_reasons: dict[str, set[str]] = defaultdict(set)
@@ -252,6 +284,9 @@ def build_sweden_lake_candidate_registry(
         "owner_reconciliation": {
             "qualified_count": len(lake_rows),
             "owner_posture_counts": owner_counts,
+            "source_coordinate_refusal_counts": dict(
+                sorted(lake_coordinate_refusals.items())
+            ),
             "conflicting_location_id_count": location_conflicts,
             "unresolved_pollen_count": len(unresolved_points),
         },

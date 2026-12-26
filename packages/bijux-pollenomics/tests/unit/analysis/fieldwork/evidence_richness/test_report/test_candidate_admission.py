@@ -578,8 +578,12 @@ def test_svar_area_source_change_during_loading_is_refused(
     )
     original = svar_report._load_sweden_svar_lakes
 
-    def changed(path_arg, *, include_unnamed=False):
-        rows = original(path_arg, include_unnamed=include_unnamed)
+    def changed(path_arg, *, include_unnamed=False, coordinate_refusals=None):
+        rows = original(
+            path_arg,
+            include_unnamed=include_unnamed,
+            coordinate_refusals=coordinate_refusals,
+        )
         path_arg.write_text(path_arg.read_text() + " ")
         return rows
 
@@ -588,3 +592,26 @@ def test_svar_area_source_change_during_loading_is_refused(
         build_sweden_lake_evidence_richness_report(
             context_root=tmp_path, human_localities=[], animal_localities=[]
         )
+
+
+def test_invalid_svar_coordinate_is_refused_before_full_scoring(tmp_path: Path) -> None:
+    invalid = _svar_polygon_feature(
+        record_id="bad", name="Bad", latitude=57.0, longitude=13.0
+    )
+    invalid["geometry"] = {"type": "Point", "coordinates": [373, 57]}
+    valid = _svar_polygon_feature(
+        record_id="good", name="Good", latitude=57.0, longitude=13.0
+    )
+    _write_json(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        {"type": "FeatureCollection", "features": [invalid, valid]},
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.0, 13.0, sample_count=1)],
+        animal_localities=[],
+    )
+    assert [row.candidate.lake_registry_id for row in report.assessments] == ["good"]
+    assert report.methodology["source_owner_review"][
+        "source_coordinate_refusal_counts"
+    ] == {"longitude_out_of_range": 1}
