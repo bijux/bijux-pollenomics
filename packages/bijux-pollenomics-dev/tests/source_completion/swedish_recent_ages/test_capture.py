@@ -50,7 +50,6 @@ class _Evidence:
                 "count_candidate_observations": 1,
                 "pollen_count_observations": 1,
                 "owned_comparable_age_claim_ids": [],
-                "reason_codes": [],
             }
             for row in decisions
         ]

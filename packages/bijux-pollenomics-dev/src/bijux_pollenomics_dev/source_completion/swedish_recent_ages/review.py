@@ -42,6 +42,7 @@ def review_signed_claims(
     if swedish.keys() != selected.keys():
         raise ValueError("Swedish source and screen sample rosters differ")
     owners = ("site_id", "collection_unit_id", "dataset_id", "country_code")
+    site_statuses: dict[str, Counter[str]] = defaultdict(Counter)
     for identity, sample in swedish.items():
         if any(
             not isinstance(sample.get(field), str) or not sample[field]
@@ -56,6 +57,16 @@ def review_signed_claims(
             or selected[identity].get("lra_admission_status") != "refused"
         ):
             raise ValueError("Screen sample status is invalid")
+        reasons = selected[identity].get("reason_codes")
+        if (
+            not isinstance(reasons, list)
+            or any(not isinstance(reason, str) or not reason for reason in reasons)
+            or (selected[identity]["screen_status"] == "refused") != bool(reasons)
+            or type(selected[identity].get("count_candidate_observations")) is not int
+            or selected[identity]["count_candidate_observations"] < 0
+        ):
+            raise ValueError("Screen sample reasons or count support are invalid")
+        site_statuses[sample["site_id"]][selected[identity]["screen_status"]] += 1
     by_sample: dict[str, list[dict[str, Any]]] = defaultdict(list)
     claim_ids: set[str] = set()
     for claim in claims:
@@ -104,11 +115,24 @@ def review_signed_claims(
         )
         status = selected[identity]["screen_status"]
         statuses[f"{status}:{route}"] += 1
+        site_counts = site_statuses[sample["site_id"]]
+        site_loss = (
+            "complete"
+            if site_counts["refused"] and not site_counts["necessary_candidate"]
+            else "partial"
+            if site_counts["refused"]
+            else "none"
+        )
         rows.append(
             {
                 "sample_id": identity,
                 **{field: sample[field] for field in owners},
                 "screen_status": status,
+                "screen_reason_codes": sorted(selected[identity]["reason_codes"]),
+                "count_candidate_observations": selected[identity][
+                    "count_candidate_observations"
+                ],
+                "site_loss": site_loss,
                 "route": route,
                 "claims": sorted(sample_claims, key=lambda row: row["claim_id"]),
             }
@@ -116,6 +140,15 @@ def review_signed_claims(
     return {
         "assigned_swedish_samples": len(swedish),
         "assigned_swedish_sites": len({row["site_id"] for row in swedish.values()}),
+        "sites_with_screen_candidates": sum(
+            counts["necessary_candidate"] > 0 for counts in site_statuses.values()
+        ),
+        "screen_candidate_samples": sum(
+            counts["necessary_candidate"] for counts in site_statuses.values()
+        ),
+        "screen_refused_samples": sum(
+            counts["refused"] for counts in site_statuses.values()
+        ),
         "unassigned_source_sites": "not_evaluated_by_assigned_country_filter",
         "negative_claim_rows": sum(len(values) for values in by_sample.values()),
         "sample_routes": dict(sorted(statuses.items())),

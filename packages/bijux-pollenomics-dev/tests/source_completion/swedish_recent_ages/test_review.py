@@ -23,11 +23,19 @@ def fixture() -> tuple[
     }
     samples = [{"sample_id": "one", **owner}, {"sample_id": "two", **owner}]
     decisions = [
-        {**samples[0], "screen_status": "refused", "lra_admission_status": "refused"},
+        {
+            **samples[0],
+            "screen_status": "refused",
+            "lra_admission_status": "refused",
+            "reason_codes": ["no_sample_owned_comparable_typed_age"],
+            "count_candidate_observations": 1,
+        },
         {
             **samples[1],
             "screen_status": "necessary_candidate",
             "lra_admission_status": "refused",
+            "reason_codes": [],
+            "count_candidate_observations": 1,
         },
     ]
     claims = [
