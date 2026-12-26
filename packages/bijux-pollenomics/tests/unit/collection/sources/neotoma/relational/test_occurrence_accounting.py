@@ -160,7 +160,10 @@ def test_repeated_depth_keeps_sample_and_observation_owners(
             ]
             assert Counter(
                 json.dumps(row["source_payload"], sort_keys=True) for row in owned
-            ) == Counter(json.dumps(row, sort_keys=True) for row in sample[field])
+            ) == Counter(
+                json.dumps(row, sort_keys=True)
+                for row in cast(list[object], sample[field])
+            )
 
 
 @pytest.mark.parametrize(
