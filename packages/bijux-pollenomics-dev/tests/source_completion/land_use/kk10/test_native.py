@@ -90,6 +90,10 @@ def test_bounded_native_fixture_preserves_fill_and_float32_scale(tmp_path, monke
     assert [sample["packed_max"] for sample in receipt["samples"]] == [2500, 2500, None]
     assert receipt["samples"][2]["packed_min"] is None
     assert receipt["packing"]["scale_float32"] == float(np.float32(0.0001))
+    assert receipt["coastal_support"]["state"] == "unresolved"
+    assert (
+        "not classified as open water" in receipt["coastal_support"]["fill_semantics"]
+    )
 
 
 def test_publish_receipt_marks_only_completed_output(tmp_path, monkeypatch):

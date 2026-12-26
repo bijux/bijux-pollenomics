@@ -233,6 +233,12 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
             "scale_float32": float(scale),
             "offset_float32": float(offset),
         },
+        "coastal_support": {
+            "state": "unresolved",
+            "reason": "The source supplies no separately identified coastal land mask in this inspection.",
+            "fill_semantics": "Source fill remains missing; it is not classified as open water.",
+            "denominator": "PANGAEA describes land_use as the total fraction of each full 5-minute grid cell under any land use.",
+        },
         "samples": records,
         "limitations": [
             "Readers share HDF5 storage",
