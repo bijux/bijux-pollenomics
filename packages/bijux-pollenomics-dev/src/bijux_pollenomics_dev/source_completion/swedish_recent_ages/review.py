@@ -43,12 +43,18 @@ def review_signed_claims(
         raise ValueError("Swedish source and screen sample rosters differ")
     owners = ("site_id", "collection_unit_id", "dataset_id", "country_code")
     for identity, sample in swedish.items():
+        if any(
+            not isinstance(sample.get(field), str) or not sample[field]
+            for field in owners
+        ):
+            raise ValueError("Source sample owner is unavailable")
         if any(sample.get(field) != selected[identity].get(field) for field in owners):
             raise ValueError("Screen owner differs from source sample")
-        if selected[identity].get("screen_status") not in {
-            "necessary_candidate",
-            "refused",
-        }:
+        if (
+            selected[identity].get("screen_status")
+            not in {"necessary_candidate", "refused"}
+            or selected[identity].get("lra_admission_status") != "refused"
+        ):
             raise ValueError("Screen sample status is invalid")
     by_sample: dict[str, list[dict[str, Any]]] = defaultdict(list)
     claim_ids: set[str] = set()
@@ -60,8 +66,6 @@ def review_signed_claims(
             if claim.get("country_code") == "SE":
                 raise ValueError("Swedish age claim lacks its source sample")
             continue
-        if claim.get("refusal_reason") != "negative_bp":
-            continue
         claim_id = claim.get("chronology_claim_id")
         if not isinstance(claim_id, str) or not claim_id or claim_id in claim_ids:
             raise ValueError("Missing or duplicate source claim identity")
@@ -72,6 +76,8 @@ def review_signed_claims(
         ):
             raise ValueError("Age claim owner differs from source sample")
         category = classify_claim(claim)
+        if claim.get("refusal_reason") != "negative_bp":
+            continue
         if category not in {"negative_source_point", "nonnegative_point_crossing_zero"}:
             raise ValueError(
                 "Negative refusal does not identify a signed point or bound"
@@ -108,9 +114,10 @@ def review_signed_claims(
             }
         )
     return {
-        "source_samples": len(swedish),
-        "source_sites": len({row["site_id"] for row in swedish.values()}),
-        "negative_claim_rows": len(claim_ids),
+        "assigned_swedish_samples": len(swedish),
+        "assigned_swedish_sites": len({row["site_id"] for row in swedish.values()}),
+        "unassigned_source_sites": "not_evaluated_by_assigned_country_filter",
+        "negative_claim_rows": sum(len(values) for values in by_sample.values()),
         "sample_routes": dict(sorted(statuses.items())),
         "samples": rows,
         "chronology_selected": False,

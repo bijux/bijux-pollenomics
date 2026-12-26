@@ -23,8 +23,12 @@ def fixture() -> tuple[
     }
     samples = [{"sample_id": "one", **owner}, {"sample_id": "two", **owner}]
     decisions = [
-        {**samples[0], "screen_status": "refused"},
-        {**samples[1], "screen_status": "necessary_candidate"},
+        {**samples[0], "screen_status": "refused", "lra_admission_status": "refused"},
+        {
+            **samples[1],
+            "screen_status": "necessary_candidate",
+            "lra_admission_status": "refused",
+        },
     ]
     claims = [
         {
@@ -72,4 +76,16 @@ def test_roster_and_claim_owner_mutations_are_refused() -> None:
     changed_claims = deepcopy(claims)
     changed_claims.append(deepcopy(changed_claims[0]))
     with pytest.raises(ValueError, match="duplicate"):
+        review_signed_claims(samples, decisions, changed_claims)
+
+
+def test_admitted_status_and_concealed_negative_claim_are_refused() -> None:
+    samples, decisions, claims = fixture()
+    changed_decisions = deepcopy(decisions)
+    changed_decisions[0]["lra_admission_status"] = "accepted"
+    with pytest.raises(ValueError, match="status"):
+        review_signed_claims(samples, changed_decisions, claims)
+    changed_claims = deepcopy(claims)
+    changed_claims[0]["refusal_reason"] = None
+    with pytest.raises(ValueError, match="posture"):
         review_signed_claims(samples, decisions, changed_claims)
