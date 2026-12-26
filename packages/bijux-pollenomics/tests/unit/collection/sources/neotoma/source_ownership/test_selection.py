@@ -297,7 +297,8 @@ def test_unmarked_archive_remains_explicitly_unverified(tmp_path):
     assert read_marked_archive_dispositions(archive, []) is None
 
 
-def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
+@pytest.mark.parametrize("request_bound", [False, True])
+def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path, request_bound):
     import hashlib
     import json
     from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
@@ -360,6 +361,8 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
     inventory_bytes = (json.dumps(inventory, indent=2) + "\n").encode()
     (raw.parent / "neotoma_pollen_dataset_inventory.json").write_bytes(inventory_bytes)
     manifest["selected_inventory_sha256"] = hashlib.sha256(inventory_bytes).hexdigest()
+    if request_bound:
+        manifest["request_bound_archive"] = "neotoma-request-bound.v2"
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode()
     manifest_path.write_bytes(manifest_bytes)
     raw_rows, source_id = load_validated_neotoma_raw_archive(raw)
@@ -373,6 +376,22 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
         "accepted_download_count": 8,
         "dispositions": dispositions,
     }
+    legacy_receipt = receipt
+    if request_bound:
+        from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
+            build_request_receipt,
+        )
+        from bijux_pollenomics.collection.sources.neotoma.source_ownership.response_archive import (
+            encode_responses,
+        )
+
+        response_bytes = encode_responses({})
+        (raw.parent / "neotoma_selected_request_responses.json").write_bytes(
+            response_bytes
+        )
+        receipt = build_request_receipt(
+            inventory_bytes, manifest_bytes, response_bytes, raw_rows
+        )
     (raw.parent / "neotoma_selected_download_dispositions.json").write_text(
         json.dumps(receipt)
     )
@@ -405,6 +424,13 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
     normalized = tmp_path / "marked-normalized"
     materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
     evidence = read_neotoma_evidence(raw, normalized)
+    if request_bound:
+        receipt_path = raw.parent / "neotoma_selected_download_dispositions.json"
+        receipt_path.write_text(json.dumps(legacy_receipt))
+        with pytest.raises(ValueError, match="lacks its verified source receipt"):
+            read_neotoma_evidence(raw, normalized)
+        receipt_path.write_text(json.dumps(receipt))
+        evidence = read_neotoma_evidence(raw, normalized)
     report = assess_neotoma_pollen_screen(evidence).as_dict()
     assert report["selected_source_owner_evidence"]["accepted_datasets"] == 8
     assert report["selected_source_owner_evidence"]["quarantined_datasets"] == 1
@@ -439,14 +465,17 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
         not in samples[f"neotoma:sample:{i * 100}"]["reason_codes"]
         for i in range(2, 10)
     )
+    owner_inputs = {
+        "neotoma_pollen_dataset_inventory.json",
+        "neotoma_selected_download_dispositions.json",
+    }
+    if request_bound:
+        owner_inputs.add("neotoma_selected_request_responses.json")
     assert {
         entry["path"]
         for entry in evidence.input_records()
         if entry["authority"] == "selected_owner"
-    } == {
-        "neotoma_pollen_dataset_inventory.json",
-        "neotoma_selected_download_dispositions.json",
-    }
+    } == owner_inputs
     inventory_path = raw.parent / "neotoma_pollen_dataset_inventory.json"
     inventory_path.write_bytes(inventory_path.read_bytes() + b" ")
     with pytest.raises(ValueError, match="Source authority changed"):

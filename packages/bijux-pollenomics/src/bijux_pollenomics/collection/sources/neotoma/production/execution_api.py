@@ -59,12 +59,25 @@ def load_validated_neotoma_raw_archive(
 
 
 def _load_validated_raw_archive(raw_archive_root: Path) -> _RawArchive:
+    return _load_raw_archive_with_part_count(
+        raw_archive_root, _surface().EXPECTED_RAW_PART_COUNT
+    )
+
+
+def _load_request_bound_raw_archive_unverified(raw_archive_root: Path) -> _RawArchive:
+    """Load a bounded v2 archive; caller must verify its request receipt."""
+    return _load_raw_archive_with_part_count(raw_archive_root, None)
+
+
+def _load_raw_archive_with_part_count(
+    raw_archive_root: Path, part_count: int | None
+) -> _RawArchive:
     surface = _surface()
     return cast(
         _RawArchive,
         surface.load_raw_archive(
             raw_archive_root,
-            expected_part_count=surface.EXPECTED_RAW_PART_COUNT,
+            expected_part_count=part_count,
             raw_source=surface.RAW_SOURCE,
             archive_label=surface.RAW_ARCHIVE_LABEL,
             endpoint=surface.RAW_ENDPOINT,

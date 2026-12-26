@@ -44,6 +44,7 @@ def inputs():
     responses = encode_responses({202: [rows[1]]})
     manifest = json.dumps(
         {
+            "request_bound_archive": "neotoma-request-bound.v2",
             "selected_inventory_sha256": hashlib.sha256(inventory_bytes).hexdigest(),
             "requested_dataset_ids": [201],
         }
@@ -78,6 +79,7 @@ def test_owner_conflict_stays_in_strict_identity_archive_but_is_not_admitted():
     responses = encode_responses({})
     manifest = json.dumps(
         {
+            "request_bound_archive": "neotoma-request-bound.v2",
             "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
             "requested_dataset_ids": [201, 202],
         }
@@ -118,6 +120,7 @@ def test_matching_response_cannot_be_hidden_in_exception_archive():
     responses = encode_responses({202: [rows[1]]})
     manifest = json.dumps(
         {
+            "request_bound_archive": "neotoma-request-bound.v2",
             "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
             "requested_dataset_ids": [201],
         }

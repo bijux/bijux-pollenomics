@@ -29,6 +29,8 @@ def build_request_receipt(
     inventory = decode_neotoma_json_object(inventory_bytes)
     manifest = decode_neotoma_json_object(manifest_bytes)
     inventory_digest = sha256(inventory_bytes).hexdigest()
+    if manifest.get("request_bound_archive") != "neotoma-request-bound.v2":
+        raise ValueError("Neotoma strict archive is not request-bound v2")
     if manifest.get("selected_inventory_sha256") != inventory_digest:
         raise ValueError("Neotoma selected inventory digest differs")
     retained = inventory.get("retained_rows")
@@ -78,3 +80,26 @@ def build_request_receipt(
         ),
         "dispositions": outcomes,
     }
+
+
+def request_bound_part_count(manifest: Mapping[str, object], max_parts: int) -> int:
+    """Validate v2 part cardinality without relaxing frozen-archive rules."""
+    if manifest.get("request_bound_archive") != "neotoma-request-bound.v2":
+        raise ValueError("Raw archive is not request-bound v2")
+    count, rows, size = (
+        manifest.get("part_count"),
+        manifest.get("row_count"),
+        manifest.get("rows_per_part"),
+    )
+    if (
+        type(count) is not int
+        or type(rows) is not int
+        or type(size) is not int
+        or count < 0
+        or rows < 0
+        or size <= 0
+        or count > max_parts
+        or count != (rows + size - 1) // size
+    ):
+        raise ValueError("Request-bound raw part count differs from row count")
+    return count
