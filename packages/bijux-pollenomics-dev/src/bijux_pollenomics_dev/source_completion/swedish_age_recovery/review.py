@@ -94,7 +94,8 @@ def review_chronology_gaps(
         status = decision.get("screen_status")
         reasons = decision.get("reason_codes")
         if (
-            status not in {"necessary_candidate", "refused"}
+            not isinstance(status, str)
+            or status not in {"necessary_candidate", "refused"}
             or not isinstance(reasons, list)
             or any(not isinstance(reason, str) or not reason for reason in reasons)
         ):
@@ -124,10 +125,25 @@ def review_chronology_gaps(
         if status == "necessary_candidate" and negatives:
             candidate_negative_samples += 1
             candidate_negative_claims += len(negatives)
-        if "no_sample_owned_comparable_typed_age" not in reasons:
+        if status != "refused":
             continue
-        route = classify_refused_sample(sample_id, sample_claims)
-        route_counts[route.route] += 1
+        if "no_sample_owned_comparable_typed_age" in reasons:
+            route = classify_refused_sample(sample_id, sample_claims)
+            route_name = route.route
+            claim_ids = list(route.claim_ids)
+            claim_reasons = list(route.secondary_reasons)
+            route_counts[route_name] += 1
+        else:
+            route_name = "not_an_age_refusal"
+            claim_ids = sorted(row["chronology_claim_id"] for row in sample_claims)
+            claim_reasons = sorted(
+                {
+                    row["refusal_reason"]
+                    for row in sample_claims
+                    if isinstance(row.get("refusal_reason"), str)
+                    and row["refusal_reason"]
+                }
+            )
         output.append(
             {
                 "sample_id": sample_id,
@@ -136,9 +152,9 @@ def review_chronology_gaps(
                 "dataset_id": sample["dataset_id"],
                 "source_depth": sample["source_depth"],
                 "depth_unit": "not_asserted",
-                "age_route": route.route,
-                "age_claim_ids": list(route.claim_ids),
-                "age_refusal_reasons": list(route.secondary_reasons),
+                "age_route": route_name,
+                "age_claim_ids": claim_ids,
+                "age_refusal_reasons": claim_reasons,
                 "screen_refusal_reasons": sorted(reasons),
                 "count_candidate_observations": count,
             }

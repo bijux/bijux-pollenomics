@@ -125,3 +125,16 @@ def test_source_or_screen_mismatch_is_refused(alteration):
         decisions[0]["screen_status"] = "candidate"
     with pytest.raises(ValueError):
         review_chronology_gaps(samples, decisions, claims)
+
+
+def test_count_only_refusal_is_retained_without_losing_its_comparable_age():
+    samples, decisions, claims = fixture()
+    decisions[2]["screen_status"] = "refused"
+    decisions[2]["reason_codes"] = ["no_numeric_count_candidate"]
+    decisions[2]["count_candidate_observations"] = 0
+    review = review_chronology_gaps(samples, decisions, claims)
+    row = next(row for row in review.samples if row["sample_id"] == "c")
+    assert row["age_route"] == "not_an_age_refusal"
+    assert row["count_candidate_observations"] == 0
+    assert "valid" in row["age_claim_ids"]
+    assert row["age_refusal_reasons"] == ["negative_bp"]
