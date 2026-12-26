@@ -16,6 +16,7 @@ def caption_document(frames: dict[str, Any]) -> dict[str, Any]:
         "schema_version": "swedish-atlas-review-captions.v1",
         "source_sha256": frames["sources"],
         "panels": captions(frames),
+        "high_quality_landscape": captions(frames, "both_high")["landscape"],
         "evidence_boundary": (
             "Three-site pollen prediction is not a local LOVE reconstruction; "
             "published grid values are modeled whole-cell cover, not independent "
@@ -34,11 +35,23 @@ def caption_bytes(document: dict[str, Any]) -> bytes:
     ).encode("utf-8")
 
 
-def figure_bytes(document: dict[str, Any]) -> bytes:
+def figure_bytes(document: dict[str, Any], cohort: str = "fixed_recent") -> bytes:
     """Provide a text-readable SVG with explicit missing and directional labels."""
     panels = document["panels"]
     holdout = panels["holdout"]
-    bands = panels["landscape"]["bands"]
+    if cohort not in {"fixed_recent", "both_high"}:
+        raise ValueError("Unsupported review cohort")
+    landscape = (
+        panels["landscape"]
+        if cohort == "fixed_recent"
+        else document["high_quality_landscape"]
+    )
+    bands = landscape["bands"]
+    cohort_label = (
+        "Fixed recent cells"
+        if cohort == "fixed_recent"
+        else "Both endpoints high quality"
+    )
     text = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title description">',
         '<title id="title">Swedish pollen holdout and modeled grid change</title>',
@@ -58,7 +71,7 @@ def figure_bytes(document: dict[str, Any]) -> bytes:
         '<text x="30" y="180" font-size="15">Prior-exposed baseline, not a local LOVE result.</text>',
         '<text x="480" y="38" font-size="22" font-weight="bold">Modeled cover change</text>',
         '<text x="480" y="65" font-size="14">0–100 minus 100–350 BP · percentage points</text>',
-        '<text x="480" y="85" font-size="14">Fixed recent cells · represented full-cell area</text>',
+        f'<text x="480" y="85" font-size="14">{cohort_label} · represented full-cell area</text>',
     ]
     for index, band in enumerate(bands):
         y = 120 + index * 44

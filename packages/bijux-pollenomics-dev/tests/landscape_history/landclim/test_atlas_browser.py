@@ -40,14 +40,14 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
           const zero=d.getElementById('selection').textContent;
           g.value='1336';p.value='350';change(p);d.getElementById('show-grid').click();
           const missing=d.getElementById('selection').textContent;
-          const before=d.getElementById('support').textContent, headline=d.getElementById('headline').textContent;
+          const before=d.getElementById('support').textContent, headline=d.getElementById('headline').textContent, caption=d.getElementById('review-caption').textContent;
           q.value='high';change(q);
           const after=d.getElementById('support').textContent, filtered=d.getElementById('selection').textContent;
           p.value='7700';change(p);
           const olderPartial=d.getElementById('comparison').textContent;
           const marker=d.createElement('pre');marker.id='atlas-probe';marker.textContent=JSON.stringify({
             older,younger,colocated,zero,missing,before,after,filtered,headline,
-            headlineAfter:d.getElementById('headline').textContent,
+            headlineAfter:d.getElementById('headline').textContent, caption, captionAfter:d.getElementById('review-caption').textContent, figure:d.getElementById('review-figure').getAttribute('src'),
             outside:!!d.querySelector('[aria-label="Source site Kassjön"]'),
             olderPartial, periodCount:p.options.length});d.body.append(marker);
         });</script>"""
@@ -78,6 +78,8 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
         assert "Grid 1336" in seen["missing"] and "Unavailable" in seen["missing"]
         assert seen["before"] != seen["after"] and "outside" in seen["filtered"]
         assert seen["headline"] == seen["headlineAfter"]
+        assert "21 cells" in seen["caption"] and "11 cells" in seen["captionAfter"]
+        assert seen["figure"] == "review-figures-high-quality.svg"
         assert seen["outside"] and seen["periodCount"] == 25
         assert (
             "7700–8200 BP" in seen["olderPartial"]

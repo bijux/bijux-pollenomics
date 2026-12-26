@@ -30,6 +30,11 @@ def test_review_panels_are_derived_from_retained_authorities() -> None:
     content = " ".join(svg.itertext())
     assert "3 sites" in content and "228 samples" in content and "51 / 54" in content
     assert "unavailable" in content and "increase" in content
+    high = ET.fromstring(figure_bytes(document, "both_high"))
+    high_content = " ".join(high.itertext())
+    assert "Both endpoints high quality" in high_content
+    assert "-13.26" in high_content and "2 cells" in high_content
+    assert high_content != content
 
 
 def test_stale_cohort_caption_is_refused() -> None:

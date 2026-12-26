@@ -88,6 +88,7 @@ def publish(repository: Path, destination: Path) -> None:
         "sites.geojson": _json(geometry["sites"]),
         "caption-data.json": caption_bytes(review),
         "review-figures.svg": figure_bytes(review),
+        "review-figures-high-quality.svg": figure_bytes(review, "both_high"),
     }
     manifest: dict[str, Any] = {
         "schema": "swedish-landscape-atlas-manifest.v1",

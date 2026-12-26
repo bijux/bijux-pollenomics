@@ -46,3 +46,15 @@ def test_changed_cohort_refuses_stale_caption() -> None:
     row["younger_ol_percent"] = "0"
     with pytest.raises(ValueError, match="disagrees with source cells"):
         captions(frames)
+
+
+def test_high_quality_cohort_recomputes_five_bands_from_source_cells() -> None:
+    frames = source_frames(Path(__file__).resolve().parents[5])
+    fixed = captions(frames)["landscape"]["bands"]
+    high = captions(frames, "both_high")["landscape"]["bands"]
+    assert [row["grid_count"] for row in fixed] == [8, 5, 4, 0, 4]
+    assert [row["grid_count"] for row in high] == [8, 2, 0, 0, 1]
+    assert Decimal(high[1]["open_land_change_pp"]) == pytest.approx(
+        Decimal("-13.260297381241486"), abs=Decimal("1e-11")
+    )
+    assert high[2]["status"] == "unavailable"

@@ -49,6 +49,10 @@ def payload(frames: dict[str, Any], geometry: dict[str, Any]) -> dict[str, Any]:
         "grids": geometry["grids"],
         "sites": geometry["sites"],
         "pollen": pollen,
+        "review_cohorts": {
+            "fixed_recent": captions(frames)["landscape"],
+            "both_high": captions(frames, "both_high")["landscape"],
+        },
         "headline": (
             f"Retained prediction holdout: {holdout['site_count']} sites, "
             f"{holdout['sample_count']} samples, "
