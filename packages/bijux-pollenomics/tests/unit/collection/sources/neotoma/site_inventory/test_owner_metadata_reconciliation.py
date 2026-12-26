@@ -108,7 +108,7 @@ def test_projection_preserves_selected_doi_order_and_input():
 def test_doi_claim_without_its_owner_and_malformed_list_are_refused():
     missing_owner = source(["10/a"], None)
     del missing_owner["dataset"]["datasetid"]
-    with pytest.raises(ValueError, match="doi source owner"):
+    with pytest.raises(ValueError, match="source owner"):
         build_neotoma_dataset_from_download(missing_owner)
     malformed = source(None, "10/a")
     with pytest.raises(ValueError, match="doi"):
@@ -218,3 +218,26 @@ def test_conflicting_site_geopolitical_metadata_is_not_discarded():
     for rows in ([left, right], [right, left]):
         with pytest.raises(ValueError, match="geopolitical"):
             merge_neotoma_site_rows(rows)
+
+@pytest.mark.parametrize("field", ["datasetname", "datasettype", "datasetnotes"])
+def test_dataset_metadata_from_both_paths_is_reconciled(field):
+    row = source([], [])
+    outer = row["dataset"]
+    inner = row["collectionunit"]["dataset"]
+    outer[field] = "source value"
+    assert build_neotoma_dataset_from_download(row)[field] == "source value"
+    inner[field] = "source value"
+    assert build_neotoma_dataset_from_download(row)[field] == "source value"
+    inner[field] = "different value"
+    with pytest.raises(ValueError, match=field):
+        build_neotoma_dataset_from_download(row)
+    outer[field], inner[field] = inner[field], outer[field]
+    with pytest.raises(ValueError, match=field):
+        build_neotoma_dataset_from_download(row)
+
+
+def test_unbound_outer_dataset_metadata_is_not_adopted():
+    row = source([], [])
+    row["dataset"] = {"datasetname": "unbound"}
+    with pytest.raises(ValueError, match="owner is unavailable"):
+        build_neotoma_dataset_from_download(row)

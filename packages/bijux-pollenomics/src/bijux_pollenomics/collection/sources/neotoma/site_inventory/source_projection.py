@@ -4,7 +4,11 @@ from collections.abc import Iterable
 import copy
 
 from ..client import positive_native_id
-from .owner_metadata import reconcile_dataset_doi, validate_chronology_owners
+from .owner_metadata import (
+    reconcile_dataset_doi,
+    reconcile_owner_field,
+    validate_chronology_owners,
+)
 
 
 def require_download_chronology_populations(download_rows: Iterable[object]) -> None:
@@ -96,9 +100,11 @@ def build_neotoma_dataset_from_download(
 ) -> dict[str, object] | None:
     """Normalize one dataset record from the full dataset download response."""
     collection_unit = site.get("collectionunit")
-    if isinstance(collection_unit, dict) and isinstance(
+    has_nested_dataset = isinstance(collection_unit, dict) and isinstance(
         collection_unit.get("dataset"), dict
-    ):
+    )
+    if has_nested_dataset:
+        assert isinstance(collection_unit, dict)
         dataset = {
             key: copy.deepcopy(value)
             for key, value in collection_unit["dataset"].items()
@@ -122,9 +128,18 @@ def build_neotoma_dataset_from_download(
                 raise ValueError("Neotoma dataset source owner is invalid") from error
             if not same_owner:
                 raise ValueError("Neotoma dataset source owner differs")
-        elif outer_dataset.get("doi") is not None:
-            raise ValueError("Neotoma doi source owner is unavailable")
+        elif has_nested_dataset and any(
+            value is not None for value in outer_dataset.values()
+        ):
+            raise ValueError("Neotoma dataset source owner is unavailable")
         reconcile_dataset_doi(dataset, outer_dataset, preserve_existing=True)
+        if has_nested_dataset:
+            for field in outer_dataset:
+                if field == "doi":
+                    continue
+                reconcile_owner_field(
+                    dataset, outer_dataset, field, f"dataset {inner_id!r}"
+                )
     else:
         reconcile_dataset_doi(dataset, {}, preserve_existing=True)
     chronology_owner = collection_unit if isinstance(collection_unit, dict) else site
