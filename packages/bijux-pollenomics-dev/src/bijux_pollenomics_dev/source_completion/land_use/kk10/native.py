@@ -114,6 +114,8 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
         raise RuntimeError(
             "KK10 inspection requires h5py and netCDF4 in the reader environment"
         ) from exc
+    owner = Path(__file__).resolve()
+    owner_hash = file_digest(owner)
     if path.stat().st_size != SOURCE_BYTES or file_digest(path) != SOURCE_SHA256:
         raise ValueError(
             "KK10 source size or digest does not match the admitted source"
@@ -191,6 +193,8 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
             )
     if file_digest(path) != SOURCE_SHA256:
         raise ValueError("KK10 source changed during inspection")
+    if file_digest(owner) != owner_hash:
+        raise ValueError("KK10 reader changed during inspection")
     sample_digest = None
     if sample_output is not None:
         sample_output.parent.mkdir(parents=True, exist_ok=True)
@@ -208,6 +212,12 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
         sample_digest = file_digest(sample_output)
     return {
         "sample_sha256": sample_digest,
+        "reader": {
+            "owner_sha256": owner_hash,
+            "numpy_version": np.__version__,
+            "h5py_version": h5py.__version__,
+            "netcdf4_version": netCDF4.__version__,
+        },
         "source": {
             "url": SOURCE_URL,
             "doi": SOURCE_DOI,
