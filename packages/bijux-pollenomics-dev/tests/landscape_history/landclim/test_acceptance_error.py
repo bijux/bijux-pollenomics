@@ -49,6 +49,22 @@ def test_zero_reference_is_undefined_even_for_zero_estimate() -> None:
         assert result["evaluation_status"] == "withheld"
 
 
+@pytest.mark.parametrize("convention", ["percentage_points", "relative_percent"])
+def test_unavailable_reference_retains_unknown_errors_and_withholds_comparison(
+    convention: Any,
+) -> None:
+    result = compare_candidate(42, None, convention=convention, **declaration())
+    assert result["reference_percent"] is None
+    assert result["absolute_error_percentage_points"] is None
+    assert result["relative_error_percent"] is None
+    assert result["conditional_error_bounds"] is None
+    assert result["point_comparison_within_limit"] is None
+    assert "reference_unavailable" in result["unresolved"]
+    assert result["evaluation_status"] == "withheld"
+    with pytest.raises(ValueError):
+        compare_candidate(-1, None, convention=convention, **declaration())
+
+
 def test_reference_interval_bounds_are_conditional_not_total_uncertainty() -> None:
     result = compare_candidate(
         42,
