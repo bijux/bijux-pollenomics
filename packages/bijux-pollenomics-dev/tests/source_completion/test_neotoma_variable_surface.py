@@ -247,9 +247,10 @@ def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
         lambda root, rows: (
             {
                 "schema_version": "neotoma-request-bound-dispositions.v2",
-                "selected_dataset_count": 2,
+                "selected_dataset_count": 1,
                 "archived_dataset_count": 1,
                 "accepted_dataset_count": 1,
+                "dispositions": [{"status": "unresolved_inventory"}],
             },
             (),
         ),
@@ -257,6 +258,10 @@ def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
     result = surface.build(tmp_path)
     assert result["source_scope"] == "strict_archive_only"
     assert result["selected_owner_correspondence"]["status"] == "quarantined"
+    assert result["selected_owner_correspondence"]["selected_datasets"] is None
+    assert (
+        result["selected_owner_correspondence"]["unresolved_inventory_occurrences"] == 1
+    )
     output = tmp_path / "artifacts" / "variable-report.json"
     monkeypatch.setattr(
         sys,

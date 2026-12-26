@@ -86,6 +86,7 @@ class NeotomaEvidence:
     owner_files: tuple[tuple[str, str], ...] = ()
     selected_owner_statuses: tuple[tuple[str, str], ...] = ()
     owner_evidence_status: str = "legacy_unverified"
+    unresolved_inventory_occurrences: int = 0
 
     def manifest(self) -> dict[str, Any]:
         return json_object(self.manifest_bytes)
@@ -183,7 +184,12 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
             else "legacy_unverified"
         )
     owner_statuses: tuple[tuple[str, str], ...] = ()
+    unresolved_inventory_occurrences = 0
     if dispositions is not None:
+        unresolved_inventory_occurrences = sum(
+            item.get("status") == "unresolved_inventory"
+            for item in dispositions["dispositions"]
+        )
         owner_statuses = tuple(
             (f"neotoma:dataset:{item['dataset_id']}", item["status"])
             for item in dispositions["dispositions"]
@@ -201,6 +207,7 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
         owner_files,
         owner_statuses,
         owner_evidence_status,
+        unresolved_inventory_occurrences,
     )
     evidence.assert_unchanged()
     return evidence

@@ -154,3 +154,24 @@ def test_v2_archive_writer_requires_inventory_and_marks_explicit_schema(tmp_path
     result = json.loads(manifest.read_bytes())
     assert result["request_bound_archive"] == "neotoma-request-bound.v2"
     assert result["selected_inventory_sha256"] == "a" * 64
+
+
+def test_v2_receipt_retains_inventory_occurrence_without_dataset_identity():
+    inventory, manifest, responses, rows = inputs()
+    payload = json.loads(inventory)
+    payload["retained_rows"].append({"site": {"datasets": [{}]}})
+    inventory = json.dumps(payload).encode()
+    updated_manifest = json.loads(manifest)
+    updated_manifest["selected_inventory_sha256"] = hashlib.sha256(
+        inventory
+    ).hexdigest()
+    result = build_request_receipt(
+        inventory, json.dumps(updated_manifest).encode(), responses, rows[:1]
+    )
+    unresolved = [
+        item
+        for item in result["dispositions"]
+        if item["status"] == "unresolved_inventory"
+    ]
+    assert len(unresolved) == 1
+    assert "dataset_id" not in unresolved[0]

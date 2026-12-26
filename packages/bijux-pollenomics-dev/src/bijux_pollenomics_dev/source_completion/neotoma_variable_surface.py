@@ -332,13 +332,22 @@ def build(repository: Path) -> dict[str, object]:
         and owner.get("schema_version") == "neotoma-request-bound-dispositions.v2"
     ):
         report["source_scope"] = "strict_archive_only"
+        unresolved = sum(
+            item.get("status") == "unresolved_inventory"
+            for item in owner["dispositions"]
+        )
         report["selected_owner_correspondence"] = {
-            "selected_datasets": owner["selected_dataset_count"],
+            "selected_datasets": None
+            if unresolved
+            else owner["selected_dataset_count"],
+            "identified_selected_datasets": owner["selected_dataset_count"],
+            "unresolved_inventory_occurrences": unresolved,
             "strict_archive_datasets": owner["archived_dataset_count"],
             "accepted_datasets": owner["accepted_dataset_count"],
             "status": (
                 "matched"
-                if owner["selected_dataset_count"] == owner["accepted_dataset_count"]
+                if not unresolved
+                and owner["selected_dataset_count"] == owner["accepted_dataset_count"]
                 else "quarantined"
             ),
         }

@@ -451,13 +451,23 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
                 accounting.indexes["datasets"]
             )
             payload["selected_source_owner_evidence"].update(
-                selected_datasets=len(selected_owners),
+                selected_datasets=(
+                    None
+                    if evidence.unresolved_inventory_occurrences
+                    else len(selected_owners)
+                ),
+                identified_selected_datasets=len(selected_owners),
+                unresolved_inventory_occurrences=evidence.unresolved_inventory_occurrences,
                 datasets_without_materialized_source=len(missing_datasets),
                 sample_denominator_scope="materialized_source_datasets_only",
             )
             if missing_datasets:
                 payload["selected_source_owner_evidence"]["claims_not_made"].append(
                     "sample_counts_of_unmaterialized_datasets"
+                )
+            if evidence.unresolved_inventory_occurrences:
+                payload["selected_source_owner_evidence"]["claims_not_made"].append(
+                    "dataset_count_for_unresolved_inventory_occurrences"
                 )
     else:
         payload["selected_source_owner_evidence"] = {

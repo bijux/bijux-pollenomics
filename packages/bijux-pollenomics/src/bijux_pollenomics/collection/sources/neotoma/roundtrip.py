@@ -273,13 +273,21 @@ def audit_neotoma_roundtrip(raw_root: Path, relational_root: Path) -> dict[str, 
         == "neotoma-request-bound-dispositions.v2"
     ):
         report["status_scope"] = "strict_archive_and_selected_owner_correspondence"
-        if (
+        unresolved = sum(
+            item.get("status") == "unresolved_inventory"
+            for item in owner_receipt["dispositions"]
+        )
+        if unresolved or (
             owner_receipt["accepted_dataset_count"]
             != owner_receipt["selected_dataset_count"]
         ):
             report["status"] = "refused"
         report["selected_owner_correspondence"] = {
-            "selected_datasets": owner_receipt["selected_dataset_count"],
+            "selected_datasets": None
+            if unresolved
+            else owner_receipt["selected_dataset_count"],
+            "identified_selected_datasets": owner_receipt["selected_dataset_count"],
+            "unresolved_inventory_occurrences": unresolved,
             "strict_archive_datasets": owner_receipt["archived_dataset_count"],
             "accepted_datasets": owner_receipt["accepted_dataset_count"],
             "scientific_admission": "not_asserted",

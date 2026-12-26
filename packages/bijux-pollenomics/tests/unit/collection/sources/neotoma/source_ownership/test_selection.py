@@ -656,10 +656,68 @@ def test_collector_preserves_conflicting_identity_under_its_actual_request(
     assert audit["status"] == "refused"
     assert audit["selected_owner_correspondence"] == {
         "selected_datasets": 2,
+        "identified_selected_datasets": 2,
+        "unresolved_inventory_occurrences": 0,
         "strict_archive_datasets": 1,
         "accepted_datasets": 1,
         "scientific_admission": "not_asserted",
     }
+
+    import hashlib
+    import shutil
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
+        build_request_receipt,
+    )
+
+    altered_raw = tmp_path / "unresolved-raw"
+    shutil.copytree(raw, altered_raw)
+    inventory_path = altered_raw / "neotoma_pollen_dataset_inventory.json"
+    inventory_document = json.loads(inventory_path.read_bytes())
+    inventory_document["retained_rows"].append({"site": {"datasets": [{}]}})
+    inventory_bytes = json.dumps(inventory_document).encode()
+    inventory_path.write_bytes(inventory_bytes)
+    archive_root = altered_raw / "neotoma_pollen_dataset_downloads"
+    manifest_path = archive_root / "manifest.json"
+    manifest_document = json.loads(manifest_path.read_bytes())
+    manifest_document["selected_inventory_sha256"] = hashlib.sha256(
+        inventory_bytes
+    ).hexdigest()
+    manifest_bytes = json.dumps(manifest_document).encode()
+    manifest_path.write_bytes(manifest_bytes)
+    response_bytes = (
+        altered_raw / "neotoma_selected_request_responses.json"
+    ).read_bytes()
+    new_receipt = build_request_receipt(
+        inventory_bytes, manifest_bytes, response_bytes, rows
+    )
+    (altered_raw / "neotoma_selected_download_dispositions.json").write_text(
+        json.dumps(new_receipt)
+    )
+    altered_rows, altered_source = load_validated_neotoma_raw_archive(archive_root)
+    altered_snapshot = build_neotoma_relational_snapshot(
+        altered_rows,
+        source_snapshot_id=altered_source,
+        build_id="unresolved-fixture",
+        country_by_site_id=decisions,
+    )
+    altered_normalized = tmp_path / "unresolved-normalized"
+    materialize_neotoma_relational_snapshot(
+        altered_normalized, altered_snapshot, rows_per_part=3
+    )
+    altered_evidence = read_neotoma_evidence(archive_root, altered_normalized)
+    unresolved = assess_neotoma_pollen_screen(altered_evidence).as_dict()[
+        "selected_source_owner_evidence"
+    ]
+    assert unresolved["selected_datasets"] is None
+    assert unresolved["identified_selected_datasets"] == 2
+    assert unresolved["unresolved_inventory_occurrences"] == 1
+    assert (
+        "dataset_count_for_unresolved_inventory_occurrences"
+        in unresolved["claims_not_made"]
+    )
+    altered_audit = audit_neotoma_roundtrip(archive_root, altered_normalized)
+    assert altered_audit["status"] == "refused"
+    assert altered_audit["selected_owner_correspondence"]["selected_datasets"] is None
 
 
 def test_collector_and_raw_reader_support_outer_only_legacy_dataset(
