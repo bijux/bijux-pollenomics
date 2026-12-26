@@ -11,6 +11,7 @@
   const grid = byId('grid');
   const site = byId('site');
   const selected = byId('selection');
+  let active = null;
   const option = (parent, value, label) => {
     const element = document.createElement('option');
     element.value = value;
@@ -37,6 +38,7 @@
     byId('support').textContent = `${usable.length} eligible modeled cells of ${current.length} represented after the quality filter; source frame ${grids.length} cells. Site metadata: ${sites.length} records; no site is implied to have a local estimate.`;
   }
   function showGrid() {
+    active = 'grid';
     const feature = grids.find(row => row.id === grid.value);
     if (!byId('show-grids').checked || !feature) { selected.textContent = 'Grid layer unavailable or hidden.'; return; }
     const index = feature.properties.windows.findIndex(row => String(row.younger_bp) === period.value);
@@ -55,6 +57,7 @@
     selected.append(history);
   }
   function showSite() {
+    active = 'site';
     const feature = sites.find(row => row.id === site.value);
     if (!byId('show-sites').checked || !feature) { selected.textContent = 'Site metadata layer unavailable or hidden.'; return; }
     const p = feature.properties;
@@ -109,7 +112,7 @@
       siteLayer.append(dot);
     });
   }
-  [period, quality, metric, byId('show-grids'), byId('show-sites')].forEach(control => control.addEventListener('change', () => { refreshSupport(); drawMap(); }));
+  [period, quality, metric, byId('show-grids'), byId('show-sites')].forEach(control => control.addEventListener('change', () => { refreshSupport(); drawMap(); if (active === 'grid') showGrid(); if (active === 'site') showSite(); }));
   byId('show-grid').addEventListener('click', showGrid);
   byId('show-site').addEventListener('click', showSite);
   byId('headline').textContent = data.headline;
