@@ -12,11 +12,13 @@ from .native_panel_rows import (
     TAXA,
     WINDOWS,
     _age,
+    _conflicting_taxon_identities,
     _integer,
     _number,
     _object,
     _panel,
     encoded,
+    pollen_rows,
     read_native,
 )
 
@@ -25,8 +27,12 @@ def project(source_object: dict[str, Any], protocol: dict[str, Any]) -> dict[str
     """Retain the complete native cohort, then separately project point-age windows."""
     chronology_record, samples = read_native(source_object, protocol)
     chronology = _object(chronology_record["chronology"])
+    pollen_by_sample = [pollen_rows(sample) for sample in samples]
+    conflicting_ids, conflicting_labels = _conflicting_taxon_identities(
+        pollen_by_sample
+    )
     projected: list[dict[str, Any]] = []
-    for sample in samples:
+    for sample, pollen in zip(samples, pollen_by_sample, strict=True):
         selected_age = _age(sample, chronology["chronologyname"])
         point = selected_age["age"]
         windows = [list(w) for w in WINDOWS if w[0] <= point < w[1]]
@@ -47,7 +53,7 @@ def project(source_object: dict[str, Any], protocol: dict[str, Any]) -> dict[str
                 if windows
                 else "outside_requested_windows",
                 "source_support_sha256": digest(encoded(sample)),
-                **_panel(sample),
+                **_panel(sample, pollen, conflicting_ids, conflicting_labels),
             }
         )
     negative = [r["sample_id"] for r in projected if not r["nonnegative_age"]]

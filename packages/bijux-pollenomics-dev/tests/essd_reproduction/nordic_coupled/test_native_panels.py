@@ -278,3 +278,38 @@ def test_native_reader_admits_typed_cells_without_projection(
     assert chronology["chronologyid"] == 38438
     assert len(selected) == 109 and selected[0]["sampleid"] == 552982
     assert selected[0]["ages"][0]["age"] == -50
+
+
+def test_conflicting_native_taxon_id_and_label_cannot_complete_the_panel() -> None:
+    source, protocol = fixture()
+    row = samples(source)[3]
+    conflicting = deepcopy(row["datum"][2])
+    conflicting.update(taxonid=29, variablename="Pinus", value=90)
+    row["datum"].append(conflicting)
+    result = project(source, protocol)
+    projected = result["samples"][3]
+    assert projected["panel_complete"] is False
+    assert projected["pollen_denominator_status"] == "conflicting_native_taxon_identity"
+    assert projected["pollen_N"] is None
+    assert any(
+        item["taxonid"] == 29
+        and item["variablename"] == "Pinus"
+        and item["value"] == 90
+        for item in projected["native_pollen_NISP_rows"]
+    )
+    assert result["windows"][0]["status"] == "refused_incomplete_literal_panel"
+    assert result["windows"][0]["panel_counts"] is None
+    assert result["windows"][0]["excluded_pollen_N"] is None
+
+
+def test_cross_sample_native_identity_conflict_is_not_hidden() -> None:
+    source, protocol = fixture()
+    row = samples(source)[4]
+    conflicting = deepcopy(row["datum"][2])
+    conflicting.update(taxonid=29, variablename="Pinus", value=90)
+    row["datum"].append(conflicting)
+    result = project(source, protocol)
+    assert result["samples"][3]["panel_complete"] is False
+    assert result["samples"][4]["panel_complete"] is False
+    assert result["windows"][0]["status"] == "refused_incomplete_literal_panel"
+    assert result["windows"][1]["status"] == "refused_incomplete_literal_panel"
