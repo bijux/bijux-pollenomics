@@ -86,6 +86,9 @@ def compare(before: pa.Table, after: pa.Table) -> dict[str, Any]:
         "after_query_sha256": after_meta["query_sha256"],
         "partitions": partitions,
         "not_assessed": [
+            "source_label_sweden",
+            "source_owner_disposition",
+            "current_lra_admission_status",
             "sample_age_changes",
             "taxonomy_changes",
             "physical_identity",

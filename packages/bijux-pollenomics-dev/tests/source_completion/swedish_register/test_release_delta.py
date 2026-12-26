@@ -87,3 +87,29 @@ def test_changed_screen_outcome_is_not_hidden_by_stable_membership():
     after = pa.Table.from_pylist(rows, schema=before.schema)
     changes = compare(before, after)["partitions"]["sample"]["recorded_changes"]
     assert changes == [{"id": "p1", "fields": ["reason_codes"]}]
+
+
+def test_current_source_and_admission_postures_are_explicitly_unassessed():
+    before = table([("p1", 1)])
+    rows = before.to_pylist()
+    site = next(row for row in rows if row["entity_kind"] == "site")
+    sample = next(row for row in rows if row["sample_id"] == "p1")
+    new_label = not site["source_label_sweden"]
+    for row in rows:
+        if row["site_id"] == site["site_id"]:
+            row["source_label_sweden"] = new_label
+    dataset = next(
+        row
+        for row in rows
+        if row["entity_kind"] == "dataset" and row["dataset_id"] == sample["dataset_id"]
+    )
+    dataset["source_owner_disposition"] = "quarantined"
+    sample["source_owner_disposition"] = "quarantined"
+    sample["current_lra_admission_status"] = "refused_source_owner"
+    after = pa.Table.from_pylist(rows, schema=before.schema)
+    result = compare(before, after)
+    assert {
+        "source_label_sweden",
+        "source_owner_disposition",
+        "current_lra_admission_status",
+    } <= set(result["not_assessed"])
