@@ -106,3 +106,18 @@ def test_foreign_numerical_dependency_is_refused(
     monkeypatch.setattr(module, "__file__", str(root / "artifacts/foreign-owner.py"))
     with pytest.raises(ValueError, match="Numerical dependency differs"):
         precision_catalog.build(root)
+
+
+@pytest.mark.parametrize("name", ("acceptance_error", "precision_controls"))
+def test_same_directory_wrong_control_owner_is_refused(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    module = getattr(precision_catalog, name)
+    monkeypatch.setattr(
+        module,
+        "__file__",
+        str(Path(precision_catalog.__file__).with_name("classification.py")),
+    )
+    with pytest.raises(ValueError, match="Precision control owner differs"):
+        precision_catalog.build(root)

@@ -283,12 +283,15 @@ def build(repository: Path) -> dict[str, Any]:
         str(POLLEN_INDEX): _digest(root / POLLEN_INDEX),
         str(OWNER): _digest(owner),
     }
-    for module in (acceptance_error, precision_controls):
+    for module, name in (
+        (acceptance_error, "acceptance_error.py"),
+        (precision_controls, "precision_controls.py"),
+    ):
         filename = module.__file__
         if filename is None:
             raise ValueError("Precision control owner is unavailable")
         module_path = Path(filename).resolve()
-        expected = owner.with_name(module_path.name)
+        expected = owner.with_name(name)
         if module_path != expected.resolve():
             raise ValueError("Precision control owner differs from selected checkout")
         sources[module_path.relative_to(root).as_posix()] = _digest(module_path)
