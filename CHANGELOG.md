@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2263](https://github.com/bijux/bijux-pollenomics/pull/2263) — Neotoma source owner metadata
+
+- Address [#1538](https://github.com/bijux/bijux-pollenomics/issues/1538) by reconciling site, collection-unit and dataset metadata by native owner, preserving complementary values and refusing conflicting claims.
+- Compare DOI sets independently of order and validate chronology identities; the retained 209-download inventory remains unchanged.
+
 ### [#2262](https://github.com/bijux/bijux-pollenomics/pull/2262) — Neotoma refresh and compact state integrity
 
 - Address [#1533](https://github.com/bijux/bijux-pollenomics/issues/1533) by preserving missing, null and invalid baseline states in refresh decisions and review artifacts.

@@ -8,6 +8,12 @@ import json
 from bijux_pollenomics.core.text import clean_optional_text
 
 from ..client import decode_neotoma_json_object, positive_native_id
+from .owner_metadata import (
+    native_owner_key,
+    reconcile_dataset_doi,
+    reconcile_owner_field,
+    validate_chronology_owners,
+)
 
 
 def _geography_identity(value: object) -> object:
@@ -93,13 +99,30 @@ def normalize_unambiguous_sample_order(site: dict[str, object]) -> None:
     units = site.get("collectionunits")
     if not isinstance(units, list):
         return
+    unit_keys: set[tuple[str, ...]] = set()
     for unit in units:
-        if not isinstance(unit, dict) or not isinstance(unit.get("datasets"), list):
+        if not isinstance(unit, dict):
             continue
+        unit_key = collection_unit_key(unit)
+        if unit_key in unit_keys:
+            raise ValueError(
+                f"Neotoma site {site.get('siteid')!r} has duplicate collection unit {unit_key!r}"
+            )
+        unit_keys.add(unit_key)
+        if not isinstance(unit.get("datasets"), list):
+            continue
+        dataset_keys: set[tuple[str, ...]] = set()
         for dataset in unit["datasets"]:
-            if not isinstance(dataset, dict) or not isinstance(
-                dataset.get("samples"), list
-            ):
+            if not isinstance(dataset, dict):
+                continue
+            key = dataset_key(dataset)
+            if key in dataset_keys:
+                raise ValueError(
+                    f"Neotoma collection unit {unit_key!r} has duplicate dataset {key!r}"
+                )
+            dataset_keys.add(key)
+            validate_chronology_owners(dataset.get("chronologies"))
+            if not isinstance(dataset.get("samples"), list):
                 continue
             samples = dataset["samples"]
             try:
@@ -119,6 +142,17 @@ def merge_neotoma_site_row(
 ) -> None:
     """Merge one incoming Neotoma site row into an existing deduplicated site row."""
     _reconcile_geography(existing, incoming)
+    for field in (
+        "sitename",
+        "area",
+        "altitude",
+        "notes",
+        "sitedescription",
+        "geopolitical",
+    ):
+        reconcile_owner_field(
+            existing, incoming, field, f"site {existing.get('siteid')!r}"
+        )
     for key, value in incoming.items():
         if key == "collectionunits":
             continue
@@ -160,11 +194,16 @@ def merge_collection_units(
             "collectionunit",
             "handle",
             "collectionunittype",
+            "collectiondevice",
+            "depositionalenvironment",
+            "location",
+            "notes",
+            "waterdepth",
+            "gpslocation",
         ):
-            if field in incoming_unit and not clean_optional_text(
-                existing_unit.get(field)
-            ):
-                existing_unit[field] = copy.deepcopy(incoming_unit[field])
+            reconcile_owner_field(
+                existing_unit, incoming_unit, field, f"collection unit {key!r}"
+            )
 
         merged_datasets = normalize_datasets(existing_unit.get("datasets"))
         dataset_positions = {
@@ -176,16 +215,13 @@ def merge_collection_units(
                 existing_dataset = merged_datasets[dataset_positions[key]]
                 reconcile_dataset_samples(existing_dataset, incoming_dataset)
                 reconcile_dataset_chronologies(existing_dataset, incoming_dataset)
-                for field, value in incoming_dataset.items():
-                    if field in {"samples", "chronologies", "defaultchronology"}:
+                reconcile_dataset_doi(existing_dataset, incoming_dataset)
+                for field in incoming_dataset:
+                    if field in {"samples", "chronologies", "defaultchronology", "doi"}:
                         continue
-                    if field not in existing_dataset or existing_dataset[field] in (
-                        "",
-                        None,
-                        [],
-                        {},
-                    ):
-                        existing_dataset[field] = copy.deepcopy(value)
+                    reconcile_owner_field(
+                        existing_dataset, incoming_dataset, field, f"dataset {key!r}"
+                    )
                 continue
             dataset_positions[key] = len(merged_datasets)
             merged_datasets.append(copy.deepcopy(incoming_dataset))
@@ -201,6 +237,8 @@ def reconcile_dataset_chronologies(
 ) -> None:
     """Refuse incompatible complete chronology populations and default choices."""
     left, right = existing.get("chronologies"), incoming.get("chronologies")
+    validate_chronology_owners(left)
+    validate_chronology_owners(right)
     context = f"Neotoma dataset {existing.get('datasetid')!r} chronology population"
     if left is None and right is None:
         if "chronologies" in existing or "chronologies" in incoming:
@@ -323,10 +361,12 @@ def normalize_datasets(value: object) -> list[dict[str, object]]:
 
 def collection_unit_key(unit: dict[str, object]) -> tuple[str, ...]:
     """Build a stable identity key for one Neotoma collection unit."""
-    collection_unit_id = clean_optional_text(unit.get("collectionunitid"))
+    collection_unit_id = native_owner_key(unit.get("collectionunitid"))
     handle = clean_optional_text(unit.get("handle"))
     collection_unit = clean_optional_text(unit.get("collectionunit"))
     collection_unit_type = clean_optional_text(unit.get("collectionunittype"))
+    if collection_unit_id:
+        return (collection_unit_id, "", "", "")
     return (collection_unit_id, handle, collection_unit, collection_unit_type)
 
 
@@ -342,9 +382,9 @@ def collection_unit_sort_key(unit: dict[str, object]) -> tuple[str, ...]:
 
 def dataset_key(dataset: dict[str, object]) -> tuple[str, str]:
     """Build a stable identity key for one Neotoma dataset row."""
-    dataset_id = clean_optional_text(dataset.get("datasetid"))
+    dataset_id = native_owner_key(dataset.get("datasetid"))
     dataset_type = clean_optional_text(dataset.get("datasettype"))
-    return (dataset_id, dataset_type)
+    return (dataset_id, "") if dataset_id else (dataset_id, dataset_type)
 
 
 def sort_datasets(datasets: list[dict[str, object]]) -> list[dict[str, object]]:
