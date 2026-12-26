@@ -36,6 +36,7 @@ class CapturedRecoveryReview:
     assigned_screen: tuple[dict[str, Any], ...]
     site_names: dict[str, str | None]
     age_claims: tuple[dict[str, Any], ...]
+    chronology_evidence: tuple[dict[str, Any], ...]
     count_observations: tuple[dict[str, Any], ...]
     source_snapshot_id: str
     raw_manifest_sha256: str
@@ -162,6 +163,36 @@ def capture_source_review(
         conflicts,
         {row["collection_unit_id"] for row in unit_evidence},
     )
+    selected_units = {row["collection_unit_id"] for row in unit_evidence}
+    selected_models = [
+        row for row in models if row.get("collection_unit_id") in selected_units
+    ]
+    selected_model_ids = {row["chronology_id"] for row in selected_models}
+    selected_controls = [
+        row for row in controls if row.get("collection_unit_id") in selected_units
+    ]
+    selected_control_ids = {row["chronology_control_id"] for row in selected_controls}
+    selected_orphans = [
+        row
+        for row in orphans
+        if row.get("parent_id") in selected_units | selected_model_ids
+    ]
+    selected_conflicts = [
+        row
+        for row in conflicts
+        if row.get("subject_id")
+        in selected_units | selected_model_ids | selected_control_ids
+    ]
+    chronology_evidence = tuple(
+        {"kind": kind, "source_record": row}
+        for kind, records in (
+            ("chronology", selected_models),
+            ("control", selected_controls),
+            ("orphan", selected_orphans),
+            ("conflict", selected_conflicts),
+        )
+        for row in records
+    )
     withheld = {row["sample_id"]: row for row in result.samples}
     accounting = source_accounting(evidence, sorted(withheld))
     observation_rows = []
@@ -191,6 +222,7 @@ def capture_source_review(
         assigned_screen,
         site_names,
         tuple(row for row in age_claims if row.get("subject_id") in withheld),
+        chronology_evidence,
         tuple(observation_rows),
         manifest["source_snapshot_id"],
         raw_sha,

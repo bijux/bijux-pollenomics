@@ -41,6 +41,7 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
         {"site": "Source site"},
         (),
         (),
+        (),
         "snapshot",
         "raw",
         "relational",

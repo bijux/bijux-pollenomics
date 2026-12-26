@@ -1,0 +1,354 @@
+"""Produce private source-qualified Swedish chronology recovery review sheets."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+from dataclasses import asdict
+import hashlib
+from html import escape
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+from typing import Any
+
+from bijux_pollenomics.core.filesystem import read_regular_file
+
+from ..swedish_register.artifacts import new_artifact
+from .blockers import recorded_dependencies
+from .register import RegisterBinding, bind_register
+from .source import CapturedRecoveryReview, capture_source_review
+
+
+def _digest(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _csv(rows: list[dict[str, Any]], fields: tuple[str, ...]) -> bytes:
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        encoded: dict[str, Any] = {}
+        for field in fields:
+            value = row.get(field)
+            if isinstance(value, (list, dict, tuple)):
+                value = json.dumps(
+                    value, ensure_ascii=False, sort_keys=True, allow_nan=False
+                )
+            if isinstance(value, str) and value.lstrip().startswith(
+                ("=", "+", "-", "@")
+            ):
+                raise ValueError("Source text is unsafe for spreadsheet CSV")
+            encoded[field] = value
+        writer.writerow(encoded)
+    return output.getvalue().encode("utf-8")
+
+
+def _jsonl(rows: tuple[dict[str, Any], ...]) -> bytes:
+    return b"".join(
+        (
+            json.dumps(row, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n"
+        ).encode("utf-8")
+        for row in rows
+    )
+
+
+def _waterfall(captured: CapturedRecoveryReview) -> bytes:
+    summary = captured.review.summary
+    site_lookup = {row["site_id"]: row for row in captured.review.sites}
+    partial = next(
+        (
+            row
+            for row in captured.review.samples
+            if site_lookup[row["site_id"]]["site_loss"] == "partial"
+        ),
+        None,
+    )
+    lines = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" role="img" aria-labelledby="title desc">',
+        '<title id="title">Swedish sample screen and site loss</title>',
+        '<desc id="desc">Assigned Swedish source samples before and after a necessary count and age screen. Neither screen candidates nor source observations are LRA admissions.</desc>',
+        '<rect width="100%" height="100%" fill="white"/><g font-family="sans-serif" fill="#172b4d" font-size="16">',
+        f'<text x="20" y="35">Assigned source samples before screen: {summary["samples_before_screen"]}; sites: {summary["sites_before_screen"]}</text>',
+        f'<text x="20" y="68">Necessary candidates: {summary["samples_screen_candidates"]}; refused: {summary["samples_screen_refused"]}; candidate sites: {summary["sites_before_screen"] - summary["site_loss_counts"].get("complete", 0)}</text>',
+        f'<text x="20" y="101">Sites completely lost: {summary["site_loss_counts"].get("complete", 0)}; partial: {summary["site_loss_counts"].get("partial", 0)}; no loss: {summary["site_loss_counts"].get("none", 0)}</text>',
+        '<text x="20" y="134">A missing age is not BP zero. Counts and depth are source leads, not an admitted LRA.</text>',
+    ]
+    if partial is not None:
+        site = site_lookup[partial["site_id"]]
+        name = captured.site_names.get(partial["site_id"]) or "unnamed source site"
+        example = (
+            f"Worked partial-loss case: {name} ({partial['site_id']}); "
+            f"{site['screen_refused']} refused of {site['screen_total']} source samples."
+        )
+        detail = (
+            f"Sample {partial['sample_id']}: source depth {partial['source_depth']} "
+            f"(unit not asserted); route {partial['age_route']}."
+        )
+        lines.append(f'<text x="20" y="181">{escape(example)}</text>')
+        lines.append(f'<text x="20" y="210">{escape(detail)}</text>')
+    else:
+        lines.append(
+            '<text x="20" y="181">No partial-loss case is present in this input frame.</text>'
+        )
+    lines.extend(["</g></svg>", ""])
+    return "\n".join(lines).encode("utf-8")
+
+
+def _priority_html(
+    blockers: tuple[dict[str, Any], ...],
+    captured: CapturedRecoveryReview,
+    binding: RegisterBinding,
+) -> bytes:
+    rows = [
+        '<!doctype html><html lang="en"><meta charset="utf-8"><title>Swedish evidence recovery review</title>',
+        "<h1>Swedish evidence recovery review</h1>",
+        "<p>Private source-review artifact. Affected source sites are not independent basins, recovered samples or LRA admissions. Source rights, physical identities, costs, recent paired-window gains and regional effects are not established; no budget ranking is asserted.</p>",
+        '<p>Missing ages are not BP zero. Retained count observations are in <a href="depth-count-observations.jsonl">the private source observation file</a>; a count candidate is not an admitted pollen denominator.</p>',
+        '<p>Available and unavailable age cases, exact sample keys and claim references are in <a href="age-recovery.csv">the recovery list</a>. Native chronology rows and unresolved controls are in <a href="site-chronology.csv">the site review</a>; linked model, control, orphan and conflict rows are retained in <a href="chronology-evidence.jsonl">the source evidence file</a>.</p>',
+        f"<p>The broader register retains {binding.total_registered_samples} samples: {binding.assigned_swedish_samples} assigned Swedish samples and {binding.other_registered_samples} other registered samples. Only the assigned Swedish frame is screened here.</p>",
+        "<h2>Retained screen support</h2><pre>"
+        + escape(json.dumps(captured.review.summary, indent=2, sort_keys=True))
+        + "</pre>",
+        "<h2>Evidence dependencies</h2><p>One shared source item appears once. Samples with another unresolved or unassessed requirement cannot be reported as recovered by resolving this item alone.</p>",
+        "<table><thead><tr><th>Evidence item</th><th>Status</th><th>Source sites</th><th>Samples</th><th>Other requirements open</th><th>Scientific owner</th></tr></thead><tbody>",
+    ]
+    for row in blockers:
+        owner = str(row["scientific_owner"])
+        rows.append(
+            "<tr>"
+            + "".join(
+                "<td>" + escape(str(row[key])) + "</td>"
+                for key in (
+                    "mechanism",
+                    "status",
+                    "affected_source_sites",
+                    "affected_samples",
+                    "samples_with_other_unresolved_requirements",
+                )
+            )
+            + '<td><a href="'
+            + escape(owner, quote=True)
+            + '">Issue</a></td></tr>'
+        )
+    rows.append("</tbody></table></html>")
+    return ("\n".join(rows) + "\n").encode("utf-8")
+
+
+def build_products(
+    captured: CapturedRecoveryReview, binding: RegisterBinding
+) -> dict[str, bytes]:
+    """Render private source records and explicitly unranked evidence requirements."""
+    sites = {row["site_id"]: row for row in captured.review.sites}
+    samples = [
+        {
+            **row,
+            "site_name": captured.site_names.get(row["site_id"]),
+            "site_name_status": "reported"
+            if captured.site_names.get(row["site_id"])
+            else "missing",
+            "site_loss": sites[row["site_id"]]["site_loss"],
+        }
+        for row in captured.review.samples
+    ]
+    unit_rows = [
+        {
+            **row,
+            "site_name": captured.site_names.get(row["site_id"]),
+            **{
+                key: sites[row["site_id"]][key]
+                for key in (
+                    "screen_total",
+                    "screen_candidates",
+                    "screen_refused",
+                    "site_loss",
+                    "multiple_comparable_claim_samples",
+                )
+            },
+        }
+        for row in captured.unit_evidence
+    ]
+    blockers = recorded_dependencies(captured.review.samples)
+    return {
+        "age-recovery.csv": _csv(
+            samples,
+            (
+                "sample_id",
+                "site_id",
+                "site_name",
+                "site_name_status",
+                "collection_unit_id",
+                "dataset_id",
+                "source_depth",
+                "depth_unit",
+                "site_loss",
+                "age_route",
+                "age_claim_ids",
+                "age_refusal_reasons",
+                "screen_refusal_reasons",
+                "count_candidate_observations",
+            ),
+        ),
+        "sample-waterfall.svg": _waterfall(captured),
+        "site-chronology.csv": _csv(
+            unit_rows,
+            (
+                "site_id",
+                "site_name",
+                "collection_unit_id",
+                "screen_total",
+                "screen_candidates",
+                "screen_refused",
+                "site_loss",
+                "multiple_comparable_claim_samples",
+                "sample_count",
+                "sample_depth_present",
+                "chronology_rows",
+                "identified_chronology_rows",
+                "control_rows",
+                "controls_with_age_and_depth_fields",
+                "control_conflicts",
+                "orphan_chronology_rows",
+                "orphan_control_rows",
+                "orphan_reason_counts",
+                "depth_age_mapping_status",
+            ),
+        ),
+        "age-claims.jsonl": _jsonl(captured.age_claims),
+        "chronology-evidence.jsonl": _jsonl(captured.chronology_evidence),
+        "depth-count-observations.jsonl": _jsonl(captured.count_observations),
+        "blockers.csv": _csv(
+            list(blockers),
+            (
+                "dependency_id",
+                "mechanism",
+                "status",
+                "scientific_owner",
+                "affected_source_sites",
+                "affected_samples",
+                "samples_with_other_unresolved_requirements",
+                "independent_basins",
+                "acquisition_cost",
+                "coverage_gain",
+                "ranking_status",
+                "recovered_samples",
+            ),
+        ),
+        "evidence-priorities.html": _priority_html(blockers, captured, binding),
+    }
+
+
+def publish(
+    repository: Path,
+    output: Path,
+    captured: CapturedRecoveryReview,
+    binding: RegisterBinding,
+    screen_path: Path,
+    register_path: Path,
+    command: list[str],
+) -> None:
+    """Write a new private bundle; a missing manifest identifies incomplete output."""
+    repository = repository.resolve(strict=True)
+    destination = output if output.is_absolute() else repository / output
+    parent = destination.parent.resolve(strict=True)
+    artifacts = repository / "artifacts"
+    if (
+        artifacts.is_symlink()
+        or destination.is_symlink()
+        or destination.exists()
+        or not parent.is_relative_to(artifacts.resolve(strict=True))
+    ):
+        raise ValueError(
+            "A new ordinary directory under repository artifacts is required"
+        )
+    peers = build_products(captured, binding)
+    captured.source_evidence.assert_unchanged()
+    if (
+        _digest(read_regular_file(screen_path, max_bytes=128 * 1024 * 1024))
+        != captured.screen_sha256
+    ):
+        raise ValueError("Screen changed before publication")
+    if (
+        _digest(read_regular_file(register_path, max_bytes=128 * 1024 * 1024))
+        != binding.register_sha256
+    ):
+        raise ValueError("Register changed before publication")
+    metadata = {
+        "schema_version": "swedish-chronology-recovery-review.v1",
+        "repository_revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=repository, text=True
+        ).strip(),
+        "repository_revision_scope": "repository HEAD; executing code and clean checkout are not independently authenticated",
+        "command": command,
+        "source_snapshot_id": captured.source_snapshot_id,
+        "raw_manifest_sha256": captured.raw_manifest_sha256,
+        "normalized_manifest_sha256": captured.normalized_manifest_sha256,
+        "screen_sha256": captured.screen_sha256,
+        "register": asdict(binding),
+        "owner_evidence_status": captured.owner_evidence_status,
+        "unresolved_inventory_occurrences": captured.unresolved_inventory_occurrences,
+        "input_records": captured.source_evidence.input_records(),
+        "summary": captured.review.summary,
+        "units": {
+            "ages": "source claim units; missing values remain null",
+            "depth": "source depth, unit not asserted",
+            "counts": "source observations, candidate status is not pollen denominator admission",
+            "sites": "assigned source identities, not independent basins",
+        },
+        "rights": "per-source and per-sequence rights are not assessed; bundle is private",
+        "scientific_admission": "not established",
+        "product_sha256": {name: _digest(raw) for name, raw in peers.items()},
+    }
+    peers["manifest.json"] = (
+        json.dumps(metadata, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    ).encode("utf-8")
+    destination.mkdir(mode=0o700)
+    for name, raw in peers.items():
+        with new_artifact(repository, destination / name, Path(name).suffix) as stream:
+            stream.write(raw)
+    if any((destination / name).stat().st_mode & 0o077 for name in peers):
+        raise ValueError("Private product permissions differ")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Replay source evidence and publish one private recovery review."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in (
+        "repository",
+        "raw-root",
+        "relational-root",
+        "screen",
+        "register",
+        "output",
+    ):
+        parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--screen-sha256", required=True)
+    parser.add_argument("--register-sha256", required=True)
+    args = parser.parse_args(argv)
+    captured = capture_source_review(
+        args.raw_root, args.relational_root, args.screen, args.screen_sha256
+    )
+    binding = bind_register(captured, args.register, args.register_sha256)
+    command = [
+        "python",
+        "-m",
+        __spec__.name if __spec__ else __name__,
+        *(sys.argv[1:] if argv is None else argv),
+    ]
+    publish(
+        args.repository,
+        args.output,
+        captured,
+        binding,
+        args.screen,
+        args.register,
+        command,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
