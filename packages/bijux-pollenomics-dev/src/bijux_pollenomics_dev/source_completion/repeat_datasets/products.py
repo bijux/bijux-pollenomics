@@ -188,4 +188,4 @@ def publish(
     ) as writer:
         for name, raw in peers.items():
             writer.write_bytes(name, raw)
-        writer.validate_attachment()
+        writer.validate_publication_attachment(destination)

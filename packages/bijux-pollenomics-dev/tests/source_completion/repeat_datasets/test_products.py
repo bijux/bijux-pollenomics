@@ -150,3 +150,34 @@ def test_documented_depth_unit_is_visible_without_claiming_physical_alignment() 
     text = " ".join(ET.fromstring(products.depth_overlap_svg([row])).itertext())
     assert "depths: cm (documented Neotoma profile)" in text
     assert "not aligned physical horizons" in text
+
+
+def test_replaced_authored_file_refuses_private_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    destination = artifacts / "review"
+    original = products.OwnedTreeWriter.write_bytes
+
+    def replace_leaf(writer: Any, relative: str, content: bytes) -> None:
+        original(writer, relative, content)
+        if relative == "manifest.json":
+            target = destination / "repeat-dataset-decisions.csv"
+            target.rename(destination / "original-decisions.csv")
+            target.write_bytes(b"different source decision")
+
+    monkeypatch.setattr(products.OwnedTreeWriter, "write_bytes", replace_leaf)
+    monkeypatch.setattr(
+        "bijux_pollenomics_dev.source_completion.repeat_datasets.products.subprocess.check_output",
+        lambda *a, **k: "revision\n",
+    )
+    product = {
+        "pairs": [pair()],
+        "selected_datasets": ["dataset:a", "dataset:b"],
+        "selected_samples": 3,
+        "register_sha256": "a" * 64,
+        "scientific_admission": "not established",
+    }
+    with pytest.raises(ValueError, match="identity|changed"):
+        products.publish(tmp_path, destination, product, ["synthetic control"])
