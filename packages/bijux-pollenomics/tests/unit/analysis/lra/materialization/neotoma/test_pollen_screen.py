@@ -2,9 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 import hashlib
 from pathlib import Path
 
+import pytest
+
+from bijux_pollenomics.analysis.lra.materialization.models import (
+    SourceRow,
+    canonical_bytes,
+)
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
     _comparable_owned_claim,
     assess_neotoma_pollen_screen,
@@ -13,10 +20,39 @@ from bijux_pollenomics.analysis.lra.materialization.neotoma.series import (
     build_neotoma_candidate_series,
 )
 from bijux_pollenomics.analysis.lra.materialization.reading import (
+    NeotomaEvidence,
     read_neotoma_evidence,
 )
 
 from ..support import authorities
+
+
+@pytest.mark.parametrize("mutation", ["duplicate", "reassigned"])
+def test_screen_refuses_duplicate_or_reassigned_source_occurrence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    original_rows = NeotomaEvidence.rows
+
+    def altered_rows(self: NeotomaEvidence, surface: str) -> Iterator[SourceRow]:
+        for index, source in enumerate(original_rows(self, surface)):
+            if surface == "observations" and index == 0 and mutation == "reassigned":
+                row = source.payload()
+                row["sample_id"] = "neotoma:sample:200"
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+            else:
+                yield source
+                if surface == "observations" and index == 0 and mutation == "duplicate":
+                    yield source
+
+    monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
+    with pytest.raises(
+        ValueError, match="[Dd]uplicate source observation|identity differs"
+    ):
+        assess_neotoma_pollen_screen(evidence)
 
 
 def test_chronology_quality_flags_reach_screen_and_bounded_review_without_admission(

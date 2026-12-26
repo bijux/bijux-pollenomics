@@ -9,6 +9,7 @@ import json
 import math
 from typing import Any, cast
 
+from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
 from bijux_pollenomics.evidence.sources.neotoma.contract import COUNTRY_CODES
 
 from ..models import canonical_bytes
@@ -27,6 +28,32 @@ class NeotomaPollenScreen:
     def as_dict(self) -> dict[str, Any]:
         """Return an independent copy of the source-wide partition."""
         return cast(dict[str, Any], json.loads(self.canonical_json))
+
+
+def _check_observation_identity(row: dict[str, Any], seen: set[str]) -> None:
+    """Keep each projected source occurrence bound to its sample and payload."""
+    sample_id = row.get("sample_id")
+    identity = row.get("observation_id")
+    payload = row.get("source_payload")
+    if (
+        not isinstance(sample_id, str)
+        or not sample_id.startswith("neotoma:sample:")
+        or not sample_id.removeprefix("neotoma:sample:")
+    ):
+        raise ValueError("Invalid source observation sample identity")
+    if not isinstance(identity, str) or not isinstance(payload, dict):
+        raise ValueError("Invalid source observation identity")
+    prefix = f"neotoma:observation:{sample_id.removeprefix('neotoma:sample:')}:{digest(payload)[:20]}:"
+    occurrence = identity[len(prefix) :] if identity.startswith(prefix) else ""
+    if (
+        not occurrence.isascii()
+        or not occurrence.isdecimal()
+        or occurrence.startswith("0")
+    ):
+        raise ValueError("Source observation identity differs from sample or payload")
+    if identity in seen:
+        raise ValueError("Duplicate source observation identity")
+    seen.add(identity)
 
 
 def _comparable_owned_claim(projected: dict[str, Any]) -> bool:
@@ -66,7 +93,9 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
     total_observations = 0
     label_statuses: Counter[str] = Counter()
     count_refusals: Counter[str] = Counter()
+    seen_observations: set[str] = set()
     for source in evidence.rows("observations"):
+        _check_observation_identity(source.payload(), seen_observations)
         record = accounting.observation(source)
         observation = cast(dict[str, Any], record["source_observation"])
         sample_id = str(observation["sample_id"])
