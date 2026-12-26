@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2281](https://github.com/bijux/bijux-pollenomics/pull/2281) — publication membership and sample claims
+
+- Address [#2113](https://github.com/bijux/bijux-pollenomics/issues/2113) with original edition rows, both geographic anti-joins, reciprocal candidate links and explicit missing count and workbook states.
+- Add private source-pinned bridge and identity products with a qualified Swedish reader; refuse count differences without common core, count and endpoint evidence.
+- Bind captured receipt identities and preserve source exposure and coordinate qualifications. Rights, released-estimate contributions and LRA readiness remain unresolved.
+
 ### [#2280](https://github.com/bijux/bijux-pollenomics/pull/2280) — Swedish Neotoma source register
 
 - Address [#2112](https://github.com/bijux/bijux-pollenomics/issues/2112) with a source-qualified Swedish register, owner reconciliation and separate query and country membership.
