@@ -58,6 +58,8 @@ def test_inventory_keeps_assumed_effort_separate_and_refuses_missing_authority()
     None
 ):
     datasets, samples = build_inventory(product())
+    assert datasets[0]["site_id"] == "neotoma:site:1"
+    assert samples[0]["collection_unit_id"] == "neotoma:collection-unit:1"
     assert datasets[0]["backcalculation_sum"] == 200
     assert datasets[0]["observed_counting_effort"] is None
     assert datasets[0]["primary_stopping_rule"] == "unverified"

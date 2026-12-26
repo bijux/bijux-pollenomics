@@ -42,6 +42,10 @@ def build_inventory(
             for field in ("site_id", "collection_unit_id", "country_code")
         ):
             raise ValueError("Registered sample owner differs from its source dataset")
+    lead_context = {
+        "neotoma:dataset:19913": "Giesecke 2004 p.14: at least 1000 pollen and spores in nearly all study samples; extended Picea count. Native sample linkage unverified.",
+        "neotoma:dataset:53995": "Schroeder 2019 p.16: 1000 pollen per level in a Bussjösjön study. Native core and sample linkage unverified.",
+    }
     dataset_rows = []
     for row in sorted(datasets, key=lambda item: item["dataset_id"]):
         permitted = row["metadata_use_status"] == "permitted"
@@ -53,6 +57,7 @@ def build_inventory(
                 "country_code": row["country_code"],
                 "metadata_use_status": row["metadata_use_status"],
                 "same_site_literature_lead": leads.get(row["dataset_id"]),
+                "literature_context": lead_context.get(row["dataset_id"]),
                 "lead_to_source_sample_link": "not_verified",
                 "source_notes_json": json.dumps(
                     row.get("source_notes"), ensure_ascii=False

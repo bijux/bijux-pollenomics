@@ -77,7 +77,11 @@ def test_private_bundle_retains_receipts_and_refusals(
         "sample-protocol-status.csv",
         "controlled-stopping-rules.csv",
         "detection.svg",
+        "estimator-bias.svg",
     }
+    bias = (output / "estimator-bias.svg").read_text()
+    assert "Bias of naive target fraction" in bias
+    assert ">0.12<" in bias
     assert not output.stat().st_mode & 0o077
     assert all(not path.stat().st_mode & 0o077 for path in output.iterdir())
     with pytest.raises(ValueError):

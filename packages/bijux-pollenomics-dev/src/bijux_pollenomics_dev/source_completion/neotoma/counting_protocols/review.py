@@ -22,19 +22,27 @@ from .inventory import build_inventory
 from .stopping import compare_stopping_rules
 
 
-def _figure(rows: list[dict[str, Any]]) -> bytes:
+def _figure(rows: list[dict[str, Any]], *, metric: str) -> bytes:
+    if metric not in {"detection", "bias"}:
+        raise ValueError("Unknown controlled-model metric")
+    maximum = 1.0 if metric == "detection" else 0.12
+    label = (
+        "Detection probability"
+        if metric == "detection"
+        else "Bias of naive target fraction"
+    )
     svg = ET.Element(
         "svg",
         {
             "xmlns": "http://www.w3.org/2000/svg",
             "viewBox": "0 0 800 420",
             "role": "img",
-            "aria-label": "Controlled detection under three stated stopping models",
+            "aria-label": f"Controlled {metric} under three stated stopping models",
         },
     )
     ET.SubElement(
         svg, "text", {"x": "20", "y": "25"}
-    ).text = "Controlled detection, not measured Swedish protocols"
+    ).text = f"Controlled {metric}, not measured Swedish protocols"
     ET.SubElement(
         svg, "line", {"x1": "60", "y1": "70", "x2": "60", "y2": "370", "stroke": "#333"}
     )
@@ -43,21 +51,21 @@ def _figure(rows: list[dict[str, Any]]) -> bytes:
         "line",
         {"x1": "60", "y1": "370", "x2": "360", "y2": "370", "stroke": "#333"},
     )
-    for probability in (0.0, 0.5, 1.0):
-        y = 370 - 300 * probability
+    for fraction in (0.0, 0.5, 1.0):
+        y = 370 - 300 * fraction
         ET.SubElement(
             svg, "text", {"x": "15", "y": str(y + 4)}
-        ).text = f"{probability:.1f}"
-    for index, label in enumerate(("0.001", "0.01", "0.05")):
+        ).text = f"{fraction * maximum:.2f}"
+    for index, tick_label in enumerate(("0.001", "0.01", "0.05")):
         ET.SubElement(
             svg, "text", {"x": str(50 + 130 * index), "y": "390"}
-        ).text = label
-    ET.SubElement(svg, "text", {"x": "15", "y": "52"}).text = "Detection probability"
+        ).text = tick_label
+    ET.SubElement(svg, "text", {"x": "15", "y": "52"}).text = label
     for index, rule in enumerate(
         ("fixed_count", "fixed_area_poisson", "first_detection_or_cap")
     ):
         points = [
-            (60 + 130 * j, 370 - 300 * row["detection"])
+            (60 + 130 * j, 370 - 300 * row[metric] / maximum)
             for j, row in enumerate(r for r in rows if r["rule"] == rule)
         ]
         ET.SubElement(
@@ -109,7 +117,8 @@ def publish(
         "dataset-protocols.csv": csv_bytes(datasets),
         "sample-protocol-status.csv": csv_bytes(samples),
         "controlled-stopping-rules.csv": csv_bytes(model),
-        "detection.svg": _figure(model),
+        "detection.svg": _figure(model, metric="detection"),
+        "estimator-bias.svg": _figure(model, metric="bias"),
     }
     receipt = {
         "schema": "swedish-counting-protocol-review.v1",
