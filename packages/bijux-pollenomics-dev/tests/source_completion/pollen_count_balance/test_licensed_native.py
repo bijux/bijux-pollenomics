@@ -418,3 +418,44 @@ def test_coordinate_denial_does_not_suppress_depth_counts(
         "reason": "coordinate_use_refused",
     }
     assert "coordinate_authorities" not in result.qualifications[1]
+
+
+def test_site_name_is_explicit_opt_in_and_typed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, access, part = fixture(tmp_path, monkeypatch)
+    site = json.loads(part)["rows"][0]["site"]
+    site["sitename"] = "Named lake"
+    assert "site_name" not in count_metadata(site, 1)
+    assert count_metadata(site, 1, include_site_name=True)["site_name"] == {
+        "present": True,
+        "value": "Named lake",
+    }
+    site["sitename"] = 4
+    with pytest.raises(ValueError, match="site name"):
+        count_metadata(site, 1, include_site_name=True)
+    result = materialize_count_details(
+        evidence, access, historical_records=tmp_path, include_site_name=True
+    )
+    assert result.metadata[1].value["site_name"] == {"present": False, "value": None}
+
+
+def test_opted_in_name_difference_refuses_current_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, access, _part = fixture(tmp_path, monkeypatch)
+    path = tmp_path / "1.json"
+    response = json.loads(path.read_bytes())
+    response["data"][0]["site"]["sitename"] = "Different name"
+    changed = json.dumps(response, sort_keys=True).encode()
+    path.write_bytes(changed)
+    access = replace(
+        access,
+        files=tuple((p, changed if p == path else raw) for p, raw in access.files),
+    )
+    result = materialize_count_details(
+        evidence, access, historical_records=tmp_path, include_site_name=True
+    )
+    assert 1 in result.permitted
+    assert 1 not in result.metadata
+    assert result.qualifications[1]["metadata_status"] == "current_metadata_differs"

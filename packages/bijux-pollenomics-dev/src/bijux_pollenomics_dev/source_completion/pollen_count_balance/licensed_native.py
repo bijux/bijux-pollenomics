@@ -50,7 +50,9 @@ from ..swedish_source_use.purposes import (
 from .access import CountAccess
 
 
-def count_metadata(site: dict[str, Any], identity: int) -> dict[str, Any]:
+def count_metadata(
+    site: dict[str, Any], identity: int, *, include_site_name: bool = False
+) -> dict[str, Any]:
     """Select attribution, method notes and physical sample support, never ages or geography."""
     dataset, unit = native_dataset(site), site.get("collectionunit")
     if (
@@ -90,7 +92,15 @@ def count_metadata(site: dict[str, Any], identity: int) -> dict[str, Any]:
             raise ValueError("Native method note is not source text")
         return {"present": name in row, "value": value}
 
+    site_name = site.get("sitename")
+    if include_site_name and site_name is not None and not isinstance(site_name, str):
+        raise ValueError("Native site name is invalid")
     return {
+        **(
+            {"site_name": {"present": "sitename" in site, "value": site_name}}
+            if include_site_name
+            else {}
+        ),
         "dataset_id": identity,
         "site_id": site["siteid"],
         "collection_unit_id": unit["collectionunitid"],
@@ -127,6 +137,18 @@ def count_metadata(site: dict[str, Any], identity: int) -> dict[str, Any]:
     }
 
 
+def _metadata_projection(
+    site: dict[str, Any], identity: int, *, purpose: str, include_site_name: bool
+) -> dict[str, Any]:
+    """Compare and materialize the same purpose-qualified metadata fields."""
+    metadata = count_metadata(site, identity, include_site_name=include_site_name)
+    return (
+        extend_sample_support(metadata, site)
+        if purpose == OBSERVED_PROFILES
+        else metadata
+    )
+
+
 def _materialize(
     raw: bytes,
     row_index: int,
@@ -140,6 +162,7 @@ def _materialize(
     reviewer_context: Mapping[str, str],
     verify_reviewer: DecisionVerifier | None,
     public_response: bool = False,
+    include_site_name: bool = False,
 ) -> InternalResult:
     source = SourceIdentity(
         f"neotoma:dataset:{identity}",
@@ -191,9 +214,9 @@ def _materialize(
             if data_class == "counts"
             else latitude_band(site)
             if data_class == "coordinates"
-            else extend_sample_support(count_metadata(site, identity), site)
-            if purpose == OBSERVED_PROFILES
-            else count_metadata(site, identity)
+            else _metadata_projection(
+                site, identity, purpose=purpose, include_site_name=include_site_name
+            )
         )
 
     return materialize_internal(
@@ -214,6 +237,7 @@ def materialize_count_details(
     access: CountAccess,
     *,
     historical_records: Path | None = None,
+    include_site_name: bool = False,
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
@@ -303,14 +327,18 @@ def materialize_count_details(
                 current_site = current_body["data"][0]["site"]
                 try:
                     same_metadata = _same_native_value(
-                        extend_sample_support(count_metadata(site, identity), site)
-                        if access.purpose == OBSERVED_PROFILES
-                        else count_metadata(site, identity),
-                        extend_sample_support(
-                            count_metadata(current_site, identity), current_site
-                        )
-                        if access.purpose == OBSERVED_PROFILES
-                        else count_metadata(current_site, identity),
+                        _metadata_projection(
+                            site,
+                            identity,
+                            purpose=access.purpose,
+                            include_site_name=include_site_name,
+                        ),
+                        _metadata_projection(
+                            current_site,
+                            identity,
+                            purpose=access.purpose,
+                            include_site_name=include_site_name,
+                        ),
                     )
                 except (ValueError, KeyError, TypeError):
                     qualification["metadata_status"] = "source_metadata_invalid"
@@ -381,6 +409,7 @@ def materialize_count_details(
                     reviewer_context=reviewer_context or {},
                     verify_reviewer=verify_reviewer,
                     public_response=identity in access.permitted,
+                    include_site_name=include_site_name,
                 )
                 qualification["metadata_status"] = "permitted"
             except SourceUseRefusal:
