@@ -194,3 +194,34 @@ def test_new_site_with_no_dataset_is_not_silently_omitted(tmp_path: Path) -> Non
     manifest["sources"] = [row for row in manifest["sources"] if row["kind"] == "site"]
     with pytest.raises(ValueError, match="separate source review"):
         assess(before_raw, after_raw, delta, manifest, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("kind", "path"),
+    [
+        ("site", ("siteid",)),
+        ("site", ("collectionunits", 0, "collectionunitid")),
+        ("site", ("collectionunits", 0, "datasets", 0, "datasetid")),
+        ("dataset", ("site", "siteid")),
+        ("dataset", ("site", "collectionunitid")),
+        ("dataset", ("site", "datasets", 0, "datasetid")),
+    ],
+)
+@pytest.mark.parametrize("coercion", [float, lambda value: True])
+def test_provider_owner_ids_refuse_float_and_boolean_aliases(
+    tmp_path: Path, kind: str, path: tuple[Any, ...], coercion: Any
+) -> None:
+    before, after, delta, manifest = prepared(tmp_path)
+    file = tmp_path / f"{kind}.json"
+    body = json.loads(file.read_text())
+    item = body["data"][0]
+    for key in path[:-1]:
+        item = item[key]
+    item[path[-1]] = coercion(item[path[-1]])
+    raw = json.dumps(body).encode()
+    file.write_bytes(raw)
+    next(row for row in manifest["sources"] if row["kind"] == kind)["sha256"] = (
+        hashlib.sha256(raw).hexdigest()
+    )
+    with pytest.raises(ValueError):
+        assess(before, after, delta, manifest, tmp_path)

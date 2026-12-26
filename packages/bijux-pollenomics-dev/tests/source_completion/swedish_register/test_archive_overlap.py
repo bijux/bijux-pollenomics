@@ -115,3 +115,16 @@ def test_changed_owner_or_report_identity_is_refused(tmp_path: Path) -> None:
             tmp_path / "artifacts/gains.csv",
         )
     assert not (tmp_path / "artifacts/gains.csv").exists()
+
+
+@pytest.mark.parametrize("field", ["neotoma_site_id", "neotoma_core_id"])
+@pytest.mark.parametrize("coercion", [float, lambda value: True])
+def test_present_archive_owner_ids_refuse_numeric_aliases(
+    tmp_path: Path, field: str, coercion: Any
+) -> None:
+    source = source_register(tmp_path)
+    value = report()
+    lead = value["cross_archive_leads"][0]
+    lead[field] = coercion(lead[field])
+    with pytest.raises(ValueError):
+        overlap(pq.read_table(source), value, "c" * 64, "d" * 64)

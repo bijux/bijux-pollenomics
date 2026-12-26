@@ -14,6 +14,8 @@ from xml.etree import ElementTree as ET
 import pyarrow as pa  # type: ignore[import-untyped]
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
+
 from .artifacts import new_artifact
 from .coverage import coverage
 
@@ -87,6 +89,10 @@ def overlap(
         identity = lead.get("retained_neotoma_identity") or lead
         site_id = identity.get("neotoma_site_id")
         unit_id = identity.get("neotoma_core_id")
+        if site_id is not None:
+            site_id = positive_native_id(site_id)
+        if unit_id is not None:
+            unit_id = positive_native_id(unit_id)
         if site_id is not None:
             if site_id not in sites or unit_id is None:
                 raise ValueError(

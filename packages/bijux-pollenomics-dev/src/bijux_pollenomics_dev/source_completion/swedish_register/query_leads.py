@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
+
 from .artifacts import new_artifact
 from .query_delta import compare
 
@@ -111,10 +113,14 @@ def assess(
     for query_site in query_rows:
         site_id, unit_id = query_site["siteid"], query_site["collectionunitid"]
         site_entry, provider_site = sources[("site", site_id)]
-        if provider_site["siteid"] != site_id:
+        if positive_native_id(provider_site["siteid"]) != site_id:
             raise ValueError("Provider site identity differs from the query")
         provider_links = {
-            (unit["collectionunitid"], dataset["datasetid"], dataset["datasettype"])
+            (
+                positive_native_id(unit["collectionunitid"]),
+                positive_native_id(dataset["datasetid"]),
+                dataset["datasettype"],
+            )
             for unit in provider_site["collectionunits"]
             for dataset in unit["datasets"]
         }
@@ -129,7 +135,7 @@ def assess(
             {
                 unit.get("collectionunittype")
                 for unit in provider_site["collectionunits"]
-                if unit["collectionunitid"] == unit_id
+                if positive_native_id(unit["collectionunitid"]) == unit_id
                 and unit.get("collectionunittype") is not None
             }
         )
@@ -148,11 +154,11 @@ def assess(
             matching = [
                 row
                 for row in dataset_site["datasets"]
-                if row["datasetid"] == dataset_id
+                if positive_native_id(row["datasetid"]) == dataset_id
             ]
             if (
-                dataset_site["siteid"] != site_id
-                or dataset_site["collectionunitid"] != unit_id
+                positive_native_id(dataset_site["siteid"]) != site_id
+                or positive_native_id(dataset_site["collectionunitid"]) != unit_id
                 or len(matching) != 1
                 or matching[0]["datasettype"] != query_dataset["datasettype"]
             ):
