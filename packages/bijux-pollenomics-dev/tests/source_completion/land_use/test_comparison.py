@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any, cast
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -156,3 +157,93 @@ def test_changed_native_grid_is_rejected(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(native_window_support, "_hash", changed_grid)
     with pytest.raises(ValueError, match="Native scan input changed"):
         comparison.build(root)
+
+
+def test_openland_display_geometry_does_not_change_kk10_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A private display change cannot add an independent source witness."""
+    from decimal import Decimal
+
+    from bijux_pollenomics.collection.sources.open_land.models import (
+        ModeledLandCoverCell,
+    )
+    from bijux_pollenomics.collection.sources.open_land import projection
+
+    root = Path(__file__).resolve().parents[5]
+    before = comparison.build(root)
+    cell = ModeledLandCoverCell(
+        source_member="synthetic.csv",
+        source_member_sha256="1" * 64,
+        source_row_number=1,
+        time_slice_bp=50,
+        younger_bp=0,
+        older_bp=100,
+        longitude_claim=Decimal("1"),
+        latitude_claim=Decimal("1"),
+        coniferous_proportion=Decimal("0.2"),
+        broadleaved_proportion=Decimal("0.3"),
+        unforested_open_proportion=Decimal("0.5"),
+        source_values=("1", "1", "0.2", "0.3", "0.5"),
+    )
+    boundaries: dict[str, dict[str, object]] = {
+        country: {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {},
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [west, 0],
+                                [west + 2, 0],
+                                [west + 2, 2],
+                                [west, 2],
+                                [west, 0],
+                            ]
+                        ],
+                    },
+                }
+            ],
+        }
+        for country, west in (
+            ("Sweden", 0),
+            ("Denmark", 3),
+            ("Norway", 6),
+            ("Finland", 9),
+        )
+    }
+
+    def produce() -> dict[str, Any]:
+        return cast(
+            dict[str, Any],
+            projection.project_nordic_modeled_land_cover(
+                (cell,),
+                country_boundaries=boundaries,
+                boundary_artifact_digest="b" * 64,
+                boundary_version="synthetic",
+            ).feature_collection,
+        )
+
+    original = produce()
+    original_feature = projection._feature
+
+    def translated(
+        cell: ModeledLandCoverCell, *, country: str, country_code: str
+    ) -> dict[str, object]:
+        feature = original_feature(cell, country=country, country_code=country_code)
+        geometry = cast(Any, feature["geometry"])
+        for point in geometry["coordinates"][0]:
+            point[0] += 0.25
+        return feature
+
+    monkeypatch.setattr(projection, "_feature", translated)
+    altered = produce()
+    assert original["features"][0]["geometry"] != altered["features"][0]["geometry"]
+    assert original["features"][0]["properties"]["source_center"] == [1.0, 1.0]
+    assert comparison.build(root) == before
+    assert before["sources"]["kk10_871369"]["doi"] == "10.1594/PANGAEA.871369"
+    assert before["coverage"]["matched_multi_source_rows"] == 0
+    assert all(row["cross_source_difference"] is None for row in before["rows"])
