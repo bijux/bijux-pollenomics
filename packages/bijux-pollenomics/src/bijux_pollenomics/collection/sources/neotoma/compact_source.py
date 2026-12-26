@@ -20,8 +20,9 @@ from .site_inventory import (
 from .source_ownership.receipt import capture_marked_archive_dispositions
 
 if TYPE_CHECKING:
-    from bijux_pollenomics.analysis.lra.materialization.models import SourceRow
-    from bijux_pollenomics.analysis.lra.materialization.reading import NeotomaEvidence
+    from bijux_pollenomics.evidence.source_custody import SourceRow
+
+    from .source_evidence import NeotomaEvidence
 
 COMPACT_SOURCE_SCHEMA = "neotoma-compact-source-authority.v1"
 COMPACT_INVENTORY_SCHEMA = "neotoma-compact-site-inventory.v1"
@@ -126,11 +127,8 @@ def read_compact_source_evidence(
     compact_path: Path, raw_root: Path, relational_root: Path
 ) -> CompactSourceEvidence:
     """Resolve source-owned detail without copying it into the compact inventory."""
-    from bijux_pollenomics.analysis.lra.materialization.reading import (
-        read_neotoma_evidence,
-    )
-
     from .lineage_owner import lineage_owner_scope
+    from .source_evidence import read_neotoma_evidence
 
     compact_bytes = read_regular_file(compact_path, max_bytes=512 * 1024 * 1024)
     snapshot = validate_compact_source(
