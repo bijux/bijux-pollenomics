@@ -112,6 +112,16 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
     assert {a.request.purpose for a in repeat[1].authorities} == {
         "swedish-repeat-dataset-review"
     }
+    joint, joint_refusals = module.materialize_public_chronology(
+        Evidence(), {1: (30,)}, **args, purpose="swedish-recent-age-cereal-review"
+    )
+    assert not joint_refusals
+    assert {a.request.purpose for a in joint[1].authorities} == {
+        "swedish-recent-age-cereal-review"
+    }
+    assert ("chronology", "derivative") in {
+        (a.request.data_class, a.request.use) for a in joint[1].authorities
+    }
 
     changed = site(True)
     changed_body = encode({"status": "success", "data": [{"site": changed}]})
@@ -255,3 +265,43 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         module.materialize_historical_chronology(
             Evidence(), {1: (30,)}, historical_records=tmp_path, purpose="public-export"
         )
+
+
+def test_historical_fallback_never_evades_current_review_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+    monkeypatch.setattr(
+        module,
+        "materialize_public_chronology",
+        lambda *_a, **_kw: (
+            {},
+            {
+                1: "review_decision_or_condition_refused",
+                2: "current_public_download_unavailable",
+                3: "selected_chronology_or_owner_changed",
+            },
+        ),
+    )
+
+    def historical(_evidence, targets, **_kwargs):
+        calls.append(targets)
+        return {}, {2: "historical_licence_or_source_unavailable"}
+
+    monkeypatch.setattr(module, "materialize_historical_chronology", historical)
+    _, refusals = module.materialize_selected_chronology(
+        object(),
+        {1: (10,), 2: (20,), 3: (30,)},
+        policy_bytes=b"",
+        capture_receipt_bytes=b"",
+        trusted_capture_sha256="",
+        public_responses={},
+        historical_records=tmp_path,
+        purpose="swedish-chronology-review",
+    )
+    assert calls == [{2: (20,)}]
+    assert refusals == {
+        1: "review_decision_or_condition_refused",
+        2: "historical_licence_or_source_unavailable",
+        3: "selected_chronology_or_owner_changed",
+    }

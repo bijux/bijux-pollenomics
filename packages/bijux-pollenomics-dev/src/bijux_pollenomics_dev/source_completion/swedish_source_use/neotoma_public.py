@@ -125,6 +125,7 @@ def materialize_public_observations(
         "swedish-count-balance",
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
+        "swedish-recent-age-cereal-review",
     }:
         raise ValueError("Public observation purpose is not supported")
     if (
@@ -272,6 +273,7 @@ def _materialize_checked(
         "swedish-count-balance",
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
+        "swedish-recent-age-cereal-review",
     }:
         scopes += (("counts", "derivative"), ("exports", "internal"))
     grants = tuple(
@@ -303,6 +305,7 @@ def _materialize_checked(
             "swedish-count-balance",
             "swedish-repeat-dataset-review",
             "swedish-counting-protocol-review",
+            "swedish-recent-age-cereal-review",
         }
         else (),
         load_source=lambda _source: public,

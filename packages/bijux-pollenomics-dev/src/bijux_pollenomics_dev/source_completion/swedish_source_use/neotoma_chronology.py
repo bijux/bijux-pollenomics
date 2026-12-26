@@ -142,7 +142,11 @@ def materialize_public_chronology(
     It excludes geography, unselected ages, public export, and scientific model
     selection; content hashes do not authenticate original acquisition.
     """
-    if purpose not in {"swedish-chronology-review", "swedish-repeat-dataset-review"}:
+    if purpose not in {
+        "swedish-chronology-review",
+        "swedish-repeat-dataset-review",
+        "swedish-recent-age-cereal-review",
+    }:
         raise ValueError("Chronology purpose is not supported")
     if not targets or any(
         type(k) is not int
@@ -478,3 +482,63 @@ def materialize_historical_chronology(
             refusals[target_id] = "historical_licence_or_source_invalid"
     evidence.assert_unchanged()
     return results, refusals
+
+
+def materialize_selected_chronology(
+    evidence: NeotomaEvidence,
+    targets: Mapping[int, tuple[int, ...]],
+    *,
+    policy_bytes: bytes,
+    capture_receipt_bytes: bytes,
+    trusted_capture_sha256: str,
+    public_responses: Mapping[int, bytes],
+    historical_records: Path,
+    purpose: str,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
+) -> tuple[dict[int, InternalResult], dict[int, str]]:
+    """Use reviewed historical editions only when the current capture is unavailable.
+
+    A reviewer or condition refusal, source mismatch, or malformed current
+    response is never bypassed through another source identity.
+    """
+    current, refusals = materialize_public_chronology(
+        evidence,
+        targets,
+        policy_bytes=policy_bytes,
+        capture_receipt_bytes=capture_receipt_bytes,
+        trusted_capture_sha256=trusted_capture_sha256,
+        public_responses=public_responses,
+        purpose=purpose,
+        reviewer_records=reviewer_records,
+        reviewer_context=reviewer_context,
+        verify_reviewer=verify_reviewer,
+    )
+    fallback = {
+        identity: targets[identity]
+        for identity, reason in refusals.items()
+        if reason
+        in {
+            "current_public_download_unavailable",
+            "source_or_public_capture_unavailable",
+        }
+    }
+    if fallback and purpose in {
+        "swedish-chronology-review",
+        "swedish-repeat-dataset-review",
+    }:
+        historical, historical_refusals = materialize_historical_chronology(
+            evidence,
+            fallback,
+            historical_records=historical_records,
+            purpose=purpose,
+            reviewer_records=reviewer_records,
+            reviewer_context=reviewer_context,
+            verify_reviewer=verify_reviewer,
+        )
+        for identity in fallback:
+            refusals.pop(identity)
+        current.update(historical)
+        refusals.update(historical_refusals)
+    return current, refusals
