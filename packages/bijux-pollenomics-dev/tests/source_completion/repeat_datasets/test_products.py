@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.source_completion.repeat_datasets import products
 
@@ -158,7 +159,7 @@ def test_replaced_authored_file_refuses_private_publication(
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     destination = artifacts / "review"
-    original = products.OwnedTreeWriter.write_bytes
+    original = OwnedTreeWriter.write_bytes
 
     def replace_leaf(writer: Any, relative: str, content: bytes) -> None:
         original(writer, relative, content)
@@ -167,7 +168,7 @@ def test_replaced_authored_file_refuses_private_publication(
             target.rename(destination / "original-decisions.csv")
             target.write_bytes(b"different source decision")
 
-    monkeypatch.setattr(products.OwnedTreeWriter, "write_bytes", replace_leaf)
+    monkeypatch.setattr(OwnedTreeWriter, "write_bytes", replace_leaf)
     monkeypatch.setattr(
         "bijux_pollenomics_dev.source_completion.repeat_datasets.products.subprocess.check_output",
         lambda *a, **k: "revision\n",
