@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.svar_population.replay import replay
 
 REPOSITORY = Path(__file__).resolve().parents[5]

@@ -246,7 +246,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 - [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/feature-census.json](feature-census.json) (SHA-256 `5ce50017af55e496ca391d34997ce5f182296f8e9db82ea20c118016d30ff0db`).
 
-- [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/screen-comparison.json](screen-comparison.json) (SHA-256 `5319767e609fb9918e52314506d4493d56629505040b891ebcb2632c3b6a9a9f`).
+- [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/screen-comparison.json](screen-comparison.json) (SHA-256 `1c3883a61761dbf759e1ccd84ada5ca8503ea74f5197c4dad83d4c9612ebd043`).
 
 - [Canonical scientific account: reports/science/source-cohorts.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/source-cohorts.md).
 

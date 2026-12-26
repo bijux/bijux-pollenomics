@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import argparse
+from hashlib import sha256
 import io
 import json
 import os
+from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 import tarfile
 import tempfile
-from hashlib import sha256
-from pathlib import Path, PurePosixPath
 from typing import TypedDict
 
 from bijux_pollenomics.analysis.fieldwork import candidate_accounting

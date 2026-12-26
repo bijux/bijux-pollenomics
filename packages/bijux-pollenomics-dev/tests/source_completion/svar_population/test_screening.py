@@ -3,6 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.svar_population.screening import (
     compare_screening,
 )
