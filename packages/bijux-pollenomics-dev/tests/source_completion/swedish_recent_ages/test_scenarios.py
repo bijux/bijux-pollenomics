@@ -12,6 +12,9 @@ from bijux_pollenomics_dev.source_completion.swedish_recent_ages.scenarios impor
 
 from .test_claims import claim
 
+ROSTER = frozenset({"0", "1", "2", "3"})
+
+
 def _entries() -> list[tuple[dict[str, Any], dict[str, Any]]]:
     owner = {
         "site_id": "site",
@@ -58,7 +61,11 @@ def _model() -> dict[str, object]:
 
 def test_shared_shift_moves_boundary_without_selecting_chronology() -> None:
     result = uniform_shift_scenario(
-        _entries(), model=_model(), shift=Fraction(26), edges=EDGES
+        _entries(),
+        model=_model(),
+        expected_sample_ids=ROSTER,
+        shift=Fraction(26),
+        edges=EDGES,
     )
     rows = result["samples"]
     assert [row["original_point_bp"] for row in rows] == ["19", "74", "130", "185"]
@@ -72,31 +79,71 @@ def test_shared_shift_moves_boundary_without_selecting_chronology() -> None:
         and result["plausibility"] == "not_assessed"
     )
     assert result == uniform_shift_scenario(
-        _entries()[::-1], model=_model(), shift=Fraction(26), edges=EDGES
+        _entries()[::-1],
+        model=_model(),
+        expected_sample_ids=ROSTER,
+        shift=Fraction(26),
+        edges=EDGES,
     )
 
 
 def test_mixed_owners_or_unqualified_shift_are_refused() -> None:
+    with pytest.raises(ValueError, match="roster differs"):
+        uniform_shift_scenario(
+            _entries()[:-1],
+            model=_model(),
+            expected_sample_ids=ROSTER,
+            shift=Fraction(26),
+            edges=EDGES,
+        )
     entries = _entries()
     entries[0][1]["chronology_id"] = "other"
     with pytest.raises(ValueError, match="owner"):
-        uniform_shift_scenario(entries, model=_model(), shift=Fraction(26), edges=EDGES)
+        uniform_shift_scenario(
+            entries,
+            model=_model(),
+            expected_sample_ids=ROSTER,
+            shift=Fraction(26),
+            edges=EDGES,
+        )
     with pytest.raises(ValueError, match="25 ordered"):
         uniform_shift_scenario(
-            _entries(), model=_model(), shift=Fraction(26), edges=(0, 100)
+            _entries(),
+            model=_model(),
+            expected_sample_ids=ROSTER,
+            shift=Fraction(26),
+            edges=(0, 100),
         )
     model = _model()
     model["source_payload"] = {"chronologyid": True}
     with pytest.raises(ValueError, match="model"):
-        uniform_shift_scenario(_entries(), model=model, shift=Fraction(26), edges=EDGES)
+        uniform_shift_scenario(
+            _entries(),
+            model=model,
+            expected_sample_ids=ROSTER,
+            shift=Fraction(26),
+            edges=EDGES,
+        )
     entries = _entries()
     entries[0][0]["source_depth"] = 999
     with pytest.raises(ValueError, match="depth"):
-        uniform_shift_scenario(entries, model=_model(), shift=Fraction(26), edges=EDGES)
+        uniform_shift_scenario(
+            entries,
+            model=_model(),
+            expected_sample_ids=ROSTER,
+            shift=Fraction(26),
+            edges=EDGES,
+        )
     entries = _entries()
     entries[0][1]["source_payload"]["chronologyid"] = True
     with pytest.raises(ValueError, match="owner"):
-        uniform_shift_scenario(entries, model=_model(), shift=Fraction(26), edges=EDGES)
+        uniform_shift_scenario(
+            entries,
+            model=_model(),
+            expected_sample_ids=ROSTER,
+            shift=Fraction(26),
+            edges=EDGES,
+        )
 
 
 def test_uniform_shift_preserves_source_interval_without_trimming() -> None:
@@ -107,7 +154,11 @@ def test_uniform_shift_preserves_source_interval_without_trimming() -> None:
     for key in with_bounds:
         original[key] = with_bounds[key]
     result = uniform_shift_scenario(
-        entries, model=_model(), shift=Fraction(26), edges=EDGES
+        entries,
+        model=_model(),
+        expected_sample_ids=ROSTER,
+        shift=Fraction(26),
+        edges=EDGES,
     )
     assert result["samples"][0]["original_interval_bp"] == ["-26", "82"]
     assert result["samples"][0]["shifted_interval_bp"] == ["0", "108"]

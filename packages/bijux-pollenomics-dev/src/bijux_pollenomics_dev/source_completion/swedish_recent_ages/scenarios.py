@@ -33,6 +33,7 @@ def uniform_shift_scenario(
     entries: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]],
     *,
     model: Mapping[str, Any],
+    expected_sample_ids: frozenset[str],
     shift: Fraction,
     edges: tuple[int, ...],
 ) -> dict[str, Any]:
@@ -59,6 +60,9 @@ def uniform_shift_scenario(
         or unit_id.removeprefix("neotoma:collection-unit:").startswith("0")
         or chronology_id
         != f"neotoma:chronology:{unit_id.removeprefix('neotoma:collection-unit:')}:{model_payload['chronologyid']}"
+        or not isinstance(expected_sample_ids, frozenset)
+        or not expected_sample_ids
+        or any(not isinstance(value, str) or not value for value in expected_sample_ids)
         or not isinstance(shift, Fraction)
         or len(edges) != 26
         or any(type(edge) is not int for edge in edges)
@@ -128,11 +132,14 @@ def uniform_shift_scenario(
         ordered.append((depth, sid, point, shifted, bounds))
     if not ordered:
         raise ValueError("A source model requires at least one sample")
+    if frozenset(seen) != expected_sample_ids:
+        raise ValueError("Scenario sample roster differs from the source model")
     ordered.sort(key=lambda row: (row[0], row[1]))
     return {
         "chronology_id": chronology_id,
         "shift_bp": str(shift),
         "shift_scope": "one_uniform_mathematical_offset_for_all_source_points",
+        "window_edges_bp": list(edges),
         "plausibility": "not_assessed",
         "chronology_selected": False,
         "scientific_admission": False,
