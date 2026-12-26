@@ -22,7 +22,7 @@ from bijux_pollenomics.collection.sources.rootsi import normalize_rootsi_site_me
 from bijux_pollenomics.collection.sources.rootsi.cells import read_rootsi_cell_review
 from bijux_pollenomics.core.filesystem import read_regular_file
 
-from ..rootsi_landclim_overlap import verify_candidate_inputs
+from ..rootsi_landclim_overlap import EXPECTED_CANDIDATE_SHA256, verify_candidate_inputs
 from ..swedish_register.coverage import coverage
 from .claims import claim_graph
 from .roster import bridge_rows, country_table
@@ -219,6 +219,8 @@ def collect(
         "country_table": country_table(bridge),
         "counts": counts,
         "source_sha256": dict(PINS),
+        "candidate_closure_sha256": dict(EXPECTED_CANDIDATE_SHA256),
+        "native_workbook_sha256": {row.workbook: row.workbook_sha256 for row in native},
         "register_sha256": register_sha256,
         "register_metadata": metadata,
         "register_support": register_support,

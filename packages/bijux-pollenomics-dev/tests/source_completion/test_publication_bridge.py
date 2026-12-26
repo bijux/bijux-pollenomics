@@ -174,7 +174,7 @@ def test_missing_count_is_not_zero_and_both_unmatched_sets_survive() -> None:
     assert summary["rootsi_known_count_rows"] == 1
     assert summary["rootsi_missing_count_rows"] == 1
     assert summary["publication_only_rows"] == summary["rootsi_only_rows"] == 1
-    assert rows[0]["claim_difference"] == 0
+    assert rows[0]["claim_difference"] is None
     assert rows[-1]["rootsi_sample_claim"] is None
     assert rows[-1]["claim_difference"] is None
     publication_only = next(
@@ -186,6 +186,27 @@ def test_missing_count_is_not_zero_and_both_unmatched_sets_survive() -> None:
         == 2
     )
     assert rows[-1]["physical_core_equivalence_admitted"] is False
+
+
+def test_eke_claims_are_not_a_comparable_count_difference() -> None:
+    """EKE42 and25 remain separate source claims without common count-domain evidence."""
+    publication, crosses, roots, bridge = graph_inputs()
+    publication[0]["publication_sample_count_raw"] = "42"
+    bridge[0]["reported_sample_count_raw"] = "42"
+    bridge[0]["reported_sample_claim"] = 42
+    crosses[0]["rootsi_sample_count_claim"] = "25"
+    from dataclasses import replace
+
+    roots = (replace(roots[0], sample_count_claim=25), roots[1])
+    rows, _ = claim_graph(publication, crosses, roots, bridge, {}, {})
+    assert rows[0]["candidate_relation"] == "unique_reciprocal_metadata_candidate"
+    assert rows[0]["publication_sample_claim"] == 42
+    assert rows[0]["rootsi_sample_claim"] == 25
+    assert rows[0]["claim_difference"] is None
+    assert (
+        rows[0]["difference_scope"]
+        == "refused_same_core_count_and_endpoint_definitions_unverified"
+    )
 
 
 def test_competing_graph_edges_are_retained_without_count_difference() -> None:

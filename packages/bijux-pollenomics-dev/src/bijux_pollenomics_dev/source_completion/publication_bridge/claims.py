@@ -22,8 +22,9 @@ def claim_graph(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Retain every candidate edge and both unmatched populations.
 
-    A count difference is emitted only on a unique reciprocal metadata edge.
-    It compares reported claims, never independently recovered observations.
+    Reciprocal metadata candidates do not establish a common physical core,
+    count definition or endpoint population. Preserve both claims without
+    computing a difference until that separate evidence is authenticated.
     """
     if any(
         type(row["publication_worksheet_row"]) is not int
@@ -176,11 +177,15 @@ def claim_graph(
                     else "ambiguous_metadata_candidates"
                     if links
                     else "publication_only",
-                    "claim_difference": source_claim - root_claim
-                    if unique and source_claim is not None and root_claim is not None
-                    else None,
-                    "difference_scope": "reported_claims_on_metadata_edge_not_authenticated_same_core",
+                    "claim_difference": None,
+                    "difference_scope": "refused_same_core_count_and_endpoint_definitions_unverified",
                     "workbook_member": cross["typed_workbook_member"]
+                    if cross
+                    else None,
+                    "workbook_sha256": cross.get("typed_workbook_sha256")
+                    if cross
+                    else None,
+                    "workbook_bytes": cross.get("typed_workbook_bytes")
                     if cross
                     else None,
                     "workbook_state": availability.get(
@@ -226,6 +231,8 @@ def claim_graph(
                 "claim_difference": None,
                 "difference_scope": "not_comparable_without_candidate",
                 "workbook_member": crosses[r]["typed_workbook_member"],
+                "workbook_sha256": crosses[r].get("typed_workbook_sha256"),
+                "workbook_bytes": crosses[r].get("typed_workbook_bytes"),
                 "workbook_state": availability.get(
                     crosses[r]["typed_workbook_member"], "no_workbook_claim"
                 ),
