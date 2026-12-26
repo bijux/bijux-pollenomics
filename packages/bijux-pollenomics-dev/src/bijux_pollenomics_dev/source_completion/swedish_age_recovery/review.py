@@ -113,6 +113,8 @@ def review_chronology_gaps(
             if row.get("comparability_status") == "comparable"
         )
         comparable_claim_counts[str(len(comparable))] += 1
+        if comparable:
+            site_counts[site_id]["comparable_age_samples"] += 1
         if len(comparable) > 1:
             site_counts[site_id]["multiple_comparable_claim_samples"] += 1
         declared = decision.get("owned_comparable_age_claim_ids")
@@ -187,6 +189,7 @@ def review_chronology_gaps(
                 "screen_refused": refused,
                 "screen_total": candidate + refused,
                 "site_loss": loss,
+                "comparable_age_samples": counts["comparable_age_samples"],
                 "multiple_comparable_claim_samples": counts[
                     "multiple_comparable_claim_samples"
                 ],
@@ -198,6 +201,18 @@ def review_chronology_gaps(
         {
             "samples_before_screen": len(swedish_source),
             "sites_before_screen": len(sites),
+            "samples_with_comparable_source_age": sum(
+                count
+                for number, count in comparable_claim_counts.items()
+                if number != "0"
+            ),
+            "samples_without_comparable_source_age": comparable_claim_counts["0"],
+            "sites_with_comparable_source_age": sum(
+                counts["comparable_age_samples"] > 0 for counts in site_counts.values()
+            ),
+            "sites_without_comparable_source_age": sum(
+                counts["comparable_age_samples"] == 0 for counts in site_counts.values()
+            ),
             "sites_with_multiple_comparable_claims": sum(
                 counts["multiple_comparable_claim_samples"] > 0
                 for counts in site_counts.values()

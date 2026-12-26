@@ -163,3 +163,24 @@ def test_multiple_comparable_claims_remain_attributed_to_source_site() -> None:
     assert review.summary["comparable_claim_counts"]["2"] == 1
     site = next(row for row in review.sites if row["site_id"] == "mixed")
     assert site["multiple_comparable_claim_samples"] == 1
+
+
+def test_age_only_counts_remain_distinct_from_combined_screen() -> None:
+    samples, decisions, claims = fixture()
+    decisions[2]["screen_status"] = "refused"
+    decisions[2]["reason_codes"] = ["no_numeric_count_candidate"]
+    decisions[2]["count_candidate_observations"] = 0
+    review = review_chronology_gaps(samples, decisions, claims)
+    assert review.summary["samples_before_screen"] == 4
+    assert review.summary["samples_with_comparable_source_age"] == 2
+    assert review.summary["samples_without_comparable_source_age"] == 2
+    assert review.summary["sites_with_comparable_source_age"] == 2
+    assert review.summary["sites_without_comparable_source_age"] == 1
+    assert review.summary["samples_screen_candidates"] == 1
+    assert review.summary["site_loss_counts"]["complete"] == 2
+    assert (
+        next(row for row in review.sites if row["site_id"] == "mixed")[
+            "comparable_age_samples"
+        ]
+        == 1
+    )
