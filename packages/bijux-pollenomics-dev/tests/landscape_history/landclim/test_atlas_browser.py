@@ -45,13 +45,17 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
           const before=d.getElementById('support').textContent, headline=d.getElementById('headline').textContent, caption=d.getElementById('review-caption').textContent;
           q.value='high';change(q);
           const after=d.getElementById('support').textContent, filtered=d.getElementById('selection').textContent;
+          p.value='700';m.value='change';q.value='all';change(p);g.value='1178';d.getElementById('show-grid').click();
+          const mixedBefore=d.getElementById('selection').textContent;
+          q.value='high';change(q);const mixedAfter=d.getElementById('selection').textContent;
+          const mixedHidden=!d.querySelector('[aria-label^="Grid 1178,"]');
           p.value='7700';change(p);
           const olderPartial=d.getElementById('comparison').textContent;
           const marker=d.createElement('pre');marker.id='atlas-probe';marker.textContent=JSON.stringify({
             older,younger,pangaea,colocated,zero,history,missing,before,after,filtered,headline,
             headlineAfter:d.getElementById('headline').textContent, caption, captionAfter:d.getElementById('review-caption').textContent, figure:d.getElementById('review-figure').getAttribute('src'),
             outside:!!d.querySelector('[aria-label="Source site Kassjön"]'),
-            olderPartial, periodCount:p.options.length});d.body.append(marker);
+            olderPartial, mixedBefore,mixedAfter,mixedHidden, periodCount:p.options.length});d.body.append(marker);
         });</script>"""
         index.write_text(index.read_text().replace("</body>", probe + "</body>"))
         result = subprocess.run(
@@ -88,6 +92,8 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
         assert seen["headline"] == seen["headlineAfter"]
         assert "21 cells" in seen["caption"] and "11 cells" in seen["captionAfter"]
         assert seen["figure"] == "review-figures-high-quality.svg"
+        assert "percentage points" in seen["mixedBefore"]
+        assert "outside" in seen["mixedAfter"] and seen["mixedHidden"]
         assert seen["outside"] and seen["periodCount"] == 25
         assert (
             "7700–8200 BP" in seen["olderPartial"]
