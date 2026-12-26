@@ -17,6 +17,8 @@ preserves earlier website citations.
 
 The [frozen Swedish source-register account](../source-relations/neotoma/swedish-source-register/README.md) describes the bounded input frame and private reproduction route.
 
+The [publication sequence and grid-selection account](../source-relations/landclim/swedish-publication-bridge/README.md) retains both country-membership differences, sample-claim accounting and unresolved source identities, with a private reproduction route.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
