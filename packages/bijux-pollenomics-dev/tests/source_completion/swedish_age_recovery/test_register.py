@@ -69,8 +69,7 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
             return self.rows
 
     table = Table()
-    monkeypatch.setattr(register.pq, "read_table", lambda *_: table)
-    monkeypatch.setattr(register, "coverage", lambda _: None)
+    monkeypatch.setattr(register, "_load_register", lambda _: table)
     path = tmp_path / "register.parquet"
     path.write_bytes(b"register")
     digest = sha256(b"register").hexdigest()

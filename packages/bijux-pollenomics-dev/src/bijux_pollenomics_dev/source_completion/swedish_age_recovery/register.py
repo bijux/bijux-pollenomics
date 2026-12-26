@@ -4,14 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+from importlib import import_module
 import io
 import json
 from pathlib import Path
-
-import pyarrow.parquet as pq  # type: ignore[import-untyped]
+from typing import Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file
-from bijux_pollenomics_dev.source_completion.swedish_register.coverage import coverage
 
 from .source import CapturedRecoveryReview
 
@@ -24,6 +23,17 @@ class RegisterBinding:
     total_registered_samples: int
     assigned_swedish_samples: int
     other_registered_samples: int
+
+
+def _load_register(raw: bytes) -> Any:
+    """Load the optional register dependency only for this producer."""
+    from bijux_pollenomics_dev.source_completion.swedish_register.coverage import (
+        coverage,
+    )
+
+    table = import_module("pyarrow.parquet").read_table(io.BytesIO(raw))
+    coverage(table)
+    return table
 
 
 def bind_register(
@@ -42,8 +52,7 @@ def bind_register(
     raw = read_regular_file(path, max_bytes=128 * 1024 * 1024)
     if hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("Register differs from its expected identity")
-    table = pq.read_table(io.BytesIO(raw))
-    coverage(table)
+    table = _load_register(raw)
     provenance = json.loads((table.schema.metadata or {})[b"bijux.source_register"])
     if (
         provenance.get("source_snapshot") != captured.source_snapshot_id
