@@ -1,108 +1,472 @@
 {
   "additional_candidates": [
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-conditional-love/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "three abundance-density ratios are scenarios, not independent experiments or probabilities",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "conditional local two-taxon inversion",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "conditional fixed-N multinomial counting with shared PPE; count\u2013PPE cross-covariance is assumed zero",
-      "scientific_uncertainty": "chronology, radius, mask and model assumptions are not included in delta standard errors"
+      "scientific_uncertainty": "chronology, radius, mask and model assumptions are not included in delta standard errors",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-depositional-context/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "retained three-dataset point-age bins are a bounded source population",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "native sample co-detection accounting",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "not assessed for the retained co-detection accounting",
-      "scientific_uncertainty": "pooled positivity is distinct from a reported same-sample witness"
+      "scientific_uncertainty": "pooled positivity is distinct from a reported same-sample witness",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "older-bin persistence and spatial predictions use matched available site bins",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "retrospective pollen persistence comparison",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "no uncertainty interval is estimated from the three sites",
-      "scientific_uncertainty": "exposed inputs and outcomes do not establish prospective predictive skill"
+      "scientific_uncertainty": "exposed inputs and outcomes do not establish prospective predictive skill",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "five profiles and two grouping rules reuse 21 target windows; 210 scores are not independent observations",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "source-group-withheld forward-pollen development",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "empirical interval coverage is not established",
-      "scientific_uncertainty": "chronology intervals, basin geometry and PPE transfer are not validated"
+      "scientific_uncertainty": "chronology intervals, basin geometry and PPE transfer are not validated",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "native chronology alternatives are not weighted by probability or ranked by accuracy",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "same-core alternative chronology contrasts",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "original paired standard errors remain unavailable without cross-chronology covariance; a separate per-sample scenario is conditional",
-      "scientific_uncertainty": "the comparison supplies neither chronology probabilities nor an age-error posterior"
+      "scientific_uncertainty": "the comparison supplies neither chronology probabilities nor an age-error posterior",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "finite radius and wind alternatives are not a joint uncertainty posterior",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "conditional common-panel regional estimates",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "fixed-panel multinomial and shared PPE covariances are conditional; empirical coverage and cross-window covariance are not established",
-      "scientific_uncertainty": "grid association, chronology, basin radius and transport remain assumptions"
+      "scientific_uncertainty": "grid association, chronology, basin radius and transport remain assumptions",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "radius and wind alternatives are sensitivity scenarios, not empirical interval coverage",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "conditional lake-panel regional estimates",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "fixed-total multinomial counts and diagonal PPE covariance are assumptions; cross-window covariance is not supplied",
-      "scientific_uncertainty": "chronology, physical geometry and model transfer remain conditional"
+      "scientific_uncertainty": "chronology, physical geometry and model transfer remain conditional",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "zero-fill and generic-to-specific mappings are explicit unweighted hypotheses",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "conditional taxon and parameter-transfer scenarios",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "conditional delta standard errors omit taxonomy, sparse reporting, chronology and basin uncertainty",
-      "scientific_uncertainty": "all 267 retained point ages lack raw bounds; taxonomic transfer and source-use review remain open"
+      "scientific_uncertainty": "all 267 retained point ages lack raw bounds; taxonomic transfer and source-use review remain open",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "static basin alternatives are sensitivities, not probability intervals",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "static-basin reconstruction scenarios",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "conditional counting variance and assumed PPE covariance exclude chronology and geometry uncertainty",
-      "scientific_uncertainty": "historical core identity, basin geometry and transport remain conditional"
+      "scientific_uncertainty": "historical core identity, basin geometry and transport remain conditional",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/landclim/swedish-publication-bridge/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/swedish-count-balance/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/swedish-source-register/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/swedish-source-use/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/nordic-pollen-study.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/agricultural-indicators/README.md",
+      "membership": "declared_related_path_discovery",
       "model_scenarios": "latitude bands and retained modeled grids define represented support",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "documented_account_limits_only",
       "result_class": "regional modeled agricultural indicators",
       "rounding": "not_yet_assessed",
       "sampling_uncertainty": "spatial minima and maxima across grids are not confidence or prediction intervals",
-      "scientific_uncertainty": "indicator taxa do not measure pasture area, grazing intensity or agricultural land use"
+      "scientific_uncertainty": "indicator taxa do not measure pasture area, grazing intensity or agricultural land use",
+      "total_scientific_error_interval": null
+    }
+  ],
+  "candidate_acceptance_rule": {
+    "empirical_assessment": "not_performed_no_matched_reference_or_adopted_protocol_supplied",
+    "near_zero_control": {
+      "percentage_points": {
+        "absolute_error_percentage_points": "1/100",
+        "candidate_limit": "10",
+        "conditional_error_bounds": null,
+        "convention": "percentage_points",
+        "estimate_percent": "1/50",
+        "evaluation_status": "withheld",
+        "metric": "absolute_percentage_point_error",
+        "model_accuracy_established": false,
+        "point_comparison_within_limit": true,
+        "predeclared": false,
+        "reference_percent": "1/100",
+        "reference_uncertainty_pp": null,
+        "relative_error_percent": "100",
+        "scientific_error_status": "unquantified_not_replaced_by_display_or_numerical_bounds",
+        "support_authentication": "caller_declared_not_independently_reviewed",
+        "support_declaration": {
+          "component": "cereal cover",
+          "scientific_purpose": "explain a provisional error convention before model evaluation",
+          "spatial_support": "synthetic matched footprint",
+          "temporal_support": "synthetic matched period"
+        },
+        "total_scientific_error_interval": null,
+        "unresolved": [
+          "evaluation_rule_not_prospectively_fixed",
+          "reference_uncertainty_unquantified"
+        ]
+      },
+      "relative_percent": {
+        "absolute_error_percentage_points": "1/100",
+        "candidate_limit": "10",
+        "conditional_error_bounds": null,
+        "convention": "relative_percent",
+        "estimate_percent": "1/50",
+        "evaluation_status": "withheld",
+        "metric": "relative_percent_error",
+        "model_accuracy_established": false,
+        "point_comparison_within_limit": false,
+        "predeclared": false,
+        "reference_percent": "1/100",
+        "reference_uncertainty_pp": null,
+        "relative_error_percent": "100",
+        "scientific_error_status": "unquantified_not_replaced_by_display_or_numerical_bounds",
+        "support_authentication": "caller_declared_not_independently_reviewed",
+        "support_declaration": {
+          "component": "cereal cover",
+          "scientific_purpose": "explain a provisional error convention before model evaluation",
+          "spatial_support": "synthetic matched footprint",
+          "temporal_support": "synthetic matched period"
+        },
+        "total_scientific_error_interval": null,
+        "unresolved": [
+          "evaluation_rule_not_prospectively_fixed",
+          "reference_uncertainty_unquantified"
+        ]
+      }
+    },
+    "proposal": {
+      "adopted_evaluation_protocol": false,
+      "pollen_loss_threshold": false,
+      "provenance": "retained user research clarification; provisional acceptance guidance, not measured accuracy",
+      "unit": "percentage_points_of_reconstructed_cover",
+      "value": "10"
+    },
+    "required_before_evaluation": [
+      "prospectively_fixed_metric_and_rule",
+      "named_component_and_scientific_purpose",
+      "matched_location_period_categories_and_footprint",
+      "qualified_reference_uncertainty_and_model_uncertainty_account",
+      "reviewed_applicability_not_selected_after_viewing_performance"
+    ],
+    "schema": "swedish-candidate-cover-error.v1",
+    "unavailable_reference_control": {
+      "absolute_error_percentage_points": null,
+      "candidate_limit": "10",
+      "conditional_error_bounds": null,
+      "convention": "percentage_points",
+      "estimate_percent": "42",
+      "evaluation_status": "withheld",
+      "metric": "absolute_percentage_point_error",
+      "model_accuracy_established": false,
+      "point_comparison_within_limit": null,
+      "predeclared": false,
+      "reference_percent": null,
+      "reference_uncertainty_pp": null,
+      "relative_error_percent": null,
+      "scientific_error_status": "unquantified_not_replaced_by_display_or_numerical_bounds",
+      "support_authentication": "caller_declared_not_independently_reviewed",
+      "support_declaration": {
+        "component": "cereal cover",
+        "scientific_purpose": "explain a provisional error convention before model evaluation",
+        "spatial_support": "synthetic matched footprint",
+        "temporal_support": "synthetic matched period"
+      },
+      "total_scientific_error_interval": null,
+      "unresolved": [
+        "reference_unavailable",
+        "evaluation_rule_not_prospectively_fixed",
+        "reference_uncertainty_unquantified"
+      ]
+    },
+    "zero_reference_control": {
+      "absolute_error_percentage_points": "1",
+      "candidate_limit": "10",
+      "conditional_error_bounds": null,
+      "convention": "relative_percent",
+      "estimate_percent": "1",
+      "evaluation_status": "withheld",
+      "metric": "relative_percent_error",
+      "model_accuracy_established": false,
+      "point_comparison_within_limit": null,
+      "predeclared": false,
+      "reference_percent": "0",
+      "reference_uncertainty_pp": null,
+      "relative_error_percent": null,
+      "scientific_error_status": "unquantified_not_replaced_by_display_or_numerical_bounds",
+      "support_authentication": "caller_declared_not_independently_reviewed",
+      "support_declaration": {
+        "component": "cereal cover",
+        "scientific_purpose": "explain a provisional error convention before model evaluation",
+        "spatial_support": "synthetic matched footprint",
+        "temporal_support": "synthetic matched period"
+      },
+      "total_scientific_error_interval": null,
+      "unresolved": [
+        "evaluation_rule_not_prospectively_fixed",
+        "reference_uncertainty_unquantified",
+        "relative_error_undefined_at_zero_reference_support"
+      ]
+    }
+  },
+  "coverage": {
+    "declared_numerical_result_classes": 14,
+    "indexed_source_evidence_accounts": 3,
+    "pollen_parent_targets": 10,
+    "results_index_targets": 17,
+    "uncovered_pollen_parent_targets": []
+  },
+  "indexed_evidence_accounts": [
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md",
+      "evidence_scope": "repeat-source identity and comparison evidence",
+      "index_label": "Swedish repeat-dataset source review",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md",
+      "evidence_scope": "conditional counting-protocol evidence",
+      "index_label": "Swedish pollen counting protocols and controlled detection",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md",
+      "evidence_scope": "chronology source-gap and conditional recovery evidence",
+      "index_label": "Swedish chronology evidence recovery",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
     }
   ],
   "indexed_results": [
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/README.md",
       "index_label": "Five latitude bands and regional histories",
       "model_scenarios": "alternative latitude bands and changing cell support are not probabilistic samples",
@@ -111,9 +475,13 @@
       "result_class": "regional modeled vegetation histories",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "spatial minima and maxima are not confidence or prediction intervals",
-      "scientific_uncertainty": "joint covariance and matched independent observations remain unavailable"
+      "scientific_uncertainty": "joint covariance and matched independent observations remain unavailable",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/represented-cells/README.md",
       "index_label": "Matched represented-cell comparison",
       "model_scenarios": "fixed, endpoint and both-high rosters are alternative represented-support cohorts",
@@ -122,9 +490,13 @@
       "result_class": "represented-cell contrasts",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "not quantified in this account",
-      "scientific_uncertainty": "source-age uncertainty and matched independent observations remain unestablished"
+      "scientific_uncertainty": "source-age uncertainty and matched independent observations remain unestablished",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/country-allocation/README.md",
       "index_label": "Country-boundary allocation ranges",
       "model_scenarios": "older and younger within-cell allocations vary independently; marginal extrema are not jointly asserted",
@@ -133,9 +505,13 @@
       "result_class": "country-intersection allocation bounds",
       "rounding": "reported range endpoints are rounded outward; source rounding is not quantified",
       "sampling_uncertainty": "allocation ranges are not sampling intervals",
-      "scientific_uncertainty": "source and boundary uncertainty are not quantified"
+      "scientific_uncertainty": "source and boundary uncertainty are not quantified",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/atlas/README.md",
       "index_label": "Interactive grid and site atlas",
       "model_scenarios": "fixed and high-quality cohorts are support alternatives, not probability-weighted draws",
@@ -144,9 +520,13 @@
       "result_class": "modeled grid and site atlas",
       "rounding": "the atlas uses unrounded modeled caption inputs; display rounding is not assessed here",
       "sampling_uncertainty": "not assessed by the atlas account",
-      "scientific_uncertainty": "site identity, local fits and external model matches remain unresolved"
+      "scientific_uncertainty": "site identity, local fits and external model matches remain unresolved",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/cell-histories/README.md",
       "index_label": "Published individual-cell histories",
       "model_scenarios": "the catalogue-label screen is conditional and does not identify historical participation",
@@ -155,9 +535,13 @@
       "result_class": "individual modeled cell histories",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "not quantified in this account",
-      "scientific_uncertainty": "chronology, within-cell allocation and model uncertainty are unresolved"
+      "scientific_uncertainty": "chronology, within-cell allocation and model uncertainty are unresolved",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/joint-directions/README.md",
       "index_label": "Paired open-land and cereal directions",
       "model_scenarios": "small-change threshold is an unweighted sensitivity",
@@ -166,9 +550,13 @@
       "result_class": "paired component directions",
       "rounding": "0.001 percentage-point small-change threshold is a scenario, not source precision",
       "sampling_uncertainty": "joint endpoint and component uncertainty is unavailable",
-      "scientific_uncertainty": "independent matched vegetation evidence is unavailable"
+      "scientific_uncertainty": "independent matched vegetation evidence is unavailable",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/kk10-native/README.md",
       "index_label": "Original KK10 native scenario",
       "model_scenarios": "point-label means and the land-fraction example use explicitly declared conventions",
@@ -177,9 +565,13 @@
       "result_class": "native land-use source values",
       "rounding": "packed int16 values use a float32 scale near 0.0001; the account does not bound original source rounding",
       "sampling_uncertainty": "the source is one scenario and does not supply an ensemble spread",
-      "scientific_uncertainty": "datum, historical land mask and interval meaning remain unqualified"
+      "scientific_uncertainty": "datum, historical land mask and interval meaning remain unqualified",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/temporal-support/README.md",
       "index_label": "Temporal support and losses",
       "model_scenarios": "interpolation and missing-exposure controls are synthetic assumptions, not admitted HYDE values",
@@ -188,9 +580,13 @@
       "result_class": "time-support and source values",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "not assessed for the time-label inventory",
-      "scientific_uncertainty": "point-label interval semantics and HYDE calendar and identity remain unresolved"
+      "scientific_uncertainty": "point-label interval semantics and HYDE calendar and identity remain unresolved",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/spatial-support/README.md",
       "index_label": "Native spatial support",
       "model_scenarios": "inferred native edges and administrative intersections are conditional geometry assumptions",
@@ -199,9 +595,13 @@
       "result_class": "native spatial support balances",
       "rounding": "source rounding is not quantified in this account",
       "sampling_uncertainty": "not assessed for the spatial balance",
-      "scientific_uncertainty": "native datum, shoreline and terrestrial mask remain unqualified"
+      "scientific_uncertainty": "native datum, shoreline and terrestrial mask remain unqualified",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/land-use-comparison/README.md",
       "index_label": "Pollen and land-use comparison support",
       "model_scenarios": "all cross-source numerical comparisons are withheld; the 25-grid contrast is pollen-only",
@@ -210,9 +610,13 @@
       "result_class": "pollen and land-use comparison support",
       "rounding": "the displayed pollen-only change is rounded; a source-rounding bound is not reported",
       "sampling_uncertainty": "not quantified for the pollen-only contrast",
-      "scientific_uncertainty": "joint scientific uncertainty, independent evidence and a common estimand remain unavailable"
+      "scientific_uncertainty": "joint scientific uncertainty, independent evidence and a common estimand remain unavailable",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/contrast-calendar/README.md",
       "index_label": "Published-window contrast calendar",
       "model_scenarios": "fixed and endpoint rosters and the illustrative 1750 CE boundary are declared alternatives",
@@ -221,9 +625,13 @@
       "result_class": "published-window contrasts",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "joint temporal uncertainty is unresolved",
-      "scientific_uncertainty": "source sample identities, collection dates and age bounds are not established for the comparison"
+      "scientific_uncertainty": "source sample identities, collection dates and age bounds are not established for the comparison",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "common endpoint/component rounding witnesses; no independent marginal-extrema combination",
       "entrypoint": "reports/science/swedish-landscape-history/component-change/README.md",
       "index_label": "Recent cereal and non-cereal component changes",
       "model_scenarios": "unweighted cohort and omission sensitivities",
@@ -232,9 +640,13 @@
       "result_class": "modeled component changes",
       "rounding": "see precision-inventory.json; physical-boundary cases use exact rational feasibility",
       "sampling_uncertainty": "unavailable for the component summaries",
-      "scientific_uncertainty": "unquantified"
+      "scientific_uncertainty": "unquantified",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
       "index_label": "Source-qualified regional operator comparison",
       "model_scenarios": "one-percent weight boxes are deterministic sensitivities, not empirical intervals",
@@ -243,9 +655,13 @@
       "result_class": "regional operator comparison",
       "rounding": "the retained rounded host table is compared within 0.000501 percentage points",
       "sampling_uncertainty": "not assessed by the arithmetic comparison",
-      "scientific_uncertainty": "chronology, physical transport and ecological applicability remain conditional"
+      "scientific_uncertainty": "chronology, physical transport and ecological applicability remain conditional",
+      "total_scientific_error_interval": null
     },
     {
+      "account_kind": "declared_numerical_result",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/turnover/README.md",
       "index_label": "Modeled cover turnover",
       "model_scenarios": "fixed represented-cell support and five source-defined groups are conditional",
@@ -254,30 +670,97 @@
       "result_class": "modeled cover turnover",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "no uncertainty interval is inferred",
-      "scientific_uncertainty": "joint uncertainty and independent vegetation observations are unavailable"
+      "scientific_uncertainty": "joint uncertainty and independent vegetation observations are unavailable",
+      "total_scientific_error_interval": null
     }
   ],
-  "limitation": "An unassessed term is not evidence that an uncertainty component is absent, zero or unquantifiable.",
+  "limitation": "An unassessed term is not absent or zero. Numerical display witnesses do not replace missing scientific terms or validate an empirical three-source classifier.",
+  "numerical_controls": {
+    "adjacent_rounding_control": {
+      "binary_residual": "0",
+      "captured_binary_input": "1",
+      "exact_input": "9007199254740993/9007199254740992",
+      "exact_residual": "1/9007199254740992",
+      "interpretation": "binary rounding at the margin can erase a nonzero residual"
+    },
+    "empirical_three_source_classification": {
+      "consequence": "synthetic controls and one-source partition checks do not certify an empirical three-source decision",
+      "missing": [
+        "admitted matched spatial temporal component support across three sources",
+        "a justified common classifier and its dependency/error assumptions",
+        "qualified uncertainty for all material scientific terms"
+      ],
+      "status": "unavailable"
+    },
+    "operational_partition": {
+      "cereal_share_non_tree_percent": 100.0,
+      "checker_passed": true,
+      "independent_checker": "partition_check.check_classification",
+      "producer": "classification.classify_means",
+      "scope": "exact-binary operational partition and percent-ratio check only",
+      "source": "synthetic31-taxon composition, not an observed core"
+    },
+    "probabilistic_error_or_field_accuracy_claim": false,
+    "schema": "swedish-precision-numerical-controls.v1",
+    "three_term_contrast": {
+      "captured_binary_input_oracle": "1/9007199254740992",
+      "compensated_above_margin": true,
+      "compensated_result_pp": "1/9007199254740992",
+      "conversion": "multiply each fraction by100 to obtain percentage points",
+      "dependence": "first and third terms are one shared baseline with opposite signs",
+      "exact_above_margin": true,
+      "exact_percentage_points": "1/9007199254740992",
+      "input_conversion_error_pp": "0",
+      "input_fraction_units": [
+        "1/100",
+        "1/900719925474099200",
+        "-1/100"
+      ],
+      "margin_pp": "1/18014398509481984",
+      "naive_above_margin": false,
+      "naive_actual_error_pp": "1/9007199254740992",
+      "naive_result_pp": "0",
+      "source": "synthetic exact rational fixture; not empirical LandClim/OpenLand/KK10 inputs"
+    }
+  },
   "schema": "swedish-result-precision-catalog.v1",
-  "scope": "Direct targets of the Swedish landscape results index plus Swedish-named candidate entrypoints from the declared directory patterns. The patterns are not a complete publication inventory.",
+  "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
   "source_sha256": {
+    "docs/report/pollen-reconstruction/README.md": "06c55beb497381bdb943245c7562297dd305cdb95471533aba570373fce8ed3e",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
+    "docs/report/pollen-reconstruction/swedish-depositional-context/README.md": "d01a5ec4a7c7bb0b6ae6254888e5c536111827036f26c80ed91cde2b16459730",
     "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md": "2105aac7c9d9c4d5587c2a8cc6434640432b513b1722aeac1ed64e0c02497e1e",
     "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md": "45ec857218c3367f76800930cd0f880a12809b27566dd3aa587ac795bfc67204",
     "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md": "ab52a4d6fdc9bd4ca10807b3f93a5f255970f948eadf6b582d49f5db761a78bc",
     "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md": "e4ed51531c2c43fde25388aa503ad94d09a3d8f5ba7b90467fd3e8c68f4d27fb",
     "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md": "fd7cbb376ae8f2593f27a5e7a9d1fea3ef15c28c6a80b264a618a1479f5f68e1",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9",
+    "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md": "e2284f3027fd5e87ce72d22c79851c59f5eed7fa399859282ed2c810a8cc0ed7",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "984697f3a6a9483b6103eb0fe8f4a12a2808b2e937552bfa94f436d3ce4b1f01",
+    "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "6f281f7c9aff258a3bbf3f3fb19d58213adaf74c968d4978743cf06c08698bda",
+    "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "02f5319e6b963a44ac6d1c1753281670fc14ed664acc96a0857bff6949892ebd",
+    "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "1a2ac83bf754483fe8a9cd9c6281873ff86408d90d4de11751936a714216f040",
+    "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md": "270587008610a78892641a0809470860b8d94f8c0853b0a011470924bfa77e5e",
+    "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "838e4d5f47369019b85cc12eae78ada5b7c06344d5aefd4173fb7ea00520551d",
+    "docs/report/source-relations/neotoma/swedish-source-register/README.md": "9fc2914e6dd7e30b0ece683f6d162408ecd01e7c892e8321d0ca95a65364f942",
+    "docs/report/source-relations/neotoma/swedish-source-use/README.md": "d456c6afd91ca76f9711660feb3c7a9f7328239cc404c9c56a9141e982ec11a3",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "65011a80237b336929e2888dbe2d456a80149001c5639112a03c0807f4a57213",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
+    "reports/science/nordic-pollen-study.md": "a94b1ffdcc939c531a2731618b7b414494a059812df3807483d40ebc2df5ceaf",
+    "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "2e886265d4215dc0a79fd7210e751544e7fd989164819139e5b1a03da8b8e875",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
     "reports/science/swedish-landscape-history/atlas/README.md": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146",
     "reports/science/swedish-landscape-history/cell-histories/README.md": "8233998a8a4450512a2616f3738e7425fbacc71d6fc25516b5d81212f4dc1f2e",
-    "reports/science/swedish-landscape-history/component-change/README.md": "ea020afb0577557f9da2bd770b88d1c9c4ca7913884f91796ecc3af6ba479035",
-    "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "0efac0be343f68cdc5c72a76057cbff95333aac86a3014ac8626205130ce067d",
+    "reports/science/swedish-landscape-history/component-change/README.md": "ad7a54e882efb0f65515f690d504b91bc114737a2d04650510a9f5a78a9f74af",
+    "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
     "reports/science/swedish-landscape-history/contrast-calendar/README.md": "e9cebcd268cfdd1866f75109a5fdbf3d6891173b78836413d353b2b389342c58",
     "reports/science/swedish-landscape-history/country-allocation/README.md": "87b4baf0e94e14d0dcc678f8d5615ed05b73e9da6890c010de05a2f9d09710c6",
     "reports/science/swedish-landscape-history/joint-directions/README.md": "774fe9bd1df62601d89ea1302a33756d51e25b3eaaee1756caa2ed1f30c57f1a",
@@ -287,6 +770,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "4366106751d109d17ac9ac215193bee57f43f345d1833230dfa7665b69d47a05"
+    "reports/science/swedish-landscape-results/README.md": "55d0346798383f613084cc14fc262305e27e66faf89ad94ba692e3abcd2a35d1"
   }
 }
