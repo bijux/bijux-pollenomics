@@ -32,8 +32,15 @@ missing bands remain unavailable. The controls update the displayed filtered
 cell support and selection. Switching quality also updates the landscape review
 figure and caption to the both-high endpoint cohort; the independently frozen
 three-site holdout headline remains unchanged. Coordinates are longitude and latitude in CRS84;
-GeoJSON exports preserve distinct feature IDs, nulls, units, BP direction and
-status. Waterbody geometry and qualified local fits are unavailable rather than
+GeoJSON exports preserve distinct source IDs, nulls, units, BP direction and
+status. A local Fiona 1.10.1 / GDAL 3.9.2 GeoJSON read-write-read check retained
+the 26 grid and three source-record geometries and their source properties,
+including all window values, refused/null cells and the Neotoma unresolved
+link. GDAL moved the GeoJSON top-level feature `id` into an `id` property and
+filled some previously absent optional properties with null; consumers must use
+the retained `id` property after conversion. A separately marked synthetic
+unresolved-geometry control retained a null geometry and unavailable status.
+Waterbody geometry and qualified local fits are unavailable rather than
 invented layers. Source and output hashes are recorded in the manifest.
 
 The grid and site metadata are from Fyfe, Ralph M.; Githumbi, Esther; Trondmann,
