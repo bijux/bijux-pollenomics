@@ -48,3 +48,17 @@ def test_calculation_owner_from_another_checkout_is_rejected(
     )
     with pytest.raises(ValueError, match="owner differs"):
         country_allocation_evidence.build(root)
+
+
+def test_zero_intersection_is_not_published_as_a_zero_mean(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    actual = country_weights.represented_cell_areas
+
+    def outside(boundary: object, centers: object) -> object:
+        return actual(boundary, {"outside": (-140.0, 0.0)})  # type: ignore[arg-type]
+
+    monkeypatch.setattr(country_weights, "represented_cell_areas", outside)
+    with pytest.raises(ValueError, match="Empty represented cell support: outside"):
+        country_allocation_evidence.build(root)

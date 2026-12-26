@@ -21,7 +21,7 @@ PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
   --repository "$PWD" > artifacts/country-allocation/evidence.json
 ```
 
-The reader authenticates the retained archive, quality, source, country boundary and source-code owners before and after the computation. It refuses a loaded calculation owner from a different checkout. Recorded Shapely, GEOS, pyproj and PROJ versions qualify the numerical geometry; source checks do not independently establish geographic truth.
+The reader checks the byte identities of the retained archive, quality, source, country boundary and source-code owners before and after the computation. It refuses a loaded calculation owner from a different checkout. Recorded Shapely, GEOS, pyproj and PROJ versions qualify the numerical geometry; those checks establish neither source authenticity nor geographic truth.
 
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
