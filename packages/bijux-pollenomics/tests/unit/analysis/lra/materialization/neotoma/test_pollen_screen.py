@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 import hashlib
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -12,12 +13,20 @@ from bijux_pollenomics.analysis.lra.materialization.models import (
     SourceRow,
     canonical_bytes,
 )
+from bijux_pollenomics.analysis.lra.materialization.neotoma import swedish_occurrences
+from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
+    source_accounting,
+)
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+    _check_observation_identity,
     _comparable_owned_claim,
     assess_neotoma_pollen_screen,
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.series import (
     build_neotoma_candidate_series,
+)
+from bijux_pollenomics.analysis.lra.materialization.neotoma.swedish_occurrences import (
+    swedish_native_occurrences,
 )
 from bijux_pollenomics.analysis.lra.materialization.reading import (
     NeotomaEvidence,
@@ -25,6 +34,51 @@ from bijux_pollenomics.analysis.lra.materialization.reading import (
 )
 
 from ..support import authorities
+
+
+def test_unassigned_source_totals_remain_separate_and_exact(tmp_path: Path) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    expected, totals = swedish_native_occurrences(
+        evidence, source_accounting(evidence, None).indexes["samples"]
+    )
+    assert sum(expected.values()) == 45
+    assert totals[("UNASSIGNED", "samples")] == 9
+    assert totals[("UNASSIGNED", "observation_rows")] == 45
+    assert totals[("UNASSIGNED", "NISP_integer_rows")] == 18
+    assert totals[("UNASSIGNED", "NISP_integer_sum")] == 9 * 9007199254740993
+    assert totals[("SE", "samples")] == 0
+
+
+def test_identical_native_occurrences_keep_distinct_ordinals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    rows, snapshot = swedish_occurrences.load_validated_neotoma_raw_archive(raw)
+    native = cast(Any, rows[0])["site"]["collectionunit"]["dataset"]["samples"][0]
+    native["datum"].append(dict(native["datum"][0]))
+    monkeypatch.setattr(
+        swedish_occurrences,
+        "load_validated_neotoma_raw_archive",
+        lambda _root: (rows, snapshot),
+    )
+    expected, totals = swedish_native_occurrences(
+        evidence, source_accounting(evidence, None).indexes["samples"]
+    )
+    assert max(expected.values()) == 2
+    assert totals[("UNASSIGNED", "observation_rows")] == 46
+    row = next(
+        source.payload()
+        for source in evidence.rows("observations")
+        if source.payload()["sample_id"] == "neotoma:sample:100"
+        and source.payload()["source_value"] == 0
+    )
+    seen: set[str] = set()
+    _check_observation_identity(row, seen)
+    row["observation_id"] = row["observation_id"].rsplit(":", 1)[0] + ":2"
+    _check_observation_identity(row, seen)
+    assert len(seen) == 2
 
 
 @pytest.mark.parametrize("mutation", ["duplicate", "reassigned"])
@@ -87,6 +141,38 @@ def test_screen_refuses_projection_changed_without_native_payload(
 
     monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
     with pytest.raises(ValueError, match="projection differs"):
+        assess_neotoma_pollen_screen(evidence)
+
+
+def test_screen_refuses_self_consistent_swapped_native_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    original_rows = NeotomaEvidence.rows
+
+    def altered_rows(self: NeotomaEvidence, surface: str) -> Iterator[SourceRow]:
+        for index, source in enumerate(original_rows(self, surface)):
+            row = source.payload()
+            if "country_code" in row:
+                row["country_code"] = "SE"
+            if surface == "observations" and index == 0:
+                row["sample_id"] = "neotoma:sample:200"
+                row["site_id"] = "neotoma:site:2"
+                row["collection_unit_id"] = "neotoma:collection-unit:2"
+                row["dataset_id"] = "neotoma:dataset:2"
+                _, _, _, checksum, _ = row["observation_id"].split(":")
+                row["observation_id"] = f"neotoma:observation:200:{checksum}:999"
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+            else:
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+
+    monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
+    with pytest.raises(ValueError, match="source observation occurrences differ"):
         assess_neotoma_pollen_screen(evidence)
 
 

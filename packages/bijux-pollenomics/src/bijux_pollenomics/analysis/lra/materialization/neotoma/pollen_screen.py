@@ -20,10 +20,12 @@ from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
 from bijux_pollenomics.core.text import clean_optional_text
 from bijux_pollenomics.evidence.sources.neotoma.contract import COUNTRY_CODES
 
+from ..counts import assess_nonnegative_integer
 from ..models import canonical_bytes
 from ..reading import NeotomaEvidence
 from .accounting import source_accounting
 from .series import source_element_status
+from .swedish_occurrences import swedish_native_occurrences
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,15 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
     """
     evidence.assert_unchanged()
     accounting = source_accounting(evidence, None)
+    expected_swedish, native_totals = swedish_native_occurrences(
+        evidence, accounting.indexes["samples"]
+    )
+    actual_swedish: Counter[tuple[str, str]] = Counter()
+    projected_totals: Counter[tuple[str, str]] = Counter()
+    for source in accounting.indexes["samples"].values():
+        country = source.payload()["country_code"]
+        if country in {"SE", "UNASSIGNED"}:
+            projected_totals[(country, "samples")] += 1
     manifest = evidence.manifest()
     by_sample: dict[str, Counter[str]] = defaultdict(Counter)
     by_country: dict[str, Counter[str]] = {
@@ -131,6 +142,13 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         observation = cast(dict[str, Any], record["source_observation"])
         sample_id = str(observation["sample_id"])
         country = str(observation["country_code"])
+        if country in {"SE", "UNASSIGNED"}:
+            actual_swedish[(sample_id, digest(observation["source_payload"]))] += 1
+            projected_totals[(country, "observation_rows")] += 1
+            count, _ = assess_nonnegative_integer(observation["source_value"])
+            if observation["source_unit"] == "NISP" and count is not None:
+                projected_totals[(country, "NISP_integer_rows")] += 1
+                projected_totals[(country, "NISP_integer_sum")] += count
         sample_counts = by_sample[sample_id]
         country_counts = by_country[country]
         total_observations += 1
@@ -153,6 +171,11 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         if status == "source_label_pollen":
             sample_counts["pollen_count_observations"] += 1
             country_counts["pollen_count_observations"] += 1
+
+    if actual_swedish != expected_swedish:
+        raise ValueError("Swedish source observation occurrences differ")
+    if projected_totals != native_totals:
+        raise ValueError("Swedish source row, sample or NISP count totals differ")
 
     decisions = []
     candidate_ids = []
