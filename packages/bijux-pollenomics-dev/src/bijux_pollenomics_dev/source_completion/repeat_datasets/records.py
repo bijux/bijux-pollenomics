@@ -81,6 +81,30 @@ def reported_depth(sample: Row) -> int | float | None:
     return cast(int | float, value)
 
 
+def source_depth_units(sample: Row) -> set[str]:
+    """Normalize explicit depth-unit spellings without supplying a missing unit."""
+    payload = sample.get("source_payload", {})
+    values = [
+        payload[key]
+        for key in ("depthunits", "depthunit", "depth_unit")
+        if payload.get(key) is not None
+    ]
+    if sample.get("source_depth_unit") is not None:
+        values.append(sample["source_depth_unit"])
+    units = set()
+    for value in values:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Invalid explicit source depth unit")
+        normalized = value.strip().casefold()
+        units.add(
+            "cm"
+            if normalized
+            in {"cm", "centimeter", "centimeters", "centimetre", "centimetres"}
+            else normalized
+        )
+    return units
+
+
 def signature(row: Row, fields: tuple[str, ...]) -> str:
     """Compare literal typed values without summing counts or selecting an age."""
     return json.dumps(

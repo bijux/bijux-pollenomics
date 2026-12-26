@@ -8,7 +8,7 @@ import json
 import math
 from typing import Any
 
-from .records import DatasetRecords
+from .records import DatasetRecords, source_depth_units
 
 
 def depth_unit_status(first: DatasetRecords, second: DatasetRecords) -> str:
@@ -17,26 +17,13 @@ def depth_unit_status(first: DatasetRecords, second: DatasetRecords) -> str:
     missing = False
     for record in (first, second):
         for sample in record.samples.values():
-            payload = sample.get("source_payload", {})
-            declarations = [
-                payload[key]
-                for key in ("depthunits", "depthunit", "depth_unit")
-                if payload.get(key) is not None
-            ]
-            if sample.get("source_depth_unit") is not None:
-                declarations.append(sample["source_depth_unit"])
+            try:
+                declarations = source_depth_units(sample)
+            except ValueError:
+                return "invalid_source_depth_unit"
             if not declarations:
                 missing = True
-            for value in declarations:
-                if not isinstance(value, str) or not value.strip():
-                    return "invalid_source_depth_unit"
-                normalized = value.strip().casefold()
-                units.add(
-                    "cm"
-                    if normalized
-                    in {"cm", "centimeter", "centimeters", "centimetre", "centimetres"}
-                    else normalized
-                )
+            units.update(declarations)
     if len(units) > 1:
         return "conflicting_source_depth_units"
     if not units:
