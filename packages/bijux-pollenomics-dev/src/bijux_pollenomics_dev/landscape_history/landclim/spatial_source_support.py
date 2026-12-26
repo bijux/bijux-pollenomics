@@ -77,7 +77,7 @@ def _polygon_area(value: Any, geod: Any) -> float:
 
 def _fraction_range(
     values: list[Fraction | None], whole: list[float], inside: list[float]
-) -> tuple[float, float] | None:
+) -> list[float] | None:
     denominator = sum((Fraction.from_float(area) for area in inside), Fraction())
     if not denominator:
         return None
@@ -92,9 +92,10 @@ def _fraction_range(
             lower, upper = country_allocation.bounds(value, b / a)
             low += a * lower
             high += a * upper
-    return math.nextafter(float(low / denominator), -math.inf), math.nextafter(
-        float(high / denominator), math.inf
-    )
+    return [
+        max(0.0, math.nextafter(float(low / denominator), -math.inf)),
+        min(1.0, math.nextafter(float(high / denominator), math.inf)),
+    ]
 
 
 def build(repository: Path) -> dict[str, Any]:
@@ -154,6 +155,16 @@ def build(repository: Path) -> dict[str, Any]:
         for grid, (lon, lat) in sorted(centers.items(), key=lambda pair: int(pair[0])):
             xs = spatial_support.aligned_axis(longitudes, lon - 0.5)
             ys = spatial_support.aligned_axis(latitudes, lat - 0.5)
+            axis_snap_max = max(
+                *(
+                    abs(longitudes[index] - (lon - 0.5 + (offset + 0.5) / 12))
+                    for offset, index in enumerate(xs)
+                ),
+                *(
+                    abs(latitudes[index] - (lat - 0.5 + (offset + 0.5) / 12))
+                    for offset, index in enumerate(ys)
+                ),
+            )
             whole_areas, admin_areas, positions = [], [], []
             relations = {"inside": 0, "outside": 0, "boundary": 0}
             boundary_examples: list[dict[str, Any]] = []
@@ -234,6 +245,8 @@ def build(repository: Path) -> dict[str, Any]:
                         "latitude": lat,
                         "point_label_bp": bp,
                         "pixel_count": len(positions),
+                        "maximum_axis_snap_degrees": axis_snap_max,
+                        "pixel_overlap_m2_under_inferred_edges": 0,
                         "valid_pixel_count": sum(value is not None for value in values),
                         "missing_pixel_count": sum(value is None for value in values),
                         "pixel_relation_to_administrative_polygon": relations,
@@ -312,6 +325,7 @@ def build(repository: Path) -> dict[str, Any]:
         "scope": "Three native point-label slabs and 26 published modeled grids; all overlay areas condition on coordinate compatibility and an administrative polygon including water.",
         "limits": [
             "The polygon is CRS84; the retained native latitude/longitude datum has not been separately qualified. Coordinate compatibility is an explicit unverified assumption.",
+            "Five-arcminute pixel edges are inferred from native centers; each center is snapped to the aligned lattice within 1e-9 degrees for this conditional overlay.",
             "Native fill is missing, not classified as water.",
             "Foreign land and water outside the administrative polygon are not separated.",
             "No native land mask, historical shoreline or HYDE release/country-code geometry is admitted.",

@@ -2,6 +2,7 @@
 
 from collections import Counter
 from fractions import Fraction
+import json
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,10 @@ from bijux_pollenomics_dev.landscape_history.landclim import (  # noqa: E402
 def test_native_source_and_administrative_overlap_are_balanced() -> None:
     root = Path(__file__).resolve().parents[5]
     result = spatial_source_support.build(root)
+    retained = (
+        root / "reports/science/swedish-landscape-history/spatial-support/evidence.json"
+    )
+    assert result == json.loads(retained.read_bytes())
     rows = result["rows"]
     assert len(rows) == 78
     assert all(row["pixel_count"] == 144 for row in rows)
@@ -42,6 +47,9 @@ def test_native_source_and_administrative_overlap_are_balanced() -> None:
                 abs(row["administrative_geometry_residual_m2"])
                 < row["whole_area_m2"] * 1e-6
             )
+            assert 0 <= row["observed_land_use_mass_m2"] <= row["observed_area_m2"]
+            low, high = row["conditional_administrative_fraction_bounds"]
+            assert 0 <= low <= high <= 1
             if row["missing_pixel_count"]:
                 assert row["area_weighted_fraction"] is None
     assert any("datum" in limit for limit in result["limits"])

@@ -1,0 +1,3387 @@
+{
+  "country_boundary_sha256": {
+    "data/boundaries/normalized/nordic_country_boundaries.geojson": "8c011078f381380e0384edcf2b056ac5fbf5ae33d8f497e0e48b6347663c9394",
+    "data/boundaries/review/country-decisions/landclim.json": "db636ca1ae45ec31e190bf5c8c9f2345c27f675740cf2bbcba16dd254ba975c8"
+  },
+  "geometry_runtime": {
+    "geos": "3.13.1",
+    "numpy": "2.4.6",
+    "proj": "9.5.1",
+    "pyproj": "3.7.2",
+    "shapely": "2.1.2"
+  },
+  "limits": [
+    "The polygon is CRS84; the retained native latitude/longitude datum has not been separately qualified. Coordinate compatibility is an explicit unverified assumption.",
+    "Five-arcminute pixel edges are inferred from native centers; each center is snapped to the aligned lattice within 1e-9 degrees for this conditional overlay.",
+    "Native fill is missing, not classified as water.",
+    "Foreign land and water outside the administrative polygon are not separated.",
+    "No native land mask, historical shoreline or HYDE release/country-code geometry is admitted.",
+    "Point labels do not establish matched temporal support or validate the pollen reconstruction.",
+    "Bounds condition on computed geometry, source values and unconstrained subpixel allocations; no geometry or source uncertainty bound is established."
+  ],
+  "native_receipt_sha256": "19d9e885233422b7908f8ccbeab73775f5ccdb69badad9fd8491098c24185b68",
+  "native_sample_sha256": "d8de0d84541dfeb92d834f336c73965f5aa9424793677d96d59e0a816ac0aff3",
+  "owner_sha256": {
+    "bijux_pollenomics.collection.sources.boundaries.collection": "8d62b432823de436e717dc5e0e93aaf7f75ab66a4bd762ade32affe9df93147b",
+    "bijux_pollenomics.collection.sources.boundaries.store": "72f5200845f23860eb394dfa287ed586bd3b23a585b0ee9bf7f03038cf8cf1fb",
+    "bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor": "e46fe40c5877eba9ae95667923a5824c59b499d48cb7a20fc819210745615cde",
+    "bijux_pollenomics.collection.sources.landclim.collection.receipt.validation": "ed42612dcefe282d920ea3bd05aac3e30505c446a9d17cec16f04ed142d40eb2",
+    "bijux_pollenomics.collection.sources.landclim.published_inventory.contracts": "d42c5dc961d7fc841c2063f8172c7f80a8c8da17a365be1f246604c77efb9a5e",
+    "bijux_pollenomics.collection.sources.landclim.published_inventory.reading": "d8c272088c8385448939b186449bd19be0a2daba59fb31864ce08bcfa7c98ae6",
+    "bijux_pollenomics.collection.sources.landclim.published_inventory.source_rows": "4e5e06fafe178a81d751bf96c72b787c51fb9dfa51d28ea53af48f457bb69103",
+    "bijux_pollenomics.collection.sources.landclim.quality": "903a990d6bdb6dd971445207466f90835dd1f306708613ef996560f4a9d8128c",
+    "bijux_pollenomics.collection.spatial": "b064b8fc865ea3aa91fe631f995d1b1bdda82a219c20d67a0886cfb26a2ec6ff",
+    "bijux_pollenomics.collection.spatial.bboxes": "3362f1c13959d86c37c1239099fa89fd10aeb985a30c0225e7139f82eba55820",
+    "bijux_pollenomics.collection.spatial.country_classification": "ac9126def73ce7dc68d537010aa8b0807641bac2359f32d163251ead32c461a1",
+    "bijux_pollenomics.collection.spatial.country_classification.boundary_distance": "a04856cd09ab2907095f38b8c1eb137b1937a4d3a866053ef2abd42efb4b941a",
+    "bijux_pollenomics.collection.spatial.country_classification.containment": "9b784160fd48101c30218583932920b5f0e3615ada1ab704efdcb450f8d2e543",
+    "bijux_pollenomics.collection.spatial.country_classification.decision": "dec5711f02e71ac2770845d43f89d9d849b4735088df51f5369e649c9ec5260e",
+    "bijux_pollenomics.collection.spatial.country_classification.partitions": "ac51d7f6817a738425f2dc51852054da968b000f8f32d50302f4fb346409c5d2",
+    "bijux_pollenomics.collection.spatial.country_classification.proximity": "3c490ee5cf1023d6f6f7f26bcdbc22af17fab42be9d452e84879bcaf1d00b963",
+    "bijux_pollenomics.collection.spatial.country_classification.topology": "e2caed299e6935a4e4ad058460747eff90069b452a6d0f4211576decfc209e5f",
+    "bijux_pollenomics.collection.spatial.country_classification.validation": "658e8194ca91dbd1fe80b2b73d3b2be98fce039f68b51eda456458a387f4df2a",
+    "bijux_pollenomics.config": "dce9cb3c6ec2681579de5d2bfb7b88ba408f228c489f9087578bcb4042ee2985",
+    "bijux_pollenomics.core.filesystem": "14d977f4ad9d52dece7e3be6b2e50442def60da628c53ad5c529fcc9b6acf4d1",
+    "bijux_pollenomics.core.filesystem.anchors": "836c464542de484dd281a7541df04d53b1d0ee6dd6dc90a948b6956f56656cc5",
+    "bijux_pollenomics.core.filesystem.regular_inputs": "3d5b556e4ec9fb80a389abd0e0e0b382523b75e99502f7a31ac85290dda58b70",
+    "bijux_pollenomics.core.text": "fe61352bcb5023c087aea4782aa334402ac4bccd413601d7f49e2656fba11cf4",
+    "bijux_pollenomics.reporting.modeled_context.contracts": "6af5d80e12b4c362c01a3025ae0c2695a3a09e36e388718d24134bd2425bc603",
+    "bijux_pollenomics.reporting.modeled_context.metric_families": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
+    "bijux_pollenomics_dev.landscape_history.landclim.aggregation": "a111e04fdd076ab6eb2b8d7da2d441c5c418b4ff3dddf2b2b3abe806e6c736e5",
+    "bijux_pollenomics_dev.landscape_history.landclim.classification": "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7",
+    "bijux_pollenomics_dev.landscape_history.landclim.country_allocation": "1dbfbb4ca4ebee40308d498412854593dca3c32f8981c47866765200346346f6",
+    "bijux_pollenomics_dev.landscape_history.landclim.country_allocation_evidence": "8ea458a4bd0b08f46169f2ae74ea040609f0bc2dd32fe7badf6ca0a2c15f3c9a",
+    "bijux_pollenomics_dev.landscape_history.landclim.country_weights": "23303e1f72f86345db430d2fef694319389ffb4bdd1c10cee92ea965a4d65c1a",
+    "bijux_pollenomics_dev.landscape_history.landclim.indicators.analysis": "ab03bbc1b5d848bea81632e02e0c9f42faf8fe97e7f23c13e79ec4358cdb0287",
+    "bijux_pollenomics_dev.landscape_history.landclim.indicators.inputs": "7805a399fe614158d845d029a4a5a68996f7242fc9b4293a1d182f5427877253",
+    "bijux_pollenomics_dev.landscape_history.landclim.inputs": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
+    "bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity": "98e8146e22d1a0657f3a3a8a3b6cc6b097f5182a5c0d7b885c0c523e97c7af3c",
+    "bijux_pollenomics_dev.landscape_history.landclim.paired_source_evidence": "a49cc98899b4058a304af9456c2f750a6b80072b7157e811472f236585a31970",
+    "bijux_pollenomics_dev.landscape_history.landclim.partition_check": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
+    "bijux_pollenomics_dev.landscape_history.landclim.source_cohort": "512fce3e7cc989dcca82b4005106d612ab55db04b080c0f0fd3b6ddf6d2aa3db",
+    "bijux_pollenomics_dev.landscape_history.landclim.source_correspondence": "0bbf16bcbb9f27febd682cfe713bdd93869aec83d83268880e2efbd812dad085",
+    "bijux_pollenomics_dev.landscape_history.landclim.spatial_source_support": "0bae541402e4701e16a2dac7f795fb6f73afcaa167474d7c50c449bd4d7f73e0",
+    "bijux_pollenomics_dev.landscape_history.landclim.spatial_support": "12ea3c9fd6c9197064faaebff072462e9695690410f3f9735d122930397a621d"
+  },
+  "ranking": {
+    "100": {
+      "complete_grid_count": 14,
+      "largest_rank_displacement": 0,
+      "tie_rule": "ascending grid identifier"
+    },
+    "4050": {
+      "complete_grid_count": 14,
+      "largest_rank_displacement": 0,
+      "tie_rule": "ascending grid identifier"
+    },
+    "8000": {
+      "complete_grid_count": 14,
+      "largest_rank_displacement": 0,
+      "tie_rule": "ascending grid identifier"
+    }
+  },
+  "rows": [
+    {
+      "administrative_area_m2": 4211238442.8857064,
+      "administrative_geometry_residual_m2": 2.4846858978271484,
+      "administrative_missing_area_m2": 90722585.55696297,
+      "administrative_observed_area_m2": 4120515857.3287435,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 55.375,
+          "native_center_longitude": 13.0416666666667,
+          "sample_latitude_index": 16,
+          "sample_longitude_index": 108
+        },
+        {
+          "native_center_latitude": 55.375,
+          "native_center_longitude": 13.125,
+          "sample_latitude_index": 16,
+          "sample_longitude_index": 109
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.42814569439754746,
+        0.4710189470409988
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "779",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 55.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2792810961.738899,
+      "missing_pixel_count": 57,
+      "observed_area_m2": 4210342761.4754333,
+      "observed_land_use_mass_m2": 1892850511.5496376,
+      "outside_administrative_area_m2": 2791915280.328626,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 16,
+        "inside": 77,
+        "outside": 51
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 87,
+      "whole_area_m2": 7003153723.214333,
+      "whole_geometry_residual_m2": 0.1790924072265625
+    },
+    {
+      "administrative_area_m2": 4211238442.8857064,
+      "administrative_geometry_residual_m2": 2.4846858978271484,
+      "administrative_missing_area_m2": 90722585.55696297,
+      "administrative_observed_area_m2": 4120515857.3287435,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 55.375,
+          "native_center_longitude": 13.0416666666667,
+          "sample_latitude_index": 16,
+          "sample_longitude_index": 108
+        },
+        {
+          "native_center_latitude": 55.375,
+          "native_center_longitude": 13.125,
+          "sample_latitude_index": 16,
+          "sample_longitude_index": 109
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5688430280686911,
+        0.6104251761162144
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "779",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 55.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2792810961.738899,
+      "missing_pixel_count": 57,
+      "observed_area_m2": 4210342761.4754333,
+      "observed_land_use_mass_m2": 2485360531.9170756,
+      "outside_administrative_area_m2": 2791915280.328626,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 16,
+        "inside": 77,
+        "outside": 51
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 87,
+      "whole_area_m2": 7003153723.214333,
+      "whole_geometry_residual_m2": 0.1790924072265625
+    },
+    {
+      "administrative_area_m2": 4211238442.8857064,
+      "administrative_geometry_residual_m2": 2.4846858978271484,
+      "administrative_missing_area_m2": 90722585.55696297,
+      "administrative_observed_area_m2": 4120515857.3287435,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 55.375,
+          "native_center_longitude": 13.0416666666667,
+          "sample_latitude_index": 16,
+          "sample_longitude_index": 108
+        },
+        {
+          "native_center_latitude": 55.375,
+          "native_center_longitude": 13.125,
+          "sample_latitude_index": 16,
+          "sample_longitude_index": 109
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.6564042655158159,
+        0.6952132863763616
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "779",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 55.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2792810961.738899,
+      "missing_pixel_count": 57,
+      "observed_area_m2": 4210342761.4754333,
+      "observed_land_use_mass_m2": 2854101781.161051,
+      "outside_administrative_area_m2": 2791915280.328626,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 16,
+        "inside": 77,
+        "outside": 51
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 87,
+      "whole_area_m2": 7003153723.214333,
+      "whole_geometry_residual_m2": 0.1790924072265625
+    },
+    {
+      "administrative_area_m2": 6824253162.428398,
+      "administrative_geometry_residual_m2": 0.18297576904296875,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6824253162.428398,
+      "area_weighted_fraction": 0.11960434864527497,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.11960434864527496,
+        0.11960434864527499
+      ],
+      "equal_pixel_fraction": 0.11903610810400601,
+      "grid_id": "829",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6824253162.428398,
+      "observed_land_use_mass_m2": 816210354.4827064,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 6824253162.428398,
+      "administrative_geometry_residual_m2": 0.18297576904296875,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6824253162.428398,
+      "area_weighted_fraction": 0.376680883534523,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.37668088353452295,
+        0.37668088353452306
+      ],
+      "equal_pixel_fraction": 0.37619999049638864,
+      "grid_id": "829",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6824253162.428398,
+      "observed_land_use_mass_m2": 2570565710.686792,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 6824253162.428398,
+      "administrative_geometry_residual_m2": 0.18297576904296875,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6824253162.428398,
+      "area_weighted_fraction": 0.5366674890457062,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.5366674890457062,
+        0.5366674890457064
+      ],
+      "equal_pixel_fraction": 0.5362409586756358,
+      "grid_id": "829",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6824253162.428398,
+      "observed_land_use_mass_m2": 3662354809.2926683,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 6454606648.272366,
+      "administrative_geometry_residual_m2": -0.40368175506591797,
+      "administrative_missing_area_m2": 48294008.86022255,
+      "administrative_observed_area_m2": 6406312639.412143,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 14.4583333333333,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 125
+        },
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 14.5416666666667,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 126
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.13987954733963134,
+        0.15264814773093222
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "830",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 383285331.24383926,
+      "missing_pixel_count": 8,
+      "observed_area_m2": 6440967831.184559,
+      "observed_land_use_mass_m2": 936989740.3303146,
+      "outside_administrative_area_m2": 369646514.15603256,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 12,
+        "inside": 130,
+        "outside": 2
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 136,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 6454606648.272366,
+      "administrative_geometry_residual_m2": -0.40368175506591797,
+      "administrative_missing_area_m2": 48294008.86022255,
+      "administrative_observed_area_m2": 6406312639.412143,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 14.4583333333333,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 125
+        },
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 14.5416666666667,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 126
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.38099086144273975,
+        0.3938420242095431
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "830",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 383285331.24383926,
+      "missing_pixel_count": 8,
+      "observed_area_m2": 6440967831.184559,
+      "observed_land_use_mass_m2": 2493801338.9717402,
+      "outside_administrative_area_m2": 369646514.15603256,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 12,
+        "inside": 130,
+        "outside": 2
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 136,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 6454606648.272366,
+      "administrative_geometry_residual_m2": -0.40368175506591797,
+      "administrative_missing_area_m2": 48294008.86022255,
+      "administrative_observed_area_m2": 6406312639.412143,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 14.4583333333333,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 125
+        },
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 14.5416666666667,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 126
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5310847885411876,
+        0.5439359513079911
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "830",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 383285331.24383926,
+      "missing_pixel_count": 8,
+      "observed_area_m2": 6440967831.184559,
+      "observed_land_use_mass_m2": 3462598598.6866894,
+      "outside_administrative_area_m2": 369646514.15603256,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 12,
+        "inside": 130,
+        "outside": 2
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 136,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 5705519610.25355,
+      "administrative_geometry_residual_m2": 3.464961051940918,
+      "administrative_missing_area_m2": 54825972.426056184,
+      "administrative_observed_area_m2": 5650693637.827494,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 15.625,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 139
+        },
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 15.7083333333333,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 140
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.12159534643352289,
+        0.14041432249809271
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "831",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 15.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1101997144.5694304,
+      "missing_pixel_count": 23,
+      "observed_area_m2": 5722256017.858968,
+      "observed_land_use_mass_m2": 746310698.1472778,
+      "outside_administrative_area_m2": 1118733552.1748486,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 23,
+        "inside": 110,
+        "outside": 11
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 121,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 5705519610.25355,
+      "administrative_geometry_residual_m2": 3.464961051940918,
+      "administrative_missing_area_m2": 54825972.426056184,
+      "administrative_observed_area_m2": 5650693637.827494,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 15.625,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 139
+        },
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 15.7083333333333,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 140
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.38023936287368443,
+        0.39965768465087514
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "831",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 15.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1101997144.5694304,
+      "missing_pixel_count": 23,
+      "observed_area_m2": 5722256017.858968,
+      "observed_land_use_mass_m2": 2225428784.738041,
+      "outside_administrative_area_m2": 1118733552.1748486,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 23,
+        "inside": 110,
+        "outside": 11
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 121,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 5705519610.25355,
+      "administrative_geometry_residual_m2": 3.464961051940918,
+      "administrative_missing_area_m2": 54825972.426056184,
+      "administrative_observed_area_m2": 5650693637.827494,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 15.625,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 139
+        },
+        {
+          "native_center_latitude": 56.0416666666667,
+          "native_center_longitude": 15.7083333333333,
+          "sample_latitude_index": 24,
+          "sample_longitude_index": 140
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5415791343354349,
+        0.5608830427757909
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "831",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 15.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1101997144.5694304,
+      "missing_pixel_count": 23,
+      "observed_area_m2": 5722256017.858968,
+      "observed_land_use_mass_m2": 3145956014.726885,
+      "outside_administrative_area_m2": 1118733552.1748486,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 23,
+        "inside": 110,
+        "outside": 11
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 121,
+      "whole_area_m2": 6824253162.428398,
+      "whole_geometry_residual_m2": 0.18297576904296875
+    },
+    {
+      "administrative_area_m2": 2344220242.0402555,
+      "administrative_geometry_residual_m2": -1.5343122482299805,
+      "administrative_missing_area_m2": 292702626.3611804,
+      "administrative_observed_area_m2": 2051517615.6790752,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.2083333333333,
+          "native_center_longitude": 16.0416666666667,
+          "sample_latitude_index": 26,
+          "sample_longitude_index": 144
+        },
+        {
+          "native_center_latitude": 56.2083333333333,
+          "native_center_longitude": 16.375,
+          "sample_latitude_index": 26,
+          "sample_longitude_index": 148
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.28593721902206226,
+        0.46012796940253303
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "832",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 4656257410.987397,
+      "missing_pixel_count": 98,
+      "observed_area_m2": 2167995751.4409037,
+      "observed_land_use_mass_m2": 786777952.546045,
+      "outside_administrative_area_m2": 4480032920.388045,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 45,
+        "inside": 30,
+        "outside": 69
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 46,
+      "whole_area_m2": 6824253162.428301,
+      "whole_geometry_residual_m2": 0.1828784942626953
+    },
+    {
+      "administrative_area_m2": 2344220242.0402555,
+      "administrative_geometry_residual_m2": -1.5343122482299805,
+      "administrative_missing_area_m2": 292702626.3611804,
+      "administrative_observed_area_m2": 2051517615.6790752,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.2083333333333,
+          "native_center_longitude": 16.0416666666667,
+          "sample_latitude_index": 26,
+          "sample_longitude_index": 144
+        },
+        {
+          "native_center_latitude": 56.2083333333333,
+          "native_center_longitude": 16.375,
+          "sample_latitude_index": 26,
+          "sample_longitude_index": 148
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.4782545797413381,
+        0.648314674914984
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "832",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 4656257410.987397,
+      "missing_pixel_count": 98,
+      "observed_area_m2": 2167995751.4409037,
+      "observed_land_use_mass_m2": 1237612202.439929,
+      "outside_administrative_area_m2": 4480032920.388045,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 45,
+        "inside": 30,
+        "outside": 69
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 46,
+      "whole_area_m2": 6824253162.428301,
+      "whole_geometry_residual_m2": 0.1828784942626953
+    },
+    {
+      "administrative_area_m2": 2344220242.0402555,
+      "administrative_geometry_residual_m2": -1.5343122482299805,
+      "administrative_missing_area_m2": 292702626.3611804,
+      "administrative_observed_area_m2": 2051517615.6790752,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 56.2083333333333,
+          "native_center_longitude": 16.0416666666667,
+          "sample_latitude_index": 26,
+          "sample_longitude_index": 144
+        },
+        {
+          "native_center_latitude": 56.2083333333333,
+          "native_center_longitude": 16.375,
+          "sample_latitude_index": 26,
+          "sample_longitude_index": 148
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5979414784835422,
+        0.7647987625396314
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "832",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 56.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 4656257410.987397,
+      "missing_pixel_count": 98,
+      "observed_area_m2": 2167995751.4409037,
+      "observed_land_use_mass_m2": 1518184653.1784263,
+      "outside_administrative_area_m2": 4480032920.388045,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 45,
+        "inside": 30,
+        "outside": 69
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 46,
+      "whole_area_m2": 6824253162.428301,
+      "whole_geometry_residual_m2": 0.1828784942626953
+    },
+    {
+      "administrative_area_m2": 6134884384.849231,
+      "administrative_geometry_residual_m2": 1.154296875,
+      "administrative_missing_area_m2": 91882603.17694798,
+      "administrative_observed_area_m2": 6043001781.672283,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 98
+        },
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 12.2916666666667,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 99
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.1991138128445529,
+        0.21827067135061848
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "878",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 558342941.3932934,
+      "missing_pixel_count": 12,
+      "observed_area_m2": 6084930926.641129,
+      "observed_land_use_mass_m2": 1247182730.1625195,
+      "outside_administrative_area_m2": 508389483.18519115,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 11,
+        "inside": 127,
+        "outside": 6
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 132,
+      "whole_area_m2": 6643273868.034422,
+      "whole_geometry_residual_m2": 0.1857929229736328
+    },
+    {
+      "administrative_area_m2": 6134884384.849231,
+      "administrative_geometry_residual_m2": 1.154296875,
+      "administrative_missing_area_m2": 91882603.17694798,
+      "administrative_observed_area_m2": 6043001781.672283,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 98
+        },
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 12.2916666666667,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 99
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.4123426798487269,
+        0.4319960619393342
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "878",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 558342941.3932934,
+      "missing_pixel_count": 12,
+      "observed_area_m2": 6084930926.641129,
+      "observed_land_use_mass_m2": 2568246069.5872946,
+      "outside_administrative_area_m2": 508389483.18519115,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 11,
+        "inside": 127,
+        "outside": 6
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 132,
+      "whole_area_m2": 6643273868.034422,
+      "whole_geometry_residual_m2": 0.1857929229736328
+    },
+    {
+      "administrative_area_m2": 6134884384.849231,
+      "administrative_geometry_residual_m2": 1.154296875,
+      "administrative_missing_area_m2": 91882603.17694798,
+      "administrative_observed_area_m2": 6043001781.672283,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 98
+        },
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 12.2916666666667,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 99
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5458072100856884,
+        0.5646966504612633
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "878",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 558342941.3932934,
+      "missing_pixel_count": 12,
+      "observed_area_m2": 6084930926.641129,
+      "observed_land_use_mass_m2": 3390393275.26166,
+      "outside_administrative_area_m2": 508389483.18519115,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 11,
+        "inside": 127,
+        "outside": 6
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 132,
+      "whole_area_m2": 6643273868.034422,
+      "whole_geometry_residual_m2": 0.1857929229736328
+    },
+    {
+      "administrative_area_m2": 6643273868.034422,
+      "administrative_geometry_residual_m2": 0.1857929229736328,
+      "administrative_missing_area_m2": 136766812.08542252,
+      "administrative_observed_area_m2": 6506507055.948999,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.054868742372514254,
+        0.07545600323248065
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "880",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 136766812.08542252,
+      "missing_pixel_count": 3,
+      "observed_area_m2": 6506507055.948999,
+      "observed_land_use_mass_m2": 364508082.375237,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 141,
+      "whole_area_m2": 6643273868.034422,
+      "whole_geometry_residual_m2": 0.1857929229736328
+    },
+    {
+      "administrative_area_m2": 6643273868.034422,
+      "administrative_geometry_residual_m2": 0.1857929229736328,
+      "administrative_missing_area_m2": 136766812.08542252,
+      "administrative_observed_area_m2": 6506507055.948999,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.2204438023164237,
+        0.24103106317639011
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "880",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 136766812.08542252,
+      "missing_pixel_count": 3,
+      "observed_area_m2": 6506507055.948999,
+      "observed_land_use_mass_m2": 1464468551.2988436,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 141,
+      "whole_area_m2": 6643273868.034422,
+      "whole_geometry_residual_m2": 0.1857929229736328
+    },
+    {
+      "administrative_area_m2": 6643273868.034422,
+      "administrative_geometry_residual_m2": 0.1857929229736328,
+      "administrative_missing_area_m2": 136766812.08542252,
+      "administrative_observed_area_m2": 6506507055.948999,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.323474522334121,
+        0.3440617831940875
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "880",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 136766812.08542252,
+      "missing_pixel_count": 3,
+      "observed_area_m2": 6506507055.948999,
+      "observed_land_use_mass_m2": 2148929841.197183,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 141,
+      "whole_area_m2": 6643273868.034422,
+      "whole_geometry_residual_m2": 0.1857929229736328
+    },
+    {
+      "administrative_area_m2": 3999982851.468644,
+      "administrative_geometry_residual_m2": -2.146846294403076,
+      "administrative_missing_area_m2": 252180394.03376633,
+      "administrative_observed_area_m2": 3747802457.434878,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 16.4583333333333,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 149
+        },
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 16.5416666666667,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 150
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.11550116582141627,
+        0.21176872566964772
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "882",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2676920523.0472264,
+      "missing_pixel_count": 58,
+      "observed_area_m2": 3966353344.9870524,
+      "observed_land_use_mass_m2": 619001878.4850296,
+      "outside_administrative_area_m2": 2643291016.5656347,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 41,
+        "inside": 67,
+        "outside": 36
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 86,
+      "whole_area_m2": 6643273868.034279,
+      "whole_geometry_residual_m2": 0.18564987182617188
+    },
+    {
+      "administrative_area_m2": 3999982851.468644,
+      "administrative_geometry_residual_m2": -2.146846294403076,
+      "administrative_missing_area_m2": 252180394.03376633,
+      "administrative_observed_area_m2": 3747802457.434878,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 16.4583333333333,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 149
+        },
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 16.5416666666667,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 150
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.37197264988827766,
+        0.47691822645466664
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "882",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2676920523.0472264,
+      "missing_pixel_count": 58,
+      "observed_area_m2": 3966353344.9870524,
+      "observed_land_use_mass_m2": 1690862757.1729767,
+      "outside_administrative_area_m2": 2643291016.5656347,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 41,
+        "inside": 67,
+        "outside": 36
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 86,
+      "whole_area_m2": 6643273868.034279,
+      "whole_geometry_residual_m2": 0.18564987182617188
+    },
+    {
+      "administrative_area_m2": 3999982851.468644,
+      "administrative_geometry_residual_m2": -2.146846294403076,
+      "administrative_missing_area_m2": 252180394.03376633,
+      "administrative_observed_area_m2": 3747802457.434878,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 16.4583333333333,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 149
+        },
+        {
+          "native_center_latitude": 57.0416666666667,
+          "native_center_longitude": 16.5416666666667,
+          "sample_latitude_index": 36,
+          "sample_longitude_index": 150
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5360020422402151,
+        0.6403622752640655
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "882",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 57.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2676920523.0472264,
+      "missing_pixel_count": 58,
+      "observed_area_m2": 3966353344.9870524,
+      "observed_land_use_mass_m2": 2357936877.362851,
+      "outside_administrative_area_m2": 2643291016.5656347,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 41,
+        "inside": 67,
+        "outside": 36
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 86,
+      "whole_area_m2": 6643273868.034279,
+      "whole_geometry_residual_m2": 0.18564987182617188
+    },
+    {
+      "administrative_area_m2": 3989899207.163967,
+      "administrative_geometry_residual_m2": -1.6027154922485352,
+      "administrative_missing_area_m2": 364885259.4843973,
+      "administrative_observed_area_m2": 3625013947.6795697,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 11.4583333333333,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 89
+        },
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 11.5416666666667,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 90
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.41119255918163955,
+        0.5695005547679798
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "927",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 11.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2431011531.9382854,
+      "missing_pixel_count": 54,
+      "observed_area_m2": 4029259436.140902,
+      "observed_land_use_mass_m2": 1963906581.8782582,
+      "outside_administrative_area_m2": 2470371760.9152203,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 55,
+        "inside": 55,
+        "outside": 34
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 90,
+      "whole_area_m2": 6460270968.079187,
+      "whole_geometry_residual_m2": 0.18802452087402344
+    },
+    {
+      "administrative_area_m2": 3989899207.163967,
+      "administrative_geometry_residual_m2": -1.6027154922485352,
+      "administrative_missing_area_m2": 364885259.4843973,
+      "administrative_observed_area_m2": 3625013947.6795697,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 11.4583333333333,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 89
+        },
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 11.5416666666667,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 90
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.44955025263158604,
+        0.6062278275903296
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "927",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 11.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2431011531.9382854,
+      "missing_pixel_count": 54,
+      "observed_area_m2": 4029259436.140902,
+      "observed_land_use_mass_m2": 2124516763.7922008,
+      "outside_administrative_area_m2": 2470371760.9152203,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 55,
+        "inside": 55,
+        "outside": 34
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 90,
+      "whole_area_m2": 6460270968.079187,
+      "whole_geometry_residual_m2": 0.18802452087402344
+    },
+    {
+      "administrative_area_m2": 3989899207.163967,
+      "administrative_geometry_residual_m2": -1.6027154922485352,
+      "administrative_missing_area_m2": 364885259.4843973,
+      "administrative_observed_area_m2": 3625013947.6795697,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 11.4583333333333,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 89
+        },
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 11.5416666666667,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 90
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.47342543007520305,
+        0.6289226126763837
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "927",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 11.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 2431011531.9382854,
+      "missing_pixel_count": 54,
+      "observed_area_m2": 4029259436.140902,
+      "observed_land_use_mass_m2": 2220737115.0626326,
+      "outside_administrative_area_m2": 2470371760.9152203,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 55,
+        "inside": 55,
+        "outside": 34
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 90,
+      "whole_area_m2": 6460270968.079187,
+      "whole_geometry_residual_m2": 0.18802452087402344
+    },
+    {
+      "administrative_area_m2": 6460270968.079187,
+      "administrative_geometry_residual_m2": 0.18802452087402344,
+      "administrative_missing_area_m2": 1733195571.7624607,
+      "administrative_observed_area_m2": 4727075396.316727,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.10527508422632256,
+        0.3735603589967378
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "929",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1733195571.7624607,
+      "missing_pixel_count": 39,
+      "observed_area_m2": 4727075396.316727,
+      "observed_land_use_mass_m2": 680105570.289403,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 105,
+      "whole_area_m2": 6460270968.079187,
+      "whole_geometry_residual_m2": 0.18802452087402344
+    },
+    {
+      "administrative_area_m2": 6460270968.079187,
+      "administrative_geometry_residual_m2": 0.18802452087402344,
+      "administrative_missing_area_m2": 1733195571.7624607,
+      "administrative_observed_area_m2": 4727075396.316727,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.22289515202394453,
+        0.49118042679435975
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "929",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1733195571.7624607,
+      "missing_pixel_count": 39,
+      "observed_area_m2": 4727075396.316727,
+      "observed_land_use_mass_m2": 1439963079.5458858,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 105,
+      "whole_area_m2": 6460270968.079187,
+      "whole_geometry_residual_m2": 0.18802452087402344
+    },
+    {
+      "administrative_area_m2": 6460270968.079187,
+      "administrative_geometry_residual_m2": 0.18802452087402344,
+      "administrative_missing_area_m2": 1733195571.7624607,
+      "administrative_observed_area_m2": 4727075396.316727,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.29609167514452456,
+        0.5643769499149399
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "929",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1733195571.7624607,
+      "missing_pixel_count": 39,
+      "observed_area_m2": 4727075396.316727,
+      "observed_land_use_mass_m2": 1912832452.8261063,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 105,
+      "whole_area_m2": 6460270968.079187,
+      "whole_geometry_residual_m2": 0.18802452087402344
+    },
+    {
+      "administrative_area_m2": 5389274146.563087,
+      "administrative_geometry_residual_m2": -8.421667098999023,
+      "administrative_missing_area_m2": 275210162.2393369,
+      "administrative_observed_area_m2": 5114063984.3237505,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 16.625,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 151
+        },
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 16.7083333333333,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 152
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.2955812191093007,
+        0.37923554597986137
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "932",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1125891127.1176257,
+      "missing_pixel_count": 25,
+      "observed_area_m2": 5334379840.96143,
+      "observed_land_use_mass_m2": 1784567287.369618,
+      "outside_administrative_area_m2": 1070996821.5159683,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 41,
+        "inside": 96,
+        "outside": 7
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 119,
+      "whole_area_m2": 6460270968.079056,
+      "whole_geometry_residual_m2": 0.1878662109375
+    },
+    {
+      "administrative_area_m2": 5389274146.563087,
+      "administrative_geometry_residual_m2": -8.421667098999023,
+      "administrative_missing_area_m2": 275210162.2393369,
+      "administrative_observed_area_m2": 5114063984.3237505,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 16.625,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 151
+        },
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 16.7083333333333,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 152
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.4433796697672522,
+        0.5295352146925599
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "932",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1125891127.1176257,
+      "missing_pixel_count": 25,
+      "observed_area_m2": 5334379840.96143,
+      "observed_land_use_mass_m2": 2601460675.61798,
+      "outside_administrative_area_m2": 1070996821.5159683,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 41,
+        "inside": 96,
+        "outside": 7
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 119,
+      "whole_area_m2": 6460270968.079056,
+      "whole_geometry_residual_m2": 0.1878662109375
+    },
+    {
+      "administrative_area_m2": 5389274146.563087,
+      "administrative_geometry_residual_m2": -8.421667098999023,
+      "administrative_missing_area_m2": 275210162.2393369,
+      "administrative_observed_area_m2": 5114063984.3237505,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 16.625,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 151
+        },
+        {
+          "native_center_latitude": 58.0416666666667,
+          "native_center_longitude": 16.7083333333333,
+          "sample_latitude_index": 48,
+          "sample_longitude_index": 152
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.5361524781007357,
+        0.6210283282317568
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "932",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 58.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 1125891127.1176257,
+      "missing_pixel_count": 25,
+      "observed_area_m2": 5334379840.96143,
+      "observed_land_use_mass_m2": 3109788545.481707,
+      "outside_administrative_area_m2": 1070996821.5159683,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 41,
+        "inside": 96,
+        "outside": 7
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 119,
+      "whole_area_m2": 6460270968.079056,
+      "whole_geometry_residual_m2": 0.1878662109375
+    },
+    {
+      "administrative_area_m2": 6275300207.018909,
+      "administrative_geometry_residual_m2": 0.189849853515625,
+      "administrative_missing_area_m2": 263729198.5673666,
+      "administrative_observed_area_m2": 6011571008.451543,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.0336299909270716,
+        0.07565653784388462
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "980",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 59.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 263729198.5673666,
+      "missing_pixel_count": 6,
+      "observed_area_m2": 6011571008.451543,
+      "observed_land_use_mass_m2": 211038289.02669647,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 138,
+      "whole_area_m2": 6275300207.018909,
+      "whole_geometry_residual_m2": 0.189849853515625
+    },
+    {
+      "administrative_area_m2": 6275300207.018909,
+      "administrative_geometry_residual_m2": 0.189849853515625,
+      "administrative_missing_area_m2": 263729198.5673666,
+      "administrative_observed_area_m2": 6011571008.451543,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.19509530731517732,
+        0.2371218542319904
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "980",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 59.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 263729198.5673666,
+      "missing_pixel_count": 6,
+      "observed_area_m2": 6011571008.451543,
+      "observed_land_use_mass_m2": 1224281622.3833501,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 138,
+      "whole_area_m2": 6275300207.018909,
+      "whole_geometry_residual_m2": 0.189849853515625
+    },
+    {
+      "administrative_area_m2": 6275300207.018909,
+      "administrative_geometry_residual_m2": 0.189849853515625,
+      "administrative_missing_area_m2": 263729198.5673666,
+      "administrative_observed_area_m2": 6011571008.451543,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.29557894126766365,
+        0.3376054881844767
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "980",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 59.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 263729198.5673666,
+      "missing_pixel_count": 6,
+      "observed_area_m2": 6011571008.451543,
+      "observed_land_use_mass_m2": 1854846591.3274,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 138,
+      "whole_area_m2": 6275300207.018909,
+      "whole_geometry_residual_m2": 0.189849853515625
+    },
+    {
+      "administrative_area_m2": 6088417928.739206,
+      "administrative_geometry_residual_m2": 0.19126319885253906,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6088417928.739206,
+      "area_weighted_fraction": 0.016256048203937126,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.016256048203937123,
+        0.01625604820393713
+      ],
+      "equal_pixel_fraction": 0.016254166256051878,
+      "grid_id": "1030",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 60.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6088417928.739206,
+      "observed_land_use_mass_m2": 98973615.33529958,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6088417928.739206,
+      "whole_geometry_residual_m2": 0.19126319885253906
+    },
+    {
+      "administrative_area_m2": 6088417928.739206,
+      "administrative_geometry_residual_m2": 0.19126319885253906,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6088417928.739206,
+      "area_weighted_fraction": 0.11405463389633311,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.1140546338963331,
+        0.11405463389633312
+      ],
+      "equal_pixel_fraction": 0.11407777489593071,
+      "grid_id": "1030",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 60.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6088417928.739206,
+      "observed_land_use_mass_m2": 694412277.8702209,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6088417928.739206,
+      "whole_geometry_residual_m2": 0.19126319885253906
+    },
+    {
+      "administrative_area_m2": 6088417928.739206,
+      "administrative_geometry_residual_m2": 0.19126319885253906,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6088417928.739206,
+      "area_weighted_fraction": 0.17491898432740743,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.1749189843274074,
+        0.17491898432740746
+      ],
+      "equal_pixel_fraction": 0.1749576344690872,
+      "grid_id": "1030",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 60.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6088417928.739206,
+      "observed_land_use_mass_m2": 1064979880.2558397,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6088417928.739206,
+      "whole_geometry_residual_m2": 0.19126319885253906
+    },
+    {
+      "administrative_area_m2": 6088417928.739206,
+      "administrative_geometry_residual_m2": 0.19126319885253906,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6088417928.739206,
+      "area_weighted_fraction": 0.02071476567591296,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.020714765675912957,
+        0.020714765675912964
+      ],
+      "equal_pixel_fraction": 0.0206909716995243,
+      "grid_id": "1031",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 60.5,
+      "longitude": 15.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6088417928.739206,
+      "observed_land_use_mass_m2": 126120150.73086,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6088417928.739206,
+      "whole_geometry_residual_m2": 0.19126319885253906
+    },
+    {
+      "administrative_area_m2": 6088417928.739206,
+      "administrative_geometry_residual_m2": 0.19126319885253906,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6088417928.739206,
+      "area_weighted_fraction": 0.15879416155728596,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.15879416155728593,
+        0.15879416155728598
+      ],
+      "equal_pixel_fraction": 0.15861180154868432,
+      "grid_id": "1031",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 60.5,
+      "longitude": 15.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6088417928.739206,
+      "observed_land_use_mass_m2": 966805220.2044898,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6088417928.739206,
+      "whole_geometry_residual_m2": 0.19126319885253906
+    },
+    {
+      "administrative_area_m2": 6088417928.739206,
+      "administrative_geometry_residual_m2": 0.19126319885253906,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 6088417928.739206,
+      "area_weighted_fraction": 0.24472893496427883,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.24472893496427878,
+        0.24472893496427883
+      ],
+      "equal_pixel_fraction": 0.2444479104913929,
+      "grid_id": "1031",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 60.5,
+      "longitude": 15.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 6088417928.739206,
+      "observed_land_use_mass_m2": 1490012035.3177664,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 6088417928.739206,
+      "whole_geometry_residual_m2": 0.19126319885253906
+    },
+    {
+      "administrative_area_m2": 5899681059.39212,
+      "administrative_geometry_residual_m2": 0.19151687622070312,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5899681059.39212,
+      "area_weighted_fraction": 0.004618468852134008,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.004618468852134007,
+        0.004618468852134009
+      ],
+      "equal_pixel_fraction": 0.004606944328063239,
+      "grid_id": "1079",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 61.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5899681059.39212,
+      "observed_land_use_mass_m2": 27247493.210327473,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5899681059.39212,
+      "whole_geometry_residual_m2": 0.19151687622070312
+    },
+    {
+      "administrative_area_m2": 5899681059.39212,
+      "administrative_geometry_residual_m2": 0.19151687622070312,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5899681059.39212,
+      "area_weighted_fraction": 0.033074389518986724,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.033074389518986724,
+        0.03307438951898674
+      ],
+      "equal_pixel_fraction": 0.032980554722396645,
+      "grid_id": "1079",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 61.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5899681059.39212,
+      "observed_land_use_mass_m2": 195128349.39612326,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5899681059.39212,
+      "whole_geometry_residual_m2": 0.19151687622070312
+    },
+    {
+      "administrative_area_m2": 5899681059.39212,
+      "administrative_geometry_residual_m2": 0.19151687622070312,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5899681059.39212,
+      "area_weighted_fraction": 0.050784632648993605,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.0507846326489936,
+        0.05078463264899361
+      ],
+      "equal_pixel_fraction": 0.050639582054069855,
+      "grid_id": "1079",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 61.5,
+      "longitude": 13.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5899681059.39212,
+      "observed_land_use_mass_m2": 299613135.34745425,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5899681059.39212,
+      "whole_geometry_residual_m2": 0.19151687622070312
+    },
+    {
+      "administrative_area_m2": 5899681059.392012,
+      "administrative_geometry_residual_m2": 0.1914081573486328,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5899681059.392012,
+      "area_weighted_fraction": 0.01572640852079958,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.01572640852079958,
+        0.015726408520799588
+      ],
+      "equal_pixel_fraction": 0.015711110714215062,
+      "grid_id": "1082",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 61.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5899681059.392012,
+      "observed_land_use_mass_m2": 92780794.48242244,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5899681059.392012,
+      "whole_geometry_residual_m2": 0.1914081573486328
+    },
+    {
+      "administrative_area_m2": 5899681059.392012,
+      "administrative_geometry_residual_m2": 0.1914081573486328,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5899681059.392012,
+      "area_weighted_fraction": 0.1205593757329195,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.1205593757329195,
+        0.12055937573291953
+      ],
+      "equal_pixel_fraction": 0.12044235806848115,
+      "grid_id": "1082",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 61.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5899681059.392012,
+      "observed_land_use_mass_m2": 711261865.5436301,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5899681059.392012,
+      "whole_geometry_residual_m2": 0.1914081573486328
+    },
+    {
+      "administrative_area_m2": 5899681059.392012,
+      "administrative_geometry_residual_m2": 0.1914081573486328,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5899681059.392012,
+      "area_weighted_fraction": 0.18580394203479447,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.18580394203479444,
+        0.1858039420347945
+      ],
+      "equal_pixel_fraction": 0.18562360642186426,
+      "grid_id": "1082",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 61.5,
+      "longitude": 16.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5899681059.392012,
+      "observed_land_use_mass_m2": 1096183997.583048,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5899681059.392012,
+      "whole_geometry_residual_m2": 0.1914081573486328
+    },
+    {
+      "administrative_area_m2": 4575481390.155153,
+      "administrative_geometry_residual_m2": 1.5636043548583984,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4575481390.155153,
+      "area_weighted_fraction": 0.004326709943631429,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 62.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 96,
+          "sample_longitude_index": 98
+        },
+        {
+          "native_center_latitude": 62.0416666666667,
+          "native_center_longitude": 12.2916666666667,
+          "sample_latitude_index": 96,
+          "sample_longitude_index": 99
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.003584753458333032,
+        0.004217387244778722
+      ],
+      "equal_pixel_fraction": 0.004336805445998632,
+      "grid_id": "1128",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 62.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5709147090.056608,
+      "observed_land_use_mass_m2": 24701823.484202363,
+      "outside_administrative_area_m2": 1133665699.901455,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 16,
+        "inside": 108,
+        "outside": 20
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5709147090.056608,
+      "whole_geometry_residual_m2": 0.19151878356933594
+    },
+    {
+      "administrative_area_m2": 4575481390.155153,
+      "administrative_geometry_residual_m2": 1.5636043548583984,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4575481390.155153,
+      "area_weighted_fraction": 0.008046117777129625,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 62.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 96,
+          "sample_longitude_index": 98
+        },
+        {
+          "native_center_latitude": 62.0416666666667,
+          "native_center_longitude": 12.2916666666667,
+          "sample_latitude_index": 96,
+          "sample_longitude_index": 99
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.007705785606994038,
+        0.008614798090943392
+      ],
+      "equal_pixel_fraction": 0.008035416463674968,
+      "grid_id": "1128",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 62.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5709147090.056608,
+      "observed_land_use_mass_m2": 45936469.89355234,
+      "outside_administrative_area_m2": 1133665699.901455,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 16,
+        "inside": 108,
+        "outside": 20
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5709147090.056608,
+      "whole_geometry_residual_m2": 0.19151878356933594
+    },
+    {
+      "administrative_area_m2": 4575481390.155153,
+      "administrative_geometry_residual_m2": 1.5636043548583984,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4575481390.155153,
+      "area_weighted_fraction": 0.010262477879720022,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 62.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 96,
+          "sample_longitude_index": 98
+        },
+        {
+          "native_center_latitude": 62.0416666666667,
+          "native_center_longitude": 12.2916666666667,
+          "sample_latitude_index": 96,
+          "sample_longitude_index": 99
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.010273297515229067,
+        0.01134287714783458
+      ],
+      "equal_pixel_fraction": 0.0102395830746597,
+      "grid_id": "1128",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 62.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5709147090.056608,
+      "observed_land_use_mass_m2": 58589995.723773874,
+      "outside_administrative_area_m2": 1133665699.901455,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 16,
+        "inside": 108,
+        "outside": 20
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5709147090.056608,
+      "whole_geometry_residual_m2": 0.19151878356933594
+    },
+    {
+      "administrative_area_m2": 4055784378.2576504,
+      "administrative_geometry_residual_m2": -10.414403915405273,
+      "administrative_missing_area_m2": 38144373.584551334,
+      "administrative_observed_area_m2": 4017640004.673099,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 63.0416666666667,
+          "native_center_longitude": 12.125,
+          "sample_latitude_index": 108,
+          "sample_longitude_index": 97
+        },
+        {
+          "native_center_latitude": 63.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 108,
+          "sample_longitude_index": 98
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.006008367231921103,
+        0.016834765559015228
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "1178",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 63.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 38144373.584551334,
+      "missing_pixel_count": 1,
+      "observed_area_m2": 5478729685.641113,
+      "observed_land_use_mass_m2": 49326560.63282284,
+      "outside_administrative_area_m2": 1461089680.9680138,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 23,
+        "inside": 94,
+        "outside": 27
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 143,
+      "whole_area_m2": 5516874059.225664,
+      "whole_geometry_residual_m2": 0.1911487579345703
+    },
+    {
+      "administrative_area_m2": 4055784378.2576504,
+      "administrative_geometry_residual_m2": -10.414403915405273,
+      "administrative_missing_area_m2": 38144373.584551334,
+      "administrative_observed_area_m2": 4017640004.673099,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 63.0416666666667,
+          "native_center_longitude": 12.125,
+          "sample_latitude_index": 108,
+          "sample_longitude_index": 97
+        },
+        {
+          "native_center_latitude": 63.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 108,
+          "sample_longitude_index": 98
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.011477732509212689,
+        0.02326349543461374
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "1178",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 63.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 38144373.584551334,
+      "missing_pixel_count": 1,
+      "observed_area_m2": 5478729685.641113,
+      "observed_land_use_mass_m2": 78099899.04938239,
+      "outside_administrative_area_m2": 1461089680.9680138,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 23,
+        "inside": 94,
+        "outside": 27
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 143,
+      "whole_area_m2": 5516874059.225664,
+      "whole_geometry_residual_m2": 0.1911487579345703
+    },
+    {
+      "administrative_area_m2": 4055784378.2576504,
+      "administrative_geometry_residual_m2": -10.414403915405273,
+      "administrative_missing_area_m2": 38144373.584551334,
+      "administrative_observed_area_m2": 4017640004.673099,
+      "area_weighted_fraction": null,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 63.0416666666667,
+          "native_center_longitude": 12.125,
+          "sample_latitude_index": 108,
+          "sample_longitude_index": 97
+        },
+        {
+          "native_center_latitude": 63.0416666666667,
+          "native_center_longitude": 12.2083333333333,
+          "sample_latitude_index": 108,
+          "sample_longitude_index": 98
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.014945349019967939,
+        0.02723805256566518
+      ],
+      "equal_pixel_fraction": null,
+      "grid_id": "1178",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 63.5,
+      "longitude": 12.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 38144373.584551334,
+      "missing_pixel_count": 1,
+      "observed_area_m2": 5478729685.641113,
+      "observed_land_use_mass_m2": 94564841.410482,
+      "outside_administrative_area_m2": 1461089680.9680138,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 23,
+        "inside": 94,
+        "outside": 27
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 143,
+      "whole_area_m2": 5516874059.225664,
+      "whole_geometry_residual_m2": 0.1911487579345703
+    },
+    {
+      "administrative_area_m2": 5516874059.225664,
+      "administrative_geometry_residual_m2": 0.1911487579345703,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5516874059.225664,
+      "area_weighted_fraction": 0.00545588999052865,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.005455889990528649,
+        0.005455889990528651
+      ],
+      "equal_pixel_fraction": 0.005441666529198604,
+      "grid_id": "1180",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 63.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5516874059.225664,
+      "observed_land_use_mass_m2": 30099457.95873646,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5516874059.225664,
+      "whole_geometry_residual_m2": 0.1911487579345703
+    },
+    {
+      "administrative_area_m2": 5516874059.225664,
+      "administrative_geometry_residual_m2": 0.1911487579345703,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5516874059.225664,
+      "area_weighted_fraction": 0.042006669431542625,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.04200666943154262,
+        0.04200666943154263
+      ],
+      "equal_pixel_fraction": 0.04189930449709007,
+      "grid_id": "1180",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 63.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5516874059.225664,
+      "observed_land_use_mass_m2": 231745504.9013452,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5516874059.225664,
+      "whole_geometry_residual_m2": 0.1911487579345703
+    },
+    {
+      "administrative_area_m2": 5516874059.225664,
+      "administrative_geometry_residual_m2": 0.1911487579345703,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5516874059.225664,
+      "area_weighted_fraction": 0.06474935693135489,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.06474935693135488,
+        0.0647493569313549
+      ],
+      "equal_pixel_fraction": 0.064584026146248,
+      "grid_id": "1180",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 63.5,
+      "longitude": 14.5,
+      "maximum_axis_snap_degrees": 3.552713678800501e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5516874059.225664,
+      "observed_land_use_mass_m2": 357214047.60613525,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5516874059.225664,
+      "whole_geometry_residual_m2": 0.1911487579345703
+    },
+    {
+      "administrative_area_m2": 5322920535.125662,
+      "administrative_geometry_residual_m2": 0.1890239715576172,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5322920535.125662,
+      "area_weighted_fraction": 0.0053966711169133,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.005396671116913299,
+        0.005396671116913301
+      ],
+      "equal_pixel_fraction": 0.005388888752754105,
+      "grid_id": "1235",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 64.5,
+      "longitude": 19.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5322920535.125662,
+      "observed_land_use_mass_m2": 28726051.509537347,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5322920535.125662,
+      "whole_geometry_residual_m2": 0.1890239715576172
+    },
+    {
+      "administrative_area_m2": 5322920535.125662,
+      "administrative_geometry_residual_m2": 0.1890239715576172,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5322920535.125662,
+      "area_weighted_fraction": 0.04139165353578602,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.04139165353578601,
+        0.04139165353578603
+      ],
+      "equal_pixel_fraction": 0.0413319434003117,
+      "grid_id": "1235",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 64.5,
+      "longitude": 19.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5322920535.125662,
+      "observed_land_use_mass_m2": 220324482.58844212,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5322920535.125662,
+      "whole_geometry_residual_m2": 0.1890239715576172
+    },
+    {
+      "administrative_area_m2": 5322920535.125662,
+      "administrative_geometry_residual_m2": 0.1890239715576172,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5322920535.125662,
+      "area_weighted_fraction": 0.06378716355507034,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.06378716355507033,
+        0.06378716355507036
+      ],
+      "equal_pixel_fraction": 0.06369513727981434,
+      "grid_id": "1235",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 64.5,
+      "longitude": 19.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5322920535.125662,
+      "observed_land_use_mass_m2": 339534002.76470315,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5322920535.125662,
+      "whole_geometry_residual_m2": 0.1890239715576172
+    },
+    {
+      "administrative_area_m2": 5127345597.880537,
+      "administrative_geometry_residual_m2": 0.18700599670410156,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5127345597.880537,
+      "area_weighted_fraction": 0.0032047365257654756,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.003204736525765475,
+        0.003204736525765476
+      ],
+      "equal_pixel_fraction": 0.0031999999191612005,
+      "grid_id": "1285",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 65.5,
+      "longitude": 19.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5127345597.880537,
+      "observed_land_use_mass_m2": 16431791.717750577,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5127345597.880537,
+      "whole_geometry_residual_m2": 0.18700599670410156
+    },
+    {
+      "administrative_area_m2": 5127345597.880537,
+      "administrative_geometry_residual_m2": 0.18700599670410156,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5127345597.880537,
+      "area_weighted_fraction": 0.024553651621613107,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.024553651621613104,
+        0.02455365162161311
+      ],
+      "equal_pixel_fraction": 0.024517360491750476,
+      "grid_id": "1285",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 65.5,
+      "longitude": 19.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5127345597.880537,
+      "observed_land_use_mass_m2": 125895057.55397028,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5127345597.880537,
+      "whole_geometry_residual_m2": 0.18700599670410156
+    },
+    {
+      "administrative_area_m2": 5127345597.880537,
+      "administrative_geometry_residual_m2": 0.18700599670410156,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 5127345597.880537,
+      "area_weighted_fraction": 0.037842686661404654,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.03784268666140464,
+        0.037842686661404654
+      ],
+      "equal_pixel_fraction": 0.03778680460098056,
+      "grid_id": "1285",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 65.5,
+      "longitude": 19.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 5127345597.880537,
+      "observed_land_use_mass_m2": 194032532.86532566,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 5127345597.880537,
+      "whole_geometry_residual_m2": 0.18700599670410156
+    },
+    {
+      "administrative_area_m2": 4930208821.509539,
+      "administrative_geometry_residual_m2": 0.1842823028564453,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4930208821.509539,
+      "area_weighted_fraction": 0.0029579988843474224,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.002957998884347422,
+        0.002957998884347423
+      ],
+      "equal_pixel_fraction": 0.002947916592196028,
+      "grid_id": "1336",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 66.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4930208821.509539,
+      "observed_land_use_mass_m2": 14583552.193625035,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4930208821.509539,
+      "whole_geometry_residual_m2": 0.1842823028564453
+    },
+    {
+      "administrative_area_m2": 4930208821.509539,
+      "administrative_geometry_residual_m2": 0.1842823028564453,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4930208821.509539,
+      "area_weighted_fraction": 0.022974712341688745,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.02297471234168874,
+        0.022974712341688748
+      ],
+      "equal_pixel_fraction": 0.022902082754778046,
+      "grid_id": "1336",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 66.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4930208821.509539,
+      "observed_land_use_mass_m2": 113270129.45863792,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4930208821.509539,
+      "whole_geometry_residual_m2": 0.1842823028564453
+    },
+    {
+      "administrative_area_m2": 4930208821.509539,
+      "administrative_geometry_residual_m2": 0.1842823028564453,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4930208821.509539,
+      "area_weighted_fraction": 0.03542963978328304,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.035429639783283035,
+        0.03542963978328305
+      ],
+      "equal_pixel_fraction": 0.03531805466334643,
+      "grid_id": "1336",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 66.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4930208821.509539,
+      "observed_land_use_mass_m2": 174675522.60244736,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4930208821.509539,
+      "whole_geometry_residual_m2": 0.1842823028564453
+    },
+    {
+      "administrative_area_m2": 4731570255.785076,
+      "administrative_geometry_residual_m2": 0.18160629272460938,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4731570255.785076,
+      "area_weighted_fraction": 0.0011023562074712733,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.001102356207471273,
+        0.0011023562074712735
+      ],
+      "equal_pixel_fraction": 0.0011013888610654653,
+      "grid_id": "1386",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 67.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4731570255.785076,
+      "observed_land_use_mass_m2": 5215875.842551119,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4731570255.785076,
+      "whole_geometry_residual_m2": 0.18160629272460938
+    },
+    {
+      "administrative_area_m2": 4731570255.785076,
+      "administrative_geometry_residual_m2": 0.18160629272460938,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4731570255.785076,
+      "area_weighted_fraction": 0.008818137507228027,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.008818137507228025,
+        0.008818137507228029
+      ],
+      "equal_pixel_fraction": 0.008805555333108513,
+      "grid_id": "1386",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 67.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4731570255.785076,
+      "observed_land_use_mass_m2": 41723637.14062289,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4731570255.785076,
+      "whole_geometry_residual_m2": 0.18160629272460938
+    },
+    {
+      "administrative_area_m2": 4731570255.785076,
+      "administrative_geometry_residual_m2": 0.18160629272460938,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4731570255.785076,
+      "area_weighted_fraction": 0.01361144494945966,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.013611444949459659,
+        0.013611444949459662
+      ],
+      "equal_pixel_fraction": 0.013591666323312287,
+      "grid_id": "1386",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 67.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4731570255.785076,
+      "observed_land_use_mass_m2": 64403508.061119325,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4731570255.785076,
+      "whole_geometry_residual_m2": 0.18160629272460938
+    },
+    {
+      "administrative_area_m2": 4731570255.785076,
+      "administrative_geometry_residual_m2": 0.18160629272460938,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4731570255.785076,
+      "area_weighted_fraction": 0.0015884624775795182,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.001588462477579518,
+        0.0015884624775795184
+      ],
+      "equal_pixel_fraction": 0.0015854166266156728,
+      "grid_id": "1387",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 67.5,
+      "longitude": 21.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4731570255.785076,
+      "observed_land_use_mass_m2": 7515921.811345916,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4731570255.785076,
+      "whole_geometry_residual_m2": 0.18160629272460938
+    },
+    {
+      "administrative_area_m2": 4731570255.785076,
+      "administrative_geometry_residual_m2": 0.18160629272460938,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4731570255.785076,
+      "area_weighted_fraction": 0.012445455823268224,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.012445455823268222,
+        0.012445455823268226
+      ],
+      "equal_pixel_fraction": 0.012419444130702888,
+      "grid_id": "1387",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 67.5,
+      "longitude": 21.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4731570255.785076,
+      "observed_land_use_mass_m2": 58886548.59306309,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4731570255.785076,
+      "whole_geometry_residual_m2": 0.18160629272460938
+    },
+    {
+      "administrative_area_m2": 4731570255.785076,
+      "administrative_geometry_residual_m2": 0.18160629272460938,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 4731570255.785076,
+      "area_weighted_fraction": 0.019212580151550928,
+      "boundary_pixel_examples": [],
+      "conditional_administrative_fraction_bounds": [
+        0.019212580151550925,
+        0.01921258015155093
+      ],
+      "equal_pixel_fraction": 0.01917222173789115,
+      "grid_id": "1387",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 67.5,
+      "longitude": 21.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4731570255.785076,
+      "observed_land_use_mass_m2": 90905672.7819651,
+      "outside_administrative_area_m2": 0.0,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 0,
+        "inside": 144,
+        "outside": 0
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4731570255.785076,
+      "whole_geometry_residual_m2": 0.18160629272460938
+    },
+    {
+      "administrative_area_m2": 2100263645.5962934,
+      "administrative_geometry_residual_m2": -3.0041728019714355,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 2100263645.5962934,
+      "area_weighted_fraction": 0.002061847664652602,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 68.0416666666667,
+          "native_center_longitude": 18.0416666666667,
+          "sample_latitude_index": 168,
+          "sample_longitude_index": 168
+        },
+        {
+          "native_center_latitude": 68.125,
+          "native_center_longitude": 18.0416666666667,
+          "sample_latitude_index": 169,
+          "sample_longitude_index": 168
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.0001845015324568184,
+        0.0006162419815504317
+      ],
+      "equal_pixel_fraction": 0.002084027725130808,
+      "grid_id": "1434",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 68.5,
+      "longitude": 18.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4531490407.937645,
+      "observed_land_use_mass_m2": 9343242.915001899,
+      "outside_administrative_area_m2": 2431226762.3413515,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 22,
+        "inside": 54,
+        "outside": 68
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4531490407.937645,
+      "whole_geometry_residual_m2": 0.17833709716796875
+    },
+    {
+      "administrative_area_m2": 2100263645.5962934,
+      "administrative_geometry_residual_m2": -3.0041728019714355,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 2100263645.5962934,
+      "area_weighted_fraction": 0.0031215545062598096,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 68.0416666666667,
+          "native_center_longitude": 18.0416666666667,
+          "sample_latitude_index": 168,
+          "sample_longitude_index": 168
+        },
+        {
+          "native_center_latitude": 68.125,
+          "native_center_longitude": 18.0416666666667,
+          "sample_latitude_index": 169,
+          "sample_longitude_index": 168
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.0015554362952761292,
+        0.002290659017565869
+      ],
+      "equal_pixel_fraction": 0.0031416665873014913,
+      "grid_id": "1434",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 68.5,
+      "longitude": 18.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4531490407.937645,
+      "observed_land_use_mass_m2": 14145294.302970858,
+      "outside_administrative_area_m2": 2431226762.3413515,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 22,
+        "inside": 54,
+        "outside": 68
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4531490407.937645,
+      "whole_geometry_residual_m2": 0.17833709716796875
+    },
+    {
+      "administrative_area_m2": 2100263645.5962934,
+      "administrative_geometry_residual_m2": -3.0041728019714355,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 2100263645.5962934,
+      "area_weighted_fraction": 0.0036226642319749105,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 68.0416666666667,
+          "native_center_longitude": 18.0416666666667,
+          "sample_latitude_index": 168,
+          "sample_longitude_index": 168
+        },
+        {
+          "native_center_latitude": 68.125,
+          "native_center_longitude": 18.0416666666667,
+          "sample_latitude_index": 169,
+          "sample_longitude_index": 168
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.0024030486709768046,
+        0.0032919697245068972
+      ],
+      "equal_pixel_fraction": 0.0036395832413897247,
+      "grid_id": "1434",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 68.5,
+      "longitude": 18.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4531490407.937645,
+      "observed_land_use_mass_m2": 16416068.218373103,
+      "outside_administrative_area_m2": 2431226762.3413515,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 22,
+        "inside": 54,
+        "outside": 68
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4531490407.937645,
+      "whole_geometry_residual_m2": 0.17833709716796875
+    },
+    {
+      "administrative_area_m2": 3860016696.904827,
+      "administrative_geometry_residual_m2": -4.997102737426758,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 3860016696.904827,
+      "area_weighted_fraction": 0.0007982597960862131,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 68.375,
+          "native_center_longitude": 20.0416666666667,
+          "sample_latitude_index": 172,
+          "sample_longitude_index": 192
+        },
+        {
+          "native_center_latitude": 68.375,
+          "native_center_longitude": 20.125,
+          "sample_latitude_index": 172,
+          "sample_longitude_index": 193
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.00047563500516489344,
+        0.0006948309442425805
+      ],
+      "equal_pixel_fraction": 0.0007993055353633988,
+      "grid_id": "1436",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 68.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4531490407.937645,
+      "observed_land_use_mass_m2": 3617306.609006935,
+      "outside_administrative_area_m2": 671473711.0328178,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 22,
+        "inside": 111,
+        "outside": 11
+      },
+      "point_label_bp": 8000,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4531490407.937645,
+      "whole_geometry_residual_m2": 0.17833709716796875
+    },
+    {
+      "administrative_area_m2": 3860016696.904827,
+      "administrative_geometry_residual_m2": -4.997102737426758,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 3860016696.904827,
+      "area_weighted_fraction": 0.0037464536809736514,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 68.375,
+          "native_center_longitude": 20.0416666666667,
+          "sample_latitude_index": 172,
+          "sample_longitude_index": 192
+        },
+        {
+          "native_center_latitude": 68.375,
+          "native_center_longitude": 20.125,
+          "sample_latitude_index": 172,
+          "sample_longitude_index": 193
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.0036360517212465707,
+        0.0041228400135302715
+      ],
+      "equal_pixel_fraction": 0.003729861016886894,
+      "grid_id": "1436",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 68.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4531490407.937645,
+      "observed_land_use_mass_m2": 16977018.919114783,
+      "outside_administrative_area_m2": 671473711.0328178,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 22,
+        "inside": 111,
+        "outside": 11
+      },
+      "point_label_bp": 4050,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4531490407.937645,
+      "whole_geometry_residual_m2": 0.17833709716796875
+    },
+    {
+      "administrative_area_m2": 3860016696.904827,
+      "administrative_geometry_residual_m2": -4.997102737426758,
+      "administrative_missing_area_m2": 0.0,
+      "administrative_observed_area_m2": 3860016696.904827,
+      "area_weighted_fraction": 0.005580211540333088,
+      "boundary_pixel_examples": [
+        {
+          "native_center_latitude": 68.375,
+          "native_center_longitude": 20.0416666666667,
+          "sample_latitude_index": 172,
+          "sample_longitude_index": 192
+        },
+        {
+          "native_center_latitude": 68.375,
+          "native_center_longitude": 20.125,
+          "sample_latitude_index": 172,
+          "sample_longitude_index": 193
+        }
+      ],
+      "conditional_administrative_fraction_bounds": [
+        0.0056063547559632,
+        0.006270748032403639
+      ],
+      "equal_pixel_fraction": 0.005552777637502813,
+      "grid_id": "1436",
+      "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
+      "latitude": 68.5,
+      "longitude": 20.5,
+      "maximum_axis_snap_degrees": 3.197442310920451e-14,
+      "missing_area_m2": 0.0,
+      "missing_pixel_count": 0,
+      "observed_area_m2": 4531490407.937645,
+      "observed_land_use_mass_m2": 25286675.069282338,
+      "outside_administrative_area_m2": 671473711.0328178,
+      "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
+      "pixel_count": 144,
+      "pixel_overlap_m2_under_inferred_edges": 0,
+      "pixel_relation_to_administrative_polygon": {
+        "boundary": 22,
+        "inside": 111,
+        "outside": 11
+      },
+      "point_label_bp": 100,
+      "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+      "valid_pixel_count": 144,
+      "whole_area_m2": 4531490407.937645,
+      "whole_geometry_residual_m2": 0.17833709716796875
+    }
+  ],
+  "schema": "swedish-land-use-spatial-support.v1",
+  "scope": "Three native point-label slabs and 26 published modeled grids; all overlay areas condition on coordinate compatibility and an administrative polygon including water.",
+  "source_sha256": {
+    "data/boundaries/normalized/nordic_country_boundaries.geojson": "8c011078f381380e0384edcf2b056ac5fbf5ae33d8f497e0e48b6347663c9394",
+    "data/boundaries/raw/denmark.geojson": "90b4fb95c8368020620ccd1e94182304530bc79b4251b115fc496b52a35098b3",
+    "data/boundaries/raw/finland.geojson": "b00a276689d1865811303b764ef219900e764d4f5908a9a5749be64b81c6dca7",
+    "data/boundaries/raw/norway.geojson": "c51db9962996c0cd570c1e0b5c9528413b387f80f77a5fe96f8e8c9b57f5317a",
+    "data/boundaries/raw/source_manifest.json": "1e7094480f32ee1a7742bb8d9066fbe9437e9b43f059e51d9a0c71e3cecd58ed",
+    "data/boundaries/raw/sweden.geojson": "20e2ca00f348cddb95a41ca8e8f22a92390a8210618a525e2cef98d3069fc00d",
+    "data/boundaries/review/country-decisions/landclim.json": "db636ca1ae45ec31e190bf5c8c9f2345c27f675740cf2bbcba16dd254ba975c8",
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "data/landclim/provenance/landclim-raw-predecessor.json": "eb4350724c176d0dbcb7e441f2d21489bdae1cfff7ebe3088eab27093f315677",
+    "data/landclim/raw/landclim_i_land_cover_types.xlsx": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+    "data/landclim/raw/landclim_i_plant_functional_types.xlsx": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+    "data/landclim/raw/landclim_ii_contributors.xlsx": "9d53af3013032307eace31f7bc90e35c73fd7fa975500f18841f52b636a8f320",
+    "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx": "6b805ee27f07d3d047bb785ae5315388b1d3a4b123d510a27f77a86915bc7488",
+    "data/landclim/raw/landclim_ii_reveals_results.zip": "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86",
+    "data/landclim/raw/landclim_ii_site_metadata.xlsx": "2d4a0cf1401e36c2606f7761cecc85c4bbc15272460c2a4926cb1702d4565ebb",
+    "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv": "32eac151566b41c186745dd077fabcddde06f64f9a3a2056699e88dbabd76d4d",
+    "data/landclim/raw/landclim_sources.json": "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e",
+    "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx": "d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05",
+    "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
+    "reports/science/swedish-landscape-history/cell-dispositions.csv": "6c454e2f6729380f07d235bb6d03637e2388d2661f0f946c3b1b17db54acf92d",
+    "reports/science/swedish-landscape-history/independent-check.json": "98fb8d33c65093242f40b4dca3befeb50b07164a30f69a8c9dd9b3bc175d3782",
+    "reports/science/swedish-landscape-history/trajectories.csv": "17299c41e317053eb3a2a3e68640f0e083b1c34023aed61f017deeff6b207750"
+  }
+}
