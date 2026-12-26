@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2265](https://github.com/bijux/bijux-pollenomics/pull/2265) — SVAR lake identity in fieldwork
+
+- Address [#1212](https://github.com/bijux/bijux-pollenomics/issues/1212) by preserving distinct registry identities through synthesis and its consumers, with explicit name-only refusals.
+- Bind reviewed named lakes to source representative points and reject conflicting ranked records; historical published outputs remain unchanged.
+
 ### [#2264](https://github.com/bijux/bijux-pollenomics/pull/2264) — SVAR screened population comparison
 
 - Address [#1718](https://github.com/bijux/bijux-pollenomics/issues/1718) by comparing historical and current screening decisions on the same source-pinned export.
