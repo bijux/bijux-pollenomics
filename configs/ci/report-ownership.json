@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2278,
-  "paths_sha256": "755b10b06de9af9a0e4a86fabe654b0fd8b29a12b1cf2135901ae8c6f3eb7865",
+  "path_count": 2279,
+  "paths_sha256": "00a10e9272803de0a1d234bdd0567ba01680dbed0fbb3f3c2c3459250b8673f0",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -52115,6 +52115,16 @@
       "producer_paths": [],
       "producer_inputs": [],
       "verification": "The maintained grouped lake_registry.svar_census validator authenticates the public aggregate through the retained source commit 5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87 streaming census and independent reader, both native zero. The 102-member source/execution capsule preserves 3,578 original input identities; the raw 261,041,034-byte registry, 57,098,367-byte private ledger, native ID values and raw properties/geometry are omitted. Measured 40,565 Features (37,516 Polygon plus 3,049 MultiPolygon), native ID field populations and all 99 unique full matches/seven-field typed joins remain explicit. This does not recover the historical 40,523 identity inventory or identities/cause of the net difference of 42, equate subset Point geometry, repeat nearest-pollen selection, qualify provider units/CRS/rights/WFS/chronology/effective area, or admit a governing registry, human review or ranking. Original hash-only receipt and source owner remain unchanged. Authored public projection is not a new metadata native execution."
+    },
+    {
+      "owner_id": "source-relations/svar/normalized-export/screen-comparison",
+      "role": "retained_source",
+      "paths": [
+        "docs/report/source-relations/svar/normalized-export/screen-comparison.json"
+      ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "The aggregate compares the source-pinned private normalized export with both the historical Git-owned screening producer and the current occurrence-accounting owner. Reproduce with the documented command and independently verify private source rights. Agreement does not identify the historical review input or authorize release of source identifiers or geometry."
     },
     {
       "owner_id": "source-relations/svar/normalized-export/reader-account",
