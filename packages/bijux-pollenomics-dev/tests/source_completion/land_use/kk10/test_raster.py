@@ -60,3 +60,72 @@ def test_native_coordinate_mapping_and_shift_refusal(
     source.write_bytes(b"wrong source")
     with pytest.raises(ValueError, match="differs from"):
         raster.compare_raster(source, path)
+
+
+def test_native_annual_label_windows_are_half_open_and_bounded() -> None:
+    recent = raster.annual_indices(100, 350)
+    older = raster.annual_indices(350, 700)
+    assert len(recent) == 250 and len(older) == 350
+    assert recent[0] == 7900 and recent[-1] == 7651
+    assert older[0] == 7650 and older[-1] == 7301
+    assert set(recent).isdisjoint(older)
+    assert raster.annual_indices(8000, 8001) == [0]
+    for lower, upper in ((0, 100), (100, 100), (7999, 8002)):
+        with pytest.raises(ValueError, match="exceed"):
+            raster.annual_indices(lower, upper)
+    with pytest.raises(ValueError, match="integer"):
+        raster.annual_indices(True, 350)
+
+
+def test_window_compares_all_points_and_refuses_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    h5py = pytest.importorskip("h5py")
+    rasterio = pytest.importorskip("rasterio")
+    source = tmp_path / "native.nc"
+    source.write_bytes(b"test source")
+    monkeypatch.setattr(raster, "SOURCE_BYTES", source.stat().st_size)
+    monkeypatch.setattr(raster, "SOURCE_SHA256", raster.file_digest(source))
+    values = np.arange(7901, dtype=np.int16) % 1000
+
+    class Field:
+        def __getitem__(self, key: Any) -> np.ndarray:
+            return values[key[0]]
+
+    class Native:
+        def __enter__(self) -> "Native":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def __getitem__(self, key: str) -> Any:
+            return {
+                "time": np.arange(8000, 99, -1),
+                "lat": -90 + (np.arange(2160) + 0.5) / 12,
+                "lon": -180 + (np.arange(4320) + 0.5) / 12,
+                "land_use": Field(),
+            }[key]
+
+    class Dataset:
+        count, height, width = 7901, 2160, 4320
+
+        def __enter__(self) -> "Dataset":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def read(self, bands: list[int], *, window: Any) -> np.ndarray:
+            assert (int(window.col_off), int(window.row_off)) == (2376, 323)
+            return values[np.asarray(bands) - 1].reshape(-1, 1, 1)
+
+    monkeypatch.setattr(h5py, "File", lambda *args: Native())
+    monkeypatch.setattr(rasterio, "open", lambda _: Dataset())
+    result = raster.compare_window_points(source, 1836, 2376, 100, 350)
+    expected = values[np.asarray(raster.annual_indices(100, 350))]
+    assert result["annual_points"] == 250
+    assert result["packed_sum"] == int(expected.astype(np.int64).sum())
+    values[7800] = -32768
+    with pytest.raises(ValueError, match="missing or invalid"):
+        raster.compare_window_points(source, 1836, 2376, 100, 350)

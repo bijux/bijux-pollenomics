@@ -17,6 +17,83 @@ from bijux_pollenomics.collection.sources.kk10.authority import (
 from .native import file_digest
 
 
+def annual_indices(lower_bp: int, upper_bp: int) -> list[int]:
+    """Map half-open BP labels to native annual indices without interpolation."""
+    if type(lower_bp) is not int or type(upper_bp) is not int:
+        raise ValueError("Window endpoints must be integer BP labels")
+    if not 100 <= lower_bp < upper_bp <= 8001:
+        raise ValueError("The requested labels exceed the native annual axis")
+    return [8000 - bp for bp in range(lower_bp, upper_bp)]
+
+
+def compare_window_points(
+    source: Path, native_row: int, native_col: int, lower_bp: int, upper_bp: int
+) -> dict[str, Any]:
+    """Compare annual point values at one native cell across both readers.
+
+    Equal weighting is a declared summary of source labels, not proof that
+    point values are annual interval means or measurements.
+    """
+    try:
+        import h5py
+        import rasterio
+        from rasterio.windows import Window
+    except ImportError as exc:
+        raise RuntimeError("Window comparison requires h5py and rasterio") from exc
+    indices = annual_indices(lower_bp, upper_bp)
+    if type(native_row) is not int or type(native_col) is not int:
+        raise ValueError("Native indices must be integers")
+    if not 0 <= native_row < 2160 or not 0 <= native_col < 4320:
+        raise ValueError("Native indices exceed the source grid")
+    if source.stat().st_size != SOURCE_BYTES or file_digest(source) != SOURCE_SHA256:
+        raise ValueError("Window source differs from the identified native KK10 file")
+    owner = Path(__file__).resolve()
+    owner_sha256 = file_digest(owner)
+    with h5py.File(source, "r") as native:
+        times = np.asarray(native["time"][:])
+        if not np.array_equal(times, np.arange(8000, 99, -1)):
+            raise ValueError("Native annual time axis differs")
+        latitude = float(native["lat"][native_row])
+        longitude = float(native["lon"][native_col])
+        if (
+            abs(latitude - (-90 + (native_row + 0.5) / 12)) > 1e-11
+            or abs(longitude - (-180 + (native_col + 0.5) / 12)) > 1e-11
+        ):
+            raise ValueError("Selected coordinates differ from the native cell centers")
+        lo, hi = min(indices), max(indices) + 1
+        expected = np.asarray(native["land_use"][lo:hi, native_row, native_col])[::-1]
+        with rasterio.open(f"netcdf:{source}:land_use") as raster:
+            if (raster.count, raster.height, raster.width) != (7901, 2160, 4320):
+                raise ValueError("Raster dimensions differ from the native source")
+            observed = raster.read(
+                [index + 1 for index in indices],
+                window=Window(native_col, 2159 - native_row, 1, 1),
+            ).reshape(-1)
+    if not np.array_equal(expected, observed):
+        raise ValueError("Annual raster and native values differ")
+    if np.any(expected == -32768) or np.any(expected < 0) or np.any(expected > 10000):
+        raise ValueError("Window has missing or invalid source points")
+    if file_digest(source) != SOURCE_SHA256:
+        raise ValueError("Window source changed during comparison")
+    if file_digest(owner) != owner_sha256:
+        raise ValueError("Window comparison owner changed during inspection")
+    return {
+        "window_bp_half_open": [lower_bp, upper_bp],
+        "native_index": [native_row, native_col],
+        "native_center_lon_lat": [longitude, latitude],
+        "source_sha256": SOURCE_SHA256,
+        "reader_owner_sha256": owner_sha256,
+        "gdal_version": rasterio.__gdal_version__,
+        "rasterio_version": rasterio.__version__,
+        "annual_points": len(indices),
+        "packed_sum": int(expected.astype(np.int64).sum()),
+        "mean_fraction": float(
+            expected.astype(np.float64).mean() * float(np.float32(0.0001))
+        ),
+        "interpretation": "Equal-weight mean of annual point labels; no interpolation or temporal uncertainty model.",
+    }
+
+
 def compare_raster(source: Path, sample: Path) -> dict[str, Any]:
     """Compare native-coordinate slab values, retaining GDAL's axis discrepancy.
 
@@ -81,11 +158,28 @@ def main() -> None:
     """Print a reproducible bounded raster comparison."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
-    parser.add_argument("--sample", required=True, type=Path)
+    parser.add_argument("--sample", type=Path)
+    parser.add_argument("--window", type=int, nargs=2, metavar=("LOWER_BP", "UPPER_BP"))
+    parser.add_argument("--row", type=int)
+    parser.add_argument("--column", type=int)
     args = parser.parse_args()
-    print(
-        json.dumps(compare_raster(args.source, args.sample), indent=2, sort_keys=True)
-    )
+    if (
+        args.sample is not None
+        and args.window is None
+        and args.row is None
+        and args.column is None
+    ):
+        result = compare_raster(args.source, args.sample)
+    elif (
+        args.sample is None
+        and args.window is not None
+        and args.row is not None
+        and args.column is not None
+    ):
+        result = compare_window_points(args.source, args.row, args.column, *args.window)
+    else:
+        parser.error("Supply either --sample or --window with --row and --column")
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
