@@ -66,7 +66,15 @@ class OwnedTreeWriter:
     coordinate closing, publication and any subclass-owned state separately.
     """
 
-    def __init__(self, root: Path, *, max_bytes: int, max_files: int) -> None:
+    def __init__(
+        self,
+        root: Path,
+        *,
+        max_bytes: int,
+        max_files: int,
+        private: bool = False,
+        expected_parent: tuple[int, int] | None = None,
+    ) -> None:
         """Create an absent root for explicitly bounded exclusive writes."""
         if any(
             type(value) is not int or value <= 0 for value in (max_bytes, max_files)
@@ -81,6 +89,18 @@ class OwnedTreeWriter:
             raise OSError(
                 errno.ENOTSUP, "Descriptor-bound owned writes are unsupported"
             )
+        if type(private) is not bool:
+            raise ValueError("Owned write privacy must be explicit")
+        if expected_parent is not None and (
+            not isinstance(expected_parent, tuple)
+            or len(expected_parent) != 2
+            or any(type(value) is not int or value < 0 for value in expected_parent)
+        ):
+            raise ValueError(
+                "Expected parent identity must contain native device and inode"
+            )
+        self._directory_mode = 0o700 if private else 0o777
+        self._file_mode = 0o600 if private else 0o666
         self.root = Path(root)
         self._max_bytes, self._max_files = max_bytes, max_files
         self._bytes = 0
@@ -96,6 +116,11 @@ class OwnedTreeWriter:
         parent = self.root.parent
         self._physical_directory(parent)
         initial = parent.stat(follow_symlinks=False)
+        if (
+            expected_parent is not None
+            and (initial.st_dev, initial.st_ino) != expected_parent
+        ):
+            raise ValueError("Owned staging parent changed since validation")
         descriptor = os.open(parent, self._flags)
         try:
             opened = os.fstat(descriptor)
@@ -246,7 +271,7 @@ class OwnedTreeWriter:
             raise ValueError("Private owned directory population exceeds its bound")
         self._directory_creations += 1
         private = ".owned-directory-" + secrets.token_hex(16)
-        os.mkdir(private, dir_fd=parent)
+        os.mkdir(private, self._directory_mode, dir_fd=parent)
         initial = os.stat(private, dir_fd=parent, follow_symlinks=False)
         descriptor = os.open(private, self._flags, dir_fd=parent)
         try:
@@ -329,7 +354,7 @@ class OwnedTreeWriter:
             descriptor = os.open(
                 parts[-1],
                 os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                0o666,
+                self._file_mode,
                 dir_fd=directory,
             )
             try:

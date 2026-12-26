@@ -15,7 +15,11 @@ from typing import Any
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
-from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
+from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
+    require_absent_artifact_output,
+)
+from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 
 from .neotoma_public import materialize_public_observations
 from .products import build_products
@@ -45,18 +49,15 @@ def write_review_bundle(
 ) -> dict[str, Any]:
     """Write an absent private artifact bundle only after validating its inputs."""
     root = repository.resolve(strict=True)
-    artifacts = root / "artifacts"
-    if artifacts.is_symlink() or not artifacts.is_dir():
-        raise ValueError("Repository artifacts must be an ordinary directory")
-    artifacts = artifacts.resolve(strict=True)
     destination = output if output.is_absolute() else root / output
-    parent = destination.parent.resolve(strict=True)
-    if (
-        not parent.is_relative_to(artifacts)
-        or destination.exists()
-        or destination.is_symlink()
-    ):
-        raise ValueError("An absent output under repository artifacts is required")
+    try:
+        destination = require_absent_artifact_output(root, destination)
+    except ReportRebuildError as error:
+        raise ValueError(
+            "An absent output under repository artifacts is required"
+        ) from error
+    parent = destination.parent.stat(follow_symlinks=False)
+    parent_identity = (parent.st_dev, parent.st_ino)
     receipt = read_regular_file(capture, max_bytes=32 * 1024 * 1024)
     if sha256(receipt).hexdigest() != capture_sha256:
         raise ValueError("Public capture differs from its trusted pin")
@@ -143,18 +144,18 @@ def write_review_bundle(
         },
         "scope": "Private review; public status surfaces are synthetic controlled examples only.",
     }
-    destination.mkdir(mode=0o700)
-    for name, data in products.items():
-        path = destination / name
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(data)
-        path.chmod(0o600)
-    manifest_path = destination / "manifest.json"
-    with manifest_path.open("x", encoding="utf-8") as stream:
-        json.dump(manifest, stream, indent=2, sort_keys=True)
-        stream.write("\n")
-    manifest_path.chmod(0o600)
+    manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+    with OwnedTreeWriter(
+        destination,
+        max_bytes=sum(len(data) for data in products.values()) + len(manifest_bytes),
+        max_files=len(products) + 1,
+        private=True,
+        expected_parent=parent_identity,
+    ) as writer:
+        for name, data in products.items():
+            writer.write_bytes(name, data)
+        writer.write_bytes("manifest.json", manifest_bytes)
+        writer.validate_attachment()
     return manifest
 
 

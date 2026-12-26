@@ -3,9 +3,11 @@
 import hashlib
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     SourceIdentity,
@@ -14,13 +16,16 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 from bijux_pollenomics_dev.source_completion.swedish_source_use import (
     neotoma_chronology as module,
 )
+from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_public import (
+    _same_native_value,
+)
 
 
-def encode(value):
+def encode(value: object) -> bytes:
     return json.dumps(value, sort_keys=True).encode()
 
 
-def site(value=12):
+def site(value: Any = 12) -> dict[str, Any]:
     return {
         "siteid": 10,
         "geography": "excluded-coordinates",
@@ -53,18 +58,18 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         raw_root = tmp_path
         raw_files = (("part-001.json", hashlib.sha256(part).hexdigest()),)
 
-        def assert_unchanged(self):
+        def assert_unchanged(self) -> None:
             assert (
                 hashlib.sha256((tmp_path / "part-001.json").read_bytes()).hexdigest()
                 == self.raw_files[0][1]
             )
 
-        def manifest(self):
+        def manifest(self) -> dict[str, str]:
             return {"source_snapshot_id": "sha256:" + "a" * 64}
 
     public = encode({"status": "success", "data": [{"site": site()}]})
 
-    def receipt(body):
+    def receipt(body: bytes) -> bytes:
         return encode(
             {
                 "policy_sha256": hashlib.sha256(policy).hexdigest(),
@@ -80,14 +85,14 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         )
 
     pin = receipt(public)
-    args = {
+    args: dict[str, Any] = {
         "policy_bytes": policy,
         "capture_receipt_bytes": pin,
         "trusted_capture_sha256": hashlib.sha256(pin).hexdigest(),
         "public_responses": {1: public},
     }
     results, refusals = module.materialize_public_chronology(
-        Evidence(), {1: (30,)}, **args
+        cast(NeotomaEvidence, Evidence()), {1: (30,)}, **args
     )
     assert not refusals and set(results[1].value["sample_ages"]) == {"30"}
     assert "excluded-coordinates" not in str(results[1].value)
@@ -97,7 +102,10 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         for use in ("analysis", "internal", "derivative")
     } | {("exports", "internal")}
     repeat, repeat_refusals = module.materialize_public_chronology(
-        Evidence(), {1: (30,)}, **args, purpose="swedish-repeat-dataset-review"
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        **args,
+        purpose="swedish-repeat-dataset-review",
     )
     assert not repeat_refusals
     assert {a.request.purpose for a in repeat[1].authorities} == {
@@ -108,7 +116,7 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
     changed_body = encode({"status": "success", "data": [{"site": changed}]})
     changed_pin = receipt(changed_body)
     refused, why = module.materialize_public_chronology(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         {1: (30,)},
         **{
             **args,
@@ -131,7 +139,7 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         "review-evidence",
     )
     denied, why = module.materialize_public_chronology(
-        Evidence(), {1: (30,)}, **args, reviewer_records=(deny,)
+        cast(NeotomaEvidence, Evidence()), {1: (30,)}, **args, reviewer_records=(deny,)
     )
     assert not denied and why == {1: "review_decision_or_condition_refused"}
 
@@ -147,7 +155,7 @@ def test_omitted_age_array_is_distinct_from_explicit_null() -> None:
     first, second = site(), site()
     del first["collectionunit"]["dataset"]["samples"][0]["ages"]
     second["collectionunit"]["dataset"]["samples"][0]["ages"] = None
-    assert not module._same_native_value(
+    assert not _same_native_value(
         module._fields(first, 1, (30,)), module._fields(second, 1, (30,))
     )
 
@@ -161,4 +169,4 @@ def test_selected_depth_and_analysis_unit_are_source_bound() -> None:
     a = module._fields(first, 1, (30,))
     b = module._fields(second, 1, (30,))
     assert a["sample_support"]["30"]["depth"] == {"present": True, "value": 2.5}
-    assert not module._same_native_value(a, b)
+    assert not _same_native_value(a, b)

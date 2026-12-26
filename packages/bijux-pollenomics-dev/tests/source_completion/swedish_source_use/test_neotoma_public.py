@@ -3,9 +3,11 @@
 import hashlib
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     SourceIdentity,
@@ -16,11 +18,11 @@ from bijux_pollenomics_dev.source_completion.swedish_source_use import (
 )
 
 
-def encode(value):
+def encode(value: object) -> bytes:
     return json.dumps(value, sort_keys=True).encode()
 
 
-def dataset(identity, count):
+def dataset(identity: int | bool, count: Any) -> dict[str, Any]:
     return {
         "datasetid": identity,
         "database": "European Pollen Database",
@@ -34,7 +36,7 @@ def dataset(identity, count):
     }
 
 
-def site(value):
+def site(value: Any) -> dict[str, Any]:
     return {"collectionunit": {"dataset": value}}
 
 
@@ -51,13 +53,13 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         raw_root = tmp_path
         raw_files = (("part-001.json", hashlib.sha256(part).hexdigest()),)
 
-        def assert_unchanged(self):
+        def assert_unchanged(self) -> None:
             assert (
                 hashlib.sha256((tmp_path / "part-001.json").read_bytes()).hexdigest()
                 == self.raw_files[0][1]
             )
 
-        def manifest(self):
+        def manifest(self) -> dict[str, str]:
             return {"source_snapshot_id": "sha256:" + "a" * 64}
 
     public = {
@@ -78,7 +80,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         {"policy_sha256": hashlib.sha256(policy).hexdigest(), "results": entries}
     )
     results, refusals = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1, 2, 3),
         policy_bytes=policy,
         capture_receipt_bytes=receipt,
@@ -91,7 +93,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         3: "source_or_public_capture_unavailable",
     }
     balance, balance_refusals = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1,),
         policy_bytes=policy,
         capture_receipt_bytes=receipt,
@@ -122,7 +124,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         "review-evidence",
     )
     denied_balance, balance_reasons = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1,),
         policy_bytes=policy,
         capture_receipt_bytes=receipt,
@@ -136,7 +138,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
     }
 
     repeat, repeat_refusals = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1,),
         policy_bytes=policy,
         capture_receipt_bytes=receipt,
@@ -171,7 +173,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         }
     )
     changed, refused = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1,),
         policy_bytes=policy,
         capture_receipt_bytes=mutated_receipt,
@@ -194,7 +196,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         "review-evidence",
     )
     denied, reasons = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1,),
         policy_bytes=policy,
         capture_receipt_bytes=receipt,
@@ -206,7 +208,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
 
     with pytest.raises(ValueError, match="trusted pin"):
         module.materialize_public_observations(
-            Evidence(),
+            cast(NeotomaEvidence, Evidence()),
             (1,),
             policy_bytes=policy,
             capture_receipt_bytes=receipt,
@@ -215,7 +217,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         )
     with pytest.raises(ValueError, match="policy"):
         module.materialize_public_observations(
-            Evidence(),
+            cast(NeotomaEvidence, Evidence()),
             (1,),
             policy_bytes=b"different",
             capture_receipt_bytes=receipt,
