@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2299](https://github.com/bijux/bijux-pollenomics/pull/2299) — Swedish sample count accounting
+
+- Address [#2133](https://github.com/bijux/bijux-pollenomics/issues/2133) with private sample and observation balances, literal pollen partitions, exact decimal residues and separate native, digitized, non-pollen and refused measurements.
+- Bind count and sample-support metadata to current-public or reviewed historical DOI licence evidence; preserve attribution, source refusals and unresolved original denominators, diagram precision and scan protocols without scientific or public-release admission.
+
 ### [#2298](https://github.com/bijux/bijux-pollenomics/pull/2298) — Swedish source-use authority
 
 - Address [#2127](https://github.com/bijux/bijux-pollenomics/issues/2127) with source-qualified permission decisions, private review products and controlled disclosure checks.
