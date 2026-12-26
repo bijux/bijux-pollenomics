@@ -12,15 +12,20 @@ import subprocess
 import sys
 from typing import Any
 
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 
 from ....ci.report_rebuild.artifact_paths import require_absent_artifact_output
 from ....ci.report_rebuild.contracts import ReportRebuildError
 from ...pollen_count_balance.products import csv_bytes as csv_bytes
-from ...pollen_count_balance.source import collect
-from ...swedish_source_use.purposes import OBSERVED_PROFILES
+from .chronology_access import collect_profile_inputs
+from .endpoint_products import endpoint_support_svg, event_strips_svg
+from .endpoints import review_endpoints
+from .historical_policy import classify_occurrences, read_policy
+from .historical_reference import compare_reference, read_reference
 from .profiles import build_profiles
 from .render import svg_bytes, unavailable_events_svg
+from .sequence_support import sequence_support
 
 OBSERVATION_FIELDS = (
     "observation_id",
@@ -60,26 +65,40 @@ OBSERVATION_FIELDS = (
 )
 
 
-def publish(
-    repository: Path, output: Path, product: dict[str, Any], command: list[str]
-) -> dict[str, Any]:
-    """Pin prepared private peers to the validated parent inode before writing."""
-    root = repository.resolve(strict=True)
+def _destination(root: Path, output: Path) -> Path:
     try:
-        destination = require_absent_artifact_output(
+        return require_absent_artifact_output(
             root, output if output.is_absolute() else root / output
         )
     except ReportRebuildError as error:
         raise ValueError("A new ordinary artifacts directory is required") from error
+
+
+def publish(
+    repository: Path,
+    output: Path,
+    product: dict[str, Any],
+    command: list[str],
+    *,
+    expected_parent: tuple[int, int] | None = None,
+) -> dict[str, Any]:
+    """Pin prepared private peers to the validated parent inode before writing."""
+    root = repository.resolve(strict=True)
+    destination = _destination(root, output)
     parent = destination.parent.stat(follow_symlinks=False)
-    expected_parent = (parent.st_dev, parent.st_ino)
+    current_parent = (parent.st_dev, parent.st_ino)
+    if expected_parent is not None and current_parent != expected_parent:
+        raise ValueError(
+            "The validated output parent changed during source preparation"
+        )
+    expected_parent = current_parent
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True
     ).strip()
     metadata = {
         key: value
         for key, value in product.items()
-        if key not in {"observations", "samples"}
+        if key not in {"observations", "samples", "historical_endpoint_review"}
     }
     metadata.update(
         schema_version="swedish-observed-site-profiles.v1",
@@ -100,6 +119,50 @@ def publish(
         "site-inventory.csv": csv_bytes(product["sites"]),
         "sample-depth-inventory.csv": csv_bytes(product["samples"]),
     }
+    historical = product.get("historical_endpoint_review")
+    if historical is not None:
+        metadata["historical_endpoint_review"] = {
+            key: value
+            for key, value in historical.items()
+            if key
+            not in {
+                "occurrences",
+                "source_age_rows",
+                "window_witnesses",
+                "profile_windows",
+                "pairs",
+                "sites",
+                "sequence_support",
+            }
+        }
+        for name, field in (
+            ("historical-cereal-occurrences.csv", "occurrences"),
+            ("source-age-records.csv", "source_age_rows"),
+            ("endpoint-witnesses.csv", "window_witnesses"),
+            ("historical-profile-windows.csv", "profile_windows"),
+            ("endpoint-pairs.csv", "pairs"),
+            ("historical-site-endpoints.csv", "sites"),
+        ):
+            peers[name] = csv_bytes(historical[field])
+        peers["source-sample-persistence.csv"] = csv_bytes(
+            historical["sequence_support"]["sample_profiles"]
+        )
+        peers["source-window-persistence.csv"] = csv_bytes(
+            historical["sequence_support"]["window_profiles"]
+        )
+        peers["historical-endpoint-support.svg"] = endpoint_support_svg(
+            historical,
+            {
+                "command": command,
+                "repository_revision": revision,
+                "scope": historical["scope"],
+            },
+        )
+    historical_sites = (
+        {row["site_id"]: row for row in historical["sites"]}
+        if historical is not None
+        else {}
+    )
     links = []
     for site in product["sites"]:
         identity = site["site_id"]
@@ -126,6 +189,10 @@ def publish(
             "support": site,
             "rights": "separately assessed per-source private use; retain manifest authorities",
         }
+        if identity in historical_sites:
+            peer_metadata["historical_unreviewed_endpoints"] = historical_sites[
+                identity
+            ]
         peers[prefix + "/observations.csv"] = csv_bytes(
             [{key: row.get(key) for key in OBSERVATION_FIELDS} for row in rows]
         )
@@ -134,30 +201,64 @@ def publish(
         peers[prefix + "/status.json"] = (
             json.dumps(peer_metadata, sort_keys=True, indent=2) + "\n"
         ).encode()
-        peers[prefix + "/cereal-episodes.csv"] = csv_bytes(
-            [
-                {
-                    "site_id": identity,
-                    "status": site["recurrence_status"],
-                    "episode_start": None,
-                    "episode_end": None,
-                    "reason": "No approved cereal definition/reporting/age convention; no farming onset or continuous cultivation inferred",
-                }
+        if historical is None:
+            peers[prefix + "/cereal-episodes.csv"] = csv_bytes(
+                [
+                    {
+                        "site_id": identity,
+                        "status": site["recurrence_status"],
+                        "episode_start": None,
+                        "episode_end": None,
+                        "reason": "No approved cereal definition/reporting/age convention; no farming onset or continuous cultivation inferred",
+                    }
+                ]
+            )
+            peers[prefix + "/event-strips.svg"] = unavailable_events_svg(
+                site, peer_metadata
+            )
+        else:
+            runs = [
+                row
+                for row in historical["sequence_support"]["runs"]
+                if row["site_id"] == identity
             ]
-        )
-        peers[prefix + "/event-strips.svg"] = unavailable_events_svg(
-            site, peer_metadata
-        )
+            peers[prefix + "/cereal-episodes.csv"] = csv_bytes(runs)
+            peers[prefix + "/event-strips.svg"] = event_strips_svg(
+                site, historical["sequence_support"]["sample_cells"], peer_metadata
+            )
+            site_witnesses = [
+                row
+                for row in historical["window_witnesses"]
+                if row["site_id"] == identity
+            ]
+            peers[prefix + "/endpoint-witnesses.csv"] = csv_bytes(
+                site_witnesses
+                or [
+                    {
+                        "site_id": identity,
+                        "historical_status": "unavailable_no_qualified_source_window",
+                        "historical_count": None,
+                        "observation_id": None,
+                        "reason": historical_sites[identity]["pattern"],
+                    }
+                ]
+            )
         links.append(
             f'<tr><td>{html.escape(identity)} {html.escape(" | ".join(site.get("source_site_names", [])))}</td><td>{site["sample_count"]}</td><td>{html.escape(site["latitude_band"])}</td><td><a href="{prefix}/observed.svg">Depth figure</a></td><td><a href="{prefix}/observations.csv">Observation table</a></td><td><a href="{prefix}/status.json">Support and blockers</a></td></tr>'
         )
+    historical_links = (
+        '<p>Historical unreviewed endpoint witnesses and source runs are conditional record accounting, not approved cereal classes. <a href="historical-site-endpoints.csv">Site endpoint table</a>; <a href="historical-endpoint-support.svg">Paired source profiles</a>; <a href="source-sample-persistence.csv">Sample support</a>; <a href="source-window-persistence.csv">Window support</a>.</p>'
+        if historical is not None
+        else ""
+    )
     peers["index.html"] = (
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Swedish native pollen depth profiles</title>'
         "<h1>Swedish native pollen depth profiles</h1><p>Private source-labelled observations; source sites are not independently verified physical sites. "
         "No approved cereal/open-vegetation crosswalk, original terrestrial denominator, age pooling or vegetation cover is inferred.</p>"
         "<p>Every registered source site remains listed, including unassigned geography and unavailable panels. Source units, explicit zeros and unreported cells remain distinct. "
         "Manifest records command, repository revision, actual scoped authorities, input hashes and support counts.</p>"
-        "<table><thead><tr><th>Source site</th><th>Samples</th><th>Latitude band</th><th>Figure</th><th>Table</th><th>Status</th></tr></thead><tbody>"
+        + historical_links
+        + "<table><thead><tr><th>Source site</th><th>Samples</th><th>Latitude band</th><th>Figure</th><th>Table</th><th>Status</th></tr></thead><tbody>"
         + "".join(links)
         + "</tbody></table></html>\n"
     ).encode()
@@ -200,8 +301,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--register-sha256", required=True)
     parser.add_argument("--trusted-capture-sha256", required=True)
     parser.add_argument("--historical-records", type=Path)
+    parser.add_argument("--historical-lookup", type=Path)
+    parser.add_argument("--historical-lookup-sha256", required=True)
+    parser.add_argument("--historical-reference", type=Path)
+    parser.add_argument("--historical-reference-sha256")
     args = parser.parse_args(argv)
-    counts = collect(
+    root = args.repository.resolve(strict=True)
+    destination = _destination(root, args.output)
+    parent = destination.parent.stat(follow_symlinks=False)
+    expected_parent = (parent.st_dev, parent.st_ino)
+    manifest_bytes = read_regular_file(
+        args.normalized_root / "manifest.json", max_bytes=8 * 1024 * 1024
+    )
+    source_snapshot = json.loads(manifest_bytes)["source_snapshot_id"]
+    lookup_path = (
+        args.historical_lookup
+        or args.repository
+        / "docs/report/source-relations/neotoma/author-taxonomy-candidates/report.json"
+    )
+    targets, lookup_bytes = read_policy(
+        lookup_path, args.historical_lookup_sha256, source_snapshot
+    )
+    counts, age_access = collect_profile_inputs(
         args.raw_root,
         args.normalized_root,
         args.register,
@@ -212,16 +333,77 @@ def main(argv: list[str] | None = None) -> int:
         trusted_capture_sha256=args.trusted_capture_sha256,
         public_responses=args.public_responses,
         historical_records=args.historical_records,
-        purpose=OBSERVED_PROFILES,
     )
+    if counts["source_snapshot_id"] != source_snapshot:
+        raise ValueError("Source identity changed after the historical lookup precheck")
     product = build_profiles(counts)
+    historical = review_endpoints(
+        counts,
+        classify_occurrences(counts, targets),
+        age_access["ages"],
+        age_access["refusals"],
+    )
+    historical["sequence_support"] = sequence_support(
+        counts, historical["occurrences"], historical["profile_windows"]
+    )
+    historical["source_use"] = {
+        key: value for key, value in age_access.items() if key != "ages"
+    }
+    historical["lookup_sha256"] = sha256(lookup_bytes).hexdigest()
+    historical["reference"] = {"status": "not_compared"}
+    archive_bytes = None
+    if (
+        args.historical_reference is not None
+        or args.historical_reference_sha256 is not None
+    ):
+        if (
+            args.historical_reference is None
+            or args.historical_reference_sha256 is None
+        ):
+            raise ValueError(
+                "Historical archive and independently reviewed pin must be supplied together"
+            )
+        if age_access["refusals"]:
+            archive_bytes = read_regular_file(
+                args.historical_reference, max_bytes=256 * 1024 * 1024
+            )
+            if sha256(archive_bytes).hexdigest() != args.historical_reference_sha256:
+                raise ValueError(
+                    "Historical witness archive differs from its declared pin"
+                )
+            historical["reference"] = {
+                "status": "unavailable_current_source_use_refusal",
+                "refusals": age_access["refusals"],
+                "archive_sha256": sha256(archive_bytes).hexdigest(),
+            }
+        else:
+            reference, archive_bytes = read_reference(
+                args.historical_reference, args.historical_reference_sha256
+            )
+            historical["reference"] = {
+                **compare_reference(counts, historical, reference),
+                "archive_sha256": sha256(archive_bytes).hexdigest(),
+            }
+    product["historical_endpoint_review"] = historical
+    if read_regular_file(lookup_path, max_bytes=16 * 1024 * 1024) != lookup_bytes:
+        raise ValueError("Historical lookup changed during review")
+    if archive_bytes is not None:
+        archive_path: Path | None = args.historical_reference
+        if (
+            archive_path is None
+            or read_regular_file(archive_path, max_bytes=256 * 1024 * 1024)
+            != archive_bytes
+        ):
+            raise ValueError("Historical witness input changed during review")
     command = [
         "python",
         "-m",
         __spec__.name if __spec__ else __name__,
         *(sys.argv[1:] if argv is None else argv),
     ]
-    metadata = publish(args.repository, args.output, product, command)
+    metadata = publish(
+        root, destination, product, command, expected_parent=expected_parent
+    )
     print(
         json.dumps(
             {
