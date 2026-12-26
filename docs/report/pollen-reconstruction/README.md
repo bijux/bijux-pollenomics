@@ -19,6 +19,8 @@ The [frozen Swedish source-register account](../source-relations/neotoma/swedish
 
 The [publication sequence and grid-selection account](../source-relations/landclim/swedish-publication-bridge/README.md) retains both country-membership differences, sample-claim accounting and unresolved source identities, with a private reproduction route.
 
+The [Swedish depositional context inventory](swedish-depositional-context/README.md) preserves lake, bog and transitional source labels without granting receptor-model eligibility.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

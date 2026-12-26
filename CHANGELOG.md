@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2283](https://github.com/bijux/bijux-pollenomics/pull/2283) — Swedish depositional context
+
+- Address [#2123](https://github.com/bijux/bijux-pollenomics/issues/2123) by preserving registered lake, bog, mixed, drained and other wetland contexts in separate source inventories and review routes.
+- Retain publication basin labels and dated source-window symbols; generate private, hash-bound basin roles, context matrices and review products with reproducible commands.
+- Preserve unresolved physical identity, historical regimes, footprints and model eligibility; depositional labels grant no lake radius or LRA admission.
+
 ### [#2282](https://github.com/bijux/bijux-pollenomics/pull/2282) — Neotoma chronology default assertions
 
 - Address [#1368](https://github.com/bijux/bijux-pollenomics/issues/1368) by retaining malformed source defaults and selecting Nordic ages only from identified, screen-owned claims with unambiguous source assertions.
