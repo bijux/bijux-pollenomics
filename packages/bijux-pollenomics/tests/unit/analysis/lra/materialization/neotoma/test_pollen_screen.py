@@ -18,9 +18,9 @@ from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
     source_accounting,
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-    _check_observation_identity,
     _comparable_owned_claim,
     assess_neotoma_pollen_screen,
+    validate_observation_projection,
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.series import (
     build_neotoma_candidate_series,
@@ -78,9 +78,9 @@ def test_identical_native_occurrences_keep_distinct_ordinals(
         and source.payload()["source_value"] == 0
     )
     seen: set[str] = set()
-    _check_observation_identity(row, seen)
+    validate_observation_projection(row, seen)
     row["observation_id"] = row["observation_id"].rsplit(":", 1)[0] + ":2"
-    _check_observation_identity(row, seen)
+    validate_observation_projection(row, seen)
     assert len(seen) == 2
 
 
@@ -116,6 +116,7 @@ def test_screen_refuses_duplicate_or_reassigned_source_occurrence(
     ("field", "changed"),
     [
         ("source_element", "stomata"),
+        ("source_element_type", "spores"),
         ("source_taxon_id", True),
         ("variable_id", "neotoma:variable:999"),
         ("source_denominator", 100),

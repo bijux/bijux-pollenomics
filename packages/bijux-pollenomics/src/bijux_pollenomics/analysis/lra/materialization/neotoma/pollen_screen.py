@@ -36,7 +36,7 @@ class NeotomaPollenScreen:
         return cast(dict[str, Any], json.loads(self.canonical_json))
 
 
-def _check_observation_identity(row: dict[str, Any], seen: set[str]) -> None:
+def validate_observation_projection(row: dict[str, Any], seen: set[str]) -> None:
     """Keep each projected source occurrence bound to its sample and payload."""
     sample_id = row.get("sample_id")
     identity = row.get("observation_id")
@@ -181,7 +181,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
     count_refusals: Counter[str] = Counter()
     seen_observations: set[str] = set()
     for source in evidence.rows("observations"):
-        _check_observation_identity(source.payload(), seen_observations)
+        validate_observation_projection(source.payload(), seen_observations)
         record = accounting.observation(source)
         observation = cast(dict[str, Any], record["source_observation"])
         sample_id = str(observation["sample_id"])
