@@ -19,7 +19,7 @@ OWNER = Path(
 
 def publish(root: Path, destination: Path) -> None:
     """Write an owned conditional case and a non-observational figure."""
-    import pygal  # type: ignore[import-untyped]
+    import pygal
 
     root = root.resolve()
     destination = destination.resolve()

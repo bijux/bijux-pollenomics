@@ -4,7 +4,7 @@
     "hypothetical-allocations.csv": "3bb254a5c148bd5ea0927b95f1dd0587a0df0c99f4f30e1ffce5571b72418cb0",
     "hypothetical-use.svg": "5b0dfd383ca41a5c5f5c4a7890b60164919a469779ca10aec3d2e6ba82c83e8f"
   },
-  "publication_owner_sha256": "0b865037e656c2206858b9e2247c5eef394f6fbc4dbd672dd0013f6399369d78",
+  "publication_owner_sha256": "1d9ad42436a0c28a119148b7119a9126c56c5677af6c67dca51c7f6821083faa",
   "pygal_version": "3.1.3",
   "scope": "exact conditional feasibility for modeled endpoint means; not a probability, confidence interval, national estimate or causal finding",
   "source_sha256": {
