@@ -38,6 +38,7 @@ def uniform_shift_scenario(
 ) -> dict[str, Any]:
     """Apply one exact represented offset to every point of one source model.
 
+    The caller must obtain scoped source-use authority before providing ages.
     Source order and within-model differences remain unchanged. This arithmetic
     does not assert that the offset is a plausible dating alternative, that the
     source model is selected, or that its intervals support the point windows.
@@ -72,6 +73,7 @@ def uniform_shift_scenario(
     ordered = []
     for sample, claim in entries:
         sid = sample.get("sample_id")
+        native_claim = claim.get("source_payload")
         if (
             not isinstance(sid, str)
             or not sid
@@ -79,6 +81,9 @@ def uniform_shift_scenario(
             or claim.get("subject_type") != "sample"
             or claim.get("subject_id") != sid
             or claim.get("chronology_id") != chronology_id
+            or not isinstance(native_claim, dict)
+            or type(native_claim.get("chronologyid")) is not int
+            or native_claim["chronologyid"] != model_payload["chronologyid"]
             or any(
                 claim.get(k) != sample.get(k)
                 for k in ("site_id", "collection_unit_id", "dataset_id", "country_code")

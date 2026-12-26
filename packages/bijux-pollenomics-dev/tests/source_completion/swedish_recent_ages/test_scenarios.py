@@ -1,7 +1,7 @@
 """A shared mathematical offset is not a selected chronology."""
 
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -31,6 +31,13 @@ def _entries() -> list[tuple[dict[str, Any], dict[str, Any]]]:
             },
             {
                 **claim(age, None, None),
+                "source_payload": {
+                    "age": age,
+                    "ageyounger": None,
+                    "ageolder": None,
+                    "agetype": "Calibrated radiocarbon years BP",
+                    "chronologyid": 25792,
+                },
                 **owner,
                 "subject_id": str(i),
                 "subject_type": "sample",
@@ -88,12 +95,17 @@ def test_mixed_owners_or_unqualified_shift_are_refused() -> None:
     entries[0][0]["source_depth"] = 999
     with pytest.raises(ValueError, match="depth"):
         uniform_shift_scenario(entries, model=_model(), shift=Fraction(26), edges=EDGES)
+    entries = _entries()
+    entries[0][1]["source_payload"]["chronologyid"] = True
+    with pytest.raises(ValueError, match="owner"):
+        uniform_shift_scenario(entries, model=_model(), shift=Fraction(26), edges=EDGES)
 
 
 def test_uniform_shift_preserves_source_interval_without_trimming() -> None:
     entries = _entries()
     original = entries[0][1]
     with_bounds = claim(19, -26, 82)
+    cast(dict[str, Any], with_bounds["source_payload"])["chronologyid"] = 25792
     for key in with_bounds:
         original[key] = with_bounds[key]
     result = uniform_shift_scenario(
