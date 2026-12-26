@@ -42,7 +42,7 @@ from ..support import authorities
 def test_unassigned_source_totals_remain_separate_and_exact(tmp_path: Path) -> None:
     raw, normalized = authorities(tmp_path)
     evidence = read_neotoma_evidence(raw, normalized)
-    expected, totals = swedish_native_occurrences(
+    expected, totals, _ages, _models = swedish_native_occurrences(
         evidence, source_accounting(evidence, None).indexes["samples"]
     )
     assert sum(expected.values()) == 45
@@ -66,7 +66,7 @@ def test_identical_native_occurrences_keep_distinct_ordinals(
         "load_validated_neotoma_raw_archive",
         lambda _root: (rows, snapshot),
     )
-    expected, totals = swedish_native_occurrences(
+    expected, totals, _ages, _models = swedish_native_occurrences(
         evidence, source_accounting(evidence, None).indexes["samples"]
     )
     assert max(expected.values()) == 2

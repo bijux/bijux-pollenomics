@@ -18,7 +18,12 @@ from ..reading import NeotomaEvidence
 
 def swedish_native_occurrences(
     evidence: NeotomaEvidence, samples: dict[str, SourceRow]
-) -> tuple[Counter[tuple[str, str]], Counter[tuple[str, str]]]:
+) -> tuple[
+    Counter[tuple[str, str]],
+    Counter[tuple[str, str]],
+    Counter[tuple[str, str]],
+    set[tuple[str, str]],
+]:
     """Count native occurrences for Swedish and geographically unassigned samples.
 
     The frame is supplied by the projection; this comparison does not prove that
@@ -35,6 +40,8 @@ def swedish_native_occurrences(
     found: set[str] = set()
     expected: Counter[tuple[str, str]] = Counter()
     totals: Counter[tuple[str, str]] = Counter()
+    ages: Counter[tuple[str, str]] = Counter()
+    models: set[tuple[str, str]] = set()
     for raw in rows:
         site = raw.get("site")
         if not isinstance(site, dict):
@@ -68,8 +75,27 @@ def swedish_native_occurrences(
                     or expected_owner[field] != f"neotoma:{prefix}:{source_id}"
                 ):
                     raise ValueError("Swedish source sample owner differs")
+            native_models = unit.get("chronologies")
+            if isinstance(native_models, list):
+                for wrapper in native_models:
+                    if isinstance(wrapper, dict) and isinstance(
+                        wrapper.get("chronology"), dict
+                    ):
+                        model = {
+                            k: v
+                            for k, v in wrapper["chronology"].items()
+                            if k != "chroncontrols"
+                        }
+                        models.add(
+                            (expected_owner["collection_unit_id"], digest(model))
+                        )
             found.add(identity)
             totals[(country, "samples")] += 1
+            native_ages = native.get("ages")
+            if isinstance(native_ages, list):
+                for age in native_ages:
+                    if isinstance(age, dict):
+                        ages[(identity, digest(age))] += 1
             data = native.get("datum")
             if isinstance(data, list):
                 for datum in data:
@@ -82,4 +108,4 @@ def swedish_native_occurrences(
                             totals[(country, "NISP_integer_sum")] += count
     if found != selected.keys():
         raise ValueError("Swedish source sample roster differs")
-    return expected, totals
+    return expected, totals, ages, models

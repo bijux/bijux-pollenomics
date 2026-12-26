@@ -107,8 +107,8 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
     """
     evidence.assert_unchanged()
     accounting = source_accounting(evidence, None)
-    expected_swedish, native_totals = swedish_native_occurrences(
-        evidence, accounting.indexes["samples"]
+    expected_swedish, native_totals, native_ages, native_models = (
+        swedish_native_occurrences(evidence, accounting.indexes["samples"])
     )
     actual_swedish: Counter[tuple[str, str]] = Counter()
     selected_observation_ids: set[str] = set()
@@ -175,6 +175,72 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         raise ValueError("Swedish source observation ordinals differ")
     if projected_totals != native_totals:
         raise ValueError("Swedish source row, sample or NISP count totals differ")
+
+    projected_ages: Counter[tuple[str, str]] = Counter()
+    age_ordinals: dict[tuple[str, str], set[int]] = defaultdict(set)
+    for sample_id, sample_source in accounting.indexes["samples"].items():
+        if sample_source.payload()["country_code"] in {"SE", "UNASSIGNED"}:
+            for claim in accounting.claims.get(sample_id, []):
+                row = claim.payload()
+                native_payload = row.get("source_payload")
+                if not isinstance(native_payload, dict):
+                    raise ValueError("Swedish source age payload is missing")
+                native_payload_digest = digest(native_payload)
+                projected_ages[(sample_id, native_payload_digest)] += 1
+                dataset_id = sample_source.payload()["dataset_id"]
+                if row.get("dataset_id") == dataset_id:
+                    key = digest(
+                        {
+                            "sample_id": sample_id,
+                            "dataset_id": dataset_id,
+                            "source_payload": native_payload,
+                        }
+                    )[:24]
+                    prefix = f"neotoma:age-claim:{key}:"
+                    identity = row.get("chronology_claim_id")
+                    suffix = (
+                        identity[len(prefix) :]
+                        if isinstance(identity, str) and identity.startswith(prefix)
+                        else ""
+                    )
+                    if (
+                        not suffix.isascii()
+                        or not suffix.isdecimal()
+                        or suffix.startswith("0")
+                    ):
+                        raise ValueError("Swedish source age identity differs")
+                    ordinal = int(suffix)
+                    if (
+                        row.get("source_relation_path")
+                        != f"{dataset_id}/{sample_id}/ages/{key}:{ordinal}"
+                    ):
+                        raise ValueError("Swedish source age identity differs")
+                    age_ordinals[(sample_id, native_payload_digest)].add(ordinal)
+    for age_key, ordinals in age_ordinals.items():
+        if ordinals != set(range(1, projected_ages[age_key] + 1)):
+            raise ValueError("Swedish source age ordinals differ")
+    if projected_ages != native_ages:
+        raise ValueError("Swedish source sample age occurrences differ")
+
+    selected_units = {
+        source.payload()["collection_unit_id"]
+        for source in accounting.indexes["samples"].values()
+        if source.payload()["country_code"] in {"SE", "UNASSIGNED"}
+    }
+    for model in accounting.indexes["chronologies"].values():
+        row = model.payload()
+        if (
+            row.get("country_code") in {"SE", "UNASSIGNED"}
+            and row.get("collection_unit_id") in selected_units
+        ):
+            native_payload = row.get("source_payload")
+            unit = row.get("collection_unit_id")
+            if (
+                not isinstance(native_payload, dict)
+                or not isinstance(unit, str)
+                or (unit, digest(native_payload)) not in native_models
+            ):
+                raise ValueError("Swedish source chronology model differs")
 
     decisions = []
     candidate_ids = []

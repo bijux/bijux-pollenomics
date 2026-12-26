@@ -39,7 +39,7 @@ def test_signed_native_claim_and_mismatched_subject_remain_visible() -> None:
         {
             "source_locator": source.locator(),
             "source_claim": claim,
-            "ownership_mismatches": ["subject_id"],
+            "ownership_mismatches": ["age_source_projection", "subject_id"],
         }
     ]
     assert chronology_projection(sample, [])["reason_codes"] == [

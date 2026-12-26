@@ -175,8 +175,9 @@ def merge_collection_units(
             if key in dataset_positions:
                 existing_dataset = merged_datasets[dataset_positions[key]]
                 reconcile_dataset_samples(existing_dataset, incoming_dataset)
+                reconcile_dataset_chronologies(existing_dataset, incoming_dataset)
                 for field, value in incoming_dataset.items():
-                    if field == "samples":
+                    if field in {"samples", "chronologies", "defaultchronology"}:
                         continue
                     if field not in existing_dataset or existing_dataset[field] in (
                         "",
@@ -193,6 +194,90 @@ def merge_collection_units(
     for unit in merged_units:
         unit["datasets"] = sort_datasets(normalize_datasets(unit.get("datasets")))
     return sorted(merged_units, key=collection_unit_sort_key)
+
+
+def reconcile_dataset_chronologies(
+    existing: dict[str, object], incoming: dict[str, object]
+) -> None:
+    """Refuse incompatible complete chronology populations and default choices."""
+    left, right = existing.get("chronologies"), incoming.get("chronologies")
+    context = f"Neotoma dataset {existing.get('datasetid')!r} chronology population"
+    if left is None and right is None:
+        if "chronologies" in existing or "chronologies" in incoming:
+            existing["chronologies"] = None
+    elif not isinstance(left, list) or not isinstance(right, list):
+        raise ValueError(f"{context}: unavailable or malformed population conflict")
+    else:
+
+        def indexed(
+            population: list[object],
+        ) -> dict[int, tuple[str, dict[str, object]]]:
+            found: dict[int, tuple[str, dict[str, object]]] = {}
+            for wrapper in population:
+                if not isinstance(wrapper, dict):
+                    raise ValueError(f"{context}: malformed chronology wrapper")
+                nested = wrapper.get("chronology")
+                wrapped = isinstance(nested, dict) and "chronologyid" in nested
+                payload = nested if wrapped else wrapper
+                assert isinstance(payload, dict)
+                envelope = (
+                    {k: v for k, v in wrapper.items() if k != "chronology"}
+                    if wrapped
+                    else {}
+                )
+                try:
+                    identity = positive_native_id(payload.get("chronologyid"))
+                except ValueError as error:
+                    raise ValueError(
+                        f"{context}: invalid chronology identity"
+                    ) from error
+                signature = json.dumps(
+                    [payload, envelope],
+                    sort_keys=True,
+                    ensure_ascii=False,
+                    allow_nan=False,
+                )
+                if identity in found and found[identity][0] != signature:
+                    raise ValueError(f"{context}: chronology payload conflict")
+                if identity not in found or json.dumps(
+                    wrapper, sort_keys=True
+                ) < json.dumps(found[identity][1], sort_keys=True):
+                    found[identity] = (signature, wrapper)
+            return found
+
+        a, b = indexed(left), indexed(right)
+        if a.keys() != b.keys():
+            raise ValueError(f"{context}: source populations conflict")
+        if any(a[key][0] != b[key][0] for key in a):
+            raise ValueError(f"{context}: chronology payload conflict")
+        existing["chronologies"] = [
+            copy.deepcopy(
+                min(
+                    (a[key][1], b[key][1]),
+                    key=lambda row: json.dumps(row, sort_keys=True),
+                )
+            )
+            for key in sorted(a)
+        ]
+    default_a, default_b = (
+        existing.get("defaultchronology"),
+        incoming.get("defaultchronology"),
+    )
+    if default_a is not None and default_b is not None:
+        try:
+            default_a = positive_native_id(default_a)
+            default_b = positive_native_id(default_b)
+        except ValueError as error:
+            raise ValueError(f"{context}: invalid default chronology") from error
+    if default_a != default_b:
+        raise ValueError(f"{context}: default chronology selection conflict")
+    if (
+        isinstance(left, list)
+        and isinstance(right, list)
+        and default_a is not None
+        and default_a not in a
+    ):
+        raise ValueError(f"{context}: default chronology is absent from the population")
 
 
 def reconcile_dataset_samples(

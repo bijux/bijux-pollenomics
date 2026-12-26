@@ -43,8 +43,9 @@ def project_chronologies(
             source_value=unit.get("defaultchronology"),
         )
     chronology_ids_by_source: dict[str, str] = {}
-    flagged_default_ids: list[str] = []
-    flagged_by_age_type: dict[str, list[str]] = {}
+    flagged_default_ids: set[str] = set()
+    flagged_by_age_type: dict[str, set[str]] = {}
+    missing_flag_age_type = False
     chronologies = native_rows(
         state, unit, "chronologies", entity_type="collection_unit", parent_id=unit_id
     )
@@ -96,12 +97,14 @@ def project_chronologies(
             chronology_metadata = {}
         source_is_default = chronology_metadata.get("isdefault") is True
         if source_is_default and chronology_source_id is not None:
-            flagged_default_ids.append(chronology_source_id)
+            flagged_default_ids.add(chronology_source_id)
             age_type = chronology_metadata.get("modelagetype")
             if isinstance(age_type, str) and age_type.strip():
-                flagged_by_age_type.setdefault(age_type.strip(), []).append(
+                flagged_by_age_type.setdefault(age_type.strip(), set()).add(
                     chronology_source_id
                 )
+            else:
+                missing_flag_age_type = True
         register_record(
             state.tables["chronologies"],
             {
@@ -139,7 +142,7 @@ def project_chronologies(
     duplicate_age_types = {
         age_type: ids for age_type, ids in flagged_by_age_type.items() if len(ids) > 1
     }
-    missing_flag_age_type = len(flagged_default_ids) != sum(
+    missing_flag_age_type = missing_flag_age_type or len(flagged_default_ids) != sum(
         len(ids) for ids in flagged_by_age_type.values()
     )
     if (

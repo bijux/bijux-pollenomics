@@ -45,6 +45,18 @@ default conflict. This screen is a prerequisite, not an LRA input or an accepted
 taxon/PPE/basin/denominator decision. No LRA or measured-vegetation result is
 claimed.
 
+The Swedish and unassigned partitions also reconcile each projected sample age
+against the native sample age occurrences, including repeated records and
+canonical identifiers. Referenced chronology models are checked against the
+native collection-unit roster. A separate model-ownership audit of the frozen
+capture found 5,011 Swedish samples with comparable ages and matching retained
+models, and 753 without comparable owned ages. The 277 geographically
+unassigned samples comprise 194 with matching models and 83 without comparable
+owned ages. A missing comparable age does not mean that the sample has no raw
+observations. A matching model is a source identity check, not approval of an
+age model or admission to LRA. These counts describe the retained capture, not
+an exhaustive national site inventory.
+
 ## Reproduce
 
 Run the installed `inspect_neotoma_lra_pollen_screen` consumer against
@@ -76,11 +88,17 @@ from bijux_pollenomics.analysis.lra.materialization.reading import read_neotoma_
 
 evidence = read_neotoma_evidence(Path('data/neotoma/raw/neotoma_pollen_dataset_downloads'), Path('data/neotoma/relational'))
 assess_neotoma_pollen_screen(evidence)
-_, totals = swedish_native_occurrences(evidence, source_accounting(evidence, None).indexes['samples'])
+_, totals, _, _ = swedish_native_occurrences(evidence, source_accounting(evidence, None).indexes['samples'])
 for key, value in sorted(totals.items()):
     print(*key, value)
 PY
 ```
+
+To audit the retained Swedish and unassigned sample age models separately,
+call `audit_chronology_ownership(evidence)` from
+`bijux_pollenomics.analysis.lra.materialization.neotoma.chronology_ownership`
+with the source authorities above. An absent retained model stays unresolved;
+a matching model does not select a chronology for LRA.
 
 To reproduce the compact summary from the retained complete sample decisions:
 
