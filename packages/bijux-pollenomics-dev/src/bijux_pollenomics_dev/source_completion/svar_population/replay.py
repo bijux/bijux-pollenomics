@@ -44,6 +44,7 @@ with open(sys.argv[1], encoding="utf-8") as source:
     features = json.load(source)["features"]
 rows = []
 for index, feature in enumerate(features):
+    # The historical _load_features filters non-object entries before _lake_rows.
     result = _lake_rows([feature]) if isinstance(feature, dict) else []
     properties = feature.get("properties") if isinstance(feature, dict) else None
     properties = properties if isinstance(properties, dict) else {}

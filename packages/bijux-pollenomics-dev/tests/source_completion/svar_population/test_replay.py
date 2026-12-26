@@ -35,16 +35,18 @@ def test_historical_and_current_producers_compare_source_occurrences(
             "geometry": {"type": "Point", "coordinates": [14, 57]},
         },
         {"type": "Feature", "properties": None, "geometry": None},
+        None,
     ]
     source = tmp_path / "source.json"
     source.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
     report = replay(REPOSITORY, source, hashlib.sha256(source.read_bytes()).hexdigest())
     assert report["comparison"] == {
-        "source_feature_count": 5,
+        "source_feature_count": 6,
         "screened_feature_count": 2,
-        "excluded_feature_count": 3,
+        "excluded_feature_count": 4,
         "exclusion_reasons": {
             "identity_absent": 1,
+            "feature_not_object": 1,
             "name_empty": 1,
             "properties_not_object": 1,
         },
