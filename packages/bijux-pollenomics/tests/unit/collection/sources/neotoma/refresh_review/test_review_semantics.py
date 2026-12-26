@@ -13,10 +13,45 @@ def _baseline() -> dict[str, object]:
     value: dict[str, object] = {
         "schema_version": "neotoma-refresh-baseline.v1",
         "source_family": "neotoma",
-        "identity": {"build_id": "build", "source_snapshot_id": "source"},
-        "schemas": {"sites": "sites.v1"},
-        "counts": {"sites": 4, "observations": 10},
-        "input_artifacts": {"raw": {"sha256": "a" * 64}},
+        "identity": {
+            "build_id": "build",
+            "source_snapshot_id": "source",
+            "raw_generated_on": None,
+            "relational_materialization_sha256": "a" * 64,
+            "compact_sha256": "b" * 64,
+            "lineage_sha256": "c" * 64,
+        },
+        "schemas": {
+            "relational_snapshot": "snapshot",
+            "relational_manifest": "manifest",
+            "compact_lineage": "lineage",
+            "upstream_archive_contract": {
+                "source": "Neotoma",
+                "endpoint_template": "endpoint",
+                "datasettype": "pollen",
+                "part_count": 1,
+            },
+            "surfaces": {},
+        },
+        "counts": {
+            "sites": 4,
+            "observations": 10,
+            "raw_download_rows": 1,
+            "raw_archive_parts": 1,
+            "raw_requested_datasets": 1,
+            "raw_downloaded_datasets": 1,
+            "compact_records": 1,
+        },
+        "input_artifacts": {
+            "raw_archive": {
+                "path": "raw",
+                "manifest_sha256": "a" * 64,
+                "part_sha256": {},
+            },
+            "relational_detail": {"path": "rel", "materialization_sha256": "b" * 64},
+            "compact_site_layer": {"path": "compact", "sha256": "c" * 64},
+            "compact_lineage": {"path": "lineage", "sha256": "d" * 64},
+        },
     }
     value["baseline_id"] = (
         "sha256:" + hashlib.sha256(refresh_review._canonical_json(value)).hexdigest()
@@ -81,6 +116,8 @@ def test_changes_are_deterministic_typed_and_denominator_complete() -> None:
             "change_kind": "added",
             "prior": None,
             "candidate": 12,
+            "prior_present": False,
+            "candidate_present": True,
             "explanation": None,
         },
         {

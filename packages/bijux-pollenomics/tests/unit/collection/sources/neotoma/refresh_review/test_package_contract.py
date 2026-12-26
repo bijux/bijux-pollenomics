@@ -52,6 +52,7 @@ def test_package_has_small_intent_owned_modules() -> None:
     assert {path.name for path in package_root.glob("*.py")} == {
         "__init__.py",
         "baseline.py",
+        "baseline_state.py",
         "comparison.py",
         "comparison_evidence.py",
         "constants.py",

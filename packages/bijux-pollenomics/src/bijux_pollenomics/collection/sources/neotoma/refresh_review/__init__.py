@@ -24,9 +24,6 @@ from .comparison import (
     collect_changes as collect_changes,
 )
 from .comparison import (
-    optional_baseline_id as optional_baseline_id,
-)
-from .comparison import (
     validate_baseline as validate_baseline,
 )
 from .constants import BASELINE_SCHEMA_VERSION as BASELINE_SCHEMA_VERSION
@@ -73,6 +70,7 @@ from .validation import (
 from .validation import (
     non_negative_integer as non_negative_integer,
 )
+from .validation import optional_baseline_id as optional_baseline_id
 from .validation import (
     read_regular_file as read_regular_file,
 )

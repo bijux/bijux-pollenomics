@@ -1,7 +1,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any, cast
+from typing import Any
+
+from . import baseline_state
+from .constants import REQUIRED_BASELINE_PATHS
+from .validation import (
+    present_at_path,
+    same_json,
+    validate_producer_fields,
+)
 
 
 def build_review(
@@ -21,6 +29,15 @@ def build_review(
         reasons.append("missing_prior_baseline")
     if candidate is None:
         reasons.append("missing_candidate_baseline")
+    errors = baseline_state.invalid_baselines(prior, candidate, validate_baseline)
+    if errors:
+        return baseline_state.invalid_review(
+            errors,
+            schema_version,
+            optional_baseline_id(prior),
+            optional_baseline_id(candidate),
+            reasons,
+        )
     if reasons:
         return {
             "schema_version": schema_version,
@@ -37,8 +54,6 @@ def build_review(
         }
     if prior is None or candidate is None:
         raise AssertionError("Neotoma baseline refusal did not terminate")
-    validate_baseline(prior, "prior")
-    validate_baseline(candidate, "candidate")
     normalized_explanations = {
         key: value.strip()
         for key, value in (explanations or {}).items()
@@ -53,6 +68,25 @@ def build_review(
             candidate=parse_mapping(candidate.get(section), f"candidate {section}"),
             explanations=normalized_explanations,
         )
+    for section, paths in REQUIRED_BASELINE_PATHS.items():
+        old = parse_mapping(prior.get(section), f"prior {section}")
+        new = parse_mapping(candidate.get(section), f"candidate {section}")
+        for path in paths:
+            if not present_at_path(old, path) and not present_at_path(new, path):
+                changes.append(
+                    {
+                        "change_id": f"{section}:{path}",
+                        "section": section,
+                        "field": path,
+                        "change_kind": "missing_in_both",
+                        "prior": None,
+                        "candidate": None,
+                        "prior_present": False,
+                        "candidate_present": False,
+                        "explanation": None,
+                    }
+                )
+    changes.sort(key=lambda change: str(change["change_id"]))
     unexplained = sum(change["explanation"] is None for change in changes)
     fixed_point = not changes
     return {
@@ -66,11 +100,15 @@ def build_review(
         "unexplained_change_count": unexplained,
         "fixed_point": fixed_point,
         "zero_diff_proof": {
-            "identity_equal": prior["identity"] == candidate["identity"],
-            "schemas_equal": prior["schemas"] == candidate["schemas"],
-            "counts_equal": prior["counts"] == candidate["counts"],
-            "input_artifacts_equal": prior["input_artifacts"]
-            == candidate["input_artifacts"],
+            f"{section}_equal": same_json(prior[section], candidate[section])
+            and all(
+                present_at_path(parse_mapping(prior[section], f"prior {section}"), path)
+                and present_at_path(
+                    parse_mapping(candidate[section], f"candidate {section}"), path
+                )
+                for path in paths
+            )
+            for section, paths in REQUIRED_BASELINE_PATHS.items()
         },
         "baseline_update_permitted": fixed_point,
         "review_posture": "no_refresh_drift"
@@ -105,26 +143,38 @@ def collect_changes(
                 prefix=change_path,
             )
             continue
-        if prior_value == candidate_value:
+        prior_present, candidate_present = key in prior, key in candidate
+        if prior_present == candidate_present and same_json(
+            prior_value, candidate_value
+        ):
             continue
         change_id = f"{section}:{change_path}"
         change: dict[str, object] = {
             "change_id": change_id,
             "section": section,
             "field": change_path,
-            "change_kind": classify_change(
-                section=section, prior=prior_value, candidate=candidate_value
+            "change_kind": (
+                "added"
+                if not prior_present
+                else "removed"
+                if not candidate_present
+                else classify_change(
+                    section=section, prior=prior_value, candidate=candidate_value
+                )
             ),
             "prior": prior_value,
             "candidate": candidate_value,
             "explanation": explanations.get(change_id),
         }
+        if prior_present != candidate_present:
+            change["prior_present"] = prior_present
+            change["candidate_present"] = candidate_present
         if (
             section == "counts"
-            and _is_integer(prior_value)
-            and _is_integer(candidate_value)
+            and type(prior_value) is int
+            and type(candidate_value) is int
         ):
-            change["delta"] = cast(int, candidate_value) - cast(int, prior_value)
+            change["delta"] = candidate_value - prior_value
         changes.append(change)
 
 
@@ -133,8 +183,8 @@ def change_kind(*, section: str, prior: object, candidate: object) -> str:
         return "added"
     if candidate is None:
         return "removed"
-    if section == "counts" and _is_integer(prior) and _is_integer(candidate):
-        return "increased" if cast(int, candidate) > cast(int, prior) else "decreased"
+    if section == "counts" and type(prior) is int and type(candidate) is int:
+        return "increased" if candidate > prior else "decreased"
     return "changed"
 
 
@@ -148,10 +198,6 @@ def validate_baseline(
     parse_mapping: Callable[[object, str], Mapping[str, object]],
     hashlib_module: Any,
 ) -> None:
-    if value.get("schema_version") != baseline_schema_version:
-        raise ValueError(f"Unexpected {label} Neotoma baseline schema")
-    if value.get("source_family") != "neotoma":
-        raise ValueError(f"Unexpected {label} Neotoma baseline source family")
     baseline_id = required_text(value.get("baseline_id"), f"{label} baseline_id")
     identity_payload = dict(value)
     identity_payload.pop("baseline_id", None)
@@ -160,16 +206,14 @@ def validate_baseline(
     )
     if baseline_id != expected_id:
         raise ValueError(f"{label} Neotoma baseline_id does not match its content")
-    for section in ("identity", "schemas", "counts", "input_artifacts"):
-        parse_mapping(value.get(section), f"{label} {section}")
-
-
-def optional_baseline_id(value: Mapping[str, object] | None) -> str | None:
-    if value is None:
-        return None
-    baseline_id = value.get("baseline_id")
-    return baseline_id if isinstance(baseline_id, str) else None
-
-
-def _is_integer(value: object) -> bool:
-    return isinstance(value, int) and not isinstance(value, bool)
+    try:
+        if value.get("schema_version") != baseline_schema_version:
+            raise ValueError(f"Unexpected {label} Neotoma baseline schema")
+        if value.get("source_family") != "neotoma":
+            raise ValueError(f"Unexpected {label} Neotoma baseline source family")
+        baseline_state.validate_baseline_sections(value, label)
+        baseline_state.validate_json_values(value, label)
+        baseline_state.validate_baseline_counts(value, label)
+        validate_producer_fields(value, label)
+    except ValueError as error:
+        raise baseline_state.InvalidBaselineState(str(error)) from error

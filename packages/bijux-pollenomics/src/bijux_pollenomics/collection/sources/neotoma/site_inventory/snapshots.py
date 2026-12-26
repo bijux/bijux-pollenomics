@@ -85,6 +85,7 @@ def build_neotoma_dataset_snapshot(
         for key, value in dataset.items()
         if key not in {"samples", "chronologies", "defaultchronology"}
     }
+    snapshot.pop("count_availability_schema", None)
     snapshot["sample_count"] = count_neotoma_dataset_samples(dataset)
     snapshot["analysis_unit_count"] = count_neotoma_dataset_analysis_units(dataset)
     snapshot["chronology_count"] = count_neotoma_dataset_chronologies(dataset)
