@@ -95,3 +95,43 @@ def test_missing_download_is_a_separate_unresolved_selected_owner():
         (202, "quarantined"),
     ]
     assert results[1]["reason"] == "download_missing_or_ambiguous"
+
+
+def test_collector_preserves_quarantined_download_and_excludes_its_site(
+    tmp_path, monkeypatch
+):
+    import json
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from tests.support.neotoma import country_boundaries
+
+    inventory = [_inventory(), _inventory(202, 21, 302)]
+    downloads = [_download(), _download(202, 22, 302)]
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+    )
+    out = tmp_path / "neotoma"
+    collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
+    disposition = json.loads(
+        (out / "raw/neotoma_selected_download_dispositions.json").read_bytes()
+    )
+    sites = json.loads((out / "raw/neotoma_pollen_sites.json").read_bytes())
+    archive = json.loads(
+        (out / "raw/neotoma_pollen_dataset_downloads/manifest.json").read_bytes()
+    )
+    assert disposition["selected_dataset_count"] == 2
+    assert disposition["download_row_count"] == 2
+    assert disposition["accepted_download_count"] == 1
+    assert [item["status"] for item in disposition["dispositions"]] == [
+        "accepted",
+        "quarantined",
+    ]
+    assert sites["dataset_count"] == 1
+    assert [site["siteid"] for site in sites["rows"]] == [20]
+    assert archive["requested_dataset_ids"] == [201, 202]
+    assert archive["downloaded_dataset_ids"] == [201, 202]

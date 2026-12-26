@@ -64,6 +64,7 @@ from .site_inventory import (
     build_neotoma_site_snapshot_rows,
 )
 from .site_inventory.source_projection import require_download_chronology_populations
+from .source_ownership.selection import reconcile_selected_downloads
 
 # Neotoma bbox searches drop valid Nordic sites when paginated in smaller chunks.
 # Keep the inventory query large enough to fit in one response under current coverage.
@@ -331,8 +332,18 @@ def _collect_neotoma_data_into_dir(
     dataset_ids = extract_neotoma_dataset_ids(matched_inventory_rows)
     download_rows = fetch_neotoma_dataset_download_rows(dataset_ids)
     downloaded_dataset_ids = extract_neotoma_download_dataset_ids(download_rows)
-    rows = build_neotoma_site_rows_from_downloads(download_rows)
-    require_download_chronology_populations(download_rows)
+    dispositions = reconcile_selected_downloads(matched_inventory_rows, download_rows)
+    accepted_indexes = {
+        index
+        for disposition in dispositions
+        if disposition["status"] == "accepted"
+        for index in disposition["download_rows"]
+    }
+    accepted_downloads = [
+        row for index, row in enumerate(download_rows) if index in accepted_indexes
+    ]
+    rows = build_neotoma_site_rows_from_downloads(accepted_downloads)
+    require_download_chronology_populations(accepted_downloads)
     if any("count_availability_schema" in row for row in rows):
         raise ValueError("Neotoma collection has unavailable sample or taxon counts")
 
@@ -353,6 +364,17 @@ def _collect_neotoma_data_into_dir(
         },
         writer=writer,
     )
+    write_json(
+        raw_dir / "neotoma_selected_download_dispositions.json",
+        {
+            "schema_version": "neotoma-selected-download-dispositions.v1",
+            "selected_dataset_count": len(dataset_ids),
+            "download_row_count": len(download_rows),
+            "accepted_download_count": len(accepted_downloads),
+            "dispositions": dispositions,
+        },
+        writer=writer,
+    )
     write_neotoma_download_archive(
         raw_dir,
         requested_dataset_ids=dataset_ids,
@@ -368,7 +390,7 @@ def _collect_neotoma_data_into_dir(
             "source": "Neotoma",
             "datasettype": NEOTOMA_DATASETTYPE,
             "site_count": len(rows),
-            "dataset_count": len(dataset_ids),
+            "dataset_count": len(accepted_downloads),
             "rows": build_neotoma_site_snapshot_rows(rows),
         },
         writer=writer,
