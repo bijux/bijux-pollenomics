@@ -66,7 +66,7 @@ class CountAccess:
                 f"neotoma:dataset:{identity}": qualification
                 for identity, qualification in sorted(self.qualifications.items())
             },
-            "scope": "per-source counts and separately guarded attribution/method/sample-support metadata for analysis/internal/derivative and private internal export; no coordinates, ages, public release or scientific admission",
+            "scope": "per-source counts and separately guarded attribution/method/sample-support metadata for analysis/internal/derivative and private internal export; only explicitly recorded coordinate uses; no ages, public release or scientific admission",
         }
 
 

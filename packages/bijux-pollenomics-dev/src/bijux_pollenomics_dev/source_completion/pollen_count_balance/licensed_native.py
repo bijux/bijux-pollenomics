@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from decimal import Decimal
 from hashlib import sha256
 import json
@@ -40,6 +41,11 @@ from ..swedish_source_use.neotoma_public import (
     _dataset_response,
     _same_native_value,
     _samples,
+)
+from ..swedish_source_use.profile_support import extend_sample_support, latitude_band
+from ..swedish_source_use.purposes import (
+    NATIVE_COUNT_DETAIL_PURPOSES,
+    OBSERVED_PROFILES,
 )
 from .access import CountAccess
 
@@ -183,6 +189,10 @@ def _materialize(
         return (
             _samples(dataset)
             if data_class == "counts"
+            else latitude_band(site)
+            if data_class == "coordinates"
+            else extend_sample_support(count_metadata(site, identity), site)
+            if purpose == OBSERVED_PROFILES
             else count_metadata(site, identity)
         )
 
@@ -213,13 +223,10 @@ def materialize_count_details(
     Source custody parsing identifies native owners before authorisation; only
     a successful generic source-use boundary extracts counts or method/support
     fields for computation. Captured parts may contain excluded fields, but no
-    coordinate, age or unrestricted source export is returned.
+    raw coordinate, age or unrestricted source export is returned. The observed
+    profile purpose may separately authorize a coarse latitude band.
     """
-    if access.purpose not in {
-        "swedish-count-balance",
-        "swedish-repeat-dataset-review",
-        "swedish-counting-protocol-review",
-    }:
+    if access.purpose not in NATIVE_COUNT_DETAIL_PURPOSES:
         raise ValueError("Native count purpose is not supported")
     if access.metadata or access.qualifications:
         raise ValueError("A fresh current public count access assessment is required")
@@ -296,8 +303,14 @@ def materialize_count_details(
                 current_site = current_body["data"][0]["site"]
                 try:
                     same_metadata = _same_native_value(
-                        count_metadata(site, identity),
-                        count_metadata(current_site, identity),
+                        extend_sample_support(count_metadata(site, identity), site)
+                        if access.purpose == OBSERVED_PROFILES
+                        else count_metadata(site, identity),
+                        extend_sample_support(
+                            count_metadata(current_site, identity), current_site
+                        )
+                        if access.purpose == OBSERVED_PROFILES
+                        else count_metadata(current_site, identity),
                     )
                 except (ValueError, KeyError, TypeError):
                     qualification["metadata_status"] = "source_metadata_invalid"
@@ -376,6 +389,40 @@ def materialize_count_details(
                 )
             except (ValueError, KeyError, TypeError):
                 qualification["metadata_status"] = "source_metadata_invalid"
+            if access.purpose == OBSERVED_PROFILES:
+                # Spatial permission is independent of both counts and method support.
+                # Compare the entire geometry before reducing it to a coarse band.
+                if identity in access.permitted and not _same_native_value(
+                    site.get("geography"), current_site.get("geography")
+                ):
+                    qualification["latitude_band"] = {
+                        "band": "unresolved",
+                        "reason": "current_geography_differs",
+                    }
+                    continue
+                try:
+                    spatial = _materialize(
+                        public[identity] if identity in access.permitted else raw,
+                        row_index,
+                        identity,
+                        snapshot,
+                        data_class="coordinates",
+                        purpose=access.purpose,
+                        authority_sha256=authority_sha,
+                        reviewer_records=reviewer_records,
+                        reviewer_context=reviewer_context or {},
+                        verify_reviewer=verify_reviewer,
+                        public_response=identity in access.permitted,
+                    )
+                    qualification["latitude_band"] = spatial.value
+                    qualification["coordinate_authorities"] = [
+                        asdict(item) for item in spatial.authorities
+                    ]
+                except SourceUseRefusal:
+                    qualification["latitude_band"] = {
+                        "band": "unresolved",
+                        "reason": "coordinate_use_refused",
+                    }
     if found != roster:
         raise ValueError("Native count source roster is incomplete")
     # Preserve all captured authority bytes, including the independent raw manifest.
