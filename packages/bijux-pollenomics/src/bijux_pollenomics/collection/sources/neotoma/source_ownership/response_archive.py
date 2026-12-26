@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from hashlib import sha256
 import json
+from pathlib import Path
+import re
 from typing import Any
+
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
 
 from ..client import decode_neotoma_json_object, positive_native_id
 from .request_capture import request_capture, verify_request_capture
@@ -67,3 +72,33 @@ def decode_responses(
     if list(batches) != expected:
         raise ValueError("Neotoma request response population differs")
     return batches
+
+
+def write_responses(
+    writer: OwnedTreeWriter,
+    relative_path: str,
+    batches: Mapping[int, Sequence[Mapping[str, object]]],
+) -> str:
+    """Write decoded occurrences to an exclusively owned tree and return its hash."""
+    content = encode_responses(batches)
+    writer.write_bytes(relative_path, content)
+    return sha256(content).hexdigest()
+
+
+def read_responses(
+    path: Path,
+    *,
+    expected_sha256: str,
+    requested_dataset_ids: Sequence[int],
+    max_bytes: int,
+) -> dict[int, list[dict[str, Any]]]:
+    """Read a bounded response archive bound to a separately held digest."""
+    if (
+        not isinstance(expected_sha256, str)
+        or re.fullmatch(r"[0-9a-f]{64}", expected_sha256) is None
+    ):
+        raise ValueError("Neotoma response archive digest is invalid")
+    content = read_regular_file(path, max_bytes=max_bytes)
+    if sha256(content).hexdigest() != expected_sha256:
+        raise ValueError("Neotoma response archive digest differs")
+    return decode_responses(content, requested_dataset_ids=requested_dataset_ids)
