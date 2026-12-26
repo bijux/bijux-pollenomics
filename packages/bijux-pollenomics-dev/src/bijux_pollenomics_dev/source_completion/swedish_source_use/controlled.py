@@ -66,7 +66,12 @@ def run_controlled_export() -> tuple[dict[str, Any], dict[str, bytes], int]:
         ),
     )
     surfaces = public_surfaces(
-        result, records, context={}, verify=verifier, coordinates=(19.987654, 67.876543)
+        result,
+        records,
+        context={},
+        output_data_class="derived_cover",
+        verify=verifier,
+        coordinates=(19.987654, 67.876543),
     )
     protected = [
         *payloads.keys(),

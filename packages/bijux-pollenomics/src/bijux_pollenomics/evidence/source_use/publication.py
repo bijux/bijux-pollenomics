@@ -19,6 +19,7 @@ def public_surfaces(
     records: Sequence[DecisionRecord],
     *,
     context: Mapping[str, str],
+    output_data_class: str,
     verify: DecisionVerifier | None,
     coordinates: tuple[float, float] | None = None,
 ) -> dict[str, bytes]:
@@ -29,6 +30,8 @@ def public_surfaces(
     coordinate decisions. These surfaces are a scoped status-card consumer, not
     a blanket guarantee for independently maintained exporters.
     """
+    if output_data_class not in {"counts", "derived_cover"}:
+        raise ValueError("A supported output data class is required")
     if not isinstance(result, InternalResult):
         raise ValueError("A guarded internal result is required")
     plan = result.plan
@@ -36,7 +39,7 @@ def public_surfaces(
     snapshot_context = dict(context)
     public = authorize_plan(
         plan,
-        ("derived_cover", "exports"),
+        (output_data_class, "exports"),
         ("public",),
         snapshot_records,
         context=snapshot_context,

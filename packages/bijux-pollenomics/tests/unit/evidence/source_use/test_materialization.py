@@ -158,6 +158,7 @@ def test_restricted_composite_is_internal_but_public_surfaces_reveal_no_input():
     files = public_surfaces(
         internal,
         records,
+        output_data_class="derived_cover",
         context={"note": "private-secret-LEAKME"},
         verify=verify,
         coordinates=(19.987654, 67.876543),
@@ -202,7 +203,12 @@ def test_public_numeric_result_and_coordinates_require_separate_decisions():
         decision(source, "exports", "public"),
     ]
     files = public_surfaces(
-        result, records, context={}, verify=verify, coordinates=(20.0, 60.0)
+        result,
+        records,
+        context={},
+        output_data_class="derived_cover",
+        verify=verify,
+        coordinates=(20.0, 60.0),
     )
     assert json.loads(files["embedded.json"]) == {"status": "available", "value": 0}
     assert not json.loads(files["map.geojson"])["features"]
@@ -212,7 +218,12 @@ def test_public_numeric_result_and_coordinates_require_separate_decisions():
         decision(source, "coordinates", "coordinate"),
     ]
     files = public_surfaces(
-        result, records, context={}, verify=verify, coordinates=(20.0, 60.0)
+        result,
+        records,
+        context={},
+        output_data_class="derived_cover",
+        verify=verify,
+        coordinates=(20.0, 60.0),
     )
     assert json.loads(files["map.geojson"])["features"][0]["geometry"][
         "coordinates"
@@ -226,7 +237,13 @@ def test_public_numeric_result_and_coordinates_require_separate_decisions():
         compute=lambda _: True,
     )
     with pytest.raises(ValueError, match="finite numeric"):
-        public_surfaces(invalid, records, context={}, verify=verify)
+        public_surfaces(
+            invalid,
+            records,
+            context={},
+            output_data_class="derived_cover",
+            verify=verify,
+        )
 
 
 def test_computation_receives_the_exact_immutable_captured_bytes():
@@ -257,4 +274,33 @@ def test_computation_receives_the_exact_immutable_captured_bytes():
             verify=verify,
             load_source=lambda _: bytearray(b"reviewed"),
             compute=compute,
+        )
+
+
+def test_public_counts_do_not_require_a_cover_decision():
+    source = identity("site", b"3")
+    plan = MaterializationPlan((source,), ("counts",), "controlled-research")
+    records = [
+        decision(source, "counts", use) for use in ("analysis", "internal", "public")
+    ]
+    records.append(decision(source, "exports", "public"))
+    result = materialize_internal(
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=lambda _: b"3",
+        compute=lambda _: 3,
+    )
+    counts = public_surfaces(
+        result, records, context={}, output_data_class="counts", verify=verify
+    )
+    cover = public_surfaces(
+        result, records, context={}, output_data_class="derived_cover", verify=verify
+    )
+    assert json.loads(counts["embedded.json"]) == {"status": "available", "value": 3}
+    assert json.loads(cover["embedded.json"]) == {"status": "withheld", "value": None}
+    with pytest.raises(ValueError, match="output data class"):
+        public_surfaces(
+            result, records, context={}, output_data_class="unknown", verify=verify
         )
