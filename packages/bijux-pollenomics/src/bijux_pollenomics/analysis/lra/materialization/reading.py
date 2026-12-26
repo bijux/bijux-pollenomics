@@ -161,38 +161,13 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
     validated = validate_neotoma_relational_materialization(normalized)
     if canonical_bytes(manifest) != canonical_bytes(validated):
         raise ValueError("Normalized manifest changed during validation")
-    from bijux_pollenomics.collection.sources.neotoma.production.validation import (
-        json_object as parse_raw_manifest,
-    )
-
-    raw_manifest_path = raw / "manifest.json"
-    raw_manifest = parse_raw_manifest(
-        read_regular_file(raw_manifest_path, max_bytes=16 * 1024 * 1024),
-        raw_manifest_path,
-    )
-    request_bound = (
-        raw_manifest.get("request_bound_archive") == "neotoma-request-bound.v2"
-    )
-    if request_bound:
-        from bijux_pollenomics.collection.sources.neotoma.production.execution_api import (
-            _load_request_bound_raw_archive_unverified,
-        )
-
-        archive = _load_request_bound_raw_archive_unverified(raw)
-        raw_rows, snapshot = list(archive.rows), archive.source_snapshot_id
-    else:
-        raw_rows, snapshot = load_validated_neotoma_raw_archive(raw)
+    raw_rows, snapshot = load_validated_neotoma_raw_archive(raw)
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
         capture_legacy_archive_dispositions,
         capture_marked_archive_dispositions,
     )
 
     dispositions, owner_files = capture_marked_archive_dispositions(raw, raw_rows)
-    if request_bound and (
-        dispositions is None
-        or dispositions.get("schema_version") != "neotoma-request-bound-dispositions.v2"
-    ):
-        raise ValueError("Request-bound archive lacks its verified source receipt")
     owner_evidence_status = "marked_receipt_reconciled"
     if dispositions is None:
         dispositions, owner_files = capture_legacy_archive_dispositions(raw, raw_rows)

@@ -41,6 +41,12 @@ def test_variable_part_count_is_explicit_and_legacy_remains_nine(tmp_path: Path)
     make_one_part(root)
     result = _load_request_bound_raw_archive_unverified(root)
     assert len(result.rows) == 1
+    with pytest.raises(ValueError, match="lacks its verified source receipt"):
+        load_validated_neotoma_raw_archive(root)
+    path = root / "manifest.json"
+    manifest = json.loads(path.read_bytes())
+    del manifest["request_bound_archive"]
+    path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="part_count"):
         load_validated_neotoma_raw_archive(root)
 
@@ -80,3 +86,53 @@ def test_empty_v2_archive_is_explicit_and_bounded(tmp_path: Path):
     manifest["parts"] = []
     path.write_text(json.dumps(manifest))
     assert not _load_request_bound_raw_archive_unverified(root).rows
+
+
+def test_public_loader_requires_and_verifies_v2_receipt_for_one_part(tmp_path: Path):
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
+        build_request_receipt,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.response_archive import (
+        encode_responses,
+    )
+
+    root = tmp_path / "raw" / "downloads"
+    root.parent.mkdir()
+    make_one_part(root)
+    inventory = {
+        "retained_dataset_count": 1,
+        "retained_rows": [
+            {
+                "site": {
+                    "siteid": 1,
+                    "collectionunitid": 1,
+                    "datasets": [
+                        {"datasetid": 1, "datasettype": "pollen", "database": "fixture"}
+                    ],
+                }
+            }
+        ],
+    }
+    inventory_bytes = json.dumps(inventory).encode()
+    (root.parent / "neotoma_pollen_dataset_inventory.json").write_bytes(inventory_bytes)
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["selected_inventory_sha256"] = hashlib.sha256(inventory_bytes).hexdigest()
+    manifest_bytes = json.dumps(manifest).encode()
+    manifest_path.write_bytes(manifest_bytes)
+    archive = _load_request_bound_raw_archive_unverified(root)
+    responses = encode_responses({})
+    response_path = root.parent / "neotoma_selected_request_responses.json"
+    response_path.write_bytes(responses)
+    receipt = build_request_receipt(
+        inventory_bytes, manifest_bytes, responses, archive.rows
+    )
+    (root.parent / "neotoma_selected_download_dispositions.json").write_text(
+        json.dumps(receipt)
+    )
+    rows, source_id = load_validated_neotoma_raw_archive(root)
+    assert len(rows) == 1
+    assert source_id == archive.source_snapshot_id
+    response_path.write_bytes(responses + b" ")
+    with pytest.raises(ValueError, match="disposition differs"):
+        load_validated_neotoma_raw_archive(root)

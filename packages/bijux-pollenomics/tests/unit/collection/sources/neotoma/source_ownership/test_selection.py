@@ -365,7 +365,15 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path, request_b
         manifest["request_bound_archive"] = "neotoma-request-bound.v2"
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode()
     manifest_path.write_bytes(manifest_bytes)
-    raw_rows, source_id = load_validated_neotoma_raw_archive(raw)
+    if request_bound:
+        from bijux_pollenomics.collection.sources.neotoma.production.execution_api import (
+            _load_request_bound_raw_archive_unverified,
+        )
+
+        archive = _load_request_bound_raw_archive_unverified(raw)
+        raw_rows, source_id = list(archive.rows), archive.source_snapshot_id
+    else:
+        raw_rows, source_id = load_validated_neotoma_raw_archive(raw)
     dispositions = reconcile_selected_downloads(inventory_rows, raw_rows)
     receipt = {
         "schema_version": "neotoma-selected-download-dispositions.v1",
