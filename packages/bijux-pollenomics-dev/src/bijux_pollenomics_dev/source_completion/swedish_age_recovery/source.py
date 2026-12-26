@@ -135,8 +135,8 @@ def capture_source_review(
     withheld = {row["sample_id"]: row for row in result.samples}
     accounting = source_accounting(evidence, sorted(withheld))
     observation_rows = []
-    candidate_counts = {sample_id: 0 for sample_id in withheld}
-    observation_counts = {sample_id: 0 for sample_id in withheld}
+    candidate_counts = dict.fromkeys(withheld, 0)
+    observation_counts = dict.fromkeys(withheld, 0)
     for source_row in evidence.rows("observations"):
         sample_id = source_row.payload().get("sample_id")
         if sample_id not in withheld:
