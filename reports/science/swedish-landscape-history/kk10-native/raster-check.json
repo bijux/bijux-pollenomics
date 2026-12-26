@@ -1,0 +1,23 @@
+{
+  "coordinate_limitation": "Native axes, not the differing inferred GDAL affine, determine membership.",
+  "gdal_inferred_southwest_center": [
+    4.042602454271787,
+    54.06669754515979
+  ],
+  "gdal_version": "3.10.3",
+  "independence_limit": "Reader interfaces can share NetCDF/HDF5 dependencies; source truth and coastal land masks remain unvalidated.",
+  "native_southwest_center": [
+    4.04166666666666,
+    54.0416666666667
+  ],
+  "rasterio_version": "1.4.4",
+  "reader_owner_sha256": "d8973b4005bab604eb8ed5ff12ab14030b874749415e78bec6ffe538762e3dcd",
+  "sample_sha256": "d8de0d84541dfeb92d834f336c73965f5aa9424793677d96d59e0a816ac0aff3",
+  "source_sha256": "88f1fc02479286df18cc5eb9273bcd335120ebe4714a8f6ce77aa22665ee6bef",
+  "times_bp": [
+    8000,
+    4050,
+    100
+  ],
+  "values_compared": 217728
+}

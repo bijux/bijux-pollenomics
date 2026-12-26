@@ -1,0 +1,69 @@
+{
+  "axes": {
+    "annual_bp_first": 8000,
+    "annual_bp_last": 100,
+    "latitude": 2160,
+    "longitude": 4320,
+    "years": 7901
+  },
+  "coastal_support": {
+    "denominator": "PANGAEA describes land_use as the total fraction of each full 5-minute grid cell under any land use.",
+    "fill_semantics": "Source fill remains missing; it is not classified as open water.",
+    "reason": "The source supplies no separately identified coastal land mask in this inspection.",
+    "state": "unresolved"
+  },
+  "limitations": [
+    "Readers share HDF5 storage",
+    "Coastal land denominator is not established",
+    "Source identity checks are not atomic",
+    "No later scenario variants are admitted"
+  ],
+  "nordic_bounds_centers": [
+    54.0416666666667,
+    71.9583333333333,
+    4.04166666666666,
+    31.9583333333333
+  ],
+  "packing": {
+    "fill": -32768,
+    "offset_float32": 0.0,
+    "scale_float32": 9.999999747378752e-05
+  },
+  "reader": {
+    "h5py_version": "3.16.0",
+    "netcdf4_version": "1.7.6",
+    "numpy_version": "2.4.6",
+    "owner_sha256": "8429b72d976ad18eda4ece05dc2a8623f2461b194dd4e5d59efdc819ba69e9ee"
+  },
+  "sample_sha256": "d8de0d84541dfeb92d834f336c73965f5aa9424793677d96d59e0a816ac0aff3",
+  "samples": [
+    {
+      "fill_count": 32286,
+      "packed_max": 7747,
+      "packed_min": 0,
+      "packed_slab_sha256": "5a65c02a91683266bcf352e52092dd0f836418cb2976d7890e4565c086589fa0",
+      "time_bp": 8000
+    },
+    {
+      "fill_count": 32286,
+      "packed_max": 8287,
+      "packed_min": 0,
+      "packed_slab_sha256": "1c4be56d944da09c5cd03fb76868441b6fa82d68f136ed23ad523db594341da1",
+      "time_bp": 4050
+    },
+    {
+      "fill_count": 32286,
+      "packed_max": 9371,
+      "packed_min": 0,
+      "packed_slab_sha256": "ef76207105cc267f50bb268d8e93855a8a939d449fcb8ae1bd0fb0135f8b496c",
+      "time_bp": 100
+    }
+  ],
+  "source": {
+    "bytes": 18564827802,
+    "doi": "https://doi.org/10.1594/PANGAEA.871369",
+    "license": "CC-BY-3.0",
+    "sha256": "88f1fc02479286df18cc5eb9273bcd335120ebe4714a8f6ce77aa22665ee6bef",
+    "url": "https://hs.pangaea.de/model/ALCC/KK10.nc"
+  }
+}
