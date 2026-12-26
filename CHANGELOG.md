@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2302](https://github.com/bijux/bijux-pollenomics/pull/2302) — Swedish repeat-dataset source decisions
+
+- Address [#2125](https://github.com/bijux/bijux-pollenomics/issues/2125) with private, source-authorized depth, count, method and chronology comparisons for registered repeat datasets.
+- Preserve all source sample identities and block unsupported pooling; retain physical-core, splice and within-basin reconstruction questions as unresolved.
+
 ### [#2301](https://github.com/bijux/bijux-pollenomics/pull/2301) — Swedish recent-age source support
 
 - Address [#2131](https://github.com/bijux/bijux-pollenomics/issues/2131) with private source-qualified signed-age, transfer-cohort and collection-date accounting, preserving crossing intervals and unresolved source claims.
