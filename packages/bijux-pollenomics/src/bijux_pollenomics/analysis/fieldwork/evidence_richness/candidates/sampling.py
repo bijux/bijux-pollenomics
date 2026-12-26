@@ -33,12 +33,15 @@ def _classify_sampling_lake(
             "registry name points to an engineered water body rather than a natural lake"
         )
         return ("engineered_waterbody_excluded", tuple(notes))
-    if lake_area_km2 is not None and lake_area_km2 < 0.05:
+    if lake_area_km2 is None:
+        notes.append("mapped lake area is unavailable or not qualified")
+        return ("mapped_area_unresolved", tuple(notes))
+    if lake_area_km2 < 0.05:
         notes.append(
             "very small mapped water surface; treat as a micro-basin until field validation confirms suitability"
         )
         return ("small_lake_review", tuple(notes))
-    if lake_area_km2 is not None and lake_area_km2 < 0.15:
+    if lake_area_km2 < 0.15:
         notes.append(
             "small mapped water surface; prefer checking basin depth and access before field planning"
         )
@@ -57,8 +60,8 @@ def _lake_sampling_fit(
     }:
         return 0.0
     if lake_area_km2 is None:
-        area_score = 0.7
-    elif lake_area_km2 < 0.03:
+        return 0.0
+    if lake_area_km2 < 0.03:
         area_score = 0.15
     elif lake_area_km2 < 0.05:
         area_score = 0.3

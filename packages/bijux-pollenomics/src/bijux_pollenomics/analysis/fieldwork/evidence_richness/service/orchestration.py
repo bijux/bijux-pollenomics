@@ -35,6 +35,15 @@ def build_sweden_lake_evidence_richness_report(
         human_localities=human_localities,
         animal_localities=animal_localities,
     )
+
+    def with_pollen_review(
+        report: LakeEvidenceRichnessReport,
+    ) -> LakeEvidenceRichnessReport:
+        report.methodology["pollen_coordinate_review"] = (
+            context.pollen_coordinate_review
+        )
+        return report
+
     svar_candidate_path = (
         root / "svar" / "review" / "sweden_lake_candidate_registry.geojson"
     )
@@ -42,23 +51,31 @@ def build_sweden_lake_evidence_richness_report(
     if svar_registry_path.exists() and not normalized_registry_is_readable(
         svar_registry_path
     ):
-        return _build_empty_report(
-            normalized_radii,
-            candidate_source="svar_registry_invalid",
-            source_temporal_coverage=context.source_temporal_coverage,
-            raa_authority=context.raa_authority,
+        return with_pollen_review(
+            _build_empty_report(
+                normalized_radii,
+                candidate_source="svar_registry_invalid",
+                source_temporal_coverage=context.source_temporal_coverage,
+                raa_authority=context.raa_authority,
+            )
         )
     if svar_candidate_path.exists() and not svar_registry_path.exists():
-        return _build_empty_report(
-            normalized_radii,
-            candidate_source="svar_registry_authority_unavailable",
-            source_temporal_coverage=context.source_temporal_coverage,
-            raa_authority=context.raa_authority,
+        return with_pollen_review(
+            _build_empty_report(
+                normalized_radii,
+                candidate_source="svar_registry_authority_unavailable",
+                source_temporal_coverage=context.source_temporal_coverage,
+                raa_authority=context.raa_authority,
+            )
         )
     if svar_registry_path.exists():
-        return _build_svar_lake_report(
-            radii_km=normalized_radii,
-            svar_lake_path=svar_registry_path,
-            context=context,
+        return with_pollen_review(
+            _build_svar_lake_report(
+                radii_km=normalized_radii,
+                svar_lake_path=svar_registry_path,
+                context=context,
+            )
         )
-    return _build_pollen_candidate_report(radii_km=normalized_radii, context=context)
+    return with_pollen_review(
+        _build_pollen_candidate_report(radii_km=normalized_radii, context=context)
+    )

@@ -217,6 +217,24 @@ recommendation.
 6. Treat bathymetry, sediment preservation, access, permits, and field safety
    as independent evidence required before a sampling decision.
 
+### Qualify Coordinates And Mapped Area
+
+Fieldwork matching accepts finite WGS84 longitude and latitude within their
+standard ranges. All positions in a source lake geometry are checked before a
+representative point is used. It does not wrap source longitude automatically;
+rejected coordinates remain in their original source bytes, identified by the
+review's input digest. If an invalid lake coordinate prevents a reliable nearest
+comparison, pollen matches are withheld. These checks do not authenticate the
+source CRS or establish geometry topology.
+
+A mapped-area value contributes to the sampling screen only when it is a finite,
+nonnegative number with an explicit `km2` unit declaration. Missing, invalid or
+unit-unverified area contributes no area-based suitability score. A source unit
+declaration does not authenticate the provider's WFS field mapping or establish
+bathymetry, sediment suitability or permission to sample. Numeric tokens are
+checked at the normalized input boundary; an earlier provider-to-normalized
+conversion is not authenticated by this check.
+
 ### Review A Refresh From Registry Identity Outward
 
 Start with SVAR IDs, UUIDs, source URLs, names, and water geometries. Then

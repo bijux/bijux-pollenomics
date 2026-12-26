@@ -314,6 +314,7 @@ class _SvarLakeRecord:
     lake_area_km2: float | None
     lake_sampling_readiness_posture: str
     lake_sampling_missing_inputs: tuple[str, ...]
+    lake_area_status: str = "unspecified"
 
 
 @dataclass(frozen=True)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import hashlib
 from pathlib import Path
 
 from ...svar_ownership import (
@@ -33,14 +34,22 @@ def _build_svar_lake_report(
     svar_lake_path: Path,
     context: _ReportContext,
 ) -> LakeEvidenceRichnessReport:
-    source_lakes = _load_sweden_svar_lakes(svar_lake_path, include_unnamed=True)
+    with svar_lake_path.open("rb") as stream:
+        source_digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    coordinate_refusals: Counter[str] = Counter()
+    source_lakes = _load_sweden_svar_lakes(
+        svar_lake_path, include_unnamed=True, coordinate_refusals=coordinate_refusals
+    )
+    with svar_lake_path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != source_digest:
+            raise ValueError("SVAR source changed during fieldwork admission")
     postures = reconcile_svar_owners(
         tuple(
             SvarOwner(lake.lake_registry_id, lake.lake_registry_uuid)
             for lake in source_lakes
         )
     )
-    owner_review = dict(sorted(Counter(postures).items()))
+    owner_review: dict[str, object] = dict(sorted(Counter(postures).items()))
     owner_review["conflicting_location_id_count"] = count_conflicting_locations(
         [
             (lake.lake_registry_id, lake.latitude, lake.longitude)
@@ -62,10 +71,19 @@ def _build_svar_lake_report(
         or lake.lake_name_status in {"fallback_waterwebb_label", "unnamed"}
     )
     owner_review["withheld_owner_count"] = len(quarantined)
+    owner_review["source_coordinate_refusal_counts"] = {
+        reason: count
+        for reason, count in sorted(coordinate_refusals.items())
+        if reason != "source_owner_unavailable"
+    }
+    owner_review["source_owner_unavailable_count"] = coordinate_refusals[
+        "source_owner_unavailable"
+    ]
     admitted_pollen = tuple(
         point
         for point in context.pollen_points
-        if not any(_is_direct_lake_pollen_match(lake, point) for lake in quarantined)
+        if not coordinate_refusals
+        and not any(_is_direct_lake_pollen_match(lake, point) for lake in quarantined)
     )
     owner_review["withheld_pollen_point_count"] = len(context.pollen_points) - len(
         admitted_pollen
@@ -78,6 +96,7 @@ def _build_svar_lake_report(
             raa_authority=context.raa_authority,
         )
         report.methodology["source_owner_review"] = owner_review
+        report.methodology["source_registry_sha256"] = source_digest
         return report
     candidates = _derive_svar_lake_candidates(
         svar_lakes,
@@ -100,6 +119,7 @@ def _build_svar_lake_report(
             raa_authority=context.raa_authority,
         )
         report.methodology["source_owner_review"] = owner_review
+        report.methodology["source_registry_sha256"] = source_digest
         return report
     rows = _build_candidate_score_rows(
         candidates=candidates,
@@ -127,6 +147,7 @@ def _build_svar_lake_report(
         raa_authority=context.raa_authority,
     )
     methodology["source_owner_review"] = owner_review
+    methodology["source_registry_sha256"] = source_digest
     return LakeEvidenceRichnessReport(
         schema_version="sweden-lake-evidence-richness.v3",
         country="Sweden",

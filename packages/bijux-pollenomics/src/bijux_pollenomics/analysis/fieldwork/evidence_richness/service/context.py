@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +33,7 @@ class _ReportContext:
     raa_cells: tuple[_DensityCell, ...]
     raa_authority: dict[str, object]
     source_temporal_coverage: dict[str, object]
+    pollen_coordinate_review: dict[str, object]
 
 
 def _load_report_context(
@@ -40,7 +42,15 @@ def _load_report_context(
     human_localities: Iterable[object],
     animal_localities: Iterable[dict[str, object]],
 ) -> _ReportContext:
-    pollen_points = _load_sweden_pollen_points(context_root)
+    pollen_refusals: Counter[str] = Counter()
+    pollen_inventory: Counter[str] = Counter()
+    pollen_digests: list[str] = []
+    pollen_points = _load_sweden_pollen_points(
+        context_root,
+        coordinate_refusals=pollen_refusals,
+        source_inventory=pollen_inventory,
+        source_digests=pollen_digests,
+    )
     sead_points = _load_sweden_context_points(
         context_root / "sead" / "normalized" / "nordic_environmental_sites.geojson",
         country="Sweden",
@@ -75,4 +85,12 @@ def _load_report_context(
             "reviewer_id": raa_authority.reviewer_id,
         },
         source_temporal_coverage=source_temporal_coverage,
+        pollen_coordinate_review={
+            "source_sha256": pollen_digests,
+            "accepted_point_count": len(pollen_points),
+            "refusal_counts": dict(sorted(pollen_refusals.items())),
+            "source_inventory_counts": dict(sorted(pollen_inventory.items())),
+            "longitude_policy": "source_wgs84_without_implicit_wrapping",
+            "literal_custody": "unchanged_source_bytes_identified_by_sha256",
+        },
     )

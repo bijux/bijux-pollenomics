@@ -210,7 +210,14 @@ def test_new_byte_bound_review_does_not_grant_publication_authority(
     _registry(
         source,
         [
-            _feature({"sjoid": "zero", "name": "Lake Zero", "area_km2": 0}),
+            _feature(
+                {
+                    "sjoid": "zero",
+                    "name": "Lake Zero",
+                    "area_km2": 0,
+                    "area_unit": "km2",
+                }
+            ),
             _feature({"sjoid": "null", "name": "Lake Null", "area_km2": None}),
             _feature({"sjoid": "unnamed", "name": ""}),
         ],

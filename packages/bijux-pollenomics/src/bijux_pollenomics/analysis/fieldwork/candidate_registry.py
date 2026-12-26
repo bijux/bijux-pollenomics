@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from collections.abc import Sequence
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -9,6 +10,14 @@ from typing import TypedDict
 
 from ...core import haversine_km
 from .candidate_accounting import LakeRow, normalize_name, read_screened_registry
+from .source_qualification import (
+    SourceFloat,
+    geometry_coordinate_refusal,
+    qualify_point_geometry,
+    qualify_svar_area,
+    read_svar_area_literals,
+    source_country_disposition,
+)
 from .svar_ownership import (
     SvarOwner,
     count_conflicting_locations,
@@ -65,7 +74,10 @@ def build_sweden_lake_candidate_registry(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Derive a compact official registry for evidence-linked and named lakes."""
     lake_rows, accounting = read_screened_registry(svar_geojson_path)
-    blockers = screen_identity_blockers(svar_geojson_path, accounting)
+    excluded_coordinate_refusals: Counter[str] = Counter()
+    blockers = screen_identity_blockers(
+        svar_geojson_path, accounting, coordinate_refusals=excluded_coordinate_refusals
+    )
     owners = tuple(
         SvarOwner(row["lake_id"], native_owner_text(row["properties"].get("sj_uuid")))
         for row in lake_rows
@@ -75,15 +87,41 @@ def build_sweden_lake_candidate_registry(
     location_conflicts = count_conflicting_locations(
         [(row["lake_id"], row["latitude"], row["longitude"]) for row in lake_rows]
     )
+    coordinate_reasons = [
+        geometry_coordinate_refusal(row["feature"].get("geometry")) for row in lake_rows
+    ]
+    blocker_reasons = [
+        geometry_coordinate_refusal(row["feature"].get("geometry")) for row in blockers
+    ]
+    lake_coordinate_refusals = Counter(
+        reason for reason in (*coordinate_reasons, *blocker_reasons) if reason
+    )
+    lake_coordinate_refusals.update(excluded_coordinate_refusals)
     qualified_ids = {
         row["lake_id"]
-        for row, posture in zip(lake_rows, postures, strict=True)
-        if posture == "registry_id"
+        for row, posture, reason in zip(
+            lake_rows, postures, coordinate_reasons, strict=True
+        )
+        if posture == "registry_id" and reason is None
     }
-    pollen_points = _load_pollen_points(pollen_geojson_paths)
-    pollen_matches, unresolved_points = _match_pollen_points(
-        [*lake_rows, *blockers], pollen_points, qualified_ids
+    pollen_points, pollen_coordinate_review = _load_pollen_points(pollen_geojson_paths)
+    matchable = [
+        row
+        for row, reason in zip(lake_rows, coordinate_reasons, strict=True)
+        if reason is None
+    ]
+    matchable.extend(
+        row
+        for row, reason in zip(blockers, blocker_reasons, strict=True)
+        if reason is None
     )
+    if lake_coordinate_refusals:
+        pollen_matches: dict[str, list[tuple[float, str]]] = {}
+        unresolved_points = [point["source_record"] for point in pollen_points]
+    else:
+        pollen_matches, unresolved_points = _match_pollen_points(
+            matchable, pollen_points, qualified_ids
+        )
     all_target_matches, unresolved_targets = _match_named_targets(
         [*lake_rows, *blockers], named_targets
     )
@@ -103,8 +141,10 @@ def build_sweden_lake_candidate_registry(
     source_name_keys = {row["name_key"] for row in [*lake_rows, *blockers]}
     lake_rows = [
         row
-        for row, posture in zip(lake_rows, postures, strict=True)
-        if posture == "registry_id"
+        for row, posture, reason in zip(
+            lake_rows, postures, coordinate_reasons, strict=True
+        )
+        if posture == "registry_id" and reason is None
     ]
 
     selection_reasons: dict[str, set[str]] = defaultdict(set)
@@ -113,6 +153,23 @@ def build_sweden_lake_candidate_registry(
     for lake_id in target_matches.values():
         selection_reasons[lake_id].add("named_target_review")
 
+    zero_float_ids = {
+        row["lake_id"]
+        for row in lake_rows
+        if row["lake_id"] in selection_reasons
+        and isinstance(row["properties"].get("area_km2"), float)
+        and row["properties"]["area_km2"] == 0.0
+        and row["properties"].get("area_unit") == "km2"
+    }
+    areas = (
+        read_svar_area_literals(
+            svar_geojson_path,
+            expected_sha256=str(accounting["registry_sha256"]),
+            selected_ids=zero_float_ids,
+        )
+        if zero_float_ids
+        else {}
+    )
     features: list[_CandidateFeature] = []
     for row in lake_rows:
         lake_id = row["lake_id"]
@@ -120,10 +177,21 @@ def build_sweden_lake_candidate_registry(
             continue
         properties = dict(row["properties"])
         pollen_evidence = sorted(pollen_matches.get(lake_id, ()))
-        sampling_screen = _sampling_area_screen(
-            lake_name=str(properties.get("name", "")),
-            area_km2=_optional_float(properties.get("area_km2")),
+        raw_area, source_unit = areas.get(
+            lake_id, (properties.get("area_km2"), properties.get("area_unit"))
         )
+        area, area_status = qualify_svar_area(raw_area, source_unit)
+        sampling_screen = _sampling_area_screen(
+            lake_name=str(properties.get("name", "")), area_km2=area
+        )
+        if isinstance(raw_area, SourceFloat):
+            properties["source_area_literal"] = raw_area.source_token
+        elif not isinstance(raw_area, float):
+            properties["source_area_literal"] = raw_area
+        else:
+            properties["source_area_decoded_value"] = raw_area
+        properties["area_km2"] = area
+        properties["area_admission_status"] = area_status
         properties.update(
             {
                 "candidate_selection_reasons": sorted(selection_reasons[lake_id]),
@@ -211,9 +279,13 @@ def build_sweden_lake_candidate_registry(
         "generated_on": generated_on,
         "source": "SMHI SVAR",
         **accounting,
+        "pollen_coordinate_review": pollen_coordinate_review,
         "owner_reconciliation": {
             "qualified_count": len(lake_rows),
             "owner_posture_counts": owner_counts,
+            "source_coordinate_refusal_counts": dict(
+                sorted(lake_coordinate_refusals.items())
+            ),
             "conflicting_location_id_count": location_conflicts,
             "unresolved_pollen_count": len(unresolved_points),
         },
@@ -249,40 +321,51 @@ def write_sweden_lake_candidate_registry(
     review_path.write_text(json.dumps(review, indent=2), encoding="utf-8")
 
 
-def _load_features(path: Path) -> list[dict[str, object]]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    features = payload.get("features", [])
-    if not isinstance(features, list):
-        raise ValueError(f"{path} does not contain a GeoJSON feature list")
-    return [feature for feature in features if isinstance(feature, dict)]
-
-
-def _load_pollen_points(paths: Sequence[Path]) -> list[_PollenPoint]:
+def _load_pollen_points(
+    paths: Sequence[Path],
+) -> tuple[list[_PollenPoint], dict[str, object]]:
+    """Refuse invalid source coordinates without coercion or implicit wrapping."""
     points: list[_PollenPoint] = []
+    refusals: Counter[str] = Counter()
+    inventory: Counter[str] = Counter()
+    sources = []
     for path in paths:
-        for feature in _load_features(path):
-            properties = feature.get("properties")
+        source_bytes = path.read_bytes()
+        payload = json.loads(source_bytes)
+        features = payload.get("features", [])
+        if not isinstance(features, list):
+            raise ValueError(f"{path} does not contain a GeoJSON feature list")
+        sources.append({"sha256": hashlib.sha256(source_bytes).hexdigest()})
+        for feature in features:
+            disposition = source_country_disposition(feature, "Sweden")
+            if disposition is not None:
+                inventory[disposition] += 1
+                continue
+            assert isinstance(feature, dict)
+            properties = feature["properties"]
+            assert isinstance(properties, dict)
             geometry = feature.get("geometry")
-            if not isinstance(properties, dict) or not isinstance(geometry, dict):
+            point, reason = qualify_point_geometry(geometry)
+            if point is None:
+                assert reason is not None
+                refusals[reason] += 1
                 continue
-            if str(properties.get("country", "")).strip() != "Sweden":
-                continue
-            coordinates = geometry.get("coordinates")
-            if geometry.get("type") != "Point" or not isinstance(coordinates, list):
-                continue
-            if len(coordinates) < 2:
-                continue
+            longitude, latitude = point
             points.append(
                 {
-                    "latitude": float(coordinates[1]),
-                    "longitude": float(coordinates[0]),
-                    "source_record": (
-                        f"{properties.get('layer_key', '')}:"
-                        f"{properties.get('record_id', '')}"
-                    ),
+                    "latitude": float(latitude),
+                    "longitude": float(longitude),
+                    "source_record": f"{properties.get('layer_key', '')}:{properties.get('record_id', '')}",
                 }
             )
-    return points
+    return points, {
+        "sources": sources,
+        "accepted_point_count": len(points),
+        "refusal_counts": dict(sorted(refusals.items())),
+        "source_inventory_counts": dict(sorted(inventory.items())),
+        "longitude_policy": "source_wgs84_without_implicit_wrapping",
+        "literal_custody": "unchanged_source_bytes_identified_by_sha256",
+    }
 
 
 def _match_pollen_points(
@@ -362,9 +445,3 @@ def _sampling_area_screen(*, lake_name: str, area_km2: float | None) -> str:
     if area_km2 > 20:
         return "large_lake_site_selection_required"
     return "lake_area_screen_complete"
-
-
-def _optional_float(value: object) -> float | None:
-    if isinstance(value, (int, float)):
-        return float(value)
-    return None

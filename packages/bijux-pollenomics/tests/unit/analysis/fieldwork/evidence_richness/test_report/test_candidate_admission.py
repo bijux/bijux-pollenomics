@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 import tempfile
 
+import pytest
+
 from bijux_pollenomics.analysis import (
     build_sweden_lake_evidence_richness_report,
     render_lake_evidence_richness_markdown,
@@ -503,3 +505,227 @@ def test_unnamed_missing_owner_blocks_full_report_transfer(tmp_path: Path) -> No
     assert report.assessments[0].candidate.direct_pollen_record_count == 0
     assert report.methodology["source_owner_review"]["withheld_pollen_point_count"] == 1
     assert "private-uuid" not in str(report.as_dict())
+
+
+def test_mapped_area_requires_qualified_unit_and_does_not_reward_unknown(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    source = [
+        _svar_polygon_feature(
+            record_id="a", name="Alpha", latitude=57.0, longitude=14.0, area_km2=1.0
+        ),
+        _svar_polygon_feature(
+            record_id="b", name="Beta", latitude=57.01, longitude=14.0, area_km2=1.0
+        ),
+        _svar_polygon_feature(
+            record_id="c", name="Gamma", latitude=57.02, longitude=14.0, area_km2=0.0
+        ),
+        _svar_polygon_feature(
+            record_id="d", name="Delta", latitude=57.03, longitude=14.0, area_km2=1.0
+        ),
+    ]
+    source[0]["properties"]["area_km2"] = True
+    source[1]["properties"]["area_km2"] = None
+    source[2]["properties"]["area_unit"] = "km2"
+    source[3]["properties"]["area_unit"] = "km2"
+    path = tmp_path / "svar/normalized/sweden_lake_registry.geojson"
+    _write_json(path, {"type": "FeatureCollection", "features": source})
+    source_bytes = path.read_bytes()
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.02, 14.0, sample_count=1)],
+        animal_localities=[],
+    )
+    candidates = {row.candidate.lake_name: row.candidate for row in report.assessments}
+    assert candidates["Alpha"].lake_area_km2 is None
+    assert candidates["Beta"].lake_area_km2 is None
+    assert candidates["Gamma"].lake_area_km2 == 0
+    assert candidates["Delta"].lake_area_km2 == 1
+    assert (
+        candidates["Alpha"].lake_sampling_fit
+        == candidates["Beta"].lake_sampling_fit
+        == 0
+    )
+    assert candidates["Gamma"].lake_sampling_fit > 0
+    assert "mapped_area_invalid_type" in candidates["Alpha"].lake_sampling_notes
+    assert (
+        report.methodology["source_registry_sha256"]
+        == hashlib.sha256(source_bytes).hexdigest()
+    )
+    assert path.read_bytes() == source_bytes
+
+
+def test_svar_area_source_change_during_loading_is_refused(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.service import (
+        svar_report,
+    )
+
+    path = tmp_path / "svar/normalized/sweden_lake_registry.geojson"
+    _write_json(
+        path,
+        {
+            "type": "FeatureCollection",
+            "features": [
+                _svar_polygon_feature(
+                    record_id="a", name="Alpha", latitude=57.0, longitude=14.0
+                )
+            ],
+        },
+    )
+    original = svar_report._load_sweden_svar_lakes
+
+    def changed(path_arg, *, include_unnamed=False, coordinate_refusals=None):
+        rows = original(
+            path_arg,
+            include_unnamed=include_unnamed,
+            coordinate_refusals=coordinate_refusals,
+        )
+        path_arg.write_text(path_arg.read_text() + " ")
+        return rows
+
+    monkeypatch.setattr(svar_report, "_load_sweden_svar_lakes", changed)
+    with pytest.raises(ValueError, match="SVAR source changed"):
+        build_sweden_lake_evidence_richness_report(
+            context_root=tmp_path, human_localities=[], animal_localities=[]
+        )
+
+
+def test_invalid_svar_coordinate_is_refused_before_full_scoring(tmp_path: Path) -> None:
+    invalid = _svar_polygon_feature(
+        record_id="bad", name="Bad", latitude=57.0, longitude=13.0
+    )
+    invalid["geometry"] = {"type": "Point", "coordinates": [373, 57]}
+    valid = _svar_polygon_feature(
+        record_id="good", name="Good", latitude=57.0, longitude=13.0
+    )
+    _write_json(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        {"type": "FeatureCollection", "features": [invalid, valid]},
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.0, 13.0, sample_count=1)],
+        animal_localities=[],
+    )
+    assert [row.candidate.lake_registry_id for row in report.assessments] == ["good"]
+    assert report.methodology["source_owner_review"][
+        "source_coordinate_refusal_counts"
+    ] == {"longitude_out_of_range": 1}
+
+
+@pytest.mark.parametrize(
+    ("coordinates", "reason", "expected"),
+    [
+        ([373, 57], "source_coordinate_refusal_counts", {"longitude_out_of_range": 1}),
+        ([13, 57], "source_owner_unavailable_count", 1),
+    ],
+)
+def test_unreadable_svar_owner_cannot_disappear_before_full_scoring(
+    tmp_path: Path, coordinates, reason, expected
+) -> None:
+    invalid = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": coordinates},
+        "properties": None,
+    }
+    valid = _svar_polygon_feature(
+        record_id="good", name="Lake Alpha", latitude=57.02, longitude=13.0
+    )
+    pollen = _point_feature(
+        source="Neotoma",
+        layer_key="neotoma-pollen",
+        layer_label="Pollen",
+        category="Pollen",
+        country="Sweden",
+        record_id="p1",
+        name="Lake Alpha",
+        latitude=57.0,
+        longitude=13.0,
+        description="Lake basin",
+    )
+    _write_json(
+        tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson",
+        {"type": "FeatureCollection", "features": [pollen]},
+    )
+    _write_json(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        {"type": "FeatureCollection", "features": [invalid, valid]},
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.02, 13.0, sample_count=1)],
+        animal_localities=[],
+    )
+    from collections import Counter
+
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_svar_lakes,
+    )
+
+    refusals = Counter()
+    _load_sweden_svar_lakes(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        coordinate_refusals=refusals,
+    )
+    observed = (
+        {
+            key: value
+            for key, value in refusals.items()
+            if key != "source_owner_unavailable"
+        }
+        if reason == "source_coordinate_refusal_counts"
+        else refusals["source_owner_unavailable"]
+    )
+    assert observed == expected
+    assert report.candidate_count == 0
+    assert report.methodology["refusal_reason"] == "governing_svar_registry_invalid"
+
+
+def test_full_report_discloses_refused_pollen_coordinate_without_wrapping(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    invalid = _point_feature(
+        source="Neotoma",
+        layer_key="neotoma-pollen",
+        layer_label="Pollen",
+        category="Pollen",
+        country="Sweden",
+        record_id="bad",
+        name="Lake Alpha",
+        latitude=57.0,
+        longitude=373.0,
+        description="Lake basin",
+    )
+    path = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
+    _write_json(path, {"type": "FeatureCollection", "features": [invalid]})
+    original = path.read_bytes()
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path, human_localities=[], animal_localities=[]
+    )
+    assert report.candidate_count == 0
+    review = report.methodology["pollen_coordinate_review"]
+    assert review["refusal_counts"] == {"longitude_out_of_range": 1}
+    assert review["source_sha256"] == [hashlib.sha256(original).hexdigest()]
+    assert path.read_bytes() == original
+
+
+def test_full_report_discloses_unknown_pollen_source_country(tmp_path: Path) -> None:
+    path = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
+    _write_json(
+        path, {"type": "FeatureCollection", "features": [None, {"properties": {}}]}
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path, human_localities=[], animal_localities=[]
+    )
+    assert report.methodology["pollen_coordinate_review"][
+        "source_inventory_counts"
+    ] == {
+        "source_feature_not_object": 1,
+        "source_country_unavailable": 1,
+    }
