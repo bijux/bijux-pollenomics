@@ -8,7 +8,6 @@ from html import escape
 import io
 import json
 import math
-import os
 from pathlib import Path
 import subprocess
 from typing import Any
@@ -140,6 +139,8 @@ def publish(
     destination = require_absent_artifact_output(
         repository, output if output.is_absolute() else repository / output
     )
+    parent = destination.parent.stat(follow_symlinks=False)
+    parent_identity = parent.st_dev, parent.st_ino
     pairs = product["pairs"]
     peers = {
         "repeat-dataset-decisions.csv": decision_csv(pairs),
@@ -172,10 +173,12 @@ def publish(
         json.dumps(metadata, sort_keys=True, indent=2) + "\n"
     ).encode()
     with OwnedTreeWriter(
-        destination, max_bytes=32_000_000, max_files=len(peers)
+        destination,
+        max_bytes=32_000_000,
+        max_files=len(peers),
+        private=True,
+        expected_parent=parent_identity,
     ) as writer:
-        os.chmod(destination, 0o700, follow_symlinks=False)
         for name, raw in peers.items():
             writer.write_bytes(name, raw)
-            os.chmod(destination / name, 0o600, follow_symlinks=False)
         writer.validate_attachment()

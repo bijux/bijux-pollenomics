@@ -111,3 +111,34 @@ def test_nonfinite_rendered_range_is_refused() -> None:
     ]
     with pytest.raises(ValueError, match="plotted finitely"):
         products.depth_overlap_svg([row])
+
+
+def test_parent_replacement_during_encoding_refuses_private_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = tmp_path / "artifacts" / "review"
+    parent.mkdir(parents=True)
+    original = parent.with_name("preserved")
+    encoder = products.decision_csv
+
+    def replace_parent(rows: list[dict[str, Any]]) -> bytes:
+        parent.rename(original)
+        parent.mkdir()
+        return encoder(rows)
+
+    monkeypatch.setattr(products, "decision_csv", replace_parent)
+    monkeypatch.setattr(
+        "bijux_pollenomics_dev.source_completion.repeat_datasets.products.subprocess.check_output",
+        lambda *a, **k: "revision\n",
+    )
+    product = {
+        "pairs": [pair()],
+        "selected_datasets": ["dataset:a", "dataset:b"],
+        "selected_samples": 3,
+        "register_sha256": "a" * 64,
+        "scientific_admission": "not established",
+    }
+    with pytest.raises(ValueError, match="parent changed"):
+        products.publish(tmp_path, parent / "output", product, ["synthetic control"])
+    assert not (parent / "output").exists()
+    assert not (original / "output").exists()
