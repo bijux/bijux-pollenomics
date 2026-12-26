@@ -253,9 +253,7 @@ def collect(
         "normalized_source_identities": len(
             {r["normalized_source_id"] for r in bridge if r["normalized_source_id"]}
         ),
-        "rootsi_metadata_sha256": digest(
-            read_regular_file(rootsi_metadata, max_bytes=100_000)
-        ),
+        "rootsi_metadata_sha256": digest(metadata_bytes),
         "typed_review_sha256": TYPED_MANIFEST,
         "predecessor_receipt_sha256": digest(predecessor_bytes),
         "receipt_sha256": digest(current_receipt_bytes),
