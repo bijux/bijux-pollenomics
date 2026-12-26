@@ -81,7 +81,13 @@ def test_provable_from_package_child_cycle_is_detected(
 
 
 @pytest.mark.parametrize(
-    "export", ["child = 42\n", "def __getattr__(name):\n    return 42\n"]
+    "export",
+    [
+        "child = 42\n",
+        "def __getattr__(name):\n    return 42\n",
+        "__getattr__ = lambda name: 42\n",
+        "globals()['child'] = 42\n",
+    ],
 )
 def test_package_attribute_does_not_imply_shadowed_child_import(
     tmp_path: Path, export: str
