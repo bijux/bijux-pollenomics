@@ -24,7 +24,8 @@ def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
         == 1
     )
     assert all(
-        row["precision_review"] == "not_yet_assessed"
+        row["precision_review"] == "documented_account_limits_only"
+        and row["rounding"] == "not_yet_assessed"
         for row in result["additional_candidates"]
     )
     assert result == json.loads(

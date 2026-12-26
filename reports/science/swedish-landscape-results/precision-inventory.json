@@ -2,43 +2,103 @@
   "additional_candidates": [
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-conditional-love/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "three abundance-density ratios are scenarios, not independent experiments or probabilities",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "conditional local two-taxon inversion",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "conditional fixed-N multinomial counting with shared PPE; count\u2013PPE cross-covariance is assumed zero",
+      "scientific_uncertainty": "chronology, radius, mask and model assumptions are not included in delta standard errors"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "retained three-dataset point-age bins are a bounded source population",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "native sample co-detection accounting",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not assessed for the retained co-detection accounting",
+      "scientific_uncertainty": "pooled positivity is distinct from a reported same-sample witness"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "older-bin persistence and spatial predictions use matched available site bins",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "retrospective pollen persistence comparison",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "no uncertainty interval is estimated from the three sites",
+      "scientific_uncertainty": "exposed inputs and outcomes do not establish prospective predictive skill"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "five profiles and two grouping rules reuse 21 target windows; 210 scores are not independent observations",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "source-group-withheld forward-pollen development",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "empirical interval coverage is not established",
+      "scientific_uncertainty": "chronology intervals, basin geometry and PPE transfer are not validated"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "native chronology alternatives are not weighted by probability or ranked by accuracy",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "same-core alternative chronology contrasts",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "original paired standard errors remain unavailable without cross-chronology covariance; a separate per-sample scenario is conditional",
+      "scientific_uncertainty": "the comparison supplies neither chronology probabilities nor an age-error posterior"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "finite radius and wind alternatives are not a joint uncertainty posterior",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "conditional common-panel regional estimates",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "fixed-panel multinomial and shared PPE covariances are conditional; empirical coverage and cross-window covariance are not established",
+      "scientific_uncertainty": "grid association, chronology, basin radius and transport remain assumptions"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "radius and wind alternatives are sensitivity scenarios, not empirical interval coverage",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "conditional lake-panel regional estimates",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "fixed-total multinomial counts and diagonal PPE covariance are assumptions; cross-window covariance is not supplied",
+      "scientific_uncertainty": "chronology, physical geometry and model transfer remain conditional"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "zero-fill and generic-to-specific mappings are explicit unweighted hypotheses",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "conditional taxon and parameter-transfer scenarios",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "conditional delta standard errors omit taxonomy, sparse reporting, chronology and basin uncertainty",
+      "scientific_uncertainty": "all 267 retained point ages lack raw bounds; taxonomic transfer and source-use review remain open"
     },
     {
       "entrypoint": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "static basin alternatives are sensitivities, not probability intervals",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "static-basin reconstruction scenarios",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "conditional counting variance and assumed PPE covariance exclude chronology and geometry uncertainty",
+      "scientific_uncertainty": "historical core identity, basin geometry and transport remain conditional"
     },
     {
       "entrypoint": "reports/science/swedish-landscape-history/agricultural-indicators/README.md",
-      "precision_review": "not_yet_assessed"
+      "model_scenarios": "latitude bands and retained modeled grids define represented support",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "documented_account_limits_only",
+      "result_class": "regional modeled agricultural indicators",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "spatial minima and maxima across grids are not confidence or prediction intervals",
+      "scientific_uncertainty": "indicator taxa do not measure pasture area, grazing intensity or agricultural land use"
     }
   ],
   "indexed_results": [
@@ -210,7 +270,7 @@
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "ab07007918c666950f6cd762e0d4ec2b061ed804d21b251fb997306911c769d3",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "834c964e0f6e8b8ac1e90866f568a3ff82507d6c604916acba7e6a05f0ede4b9",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",

@@ -131,6 +131,69 @@ ACCOUNT_LIMITS = {
     },
 }
 
+ADDITIONAL_LIMITS = {
+    "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": {
+        "result_class": "conditional local two-taxon inversion",
+        "sampling_uncertainty": "conditional fixed-N multinomial counting with shared PPE; count–PPE cross-covariance is assumed zero",
+        "scientific_uncertainty": "chronology, radius, mask and model assumptions are not included in delta standard errors",
+        "model_scenarios": "three abundance-density ratios are scenarios, not independent experiments or probabilities",
+    },
+    "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md": {
+        "result_class": "native sample co-detection accounting",
+        "sampling_uncertainty": "not assessed for the retained co-detection accounting",
+        "scientific_uncertainty": "pooled positivity is distinct from a reported same-sample witness",
+        "model_scenarios": "retained three-dataset point-age bins are a bounded source population",
+    },
+    "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md": {
+        "result_class": "retrospective pollen persistence comparison",
+        "sampling_uncertainty": "no uncertainty interval is estimated from the three sites",
+        "scientific_uncertainty": "exposed inputs and outcomes do not establish prospective predictive skill",
+        "model_scenarios": "older-bin persistence and spatial predictions use matched available site bins",
+    },
+    "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md": {
+        "result_class": "source-group-withheld forward-pollen development",
+        "sampling_uncertainty": "empirical interval coverage is not established",
+        "scientific_uncertainty": "chronology intervals, basin geometry and PPE transfer are not validated",
+        "model_scenarios": "five profiles and two grouping rules reuse 21 target windows; 210 scores are not independent observations",
+    },
+    "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md": {
+        "result_class": "same-core alternative chronology contrasts",
+        "sampling_uncertainty": "original paired standard errors remain unavailable without cross-chronology covariance; a separate per-sample scenario is conditional",
+        "scientific_uncertainty": "the comparison supplies neither chronology probabilities nor an age-error posterior",
+        "model_scenarios": "native chronology alternatives are not weighted by probability or ranked by accuracy",
+    },
+    "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md": {
+        "result_class": "conditional common-panel regional estimates",
+        "sampling_uncertainty": "fixed-panel multinomial and shared PPE covariances are conditional; empirical coverage and cross-window covariance are not established",
+        "scientific_uncertainty": "grid association, chronology, basin radius and transport remain assumptions",
+        "model_scenarios": "finite radius and wind alternatives are not a joint uncertainty posterior",
+    },
+    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": {
+        "result_class": "conditional lake-panel regional estimates",
+        "sampling_uncertainty": "fixed-total multinomial counts and diagonal PPE covariance are assumptions; cross-window covariance is not supplied",
+        "scientific_uncertainty": "chronology, physical geometry and model transfer remain conditional",
+        "model_scenarios": "radius and wind alternatives are sensitivity scenarios, not empirical interval coverage",
+    },
+    "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": {
+        "result_class": "conditional taxon and parameter-transfer scenarios",
+        "sampling_uncertainty": "conditional delta standard errors omit taxonomy, sparse reporting, chronology and basin uncertainty",
+        "scientific_uncertainty": "all 267 retained point ages lack raw bounds; taxonomic transfer and source-use review remain open",
+        "model_scenarios": "zero-fill and generic-to-specific mappings are explicit unweighted hypotheses",
+    },
+    "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": {
+        "result_class": "static-basin reconstruction scenarios",
+        "sampling_uncertainty": "conditional counting variance and assumed PPE covariance exclude chronology and geometry uncertainty",
+        "scientific_uncertainty": "historical core identity, basin geometry and transport remain conditional",
+        "model_scenarios": "static basin alternatives are sensitivities, not probability intervals",
+    },
+    "reports/science/swedish-landscape-history/agricultural-indicators/README.md": {
+        "result_class": "regional modeled agricultural indicators",
+        "sampling_uncertainty": "spatial minima and maxima across grids are not confidence or prediction intervals",
+        "scientific_uncertainty": "indicator taxa do not measure pasture area, grazing intensity or agricultural land use",
+        "model_scenarios": "latitude bands and retained modeled grids define represented support",
+    },
+}
+
 
 def _digest(path: Path) -> str:
     if path.is_symlink() or not path.is_file():
@@ -210,15 +273,24 @@ def build(repository: Path) -> dict[str, Any]:
         sources[path] = _digest(root / path)
     if any(_digest(root / path) != digest for path, digest in sources.items()):
         raise ValueError("Catalog source changed during inventory")
+    extra = []
+    for path in candidates:
+        entry = {
+            "entrypoint": path,
+            "precision_review": "not_yet_assessed",
+            "rounding": "not_yet_assessed",
+            "numerical_approximation": "not_yet_assessed",
+        }
+        if path in ADDITIONAL_LIMITS:
+            entry.update(ADDITIONAL_LIMITS[path])
+            entry["precision_review"] = "documented_account_limits_only"
+        extra.append(entry)
     return {
         "schema": "swedish-result-precision-catalog.v1",
         "source_sha256": sources,
         "scope": "Direct targets of the Swedish landscape results index plus Swedish-named candidate entrypoints from the declared directory patterns. The patterns are not a complete publication inventory.",
         "indexed_results": entries,
-        "additional_candidates": [
-            {"entrypoint": path, "precision_review": "not_yet_assessed"}
-            for path in candidates
-        ],
+        "additional_candidates": extra,
         "limitation": "An unassessed term is not evidence that an uncertainty component is absent, zero or unquantifiable.",
     }
 
