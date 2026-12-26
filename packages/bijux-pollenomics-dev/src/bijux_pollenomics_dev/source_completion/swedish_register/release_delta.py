@@ -125,6 +125,7 @@ def write_delta(
 
 
 def main() -> None:
+    """Compare two source-register releases."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--before", type=Path, required=True)

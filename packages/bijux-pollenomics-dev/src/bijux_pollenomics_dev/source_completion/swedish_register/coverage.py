@@ -292,6 +292,7 @@ def write_flow(
 
 
 def main() -> None:
+    """Render coverage for a source-bound register."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)

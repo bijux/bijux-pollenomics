@@ -173,6 +173,7 @@ def capture(
 
 
 def main() -> None:
+    """Capture a source-qualified Swedish register."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--query", type=Path, required=True)

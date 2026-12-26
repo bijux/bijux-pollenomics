@@ -251,6 +251,7 @@ def render_overlap(
 
 
 def main() -> None:
+    """Write the bounded archive overlap account."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--register", type=Path, required=True)

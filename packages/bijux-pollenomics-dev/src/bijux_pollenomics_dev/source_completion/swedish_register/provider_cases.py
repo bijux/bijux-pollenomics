@@ -222,6 +222,7 @@ def write_review(
 
 
 def main() -> None:
+    """Write the source-qualified provider case review."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--register", type=Path, required=True)
