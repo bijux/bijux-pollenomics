@@ -51,6 +51,9 @@ Chronology, metadata and observation use are authorized separately for their
 named private purposes; a joint age/count calculation runs only after both
 source-class decisions pass. Attribution and CC BY 4.0 conditions are retained
 in the private manifest. No coordinate or public-export permission follows.
+The conditions alone are not a completed attribution notice for sharing;
+retain the authority directory and review the source and DOI notices before
+any later distribution.
 
 With the repository's retained Neotoma raw and relational inputs available,
 set `SOURCE_AUTHORITY` to the separately retained authority directory. From a
