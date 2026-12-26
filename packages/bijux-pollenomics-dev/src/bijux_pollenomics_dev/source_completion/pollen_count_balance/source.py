@@ -22,7 +22,7 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 
 from .denominators import dataset_constraints
 from .measurements import classify_measurement, summarize_sample
-from .native import native_tokens
+from .native import native_tokens, observation_token
 
 
 def require_register_sources(
@@ -110,24 +110,7 @@ def collect(
         row = source.payload()
         if row["sample_id"] not in samples:
             continue
-        identity = row["observation_id"]
-        token = native.get(identity)
-        if (
-            token is None
-            or identity in seen
-            or token["payload_digest"] != digest(row["source_payload"])
-        ):
-            raise ValueError(
-                "Source observation differs from the native occurrence ledger"
-            )
-        if any(
-            row[k] != token[k]
-            for k in ("sample_id", "dataset_id", "collection_unit_id", "site_id")
-        ):
-            raise ValueError(
-                "Native observation owner differs from its source projection"
-            )
-        seen.add(identity)
+        token = observation_token(row, native, seen)
         record = accounting.observation(source)
         item = classify_measurement(
             record, token["numeric_token"], value_present=token["value_present"]
@@ -176,6 +159,28 @@ def collect(
             )
     if sum(r["observation_rows"] for r in sample_rows) != len(observations):
         raise ValueError("Per-sample count balance does not reconcile")
+    worked = {}
+    for name in (
+        "native_pollen_integer_candidate",
+        "digitized_pollen_integer_candidate",
+        "reader_refused",
+    ):
+        matches = [
+            r
+            for r in observations
+            if r["country_code"] == "SE" and r["accounting_disposition"] == name
+        ]
+        if matches:
+            worked[name] = matches[0]
+    fractional = [
+        r
+        for r in observations
+        if r["country_code"] == "SE"
+        and r["numeric_status"] == "fractional"
+        and r["source_element_status"] == "source_label_pollen"
+    ]
+    if fractional:
+        worked["fractional_pollen"] = fractional[0]
     evidence.assert_unchanged()
     if (
         read_regular_file(register, max_bytes=64 * 1024 * 1024) != register_bytes
@@ -188,6 +193,7 @@ def collect(
         "observations": observations,
         "denominator_constraints": constraints,
         "source_snapshot_id": manifest["source_snapshot_id"],
+        "worked_measurements": worked,
         "source_inputs": evidence.input_records(),
         "register_sha256": register_sha256,
         "retained_screen_sha256": sha256(screen_bytes).hexdigest(),

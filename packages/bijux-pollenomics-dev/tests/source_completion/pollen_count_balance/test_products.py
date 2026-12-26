@@ -1,0 +1,117 @@
+"""Private audit publication retains source identities and refuses unsafe destinations."""
+
+from __future__ import annotations
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+from typing import Any
+from xml.etree import ElementTree as ET
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_count_balance import products
+from bijux_pollenomics_dev.source_completion.pollen_count_balance.schema import (
+    OBSERVATION_TEXT,
+    SAMPLE_INTEGERS,
+    SAMPLE_TEXT,
+    SOURCE_JSON,
+)
+
+
+def product() -> dict[str, Any]:
+    sample = {
+        **dict.fromkeys(SAMPLE_TEXT),
+        **dict.fromkeys(SAMPLE_INTEGERS, 0),
+        "sample_id": "sample",
+        "fractional_pollen_rows": 1,
+        "retained_screen_status": "refused",
+    }
+    observation = {
+        **dict.fromkeys(OBSERVATION_TEXT),
+        **dict.fromkeys(SOURCE_JSON),
+        "sample_id": "sample",
+        "observation_id": "observation",
+        "numeric_token": "1.125",
+        "reader_count_reasons": ["count_is_not_finite_integer"],
+    }
+    return {
+        "register_sha256": "a" * 64,
+        "source_snapshot_id": "source",
+        "counts": {"samples": 1, "observations": 1, "datasets": 1},
+        "accounting_dispositions": {"reader_refused": 1},
+        "samples": [sample],
+        "observations": [observation],
+        "denominator_constraints": [
+            {"dataset_id": "dataset", "original_terrestrial_sum": None}
+        ],
+    }
+
+
+def test_svg_is_source_count_accounting_not_grains() -> None:
+    raw = products.exclusions_svg(product())
+    root = ET.fromstring(raw)
+    text = " ".join(root.itertext())
+    assert "observation rows" in text
+    assert "not approved pollen denominators or measured grains" in text
+    assert "Rights: not assessed" in text
+    assert "a" * 64 in text
+
+
+def test_output_cannot_escape_artifacts_or_replace_existing(tmp_path: Path) -> None:
+    (tmp_path / "artifacts").mkdir()
+    for destination in [tmp_path / "public", tmp_path / "artifacts"]:
+        with pytest.raises(ValueError, match="new ordinary directory"):
+            products.publish(tmp_path, destination, product(), ["source-command"])
+    (tmp_path / "artifacts" / "link").symlink_to(tmp_path, target_is_directory=True)
+    with pytest.raises(ValueError, match="new ordinary directory"):
+        products.publish(
+            tmp_path, tmp_path / "artifacts/link/export", product(), ["source-command"]
+        )
+
+
+def test_private_peers_are_checksummed_and_round_trip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pq = pytest.importorskip("pyarrow.parquet")
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(
+        subprocess, "check_output", lambda *args, **kwargs: "b" * 40 + "\n"
+    )
+    out = tmp_path / "artifacts" / "private-audit"
+    manifest = products.publish(tmp_path, out, product(), ["source-command"])
+    assert out.stat().st_mode & 0o077 == 0
+    for name, digest in manifest["product_sha256"].items():
+        assert sha256((out / name).read_bytes()).hexdigest() == digest
+        assert (out / name).stat().st_mode & 0o077 == 0
+    assert (out / "manifest.json").stat().st_mode & 0o077 == 0
+    assert (
+        json.loads((out / "manifest.json").read_bytes())["rights_status"]
+        == "unassessed_no_permission_inferred"
+    )
+    observation = pq.read_table(out / "observation-ledger.parquet").to_pylist()[0]
+    assert observation["numeric_token"] == "1.125"
+    assert observation["observation_id"] == "observation"
+    assert observation["source_context_json"] == "null"
+    assert (
+        pq.read_table(out / "sample-count-balance.parquet").to_pylist()
+        == product()["samples"]
+    )
+    with pytest.raises(ValueError):
+        products.publish(tmp_path, out, product(), ["source-command"])
+
+
+def test_observation_schema_preserves_nontext_source_fields() -> None:
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    row = product()["observations"][0]
+    empty = products.parquet_bytes([row], {}, kind="observation")
+    row["source_context"] = {"interpretation": "unresolved"}
+    structured = products.parquet_bytes([row], {}, kind="observation")
+    first = pq.read_table(pa.BufferReader(empty))
+    second = pq.read_table(pa.BufferReader(structured))
+    assert first.schema == second.schema
+    assert json.loads(second.to_pylist()[0]["source_context_json"]) == {
+        "interpretation": "unresolved"
+    }

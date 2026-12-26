@@ -104,3 +104,24 @@ def native_tokens(
     if found != selected.keys():
         raise ValueError("Native source does not cover every registered sample")
     return output
+
+
+def observation_token(
+    row: dict[str, Any], native: dict[str, dict[str, Any]], seen: set[str]
+) -> dict[str, Any]:
+    """Require exact native occurrence content and all owner keys before accounting."""
+    identity = row["observation_id"]
+    token = native.get(identity)
+    if (
+        token is None
+        or identity in seen
+        or token["payload_digest"] != digest(row["source_payload"])
+    ):
+        raise ValueError("Source observation differs from the native occurrence ledger")
+    if any(
+        row[key] != token[key]
+        for key in ("sample_id", "dataset_id", "collection_unit_id", "site_id")
+    ):
+        raise ValueError("Native observation owner differs from its source projection")
+    seen.add(identity)
+    return token

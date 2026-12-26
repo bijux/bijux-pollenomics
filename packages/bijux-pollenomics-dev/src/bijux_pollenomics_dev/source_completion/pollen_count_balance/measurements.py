@@ -104,6 +104,9 @@ def classify_measurement(
         },
         **exact,
         "source_locator": json.dumps(record["source_locator"], sort_keys=True),
+        "source_payload_json": json.dumps(
+            row["source_payload"], ensure_ascii=False, sort_keys=True
+        ),
         "reader_count_status": record["count_status"],
         "reader_count_reasons": record["count_reason_codes"],
         "reader_typed_count": str(record["typed_count"])
@@ -134,6 +137,10 @@ def summarize_sample(
         ):
             raise ValueError("Observation differs from its registered sample owner")
     dispositions = Counter(row["accounting_disposition"] for row in observations)
+    components = Counter(
+        (row["variable_id"], json.dumps(row["source_unit"], sort_keys=True))
+        for row in observations
+    )
     if sum(dispositions.values()) != len(observations):
         raise ValueError("Observation dispositions do not partition the sample")
     sums: dict[str, Fraction] = {}
@@ -211,4 +218,17 @@ def summarize_sample(
         ),
         "sum_scope": "reported_source_values_not_original_grains_or_a_pollen_denominator",
         "terrestrial_denominator_status": "unresolved_source_decision_required",
+        "repeated_variable_unit_groups": json.dumps(
+            [
+                {
+                    "variable_id": key[0],
+                    "source_unit_json": key[1],
+                    "observation_rows": count,
+                }
+                for key, count in sorted(components.items())
+                if count > 1
+            ],
+            sort_keys=True,
+        ),
+        "pooling_status": "no_joint_pollen_denominator_or_duplicate_independence_admitted",
     }

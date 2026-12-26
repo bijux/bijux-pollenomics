@@ -9,9 +9,11 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics_dev.source_completion.pollen_count_balance.native import (
     native_tokens,
+    observation_token,
 )
 from bijux_pollenomics_dev.source_completion.pollen_count_balance.source import (
     require_register_sources,
@@ -102,3 +104,30 @@ def test_input_receipts_do_not_mix_source_or_screen_revisions() -> None:
         require_register_sources(
             provenance, manifest, manifest_bytes, screen, b"another-screen"
         )
+
+
+def test_equal_total_measurements_cannot_move_between_owned_samples() -> None:
+    native: dict[str, dict[str, Any]] = {}
+    rows: list[dict[str, Any]] = []
+    for identifier, value in [("first", 2), ("second", 3)]:
+        row = {
+            "observation_id": identifier,
+            "sample_id": identifier,
+            "dataset_id": identifier,
+            "collection_unit_id": identifier,
+            "site_id": identifier,
+            "source_payload": {"value": value},
+        }
+        rows.append(row)
+        native[identifier] = {**row, "payload_digest": digest(row["source_payload"])}
+    for row in rows:
+        observation_token(row, native, set())
+    first, second = rows
+    first["source_payload"], second["source_payload"] = (
+        second["source_payload"],
+        first["source_payload"],
+    )
+    assert sum(row["source_payload"]["value"] for row in rows) == 5
+    for row in rows:
+        with pytest.raises(ValueError, match="native occurrence ledger"):
+            observation_token(row, native, set())
