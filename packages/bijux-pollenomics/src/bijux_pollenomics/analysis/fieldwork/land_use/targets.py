@@ -29,18 +29,35 @@ def named_registry_details(context_root: Path) -> dict[str, dict[str, object]]:
         record_id = properties["record_id"]
         if record_id in by_id:
             raise ValueError("Named SVAR registry ID is duplicated")
-        by_id[record_id] = properties
+        by_id[record_id] = feature
     result: dict[str, dict[str, object]] = {}
     for row in review["named_targets"]:
         if row["registry_status"] != "matched":
             continue
-        source = by_id.get(row["registry_match"])
+        feature = by_id.get(row["registry_match"])
+        source = feature["properties"] if feature is not None else None
         if source is None or source["source"] != "SMHI SVAR":
             raise ValueError("Named SVAR match has no source feature")
         name = row["requested_name"]
         if name in result:
             raise ValueError("Named SVAR target is duplicated")
+        geometry = feature.get("geometry", {})
+        coordinates = geometry.get("coordinates", [])
+        if (
+            geometry.get("type") != "Point"
+            or not isinstance(coordinates, list)
+            or len(coordinates) != 2
+        ):
+            raise ValueError("Named SVAR feature has invalid representative point")
+        longitude, latitude = coordinates
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            for value in coordinates
+        ):
+            raise ValueError("Named SVAR feature has invalid representative point")
         result[name] = {
+            "latitude": latitude,
+            "longitude": longitude,
             "registry_id": source["record_id"],
             "registry_name": source["name"],
             "lake_area_km2": source["area_km2"],

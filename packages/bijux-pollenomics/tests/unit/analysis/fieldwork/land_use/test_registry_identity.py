@@ -49,7 +49,15 @@ def _resolved(assessments):
         target_type=_Target,
     )
     return resolve_target_identities(
-        targets, {"Finjasjön": {"registry_id": "SE-A", "registry_name": "Finjasjön"}}
+        targets,
+        {
+            "Finjasjön": {
+                "registry_id": "SE-A",
+                "registry_name": "Finjasjön",
+                "latitude": 56.0,
+                "longitude": 13.0,
+            }
+        },
     )
 
 
@@ -151,8 +159,26 @@ def test_reviewed_alternate_spelling_binds_only_its_source_id() -> None:
         target_type=_Target,
     )
     resolved = resolve_target_identities(
-        targets, {"Bjäresjösjön": {"registry_id": "SE-A", "registry_name": "Bjäresjö"}}
+        targets,
+        {
+            "Bjäresjösjön": {
+                "registry_id": "SE-A",
+                "registry_name": "Bjäresjö",
+                "latitude": 55.0,
+                "longitude": 13.0,
+            }
+        },
     )
     assert len(resolved) == 1
     assert resolved[0].requested_name == "Bjäresjösjön"
     assert resolved[0].registry_id == "SE-A"
+
+
+def test_ranked_record_must_match_reviewed_source_point_and_owner() -> None:
+    mismatched_point = _assessment("SE-A", 58.0, 1)
+    with pytest.raises(ValueError, match="differs from reviewed source"):
+        _resolved((mismatched_point,))
+    mismatched_name = _assessment("SE-A", 56.0, 1)
+    mismatched_name.candidate.lake_name = "Other lake"
+    with pytest.raises(ValueError, match="differs from reviewed source"):
+        _resolved((mismatched_name,))
