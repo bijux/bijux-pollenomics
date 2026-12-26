@@ -21,7 +21,9 @@ from bijux_pollenomics_dev.source_completion.publication_bridge.claims import (
     claim_graph,
 )
 from bijux_pollenomics_dev.source_completion.publication_bridge.inputs import (
+    capture_review_receipt,
     native_grid_points,
+    require_review_receipt_unchanged,
     workbook_availability,
 )
 from bijux_pollenomics_dev.source_completion.publication_bridge.precision import (
@@ -372,3 +374,22 @@ def test_native_missing_marker_and_negative_number_remain_literal() -> None:
         == b"coordinate,other\n-,-12.5\n"
     )
     assert csv_bytes([{"coordinate": "-10.20.59E"}]) == b"coordinate\n-10.20.59E\n"
+
+
+@pytest.mark.parametrize("name", ["predecessor.json", "current.json"])
+def test_receipt_replacement_cannot_relabel_used_source(
+    tmp_path: Path, name: str
+) -> None:
+    """A late receipt swap cannot replace the captured, authenticated input hash."""
+    from bijux_pollenomics_dev.source_completion.publication_bridge.inputs import digest
+
+    path = tmp_path / name
+    original = b'{"epoch":"captured"}'
+    path.write_bytes(original)
+    captured = capture_review_receipt(path, digest(original))
+    path.write_bytes(b'{"epoch":"replacement"}')
+    with pytest.raises(ValueError, match="changed during"):
+        require_review_receipt_unchanged(path, captured)
+    with pytest.raises(ValueError, match="declared identity"):
+        capture_review_receipt(path, digest(original))
+    assert digest(captured) == digest(original)

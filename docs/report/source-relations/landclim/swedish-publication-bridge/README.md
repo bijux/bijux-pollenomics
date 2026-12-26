@@ -22,7 +22,7 @@ Excel's `0.0000` display and binary decimal tails do not establish survey accura
 
 ## Private products and reproduction
 
-Per-sequence rights remain unresolved. The source rows, candidate graph and derived products are private; their availability does not grant redistribution permission. The generating command writes a new directory under ignored repository `artifacts/`, with mode 0700 and mode 0600 files. It refuses replacement and records the source revision, command, units, support counts and product hashes in `manifest.json`.
+Per-sequence rights remain unresolved. The source rows, candidate graph and derived products are private; their availability does not grant redistribution permission. The generating command writes a new directory under ignored repository `artifacts/`, with mode 0700 and mode 0600 files. It refuses replacement and records the repository HEAD revision, command, units, support counts and product hashes in `manifest.json`. That revision does not independently authenticate the executing installed code or establish a clean checkout. Both receipt identities are bound to captured bytes and checked unchanged after source evaluation.
 
 The requested products are `sequence-grid-bridge.csv`, `boundary-cases.svg`, `sequence-count-balance.csv` and `unresolved-links.html`. The bundle also includes `country-crosstab.csv`, counted by edition and workbook so repeated edition representations are not pooled. The SVG reports metadata membership and sample claims, not scientific effects or individual window contributions.
 

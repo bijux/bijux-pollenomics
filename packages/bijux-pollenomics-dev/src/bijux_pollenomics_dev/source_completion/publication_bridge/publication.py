@@ -159,6 +159,7 @@ def publish(
         source_revision=subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=repository, text=True
         ).strip(),
+        source_revision_scope="repository_HEAD_not_executing_code_or_clean_checkout_attestation",
         command=command,
         units={
             "bridge": "native worksheet rows; edition representations are not independent sequences",

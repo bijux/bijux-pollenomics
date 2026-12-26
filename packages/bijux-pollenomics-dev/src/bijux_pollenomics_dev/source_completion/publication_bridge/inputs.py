@@ -13,6 +13,7 @@ from typing import Any
 from zipfile import ZipFile
 
 from bijux_pollenomics.collection.sources.landclim.publication_rows import (
+    RECEIPT_SHA256,
     native_sheet,
     read_publication_rows,
 )
@@ -41,6 +42,20 @@ def digest(payload: bytes) -> str:
 def csv_rows(payload: bytes) -> list[dict[str, str]]:
     """Decode retained UTF-8 CSV without interpreting spreadsheet formulas."""
     return list(csv.DictReader(io.StringIO(payload.decode("utf-8-sig"))))
+
+
+def capture_review_receipt(path: Path, expected_sha256: str) -> bytes:
+    """Capture and authenticate the receipt bytes used by the review."""
+    payload = read_regular_file(path, max_bytes=65536)
+    if digest(payload) != expected_sha256:
+        raise ValueError("Review receipt differs from its declared identity")
+    return payload
+
+
+def require_review_receipt_unchanged(path: Path, captured: bytes) -> None:
+    """Refuse to report a replacement receipt as the captured source input."""
+    if read_regular_file(path, max_bytes=65536) != captured:
+        raise ValueError("Review receipt changed during source evaluation")
 
 
 def native_grid_points(payload: bytes) -> dict[int, tuple[float, float]]:
@@ -121,6 +136,14 @@ def collect(
 
     from ..swedish_register.coverage import coverage
 
+    candidate_root = repository / "data/landclim/review/rootsi-candidate-inputs"
+    candidate_manifest = verify_candidate_inputs(candidate_root)
+    predecessor_bytes = capture_review_receipt(
+        predecessor,
+        candidate_manifest["sources"]["publication_inventory"]["receipt_sha256"],
+    )
+    current_receipt = repository / "data/landclim/raw/landclim_sources.json"
+    current_receipt_bytes = capture_review_receipt(current_receipt, RECEIPT_SHA256)
     captured = {}
     for path, expected in PINS.items():
         raw = read_regular_file(repository / path, max_bytes=16_000_000)
@@ -146,8 +169,6 @@ def collect(
         ),
         centres,
     )
-    candidate_root = repository / "data/landclim/review/rootsi-candidate-inputs"
-    verify_candidate_inputs(candidate_root)
     publication = [
         json.loads(line)
         for line in (candidate_root / "publication-candidates.jsonl")
@@ -212,6 +233,8 @@ def collect(
         if read_regular_file(repository / path, max_bytes=16_000_000) != raw:
             raise ValueError("Publication review source changed while reading")
     verify_candidate_inputs(candidate_root)
+    require_review_receipt_unchanged(predecessor, predecessor_bytes)
+    require_review_receipt_unchanged(current_receipt, current_receipt_bytes)
     if read_regular_file(rootsi_metadata, max_bytes=100_000) != metadata_bytes:
         raise ValueError("Rootsi native metadata changed during review")
     return {
@@ -234,12 +257,8 @@ def collect(
             read_regular_file(rootsi_metadata, max_bytes=100_000)
         ),
         "typed_review_sha256": TYPED_MANIFEST,
-        "predecessor_receipt_sha256": digest(
-            read_regular_file(predecessor, max_bytes=65536)
-        ),
-        "receipt_sha256": digest(
-            (repository / "data/landclim/raw/landclim_sources.json").read_bytes()
-        ),
+        "predecessor_receipt_sha256": digest(predecessor_bytes),
+        "receipt_sha256": digest(current_receipt_bytes),
         "claims_are_observations": False,
         "public_release_allowed": False,
         "physical_core_equivalence_admitted": False,
