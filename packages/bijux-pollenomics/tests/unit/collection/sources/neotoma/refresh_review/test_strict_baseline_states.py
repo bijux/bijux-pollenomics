@@ -216,7 +216,18 @@ def test_nullable_raw_generation_date_is_retained() -> None:
 
 
 @pytest.mark.parametrize("side", ["prior", "candidate"])
-@pytest.mark.parametrize("kind", ["float_count", "null_count", "null_digest"])
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "float_count",
+        "null_count",
+        "null_digest",
+        "null_identity",
+        "null_schemas",
+        "null_counts",
+        "null_input_artifacts",
+    ],
+)
 def test_writer_emits_machine_and_markdown_refusals_for_invalid_count(
     tmp_path, monkeypatch: pytest.MonkeyPatch, side: str, kind: str
 ) -> None:
@@ -226,6 +237,13 @@ def test_writer_emits_machine_and_markdown_refusals_for_invalid_count(
     invalid = deepcopy(valid)
     if kind == "null_digest":
         invalid["identity"]["compact_sha256"] = None
+    elif kind in {
+        "null_identity",
+        "null_schemas",
+        "null_counts",
+        "null_input_artifacts",
+    }:
+        invalid[kind.removeprefix("null_")] = None
     else:
         invalid["counts"]["sites"] = 1.0 if kind == "float_count" else None
     rehash(invalid)
@@ -258,3 +276,18 @@ def test_writer_emits_machine_and_markdown_refusals_for_invalid_count(
     assert f"invalid_{side}_baseline" in text
     assert f"Invalid {side} baseline" in text
     assert "byte- and count-equivalent" not in text
+
+
+def test_missing_prior_and_invalid_candidate_are_both_reported() -> None:
+    invalid = baseline()
+    invalid["counts"] = None
+    rehash(invalid)
+    result = refresh_review.build_neotoma_refresh_review(None, invalid)
+    assert result["status"] == "refused"
+    assert result["refusal_reasons"] == [
+        "invalid_candidate_baseline",
+        "missing_prior_baseline",
+    ]
+    assert "counts: null" in result["validation_errors"]["candidate"]
+    text = refresh_review.render_neotoma_refresh_review_markdown(result)
+    assert "missing_prior_baseline" in text and "counts: null" in text

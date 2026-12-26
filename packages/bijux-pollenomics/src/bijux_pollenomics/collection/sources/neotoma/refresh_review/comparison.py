@@ -29,6 +29,15 @@ def build_review(
         reasons.append("missing_prior_baseline")
     if candidate is None:
         reasons.append("missing_candidate_baseline")
+    errors = baseline_state.invalid_baselines(prior, candidate, validate_baseline)
+    if errors:
+        return baseline_state.invalid_review(
+            errors,
+            schema_version,
+            optional_baseline_id(prior),
+            optional_baseline_id(candidate),
+            reasons,
+        )
     if reasons:
         return {
             "schema_version": schema_version,
@@ -45,14 +54,6 @@ def build_review(
         }
     if prior is None or candidate is None:
         raise AssertionError("Neotoma baseline refusal did not terminate")
-    errors = baseline_state.invalid_baselines(prior, candidate, validate_baseline)
-    if errors:
-        return baseline_state.invalid_review(
-            errors,
-            schema_version,
-            optional_baseline_id(prior),
-            optional_baseline_id(candidate),
-        )
     normalized_explanations = {
         key: value.strip()
         for key, value in (explanations or {}).items()
@@ -197,10 +198,6 @@ def validate_baseline(
     parse_mapping: Callable[[object, str], Mapping[str, object]],
     hashlib_module: Any,
 ) -> None:
-    if value.get("schema_version") != baseline_schema_version:
-        raise ValueError(f"Unexpected {label} Neotoma baseline schema")
-    if value.get("source_family") != "neotoma":
-        raise ValueError(f"Unexpected {label} Neotoma baseline source family")
     baseline_id = required_text(value.get("baseline_id"), f"{label} baseline_id")
     identity_payload = dict(value)
     identity_payload.pop("baseline_id", None)
@@ -209,9 +206,13 @@ def validate_baseline(
     )
     if baseline_id != expected_id:
         raise ValueError(f"{label} Neotoma baseline_id does not match its content")
-    for section in ("identity", "schemas", "counts", "input_artifacts"):
-        parse_mapping(value.get(section), f"{label} {section}")
     try:
+        if value.get("schema_version") != baseline_schema_version:
+            raise ValueError(f"Unexpected {label} Neotoma baseline schema")
+        if value.get("source_family") != "neotoma":
+            raise ValueError(f"Unexpected {label} Neotoma baseline source family")
+        baseline_state.validate_baseline_sections(value, label)
+        baseline_state.validate_json_values(value, label)
         baseline_state.validate_baseline_counts(value, label)
         validate_producer_fields(value, label)
     except ValueError as error:
