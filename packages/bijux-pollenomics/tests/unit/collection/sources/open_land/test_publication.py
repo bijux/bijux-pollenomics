@@ -155,7 +155,15 @@ def test_materializer_writes_only_immutable_private_review_artifacts(
             review.output_root / "nordic_spatial_land_cover_temporal_grid_cells.geojson"
         ).read_text(encoding="utf-8")
     )
-    properties = feature_payload["features"][0]["properties"]
+    feature = feature_payload["features"][0]
+    assert feature["geometry"]["coordinates"] == [
+        [[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5], [0.5, 0.5]]
+    ]
+    properties = feature["properties"]
+    assert properties["source_center"] == [1.0, 1.0]
+    assert manifest["projection_configuration"]["output_identity"] == (
+        "distinct_source_centers_require_distinct_binary64_centers_and_polygons"
+    )
     assert properties["source_attribution"] == manifest["required_attribution"]
     assert properties["source_citation_doi"] == manifest["source_citation_doi"]
     assert properties["source_data_license"] == manifest["source_data_license"]
