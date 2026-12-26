@@ -48,6 +48,7 @@ def test_missing_sequence_is_retained_at_original_address() -> None:
     assert "B" not in dict(records[0].cells)
     assert dict(records[0].formats)["E"] == "0.0000"
     assert dict(records[0].cells)["E"] == "14.123456789"
+    assert records[0].header_cells == ((1, (("A", "header"),)),)
 
 
 @pytest.mark.parametrize(

@@ -42,6 +42,7 @@ class PublicationRow:
     worksheet_row: int
     cells: tuple[tuple[str, str], ...]
     formats: tuple[tuple[str, str], ...]
+    header_cells: tuple[tuple[int, tuple[tuple[str, str], ...]], ...] = ()
 
     @property
     def source_id(self) -> str:
@@ -136,6 +137,12 @@ def publication_records(
 ) -> tuple[PublicationRow, ...]:
     """Retain every nonempty source row, including a missing sequence or name."""
     digest = hashlib.sha256(payload).hexdigest()
+    rows = native_sheet(payload, sheet)
+    headers = tuple(
+        (number, tuple(values.items()))
+        for number, values, _ in rows
+        if number <= header_rows
+    )
     return tuple(
         PublicationRow(
             edition,
@@ -145,7 +152,8 @@ def publication_records(
             number,
             tuple(values.items()),
             tuple(formats.items()),
+            headers,
         )
-        for number, values, formats in native_sheet(payload, sheet)
+        for number, values, formats in rows
         if number > header_rows and any(value.strip() for value in values.values())
     )
