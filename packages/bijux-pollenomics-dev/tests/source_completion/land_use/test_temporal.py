@@ -8,6 +8,7 @@ from bijux_pollenomics_dev.source_completion.land_use.temporal import (
     annual_label_coverage,
     annual_step_mean,
     bounded_mean,
+    bp_to_historical_year,
     historical_year_to_bp,
     linear_mean,
 )
@@ -30,6 +31,10 @@ def test_historical_years_have_no_silent_year_zero() -> None:
         0,
     ]
     assert historical_year_to_bp(1, "BCE") - historical_year_to_bp(1, "CE") == 1
+    for year in (1849, 1850, 1851, 1950):
+        assert bp_to_historical_year(historical_year_to_bp(year, "CE")) == (year, "CE")
+    assert bp_to_historical_year(historical_year_to_bp(1, "BCE")) == (1, "BCE")
+    assert 100 not in range(100) and 100 in range(100, 350)
     with pytest.raises(ValueError, match="positive"):
         historical_year_to_bp(0, "CE")
 

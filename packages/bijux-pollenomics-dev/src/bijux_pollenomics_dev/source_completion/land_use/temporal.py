@@ -46,6 +46,14 @@ def historical_year_to_bp(year: int, era: str) -> int:
     return 1950 - astronomical
 
 
+def bp_to_historical_year(bp: int) -> tuple[int, str]:
+    """Convert an integer BP coordinate to a nonzero historical year and era."""
+    if type(bp) is not int:
+        raise ValueError("BP must be an integer coordinate")
+    astronomical = 1950 - bp
+    return (astronomical, "CE") if astronomical > 0 else (1 - astronomical, "BCE")
+
+
 def annual_step_mean(
     values: Mapping[int, Fraction], lower: int, upper: int
 ) -> Fraction:
