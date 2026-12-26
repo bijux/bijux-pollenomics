@@ -227,15 +227,6 @@
       "source_status": "unavailable"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "3.286723",
-        "ol_change_pp": "3.286723",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "39.553721",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "42.840445"
-      },
       "identity": [
         "full",
         "fixed_recent",
@@ -244,9 +235,64 @@
         "",
         "1386 1387 1434 1436"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "3.286723",
+          "ol_change_pp": "3.286723",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "39.553721",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "42.840445"
+        },
+        "feasible_residual_range": {
+          "lower": "1314689/400000",
+          "lower_inclusive": false,
+          "upper": "6573447/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "79107441/2000000",
+            "upper_exclusive": "79107443/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "85680889/2000000",
+            "upper_exclusive": "85680891/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "1/10000000",
+          "noncereal_change_pp": "1027101/312500",
+          "ol_change_pp": "32867233/10000000",
+          "older_al_percent": "1/5000000",
+          "older_ol_percent": "791074427/20000000",
+          "younger_al_percent": "3/10000000",
+          "younger_ol_percent": "856808893/20000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
@@ -522,15 +568,6 @@
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "3.286723",
-        "ol_change_pp": "3.286723",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "39.553721",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "42.840445"
-      },
       "identity": [
         "full",
         "endpoint_pair",
@@ -539,9 +576,64 @@
         "",
         "1386 1387 1434 1436"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "3.286723",
+          "ol_change_pp": "3.286723",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "39.553721",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "42.840445"
+        },
+        "feasible_residual_range": {
+          "lower": "1314689/400000",
+          "lower_inclusive": false,
+          "upper": "6573447/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "1314689/400000",
+            "upper_exclusive": "6573447/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "79107441/2000000",
+            "upper_exclusive": "79107443/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "85680889/2000000",
+            "upper_exclusive": "85680891/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "1/10000000",
+          "noncereal_change_pp": "1027101/312500",
+          "ol_change_pp": "32867233/10000000",
+          "older_al_percent": "1/5000000",
+          "older_ol_percent": "791074427/20000000",
+          "younger_al_percent": "3/10000000",
+          "younger_ol_percent": "856808893/20000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
@@ -707,15 +799,6 @@
       "source_status": "unavailable"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "9.462044",
-        "ol_change_pp": "9.462044",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "22.113737",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "31.575781"
-      },
       "identity": [
         "full",
         "both_high",
@@ -724,9 +807,64 @@
         "",
         "1434"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "9.462044",
+          "ol_change_pp": "9.462044",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "22.113737",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "31.575781"
+        },
+        "feasible_residual_range": {
+          "lower": "18924087/2000000",
+          "lower_inclusive": true,
+          "upper": "18924089/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "44227473/2000000",
+            "upper_exclusive": "1769099/80000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "63151561/2000000",
+            "upper_exclusive": "63151563/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "2365511/250000",
+          "ol_change_pp": "2365511/250000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "22113737/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "31575781/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
@@ -1342,15 +1480,6 @@
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "10.483382",
-        "ol_change_pp": "10.483382",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "7.733724",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "18.217106"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1359,9 +1488,64 @@
         "",
         "1031"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "10.483382",
+          "ol_change_pp": "10.483382",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "7.733724",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "18.217106"
+        },
+        "feasible_residual_range": {
+          "lower": "20966763/2000000",
+          "lower_inclusive": true,
+          "upper": "4193353/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "20966763/2000000",
+            "upper_exclusive": "4193353/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "20966763/2000000",
+            "upper_exclusive": "4193353/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "15467447/2000000",
+            "upper_exclusive": "15467449/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "36434211/2000000",
+            "upper_exclusive": "36434213/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "5241691/500000",
+          "ol_change_pp": "5241691/500000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "1933431/250000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "9108553/500000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
@@ -1705,15 +1889,6 @@
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "-19.703691",
-        "ol_change_pp": "-19.703691",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "57.960223",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "38.256531"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1722,21 +1897,67 @@
         "",
         "1178"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "-19.703691",
+          "ol_change_pp": "-19.703691",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "57.960223",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "38.256531"
+        },
+        "feasible_residual_range": {
+          "lower": "-39407383/2000000",
+          "lower_inclusive": true,
+          "upper": "-39407381/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-39407383/2000000",
+            "upper_exclusive": "-39407381/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-39407383/2000000",
+            "upper_exclusive": "-39407381/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "23184089/400000",
+            "upper_exclusive": "115920447/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "76513061/2000000",
+            "upper_exclusive": "76513063/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "-1/10000000",
+          "noncereal_change_pp": "-12314807/625000",
+          "ol_change_pp": "-197036913/10000000",
+          "older_al_percent": "3/10000000",
+          "older_ol_percent": "1159204453/20000000",
+          "younger_al_percent": "1/5000000",
+          "younger_ol_percent": "765130627/20000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "-0.187936",
-        "noncereal_change_pp": "5.721386",
-        "ol_change_pp": "5.533450",
-        "older_al_percent": "0.187936",
-        "older_ol_percent": "17.875121",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "23.408571"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1745,21 +1966,67 @@
         "",
         "1180"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "-0.187936",
+          "noncereal_change_pp": "5.721386",
+          "ol_change_pp": "5.533450",
+          "older_al_percent": "0.187936",
+          "older_ol_percent": "17.875121",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "23.408571"
+        },
+        "feasible_residual_range": {
+          "lower": "11442771/2000000",
+          "lower_inclusive": true,
+          "upper": "11442773/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-375873/2000000",
+            "upper_exclusive": "-375871/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "11442771/2000000",
+            "upper_exclusive": "11442773/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "11066899/2000000",
+            "upper_exclusive": "11066901/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "375871/2000000",
+            "upper_exclusive": "375873/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "35750241/2000000",
+            "upper_exclusive": "35750243/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "46817141/2000000",
+            "upper_exclusive": "46817143/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "-413459/2200000",
+          "noncereal_change_pp": "125870491/22000000",
+          "ol_change_pp": "121735901/22000000",
+          "older_al_percent": "826919/4400000",
+          "older_ol_percent": "786505323/44000000",
+          "younger_al_percent": "1/4400000",
+          "younger_ol_percent": "8239817/352000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "0.419227",
-        "ol_change_pp": "0.419227",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "16.366834",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "16.786061"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1768,21 +2035,67 @@
         "",
         "1386"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "0.419227",
+          "ol_change_pp": "0.419227",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "16.366834",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "16.786061"
+        },
+        "feasible_residual_range": {
+          "lower": "838453/2000000",
+          "lower_inclusive": true,
+          "upper": "167691/400000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "838453/2000000",
+            "upper_exclusive": "167691/400000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "838453/2000000",
+            "upper_exclusive": "167691/400000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "32733667/2000000",
+            "upper_exclusive": "32733669/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "33572121/2000000",
+            "upper_exclusive": "33572123/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "419227/1000000",
+          "ol_change_pp": "419227/1000000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "8183417/500000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "16786061/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "6.100549",
-        "ol_change_pp": "6.100549",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "81.717551",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "87.818100"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1791,21 +2104,67 @@
         "",
         "1387"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "6.100549",
+          "ol_change_pp": "6.100549",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "81.717551",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "87.818100"
+        },
+        "feasible_residual_range": {
+          "lower": "12201097/2000000",
+          "lower_inclusive": true,
+          "upper": "12201099/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "12201097/2000000",
+            "upper_exclusive": "12201099/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "12201097/2000000",
+            "upper_exclusive": "12201099/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "163435101/2000000",
+            "upper_exclusive": "163435103/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "175636199/2000000",
+            "upper_exclusive": "175636201/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "6100549/1000000",
+          "ol_change_pp": "6100549/1000000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "81717551/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "878181/10000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "9.462044",
-        "ol_change_pp": "9.462044",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "22.113737",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "31.575781"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1814,21 +2173,67 @@
         "",
         "1434"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "9.462044",
+          "ol_change_pp": "9.462044",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "22.113737",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "31.575781"
+        },
+        "feasible_residual_range": {
+          "lower": "18924087/2000000",
+          "lower_inclusive": true,
+          "upper": "18924089/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "18924087/2000000",
+            "upper_exclusive": "18924089/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "44227473/2000000",
+            "upper_exclusive": "1769099/80000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "63151561/2000000",
+            "upper_exclusive": "63151563/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "2365511/250000",
+          "ol_change_pp": "2365511/250000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "22113737/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "31575781/1000000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
-      "display": {
-        "al_change_pp": "0.000000",
-        "noncereal_change_pp": "-2.832557",
-        "ol_change_pp": "-2.832557",
-        "older_al_percent": "0.000000",
-        "older_ol_percent": "37.178871",
-        "younger_al_percent": "0.000000",
-        "younger_ol_percent": "34.346314"
-      },
       "identity": [
         "cell",
         "fixed_recent",
@@ -1837,9 +2242,64 @@
         "",
         "1436"
       ],
-      "rounding": null,
-      "rounding_reason": "Display intervals do not guarantee 0 <= cereal <= open land <= 100",
-      "rounding_status": "uncertified",
+      "rounding": {
+        "display": {
+          "al_change_pp": "0.000000",
+          "noncereal_change_pp": "-2.832557",
+          "ol_change_pp": "-2.832557",
+          "older_al_percent": "0.000000",
+          "older_ol_percent": "37.178871",
+          "younger_al_percent": "0.000000",
+          "younger_ol_percent": "34.346314"
+        },
+        "feasible_residual_range": {
+          "lower": "-1133023/400000",
+          "lower_inclusive": true,
+          "upper": "-5665113/2000000",
+          "upper_inclusive": false
+        },
+        "intervals": {
+          "al_change_pp": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "noncereal_change_pp": {
+            "lower_inclusive": "-1133023/400000",
+            "upper_exclusive": "-5665113/2000000"
+          },
+          "ol_change_pp": {
+            "lower_inclusive": "-1133023/400000",
+            "upper_exclusive": "-5665113/2000000"
+          },
+          "older_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "older_ol_percent": {
+            "lower_inclusive": "74357741/2000000",
+            "upper_exclusive": "74357743/2000000"
+          },
+          "younger_al_percent": {
+            "lower_inclusive": "-1/2000000",
+            "upper_exclusive": "1/2000000"
+          },
+          "younger_ol_percent": {
+            "lower_inclusive": "68692627/2000000",
+            "upper_exclusive": "68692629/2000000"
+          }
+        },
+        "method": "exact rational vertices of the physical half-open rounding polytope",
+        "witness": {
+          "al_change_pp": "0",
+          "noncereal_change_pp": "-2832557/1000000",
+          "ol_change_pp": "-2832557/1000000",
+          "older_al_percent": "1/4000000",
+          "older_ol_percent": "37178871/1000000",
+          "younger_al_percent": "1/4000000",
+          "younger_ol_percent": "17173157/500000"
+        }
+      },
+      "rounding_status": "certified_conditional_on_display_rule",
       "source_status": "available"
     },
     {
@@ -2390,7 +2850,8 @@
   "schema": "swedish-component-precision-inventory.v1",
   "source_sha256": {
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision.py": "252f8949383da4f266d554af270328728917b6f6a0cbe9ebb2c905552c03dfc5",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_inventory.py": "fccb7a616cb9b7953876bf65de6af4f47da7cbc180ae7b527c9cfa47f6b8d4ee",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_inventory.py": "4306392f141915ea9e5ef8afc1538d47a15beaad0e5f482786a9a754dfbea02e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_physical.py": "a6467934d9653a30abcaf908f683fdcc710b8e2b691e7ce0902ab29c176edd75",
     "reports/science/swedish-landscape-history/component-change/component-change.csv": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
     "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5"
   },

@@ -16,10 +16,16 @@ def test_full_table_and_retained_inventory() -> None:
     result = inventory.build(root)
     assert len(result["rows"]) == 44
     assert Counter(row["rounding_status"] for row in result["rows"]) == {
-        "certified_conditional_on_display_rule": 31,
-        "uncertified": 10,
+        "certified_conditional_on_display_rule": 41,
         "source_unavailable": 3,
     }
+    assert (
+        sum(
+            bool(row["rounding"] and row["rounding"].get("method"))
+            for row in result["rows"]
+        )
+        == 10
+    )
     assert all(
         row["rounding"] is None
         for row in result["rows"]

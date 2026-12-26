@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from . import component_precision as precision
+from . import component_precision_physical as physical
 
 
 def _hash(path: Path) -> str:
@@ -31,11 +32,14 @@ def build(repository: Path) -> dict[str, Any]:
         root
         / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision.py"
     )
+    physical_module = module.with_name("component_precision_physical.py")
     if (
         __file__ is None
         or Path(__file__).resolve() != owner.resolve()
         or precision.__file__ is None
         or Path(precision.__file__).resolve() != module.resolve()
+        or physical.__file__ is None
+        or Path(physical.__file__).resolve() != physical_module.resolve()
     ):
         raise ValueError("Precision owner is not from the selected checkout")
     table = root / precision.SOURCE / "component-change.csv"
@@ -43,7 +47,7 @@ def build(repository: Path) -> dict[str, Any]:
     locked = json.loads((root / "reports/source-lock.json").read_bytes())["sources"]
     hashes = {
         str(path.relative_to(root)): _hash(path)
-        for path in (table, receipt, module, owner)
+        for path in (table, receipt, module, physical_module, owner)
     }
     for path in (table, receipt):
         if (
@@ -87,9 +91,25 @@ def build(repository: Path) -> dict[str, Any]:
             try:
                 result["rounding"] = precision.joint_rounding(displays)
             except ValueError as error:
-                result["rounding_status"] = "uncertified"
-                result["rounding_reason"] = str(error)
-                result["display"] = displays
+                if str(error).startswith("Display intervals do not guarantee"):
+                    try:
+                        result["rounding"] = physical.joint_physical_rounding(displays)
+                    except ValueError as physical_error:
+                        if "jointly incompatible" not in str(physical_error):
+                            raise
+                        result["rounding_status"] = "jointly_incompatible"
+                        result["rounding_reason"] = str(physical_error)
+                        result["display"] = displays
+                    else:
+                        result["rounding_status"] = (
+                            "certified_conditional_on_display_rule"
+                        )
+                elif "jointly incompatible" in str(error):
+                    result["rounding_status"] = "jointly_incompatible"
+                    result["rounding_reason"] = str(error)
+                    result["display"] = displays
+                else:
+                    raise
             else:
                 result["rounding_status"] = "certified_conditional_on_display_rule"
         elif row["status"] != "unavailable":

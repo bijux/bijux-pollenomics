@@ -242,7 +242,7 @@ def build(repository: Path) -> dict[str, Any]:
             sources[str(COMPONENT)] = _digest(root / COMPONENT)
             entry["precision_review"] = "component_table_rounding_only"
             entry["rounding"] = (
-                "see precision-inventory.json; physical-boundary cases remain uncertified"
+                "see precision-inventory.json; physical-boundary cases use exact rational feasibility"
             )
             entry["numerical_approximation"] = "upstream numerical error unquantified"
             entry["sampling_uncertainty"] = "unavailable for the component summaries"

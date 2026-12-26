@@ -1514,8 +1514,8 @@
     "reports/science/swedish-landscape-history/component-change/component-change.csv": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
     "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5",
     "reports/science/swedish-landscape-history/component-change/precision.json": "a1744f57aaae21812c09c4f7b8d1073d5d9eadc4ea029be52acaf2dac8efaa87",
-    "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "6171cfcfb86432854a7b4bd3b74420b04ebce89f6103fc9fc3c512b078ebe770",
-    "reports/science/swedish-landscape-results/precision-inventory.json": "c3f64418eb53ce0a51b48e19e2b2da870777aeac1674b0b574aae7dba9dbdf76"
+    "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "0efac0be343f68cdc5c72a76057cbff95333aac86a3014ac8626205130ce067d",
+    "reports/science/swedish-landscape-results/precision-inventory.json": "3289558ce871980eb9a51825d19e1346e495234bbe2762b3c6c3e3469d896f9c"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
@@ -1897,6 +1897,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_window_provenance.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_inventory.py",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/component_precision_physical.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/latitude_boundary.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/turnover.py",

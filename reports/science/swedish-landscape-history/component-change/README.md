@@ -4,9 +4,10 @@
 
 The [precision inventory](precision-inventory.json) accounts for every row of
 the component table. It checks a proposed six-decimal rendering; it does not
-assert that every figure uses that rendering. Of 44 rows, 31 admit a common
-rounding witness, 10 are not certified because their display intervals cross
-the assumed physical boundary, and three lack source support. The upstream
+assert that every figure uses that rendering. Of 44 rows, all 41 available
+rows admit a common physical rounding witness, and three lack source support.
+Ten witnesses use exact rational vertex enumeration over the physical subset
+because their display intervals cross a boundary. The upstream
 numerical error and scientific uncertainty remain unquantified. These records
 cover this component table only, not every Swedish published result.
 
