@@ -22,10 +22,11 @@ def test_twelve_native_cells_require_edge_alignment() -> None:
 
 
 def test_transfer_conserves_and_refuses_overlap() -> None:
-    assert transfer_uniform(F(10), F(10), [F(3), F(7)]) == ((F(3), F(7)), F(0))
-    assert transfer_uniform(F(10), F(10), [F(3)]) == ((F(3),), F(7))
+    atoms = {"left": F(3), "right": F(7)}
+    assert transfer_uniform(F(10), atoms, [["left"], ["right"]]) == ((F(3), F(7)), F(0))
+    assert transfer_uniform(F(10), atoms, [["left"]]) == ((F(3),), F(7))
     with pytest.raises(ValueError, match="overlap"):
-        transfer_uniform(F(10), F(10), [F(6), F(6)])
+        transfer_uniform(F(10), atoms, [["left"], ["left"]])
 
 
 def test_actual_intersection_not_equal_marginal_coverage() -> None:

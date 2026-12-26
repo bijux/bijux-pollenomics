@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
 import math
 
@@ -25,20 +25,27 @@ def aligned_axis(centers: Sequence[float], start: float) -> tuple[int, ...]:
 
 
 def transfer_uniform(
-    total: Fraction, source_area: Fraction, pieces: Sequence[Fraction]
+    total: Fraction, atoms: Mapping[str, Fraction], targets: Sequence[Sequence[str]]
 ) -> tuple[tuple[Fraction, ...], Fraction]:
-    """Transfer an extensive amount under an explicitly uniform-density model."""
-    if (
-        not isinstance(total, Fraction)
-        or not isinstance(source_area, Fraction)
-        or source_area <= 0
-        or total < 0
+    """Transfer on a declared disjoint atomic partition at uniform density."""
+    if not isinstance(total, Fraction) or total < 0 or not atoms:
+        raise ValueError("A nonnegative amount and source partition are required")
+    if any(
+        not key or not isinstance(area, Fraction) or area <= 0
+        for key, area in atoms.items()
     ):
-        raise ValueError("Source amount and area must be nonnegative exact fractions")
-    if any(not isinstance(area, Fraction) or area < 0 for area in pieces):
-        raise ValueError("Target areas must be nonnegative exact fractions")
-    if sum(pieces, Fraction()) > source_area:
-        raise ValueError("Target overlap or over-allocation exceeds source area")
+        raise ValueError("Source atoms require positive exact areas")
+    assigned: set[str] = set()
+    pieces = []
+    for target in targets:
+        keys = set(target)
+        if len(keys) != len(target) or keys & assigned:
+            raise ValueError("Target overlap repeats a source atom")
+        if not keys <= atoms.keys():
+            raise ValueError("Target references an unknown source atom")
+        assigned.update(keys)
+        pieces.append(sum((atoms[key] for key in keys), Fraction()))
+    source_area = sum(atoms.values(), Fraction())
     return tuple(total * area / source_area for area in pieces), total * (
         source_area - sum(pieces, Fraction())
     ) / source_area
