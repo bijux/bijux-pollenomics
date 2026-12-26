@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2280,
-  "paths_sha256": "502085e0062b5d474067825da42fa1619a685ca754d14e418c0af65ad86996d7",
+  "path_count": 2281,
+  "paths_sha256": "407d6121d1dffe0331864caae8983175a5fc30da0524bb6d6d0ae8d3e2f2f206",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53285,6 +53285,16 @@
         "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-004.json"
       ],
       "verification": "Retain the unchanged comparison produced at dad49494903831173661f0629d4e8b0d793b2a86 from the distinct canonical Neotoma dataset-19913 capture neotoma/dataset-19913/2026-10-26T185139Z and retained part-004.json. The maintained source_completion.neotoma.capture_comparison consumer requires the original external capture-manifest.json (SHA-256 906f7e38d5c32d03f00094136ee89213ea39ea99eb422db233e723b8f4e79269) and all four complete bound response bodies before any reproduction; repository source code and the retained part alone are not a reproduction certificate. The original producer exited zero and the independently decoded source/occurrence observer at cc19f699e014d6adf1a2d43d369e66a2f342ec2a confirmed the retained result. Preserve the original actual epochs, source-value equality and exact-number comparison scope, historical_http_custody_recovered=false, scientific_admission=false and canonical_data_replaced=false. The current source attribution/CC BY 4.0 policy does not confer Rootsi/private-source rights, historical chronology, taxonomy/PPE, basin or LRA admission. No reacquisition, native execution or new scientific result is authorized by this ownership declaration."
+    },
+    {
+      "owner_id": "source-relations/landclim/swedish-publication-bridge/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/source-relations/landclim/swedish-publication-bridge/README.md"
+      ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "Maintain this account against pinned publication and quarantine metadata and private reproduction receipts; editorial ownership establishes neither source rights, core identity nor released-estimate contribution."
     }
   ]
 }
