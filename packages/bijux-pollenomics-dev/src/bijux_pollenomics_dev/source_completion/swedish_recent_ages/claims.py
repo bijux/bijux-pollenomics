@@ -21,6 +21,23 @@ def classify_claim(claim: Mapping[str, Any]) -> str:
     native = claim.get("source_payload")
     if not isinstance(native, dict):
         raise ValueError("Native age payload is unavailable")
+    if any(
+        field not in claim
+        for field in (
+            "source_age_type",
+            "source_age_unit",
+            "source_age_value",
+            "source_age_younger",
+            "source_age_older",
+            "comparability_status",
+            "calibration_status",
+            "admission_reason",
+            "refusal_reason",
+            "younger_bp",
+            "older_bp",
+        )
+    ):
+        raise ValueError("Projected age claim is incomplete")
     for projected, original in (
         ("source_age_type", "agetype"),
         ("source_age_value", "age"),
@@ -41,6 +58,10 @@ def classify_claim(claim: Mapping[str, Any]) -> str:
             posture["reason_code"]
             if posture["comparability_status"] == "refused"
             else None
+        )
+        or any(
+            canonical_bytes(claim[field]) != canonical_bytes(posture[field])
+            for field in ("younger_bp", "older_bp")
         )
     ):
         raise ValueError("Age posture differs from its native payload")

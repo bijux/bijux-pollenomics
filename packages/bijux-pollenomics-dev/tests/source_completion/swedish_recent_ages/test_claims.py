@@ -35,6 +35,8 @@ def claim(
         "comparability_status": posture["comparability_status"],
         "calibration_status": posture["calibration_status"],
         "admission_reason": posture["reason_code"],
+        "younger_bp": posture["younger_bp"],
+        "older_bp": posture["older_bp"],
         "refusal_reason": posture["reason_code"]
         if posture["comparability_status"] == "refused"
         else None,
@@ -75,5 +77,9 @@ def test_native_payload_and_posture_must_correspond() -> None:
         classify_claim(changed)
     changed = deepcopy(original)
     changed["refusal_reason"] = None
+    with pytest.raises(ValueError, match="posture"):
+        classify_claim(changed)
+    changed = deepcopy(original)
+    changed["younger_bp"] = 0
     with pytest.raises(ValueError, match="posture"):
         classify_claim(changed)
