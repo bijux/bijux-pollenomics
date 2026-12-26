@@ -1,0 +1,88 @@
+"""Bind the complete response population to a strict archive subset."""
+
+import hashlib
+import json
+
+import pytest
+
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
+    build_request_receipt,
+)
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.response_archive import (
+    encode_responses,
+)
+from tests.support.neotoma import download_row
+
+
+def inputs():
+    inventory = {
+        "retained_dataset_count": 2,
+        "retained_rows": [
+            {
+                "site": {
+                    "siteid": 20,
+                    "collectionunitid": 301,
+                    "datasets": [
+                        {
+                            "datasetid": identity,
+                            "datasettype": "pollen",
+                            "database": "European Pollen Database",
+                        }
+                        for identity in (201, 202)
+                    ],
+                }
+            }
+        ],
+    }
+    inventory_bytes = json.dumps(inventory).encode()
+    rows = [download_row(201), download_row(202)]
+    for row in rows:
+        row["site"]["siteid"] = 20
+        row["site"]["collectionunit"]["collectionunitid"] = 301
+        row["site"]["dataset"]["database"] = "European Pollen Database"
+    rows[1]["site"]["dataset"]["datasetid"] = 999
+    responses = encode_responses({201: [rows[0]], 202: [rows[1]]})
+    manifest = json.dumps(
+        {
+            "selected_inventory_sha256": hashlib.sha256(inventory_bytes).hexdigest(),
+            "requested_dataset_ids": [201],
+        }
+    ).encode()
+    return inventory_bytes, manifest, responses, rows
+
+
+def test_receipt_retains_conflicting_response_outside_strict_archive():
+    inventory, manifest, responses, rows = inputs()
+    receipt = build_request_receipt(inventory, manifest, responses, rows[:1])
+    assert receipt["selected_dataset_count"] == 2
+    assert receipt["archived_dataset_count"] == receipt["accepted_dataset_count"] == 1
+    assert [x["status"] for x in receipt["dispositions"]] == ["accepted", "quarantined"]
+
+
+def test_receipt_refuses_wrong_strict_population_and_changed_archived_row():
+    inventory, manifest, responses, rows = inputs()
+    with pytest.raises(ValueError, match="strict archive differs"):
+        build_request_receipt(inventory, manifest, responses, rows)
+    changed = json.loads(manifest)
+    changed["requested_dataset_ids"] = [201, 202]
+    with pytest.raises(ValueError, match="request population differs"):
+        build_request_receipt(
+            inventory, json.dumps(changed).encode(), responses, rows[:1]
+        )
+
+
+def test_owner_conflict_stays_in_strict_identity_archive_but_is_not_admitted():
+    inventory, _, _, rows = inputs()
+    rows[1]["site"]["dataset"]["datasetid"] = 202
+    rows[1]["site"]["siteid"] = 777
+    responses = encode_responses({201: [rows[0]], 202: [rows[1]]})
+    manifest = json.dumps(
+        {
+            "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
+            "requested_dataset_ids": [201, 202],
+        }
+    ).encode()
+    receipt = build_request_receipt(inventory, manifest, responses, rows)
+    assert receipt["archived_dataset_count"] == 2
+    assert receipt["accepted_dataset_count"] == 1
+    assert receipt["dispositions"][1]["status"] == "quarantined"
