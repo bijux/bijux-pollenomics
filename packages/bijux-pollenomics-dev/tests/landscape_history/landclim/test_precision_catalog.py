@@ -1,0 +1,83 @@
+"""Detect source and membership drift in the bounded precision catalog."""
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from bijux_pollenomics_dev.landscape_history.landclim import precision_catalog
+
+
+def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
+    root = Path(__file__).resolve().parents[5]
+    result = precision_catalog.build(root)
+    assert len(result["indexed_results"]) == len(precision_catalog.CLASSES)
+    assert len({row["entrypoint"] for row in result["indexed_results"]}) == len(
+        precision_catalog.CLASSES
+    )
+    assert (
+        sum(
+            row["precision_review"] == "component_table_rounding_only"
+            for row in result["indexed_results"]
+        )
+        == 1
+    )
+    assert all(
+        row["precision_review"] == "not_yet_assessed"
+        for row in result["additional_candidates"]
+    )
+    assert result == json.loads(
+        (
+            root / "reports/science/swedish-landscape-results/precision-inventory.json"
+        ).read_bytes()
+    )
+
+
+def test_removed_class_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path(__file__).resolve().parents[5]
+    classes = dict(precision_catalog.CLASSES)
+    classes.pop(next(iter(classes)))
+    monkeypatch.setattr(precision_catalog, "CLASSES", classes)
+    with pytest.raises(ValueError, match="identities changed"):
+        precision_catalog.build(root)
+
+
+def test_source_drift_changes_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path(__file__).resolve().parents[5]
+    baseline = precision_catalog.build(root)
+    digest = precision_catalog._digest
+
+    def changed(path: Path) -> str:
+        result = digest(path)
+        return (
+            "changed"
+            if path.name == "README.md" and path.parent.name == "atlas"
+            else result
+        )
+
+    monkeypatch.setattr(precision_catalog, "_digest", changed)
+    assert precision_catalog.build(root) != baseline
+
+
+def test_new_discovered_entrypoint_changes_catalog(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    baseline = precision_catalog.build(root)
+    original_glob = Path.glob
+    candidate = root / "reports/science/pollen-reconstruction/bokesjon-pilot/README.md"
+
+    def with_candidate(path: Path, pattern: str) -> Iterator[Path]:
+        matches = list(original_glob(path, pattern))
+        if pattern == "reports/science/pollen-reconstruction/swedish*/**/README.md":
+            matches.append(candidate)
+        return iter(matches)
+
+    monkeypatch.setattr(Path, "glob", with_candidate)
+    changed = precision_catalog.build(root)
+    assert changed != baseline
+    assert any(
+        row["entrypoint"].endswith("bokesjon-pilot/README.md")
+        for row in changed["additional_candidates"]
+    )

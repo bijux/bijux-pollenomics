@@ -1,0 +1,149 @@
+"""Inventory the Swedish results index and explicitly unreviewed entrypoints."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+INDEX = Path("reports/science/swedish-landscape-results/README.md")
+OWNER = Path(
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py"
+)
+COMPONENT = Path(
+    "reports/science/swedish-landscape-history/component-change/precision-inventory.json"
+)
+# Reviewed identities, not an assertion that the index enumerates every result.
+CLASSES = {
+    "reports/science/swedish-landscape-history/README.md": "regional modeled vegetation histories",
+    "reports/science/swedish-landscape-history/represented-cells/README.md": "represented-cell contrasts",
+    "reports/science/swedish-landscape-history/country-allocation/README.md": "country-intersection allocation bounds",
+    "reports/science/swedish-landscape-history/atlas/README.md": "modeled grid and site atlas",
+    "reports/science/swedish-landscape-history/cell-histories/README.md": "individual modeled cell histories",
+    "reports/science/swedish-landscape-history/joint-directions/README.md": "paired component directions",
+    "reports/science/swedish-landscape-history/kk10-native/README.md": "native land-use source values",
+    "reports/science/swedish-landscape-history/temporal-support/README.md": "time-support and source values",
+    "reports/science/swedish-landscape-history/spatial-support/README.md": "native spatial support balances",
+    "reports/science/swedish-landscape-history/contrast-calendar/README.md": "published-window contrasts",
+    "reports/science/swedish-landscape-history/component-change/README.md": "modeled component changes",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "regional operator comparison",
+    "reports/science/swedish-landscape-history/turnover/README.md": "modeled cover turnover",
+}
+PATTERN = re.compile(r"^- \[([^]]+)\]\(([^)]+)\)")
+
+
+def _digest(path: Path) -> str:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Missing or unsafe catalog source: {path}")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build(repository: Path) -> dict[str, Any]:
+    """Account for every indexed target and bounded additional path candidates."""
+    root = repository.resolve()
+    owner = root / OWNER
+    if __file__ is None or Path(__file__).resolve() != owner.resolve():
+        raise ValueError("Catalog owner differs from selected checkout")
+    index = root / INDEX
+    sources = {str(INDEX): _digest(index), str(OWNER): _digest(owner)}
+    entries = []
+    seen = set()
+    for line in (
+        index.read_text()
+        .split("<!-- scientific-verification-and-limits:begin -->", 1)[0]
+        .splitlines()
+    ):
+        match = PATTERN.match(line)
+        if match is None:
+            continue
+        target = (index.parent / match.group(2)).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError("Indexed result escapes checkout")
+        relative = target.relative_to(root).as_posix()
+        if relative in seen or relative not in CLASSES:
+            raise ValueError("Indexed result identities changed; review catalog")
+        seen.add(relative)
+        sources[relative] = _digest(target)
+        entry = {
+            "entrypoint": relative,
+            "index_label": match.group(1),
+            "result_class": CLASSES[relative],
+            "precision_review": "not_yet_assessed",
+            "rounding": "not_yet_assessed",
+            "numerical_approximation": "not_yet_assessed",
+            "sampling_uncertainty": "not_yet_assessed",
+            "scientific_uncertainty": "not_yet_assessed",
+            "model_scenarios": "not_yet_assessed",
+        }
+        if relative.endswith("/component-change/README.md"):
+            sources[str(COMPONENT)] = _digest(root / COMPONENT)
+            entry["precision_review"] = "component_table_rounding_only"
+            entry["rounding"] = (
+                "see precision-inventory.json; physical-boundary cases remain uncertified"
+            )
+            entry["numerical_approximation"] = "upstream numerical error unquantified"
+            entry["sampling_uncertainty"] = "unavailable for the component summaries"
+            entry["scientific_uncertainty"] = "unquantified"
+            entry["model_scenarios"] = "unweighted cohort and omission sensitivities"
+        entries.append(entry)
+    if seen != set(CLASSES):
+        raise ValueError("Indexed result identities changed; review catalog")
+    patterns = (
+        "reports/science/swedish*/**/README.md",
+        "reports/science/pollen-reconstruction/swedish*/**/README.md",
+        "docs/report/pollen-reconstruction/swedish*/**/README.md",
+    )
+    candidates = sorted(
+        {
+            p.relative_to(root).as_posix()
+            for pattern in patterns
+            for p in root.glob(pattern)
+            if p.is_file()
+        }
+        - seen
+        - {str(INDEX)}
+    )
+    for path in candidates:
+        sources[path] = _digest(root / path)
+    if any(_digest(root / path) != digest for path, digest in sources.items()):
+        raise ValueError("Catalog source changed during inventory")
+    return {
+        "schema": "swedish-result-precision-catalog.v1",
+        "source_sha256": sources,
+        "scope": "Direct targets of the Swedish landscape results index plus Swedish-named candidate entrypoints from the declared directory patterns. The patterns are not a complete publication inventory.",
+        "indexed_results": entries,
+        "additional_candidates": [
+            {"entrypoint": path, "precision_review": "not_yet_assessed"}
+            for path in candidates
+        ],
+        "limitation": "An unassessed term is not evidence that an uncertainty component is absent, zero or unquantifiable.",
+    }
+
+
+def main() -> None:
+    """Write the inventory or compare it to its retained source-bound record."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", type=Path, default=Path.cwd())
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--verify", action="store_true")
+    args = parser.parse_args()
+    root = args.repository.resolve()
+    output = args.output.resolve()
+    if not output.is_relative_to(root):
+        raise ValueError("Output must be inside the repository")
+    payload = json.dumps(build(root), indent=2, sort_keys=True) + "\n"
+    if args.verify:
+        if output.read_text() != payload:
+            raise ValueError("Retained precision catalog differs from sources")
+    else:
+        if output.exists():
+            raise ValueError("Output already exists")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(payload)
+
+
+if __name__ == "__main__":
+    main()

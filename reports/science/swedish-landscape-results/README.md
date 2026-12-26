@@ -20,6 +20,11 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Swedish chronology evidence recovery](../../../docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md), with the private sample-loss waterfall, source-age routes and conditional recovery bounds; preliminary screening is distinct from LRA admission.
 - [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
 
+The [precision review inventory](precision-inventory.json) tracks the indexed
+result accounts and additional Swedish-named entrypoints. It identifies the
+component table's completed display-rounding checks and marks other accounts
+as awaiting precision review; it does not claim an exhaustive national release.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

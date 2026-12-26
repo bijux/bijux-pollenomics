@@ -1,0 +1,220 @@
+{
+  "additional_candidates": [
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-conditional-love/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md",
+      "precision_review": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/agricultural-indicators/README.md",
+      "precision_review": "not_yet_assessed"
+    }
+  ],
+  "indexed_results": [
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/README.md",
+      "index_label": "Five latitude bands and regional histories",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "regional modeled vegetation histories",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/represented-cells/README.md",
+      "index_label": "Matched represented-cell comparison",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "represented-cell contrasts",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/country-allocation/README.md",
+      "index_label": "Country-boundary allocation ranges",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "country-intersection allocation bounds",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/atlas/README.md",
+      "index_label": "Interactive grid and site atlas",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "modeled grid and site atlas",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/cell-histories/README.md",
+      "index_label": "Published individual-cell histories",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "individual modeled cell histories",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/joint-directions/README.md",
+      "index_label": "Paired open-land and cereal directions",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "paired component directions",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/kk10-native/README.md",
+      "index_label": "Original KK10 native scenario",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "native land-use source values",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/temporal-support/README.md",
+      "index_label": "Temporal support and losses",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "time-support and source values",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/spatial-support/README.md",
+      "index_label": "Native spatial support",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "native spatial support balances",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/contrast-calendar/README.md",
+      "index_label": "Published-window contrast calendar",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "published-window contrasts",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/component-change/README.md",
+      "index_label": "Recent cereal and non-cereal component changes",
+      "model_scenarios": "unweighted cohort and omission sensitivities",
+      "numerical_approximation": "upstream numerical error unquantified",
+      "precision_review": "component_table_rounding_only",
+      "result_class": "modeled component changes",
+      "rounding": "see precision-inventory.json; physical-boundary cases remain uncertified",
+      "sampling_uncertainty": "unavailable for the component summaries",
+      "scientific_uncertainty": "unquantified"
+    },
+    {
+      "entrypoint": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
+      "index_label": "Source-qualified regional operator comparison",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "regional operator comparison",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    },
+    {
+      "entrypoint": "reports/science/swedish-landscape-history/turnover/README.md",
+      "index_label": "Modeled cover turnover",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": "modeled cover turnover",
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed"
+    }
+  ],
+  "limitation": "An unassessed term is not evidence that an uncertainty component is absent, zero or unquantifiable.",
+  "schema": "swedish-result-precision-catalog.v1",
+  "scope": "Direct targets of the Swedish landscape results index plus Swedish-named candidate entrypoints from the declared directory patterns. The patterns are not a complete publication inventory.",
+  "source_sha256": {
+    "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
+    "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md": "2105aac7c9d9c4d5587c2a8cc6434640432b513b1722aeac1ed64e0c02497e1e",
+    "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md": "45ec857218c3367f76800930cd0f880a12809b27566dd3aa587ac795bfc67204",
+    "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md": "ab52a4d6fdc9bd4ca10807b3f93a5f255970f948eadf6b582d49f5db761a78bc",
+    "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md": "e4ed51531c2c43fde25388aa503ad94d09a3d8f5ba7b90467fd3e8c68f4d27fb",
+    "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md": "fd7cbb376ae8f2593f27a5e7a9d1fea3ef15c28c6a80b264a618a1479f5f68e1",
+    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9",
+    "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc",
+    "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "ab122373ab0a356816027b41c47241d88d9a7094e4997448bcf383ab1079875b",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
+    "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
+    "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
+    "reports/science/swedish-landscape-history/atlas/README.md": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146",
+    "reports/science/swedish-landscape-history/cell-histories/README.md": "8233998a8a4450512a2616f3738e7425fbacc71d6fc25516b5d81212f4dc1f2e",
+    "reports/science/swedish-landscape-history/component-change/README.md": "39134aad383934c0ad2c5c900676965b8e188c8c30674747be4632b9c748d908",
+    "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "6171cfcfb86432854a7b4bd3b74420b04ebce89f6103fc9fc3c512b078ebe770",
+    "reports/science/swedish-landscape-history/contrast-calendar/README.md": "e9cebcd268cfdd1866f75109a5fdbf3d6891173b78836413d353b2b389342c58",
+    "reports/science/swedish-landscape-history/country-allocation/README.md": "87b4baf0e94e14d0dcc678f8d5615ed05b73e9da6890c010de05a2f9d09710c6",
+    "reports/science/swedish-landscape-history/joint-directions/README.md": "774fe9bd1df62601d89ea1302a33756d51e25b3eaaee1756caa2ed1f30c57f1a",
+    "reports/science/swedish-landscape-history/kk10-native/README.md": "146643874518fe6f7e617d11ebae465c05fb4ada33f92e578710595f2ac2ae0e",
+    "reports/science/swedish-landscape-history/represented-cells/README.md": "a6969c45bbfb71f9564b4a273a0ea5720c3e004c0ec594e0751f3c84fd925620",
+    "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
+    "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
+    "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
+    "reports/science/swedish-landscape-results/README.md": "fbc9a9f5e68de5e409e5e90dd84d459d2a7f84fd582e3a72a2defca1db100bb6"
+  }
+}
