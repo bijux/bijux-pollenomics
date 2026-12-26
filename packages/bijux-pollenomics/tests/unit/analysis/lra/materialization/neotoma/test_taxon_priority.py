@@ -211,6 +211,19 @@ def test_rejects_mismatched_screen_or_review(monkeypatch: pytest.MonkeyPatch) ->
         _prioritize(evidence, screen, review)
 
 
+@pytest.mark.parametrize("changed_field", ["source_reported_name", "source_identity_sha256"])
+def test_rehashed_review_cannot_relabel_source_concept(
+    monkeypatch: pytest.MonkeyPatch, changed_field: str
+) -> None:
+    evidence, screen, review = _inputs(monkeypatch)
+    review["rows"][0][changed_field] = "altered"
+    review["bundle_sha256"] = digest(
+        {key: value for key, value in review.items() if key != "bundle_sha256"}
+    )
+    with pytest.raises(ValueError, match="label or digest differs"):
+        _prioritize(evidence, screen, review)
+
+
 def test_priority_dataset_attribution_preserves_native_fields(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
