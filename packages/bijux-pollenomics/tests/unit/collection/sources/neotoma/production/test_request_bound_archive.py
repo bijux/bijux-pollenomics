@@ -118,10 +118,11 @@ def test_public_loader_requires_and_verifies_v2_receipt_for_one_part(tmp_path: P
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_bytes())
     manifest["selected_inventory_sha256"] = hashlib.sha256(inventory_bytes).hexdigest()
+    responses = encode_responses({})
+    manifest["request_response_sha256"] = hashlib.sha256(responses).hexdigest()
     manifest_bytes = json.dumps(manifest).encode()
     manifest_path.write_bytes(manifest_bytes)
     archive = _load_request_bound_raw_archive_unverified(root)
-    responses = encode_responses({})
     response_path = root.parent / "neotoma_selected_request_responses.json"
     response_path.write_bytes(responses)
     receipt = build_request_receipt(
@@ -134,5 +135,5 @@ def test_public_loader_requires_and_verifies_v2_receipt_for_one_part(tmp_path: P
     assert len(rows) == 1
     assert source_id == archive.source_snapshot_id
     response_path.write_bytes(responses + b" ")
-    with pytest.raises(ValueError, match="disposition differs"):
+    with pytest.raises(ValueError, match="response archive digest differs"):
         load_validated_neotoma_raw_archive(root)

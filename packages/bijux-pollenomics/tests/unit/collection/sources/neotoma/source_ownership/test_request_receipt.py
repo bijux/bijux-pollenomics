@@ -45,6 +45,7 @@ def inputs():
     manifest = json.dumps(
         {
             "request_bound_archive": "neotoma-request-bound.v2",
+            "request_response_sha256": hashlib.sha256(responses).hexdigest(),
             "selected_inventory_sha256": hashlib.sha256(inventory_bytes).hexdigest(),
             "requested_dataset_ids": [201],
         }
@@ -80,6 +81,7 @@ def test_owner_conflict_stays_in_strict_identity_archive_but_is_not_admitted():
     manifest = json.dumps(
         {
             "request_bound_archive": "neotoma-request-bound.v2",
+            "request_response_sha256": hashlib.sha256(responses).hexdigest(),
             "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
             "requested_dataset_ids": [201, 202],
         }
@@ -110,7 +112,7 @@ def test_marked_reader_verifies_v2_responses_and_exposes_their_digest(tmp_path):
     assert result == receipt
     assert dict(files)[response_path.name] == hashlib.sha256(responses).hexdigest()
     response_path.write_bytes(responses + b" ")
-    with pytest.raises(ValueError, match="disposition differs"):
+    with pytest.raises(ValueError, match="response archive digest differs"):
         capture_marked_archive_dispositions(root, rows[:1])
 
 
@@ -121,6 +123,7 @@ def test_matching_response_cannot_be_hidden_in_exception_archive():
     manifest = json.dumps(
         {
             "request_bound_archive": "neotoma-request-bound.v2",
+            "request_response_sha256": hashlib.sha256(responses).hexdigest(),
             "selected_inventory_sha256": hashlib.sha256(inventory).hexdigest(),
             "requested_dataset_ids": [201],
         }
@@ -150,10 +153,12 @@ def test_v2_archive_writer_requires_inventory_and_marks_explicit_schema(tmp_path
         download_rows=[row],
         request_bound=True,
         selected_inventory_sha256="a" * 64,
+        request_response_sha256="b" * 64,
     )
     result = json.loads(manifest.read_bytes())
     assert result["request_bound_archive"] == "neotoma-request-bound.v2"
     assert result["selected_inventory_sha256"] == "a" * 64
+    assert result["request_response_sha256"] == "b" * 64
 
 
 def test_v2_receipt_retains_inventory_occurrence_without_dataset_identity():
@@ -175,3 +180,52 @@ def test_v2_receipt_retains_inventory_occurrence_without_dataset_identity():
     ]
     assert len(unresolved) == 1
     assert "dataset_id" not in unresolved[0]
+
+
+def test_changed_exception_cannot_reuse_source_snapshot_identity(tmp_path):
+    from copy import deepcopy
+    from bijux_pollenomics.collection.sources.neotoma.collection import (
+        write_neotoma_download_archive,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+
+    inventory, _, _, rows = inputs()
+    changed = deepcopy(rows[1])
+    changed["site"]["dataset"]["datasetid"] = 998
+    identities = []
+    manifests = []
+    for label, exceptional in (("first", rows[1]), ("second", changed)):
+        raw = tmp_path / label / "raw"
+        raw.mkdir(parents=True)
+        (raw / "neotoma_pollen_dataset_inventory.json").write_bytes(inventory)
+        responses = encode_responses({202: [exceptional]})
+        response_path = raw / "neotoma_selected_request_responses.json"
+        response_path.write_bytes(responses)
+        archive_manifest = write_neotoma_download_archive(
+            raw,
+            requested_dataset_ids=[201],
+            downloaded_dataset_ids=[201],
+            download_rows=rows[:1],
+            selected_inventory_sha256=hashlib.sha256(inventory).hexdigest(),
+            request_bound=True,
+            request_response_sha256=hashlib.sha256(responses).hexdigest(),
+        )
+        manifest_bytes = archive_manifest.read_bytes()
+        receipt = build_request_receipt(inventory, manifest_bytes, responses, rows[:1])
+        (raw / "neotoma_selected_download_dispositions.json").write_text(
+            json.dumps(receipt)
+        )
+        _, identity = load_validated_neotoma_raw_archive(archive_manifest.parent)
+        identities.append(identity)
+        manifests.append(json.loads(manifest_bytes))
+        response_path.write_bytes(
+            encode_responses({202: [changed if label == "first" else rows[1]]})
+        )
+        with pytest.raises(ValueError, match="response archive digest differs"):
+            load_validated_neotoma_raw_archive(archive_manifest.parent)
+    assert identities[0] != identities[1]
+    for manifest in manifests:
+        manifest.pop("request_response_sha256")
+    assert manifests[0] == manifests[1]

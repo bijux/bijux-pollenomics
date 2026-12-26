@@ -298,6 +298,7 @@ def write_neotoma_download_archive(
     writer: OwnedTreeWriter | None = None,
     selected_inventory_sha256: str | None = None,
     request_bound: bool = False,
+    request_response_sha256: str | None = None,
 ) -> Path:
     """Write the full Neotoma dataset downloads into a chunked archive directory."""
     return write_neotoma_download_archive_to_dir(
@@ -305,6 +306,7 @@ def write_neotoma_download_archive(
         writer=writer,
         selected_inventory_sha256=selected_inventory_sha256,
         request_bound=request_bound,
+        request_response_sha256=request_response_sha256,
         requested_dataset_ids=requested_dataset_ids,
         downloaded_dataset_ids=downloaded_dataset_ids,
         download_rows=download_rows,
@@ -414,6 +416,9 @@ def _collect_neotoma_data_into_dir(
     ).encode("utf-8")
     write_json(inventory_path, inventory_payload, writer=writer)
     inventory_digest = hashlib.sha256(inventory_bytes).hexdigest()
+    response_name = "neotoma_selected_request_responses.json"
+    response_bytes = encode_responses(exceptional_batches)
+    writer.write_bytes(f"raw/{response_name}", response_bytes)
     archive_manifest = write_neotoma_download_archive(
         raw_dir,
         selected_inventory_sha256=inventory_digest,
@@ -421,11 +426,9 @@ def _collect_neotoma_data_into_dir(
         downloaded_dataset_ids=matched_ids,
         download_rows=download_rows,
         request_bound=True,
+        request_response_sha256=hashlib.sha256(response_bytes).hexdigest(),
         writer=writer,
     )
-    response_name = "neotoma_selected_request_responses.json"
-    response_bytes = encode_responses(exceptional_batches)
-    writer.write_bytes(f"raw/{response_name}", response_bytes)
     receipt = build_request_receipt(
         inventory_bytes,
         read_regular_file(archive_manifest, max_bytes=16 * 1024 * 1024),

@@ -70,6 +70,7 @@ def write_neotoma_download_archive(
     writer: OwnedTreeWriter | None = None,
     selected_inventory_sha256: str | None = None,
     request_bound: bool = False,
+    request_response_sha256: str | None = None,
 ) -> Path:
     """Stage reconciled downloads before replacing the owned archive together."""
     archive_dir = Path(raw_dir) / neotoma_download_archive_dirname
@@ -82,6 +83,14 @@ def write_neotoma_download_archive(
         request_bound and selected_inventory_sha256 is None
     ):
         raise ValueError("Request-bound archive requires a selected inventory digest")
+    if (
+        request_bound
+        and (
+            not isinstance(request_response_sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", request_response_sha256) is None
+        )
+    ) or (not request_bound and request_response_sha256 is not None):
+        raise ValueError("Request-bound archive requires a response digest")
     _validate_rows_per_part(rows_per_part)
     requested_ids = sorted(
         {positive_native_id(dataset_id) for dataset_id in requested_dataset_ids}
@@ -125,6 +134,7 @@ def write_neotoma_download_archive(
             neotoma_download_archive_label=neotoma_download_archive_label,
             selected_inventory_sha256=selected_inventory_sha256,
             request_bound=request_bound,
+            request_response_sha256=request_response_sha256,
             writer=writer,
         )
         return archive_dir / "manifest.json"
@@ -151,6 +161,7 @@ def write_neotoma_download_archive(
             neotoma_download_archive_label=neotoma_download_archive_label,
             selected_inventory_sha256=selected_inventory_sha256,
             request_bound=request_bound,
+            request_response_sha256=request_response_sha256,
             writer=owned,
         )
 
@@ -244,6 +255,7 @@ def _write_archive_members(
     neotoma_download_archive_label: str,
     selected_inventory_sha256: str | None,
     request_bound: bool,
+    request_response_sha256: str | None,
     writer: OwnedTreeWriter | None = None,
 ) -> None:
     """Write members into the exclusive, unpublished candidate tree."""
@@ -296,7 +308,10 @@ def _write_archive_members(
             "part_count": len(parts),
             "parts": manifest_parts,
             **(
-                {"request_bound_archive": "neotoma-request-bound.v2"}
+                {
+                    "request_bound_archive": "neotoma-request-bound.v2",
+                    "request_response_sha256": request_response_sha256,
+                }
                 if request_bound
                 else {}
             ),

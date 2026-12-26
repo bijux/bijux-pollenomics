@@ -366,7 +366,14 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path, request_b
     (raw.parent / "neotoma_pollen_dataset_inventory.json").write_bytes(inventory_bytes)
     manifest["selected_inventory_sha256"] = hashlib.sha256(inventory_bytes).hexdigest()
     if request_bound:
+        from bijux_pollenomics.collection.sources.neotoma.source_ownership.response_archive import (
+            encode_responses,
+        )
+
         manifest["request_bound_archive"] = "neotoma-request-bound.v2"
+        manifest["request_response_sha256"] = hashlib.sha256(
+            encode_responses({})
+        ).hexdigest()
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode()
     manifest_path.write_bytes(manifest_bytes)
     if request_bound:

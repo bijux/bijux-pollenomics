@@ -33,6 +33,8 @@ def build_request_receipt(
         raise ValueError("Neotoma strict archive is not request-bound v2")
     if manifest.get("selected_inventory_sha256") != inventory_digest:
         raise ValueError("Neotoma selected inventory digest differs")
+    if manifest.get("request_response_sha256") != sha256(responses_bytes).hexdigest():
+        raise ValueError("Neotoma request response archive digest differs")
     retained = inventory.get("retained_rows")
     if not isinstance(retained, list) or any(
         not isinstance(row, dict) for row in retained
