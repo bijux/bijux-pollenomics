@@ -267,3 +267,110 @@ def test_unmarked_archive_remains_explicitly_unverified(tmp_path):
     archive.mkdir()
     (archive / "manifest.json").write_text(json.dumps({"source": "Neotoma"}))
     assert read_marked_archive_dispositions(archive, []) is None
+
+
+def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
+    import hashlib
+    import json
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.reading import (
+        read_neotoma_evidence,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from tests.unit.analysis.lra.materialization.support import authorities
+
+    raw, _ = authorities(tmp_path)
+    manifest_path = raw / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    inventory_rows = []
+    for identity, part_record in enumerate(manifest["parts"], start=1):
+        part_path = raw / part_record["filename"]
+        part = json.loads(part_path.read_bytes())
+        site = part["rows"][0]["site"]
+        site["dataset"].update(datasettype="pollen", database="fixture")
+        site["collectionunit"]["dataset"].update(
+            datasettype="pollen", database="fixture"
+        )
+        body = (json.dumps(part, indent=2) + "\n").encode()
+        part_path.write_bytes(body)
+        part_record["sha256"] = hashlib.sha256(body).hexdigest()
+        inventory_rows.append(
+            {
+                "site": {
+                    "siteid": 999 if identity == 1 else identity,
+                    "collectionunitid": identity,
+                    "datasets": [
+                        {
+                            "datasetid": identity,
+                            "datasettype": "pollen",
+                            "database": "fixture",
+                        }
+                    ],
+                }
+            }
+        )
+    inventory = {"retained_dataset_count": 9, "retained_rows": inventory_rows}
+    inventory_bytes = (json.dumps(inventory, indent=2) + "\n").encode()
+    (raw.parent / "neotoma_pollen_dataset_inventory.json").write_bytes(inventory_bytes)
+    manifest["selected_inventory_sha256"] = hashlib.sha256(inventory_bytes).hexdigest()
+    manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode()
+    manifest_path.write_bytes(manifest_bytes)
+    raw_rows, source_id = load_validated_neotoma_raw_archive(raw)
+    dispositions = reconcile_selected_downloads(inventory_rows, raw_rows)
+    receipt = {
+        "schema_version": "neotoma-selected-download-dispositions.v1",
+        "selected_inventory_sha256": hashlib.sha256(inventory_bytes).hexdigest(),
+        "download_manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "selected_dataset_count": 9,
+        "download_row_count": 9,
+        "accepted_download_count": 8,
+        "dispositions": dispositions,
+    }
+    (raw.parent / "neotoma_selected_download_dispositions.json").write_text(
+        json.dumps(receipt)
+    )
+    snapshot = build_neotoma_relational_snapshot(
+        raw_rows,
+        source_snapshot_id=source_id,
+        build_id="owner-fixture",
+        country_by_site_id=dict.fromkeys(range(1, 10), "SE"),
+    )
+    normalized = tmp_path / "marked-normalized"
+    materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
+    evidence = read_neotoma_evidence(raw, normalized)
+    report = assess_neotoma_pollen_screen(evidence).as_dict()
+    assert report["selected_source_owner_evidence"]["accepted_datasets"] == 8
+    assert report["selected_source_owner_evidence"]["quarantined_datasets"] == 1
+    samples = {row["sample_id"]: row for row in report["sample_decisions"]}
+    assert len(samples) == 9
+    assert (
+        "selected_source_owner_not_accepted"
+        in samples["neotoma:sample:100"]["reason_codes"]
+    )
+    assert all(
+        "selected_source_owner_not_accepted"
+        not in samples[f"neotoma:sample:{i * 100}"]["reason_codes"]
+        for i in range(2, 10)
+    )
+    assert {
+        entry["path"]
+        for entry in evidence.input_records()
+        if entry["authority"] == "selected_owner"
+    } == {
+        "neotoma_pollen_dataset_inventory.json",
+        "neotoma_selected_download_dispositions.json",
+    }
+    inventory_path = raw.parent / "neotoma_pollen_dataset_inventory.json"
+    inventory_path.write_bytes(inventory_path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="Source authority changed"):
+        evidence.assert_unchanged()

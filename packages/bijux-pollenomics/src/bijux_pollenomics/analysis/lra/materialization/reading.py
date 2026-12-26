@@ -12,6 +12,7 @@ from typing import Any, cast
 from bijux_pollenomics.collection.sources.neotoma.production import (
     load_validated_neotoma_raw_archive,
 )
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.evidence.sources.neotoma import (
     validate_neotoma_relational_materialization,
 )
@@ -82,6 +83,8 @@ class NeotomaEvidence:
     manifest_bytes: bytes
     raw_files: tuple[tuple[str, str], ...]
     normalized_files: tuple[tuple[str, str], ...]
+    owner_files: tuple[tuple[str, str], ...] = ()
+    selected_owner_statuses: tuple[tuple[str, str], ...] = ()
 
     def manifest(self) -> dict[str, Any]:
         return json_object(self.manifest_bytes)
@@ -95,6 +98,15 @@ class NeotomaEvidence:
             != captured_manifest_sha256
             or evidence_inventory(self.raw_root) != self.raw_files
             or normalized_inventory != self.normalized_files
+            or any(
+                hashlib.sha256(
+                    read_regular_file(
+                        self.raw_root.parent / name, max_bytes=32 * 1024 * 1024
+                    )
+                ).hexdigest()
+                != digest
+                for name, digest in self.owner_files
+            )
         ):
             raise ValueError("Source authority changed during admission audit")
 
@@ -104,6 +116,7 @@ class NeotomaEvidence:
             for authority, files in (
                 ("raw", self.raw_files),
                 ("normalized", self.normalized_files),
+                ("selected_owner", self.owner_files),
             )
             for path, digest in files
         ]
@@ -143,11 +156,29 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
     if canonical_bytes(manifest) != canonical_bytes(validated):
         raise ValueError("Normalized manifest changed during validation")
     raw_rows, snapshot = load_validated_neotoma_raw_archive(raw)
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_marked_archive_dispositions,
+    )
+
+    dispositions, owner_files = capture_marked_archive_dispositions(raw, raw_rows)
+    owner_statuses: tuple[tuple[str, str], ...] = ()
+    if dispositions is not None:
+        owner_statuses = tuple(
+            (f"neotoma:dataset:{item['dataset_id']}", item["status"])
+            for item in dispositions["dispositions"]
+            if "dataset_id" in item
+        )
     del raw_rows
     if manifest["source_snapshot_id"] != snapshot:
         raise ValueError("Normalized materialization does not bind the raw snapshot")
     evidence = NeotomaEvidence(
-        raw, normalized, manifest_bytes, raw_files, normalized_files
+        raw,
+        normalized,
+        manifest_bytes,
+        raw_files,
+        normalized_files,
+        owner_files,
+        owner_statuses,
     )
     evidence.assert_unchanged()
     return evidence

@@ -68,6 +68,14 @@ def read_marked_archive_dispositions(
     Legacy means that the archive has no ownership marker. It is not evidence
     that its selected source owners match, nor an admission of its downloads.
     """
+    result, _ = capture_marked_archive_dispositions(raw_archive_root, downloads)
+    return result
+
+
+def capture_marked_archive_dispositions(
+    raw_archive_root: Path, downloads: Sequence[Mapping[str, object]]
+) -> tuple[dict[str, Any] | None, tuple[tuple[str, str], ...]]:
+    """Return validated dispositions and hashes of the exact held source bytes."""
     from bijux_pollenomics.core.filesystem import read_regular_file
 
     root = Path(raw_archive_root).absolute()
@@ -76,7 +84,7 @@ def read_marked_archive_dispositions(
     )
     manifest = decode_neotoma_json_object(manifest_bytes)
     if "selected_inventory_sha256" not in manifest:
-        return None
+        return None, ()
     inventory_bytes = read_regular_file(
         root.parent / "neotoma_pollen_dataset_inventory.json",
         max_bytes=32 * 1024 * 1024,
@@ -85,6 +93,16 @@ def read_marked_archive_dispositions(
         root.parent / "neotoma_selected_download_dispositions.json",
         max_bytes=32 * 1024 * 1024,
     )
-    return verify_selected_download_receipt(
+    result = verify_selected_download_receipt(
         inventory_bytes, manifest_bytes, receipt_bytes, downloads
+    )
+    return result, (
+        (
+            "neotoma_pollen_dataset_inventory.json",
+            hashlib.sha256(inventory_bytes).hexdigest(),
+        ),
+        (
+            "neotoma_selected_download_dispositions.json",
+            hashlib.sha256(receipt_bytes).hexdigest(),
+        ),
     )

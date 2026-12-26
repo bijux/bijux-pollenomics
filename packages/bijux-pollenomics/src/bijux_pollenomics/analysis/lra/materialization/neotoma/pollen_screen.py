@@ -244,6 +244,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
 
     decisions = []
     candidate_ids = []
+    selected_owners = dict(evidence.selected_owner_statuses)
     old_count_age_leads = 0
     sample_refusals: Counter[str] = Counter()
     for sample_id, source in sorted(accounting.indexes["samples"].items()):
@@ -272,6 +273,11 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         if pollen_lead:
             country_counts["samples_with_pollen_count"] += 1
         reasons = []
+        if (
+            evidence.owner_files
+            and selected_owners.get(sample["dataset_id"]) != "accepted"
+        ):
+            reasons.append("selected_source_owner_not_accepted")
         if not count_lead:
             reasons.append("no_numeric_count_candidate")
         elif not pollen_lead:
@@ -425,6 +431,21 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
             "four_country_lra_admission",
         ],
     }
+    if evidence.owner_files:
+        payload["selected_source_owner_evidence"] = {
+            "status": "locally_reconciled",
+            "accepted_datasets": sum(
+                status == "accepted" for status in selected_owners.values()
+            ),
+            "quarantined_datasets": sum(
+                status != "accepted" for status in selected_owners.values()
+            ),
+            "claims_not_made": [
+                "original_acquisition_custody",
+                "source_rights",
+                "scientific_admission",
+            ],
+        }
     evidence.assert_unchanged()
     content = canonical_bytes(payload)
     return NeotomaPollenScreen(content, hashlib.sha256(content).hexdigest())
