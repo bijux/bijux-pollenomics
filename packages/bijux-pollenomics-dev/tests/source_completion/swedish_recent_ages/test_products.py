@@ -78,6 +78,18 @@ def test_svg_labels_unselected_uniform_shift_and_rejects_mutation() -> None:
     text = " ".join(root.itertext())
     assert "not a fitted or selected chronology" in text
     assert "74 → 100" in text
+    cereal = [
+        {"sample_id": sid, "status": "reported", "count": count}
+        for sid, count in zip(("0", "1", "2", "3"), (13, 13, 3, 2), strict=True)
+    ]
+    with_counts = endpoint_shifts_svg(
+        scenario, ("0", "1", "2", "3"), cereal_observations=cereal
+    )
+    assert "NISP: 13" in " ".join(ET.fromstring(with_counts).itertext())
+    changed_cereal = deepcopy(cereal)
+    changed_cereal[0]["count"] = True
+    with pytest.raises(ValueError, match="cereal observation"):
+        endpoint_shifts_svg(scenario, ("0",), cereal_observations=changed_cereal)
     changed = deepcopy(scenario)
     changed["samples"][1]["shifted_point_bp"] = "101"
     with pytest.raises(ValueError, match="coherent shift"):

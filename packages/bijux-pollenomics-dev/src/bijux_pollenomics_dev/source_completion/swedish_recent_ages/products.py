@@ -135,7 +135,10 @@ def recent_extension_csv(review: dict[str, Any]) -> bytes:
 
 
 def endpoint_shifts_svg(
-    scenario: dict[str, Any], highlighted: tuple[str, ...]
+    scenario: dict[str, Any],
+    highlighted: tuple[str, ...],
+    *,
+    cereal_observations: list[dict[str, Any]] | None = None,
 ) -> bytes:
     """Render selected point movements from one coherent source-model scenario.
 
@@ -158,6 +161,23 @@ def endpoint_shifts_svg(
     rows = {row.get("sample_id"): row for row in samples if isinstance(row, dict)}
     if len(rows) != len(samples) or not set(highlighted).issubset(rows):
         raise ValueError("Scenario sample identity differs")
+    cereal_labels: dict[str, str] = {}
+    if cereal_observations is not None:
+        for observation in cereal_observations:
+            sid = observation.get("sample_id")
+            status, count = observation.get("status"), observation.get("count")
+            if (
+                not isinstance(sid, str)
+                or sid in cereal_labels
+                or sid not in rows
+                or (status == "reported" and (type(count) is not int or count < 0))
+                or (status == "not_reported" and count is not None)
+                or status not in {"reported", "not_reported"}
+            ):
+                raise ValueError("Literal cereal observation is invalid")
+            cereal_labels[sid] = str(count) if status == "reported" else "not reported"
+        if not set(highlighted).issubset(cereal_labels):
+            raise ValueError("Highlighted cereal observations are unavailable")
     offset = Fraction(scenario["shift_bp"])
     for row in samples:
         if (
@@ -185,7 +205,7 @@ def endpoint_shifts_svg(
     root = ET.Element(
         f"{{{svg}}}svg",
         {
-            "viewBox": f"0 0 920 {160 + 46 * len(selected)}",
+            "viewBox": f"0 0 1120 {160 + 46 * len(selected)}",
             "role": "img",
             "aria-labelledby": "title description",
         },
@@ -255,9 +275,13 @@ def endpoint_shifts_svg(
             {"cx": xpos(after), "cy": str(y), "r": "5", "fill": "#d17b24"},
         )
         text(790, y + 5, f"{before} → {after}")
+        if cereal_observations is not None:
+            text(900, y + 5, f"NISP: {cereal_labels[sid]}")
     text(
         30,
         130 + 46 * len(selected),
-        "Blue: source point. Orange: shifted point. No chronology or LRA admission follows.",
+        "Blue: source point. Orange: shifted point. Cereal labels: Poaceae (Cerealia-type) pollen NISP. No chronology or LRA admission follows."
+        if cereal_observations is not None
+        else "Blue: source point. Orange: shifted point. No chronology or LRA admission follows.",
     )
     return cast(bytes, ET.tostring(root, encoding="utf-8", xml_declaration=True))
