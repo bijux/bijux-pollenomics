@@ -89,7 +89,12 @@ def fixture(screen_sha, register_sha):
         (),
         (
             {
-                "source_observation": {"sample_id": "sample", "source_value": 0},
+                "source_observation": {
+                    "sample_id": "sample",
+                    "source_value": 0,
+                    "source_unit": "NISP",
+                },
+                "count_status": "count_candidate",
                 "typed_count": 0,
             },
         ),
@@ -117,6 +122,8 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope():
     page = products["evidence-priorities.html"].decode()
     assert "3 samples" in page and "1 other registered samples" in page
     assert "not independent basins" in page and "no budget ranking" in page
+    assert "Supported source-count lead: A &amp; B, sample; value 0 NISP" in page
+    assert "Unavailable age: A &amp; B, sample" in page
     blockers = list(csv.DictReader(io.StringIO(products["blockers.csv"].decode())))
     assert all(
         row["recovered_samples"] == "" and row["independent_basins"] == ""

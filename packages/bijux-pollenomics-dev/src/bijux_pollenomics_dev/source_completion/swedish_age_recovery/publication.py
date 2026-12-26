@@ -116,6 +116,50 @@ def _priority_html(
         "<h2>Evidence dependencies</h2><p>One shared source item appears once. Samples with another unresolved or unassessed requirement cannot be reported as recovered by resolving this item alone.</p>",
         "<table><thead><tr><th>Evidence item</th><th>Status</th><th>Source sites</th><th>Samples</th><th>Other requirements open</th><th>Scientific owner</th></tr></thead><tbody>",
     ]
+    samples_by_id = {row["sample_id"]: row for row in captured.review.samples}
+    supported = next(
+        (
+            record
+            for record in captured.count_observations
+            if record.get("count_status") == "count_candidate"
+        ),
+        None,
+    )
+    unavailable = next(
+        (
+            row
+            for row in captured.review.samples
+            if row["age_route"] == "no_typed_or_numeric_age"
+        ),
+        None,
+    )
+    examples = ["<h2>Source record examples</h2>"]
+    if supported is not None:
+        observation = supported["source_observation"]
+        sample = samples_by_id[observation["sample_id"]]
+        site_name = captured.site_names.get(sample["site_id"]) or "unnamed source site"
+        text = (
+            f"Supported source-count lead: {site_name}, {sample['sample_id']}; "
+            f"value {observation.get('source_value')} {observation.get('source_unit')}. "
+            "This is a screen candidate, not an admitted pollen denominator or LRA."
+        )
+        examples.append("<p>" + escape(text) + "</p>")
+    else:
+        examples.append(
+            "<p>No source-count candidate was retained in this input frame.</p>"
+        )
+    if unavailable is not None:
+        site_name = (
+            captured.site_names.get(unavailable["site_id"]) or "unnamed source site"
+        )
+        text = (
+            f"Unavailable age: {site_name}, {unavailable['sample_id']}; "
+            "the source has no typed or numerical sample age. Missing is not zero."
+        )
+        examples.append("<p>" + escape(text) + "</p>")
+    else:
+        examples.append("<p>No null-age case was retained in this input frame.</p>")
+    rows[3:3] = examples
     for row in blockers:
         owner = str(row["scientific_owner"])
         rows.append(
