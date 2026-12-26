@@ -23,6 +23,8 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 )
 
 from .access import capture_access
+from .denominators import dataset_constraints
+from .licensed_native import materialize_count_details
 from .measurements import classify_measurement, summarize_sample
 from .native import native_tokens, observation_token
 from .schema import OBSERVATION_TEXT, SOURCE_JSON
@@ -62,6 +64,7 @@ def collect(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    historical_records: Path | None = None,
 ) -> dict[str, Any]:
     """Keep actual reader decisions, original numeric tokens and every register sample."""
     import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
@@ -113,6 +116,14 @@ def collect(
         capture_receipt=capture_receipt,
         trusted_capture_sha256=trusted_capture_sha256,
         public_responses=public_responses,
+        reviewer_records=reviewer_records,
+        reviewer_context=reviewer_context,
+        verify_reviewer=verify_reviewer,
+    )
+    access = materialize_count_details(
+        evidence,
+        access,
+        historical_records=historical_records,
         reviewer_records=reviewer_records,
         reviewer_context=reviewer_context,
         verify_reviewer=verify_reviewer,
@@ -227,19 +238,55 @@ def collect(
             source_use_status="permitted" if permitted else "blocked",
         )
         summary["current_screen_status"] = "not_reassessed_for_observed_counts"
+        metadata = access.metadata.get(
+            int(row["dataset_id"].removeprefix("neotoma:dataset:"))
+        )
+        summary["source_sample_support"] = (
+            json.dumps(
+                metadata.value["samples"][key.removeprefix("neotoma:sample:")],
+                sort_keys=True,
+            )
+            if metadata is not None
+            else None
+        )
         sample_rows.append(summary)
-    constraints = [
-        {
-            "dataset_id": key,
-            "source_use_status": "permitted" if key in permitted_ids else "blocked",
-            "terrestrial_sum_status": "source_method_metadata_not_yet_authorized"
-            if key in permitted_ids
-            else "source_use_blocked",
-            "denominator_admission": "not_admitted",
-            "original_terrestrial_sum": None,
-        }
-        for key in sorted(datasets)
-    ]
+    digitized_datasets = {
+        row["dataset_id"]
+        for row in observations
+        if isinstance(row["source_unit"], str)
+        and row["source_unit"].strip() == "NISP digitized"
+    }
+    constraints = []
+    for key, owner in sorted(datasets.items()):
+        identity = int(key.removeprefix("neotoma:dataset:"))
+        metadata = access.metadata.get(identity)
+        if metadata is None:
+            constraint = {
+                "dataset_id": key,
+                "terrestrial_sum_status": "source_method_metadata_unresolved",
+                "original_terrestrial_sum": None,
+                "denominator_admission": "not_admitted",
+            }
+        else:
+            details = metadata.value
+            fields = details["dataset"]
+            constraint = dataset_constraints(
+                {
+                    **owner,
+                    "source_payload": {
+                        name: fields[name]["value"] for name in ("datasetnotes", "doi")
+                    },
+                },
+                has_digitized=key in digitized_datasets,
+            )
+            constraint["source_attribution"] = fields["datasetpi"]
+        constraint["source_use_status"] = (
+            "permitted" if key in permitted_ids else "blocked"
+        )
+        constraint["metadata_use_status"] = (
+            "permitted" if metadata is not None else "unresolved"
+        )
+        constraints.append(constraint)
     if sum(r["observation_rows"] for r in sample_rows) != len(observations):
         raise ValueError("Per-sample count balance does not reconcile")
     worked = {}
@@ -283,7 +330,9 @@ def collect(
         "retained_screen_sha256": sha256(screen_bytes).hexdigest(),
         "current_screen_status": "not_reassessed_for_observed_counts",
         "source_use": access.receipt(),
-        "historical_full_frame_numeric_replay": "not_reproduced; sources without current authority retain metadata-only blocked rows",
+        "historical_full_frame_numeric_replay": "all_registered_sources_authorized"
+        if not access.refusals
+        else "not_reproduced; sources without effective authority retain metadata-only blocked rows",
         "register_coverage": register_coverage,
         "counts": {
             "samples": len(sample_rows),

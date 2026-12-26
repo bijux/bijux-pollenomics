@@ -66,7 +66,13 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
     observation_rows = []
     native = {}
     for owner in owners:
-        payload = {"value": 2, "units": "NISP", "element": "pollen", "elementtype": "pollen", "taxonid": 1}
+        payload = {
+            "value": 2,
+            "units": "NISP",
+            "element": "pollen",
+            "elementtype": "pollen",
+            "taxonid": 1,
+        }
         identity = f"neotoma:observation:{owner['sample_id'].rsplit(':', 1)[1]}:{digest(payload)[:20]}:1"
         observation_rows.append(
             {
@@ -139,8 +145,14 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
         refusals={2: "current_public_download_unavailable"},
         assert_unchanged=lambda: None,
         receipt=lambda: {"synthetic": True},
+        metadata={},
     )
     monkeypatch.setattr(source, "capture_access", lambda *_args, **_kwargs: access)
+    monkeypatch.setattr(
+        source,
+        "materialize_count_details",
+        lambda _evidence, permitted, **_kwargs: permitted,
+    )
 
     def tokens(_evidence: Any, selected: dict[str, Any]) -> dict[str, Any]:
         assert set(selected) == {"neotoma:sample:1"}

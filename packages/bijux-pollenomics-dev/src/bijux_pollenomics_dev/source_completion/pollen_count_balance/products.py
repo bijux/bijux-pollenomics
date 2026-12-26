@@ -219,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capture-receipt", type=Path, required=True)
     parser.add_argument("--trusted-capture-sha256", required=True)
     parser.add_argument("--public-responses", type=Path, required=True)
+    parser.add_argument("--historical-records", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     product = collect(
@@ -231,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         capture_receipt=args.capture_receipt,
         trusted_capture_sha256=args.trusted_capture_sha256,
         public_responses=args.public_responses,
+        historical_records=args.historical_records,
     )
     command = [
         "python",

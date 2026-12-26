@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -27,6 +27,9 @@ class CountAccess:
     refusals: Mapping[int, str]
     files: tuple[tuple[Path, bytes], ...]
     capture_sha256: str
+    metadata: Mapping[int, InternalResult] = field(default_factory=dict)
+    qualifications: Mapping[int, dict[str, Any]] = field(default_factory=dict)
+    purpose: str = "swedish-count-balance"
 
     def assert_unchanged(self) -> None:
         """Do not label a calculation with authority files replaced during it."""
@@ -37,7 +40,7 @@ class CountAccess:
     def receipt(self) -> dict[str, Any]:
         """Preserve every scoped authority and condition, including attribution."""
         return {
-            "purpose": "swedish-count-balance",
+            "purpose": self.purpose,
             "capture_receipt_sha256": self.capture_sha256,
             "authority_input_sha256": {
                 str(path): sha256(raw).hexdigest() for path, raw in self.files
@@ -53,7 +56,17 @@ class CountAccess:
                 f"neotoma:dataset:{identity}": reason
                 for identity, reason in sorted(self.refusals.items())
             },
-            "scope": "per-source counts analysis/internal/derivative and private internal export; no coordinates, public release or scientific admission",
+            "metadata_authorities": {
+                f"neotoma:dataset:{identity}": [
+                    asdict(item) for item in result.authorities
+                ]
+                for identity, result in sorted(self.metadata.items())
+            },
+            "source_qualifications": {
+                f"neotoma:dataset:{identity}": qualification
+                for identity, qualification in sorted(self.qualifications.items())
+            },
+            "scope": "per-source counts and separately guarded attribution/method/sample-support metadata for analysis/internal/derivative and private internal export; no coordinates, ages, public release or scientific admission",
         }
 
 
@@ -68,6 +81,7 @@ def capture_access(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    purpose: str = "swedish-count-balance",
 ) -> CountAccess:
     """Use independently pinned public correspondence; never mint an allowance."""
     responses = {
@@ -92,12 +106,14 @@ def capture_access(
         reviewer_records=reviewer_records,
         reviewer_context=reviewer_context,
         verify_reviewer=verify_reviewer,
-        purpose="swedish-count-balance",
+        purpose=purpose,
     )
     if set(permitted) & set(refusals) or set(permitted) | set(refusals) != set(
         dataset_ids
     ):
         raise ValueError("Count-use outcomes do not partition the registered sources")
-    access = CountAccess(permitted, refusals, files, trusted_capture_sha256)
+    access = CountAccess(
+        permitted, refusals, files, trusted_capture_sha256, purpose=purpose
+    )
     access.assert_unchanged()
     return access

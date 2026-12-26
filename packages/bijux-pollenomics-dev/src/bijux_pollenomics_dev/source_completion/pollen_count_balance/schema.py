@@ -19,6 +19,7 @@ SAMPLE_TEXT = (
     "source_owner_disposition",
     "source_use_status",
     "source_use_reason",
+    "source_sample_support",
     "retained_screen_status",
     "current_screen_status",
     "reported_sums_by_exact_unit",
