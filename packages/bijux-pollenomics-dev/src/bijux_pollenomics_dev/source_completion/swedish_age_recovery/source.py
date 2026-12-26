@@ -33,6 +33,7 @@ class CapturedRecoveryReview:
     review: ChronologyRecoveryReview
     unit_evidence: tuple[dict[str, Any], ...]
     assigned_screen: tuple[dict[str, Any], ...]
+    site_names: dict[str, str | None]
     count_observations: tuple[dict[str, Any], ...]
     source_snapshot_id: str
     raw_manifest_sha256: str
@@ -110,6 +111,31 @@ def capture_source_review(
     if _screen_decisions(retained) != _screen_decisions(replay):
         raise ValueError("Retained and source-replayed screen decisions differ")
     samples = [row.payload() for row in evidence.rows("samples")]
+    assigned_screen = tuple(
+        row for row in retained["sample_decisions"] if row["country_code"] == "SE"
+    )
+    site_ids = {row["site_id"] for row in assigned_screen}
+    site_names: dict[str, str | None] = {}
+    for source_site in evidence.rows("sites"):
+        site = source_site.payload()
+        site_id = site.get("site_id")
+        if not isinstance(site_id, str) or not site_id:
+            raise ValueError("Source site identity is invalid")
+        if site_id not in site_ids:
+            continue
+        payload = site.get("source_payload")
+        if (
+            site_id in site_names
+            or site.get("country_code") != "SE"
+            or not isinstance(payload, dict)
+        ):
+            raise ValueError("Screen site owner or source payload is invalid")
+        name = payload.get("sitename")
+        if name is not None and not isinstance(name, str):
+            raise ValueError("Screen site source name is invalid")
+        site_names[site_id] = name
+    if site_names.keys() != site_ids:
+        raise ValueError("Screen site source roster differs")
     models = [row.payload() for row in evidence.rows("chronologies")]
     controls = [row.payload() for row in evidence.rows("chronology_controls")]
     conflicts = [row.payload() for row in evidence.rows("conflicts")]
@@ -158,9 +184,8 @@ def capture_source_review(
     return CapturedRecoveryReview(
         result,
         unit_evidence,
-        tuple(
-            row for row in retained["sample_decisions"] if row["country_code"] == "SE"
-        ),
+        assigned_screen,
+        site_names,
         tuple(observation_rows),
         manifest["source_snapshot_id"],
         raw_sha,

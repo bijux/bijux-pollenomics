@@ -33,10 +33,12 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
     tmp_path, monkeypatch
 ):
     assigned = sample("s", "SE")
+    site = {"entity_kind": "site", "site_id": "site", "source_name": "Source site"}
     captured = CapturedRecoveryReview(
         ChronologyRecoveryReview((), (), {}),
         (),
         (assigned,),
+        {"site": "Source site"},
         (),
         "snapshot",
         "raw",
@@ -58,7 +60,7 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
 
     class Table:
         schema = Schema()
-        rows = [assigned, sample("u", "UNASSIGNED")]
+        rows = [site, assigned, sample("u", "UNASSIGNED")]
 
         def to_pylist(self):
             return self.rows
@@ -77,16 +79,19 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
     ) == (2, 1, 1)
     with pytest.raises(ValueError, match="expected identity"):
         register.bind_register(captured, path, "0" * 64)
-    table.rows = [{**assigned, "dataset_id": "foreign"}]
+    table.rows = [{**site, "source_name": "Wrong"}, assigned]
+    with pytest.raises(ValueError, match="site name differs"):
+        register.bind_register(captured, path, digest)
+    table.rows = [site, {**assigned, "dataset_id": "foreign"}]
     with pytest.raises(ValueError, match="screen or owner"):
         register.bind_register(captured, path, digest)
-    table.rows = [sample("other", "SE")]
+    table.rows = [site, sample("other", "SE")]
     with pytest.raises(ValueError, match="rosters differ"):
         register.bind_register(captured, path, digest)
-    table.rows = [assigned, assigned]
+    table.rows = [site, assigned, assigned]
     with pytest.raises(ValueError, match="rosters differ"):
         register.bind_register(captured, path, digest)
-    table.rows = [assigned]
+    table.rows = [site, assigned]
     provenance["screen_sha256"] = "different"
     Schema.metadata = {b"bijux.source_register": json.dumps(provenance).encode()}
     with pytest.raises(ValueError, match="provenance differs"):

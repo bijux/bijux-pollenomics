@@ -55,7 +55,14 @@ def bind_register(
         != captured.unresolved_inventory_occurrences
     ):
         raise ValueError("Register provenance differs from screen source authority")
-    registered = [row for row in table.to_pylist() if row["entity_kind"] == "sample"]
+    rows = table.to_pylist()
+    sites = {row["site_id"]: row for row in rows if row["entity_kind"] == "site"}
+    if any(
+        site_id not in sites or sites[site_id]["source_name"] != name
+        for site_id, name in captured.site_names.items()
+    ):
+        raise ValueError("Register site name differs from source")
+    registered = [row for row in rows if row["entity_kind"] == "sample"]
     assigned = {
         row["sample_id"]: row for row in registered if row["country_code"] == "SE"
     }

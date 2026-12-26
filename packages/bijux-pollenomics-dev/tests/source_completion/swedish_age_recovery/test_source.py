@@ -21,8 +21,16 @@ class Evidence:
     def manifest(self):
         return {"source_snapshot_id": "source-snapshot", "build_id": "build"}
 
-    def rows(self, _surface):
-        return ()
+    def rows(self, surface):
+        class Site:
+            def payload(self):
+                return {
+                    "site_id": "site",
+                    "country_code": "SE",
+                    "source_payload": {"sitename": "Source site"},
+                }
+
+        return (Site(),) if surface == "sites" else ()
 
     def assert_unchanged(self):
         return None
@@ -135,7 +143,9 @@ def test_count_observation_is_retained_and_screen_count_is_reconciled(
 
     class WithObservation(Evidence):
         def rows(self, surface):
-            return (Observation(),) if surface == "observations" else ()
+            return (
+                (Observation(),) if surface == "observations" else super().rows(surface)
+            )
 
     class Accounting:
         status = "count_candidate"
