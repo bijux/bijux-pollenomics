@@ -11,8 +11,6 @@ class _Bindings(ast.NodeVisitor):
         self.names: set[str] = set()
         self.dynamic = False
         self.class_depth = 0
-        self.local_functions: set[str] = set()
-        self.called_names: set[str] = set()
 
     def visit_Name(self, node: ast.Name) -> None:
         if not self.class_depth and isinstance(node.ctx, (ast.Store, ast.Del)):
@@ -21,18 +19,18 @@ class _Bindings(ast.NodeVisitor):
                 self.dynamic = True
 
     def visit_Call(self, node: ast.Call) -> None:
-        if isinstance(node.func, ast.Name):
-            self.called_names.add(node.func.id)
-            if node.func.id in {"exec", "globals", "setattr"}:
-                self.dynamic = True
+        # An initializer-time call may mutate package globals, including via
+        # imported code. Do not execute or guess the callable's effects.
+        self.dynamic = True
         self.generic_visit(node)
 
     def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         if not self.class_depth:
             self.names.add(node.name)
-            self.local_functions.add(node.name)
             if node.name == "__getattr__":
                 self.dynamic = True
+        if node.decorator_list:
+            self.dynamic = True
         for expression in (*node.decorator_list, *node.args.defaults):
             self.visit(expression)
         for default in node.args.kw_defaults:
@@ -65,6 +63,8 @@ class _Bindings(ast.NodeVisitor):
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         if not self.class_depth:
             self.names.add(node.name)
+        if node.decorator_list or node.bases or node.keywords:
+            self.dynamic = True
         for expression in (*node.decorator_list, *node.bases):
             self.visit(expression)
         for keyword in node.keywords:
@@ -126,6 +126,4 @@ def package_bindings(path: Path) -> tuple[frozenset[str], bool]:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     visitor = _Bindings()
     visitor.visit(tree)
-    return frozenset(visitor.names), visitor.dynamic or bool(
-        visitor.local_functions & visitor.called_names
-    )
+    return frozenset(visitor.names), visitor.dynamic
