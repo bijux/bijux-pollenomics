@@ -6,6 +6,11 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    SourceIdentity,
+    UseRequest,
+)
 from bijux_pollenomics_dev.source_completion.swedish_source_use import (
     neotoma_public as module,
 )
@@ -23,7 +28,7 @@ def dataset(identity, count):
         "samples": [
             {
                 "sampleid": identity * 10,
-                "datum": [{"element": "pollen", "value": count}],
+                "datum": [{"element": "pollen", "value": count, "taxonid": 1}],
             }
         ],
     }
@@ -80,11 +85,60 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
         public_responses=public,
     )
-    assert results[1].value == {10: [{"element": "pollen", "value": 12}]}
+    assert results[1].value == {10: [{"element": "pollen", "value": 12, "taxonid": 1}]}
     assert refusals == {
         2: "source_observations_changed",
         3: "source_or_public_capture_unavailable",
     }
+    # A recomputed public capture must not turn a Boolean into native ID 1.
+    mutated_dataset = dataset(1, 12)
+    mutated_dataset["samples"][0]["datum"][0]["taxonid"] = True
+    mutated_body = encode(
+        {"status": "success", "data": [{"site": site(mutated_dataset)}]}
+    )
+    mutated_entries = [
+        dict(entries[0], response_sha256=hashlib.sha256(mutated_body).hexdigest())
+    ]
+    mutated_receipt = encode(
+        {
+            "policy_sha256": hashlib.sha256(policy).hexdigest(),
+            "results": mutated_entries,
+        }
+    )
+    changed, refused = module.materialize_public_observations(
+        Evidence(),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=mutated_receipt,
+        trusted_capture_sha256=hashlib.sha256(mutated_receipt).hexdigest(),
+        public_responses={1: mutated_body},
+    )
+    assert changed == {} and refused == {1: "source_observations_changed"}
+
+    # An explicit reviewer refusal cannot be bypassed by a public licence.
+    source = SourceIdentity(
+        "neotoma:dataset:1", "a" * 64, hashlib.sha256(public[1]).hexdigest()
+    )
+    denial = DecisionRecord(
+        "review-denial",
+        UseRequest(source, "counts", "analysis", "swedish-observation-review"),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied, reasons = module.materialize_public_observations(
+        Evidence(),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        reviewer_records=(denial,),
+    )
+    assert denied == {} and reasons == {1: "review_decision_or_condition_refused"}
+
     with pytest.raises(ValueError, match="trusted pin"):
         module.materialize_public_observations(
             Evidence(),
@@ -103,3 +157,21 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
             trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
             public_responses=public,
         )
+
+
+def test_boolean_dataset_identity_is_not_an_integer_source() -> None:
+    payload = encode({"status": "success", "data": [{"site": site(dataset(True, 1))}]})
+    with pytest.raises(ValueError, match="identity"):
+        module._dataset_response(payload, 1)
+    with pytest.raises(ValueError, match="object"):
+        module._dataset_response(b"[]", 1)
+
+
+def test_exact_decimal_correspondence_preserves_numeric_value_without_boolean_aliasing() -> (
+    None
+):
+    from decimal import Decimal
+
+    assert module._same_native_value({"value": 1}, {"value": Decimal("1.000")})
+    assert not module._same_native_value({"value": 1}, {"value": True})
+    assert not module._same_native_value({"taxonid": 1}, {"taxonid": True})

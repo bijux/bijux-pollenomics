@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from hashlib import sha256
 import json
@@ -13,10 +13,16 @@ from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_datase
     native_dataset,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
-from bijux_pollenomics.evidence.source_use.decisions import SourceIdentity, UseRequest
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    DecisionVerifier,
+    SourceIdentity,
+    UseRequest,
+)
 from bijux_pollenomics.evidence.source_use.materialization import (
     InternalResult,
     MaterializationPlan,
+    SourceUseRefusal,
     materialize_internal,
 )
 from bijux_pollenomics.evidence.source_use.published_license import (
@@ -30,14 +36,20 @@ _PURPOSE = "swedish-observation-review"
 
 def _dataset_response(raw: bytes, identity: int) -> dict[str, Any]:
     body = json.loads(raw, parse_float=Decimal)
-    data = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(body, dict):
+        raise ValueError("Public response is not an object")
+    data = body.get("data")
     if body.get("status") != "success" or not isinstance(data, list) or len(data) != 1:
         raise ValueError("Public response does not contain exactly one dataset")
     item = data[0]
     if not isinstance(item, dict) or not isinstance(item.get("site"), dict):
         raise ValueError("Public response lacks a site")
     dataset = native_dataset(item["site"])
-    if not isinstance(dataset, dict) or dataset.get("datasetid") != identity:
+    if (
+        not isinstance(dataset, dict)
+        or type(dataset.get("datasetid")) is not int
+        or dataset["datasetid"] != identity
+    ):
         raise ValueError("Public response dataset identity differs")
     return dataset
 
@@ -62,6 +74,28 @@ def _samples(dataset: Mapping[str, Any]) -> dict[int, list[Any]]:
     return result
 
 
+def _same_native_value(left: Any, right: Any) -> bool:
+    """Compare exact JSON values without Boolean/integer aliasing."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is bool and type(right) is bool and left is right
+    if isinstance(left, (int, Decimal)) or isinstance(right, (int, Decimal)):
+        if not isinstance(left, (int, Decimal)) or not isinstance(
+            right, (int, Decimal)
+        ):
+            return False
+        a, b = Decimal(left), Decimal(right)
+        return a.is_finite() and b.is_finite() and a == b
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            _same_native_value(left[k], right[k]) for k in left
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _same_native_value(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return type(left) is type(right) and left == right
+
+
 def materialize_public_observations(
     evidence: NeotomaEvidence,
     dataset_ids: tuple[int, ...],
@@ -70,6 +104,9 @@ def materialize_public_observations(
     capture_receipt_bytes: bytes,
     trusted_capture_sha256: str,
     public_responses: Mapping[int, bytes],
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
 ) -> tuple[dict[int, InternalResult], dict[int, str]]:
     """Materialize independently corroborated public observations under CC BY.
 
@@ -79,11 +116,14 @@ def materialize_public_observations(
     values are private source-level records, not a composite, map, release,
     terrestrial denominator, or scientific approval. Missing and changed public
     datasets remain refused. Any changed source snapshot or policy needs review.
+    Correspondence verification reads retained custody material before the
+    analytical callback; this is not a guard against every raw-source parse.
     """
     if (
-        not dataset_ids
-        or len(set(dataset_ids)) != len(dataset_ids)
+        not isinstance(dataset_ids, tuple)
+        or not dataset_ids
         or any(type(i) is not int or i <= 0 for i in dataset_ids)
+        or len(set(dataset_ids)) != len(dataset_ids)
     ):
         raise ValueError("A unique native dataset roster is required")
     if sha256(policy_bytes).hexdigest() != _POLICY_SHA256:
@@ -96,7 +136,14 @@ def materialize_public_observations(
     entries = capture.get("results")
     if not isinstance(entries, list):
         raise ValueError("Public capture inventory is missing")
-    by_id = {r.get("dataset_id"): r for r in entries if isinstance(r, dict)}
+    if any(
+        not isinstance(r, dict)
+        or type(r.get("dataset_id")) is not int
+        or r["dataset_id"] <= 0
+        for r in entries
+    ):
+        raise ValueError("Public capture inventory contains invalid identities")
+    by_id = {r["dataset_id"]: r for r in entries}
     if len(by_id) != len(entries):
         raise ValueError("Public capture inventory contains duplicate identities")
     evidence.assert_unchanged()
@@ -105,6 +152,7 @@ def materialize_public_observations(
         not isinstance(snapshot, str)
         or not snapshot.startswith("sha256:")
         or len(snapshot) != 71
+        or any(c not in "0123456789abcdef" for c in snapshot[7:])
     ):
         raise ValueError("Retained source snapshot is invalid")
     retained: dict[int, dict[str, Any]] = {}
@@ -117,7 +165,11 @@ def materialize_public_observations(
         document = json.loads(raw, parse_float=Decimal)
         for row in document["rows"]:
             dataset = native_dataset(row["site"])
-            if isinstance(dataset, dict) and dataset.get("datasetid") in dataset_ids:
+            if (
+                isinstance(dataset, dict)
+                and type(dataset.get("datasetid")) is int
+                and dataset["datasetid"] in dataset_ids
+            ):
                 identity = dataset["datasetid"]
                 if identity in retained:
                     raise ValueError("Retained source has a duplicate dataset")
@@ -151,26 +203,50 @@ def materialize_public_observations(
         try:
             current = _dataset_response(public, identity)
             current_samples = _samples(current)
-            if _samples(historic) != current_samples:
+            if not _same_native_value(_samples(historic), current_samples):
                 refusals[identity] = "source_observations_changed"
                 continue
-            if current.get("database") != "European Pollen Database" or not current.get(
-                "doi"
+            dois = current.get("doi")
+            if (
+                current.get("database") != "European Pollen Database"
+                or not isinstance(dois, list)
+                or not dois
+                or any(
+                    not isinstance(doi, str)
+                    or not doi.startswith("10.")
+                    or doi != doi.strip()
+                    for doi in dois
+                )
             ):
                 refusals[identity] = "constituent_database_or_doi_unresolved"
                 continue
         except (ValueError, KeyError, TypeError):
             refusals[identity] = "public_or_retained_source_invalid"
             continue
-        results[identity] = _materialize_checked(
-            identity, public, snapshot, trusted_capture_sha256
-        )
+        try:
+            results[identity] = _materialize_checked(
+                identity,
+                public,
+                snapshot,
+                trusted_capture_sha256,
+                tuple(reviewer_records),
+                dict(reviewer_context or {}),
+                verify_reviewer,
+            )
+        except SourceUseRefusal:
+            refusals[identity] = "review_decision_or_condition_refused"
     evidence.assert_unchanged()
     return results, refusals
 
 
 def _materialize_checked(
-    identity: int, public: bytes, snapshot: str, capture_sha256: str
+    identity: int,
+    public: bytes,
+    snapshot: str,
+    capture_sha256: str,
+    reviewer_records: tuple[DecisionRecord, ...],
+    reviewer_context: dict[str, str],
+    verify_reviewer: DecisionVerifier | None,
 ) -> InternalResult:
     source = SourceIdentity(
         f"neotoma:dataset:{identity}",
@@ -196,9 +272,9 @@ def _materialize_checked(
 
     return materialize_internal(
         plan,
-        (),
-        context={"license": "CC-BY-4.0"},
-        verify=None,
+        reviewer_records,
+        context={**reviewer_context, "license": "CC-BY-4.0"},
+        verify=verify_reviewer,
         license_grants=grants,
         verify_license=verify,
         load_source=lambda _source: public,
