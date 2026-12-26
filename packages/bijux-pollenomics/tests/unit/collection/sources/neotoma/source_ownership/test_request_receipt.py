@@ -127,3 +127,30 @@ def test_matching_response_cannot_be_hidden_in_exception_archive():
     ).encode()
     with pytest.raises(ValueError, match="strict archive differs"):
         build_request_receipt(inventory, manifest, responses, rows[:1])
+
+
+def test_v2_archive_writer_requires_inventory_and_marks_explicit_schema(tmp_path):
+    from bijux_pollenomics.collection.sources.neotoma.collection import (
+        write_neotoma_download_archive,
+    )
+
+    row = download_row(201)
+    with pytest.raises(ValueError, match="requires a selected inventory digest"):
+        write_neotoma_download_archive(
+            tmp_path,
+            requested_dataset_ids=[201],
+            downloaded_dataset_ids=[201],
+            download_rows=[row],
+            request_bound=True,
+        )
+    manifest = write_neotoma_download_archive(
+        tmp_path,
+        requested_dataset_ids=[201],
+        downloaded_dataset_ids=[201],
+        download_rows=[row],
+        request_bound=True,
+        selected_inventory_sha256="a" * 64,
+    )
+    result = json.loads(manifest.read_bytes())
+    assert result["request_bound_archive"] == "neotoma-request-bound.v2"
+    assert result["selected_inventory_sha256"] == "a" * 64

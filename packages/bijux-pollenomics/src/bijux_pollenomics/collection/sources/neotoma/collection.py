@@ -260,12 +260,14 @@ def write_neotoma_download_archive(
     rows_per_part: int = NEOTOMA_DOWNLOAD_ROWS_PER_PART,
     writer: OwnedTreeWriter | None = None,
     selected_inventory_sha256: str | None = None,
+    request_bound: bool = False,
 ) -> Path:
     """Write the full Neotoma dataset downloads into a chunked archive directory."""
     return write_neotoma_download_archive_to_dir(
         raw_dir,
         writer=writer,
         selected_inventory_sha256=selected_inventory_sha256,
+        request_bound=request_bound,
         requested_dataset_ids=requested_dataset_ids,
         downloaded_dataset_ids=downloaded_dataset_ids,
         download_rows=download_rows,
