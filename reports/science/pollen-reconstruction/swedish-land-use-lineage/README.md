@@ -43,7 +43,7 @@ comparison support unresolved. A comparison of the local KK10 candidate and
 retained HYDE is therefore unresolved for shared demographic priors; the [Uppåkra archaeological article](../../uppakra-landscape-source.md) is a named
 contextual source whose possible use in HYDE calibration remains unresolved.
 Its archaeological records are not pollen measurements, and permission to
-redistribute its PDF or figures is not established. The local native KK10 candidate
+redistribute its PDF or figures is not established. The locally fingerprinted PANGAEA 871369 native KK10 release
 has not been linked to the paper's slice-specific covariate. A missing source
 relation is never treated as proof that a reference is independent. These
 comparisons remain descriptive or unavailable under their separate source-use
@@ -60,13 +60,7 @@ A restricted source or unqualified derivative is not released by a successful
 lineage check. Each comparison records its common place and time support as
 unestablished; the source-level window labels are not matched-area evidence.
 
-This is a standalone metadata review. It does not enforce its decisions at an
-OpenLand/KK10/HYDE comparison or independent-validation result boundary: no
-applicable governed consumer was established in this review. The existing
-[Swedish pollen-model lineage](../../../../docs/report/countries/sweden/pollen-model-lineage/README.md)
-reports Neotoma versus LandClim reuse risk, a different comparison. Integration
-with the actual comparison owner remains required before this lineage check can
-be claimed to prevent circular validation in that workflow.
+The [temporal-support inventory](../../swedish-landscape-history/temporal-support/README.md) consumes this graph for the 650 published LandClim grid-window requests. Each row retains its source location, window and pollen availability, alongside unresolved LandClim-to-KK10 and LandClim-to-HYDE ancestry. Its independent-validation mode refuses these unresolved relationships, and also requires matched physical and temporal support; no model comparison is admitted merely by this lineage check. The inventory has zero verified untouched validation rows within this 650-request frame, because neither preregistered untouched selection nor matched model support has been established. That is not an assertion that every row was used to train a model. The existing [Swedish pollen-model lineage](../../../../docs/report/countries/sweden/pollen-model-lineage/README.md) addresses Neotoma versus LandClim reuse separately. No OpenLand member or HYDE source is released or incorporated into a numerical comparison here.
 
 Regenerate the account from a complete checkout and locked development
 installation:
@@ -101,7 +95,7 @@ retained bytes, not fresh provider acquisition or original input-row custody.
 
 **Negative or refused result.** No OpenLand member is admitted for public export or as an independent benchmark by this account; no new independent empirical reference is cleared.
 
-**Matched denominator.** The public metadata account covers 25 modeled-window labels and six declared source comparisons, not all European or Swedish source records.
+**Matched denominator.** The public metadata account covers 25 modeled-window labels and eight declared source comparisons, not all European or Swedish source records.
 
 Retained evidence: [lineage account](account.json), [OpenLand intake](../../../../docs/report/source-relations/openland-intake/README.md), [HYDE source account](../../hyde-cropland-source-account.md).
 

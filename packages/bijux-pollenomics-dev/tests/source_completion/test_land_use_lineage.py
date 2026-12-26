@@ -5,6 +5,7 @@ import pytest
 from bijux_pollenomics_dev.source_completion.land_use_lineage import (
     Source,
     assess_lineage,
+    require_claim,
 )
 
 
@@ -19,6 +20,9 @@ def test_indirect_shared_input_is_not_independent() -> None:
     assert result.decision == "dependent"
     assert result.shared == ("pollen", "regional")
     assert result.unresolved == ("openland",)
+    with pytest.raises(ValueError, match="reviewed disjoint"):
+        require_claim(result, independent_validation=True)
+    require_claim(result, independent_validation=False)
 
 
 def test_disconnected_reference_requires_complete_review() -> None:
@@ -31,6 +35,10 @@ def test_disconnected_reference_requires_complete_review() -> None:
             nodes, "pollen", "independent", reference_reviewed=False
         ).decision
         == "unresolved"
+    )
+    require_claim(
+        assess_lineage(nodes, "pollen", "independent", reference_reviewed=True),
+        independent_validation=True,
     )
     assert (
         assess_lineage(nodes, "pollen", "independent", reference_reviewed=True).decision

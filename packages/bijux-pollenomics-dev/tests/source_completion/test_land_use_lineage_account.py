@@ -30,7 +30,7 @@ def test_actual_source_windows_and_comparisons() -> None:
     assert all(
         row["place_support"] and row["time_support"] for row in review["comparisons"]
     )
-    assert "standalone" in review["result_boundary"]
+    assert "temporal-support inventory" in review["result_boundary"]
     assert windows[0]["younger_bp"] == 0 and windows[0]["older_bp"] == 100
     assert all(row["native_kk10_edition_per_slice"] == "unresolved" for row in windows)
     assert all(row["member_use"] == "private_source_review_only" for row in windows)
@@ -70,6 +70,7 @@ def test_duplicate_member_and_mixed_checkout_refuse(
             account.INTAKE / "members.csv",
             account.INTAKE / "doi-lineage.json",
             account.HYDE,
+            account.NATIVE_KK10,
             account.LANDCLIM,
             account.ARCHAEOLOGY,
             account.POLLEN_MODEL_RESULT,

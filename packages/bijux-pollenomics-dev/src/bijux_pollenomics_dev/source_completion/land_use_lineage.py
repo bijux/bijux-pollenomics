@@ -72,3 +72,11 @@ def assess_lineage(
     if unresolved or not reference_reviewed:
         return Assessment("unresolved", (), unresolved)
     return Assessment("disjoint_declared_lineage", (), ())
+
+
+def require_claim(assessment: Assessment, *, independent_validation: bool) -> None:
+    """Withhold independent validation unless the declared ancestry is disjoint."""
+    if type(independent_validation) is not bool:
+        raise ValueError("Claim intent must be explicit")
+    if independent_validation and assessment.decision != "disjoint_declared_lineage":
+        raise ValueError("Independent validation requires reviewed disjoint lineage")

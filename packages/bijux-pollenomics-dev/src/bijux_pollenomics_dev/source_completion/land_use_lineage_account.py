@@ -15,6 +15,9 @@ from . import land_use_lineage as lineage
 
 INTAKE = Path("docs/report/source-relations/openland-intake")
 HYDE = Path("reports/science/hyde-cropland-source-account.md")
+NATIVE_KK10 = Path(
+    "reports/science/swedish-landscape-history/kk10-native/native-receipt.json"
+)
 LANDCLIM = Path("data/landclim/raw/landclim_sources.json")
 ARCHAEOLOGY = Path("reports/science/uppakra-landscape-source.md")
 AUTHORITY = Path(
@@ -69,9 +72,9 @@ SOURCE_CONTEXT = {
         "evidence": "docs/report/source-relations/openland-intake/doi-lineage.md",
     },
     "local_native_kk10": {
-        "edition": "locally retained native candidate; source binding and intended use not accepted",
-        "scope": "European model grid; temporal and coastal-denominator qualification pending",
-        "evidence": "https://github.com/bijux/bijux-pollenomics/issues/2186",
+        "edition": "PANGAEA 871369 original KK10 scenario; locally fingerprinted source",
+        "scope": "Global native grid, annual point labels 8000–100 BP; coastal geometry and interval meaning unresolved",
+        "evidence": "reports/science/swedish-landscape-history/kk10-native/native-receipt.json",
     },
     "hyde_retained": {
         "edition": "retained HYDE sources; release and rights reconciliation pending",
@@ -107,6 +110,14 @@ NEXT_EVIDENCE = {
         "hyde_retained",
     ): "Obtain release-specific demographic and historical source inventories.",
     (
+        "landclim_937075",
+        "local_native_kk10",
+    ): "Resolve input ancestry and matched physical and temporal support.",
+    (
+        "landclim_937075",
+        "hyde_retained",
+    ): "Qualify HYDE release, source ancestry and matched support.",
+    (
         "hyde_retained",
         "uppakra_archaeological_article",
     ): "Identify reference accessions and verify whether they informed HYDE calibration.",
@@ -127,6 +138,7 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
         INTAKE / "members.csv",
         INTAKE / "doi-lineage.json",
         HYDE,
+        NATIVE_KK10,
         LANDCLIM,
         ARCHAEOLOGY,
         POLLEN_MODEL_RESULT,
@@ -147,6 +159,12 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
     if Path(__file__).resolve() != (root / ACCOUNT_OWNER).resolve():
         raise ValueError("Loaded account owner differs from selected checkout")
     report = json.loads((root / INTAKE / "report.json").read_bytes())
+    native = json.loads((root / NATIVE_KK10).read_bytes())
+    if (
+        native["source"]["sha256"]
+        != "88f1fc02479286df18cc5eb9273bcd335120ebe4714a8f6ce77aa22665ee6bef"
+    ):
+        raise ValueError("Native KK10 source identity differs")
     if (
         report.get("schema_version") != "openland-member-intake.v1"
         or report.get("modeled_source_member_count") != 25
@@ -229,6 +247,8 @@ def review(root: Path) -> dict[str, Any]:
         ("openland_2022", "paper_standard_kk10"),
         ("openland_2022", "landclim_937075"),
         ("openland_2022", "local_native_kk10"),
+        ("landclim_937075", "local_native_kk10"),
+        ("landclim_937075", "hyde_retained"),
         ("local_native_kk10", "hyde_retained"),
         ("hyde_retained", "uppakra_archaeological_article"),
     )
@@ -267,7 +287,7 @@ def review(root: Path) -> dict[str, Any]:
         "comparisons": comparisons,
         "openland_windows": windows,
         "rights": "public account metadata only; OpenLand members remain private-source-review only",
-        "result_boundary": "standalone lineage account; no governed OpenLand/KK10/HYDE comparison consumer has been established or guarded by this account",
+        "result_boundary": "the temporal-support inventory withholds independent validation for unresolved LandClim versus KK10 or HYDE ancestry; common physical and temporal support is not established",
         "existing_pollen_model_boundary": "separate maintained Neotoma-versus-LandClim report; not an OpenLand or HYDE validation decision",
         "limitations": [
             "DOI succession does not establish shared source rows",
