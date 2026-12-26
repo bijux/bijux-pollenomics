@@ -7,18 +7,17 @@ from dataclasses import asdict
 from fractions import Fraction
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import subprocess
-import tempfile
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
-from bijux_pollenomics.core.filesystem import read_regular_file
-from bijux_pollenomics.core.owned_tree import publish_new_output_tree
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
 
+from ...ci.report_rebuild.artifact_paths import require_absent_artifact_output
+from ...ci.report_rebuild.contracts import ReportRebuildError
 from ..landclim_cereal_screen.source import EDGES
 from .capture import capture_signed_frame
 from .joint_scenario import source_scenario
@@ -49,37 +48,33 @@ def public_responses(directory: Path) -> dict[int, bytes]:
 
 
 def publish_bundle(repository: Path, output: Path, files: dict[str, bytes]) -> None:
-    """Atomically publish private files into a new repository artifact tree."""
+    """Write private files into a new descriptor-bound repository artifact tree."""
     root = repository.resolve(strict=True)
-    artifacts = root / "artifacts"
-    if artifacts.is_symlink() or not artifacts.is_dir():
-        raise ValueError("Repository artifacts must be an ordinary directory")
-    artifacts = artifacts.resolve(strict=True)
     target = output if output.is_absolute() else root / output
-    parent = target.parent.resolve(strict=True)
-    if (
-        not parent.is_relative_to(artifacts)
-        or not target.name
-        or target.name in {".", ".."}
-    ):
-        raise ValueError("Private output must be inside repository artifacts")
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(target)
+    try:
+        target = require_absent_artifact_output(root, target)
+    except ReportRebuildError as error:
+        raise ValueError(
+            "Private output must be inside repository artifacts"
+        ) from error
     if not files or any(
         Path(name).name != name or name in {".", ".."} or not isinstance(value, bytes)
         for name, value in files.items()
     ):
         raise ValueError("Private output names and bytes are invalid")
-    staging = Path(tempfile.mkdtemp(prefix=f".{target.name}.", dir=parent))
-    os.chmod(staging, 0o700)
-    for name, content in files.items():
-        path = staging / name
-        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(content)
-            handle.flush()
-            os.fsync(handle.fileno())
-    publish_new_output_tree(
-        final_output_root=parent / target.name, staging_output_root=staging
-    )
+    parent = target.parent.stat(follow_symlinks=False)
+    with OwnedTreeWriter(
+        target,
+        max_bytes=max(1, sum(map(len, files.values()))),
+        max_files=len(files),
+        private=True,
+        expected_parent=(parent.st_dev, parent.st_ino),
+    ) as writer:
+        for name, content in files.items():
+            writer.write_bytes(name, content)
+        writer.validate_publication_attachment(target)
 
 
 def deliver(
