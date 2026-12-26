@@ -64,6 +64,7 @@ def projection_configuration(
         "boundary_proximity_repair_allowed": False,
         "emitted_country_decision_statuses": ["assigned"],
         "cell_geometry": "unclipped_one_degree_square_around_source_center",
+        "output_identity": "distinct_source_centers_require_distinct_binary64_centers_and_polygons",
         "chronological_order": "oldest_interval_to_present",
         "source_spatial_interpolation_retained": True,
         "added_spatial_interpolation": False,
@@ -113,6 +114,8 @@ def project_nordic_modeled_land_cover(
     )
     if not ordered_cells:
         raise IntakeRefusal("open_land_projection_empty", "no admitted source rows")
+
+    _validate_projected_identity(ordered_cells)
 
     decisions: dict[tuple[Decimal, Decimal], CountryAttributionDecision] = {}
     coordinate_slices: dict[tuple[Decimal, Decimal], list[int]] = defaultdict(list)
@@ -208,6 +211,28 @@ def project_nordic_modeled_land_cover(
         country_decisions=country_decisions,
         reconciliation=reconciliation,
     )
+
+
+def _validate_projected_identity(cells: Iterable[ModeledLandCoverCell]) -> None:
+    """Reject distinct source centers that binary64 output cannot distinguish."""
+    centers: dict[tuple[float, ...], tuple[Decimal, Decimal]] = {}
+    polygons: dict[tuple[float, ...], tuple[Decimal, Decimal]] = {}
+    for cell in cells:
+        source = (cell.longitude_claim, cell.latitude_claim)
+        center = (float(source[0]), float(source[1]))
+        polygon = (
+            float(source[0] - _HALF_CELL),
+            float(source[0] + _HALF_CELL),
+            float(source[1] - _HALF_CELL),
+            float(source[1] + _HALF_CELL),
+        )
+        for index, emitted, reason in (
+            (centers, center, "open_land_projected_center_collision"),
+            (polygons, polygon, "open_land_projected_geometry_collision"),
+        ):
+            previous = index.setdefault(emitted, source)
+            if previous != source:
+                raise IntakeRefusal(reason, f"{previous!s} and {source!s}")
 
 
 def _feature(
