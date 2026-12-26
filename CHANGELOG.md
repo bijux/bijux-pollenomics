@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2262](https://github.com/bijux/bijux-pollenomics/pull/2262) — Neotoma refresh and compact state integrity
+
+- Address [#1533](https://github.com/bijux/bijux-pollenomics/issues/1533) by preserving missing, null and invalid baseline states in refresh decisions and review artifacts.
+- Reconcile compact count-availability markers with recomputed source counts; preserve unavailable counts and baseline drift refusals.
+
 ### [#2261](https://github.com/bijux/bijux-pollenomics/pull/2261) — Neotoma chronology membership and ownership
 
 - Reconcile source chronology populations and default identities, preserving conflicts and unavailable source evidence.
