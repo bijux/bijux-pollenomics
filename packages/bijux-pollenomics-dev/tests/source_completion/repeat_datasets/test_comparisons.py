@@ -125,3 +125,21 @@ def test_source_window_has_declared_half_open_boundaries(boundary: int) -> None:
     record.ages["first:1"][0]["source_age_value"] = boundary
     selected = literal_window_samples(record, "chronology:a", 0, 350)
     assert ("first:1" in selected) is (boundary == 0)
+
+
+def test_blocked_count_use_is_unassessed_instead_of_zero_matching_vectors() -> None:
+    first, second = profile("first"), profile("second")
+    first.dataset["count_use_status"] = "blocked"
+    pair = compare_pair(first, second)
+    assert pair["matching_pollen_vectors_at_shared_depth"] is None
+    assert pair["count_vector_comparison_status"] == "source_use_blocked"
+    assert all(row["literal_pollen_vectors_equal"] is None for row in pair["horizons"])
+
+
+def test_blocked_age_use_does_not_block_an_allowed_count_comparison() -> None:
+    first, second = profile("first"), profile("second")
+    first.dataset["chronology_use_status"] = "blocked"
+    pair = compare_pair(first, second)
+    assert pair["matching_pollen_vectors_at_shared_depth"] == 2
+    assert pair["age_claim_comparison_status"] == "source_use_blocked"
+    assert all(row["literal_age_claims_equal"] is None for row in pair["horizons"])

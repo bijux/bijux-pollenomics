@@ -47,6 +47,14 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         first.dataset["collection_unit_id"] == second.dataset["collection_unit_id"]
     )
     unit_status = depth_unit_status(first, second)
+    count_permitted = all(
+        record.dataset.get("count_use_status") != "blocked"
+        for record in (first, second)
+    )
+    ages_permitted = all(
+        record.dataset.get("chronology_use_status") != "blocked"
+        for record in (first, second)
+    )
     horizons = []
     for depth in shared:
         left, right = first_depths[depth], second_depths[depth]
@@ -54,7 +62,7 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         pollen_equal = None
         measurements_equal = None
         ages_equal = None
-        if unique:
+        if unique and count_permitted:
             left_pollen = first.vector(left[0], pollen_only=True)
             right_pollen = second.vector(right[0], pollen_only=True)
             pollen_equal = (
@@ -63,6 +71,7 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
             measurements_equal = first.vector(
                 left[0], pollen_only=False
             ) == second.vector(right[0], pollen_only=False)
+        if unique and ages_permitted:
             ages_equal = first.age_claims(left[0]) == second.age_claims(right[0])
         horizons.append(
             {
@@ -76,7 +85,11 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
                 "physical_horizon_identity": "not_established",
             }
         )
-    matches = sum(row["literal_pollen_vectors_equal"] is True for row in horizons)
+    matches = (
+        sum(row["literal_pollen_vectors_equal"] is True for row in horizons)
+        if count_permitted
+        else None
+    )
     total_samples = len(first.samples) + len(second.samples)
     complete_parallel = (
         same_unit
@@ -98,6 +111,12 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         "retained_sample_ids": total_samples,
         "shared_reported_depths": len(shared),
         "matching_pollen_vectors_at_shared_depth": matches,
+        "count_vector_comparison_status": "permitted"
+        if count_permitted
+        else "source_use_blocked",
+        "age_claim_comparison_status": "permitted"
+        if ages_permitted
+        else "source_use_blocked",
         "decision": "parallel_measurements_single_representation_per_pool"
         if complete_parallel
         else "distinct_units_keep_separate"
@@ -126,6 +145,9 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
                         "colldate",
                     )
                 },
+                "collection_unit_metadata_status": record.dataset.get(
+                    "collection_unit_metadata_status", "source_fields_supplied"
+                ),
                 "preparation_aliquot_transcription_status": "not_established_by_method_metadata",
             }
             for record in (first, second)

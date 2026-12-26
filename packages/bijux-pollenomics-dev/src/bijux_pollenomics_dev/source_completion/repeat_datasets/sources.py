@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
+from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
@@ -13,27 +15,17 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.evidence.source_custody import checked_directory
+from bijux_pollenomics.evidence.source_use.materialization import InternalResult
 
+from ..pollen_count_balance.access import CountAccess
+from ..pollen_count_balance.native import native_tokens, observation_token
+from ..swedish_recent_ages.authorized_claims import (
+    reconcile_authorized_claims,
+)
+from .access import PURPOSE, checked_projection
 from .comparisons import compare_sites, literal_window_samples, matching_vector_leads
+from .metadata import bind_permitted_metadata
 from .records import dataset_records, same_owner, unique_rows
-
-
-def bind_collection_metadata(
-    datasets: list[dict[str, Any]], units: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
-    """Attach method metadata through the exact native collection-unit owner."""
-    unit_index = unique_rows(units, "collection_unit_id")
-    if set(unit_index) != {row["collection_unit_id"] for row in datasets}:
-        raise ValueError("Repeat collection-unit source roster differs")
-    output = []
-    for dataset in datasets:
-        unit = unit_index[dataset["collection_unit_id"]]
-        if any(
-            unit.get(key) != dataset.get(key) for key in ("site_id", "country_code")
-        ):
-            raise ValueError("Repeat collection-unit owner differs")
-        output.append(dict(dataset, collection_unit_metadata=unit["source_payload"]))
-    return output
 
 
 def reconcile_registered_records(
@@ -59,7 +51,14 @@ def reconcile_registered_records(
     return native_samples
 
 
-def collect(repository: Path, register: Path, register_sha256: str) -> dict[str, Any]:
+def collect(
+    repository: Path,
+    register: Path,
+    register_sha256: str,
+    *,
+    source_use: CountAccess,
+    chronology_use: Mapping[int, InternalResult],
+) -> dict[str, Any]:
     """Compare every multi-dataset assigned Swedish source site, retaining unknowns."""
     import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
     import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
@@ -103,25 +102,96 @@ def collect(repository: Path, register: Path, register_sha256: str) -> dict[str,
         != support["provenance"]["relational_manifest_sha256"]
     ):
         raise ValueError("Repeat comparison and register source editions differ")
+    if source_use.purpose != PURPOSE:
+        raise ValueError("Repeat source-use purpose differs")
+    expected_sources = {int(key.rsplit(":", 1)[1]) for key in selected}
+    if (
+        set(source_use.permitted) & set(source_use.refusals)
+        or set(source_use.permitted) | set(source_use.refusals) != expected_sources
+        or not set(source_use.metadata) <= expected_sources
+        or not set(chronology_use) <= expected_sources
+    ):
+        raise ValueError("Repeat source-use outcomes differ from the selected roster")
+    source_use.assert_unchanged()
+    snapshot = evidence.manifest()["source_snapshot_id"]
+    granted_counts: dict[str, dict[Any, Any]] = {}
+    granted_metadata: dict[str, dict[Any, Any]] = {}
+    granted_ages: dict[str, dict[Any, Any]] = {}
+    for key in selected:
+        identity = int(key.removeprefix("neotoma:dataset:"))
+        for results, destination, classes in (
+            (source_use.permitted, granted_counts, ("counts",)),
+            (source_use.metadata, granted_metadata, ("metadata",)),
+            (chronology_use, granted_ages, ("chronology", "metadata")),
+        ):
+            if identity in results:
+                destination[key] = checked_projection(
+                    results[identity],
+                    native_key=key,
+                    snapshot=snapshot,
+                    data_classes=classes,
+                )
     surfaces = {}
     for surface in ("datasets", "samples", "observations", "age_claims"):
         rows = []
         for source in evidence.rows(surface):
             row = source.payload()
             if row.get("dataset_id") in selected:
+                if (
+                    surface == "observations"
+                    and row["dataset_id"] not in granted_counts
+                ):
+                    continue
+                if surface == "age_claims" and row["dataset_id"] not in granted_ages:
+                    continue
                 rows.append(dict(row, source_locator=source.locator()))
         surfaces[surface] = rows
     native_samples = reconcile_registered_records(
         selected, expected_samples, surfaces["datasets"], surfaces["samples"]
     )
-    selected_units = {row["collection_unit_id"] for row in selected.values()}
-    units = []
-    for source in evidence.rows("collection_units"):
-        row = source.payload()
-        if row["collection_unit_id"] in selected_units:
-            units.append(row)
+    for key, value in granted_counts.items():
+        expected = {
+            int(row["sample_id"].removeprefix("neotoma:sample:"))
+            for row in native_samples.values()
+            if row["dataset_id"] == key
+        }
+        if value.keys() != expected:
+            raise ValueError(
+                "Guarded count and registered repeat sample rosters differ"
+            )
+    tokens = (
+        native_tokens(
+            evidence,
+            {
+                key: row
+                for key, row in native_samples.items()
+                if row["dataset_id"] in granted_counts
+            },
+        )
+        if granted_counts
+        else {}
+    )
+    seen: set[str] = set()
+    for observation in surfaces["observations"]:
+        token = observation_token(observation, tokens, seen)
+        observation["source_value_token"] = token["numeric_token"]
+    if seen != tokens.keys():
+        raise ValueError("Repeat measurements do not cover native occurrences")
+    for key, value in granted_ages.items():
+        reconcile_authorized_claims(
+            value, [row for row in surfaces["age_claims"] if row["dataset_id"] == key]
+        )
+    bind_permitted_metadata(surfaces["datasets"], surfaces["samples"], granted_metadata)
+    for dataset in surfaces["datasets"]:
+        key = dataset["dataset_id"]
+        dataset["count_use_status"] = (
+            "permitted" if key in granted_counts else "blocked"
+        )
+        dataset["chronology_use_status"] = (
+            "permitted" if key in granted_ages else "blocked"
+        )
     records = dataset_records(
-        bind_collection_metadata(surfaces["datasets"], units),
+        surfaces["datasets"],
         surfaces["samples"],
         surfaces["observations"],
         surfaces["age_claims"],
@@ -143,6 +213,7 @@ def collect(repository: Path, register: Path, register_sha256: str) -> dict[str,
         for model in sorted(set(by_dataset[key]))
     ]
     evidence.assert_unchanged()
+    source_use.assert_unchanged()
     if read_regular_file(register, max_bytes=16_000_000) != raw:
         raise ValueError("Register changed during repeat comparison")
     return {
@@ -169,6 +240,12 @@ def collect(repository: Path, register: Path, register_sha256: str) -> dict[str,
         "selected_sites": sorted(sites),
         "selected_datasets": sorted(selected),
         "selected_samples": len(expected_samples),
+        "comparison_support": {
+            "count_datasets": sorted(granted_counts),
+            "metadata_datasets": sorted(granted_metadata),
+            "chronology_datasets": sorted(granted_ages),
+            "scope": "Only evaluated source projections enter comparisons; blocked classes remain unassessed, never zero observations.",
+        },
         "selected_sample_ids_sha256": hashlib.sha256(
             json.dumps(sorted(expected_samples), separators=(",", ":")).encode()
         ).hexdigest(),
@@ -177,6 +254,11 @@ def collect(repository: Path, register: Path, register_sha256: str) -> dict[str,
         "native_inputs": evidence.input_records(),
         "owner_evidence_status": evidence.owner_evidence_status,
         "scope": "Every registered assigned-SE site with multiple source datasets; other and country-unresolved register entities remain outside this comparison, not scientifically excluded.",
-        "rights": "private_source_review_only; analytical_and_redistribution_permissions_not_established",
+        "source_use": source_use.receipt(),
+        "chronology_authorities": {
+            str(key): [asdict(authority) for authority in result.authorities]
+            for key, result in chronology_use.items()
+        },
+        "rights": "evaluated_per_source_private_analysis_derivative_and_internal_export; no_public_release_or_scientific_admission",
         "scientific_admission": "No source row, physical core, chronology, model input or independent event is admitted by this comparison.",
     }

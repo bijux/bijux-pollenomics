@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics_dev.source_completion.repeat_datasets.sources import (
-    bind_collection_metadata,
     reconcile_registered_records,
 )
 
@@ -66,25 +65,6 @@ def test_native_owner_reassignment_is_refused(group: int, key: str) -> None:
         reconcile_registered_records(
             registered_datasets, registered_samples, datasets, samples
         )
-
-
-def test_collection_method_metadata_keeps_the_native_owner() -> None:
-    _, _, datasets, _ = inputs()
-    unit = {
-        "site_id": "site:a",
-        "collection_unit_id": "unit:a",
-        "country_code": "SE",
-        "source_payload": {"collectiondevice": "source device"},
-    }
-    assert (
-        bind_collection_metadata(datasets, [unit])[0]["collection_unit_metadata"]
-        == unit["source_payload"]
-    )
-    unit["site_id"] = "different-site"
-    with pytest.raises(ValueError, match="owner differs"):
-        bind_collection_metadata(datasets, [unit])
-    with pytest.raises(ValueError, match="roster differs"):
-        bind_collection_metadata(datasets, [])
 
 
 def test_duplicate_source_sample_cannot_inflate_support() -> None:
