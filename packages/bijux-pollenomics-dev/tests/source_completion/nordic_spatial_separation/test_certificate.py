@@ -156,6 +156,28 @@ def test_selected_owner_bytes_are_pinned(
         _snapshots(root)
 
 
+def test_current_direct_pollen_producer_bytes_are_pinned(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A changed current producer cannot inherit a previous source receipt."""
+    from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
+        DEV,
+        _snapshots,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    target = (root / DEV / "nordic_direct_pollen.py").resolve()
+    original = Path.read_bytes
+
+    def changed(path: Path) -> bytes:
+        value = original(path)
+        return value + b"\n" if path.resolve() == target else value
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    with pytest.raises(ValueError, match="producer changed"):
+        _snapshots(root)
+
+
 def test_alternate_loaded_owner_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     """Reject a loaded fold owner from outside the selected checkout."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
