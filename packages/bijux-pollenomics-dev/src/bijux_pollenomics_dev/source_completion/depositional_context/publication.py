@@ -79,6 +79,7 @@ def publication_roles(rows: list[dict[str, Any]]) -> tuple[ContextRole, ...]:
                         literal=values.get(column),
                         source_period=headers["2"][column],
                         vocabulary="landclim_i_window",
+                        owner_id=identity,
                     )
                 )
         elif edition in {"937075", "900966"}:

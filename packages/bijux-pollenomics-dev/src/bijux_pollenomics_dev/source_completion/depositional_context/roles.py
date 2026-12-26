@@ -44,6 +44,7 @@ class ContextRole:
     context_class: str
     review_route: str
     country_status: str
+    source_context_owner_id: str
     source_period: str | None = None
     inventory_role: str = "retain_without_model_filter"
     dated_regime_status: str = "not_established"
@@ -67,6 +68,7 @@ def context_role(
     country_status: str,
     source_period: str | None = None,
     vocabulary: str = "literal",
+    owner_id: str | None = None,
 ) -> ContextRole:
     """Route literal context for review while withholding time and geometry.
 
@@ -81,6 +83,8 @@ def context_role(
         raise ValueError("Context source identity and country posture are required")
     if literal is not None and not isinstance(literal, str):
         raise ValueError("Literal depositional context must be text or null")
+    if owner_id is not None and (not isinstance(owner_id, str) or not owner_id.strip()):
+        raise ValueError("Context owner identity must be nonempty text")
     if vocabulary not in {"literal", "landclim_i_window"}:
         raise ValueError("Unknown context source vocabulary")
     if source_period is not None and (
@@ -106,6 +110,7 @@ def context_role(
         context_class=category,
         review_route=_ROUTES[category],
         country_status=country_status,
+        source_context_owner_id=record_id if owner_id is None else owner_id,
         source_period=source_period,
         dated_regime_status="source_window_label_only"
         if source_period
