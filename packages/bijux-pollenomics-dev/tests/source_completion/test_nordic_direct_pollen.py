@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import (
     _is_direct_pollen_count,
+    _screened_age_selection,
     _select_comparable_age,
     _site_coordinate,
 )
@@ -166,3 +167,47 @@ def test_default_choice_refuses_false_only_and_malformed_single_claim() -> None:
     assert _select_comparable_age([first], chronologies) == first
     chronologies["first"]["source_is_default_assertion"] = "false"
     assert _select_comparable_age([first], chronologies) is None
+
+
+def test_screen_owned_age_selection_preserves_foreign_and_refusal_dispositions() -> (
+    None
+):
+    first = {"chronology_claim_id": "claim:1", "chronology_id": "first"}
+    foreign = {"chronology_claim_id": "claim:foreign", "chronology_id": "foreign"}
+    model = {
+        "first": {
+            "source_is_default_assertion": True,
+            "source_payload": {"chronology": {"isdefault": True}},
+        }
+    }
+    selected, refusal, nonowned = _screened_age_selection(
+        "sample:1", [foreign, first], ["claim:1"], model, frozenset()
+    )
+    assert selected == first and refusal is None and nonowned == ["claim:foreign"]
+    selected, refusal, _ = _screened_age_selection(
+        "sample:1",
+        [first, {"chronology_id": "foreign"}],
+        ["claim:1"],
+        model,
+        frozenset(),
+    )
+    assert selected is None
+    assert refusal == {
+        "sample_id": "sample:1",
+        "reason": "missing_or_duplicate_chronology_claim_identity",
+        "claim_ids": ["claim:1"],
+        "unidentified_claim_count": 1,
+    }
+    selected, refusal, _ = _screened_age_selection(
+        "sample:1", [first], ["claim:1"], model, frozenset({"first"})
+    )
+    assert selected is None and refusal is not None
+    assert refusal["reason"] == "conflicting_source_chronology_model"
+    model["first"]["source_payload"] = {"chronology": {"isdefault": "false"}}
+    selected, refusal, _ = _screened_age_selection(
+        "sample:1", [first], ["claim:1"], model, frozenset()
+    )
+    assert selected is None and refusal is not None
+    assert refusal["reason"] == "malformed_source_chronology_default"
+    with pytest.raises(ValueError, match="Screen-owned"):
+        _screened_age_selection("sample:1", [first], ["missing"], model, frozenset())

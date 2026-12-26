@@ -213,37 +213,94 @@ def _source_default_state(model: dict[str, Any]) -> str:
     return native
 
 
-def _select_comparable_age(
-    claims: list[dict[str, Any]], chronologies: dict[str, dict[str, Any]]
-) -> dict[str, Any] | None:
-    """Select the sole comparable age or a unique source-flagged default."""
+def _assess_comparable_age(
+    claims: list[dict[str, Any]],
+    chronologies: dict[str, dict[str, Any]],
+    conflicting_models: frozenset[str] = frozenset(),
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Select a source-qualified age or retain the reason for refusal."""
     if not claims:
-        return None
+        return None, "no_owned_comparable_age"
     identities = [claim.get("chronology_claim_id") for claim in claims]
     if any(not isinstance(key, str) or not key for key in identities) or len(
         set(identities)
     ) != len(identities):
-        return None
+        return None, "missing_or_duplicate_chronology_claim_identity"
     states = []
     for claim in claims:
         model_id = claim.get("chronology_id")
         model = chronologies.get(model_id) if isinstance(model_id, str) else None
         if model is None:
-            return None
+            return None, "source_chronology_model_unavailable"
+        if model_id in conflicting_models:
+            return None, "conflicting_source_chronology_model"
         state = _source_default_state(model)
-        if state in {"malformed", "inconsistent"}:
-            return None
+        if state == "malformed":
+            return None, "malformed_source_chronology_default"
+        if state == "inconsistent":
+            return None, "inconsistent_source_chronology_default"
         states.append(state)
     if len(claims) == 1:
-        return claims[0]
+        return claims[0], None
     if "unrecorded" in states:
-        return None
+        return None, "unrecorded_source_chronology_default"
     flagged = [
         claim
         for claim, state in zip(claims, states, strict=True)
         if state == "asserted"
     ]
-    return flagged[0] if len(flagged) == 1 else None
+    if len(flagged) != 1:
+        return None, "multiple_comparable_ages_without_one_source_default"
+    return flagged[0], None
+
+
+def _select_comparable_age(
+    claims: list[dict[str, Any]], chronologies: dict[str, dict[str, Any]]
+) -> dict[str, Any] | None:
+    """Select the sole comparable age or a unique source-flagged default."""
+    return _assess_comparable_age(claims, chronologies)[0]
+
+
+def _screened_age_selection(
+    sample_id: str,
+    claims: list[dict[str, Any]],
+    owned_ids: list[str],
+    chronologies: dict[str, dict[str, Any]],
+    conflicting_models: frozenset[str],
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, list[str]]:
+    """Select only screen-owned claims and expose every nonowned claim ID."""
+    identities = [claim.get("chronology_claim_id") for claim in claims]
+    valid_ids = [value for value in identities if isinstance(value, str) and value]
+    reason = None
+    if len(valid_ids) != len(identities) or len(set(valid_ids)) != len(valid_ids):
+        reason = "missing_or_duplicate_chronology_claim_identity"
+    if (
+        any(not isinstance(key, str) or not key for key in owned_ids)
+        or len(set(owned_ids)) != len(owned_ids)
+        or not set(owned_ids).issubset(valid_ids)
+    ):
+        raise ValueError("Screen-owned chronology claim identities differ")
+    owned_set = set(owned_ids)
+    nonowned = sorted(key for key in valid_ids if key not in owned_set)
+    eligible = [
+        claim for claim in claims if claim.get("chronology_claim_id") in owned_set
+    ]
+    if reason is None:
+        selected, reason = _assess_comparable_age(
+            eligible, chronologies, conflicting_models
+        )
+    else:
+        selected = None
+    if reason is None:
+        return selected, None, nonowned
+    refusal: dict[str, Any] = {
+        "sample_id": sample_id,
+        "reason": reason,
+        "claim_ids": sorted(valid_ids),
+    }
+    if len(valid_ids) != len(identities):
+        refusal["unidentified_claim_count"] = len(identities) - len(valid_ids)
+    return None, refusal, nonowned
 
 
 def _site_coordinate(geography: str) -> SiteCoordinate:
@@ -458,12 +515,28 @@ def _neotoma_candidates(
     sites = surface_rows("sites")
     ages = surface_rows("age_claims")
     chronologies = surface_rows("chronologies")
+    conflicts = surface_rows("conflicts")
     observations = surface_rows("observations")
     screen = inspect_neotoma_lra_pollen_screen(
         raw_root=raw_root,
         normalized_root=relational_root,
     ).as_dict()
     screened_candidates = set(screen["candidate_sample_ids"])
+    decisions = {row["sample_id"]: row for row in screen["sample_decisions"]}
+    if len(decisions) != len(screen["sample_decisions"]):
+        raise ValueError("Source screen sample decisions repeat")
+    conflicting_models = frozenset(
+        row["subject_id"]
+        for row in conflicts
+        if row.get("conflict_kind") == "chronology_payload_conflict"
+        and isinstance(row.get("subject_id"), str)
+    )
+    if any(
+        row.get("conflict_kind") == "chronology_payload_conflict"
+        and not isinstance(row.get("subject_id"), str)
+        for row in conflicts
+    ):
+        raise ValueError("Source chronology conflict lacks an identity")
     age_by_sample: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for age_claim in ages:
         if (
@@ -501,23 +574,28 @@ def _neotoma_candidates(
         )
         selected_country_sample_ids: list[str] = []
         excluded_age_claims: list[dict[str, Any]] = []
+        nonowned_age_claims: list[dict[str, Any]] = []
         site_records: dict[str, dict[str, Any]] = {}
         for sample_id in country_sample_ids:
             claims = age_by_sample[sample_id]
             if not claims:
                 raise ValueError(f"screen candidate has no comparable age: {sample_id}")
-            claim = _select_comparable_age(claims, chronology_by_id)
-            if claim is None:
-                excluded_age_claims.append(
-                    {
-                        "sample_id": sample_id,
-                        "reason": "multiple_comparable_ages_without_one_source_default",
-                        "claim_ids": sorted(
-                            claim["chronology_claim_id"] for claim in claims
-                        ),
-                    }
+            claim, refusal, nonowned = _screened_age_selection(
+                sample_id,
+                claims,
+                decisions[sample_id]["owned_comparable_age_claim_ids"],
+                chronology_by_id,
+                conflicting_models,
+            )
+            if nonowned:
+                nonowned_age_claims.append(
+                    {"sample_id": sample_id, "claim_ids": nonowned}
                 )
+            if refusal is not None:
+                excluded_age_claims.append(refusal)
                 continue
+            if claim is None:
+                raise ValueError("Source age selection omitted its refusal")
             selected_country_sample_ids.append(sample_id)
             selected_age_claims_by_sample[sample_id] = claim["chronology_claim_id"]
             age_type = claim["source_age_type"]
@@ -637,6 +715,10 @@ def _neotoma_candidates(
             },
             "sites": metadata_sites,
         }
+        if nonowned_age_claims:
+            target_metadata[country]["nonowned_comparable_age_claims"] = (
+                nonowned_age_claims
+            )
 
     # Populate only the profiles that can be used as training data. Target
     # outcomes are read again after prediction files are frozen.
