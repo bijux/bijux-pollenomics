@@ -20,6 +20,7 @@ def transfer_comparison(
 ) -> dict[str, Any]:
     """Replay locked source-default membership without approving the model.
 
+    The caller must obtain scoped source-use authority before supplying ages.
     Signed leads retain date conflicts and missing dates; they are not added to
     the historical window or counted as LRA-admitted observations.
     """

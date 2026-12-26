@@ -28,8 +28,9 @@ def review_signed_claims(
 ) -> dict[str, Any]:
     """Account for source claims and screen status without selecting a model.
 
-    The caller must independently validate the source and screen custody. This
-    function checks correspondence within the supplied Swedish frame only.
+    The caller must validate source and screen custody and obtain scoped source
+    use authority before providing age values. This function checks owner
+    correspondence within the supplied Swedish frame only.
     """
     source = _index(samples, "sample_id")
     screen = _index(decisions, "sample_id")
