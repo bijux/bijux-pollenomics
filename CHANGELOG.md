@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2255](https://github.com/bijux/bijux-pollenomics/pull/2255) — Original KK10 native source qualification
+
+- Inspect the attributed original scenario, its native coordinates and annual labels, with bounded Nordic sample and cross-reader controls.
+- Address [#2186](https://github.com/bijux/bijux-pollenomics/issues/2186); retain unresolved coastal geometry, catalogue wording and reader-dependence limits.
+
 ### [#2254](https://github.com/bijux/bijux-pollenomics/pull/2254) — Swedish modeled-grid and site atlas
 
 - Publish a source-bound, accessible atlas with 25 modeled grid windows, distinct PANGAEA and Neotoma metadata records, review figures and qualified GIS exports.

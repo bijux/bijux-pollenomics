@@ -1,0 +1,23 @@
+{
+  "annual_points": 350,
+  "gdal_version": "3.10.3",
+  "interpretation": "Equal-weight mean of annual point labels; no interpolation or temporal uncertainty model.",
+  "mean_fraction": 0.10730828300345041,
+  "native_center_lon_lat": [
+    18.0416666666667,
+    63.0416666666667
+  ],
+  "native_index": [
+    1836,
+    2376
+  ],
+  "native_owner_sha256": "edf833b8863bf6e191496f77e490cbdca7f8b55ae829b2e44cd0542adca563d3",
+  "packed_sum": 375579,
+  "rasterio_version": "1.4.4",
+  "reader_owner_sha256": "e5430f767f76c6986ae95cad841296c4182490b4ebdce6bc92e00098eed92740",
+  "source_sha256": "88f1fc02479286df18cc5eb9273bcd335120ebe4714a8f6ce77aa22665ee6bef",
+  "window_bp_half_open": [
+    350,
+    700
+  ]
+}
