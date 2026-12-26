@@ -10,7 +10,6 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import (
     optional_source_id,
 )
-
 from bijux_pollenomics.core.text import clean_optional_text
 
 from .models import SourceRow
