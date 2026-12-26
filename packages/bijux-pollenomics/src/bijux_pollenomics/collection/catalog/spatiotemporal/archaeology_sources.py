@@ -2,43 +2,97 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 from ...sources.raa import assess_raa_density_authority
 from .model import SourceSpatiotemporalPostureRecord
-from .records import _dict, _geojson_features, _int, _load_json
+from .records import (
+    _dict,
+    _geojson_features,
+    _int,
+    _read_document,
+    _temporal_observation_posture,
+)
 
 __all__ = []
 
 
 def _build_sead_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
-    review_payload = _load_json(
-        output_root / "sead" / "review" / "temporal_review.json"
+    review = _read_document(output_root / "sead" / "review" / "temporal_review.json")
+    normalized = _read_document(
+        output_root / "sead" / "normalized" / "nordic_environmental_sites.geojson",
+        geojson=True,
     )
-    normalized_payload = _load_json(
-        output_root / "sead" / "normalized" / "nordic_environmental_sites.geojson"
+    temporal = _read_document(
+        output_root / "sead" / "normalized" / "nordic_temporal_evidence.geojson",
+        geojson=True,
     )
-    temporal_payload = _load_json(
-        output_root / "sead" / "normalized" / "nordic_temporal_evidence.geojson"
-    )
+    review_payload = review.payload
     inventory_summary = _dict(review_payload.get("inventory_summary"))
-    feature_count = len(_geojson_features(normalized_payload))
-    temporal_features = _geojson_features(temporal_payload)
-    temporal_feature_count = len(temporal_features)
-    represented_chronology_record_count = sum(
-        _int(_dict(feature.get("properties")).get("record_count", 0))
+    feature_count = (
+        len(_geojson_features(normalized.payload))
+        if normalized.status not in {"missing", "invalid"}
+        else None
+    )
+    temporal_features = _geojson_features(temporal.payload)
+    raw_temporal = temporal.payload.get("features", [])
+    assert isinstance(raw_temporal, list)
+    dispositions = Counter(
+        _temporal_observation_posture(feature) for feature in raw_temporal
+    )
+    temporal_feature_count = (
+        sum(dispositions[status] for status in ("point", "interval"))
+        if temporal.status not in {"missing", "invalid"}
+        else None
+    )
+    record_counts = [
+        _int(_dict(feature.get("properties")).get("record_count"))
         for feature in temporal_features
+        if _temporal_observation_posture(feature) in {"point", "interval"}
+    ]
+    represented_chronology_record_count = (
+        sum(value for value in record_counts if value is not None)
+        if temporal_feature_count is not None
+        and all(value is not None for value in record_counts)
+        else None
+    )
+    relative_count = _int(inventory_summary.get("relative_period_row_count"))
+    unresolved_count = _int(inventory_summary.get("unresolved_site_count"))
+    chronology_count = _int(inventory_summary.get("chronology_record_count"))
+    documents = {"review": review, "normalized": normalized, "temporal": temporal}
+    refused = tuple(
+        f"{name}_{doc.status}"
+        for name, doc in documents.items()
+        if doc.status in {"missing", "invalid"}
+    )
+    if review.status not in {"missing", "invalid"} and any(
+        value is None for value in (relative_count, unresolved_count, chronology_count)
+    ):
+        refused += ("invalid_or_missing_review_count",)
+    if temporal.status not in {"missing", "invalid"} and any(
+        value is None for value in record_counts
+    ):
+        refused += ("invalid_or_missing_record_count",)
+    if dispositions["invalid"]:
+        refused += ("invalid_temporal_record",)
+    refused += tuple(
+        f"{name}_invalid_features"
+        for name, doc in documents.items()
+        if doc.rejected_features
     )
     temporal_capture_posture = (
         str(inventory_summary.get("temporal_capture_posture", "")).strip()
         or "unresolved"
     )
-    caveats = []
+    caveats = [
+        "Point and interval dispositions describe numeric bounds, not independently validated chronology."
+    ]
     if temporal_capture_posture == "site_inventory_only":
         caveats.append(
             "The checked-in SEAD state is a site inventory and contextual point layer, not a repository-wide chronology-support layer."
         )
-    if _int(inventory_summary.get("relative_period_row_count", 0)) == 0:
+    if relative_count == 0:
         caveats.append(
             "The current Sweden-facing SEAD capture does not yet preserve linked relative-period or dating-range tables in checked-in raw form."
         )
@@ -61,17 +115,20 @@ def _build_sead_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
         distance_scoring_note=(
             "Use SEAD to measure archaeology context around lakes; only an eligible linked source-record interval can support a same-period comparison, never a site envelope."
         ),
-        availability_status="available_with_limitations",
-        refusal_reasons=(),
+        availability_status="refused"
+        if normalized.status in {"missing", "invalid"}
+        else "available_with_limitations",
+        refusal_reasons=refused,
         record_count=feature_count,
         numeric_interval_record_count=temporal_feature_count,
+        source_document_status={name: doc.status for name, doc in documents.items()},
+        source_rejected_features={
+            name: doc.rejected_features for name, doc in documents.items()
+        },
+        temporal_dispositions=dict(sorted(dispositions.items())),
         detail_metrics={
-            "unresolved_site_count": _int(
-                inventory_summary.get("unresolved_site_count", 0)
-            ),
-            "captured_chronology_record_count": _int(
-                inventory_summary.get("chronology_record_count", 0)
-            ),
+            "unresolved_site_count": unresolved_count,
+            "captured_chronology_record_count": chronology_count,
             "mapped_temporal_feature_count": temporal_feature_count,
             "mapped_chronology_record_count": represented_chronology_record_count,
         },
@@ -80,10 +137,10 @@ def _build_sead_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
 
 
 def _build_raa_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
-    payload = _load_json(
+    document = _read_document(
         output_root / "raa" / "normalized" / "sweden_archaeology_layer.json"
     )
-    counts = _dict(payload.get("counts"))
+    counts = _dict(document.payload.get("counts"))
     authority = assess_raa_density_authority(output_root)
     all_published_sites = (
         _int(counts.get("all_published_sites", 0)) if authority.admitted else None
@@ -115,6 +172,7 @@ def _build_raa_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
             "never as exact site-by-site time alignment."
         ),
         availability_status="available" if authority.admitted else "refused",
+        source_document_status={"normalized": document.status},
         refusal_reasons=authority.reason_codes,
         record_count=all_published_sites,
         numeric_interval_record_count=0 if authority.admitted else None,

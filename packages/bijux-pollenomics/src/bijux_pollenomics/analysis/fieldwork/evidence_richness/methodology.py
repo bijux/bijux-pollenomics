@@ -6,6 +6,9 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
+from bijux_pollenomics.collection.catalog.spatiotemporal.records import (
+    read_posture_document,
+)
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
     occurrence_support_interval,
@@ -16,9 +19,6 @@ from bijux_pollenomics.core.temporal_semantics import (
     temporal_semantics_has_numeric_interval,
 )
 
-from .inputs import (
-    _load_review_payload,
-)
 from .models import (
     _AGGREGATE_RADIUS_WEIGHTS,
     _COORDINATE_SPREAD_FLAG_KM,
@@ -26,6 +26,11 @@ from .models import (
     _SVAR_AGGREGATE_RADIUS_WEIGHTS,
     LakeEvidenceCandidate,
     LakeEvidenceRichnessReport,
+)
+from .source_posture import (
+    _load_source_spatiotemporal_posture_lookup,
+    _merge_source_spatiotemporal_posture,
+    _merge_source_temporal_review,
 )
 from .temporal import (
     _context_point_has_numeric_interval,
@@ -293,7 +298,7 @@ def _build_context_temporal_coverage_summary(
     context_root: Path,
     sead_points: Sequence[ContextPointRecord],
 ) -> dict[str, object]:
-    posture_lookup = _load_source_spatiotemporal_posture_lookup(
+    posture_lookup, posture_status = _load_source_spatiotemporal_posture_lookup(
         context_root / "source_spatiotemporal_posture_registry.json"
     )
     neotoma_summary = _temporal_coverage_summary(
@@ -309,24 +314,35 @@ def _build_context_temporal_coverage_summary(
     sead_summary = _temporal_coverage_summary(sead_points)
     _merge_source_temporal_review(
         neotoma_summary,
-        _load_review_payload(
+        read_posture_document(
             context_root / "neotoma" / "review" / "temporal_review.json"
         ),
         source_family="neotoma",
     )
     _merge_source_temporal_review(
         sead_summary,
-        _load_review_payload(context_root / "sead" / "review" / "temporal_review.json"),
+        read_posture_document(
+            context_root / "sead" / "review" / "temporal_review.json"
+        ),
         source_family="sead",
     )
     _merge_source_spatiotemporal_posture(
-        neotoma_summary, posture_lookup.get("neotoma"), source_family="neotoma"
+        neotoma_summary,
+        posture_lookup.get("neotoma"),
+        source_family="neotoma",
+        document_status=posture_status,
     )
     _merge_source_spatiotemporal_posture(
-        landclim_summary, posture_lookup.get("landclim"), source_family="landclim"
+        landclim_summary,
+        posture_lookup.get("landclim"),
+        source_family="landclim",
+        document_status=posture_status,
     )
     _merge_source_spatiotemporal_posture(
-        sead_summary, posture_lookup.get("sead"), source_family="sead"
+        sead_summary,
+        posture_lookup.get("sead"),
+        source_family="sead",
+        document_status=posture_status,
     )
     if not landclim_summary.get("capture_posture"):
         landclim_summary["capture_posture"] = "spatial_inventory_only"
@@ -383,93 +399,3 @@ def _has_site_span(point: ContextPointRecord) -> bool:
         return canonical_bp_interval(point.time_start_bp, point.time_end_bp) is not None
     except InvalidBpIntervalError:
         return False
-
-
-def _merge_source_temporal_review(
-    summary: dict[str, object],
-    payload: dict[str, object],
-    *,
-    source_family: str,
-) -> None:
-    if source_family == "neotoma":
-        coverage_summary = payload.get("coverage_summary", {})
-        if not isinstance(coverage_summary, dict):
-            return
-        capture_posture = str(
-            coverage_summary.get("chronology_capture_posture", "")
-        ).strip()
-        if capture_posture:
-            summary["capture_posture"] = capture_posture
-        summary["source_bp_labelled_context_record_count"] = int(
-            coverage_summary.get("site_count_with_source_bp_labelled_context", 0) or 0
-        )
-        summary["calendar_comparable_bp_system_context_record_count"] = int(
-            coverage_summary.get(
-                "site_count_with_calendar_comparable_bp_system_context", 0
-            )
-            or 0
-        )
-        summary["compact_chronology_row_record_count"] = int(
-            coverage_summary.get("site_count_with_compact_chronology_rows", 0) or 0
-        )
-        return
-    if source_family == "sead":
-        inventory_summary = payload.get("inventory_summary", {})
-        if not isinstance(inventory_summary, dict):
-            return
-        capture_posture = str(
-            inventory_summary.get("temporal_capture_posture", "")
-        ).strip()
-        if capture_posture:
-            summary["capture_posture"] = capture_posture
-        summary["site_inventory_only_record_count"] = int(
-            inventory_summary.get("site_inventory_only_row_count", 0) or 0
-        )
-
-
-def _load_source_spatiotemporal_posture_lookup(
-    path: Path,
-) -> dict[str, dict[str, object]]:
-    payload = _load_review_payload(path)
-    rows = payload.get("rows")
-    if not isinstance(rows, list):
-        return {}
-    lookup: dict[str, dict[str, object]] = {}
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        source_key = str(row.get("source_key", "")).strip()
-        if source_key:
-            lookup[source_key] = row
-    return lookup
-
-
-def _merge_source_spatiotemporal_posture(
-    summary: dict[str, object],
-    payload: dict[str, object] | None,
-    *,
-    source_family: str,
-) -> None:
-    if not isinstance(payload, dict):
-        return
-    for field in (
-        "spatial_representation",
-        "temporal_support_posture",
-        "temporal_support_note",
-        "temporal_scope",
-        "distance_scoring_posture",
-        "distance_scoring_note",
-    ):
-        value = str(payload.get(field, "")).strip()
-        if value:
-            summary[field] = value
-    detail_metrics = payload.get("detail_metrics")
-    if isinstance(detail_metrics, dict):
-        summary["detail_metrics"] = detail_metrics
-    caveats = payload.get("caveats")
-    if isinstance(caveats, list) and caveats:
-        summary["caveats"] = [
-            str(item).strip() for item in caveats if str(item).strip()
-        ]
-    if source_family == "landclim" and "capture_posture" not in summary:
-        summary["capture_posture"] = "numeric_site_sequence_intervals"

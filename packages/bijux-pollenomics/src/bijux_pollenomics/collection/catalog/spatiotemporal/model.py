@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 __all__ = []
 
@@ -25,6 +25,9 @@ class SourceSpatiotemporalPostureRecord:
     numeric_interval_record_count: int | None
     detail_metrics: dict[str, int | None]
     caveats: tuple[str, ...]
+    source_document_status: dict[str, str] = field(default_factory=dict)
+    temporal_dispositions: dict[str, int] = field(default_factory=dict)
+    source_rejected_features: dict[str, int] = field(default_factory=dict)
     capability_contract_path: str = "data/source_family_contracts.json"
     capability_materialization_audit_path: str = (
         "data/source_family_evidence_stage_matrix.json"
