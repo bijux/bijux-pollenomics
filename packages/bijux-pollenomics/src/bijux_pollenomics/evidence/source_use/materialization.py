@@ -68,14 +68,73 @@ class InternalResult:
 
     plan: MaterializationPlan
     value: Any
+    authorities: tuple[DecisionRecord | PublishedLicenseGrant, ...]
 
     def __init__(
-        self, plan: MaterializationPlan, value: Any, *, _token: object | None = None
+        self,
+        plan: MaterializationPlan,
+        value: Any,
+        *,
+        authorities: tuple[DecisionRecord | PublishedLicenseGrant, ...] = (),
+        _token: object | None = None,
     ) -> None:
         if _token is not _MATERIALIZATION_TOKEN:
             raise SourceUseRefusal("Internal results must pass the source-use boundary")
         object.__setattr__(self, "plan", plan)
         object.__setattr__(self, "value", value)
+        object.__setattr__(self, "authorities", authorities)
+
+
+def _plan_authorities(
+    plan: MaterializationPlan,
+    data_classes: Sequence[str],
+    uses: Sequence[str],
+    records: Sequence[DecisionRecord],
+    *,
+    context: Mapping[str, str],
+    verify: DecisionVerifier | None,
+    license_grants: Sequence[PublishedLicenseGrant] = (),
+    verify_license: LicenseVerifier | None = None,
+) -> tuple[DecisionRecord | PublishedLicenseGrant, ...] | None:
+    """Return each authenticated authority; any missing source use refuses."""
+    if not isinstance(plan, MaterializationPlan) or not data_classes or not uses:
+        raise ValueError("Source-use plan requires explicit classes and uses")
+    snapshot_records = tuple(records)
+    snapshot_grants = tuple(license_grants)
+    snapshot_context = dict(context)
+    authorities: list[DecisionRecord | PublishedLicenseGrant] = []
+    for source in plan.sources:
+        for data_class in data_classes:
+            for use in uses:
+                request = UseRequest(source, data_class, use, plan.purpose)
+                decision = assess_use(
+                    request, snapshot_records, context=snapshot_context, verify=verify
+                )
+                if decision.allowed:
+                    authorities.append(
+                        next(
+                            r
+                            for r in snapshot_records
+                            if r.decision_id == decision.decision_id
+                        )
+                    )
+                    continue
+                if decision.reason != "no_decision":
+                    return None
+                licensed = assess_published_license(
+                    request,
+                    snapshot_grants,
+                    context=snapshot_context,
+                    verify=verify_license,
+                )
+                if not licensed.allowed:
+                    return None
+                authorities.append(
+                    next(
+                        g for g in snapshot_grants if g.grant_id == licensed.decision_id
+                    )
+                )
+    return tuple(authorities)
 
 
 def authorize_plan(
@@ -90,31 +149,19 @@ def authorize_plan(
     verify_license: LicenseVerifier | None = None,
 ) -> bool:
     """Require every declared source/class/use decision, never a union of rights."""
-    if not isinstance(plan, MaterializationPlan) or not data_classes or not uses:
-        raise ValueError("Source-use plan requires explicit classes and uses")
-    snapshot_records = tuple(records)
-    snapshot_grants = tuple(license_grants)
-    snapshot_context = dict(context)
-    for source in plan.sources:
-        for data_class in data_classes:
-            for use in uses:
-                request = UseRequest(source, data_class, use, plan.purpose)
-                decision = assess_use(
-                    request, snapshot_records, context=snapshot_context, verify=verify
-                )
-                if decision.allowed:
-                    continue
-                if (
-                    decision.reason != "no_decision"
-                    or not assess_published_license(
-                        request,
-                        snapshot_grants,
-                        context=snapshot_context,
-                        verify=verify_license,
-                    ).allowed
-                ):
-                    return False
-    return True
+    return (
+        _plan_authorities(
+            plan,
+            data_classes,
+            uses,
+            records,
+            context=context,
+            verify=verify,
+            license_grants=license_grants,
+            verify_license=verify_license,
+        )
+        is not None
+    )
 
 
 def materialize_internal(
@@ -140,7 +187,7 @@ def materialize_internal(
         if len(plan.sources) > 1
         else ("analysis", "internal")
     )
-    if not authorize_plan(
+    authorities = _plan_authorities(
         plan,
         plan.data_classes,
         uses,
@@ -149,7 +196,8 @@ def materialize_internal(
         verify=verify,
         license_grants=license_grants,
         verify_license=verify_license,
-    ):
+    )
+    if authorities is None:
         raise SourceUseRefusal("Required source-use decision is unavailable or refused")
     captured: dict[str, bytes] = {}
     for source in plan.sources:
@@ -163,5 +211,8 @@ def materialize_internal(
             )
         captured[source.native_key] = content
     return InternalResult(
-        plan, compute(MappingProxyType(captured)), _token=_MATERIALIZATION_TOKEN
+        plan,
+        compute(MappingProxyType(captured)),
+        authorities=authorities,
+        _token=_MATERIALIZATION_TOKEN,
     )

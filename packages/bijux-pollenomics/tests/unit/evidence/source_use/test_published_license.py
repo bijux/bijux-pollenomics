@@ -73,7 +73,10 @@ def test_scoped_license_can_authorize_internal_bytes_but_not_override_denial():
         "load_source": lambda _: b"23",
         "compute": lambda data: int(data["source:1"]),
     }
-    assert materialize_internal(plan, (), **args).value == 23
+    result = materialize_internal(plan, (), **args)
+    assert result.value == 23
+    assert result.authorities == grants
+    assert all(authority.issuer == "source-publisher" for authority in result.authorities)
     deny = DecisionRecord(
         "review-denial",
         UseRequest(source, "counts", "analysis", "internal-review"),
