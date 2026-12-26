@@ -304,3 +304,22 @@ def test_public_counts_do_not_require_a_cover_decision():
         public_surfaces(
             result, records, context={}, output_data_class="unknown", verify=verify
         )
+
+
+def test_internal_result_detaches_mutable_output_from_callers():
+    source = identity("site", b"3")
+    plan = MaterializationPlan((source,), ("counts",), "controlled-research")
+    records = [decision(source, "counts", use) for use in ("analysis", "internal")]
+    value = {"sample": [3]}
+    result = materialize_internal(
+        plan,
+        records,
+        context={},
+        verify=verify,
+        load_source=lambda _: b"3",
+        compute=lambda _: value,
+    )
+    value["sample"].append(4)
+    exposed = result.value
+    exposed["sample"].append(5)
+    assert result.value == {"sample": [3]}

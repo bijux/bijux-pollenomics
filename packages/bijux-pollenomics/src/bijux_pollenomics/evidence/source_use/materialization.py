@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 from types import MappingProxyType
@@ -67,7 +68,7 @@ class InternalResult:
     """Private value and its declared source plan; no publication right follows."""
 
     plan: MaterializationPlan
-    value: Any
+    _value: Any
     authorities: tuple[DecisionRecord | PublishedLicenseGrant, ...]
 
     def __init__(
@@ -81,8 +82,13 @@ class InternalResult:
         if _token is not _MATERIALIZATION_TOKEN:
             raise SourceUseRefusal("Internal results must pass the source-use boundary")
         object.__setattr__(self, "plan", plan)
-        object.__setattr__(self, "value", value)
+        object.__setattr__(self, "_value", deepcopy(value))
         object.__setattr__(self, "authorities", authorities)
+
+    @property
+    def value(self) -> Any:
+        """Return a detached value; the private snapshot is not a signature."""
+        return deepcopy(self._value)
 
 
 def _plan_authorities(
