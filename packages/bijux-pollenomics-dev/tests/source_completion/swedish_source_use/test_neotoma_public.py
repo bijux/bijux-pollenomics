@@ -158,7 +158,7 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
     }
 
     joint, joint_refusals = module.materialize_public_observations(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         (1,),
         policy_bytes=policy,
         capture_receipt_bytes=receipt,

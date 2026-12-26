@@ -113,7 +113,10 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         "swedish-repeat-dataset-review"
     }
     joint, joint_refusals = module.materialize_public_chronology(
-        Evidence(), {1: (30,)}, **args, purpose="swedish-recent-age-cereal-review"
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        **args,
+        purpose="swedish-recent-age-cereal-review",
     )
     assert not joint_refusals
     assert {a.request.purpose for a in joint[1].authorities} == {
@@ -206,17 +209,17 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
             ("part-001.json", hashlib.sha256(part).hexdigest()),
         )
 
-        def assert_unchanged(self):
+        def assert_unchanged(self) -> None:
             for name, digest in self.raw_files:
                 assert (
                     hashlib.sha256((tmp_path / name).read_bytes()).hexdigest() == digest
                 )
 
-        def manifest(self):
+        def manifest(self) -> dict[str, str]:
             return {"source_snapshot_id": "sha256:" + "a" * 64}
 
     result, refused = module.materialize_historical_chronology(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         {1: (30,)},
         historical_records=tmp_path,
         purpose="swedish-repeat-dataset-review",
@@ -240,7 +243,7 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         "review-evidence",
     )
     denied, why = module.materialize_historical_chronology(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         {1: (30,)},
         historical_records=tmp_path,
         purpose="swedish-repeat-dataset-review",
@@ -248,14 +251,14 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
     )
     assert not denied and why == {1: "review_decision_or_condition_refused"}
     _, missing = module.materialize_historical_chronology(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         {2: (30,)},
         historical_records=tmp_path,
         purpose="swedish-repeat-dataset-review",
     )
     assert missing == {2: "historical_licence_or_source_unavailable"}
     _, missing_sample = module.materialize_historical_chronology(
-        Evidence(),
+        cast(NeotomaEvidence, Evidence()),
         {1: (999,)},
         historical_records=tmp_path,
         purpose="swedish-repeat-dataset-review",
@@ -263,14 +266,17 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
     assert missing_sample == {1: "historical_licence_or_source_invalid"}
     with pytest.raises(ValueError, match="purpose"):
         module.materialize_historical_chronology(
-            Evidence(), {1: (30,)}, historical_records=tmp_path, purpose="public-export"
+            cast(NeotomaEvidence, Evidence()),
+            {1: (30,)},
+            historical_records=tmp_path,
+            purpose="public-export",
         )
 
 
 def test_historical_fallback_never_evades_current_review_denial(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls = []
+    calls: list[dict[int, tuple[int, ...]]] = []
     monkeypatch.setattr(
         module,
         "materialize_public_chronology",
@@ -284,13 +290,15 @@ def test_historical_fallback_never_evades_current_review_denial(
         ),
     )
 
-    def historical(_evidence, targets, **_kwargs):
+    def historical(
+        _evidence: object, targets: dict[int, tuple[int, ...]], **_kwargs: Any
+    ) -> tuple[dict[int, Any], dict[int, str]]:
         calls.append(targets)
         return {}, {2: "historical_licence_or_source_unavailable"}
 
     monkeypatch.setattr(module, "materialize_historical_chronology", historical)
     _, refusals = module.materialize_selected_chronology(
-        object(),
+        cast(NeotomaEvidence, object()),
         {1: (10,), 2: (20,), 3: (30,)},
         policy_bytes=b"",
         capture_receipt_bytes=b"",
