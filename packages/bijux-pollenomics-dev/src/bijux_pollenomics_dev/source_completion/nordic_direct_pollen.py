@@ -33,6 +33,9 @@ from bijux_pollenomics.collection.sources.neotoma import (
     require_neotoma_point_age,
     validate_neotoma_selected_download,
 )
+from bijux_pollenomics.collection.sources.neotoma.chronology.default_assertions import (
+    native_default_assertion,
+)
 
 from .swedish_direct_pollen import DATASETS as SWEDISH_SOURCE_DATASETS
 
@@ -194,18 +197,51 @@ def _is_direct_pollen_count(row: dict[str, Any]) -> bool:
     )
 
 
+def _source_default_state(model: dict[str, Any]) -> str:
+    """Check the retained native assertion against its relational projection."""
+    projected = model.get("source_is_default_assertion")
+    payload = model.get("source_payload")
+    native = native_default_assertion(
+        payload.get("chronology") if isinstance(payload, dict) else None
+    )
+    if native == "malformed" or type(projected) is not bool:
+        return "malformed"
+    if native == "asserted" and projected is not True:
+        return "inconsistent"
+    if native in {"not_asserted", "unrecorded"} and projected is not False:
+        return "inconsistent"
+    return native
+
+
 def _select_comparable_age(
     claims: list[dict[str, Any]], chronologies: dict[str, dict[str, Any]]
 ) -> dict[str, Any] | None:
     """Select the sole comparable age or a unique source-flagged default."""
     if not claims:
         return None
+    identities = [claim.get("chronology_claim_id") for claim in claims]
+    if any(not isinstance(key, str) or not key for key in identities) or len(
+        set(identities)
+    ) != len(identities):
+        return None
+    states = []
+    for claim in claims:
+        model_id = claim.get("chronology_id")
+        model = chronologies.get(model_id) if isinstance(model_id, str) else None
+        if model is None:
+            return None
+        state = _source_default_state(model)
+        if state in {"malformed", "inconsistent"}:
+            return None
+        states.append(state)
     if len(claims) == 1:
         return claims[0]
+    if "unrecorded" in states:
+        return None
     flagged = [
         claim
-        for claim in claims
-        if chronologies[claim["chronology_id"]]["source_is_default_assertion"]
+        for claim, state in zip(claims, states, strict=True)
+        if state == "asserted"
     ]
     return flagged[0] if len(flagged) == 1 else None
 
