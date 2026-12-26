@@ -271,3 +271,18 @@ def test_ambiguous_or_nonfinite_owner_tokens_are_refused(token):
     row = site(dataset_id=token)
     with pytest.raises(ValueError):
         merge_neotoma_site_rows([row])
+
+
+@pytest.mark.parametrize("outer_samples", [[{"sampleid": 10}], [{"sampleid": 11}]])
+def test_nested_dataset_owns_sample_population_when_fallback_exists(outer_samples):
+    row = source([], [])
+    row["dataset"]["samples"] = outer_samples
+    row["collectionunit"]["dataset"]["samples"] = [{"sampleid": 10}]
+    assert build_neotoma_dataset_from_download(row)["samples"] == [{"sampleid": 10}]
+
+
+def test_outer_dataset_supplies_samples_when_nested_dataset_is_absent():
+    row = source([], [])
+    row["dataset"]["samples"] = [{"sampleid": 11}]
+    del row["collectionunit"]["dataset"]
+    assert build_neotoma_dataset_from_download(row)["samples"] == [{"sampleid": 11}]

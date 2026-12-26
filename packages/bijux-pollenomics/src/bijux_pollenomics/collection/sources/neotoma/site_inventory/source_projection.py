@@ -135,7 +135,9 @@ def build_neotoma_dataset_from_download(
         reconcile_dataset_doi(dataset, outer_dataset, preserve_existing=True)
         if has_nested_dataset:
             for field in outer_dataset:
-                if field == "doi":
+                # Samples belong to the selected dataset representation;
+                # the outer record is a fallback, not a second population.
+                if field in {"doi", "samples"}:
                     continue
                 reconcile_owner_field(
                     dataset, outer_dataset, field, f"dataset {inner_id!r}"
