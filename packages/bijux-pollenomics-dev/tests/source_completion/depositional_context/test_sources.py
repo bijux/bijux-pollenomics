@@ -25,7 +25,7 @@ def _publication(edition: str = "937075", identity: str = "source!2") -> dict[st
         "normalized_country_projection": "",
         "country_basis": "native_reported_country",
         "swedish_centre_member": False,
-        "native_cells": {"C": "lake/bog", "H": "L", "I": "B", "M": "12"},
+        "native_cells": {"C": "lake/bog", "H": "L", "I": "B", "L": "12", "M": "12"},
         "native_header_cells": {
             "1": {
                 "C": "siteType",
@@ -53,6 +53,8 @@ def test_publication_keeps_country_membership_independent_of_centre() -> None:
     assert rows[0].literal_context == "lake/bog"
     assert rows[0].context_class == "mixed"
     assert rows[0].model_radius_m is None
+    assert rows[0].publication_sample_claim_raw == "12"
+    assert rows[0].registered_sample_rows is None
     assert rows[0].source_period is None
 
 
@@ -124,6 +126,23 @@ def test_neotoma_preserves_selected_owners_and_missing_context() -> None:
     assert rows[1].context_class == "unknown"
     assert rows[1].country_status == "unresolved"
     assert all(row.model_radius_m is None for row in rows)
+    assert all(row.registered_sample_rows == 0 for row in rows)
+    sample = {
+        "entity_kind": "sample",
+        "sample_id": "sample",
+        "collection_unit_id": "u",
+        "site_id": "s",
+    }
+    counted = neotoma_roles(
+        [*register, sample], [_unit("u", "s", "Raised Bog"), _unit("v", "t", None)]
+    )
+    assert counted[0].registered_sample_rows == 1
+    assert counted[0].sample_support_status == "not_count_admission"
+    with pytest.raises(ValueError, match="sample context ownership"):
+        neotoma_roles(
+            [*register, dict(sample, site_id="t")],
+            [_unit("u", "s", "Bog"), _unit("v", "t", None)],
+        )
     with pytest.raises(ValueError, match="owner"):
         neotoma_roles(register, [_unit("u", "t", "Raised Bog"), _unit("v", "s", None)])
     with pytest.raises(ValueError, match="missing"):

@@ -46,6 +46,9 @@ class ContextRole:
     country_status: str
     source_context_owner_id: str
     source_period: str | None = None
+    registered_sample_rows: int | None = None
+    publication_sample_claim_raw: str | None = None
+    sample_support_status: str = "not_count_admission"
     inventory_role: str = "retain_without_model_filter"
     dated_regime_status: str = "not_established"
     model_footprint_status: str = "not_qualified"
@@ -69,6 +72,8 @@ def context_role(
     source_period: str | None = None,
     vocabulary: str = "literal",
     owner_id: str | None = None,
+    registered_sample_rows: int | None = None,
+    publication_sample_claim_raw: str | None = None,
 ) -> ContextRole:
     """Route literal context for review while withholding time and geometry.
 
@@ -85,6 +90,14 @@ def context_role(
         raise ValueError("Literal depositional context must be text or null")
     if owner_id is not None and (not isinstance(owner_id, str) or not owner_id.strip()):
         raise ValueError("Context owner identity must be nonempty text")
+    if registered_sample_rows is not None and (
+        type(registered_sample_rows) is not int or registered_sample_rows < 0
+    ):
+        raise ValueError("Registered sample rows must be a nonnegative native integer")
+    if publication_sample_claim_raw is not None and not isinstance(
+        publication_sample_claim_raw, str
+    ):
+        raise ValueError("Publication sample claim must retain source text or null")
     if vocabulary not in {"literal", "landclim_i_window"}:
         raise ValueError("Unknown context source vocabulary")
     if source_period is not None and (
@@ -111,6 +124,8 @@ def context_role(
         review_route=_ROUTES[category],
         country_status=country_status,
         source_context_owner_id=record_id if owner_id is None else owner_id,
+        registered_sample_rows=registered_sample_rows,
+        publication_sample_claim_raw=publication_sample_claim_raw,
         source_period=source_period,
         dated_regime_status="source_window_label_only"
         if source_period

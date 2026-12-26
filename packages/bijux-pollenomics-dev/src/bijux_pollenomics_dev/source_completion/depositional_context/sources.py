@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 import csv
 import hashlib
@@ -28,6 +29,14 @@ def neotoma_roles(
     owners = {row["collection_unit_id"]: row for row in selected}
     if len(owners) != len(selected):
         raise ValueError("Register collection unit identity repeats")
+    samples = [row for row in register if row["entity_kind"] == "sample"]
+    if len({row["sample_id"] for row in samples}) != len(samples) or any(
+        row["collection_unit_id"] not in owners
+        or row["site_id"] != owners[row["collection_unit_id"]]["site_id"]
+        for row in samples
+    ):
+        raise ValueError("Registered sample context ownership is invalid")
+    counts = Counter(row["collection_unit_id"] for row in samples)
     output = []
     seen = set()
     for source in sources:
@@ -47,6 +56,7 @@ def neotoma_roles(
                 literal=row["source_payload"].get("depositionalenvironment"),
                 country_status=owners[identifier]["country_decision_status"]
                 or "unresolved",
+                registered_sample_rows=counts[identifier],
             )
         )
     if seen != set(owners):

@@ -89,6 +89,9 @@ def publication_roles(rows: list[dict[str, Any]]) -> tuple[ContextRole, ...]:
                     record_id=identity,
                     locator=f"{identity}:C" if edition == "937075" else identity,
                     literal=values.get("C") if edition == "937075" else None,
+                    publication_sample_claim_raw=values.get("L")
+                    if edition == "937075"
+                    else None,
                 )
             )
         else:
