@@ -60,7 +60,7 @@
     "bijux_pollenomics_dev.landscape_history.landclim.partition_check": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
     "bijux_pollenomics_dev.landscape_history.landclim.source_cohort": "512fce3e7cc989dcca82b4005106d612ab55db04b080c0f0fd3b6ddf6d2aa3db",
     "bijux_pollenomics_dev.landscape_history.landclim.source_correspondence": "0bbf16bcbb9f27febd682cfe713bdd93869aec83d83268880e2efbd812dad085",
-    "bijux_pollenomics_dev.landscape_history.landclim.spatial_source_support": "0bae541402e4701e16a2dac7f795fb6f73afcaa167474d7c50c449bd4d7f73e0",
+    "bijux_pollenomics_dev.landscape_history.landclim.spatial_source_support": "318eb5ab1ecfbdc93e9f3d90400e3474efdf6def3a2e81a7602fb036a84f9373",
     "bijux_pollenomics_dev.landscape_history.landclim.spatial_support": "12ea3c9fd6c9197064faaebff072462e9695690410f3f9735d122930397a621d"
   },
   "ranking": {
@@ -101,6 +101,7 @@
           "sample_longitude_index": 109
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.42814569439754746,
         0.4710189470409988
@@ -150,6 +151,7 @@
           "sample_longitude_index": 109
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5688430280686911,
         0.6104251761162144
@@ -199,6 +201,7 @@
           "sample_longitude_index": 109
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.6564042655158159,
         0.6952132863763616
@@ -235,6 +238,7 @@
       "administrative_observed_area_m2": 6824253162.428398,
       "area_weighted_fraction": 0.11960434864527497,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.11960434864527496,
         0.11960434864527499
@@ -271,6 +275,7 @@
       "administrative_observed_area_m2": 6824253162.428398,
       "area_weighted_fraction": 0.376680883534523,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.37668088353452295,
         0.37668088353452306
@@ -307,6 +312,7 @@
       "administrative_observed_area_m2": 6824253162.428398,
       "area_weighted_fraction": 0.5366674890457062,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5366674890457062,
         0.5366674890457064
@@ -356,6 +362,7 @@
           "sample_longitude_index": 126
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.13987954733963134,
         0.15264814773093222
@@ -405,6 +412,7 @@
           "sample_longitude_index": 126
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.38099086144273975,
         0.3938420242095431
@@ -454,6 +462,7 @@
           "sample_longitude_index": 126
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5310847885411876,
         0.5439359513079911
@@ -503,6 +512,7 @@
           "sample_longitude_index": 140
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.12159534643352289,
         0.14041432249809271
@@ -552,6 +562,7 @@
           "sample_longitude_index": 140
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.38023936287368443,
         0.39965768465087514
@@ -601,6 +612,7 @@
           "sample_longitude_index": 140
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5415791343354349,
         0.5608830427757909
@@ -650,6 +662,7 @@
           "sample_longitude_index": 148
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.28593721902206226,
         0.46012796940253303
@@ -699,6 +712,7 @@
           "sample_longitude_index": 148
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.4782545797413381,
         0.648314674914984
@@ -748,6 +762,7 @@
           "sample_longitude_index": 148
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5979414784835422,
         0.7647987625396314
@@ -797,6 +812,7 @@
           "sample_longitude_index": 99
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.1991138128445529,
         0.21827067135061848
@@ -846,6 +862,7 @@
           "sample_longitude_index": 99
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.4123426798487269,
         0.4319960619393342
@@ -895,6 +912,7 @@
           "sample_longitude_index": 99
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5458072100856884,
         0.5646966504612633
@@ -931,6 +949,7 @@
       "administrative_observed_area_m2": 6506507055.948999,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.054868742372514254,
         0.07545600323248065
@@ -967,6 +986,7 @@
       "administrative_observed_area_m2": 6506507055.948999,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.2204438023164237,
         0.24103106317639011
@@ -1003,6 +1023,7 @@
       "administrative_observed_area_m2": 6506507055.948999,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.323474522334121,
         0.3440617831940875
@@ -1052,6 +1073,7 @@
           "sample_longitude_index": 150
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.11550116582141627,
         0.21176872566964772
@@ -1101,6 +1123,7 @@
           "sample_longitude_index": 150
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.37197264988827766,
         0.47691822645466664
@@ -1150,6 +1173,7 @@
           "sample_longitude_index": 150
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5360020422402151,
         0.6403622752640655
@@ -1199,6 +1223,7 @@
           "sample_longitude_index": 90
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.41119255918163955,
         0.5695005547679798
@@ -1248,6 +1273,7 @@
           "sample_longitude_index": 90
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.44955025263158604,
         0.6062278275903296
@@ -1297,6 +1323,7 @@
           "sample_longitude_index": 90
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.47342543007520305,
         0.6289226126763837
@@ -1333,6 +1360,7 @@
       "administrative_observed_area_m2": 4727075396.316727,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.10527508422632256,
         0.3735603589967378
@@ -1369,6 +1397,7 @@
       "administrative_observed_area_m2": 4727075396.316727,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.22289515202394453,
         0.49118042679435975
@@ -1405,6 +1434,7 @@
       "administrative_observed_area_m2": 4727075396.316727,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.29609167514452456,
         0.5643769499149399
@@ -1454,6 +1484,7 @@
           "sample_longitude_index": 152
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.2955812191093007,
         0.37923554597986137
@@ -1503,6 +1534,7 @@
           "sample_longitude_index": 152
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.4433796697672522,
         0.5295352146925599
@@ -1552,6 +1584,7 @@
           "sample_longitude_index": 152
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.5361524781007357,
         0.6210283282317568
@@ -1588,6 +1621,7 @@
       "administrative_observed_area_m2": 6011571008.451543,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0336299909270716,
         0.07565653784388462
@@ -1624,6 +1658,7 @@
       "administrative_observed_area_m2": 6011571008.451543,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.19509530731517732,
         0.2371218542319904
@@ -1660,6 +1695,7 @@
       "administrative_observed_area_m2": 6011571008.451543,
       "area_weighted_fraction": null,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.29557894126766365,
         0.3376054881844767
@@ -1696,6 +1732,7 @@
       "administrative_observed_area_m2": 6088417928.739206,
       "area_weighted_fraction": 0.016256048203937126,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.016256048203937123,
         0.01625604820393713
@@ -1732,6 +1769,7 @@
       "administrative_observed_area_m2": 6088417928.739206,
       "area_weighted_fraction": 0.11405463389633311,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.1140546338963331,
         0.11405463389633312
@@ -1768,6 +1806,7 @@
       "administrative_observed_area_m2": 6088417928.739206,
       "area_weighted_fraction": 0.17491898432740743,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.1749189843274074,
         0.17491898432740746
@@ -1804,6 +1843,7 @@
       "administrative_observed_area_m2": 6088417928.739206,
       "area_weighted_fraction": 0.02071476567591296,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.020714765675912957,
         0.020714765675912964
@@ -1840,6 +1880,7 @@
       "administrative_observed_area_m2": 6088417928.739206,
       "area_weighted_fraction": 0.15879416155728596,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.15879416155728593,
         0.15879416155728598
@@ -1876,6 +1917,7 @@
       "administrative_observed_area_m2": 6088417928.739206,
       "area_weighted_fraction": 0.24472893496427883,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.24472893496427878,
         0.24472893496427883
@@ -1912,6 +1954,7 @@
       "administrative_observed_area_m2": 5899681059.39212,
       "area_weighted_fraction": 0.004618468852134008,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.004618468852134007,
         0.004618468852134009
@@ -1948,6 +1991,7 @@
       "administrative_observed_area_m2": 5899681059.39212,
       "area_weighted_fraction": 0.033074389518986724,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.033074389518986724,
         0.03307438951898674
@@ -1984,6 +2028,7 @@
       "administrative_observed_area_m2": 5899681059.39212,
       "area_weighted_fraction": 0.050784632648993605,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0507846326489936,
         0.05078463264899361
@@ -2020,6 +2065,7 @@
       "administrative_observed_area_m2": 5899681059.392012,
       "area_weighted_fraction": 0.01572640852079958,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.01572640852079958,
         0.015726408520799588
@@ -2056,6 +2102,7 @@
       "administrative_observed_area_m2": 5899681059.392012,
       "area_weighted_fraction": 0.1205593757329195,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.1205593757329195,
         0.12055937573291953
@@ -2092,6 +2139,7 @@
       "administrative_observed_area_m2": 5899681059.392012,
       "area_weighted_fraction": 0.18580394203479447,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.18580394203479444,
         0.1858039420347945
@@ -2141,6 +2189,7 @@
           "sample_longitude_index": 99
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.003584753458333032,
         0.004217387244778722
@@ -2190,6 +2239,7 @@
           "sample_longitude_index": 99
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.007705785606994038,
         0.008614798090943392
@@ -2239,6 +2289,7 @@
           "sample_longitude_index": 99
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.010273297515229067,
         0.01134287714783458
@@ -2288,6 +2339,7 @@
           "sample_longitude_index": 98
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.006008367231921103,
         0.016834765559015228
@@ -2337,6 +2389,7 @@
           "sample_longitude_index": 98
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.011477732509212689,
         0.02326349543461374
@@ -2386,6 +2439,7 @@
           "sample_longitude_index": 98
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.014945349019967939,
         0.02723805256566518
@@ -2422,6 +2476,7 @@
       "administrative_observed_area_m2": 5516874059.225664,
       "area_weighted_fraction": 0.00545588999052865,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.005455889990528649,
         0.005455889990528651
@@ -2458,6 +2513,7 @@
       "administrative_observed_area_m2": 5516874059.225664,
       "area_weighted_fraction": 0.042006669431542625,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.04200666943154262,
         0.04200666943154263
@@ -2494,6 +2550,7 @@
       "administrative_observed_area_m2": 5516874059.225664,
       "area_weighted_fraction": 0.06474935693135489,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.06474935693135488,
         0.0647493569313549
@@ -2530,6 +2587,7 @@
       "administrative_observed_area_m2": 5322920535.125662,
       "area_weighted_fraction": 0.0053966711169133,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.005396671116913299,
         0.005396671116913301
@@ -2566,6 +2624,7 @@
       "administrative_observed_area_m2": 5322920535.125662,
       "area_weighted_fraction": 0.04139165353578602,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.04139165353578601,
         0.04139165353578603
@@ -2602,6 +2661,7 @@
       "administrative_observed_area_m2": 5322920535.125662,
       "area_weighted_fraction": 0.06378716355507034,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.06378716355507033,
         0.06378716355507036
@@ -2638,6 +2698,7 @@
       "administrative_observed_area_m2": 5127345597.880537,
       "area_weighted_fraction": 0.0032047365257654756,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.003204736525765475,
         0.003204736525765476
@@ -2674,6 +2735,7 @@
       "administrative_observed_area_m2": 5127345597.880537,
       "area_weighted_fraction": 0.024553651621613107,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.024553651621613104,
         0.02455365162161311
@@ -2710,6 +2772,7 @@
       "administrative_observed_area_m2": 5127345597.880537,
       "area_weighted_fraction": 0.037842686661404654,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.03784268666140464,
         0.037842686661404654
@@ -2746,6 +2809,7 @@
       "administrative_observed_area_m2": 4930208821.509539,
       "area_weighted_fraction": 0.0029579988843474224,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.002957998884347422,
         0.002957998884347423
@@ -2782,6 +2846,7 @@
       "administrative_observed_area_m2": 4930208821.509539,
       "area_weighted_fraction": 0.022974712341688745,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.02297471234168874,
         0.022974712341688748
@@ -2818,6 +2883,7 @@
       "administrative_observed_area_m2": 4930208821.509539,
       "area_weighted_fraction": 0.03542963978328304,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.035429639783283035,
         0.03542963978328305
@@ -2854,6 +2920,7 @@
       "administrative_observed_area_m2": 4731570255.785076,
       "area_weighted_fraction": 0.0011023562074712733,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.001102356207471273,
         0.0011023562074712735
@@ -2890,6 +2957,7 @@
       "administrative_observed_area_m2": 4731570255.785076,
       "area_weighted_fraction": 0.008818137507228027,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.008818137507228025,
         0.008818137507228029
@@ -2926,6 +2994,7 @@
       "administrative_observed_area_m2": 4731570255.785076,
       "area_weighted_fraction": 0.01361144494945966,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.013611444949459659,
         0.013611444949459662
@@ -2962,6 +3031,7 @@
       "administrative_observed_area_m2": 4731570255.785076,
       "area_weighted_fraction": 0.0015884624775795182,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.001588462477579518,
         0.0015884624775795184
@@ -2998,6 +3068,7 @@
       "administrative_observed_area_m2": 4731570255.785076,
       "area_weighted_fraction": 0.012445455823268224,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.012445455823268222,
         0.012445455823268226
@@ -3034,6 +3105,7 @@
       "administrative_observed_area_m2": 4731570255.785076,
       "area_weighted_fraction": 0.019212580151550928,
       "boundary_pixel_examples": [],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.019212580151550925,
         0.01921258015155093
@@ -3083,6 +3155,7 @@
           "sample_longitude_index": 168
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0001845015324568184,
         0.0006162419815504317
@@ -3132,6 +3205,7 @@
           "sample_longitude_index": 168
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0015554362952761292,
         0.002290659017565869
@@ -3181,6 +3255,7 @@
           "sample_longitude_index": 168
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0024030486709768046,
         0.0032919697245068972
@@ -3230,6 +3305,7 @@
           "sample_longitude_index": 193
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.00047563500516489344,
         0.0006948309442425805
@@ -3279,6 +3355,7 @@
           "sample_longitude_index": 193
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0036360517212465707,
         0.0041228400135302715
@@ -3328,6 +3405,7 @@
           "sample_longitude_index": 193
         }
       ],
+      "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
       "conditional_administrative_fraction_bounds": [
         0.0056063547559632,
         0.006270748032403639

@@ -56,11 +56,15 @@ def test_native_source_and_administrative_overlap_are_balanced() -> None:
     border = next(
         row for row in rows if row["grid_id"] == "1434" and row["point_label_bp"] == 100
     )
-    coast = next(
+    southern_boundary = next(
         row for row in rows if row["grid_id"] == "779" and row["point_label_bp"] == 100
     )
-    assert border["boundary_pixel_examples"] and coast["boundary_pixel_examples"]
-    assert "unavailable" in coast["terrestrial_intersection"]
+    assert (
+        border["boundary_pixel_examples"]
+        and southern_boundary["boundary_pixel_examples"]
+    )
+    assert "unavailable" in southern_boundary["terrestrial_intersection"]
+    assert "unavailable" in southern_boundary["coastal_status"]
 
 
 def test_no_overlap_and_foreign_owner_are_refused(

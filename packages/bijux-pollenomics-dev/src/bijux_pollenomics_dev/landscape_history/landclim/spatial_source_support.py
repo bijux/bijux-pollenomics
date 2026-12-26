@@ -271,6 +271,7 @@ def build(repository: Path) -> dict[str, Any]:
                             values, whole_areas, admin_areas
                         ),
                         "terrestrial_intersection": "unavailable: no qualified water or historical land mask",
+                        "coastal_status": "unavailable: administrative boundary is not a qualified coastline",
                         "outside_country_land": "unavailable: outside administrative area is not classified as foreign land or water",
                         "hyde_support": "unavailable: native release, country codes and rights remain unresolved",
                     }
