@@ -41,7 +41,11 @@ def test_occurrence_multiplicity_and_missing_field_remain_distinct() -> None:
     selected, claims = inputs()
     result = reconcile_authorized_claims(selected, claims)
     assert len(result["neotoma:sample:4"]["claims"]) == 2
-    assert result["neotoma:sample:5"] == {"ages_present": False, "claims": []}
+    assert result["neotoma:sample:5"] == {
+        "ages_present": False,
+        "ages_null": False,
+        "claims": [],
+    }
     with pytest.raises(ValueError, match="occurrence counts"):
         reconcile_authorized_claims(selected, claims[:1])
 
@@ -84,6 +88,13 @@ def test_absent_and_empty_age_fields_are_not_interchangeable() -> None:
     selected["sample_ages"]["5"] = {"present": True, "value": []}
     assert reconcile_authorized_claims(selected, claims)["neotoma:sample:5"] == {
         "ages_present": True,
+        "ages_null": False,
+        "claims": [],
+    }
+    selected["sample_ages"]["5"] = {"present": True, "value": None}
+    assert reconcile_authorized_claims(selected, claims)["neotoma:sample:5"] == {
+        "ages_present": True,
+        "ages_null": True,
         "claims": [],
     }
     selected["sample_ages"]["5"] = {"present": False, "value": []}

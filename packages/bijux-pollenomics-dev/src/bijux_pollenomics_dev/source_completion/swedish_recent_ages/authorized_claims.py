@@ -80,6 +80,7 @@ def reconcile_authorized_claims(
             raise ValueError("Authorized sample age field is invalid")
         if (
             value["present"]
+            and value["value"] is not None
             and not isinstance(value["value"], list)
             or not value["present"]
             and value["value"] is not None
@@ -107,7 +108,9 @@ def reconcile_authorized_claims(
     result: dict[str, dict[str, Any]] = {}
     for sid, rows in grouped.items():
         native = native_ages[sid.removeprefix("neotoma:sample:")]
-        values = native["value"] if native["present"] else []
+        values = (
+            native["value"] if native["present"] and native["value"] is not None else []
+        )
         if len(values) != len(rows):
             raise ValueError("Native and projected age occurrence counts differ")
         unused = list(rows)
@@ -121,5 +124,9 @@ def reconcile_authorized_claims(
             if not matches:
                 raise ValueError("Native and projected age payloads differ")
             ordered.append(deepcopy(dict(unused.pop(matches[0]))))
-        result[sid] = {"ages_present": native["present"], "claims": ordered}
+        result[sid] = {
+            "ages_present": native["present"],
+            "ages_null": native["present"] and native["value"] is None,
+            "claims": ordered,
+        }
     return result
