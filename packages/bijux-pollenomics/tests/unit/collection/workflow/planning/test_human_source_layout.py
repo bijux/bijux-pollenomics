@@ -259,3 +259,36 @@ def test_retained_older_release_does_not_supply_requested_release(
     assert "| readable file; contents not validated |" not in text
     assert all(path.read_bytes() == content for path, content in original.items())
     assert not (tmp_path / "aadr/v99.1").exists()
+
+
+def test_portable_reader_is_uninspected_across_different_checkout_contents(
+    tmp_path: Path,
+) -> None:
+    repository = Path(__file__).resolve().parents[7]
+    tracked = repository / "data/adna/species/homo_sapiens/README.md"
+    portable = tracked.read_text()
+    assert portable == render_homo_sapiens_readme("v66")
+    assert "planned; not inspected" in portable
+    assert "| readable; release label matches |" not in portable
+    assert "| readable file; contents not validated |" not in portable
+
+    absent, populated = tmp_path / "absent", tmp_path / "populated"
+    release = populated / "aadr/v66"
+    (release / "1240k").mkdir(parents=True)
+    (release / "ho").mkdir()
+    (release / "release_manifest.json").write_text(
+        json.dumps({"source": "AADR", "requested_version": "v66"})
+    )
+    (release / "1240k/v66.1240K.aadr.PUB.anno").write_text("1240K header\n")
+    (release / "ho/v66.HO.aadr.PUB.anno").write_text("HO header\n")
+    for root in (absent, populated):
+        view = root / "adna/species/homo_sapiens"
+        view.mkdir(parents=True)
+        (view / "README.md").write_text(portable)
+        ensure_homo_sapiens_adna_layout(root, "v66")
+
+    assert "| missing |" in _readme(absent)
+    assert "| readable; release label matches |" not in _readme(absent)
+    assert "| readable; release label matches |" in _readme(populated)
+    assert _readme(populated).count("| readable file; contents not validated |") == 2
+    assert tracked.read_text() == portable

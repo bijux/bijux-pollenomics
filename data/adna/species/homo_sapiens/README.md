@@ -18,17 +18,19 @@ flowchart LR
 
 | Surface | Present state | Supported conclusion |
 | --- | --- | --- |
-| `raw/aadr` | source directory exists | planned source-family link; not a release or rights decision |
-| `raw/aadr/v66/release_manifest.json` | readable; release label matches | requested release identity; validation and admission are separate |
-| `raw/aadr/v66/1240k/v66.1240K.aadr.PUB.anno` | readable file; contents not validated | requested 1240K annotation; validation and admission are separate |
-| `raw/aadr/v66/ho/v66.HO.aadr.PUB.anno` | readable file; contents not validated | requested Human Origins annotation; validation and admission are separate |
-| `review/aadr_v66_source_accountability.json` | readable file; contents not validated | requested accountability receipt; validation and admission are separate |
-| `normalized/` | directory exists; contents not qualified | inspect the governed members before claiming lifecycle completeness |
-| `manifests/` | directory exists; contents not qualified | inspect the governed members before claiming lifecycle completeness |
-| `reports/` | directory exists; contents not qualified | inspect the governed members before claiming lifecycle completeness |
+| `raw/aadr` | planned; not inspected | planned source-family link; not a release or rights decision |
+| `raw/aadr/v66/release_manifest.json` | planned; not inspected | requested release identity; validation and admission are separate |
+| `raw/aadr/v66/1240k/v66.1240K.aadr.PUB.anno` | planned; not inspected | requested 1240K annotation; validation and admission are separate |
+| `raw/aadr/v66/ho/v66.HO.aadr.PUB.anno` | planned; not inspected | requested Human Origins annotation; validation and admission are separate |
+| `review/aadr_v66_source_accountability.json` | planned; not inspected | requested accountability receipt; validation and admission are separate |
+| `normalized/` | planned; not inspected | inspect the governed members before claiming lifecycle completeness |
+| `manifests/` | planned; not inspected | inspect the governed members before claiming lifecycle completeness |
+| `reports/` | planned; not inspected | inspect the governed members before claiming lifecycle completeness |
 
 Availability is a read-only observation at generation time, or explicitly
-uninspected when no root was supplied.
+uninspected when no root was supplied. An inspected render concerns only the
+data root supplied to the generator; its observations do not transfer to
+another checkout. Portable repository readers retain the uninspected plan.
 Readability does not establish source validity or redistribution rights.
 A matching manifest release label is not
 checksum verification, an authenticated capture, validated annotation content
@@ -78,4 +80,4 @@ traceability from every published member back to its AADR release member. The
 validated accountability receipt can close source-row and panel-reconciliation questions;
 it does not close those downstream scientific boundaries.
 
-<!-- bijux-layout:human-source-view:sha256=9c9e8541740e4d7631d58c9f41e722be5259bb337b56622a0ce9b82dc2d58596 -->
+<!-- bijux-layout:human-source-view:sha256=109d1168d81e5e7b32abb95818e55607a0ffc0b8297055ec1d9fe79729fd23c0 -->

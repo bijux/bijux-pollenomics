@@ -148,8 +148,9 @@ surfaces stay under `adna/governance/` so incomplete work remains visible.
 `adna/species/homo_sapiens/`. Its `raw/aadr -> ../../../../aadr` link preserves
 the source-family route without a copy. A compact, non-admitting
 source-accountability receipt belongs under `review/` when materialized.
-The human-view README records observed availability at generation time;
-neither directories nor this requested layout establish scientific admission.
+The human-view README distinguishes planned paths from availability observed
+at generation time; neither directories nor this requested layout establish
+scientific admission.
 
 The domesticated-animal curation program owns generated views under:
 
@@ -248,4 +249,4 @@ the public handbook:
 - [`docs/public/pollenomics-data/sources/animal-source-intake.md`](../docs/public/pollenomics-data/sources/animal-source-intake.md)
 - [`docs/public/pollenomics-data/curation/record-admission.md`](../docs/public/pollenomics-data/curation/record-admission.md)
 
-<!-- bijux-layout:data-root:sha256=e36e81fba1f399c5ad0131600403e9730362fa7b8130ac3cc1117949b5610b4c -->
+<!-- bijux-layout:data-root:sha256=171480c009ec735db9462ab2ae242d035ecbdc5c4c5f9591b8cb3c14103bec3d -->
