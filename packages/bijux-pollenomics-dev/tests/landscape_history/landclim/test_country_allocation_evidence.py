@@ -9,6 +9,7 @@ pytest.importorskip("shapely")
 pytest.importorskip("pyproj")
 
 from bijux_pollenomics_dev.landscape_history.landclim import (  # noqa: E402
+    country_allocation,
     country_allocation_evidence,
     country_weights,
 )
@@ -36,12 +37,14 @@ def test_eight_paired_cells_preserve_joint_witnesses_and_source_rounding() -> No
     )
 
 
-def test_geometry_owner_from_another_checkout_is_rejected(
+@pytest.mark.parametrize("owner", [country_weights, country_allocation])
+def test_calculation_owner_from_another_checkout_is_rejected(
     monkeypatch: pytest.MonkeyPatch,
+    owner: object,
 ) -> None:
     root = Path(__file__).resolve().parents[5]
     monkeypatch.setattr(
-        country_weights, "__file__", str(root / "artifacts/foreign-country-weights.py")
+        owner, "__file__", str(root / "artifacts/foreign-country-weights.py")
     )
     with pytest.raises(ValueError, match="owner differs"):
         country_allocation_evidence.build(root)
