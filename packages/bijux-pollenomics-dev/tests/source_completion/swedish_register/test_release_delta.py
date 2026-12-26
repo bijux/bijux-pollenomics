@@ -1,0 +1,89 @@
+"""Native membership and owner changes are not hidden by equal totals."""
+
+import json
+
+import pyarrow as pa
+
+from bijux_pollenomics_dev.source_completion.swedish_register.model import (
+    reconcile_register,
+    register_records,
+)
+from bijux_pollenomics_dev.source_completion.swedish_register.parquet import SCHEMA
+from bijux_pollenomics_dev.source_completion.swedish_register.release_delta import (
+    compare,
+)
+
+
+def table(placements):
+    sites = [
+        {"site_id": "s1", "source_site_id": 1, "country_code": "SE"},
+        {"site_id": "s2", "source_site_id": 2, "country_code": "SE"},
+    ]
+    units = [
+        {"site_id": f"s{i}", "collection_unit_id": f"u{i}", "country_code": "SE"}
+        for i in (1, 2)
+    ]
+    datasets = [dict(unit, dataset_id=f"d{i}") for i, unit in enumerate(units, 1)]
+    samples = [dict(datasets[owner - 1], sample_id=name) for name, owner in placements]
+    screen = [
+        dict(
+            row,
+            screen_status="refused",
+            lra_admission_status="refused",
+            reason_codes=["age_missing"],
+            owned_comparable_age_claim_ids=[],
+        )
+        for row in samples
+    ]
+    register = reconcile_register(sites, units, datasets, samples, screen, {1})
+    metadata = {
+        "schema_version": "swedish-source-register.v2",
+        "source_partition": "neotoma",
+        "source_snapshot": "snapshot",
+        "query_sha256": "a" * 64,
+    }
+    return pa.Table.from_pylist(
+        register_records(register),
+        schema=SCHEMA.with_metadata(
+            {b"bijux.source_register": json.dumps(metadata).encode()}
+        ),
+    )
+
+
+def test_same_count_replaced_sample_changes_membership_receipt():
+    before = table([("p1", 1), ("p2", 2)])
+    after = table([("p1", 1), ("p3", 2)])
+    result = compare(before, after)["partitions"]["sample"]
+    assert result["before_count"] == result["after_count"] == 2
+    assert result["added"] == ["p3"] and result["withdrawn"] == ["p2"]
+    assert result["before_membership_sha256"] != result["after_membership_sha256"]
+
+
+def test_equal_membership_owner_swap_is_reported():
+    before = table([("p1", 1), ("p2", 2)])
+    after = table([("p1", 2), ("p2", 1)])
+    result = compare(before, after)
+    sample = result["partitions"]["sample"]
+    assert sample["before_membership_sha256"] == sample["after_membership_sha256"]
+    assert [row["id"] for row in sample["recorded_changes"]] == ["p1", "p2"]
+    assert "sample_age_changes" in result["not_assessed"]
+
+
+def test_identical_register_has_no_reported_key_changes():
+    source = table([("p1", 1), ("p2", 2)])
+    result = compare(source, source)
+    assert all(
+        not item["added"] and not item["withdrawn"] and not item["recorded_changes"]
+        for item in result["partitions"].values()
+    )
+    assert "dependent_figures_and_analyses" in result["not_assessed"]
+
+
+def test_changed_screen_outcome_is_not_hidden_by_stable_membership():
+    before = table([("p1", 1), ("p2", 2)])
+    rows = before.to_pylist()
+    target = next(row for row in rows if row["sample_id"] == "p1")
+    target["reason_codes"] = ["different_refusal"]
+    after = pa.Table.from_pylist(rows, schema=before.schema)
+    changes = compare(before, after)["partitions"]["sample"]["recorded_changes"]
+    assert changes == [{"id": "p1", "fields": ["reason_codes"]}]
