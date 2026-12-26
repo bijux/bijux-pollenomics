@@ -34,6 +34,24 @@ def _figure(rows: list[dict[str, Any]]) -> bytes:
     ET.SubElement(
         svg, "text", {"x": "20", "y": "25"}
     ).text = "Controlled detection, not measured Swedish protocols"
+    ET.SubElement(
+        svg, "line", {"x1": "60", "y1": "70", "x2": "60", "y2": "370", "stroke": "#333"}
+    )
+    ET.SubElement(
+        svg,
+        "line",
+        {"x1": "60", "y1": "370", "x2": "360", "y2": "370", "stroke": "#333"},
+    )
+    for probability in (0.0, 0.5, 1.0):
+        y = 370 - 300 * probability
+        ET.SubElement(
+            svg, "text", {"x": "15", "y": str(y + 4)}
+        ).text = f"{probability:.1f}"
+    for index, label in enumerate(("0.001", "0.01", "0.05")):
+        ET.SubElement(
+            svg, "text", {"x": str(50 + 130 * index), "y": "390"}
+        ).text = label
+    ET.SubElement(svg, "text", {"x": "15", "y": "52"}).text = "Detection probability"
     for index, rule in enumerate(
         ("fixed_count", "fixed_area_poisson", "first_detection_or_cap")
     ):
@@ -62,7 +80,7 @@ def _figure(rows: list[dict[str, Any]]) -> bytes:
         ).text = rule
     ET.SubElement(
         svg, "text", {"x": "60", "y": "405"}
-    ).text = "Target fractions: 0.001, 0.01, 0.05; 100-grain cap or expected area count"
+    ).text = "Target fraction (categorical); 100-grain cap or expected area count"
     return cast(bytes, ET.tostring(svg, encoding="utf-8", xml_declaration=True))
 
 
