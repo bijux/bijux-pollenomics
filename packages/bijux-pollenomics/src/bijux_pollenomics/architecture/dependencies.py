@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import tomllib
 
+from .import_graph.bindings import package_bindings as _package_bindings
 from .import_graph.cycles import (
     _cycle_witness,
     _strongly_connected_components,
@@ -391,40 +392,6 @@ def _is_type_checking_guard(
         and expression.value.id in typing_modules
         and expression.attr == "TYPE_CHECKING"
     )
-
-
-def _package_bindings(path: Path) -> tuple[frozenset[str], bool]:
-    """Conservatively identify package attributes that can shadow child imports."""
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    names: set[str] = set()
-    dynamic = False
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-            names.add(node.id)
-            if node.id == "__getattr__":
-                dynamic = True
-        elif (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id in {"exec", "globals", "setattr"}
-        ):
-            dynamic = True
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            names.add(node.name)
-            if node.name == "__getattr__":
-                dynamic = True
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            for alias in node.names:
-                if alias.name == "*":
-                    dynamic = True
-                elif not (
-                    isinstance(node, ast.ImportFrom)
-                    and node.level == 1
-                    and node.module is None
-                    and (alias.asname is None or alias.asname == alias.name)
-                ):
-                    names.add(alias.asname or alias.name.split(".")[0])
-    return frozenset(names), dynamic
 
 
 def _import_targets(

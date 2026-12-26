@@ -99,6 +99,9 @@ def test_provable_from_package_child_cycle_is_detected(
         "def __getattr__(name):\n    return 42\n",
         "__getattr__ = lambda name: 42\n",
         "globals()['child'] = 42\n",
+        "match 42:\n    case child:\n        pass\n",
+        "values = [(child := 42) for _ in [1]]\n",
+        "class Registry:\n    globals()['child'] = 42\n",
     ],
 )
 def test_package_attribute_does_not_imply_shadowed_child_import(
@@ -219,3 +222,80 @@ def test_module_file_cannot_silently_shadow_namespace_descendant(
         ValueError, match="non-package module owned_package.child shadows descendant"
     ):
         find_package_import_cycles(source)
+
+
+def test_deferred_function_local_does_not_shadow_package_child(tmp_path: Path) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(
+        source / "sub" / "__init__.py",
+        "def helper():\n    child = 42\n    return child\n",
+    )
+    _write(source / "first.py", "from .sub import child\nmarker = 1\n")
+    _write(source / "sub" / "child.py", "from owned_package.first import marker\n")
+    assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
+        ("owned_package.first", "owned_package.sub.child")
+    ]
+    result = subprocess.run(
+        [sys.executable, "-c", "import owned_package.first"],
+        cwd=tmp_path,
+        env={"PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "partially initialized module" in result.stderr
+
+
+def test_called_local_helper_remains_ambiguous(tmp_path: Path) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(
+        source / "sub" / "__init__.py",
+        "def helper():\n    global child\n    child = 42\nhelper()\n",
+    )
+    _write(source / "first.py", "from .sub import child\n")
+    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    assert find_package_import_cycles(source) == ()
+
+
+@pytest.mark.parametrize(
+    "initializer",
+    ["class Registry:\n    child = 42\n", "values = [child for child in ()]\n"],
+)
+def test_class_and_comprehension_locals_do_not_shadow_package_child(
+    tmp_path: Path, initializer: str
+) -> None:
+    source = tmp_path / "owned_package"
+    _write(source / "__init__.py", "")
+    _write(source / "sub" / "__init__.py", initializer)
+    _write(source / "first.py", "from .sub import child\nmarker = 1\n")
+    _write(source / "sub" / "child.py", "from owned_package.first import marker\n")
+    assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
+        ("owned_package.first", "owned_package.sub.child")
+    ]
+    result = subprocess.run(
+        [sys.executable, "-c", "import owned_package.first"],
+        cwd=tmp_path,
+        env={"PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "partially initialized module" in result.stderr
+
+
+def test_exception_alias_is_retained_as_ambiguous_package_binding(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.import_graph.bindings import package_bindings
+
+    initializer = tmp_path / "__init__.py"
+    _write(
+        initializer,
+        "try:\n    raise ValueError()\nexcept ValueError as child:\n    pass\n",
+    )
+    names, _ = package_bindings(initializer)
+    assert "child" in names
