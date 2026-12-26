@@ -165,10 +165,10 @@ def test_openland_display_geometry_does_not_change_kk10_evidence(
     """A private display change cannot add an independent source witness."""
     from decimal import Decimal
 
+    from bijux_pollenomics.collection.sources.open_land import projection
     from bijux_pollenomics.collection.sources.open_land.models import (
         ModeledLandCoverCell,
     )
-    from bijux_pollenomics.collection.sources.open_land import projection
 
     root = Path(__file__).resolve().parents[5]
     before = comparison.build(root)
