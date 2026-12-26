@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2306](https://github.com/bijux/bijux-pollenomics/pull/2306) — human source layout availability
+
+- Address [#1895](https://github.com/bijux/bijux-pollenomics/issues/1895) by separating portable uninspected layout plans from source availability observed at a supplied data root.
+- Preflight managed destination conflicts and preserve existing content; release labels and readable files do not establish scientific admission or redistribution rights.
+
 ### [#2305](https://github.com/bijux/bijux-pollenomics/pull/2305) — Swedish result precision and error limits
 
 - Address [#2183](https://github.com/bijux/bijux-pollenomics/issues/2183) with source-qualified precision records for declared result classes and jointly feasible rounding bounds for reported component changes.

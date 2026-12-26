@@ -7,6 +7,10 @@ do not replace this state as authority for a scientific claim.
 
 ## Evidence Layout
 
+This is the requested layout, not an inventory of readable source artifacts.
+Inspect each source and the generated human-view material-state table before
+describing any capture or review as available.
+
 ```text
 data
 ├── adna
@@ -142,9 +146,11 @@ surfaces stay under `adna/governance/` so incomplete work remains visible.
 
 `Homo sapiens` ancient DNA is governed under
 `adna/species/homo_sapiens/`. Its `raw/aadr -> ../../../../aadr` link preserves
-the captured release without a copy. A compact, non-admitting source-accountability
-receipt is materialized under `review/`; normalized membership and scientific
-admission are not materialized in this checkout.
+the source-family route without a copy. A compact, non-admitting
+source-accountability receipt belongs under `review/` when materialized.
+The human-view README distinguishes planned paths from availability observed
+at generation time; neither directories nor this requested layout establish
+scientific admission.
 
 The domesticated-animal curation program owns generated views under:
 
@@ -242,3 +248,5 @@ the public handbook:
 - [`docs/public/pollenomics-data/evidence/species-evidence-views.md`](../docs/public/pollenomics-data/evidence/species-evidence-views.md)
 - [`docs/public/pollenomics-data/sources/animal-source-intake.md`](../docs/public/pollenomics-data/sources/animal-source-intake.md)
 - [`docs/public/pollenomics-data/curation/record-admission.md`](../docs/public/pollenomics-data/curation/record-admission.md)
+
+<!-- bijux-layout:data-root:sha256=171480c009ec735db9462ab2ae242d035ecbdc5c4c5f9591b8cb3c14103bec3d -->
