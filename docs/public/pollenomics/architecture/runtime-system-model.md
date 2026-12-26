@@ -16,6 +16,13 @@ has a different authority and a different failure meaning.
 
 ## Lifecycle
 
+The declared repository stage graph models the animal evidence and atlas
+publication workflow; it is not an exhaustive graph of every scientific or
+formal process. Its reciprocal process edges are validated independently from
+Python initialization cycles and workspace distribution dependencies. The
+package topology audit also requires package markers even where Python can
+import a namespace package; these checks answer different questions.
+
 ```mermaid
 flowchart LR
     Intent["operator intent"] --> Acquire["source acquisition"]
