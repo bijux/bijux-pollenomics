@@ -129,6 +129,40 @@ def test_identical_native_child_entries_keep_distinct_occurrence_ids() -> None:
         assert not any(row["excluded_occurrence_counts"].values())
 
 
+@pytest.mark.parametrize("shared_analysis_unit", [False, True])
+def test_repeated_depth_keeps_sample_and_observation_owners(
+    shared_analysis_unit: bool,
+) -> None:
+    """Equal depths do not join distinct source samples or establish replicates."""
+    source = download_row()
+    dataset = nested(source, "site", "collectionunit", "dataset")
+    samples = rows(dataset["samples"])
+    first = samples[0]
+    second = deepcopy(first)
+    second["sampleid"] = 9999
+    if not shared_analysis_unit:
+        second["analysisunitid"] = 9302
+    cast(list[object], dataset["samples"]).append(second)
+    result = snapshot([source])
+    selected = {row["source_sample_id"]: row for row in result["samples"]}
+    assert set(selected) == {first["sampleid"], second["sampleid"]}
+    assert selected[first["sampleid"]]["source_depth"] == selected[9999]["source_depth"]
+    assert selected[9999]["source_analysis_unit_id"] == second["analysisunitid"]
+    for table, parent, field in (
+        ("observations", "sample_id", "datum"),
+        ("age_claims", "subject_id", "ages"),
+    ):
+        for sample in (first, second):
+            owned = [
+                row
+                for row in result[table]
+                if row[parent] == f"neotoma:sample:{sample['sampleid']}"
+            ]
+            assert Counter(
+                json.dumps(row["source_payload"], sort_keys=True) for row in owned
+            ) == Counter(json.dumps(row, sort_keys=True) for row in sample[field])
+
+
 def test_shared_parent_metadata_across_distinct_datasets_is_not_extra_pollen() -> None:
     first, second = download_row(201), download_row(202)
     sample = rows(nested(second, "site", "collectionunit", "dataset")["samples"])[0]
