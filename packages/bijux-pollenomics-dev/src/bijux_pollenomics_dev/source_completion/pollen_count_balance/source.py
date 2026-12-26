@@ -65,6 +65,7 @@ def collect(
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
     historical_records: Path | None = None,
+    purpose: str = "swedish-count-balance",
 ) -> dict[str, Any]:
     """Keep actual reader decisions, original numeric tokens and every register sample."""
     import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
@@ -119,6 +120,7 @@ def collect(
         reviewer_records=reviewer_records,
         reviewer_context=reviewer_context,
         verify_reviewer=verify_reviewer,
+        purpose=purpose,
     )
     access = materialize_count_details(
         evidence,
