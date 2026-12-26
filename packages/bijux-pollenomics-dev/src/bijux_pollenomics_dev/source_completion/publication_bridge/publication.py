@@ -100,6 +100,7 @@ def unresolved_html(product: dict[str, Any]) -> bytes:
                     for k in (
                         "candidate_rootsi_rows",
                         "candidate_publication_rows",
+                        "coordinate_candidate_rootsi_rows",
                         "coordinate_identity_review",
                         "prior_exposure",
                     )

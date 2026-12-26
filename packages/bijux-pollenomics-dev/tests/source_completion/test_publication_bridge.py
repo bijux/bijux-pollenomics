@@ -177,6 +177,15 @@ def test_missing_count_is_not_zero_and_both_unmatched_sets_survive() -> None:
     assert rows[0]["claim_difference"] == 0
     assert rows[-1]["rootsi_sample_claim"] is None
     assert rows[-1]["claim_difference"] is None
+    publication_only = next(
+        row for row in rows if row["candidate_relation"] == "publication_only"
+    )
+    assert publication_only["coordinate_candidate_rootsi_rows"] == [2, 3]
+    assert (
+        len(rows[-1]["coordinate_identity_review"]["coordinate_candidate_source_ids"])
+        == 2
+    )
+    assert rows[-1]["physical_core_equivalence_admitted"] is False
 
 
 def test_competing_graph_edges_are_retained_without_count_difference() -> None:

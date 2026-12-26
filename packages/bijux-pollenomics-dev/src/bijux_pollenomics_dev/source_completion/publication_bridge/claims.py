@@ -102,6 +102,16 @@ def claim_graph(
         if r["edition"] == "937075" and r["reported_country"] == "Sweden"
     ]
     swedish_ids = {r["worksheet_row"] for r in swedish}
+    coordinate_reviews = {
+        number: region_candidates(
+            claim.latitude_dms_claim, claim.longitude_dms_claim, swedish
+        )
+        for number, claim in roots.items()
+    }
+    coordinate_reverse: dict[str, list[int]] = {}
+    for number, review in coordinate_reviews.items():
+        for source_id in review["coordinate_candidate_source_ids"]:
+            coordinate_reverse.setdefault(source_id, []).append(number)
     output = []
     for p in sorted(swedish_ids):
         links = sorted(r for source, r in edges if source == p)
@@ -117,13 +127,7 @@ def claim_graph(
             unique = len(links) == 1 and len(reverse) == 1
             source_claim = native[p]["reported_sample_claim"]
             root_claim = root.sample_count_claim if root else None
-            coordinate = (
-                region_candidates(
-                    root.latitude_dms_claim, root.longitude_dms_claim, swedish
-                )
-                if root
-                else {}
-            )
+            coordinate = coordinate_reviews[r] if r is not None else {}
             output.append(
                 {
                     "publication_source_id": native[p]["source_id"],
@@ -161,6 +165,9 @@ def claim_graph(
                     else "no_metadata_candidate",
                     "candidate_rootsi_rows": links,
                     "candidate_publication_rows": reverse,
+                    "coordinate_candidate_rootsi_rows": sorted(
+                        coordinate_reverse.get(native[p]["source_id"], [])
+                    ),
                     "candidate_match_reasons": reasons.get((p, r), [])
                     if r is not None
                     else [],
@@ -213,6 +220,7 @@ def claim_graph(
                 else "reported",
                 "candidate_rootsi_rows": [],
                 "candidate_publication_rows": [],
+                "coordinate_candidate_rootsi_rows": [],
                 "candidate_match_reasons": [],
                 "candidate_relation": "rootsi_only",
                 "claim_difference": None,
@@ -224,9 +232,7 @@ def claim_graph(
                 "historical_workbook_authentication": "not_authenticated",
                 "native_count_and_endpoint_equivalence": "not_established",
                 "prior_exposure": exposure.get(r, {}),
-                "coordinate_identity_review": region_candidates(
-                    root.latitude_dms_claim, root.longitude_dms_claim, swedish
-                ),
+                "coordinate_identity_review": coordinate_reviews[r],
                 "physical_core_equivalence_admitted": False,
             }
         )
@@ -259,6 +265,9 @@ def claim_graph(
         "publication_only_rows": len(swedish_ids - matched_rows),
         "rootsi_only_rows": len(set(roots) - {target for _, target in edges}),
         "candidate_edges": len(edges),
+        "conditional_coordinate_candidate_edges": sum(
+            len(v) for v in coordinate_reverse.values()
+        ),
         "native_observation_total_added_to_publication_claims": False,
         "workbook_states": dict(Counter(availability.values())),
     }
