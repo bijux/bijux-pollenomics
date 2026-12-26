@@ -342,7 +342,10 @@ def publish(
             "counts": "source observations, candidate status is not pollen denominator admission",
             "sites": "assigned source identities, not independent basins",
         },
-        "rights": "per-source and per-sequence rights are not assessed; bundle is private",
+        "source_use": captured.source_use,
+        "rights": "scoped private count-balance and chronology review; retain source licence conditions"
+        if captured.source_use is not None
+        else "source-use authority not supplied; private formatting alone is not permission",
         "scientific_admission": "not established",
         "product_sha256": {name: _digest(raw) for name, raw in peers.items()},
     }
@@ -370,14 +373,21 @@ def main(argv: list[str] | None = None) -> int:
         "relational-root",
         "screen",
         "register",
+        "authority",
         "output",
     ):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--screen-sha256", required=True)
     parser.add_argument("--register-sha256", required=True)
+    parser.add_argument("--capture-sha256", required=True)
     args = parser.parse_args(argv)
     captured = capture_source_review(
-        args.raw_root, args.relational_root, args.screen, args.screen_sha256
+        args.raw_root,
+        args.relational_root,
+        args.screen,
+        args.screen_sha256,
+        authority=args.authority,
+        capture_sha256=args.capture_sha256,
     )
     binding = bind_register(captured, args.register, args.register_sha256)
     command = [

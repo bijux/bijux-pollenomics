@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
 import hashlib
 import json
 from pathlib import Path
@@ -10,9 +11,6 @@ from typing import Any
 
 from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
     source_accounting,
-)
-from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-    assess_neotoma_pollen_screen,
 )
 from bijux_pollenomics.collection.sources.neotoma.production import (
     load_validated_neotoma_raw_archive,
@@ -22,9 +20,15 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    DecisionVerifier,
+)
 
+from .access import authorize_recovery, licensed_site_names
 from .controls import describe_chronology_evidence, reconcile_native_controls
 from .review import ChronologyRecoveryReview, review_chronology_gaps
+from .screen import replay_assigned_screen
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,7 @@ class CapturedRecoveryReview:
     owner_evidence_status: str
     unresolved_inventory_occurrences: int
     source_evidence: NeotomaEvidence
+    source_use: dict[str, Any] | None = None
 
 
 _DECISION_FIELDS = (
@@ -81,15 +86,17 @@ def _screen_decisions(document: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
     return result
 
 
-def capture_source_review(
+def _capture_source_review(
     raw_root: Path, relational_root: Path, screen_path: Path, screen_sha256: str
 ) -> CapturedRecoveryReview:
     """Replay the screen and its raw-age binding before reviewing retained IDs.
 
-    The existing native screen checks Swedish and unassigned source occurrence,
-    age and model membership. Equality here is limited to screen decision fields:
-    later audit metadata may legitimately add fields to the replay. The source
-    epoch and owner status qualify custody, not original acquisition or rights.
+    The caller must authorize both count and chronology classes first. Swedish
+    decisions are replayed through the shared policy and native occurrences.
+    Other country decisions remain frozen metadata for register reconciliation;
+    their numerical source evidence is not reanalysed here. Equality is limited
+    to screen decision fields. Source identity qualifies custody, not original
+    acquisition or scientific admission.
     """
     if len(screen_sha256) != 64 or any(
         c not in "0123456789abcdef" for c in screen_sha256
@@ -112,8 +119,14 @@ def capture_source_review(
         or retained.get("raw_manifest_sha256") != raw_sha
     ):
         raise ValueError("Screen and source authority identities differ")
-    replay = assess_neotoma_pollen_screen(evidence).as_dict()
-    if _screen_decisions(retained) != _screen_decisions(replay):
+    replay = replay_assigned_screen(evidence)
+    assigned = {
+        **retained,
+        "sample_decisions": [
+            row for row in retained["sample_decisions"] if row["country_code"] == "SE"
+        ],
+    }
+    if _screen_decisions(assigned) != _screen_decisions(replay):
         raise ValueError("Retained and source-replayed screen decisions differ")
     samples = [row.payload() for row in evidence.rows("samples")]
     assigned_screen = tuple(
@@ -195,7 +208,13 @@ def capture_source_review(
         for row in records
     )
     withheld = {row["sample_id"]: row for row in result.samples}
-    accounting = source_accounting(evidence, sorted(withheld))
+    accounting = source_accounting(
+        evidence,
+        sorted(withheld),
+        quality_sample_ids=sorted(
+            row["sample_id"] for row in samples if row.get("country_code") == "SE"
+        ),
+    )
     observation_rows = []
     candidate_counts = dict.fromkeys(withheld, 0)
     observation_counts = dict.fromkeys(withheld, 0)
@@ -234,3 +253,70 @@ def capture_source_review(
         evidence.unresolved_inventory_occurrences,
         evidence,
     )
+
+
+def capture_source_review(
+    raw_root: Path,
+    relational_root: Path,
+    screen_path: Path,
+    screen_sha256: str,
+    *,
+    authority: Path,
+    capture_sha256: str,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
+) -> CapturedRecoveryReview:
+    """Authorize both source classes before the complete assigned-Swedish audit.
+
+    The private purposes remain count-balance and chronology review. Neither
+    successful correspondence nor this recovery account selects a chronology,
+    supplies a missing depth mapping, or grants public release.
+    """
+    screen_raw = read_regular_file(screen_path, max_bytes=128 * 1024 * 1024)
+    if hashlib.sha256(screen_raw).hexdigest() != screen_sha256:
+        raise ValueError("Retained screen differs from its expected identity")
+    screen = json.loads(screen_raw)
+    if not isinstance(screen, dict):
+        raise ValueError("Screen must be an object")
+    _screen_decisions(screen)
+    datasets = frozenset(
+        row["dataset_id"]
+        for row in screen["sample_decisions"]
+        if row["country_code"] == "SE"
+    )
+    if any(not isinstance(value, str) or not value for value in datasets):
+        raise ValueError("Screen dataset identity is unavailable")
+    evidence = read_neotoma_evidence(raw_root, relational_root)
+    access = authorize_recovery(
+        evidence,
+        authority,
+        capture_sha256,
+        dataset_ids=datasets,
+        relational_root=relational_root,
+        screen_path=screen_path,
+        screen_sha256=screen_sha256,
+        reviewer_records=reviewer_records,
+        reviewer_context=reviewer_context,
+        verify_reviewer=verify_reviewer,
+    )
+    evidence.assert_unchanged()
+    captured = _capture_source_review(
+        raw_root, relational_root, screen_path, screen_sha256
+    )
+    evidence.assert_unchanged()
+    access.counts.assert_unchanged()
+    if read_regular_file(screen_path, max_bytes=128 * 1024 * 1024) != screen_raw:
+        raise ValueError("Retained screen changed during source authorization")
+    if captured.source_snapshot_id != evidence.manifest()["source_snapshot_id"]:
+        raise ValueError("Recovery source changed after authorization")
+    names = licensed_site_names(evidence, access)
+    qualified_names = {
+        key: name if names.get(key) == name else None
+        for key, name in captured.site_names.items()
+    }
+    receipt = access.receipt()
+    receipt["site_names"] = (
+        "exact licensed source metadata; conflicting or unmatched names withheld"
+    )
+    return replace(captured, source_use=receipt, site_names=qualified_names)
