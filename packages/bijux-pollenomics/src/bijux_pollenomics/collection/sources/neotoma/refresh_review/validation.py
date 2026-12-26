@@ -80,3 +80,62 @@ def canonical_json(payload: object, *, json_module: Any = json) -> bytes:
             + "\n"
         ).encode("utf-8"),
     )
+
+
+def same_json(left: object, right: object) -> bool:
+    """Distinguish JSON scalar types, including boolean and integer."""
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, allow_nan=False
+    )
+
+
+def present_at_path(value: Mapping[str, object], path: str) -> bool:
+    current: object = value
+    for part in path.split("."):
+        if not isinstance(current, Mapping) or part not in current:
+            return False
+        current = current[part]
+    return True
+
+
+def validate_baseline_counts(value: Mapping[str, object], label: str) -> None:
+    """Require producer-style integer counts, without coercing floats or bools."""
+    if set(value) != {
+        "schema_version",
+        "source_family",
+        "baseline_id",
+        "identity",
+        "schemas",
+        "counts",
+        "input_artifacts",
+    }:
+        raise ValueError(f"Invalid {label} Neotoma baseline fields")
+    counts = value.get("counts")
+    if not isinstance(counts, Mapping) or any(
+        type(count) is not int or count < 0 for count in counts.values()
+    ):
+        raise ValueError(f"Invalid {label} Neotoma count")
+    schemas = value.get("schemas")
+    upstream = (
+        schemas.get("upstream_archive_contract")
+        if isinstance(schemas, Mapping)
+        else None
+    )
+    if (
+        isinstance(schemas, Mapping)
+        and "surfaces" in schemas
+        and not isinstance(schemas["surfaces"], Mapping)
+    ):
+        raise ValueError(f"Invalid {label} Neotoma surface schemas")
+    artifacts = value.get("input_artifacts")
+    raw = artifacts.get("raw_archive") if isinstance(artifacts, Mapping) else None
+    if (
+        isinstance(raw, Mapping)
+        and "part_sha256" in raw
+        and not isinstance(raw["part_sha256"], Mapping)
+    ):
+        raise ValueError(f"Invalid {label} Neotoma raw part identities")
+    if isinstance(upstream, Mapping) and "part_count" in upstream:
+        count = upstream["part_count"]
+        if type(count) is not int or count < 0:
+            raise ValueError(f"Invalid {label} Neotoma part count")

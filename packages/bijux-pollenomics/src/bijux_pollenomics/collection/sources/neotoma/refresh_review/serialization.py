@@ -92,14 +92,16 @@ def render_markdown(payload: Mapping[str, object]) -> str:
     changes = payload.get("changes")
     change_rows = changes if isinstance(changes, list) else []
     rendered = "\n".join(
-        f"| `{change.get('change_id', '')}` | `{change.get('prior')}` | "
-        f"`{change.get('candidate')}` | {change.get('explanation') or 'Unexplained'} |"
+        f"| `{change.get('change_id', '')}` | `{_change_value(change, 'prior')}` | "
+        f"`{_change_value(change, 'candidate')}` | {change.get('explanation') or 'Unexplained'} |"
         for change in change_rows
         if isinstance(change, Mapping)
     )
     if not rendered:
         rendered = (
             "| None | — | — | Candidate is byte- and count-equivalent to baseline. |"
+            if payload.get("fixed_point") is True
+            else "| None | — | — | No equivalence was established. |"
         )
     refusals = payload.get("refusal_reasons")
     refusal_values = refusals if isinstance(refusals, list) else []
@@ -119,3 +121,11 @@ This generated review compares a retained governed baseline with the current can
 | --- | --- | --- | --- |
 {rendered}
 """
+
+
+def _change_value(change: Mapping[str, object], name: str) -> object:
+    if change.get(f"{name}_present") is False:
+        return "missing"
+    if change.get(name) is None:
+        return "null"
+    return change[name]
