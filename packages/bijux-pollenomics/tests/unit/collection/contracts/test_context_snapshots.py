@@ -4,7 +4,7 @@ from copy import deepcopy
 from dataclasses import asdict, replace
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -29,6 +29,14 @@ def _semantics() -> dict[str, Any]:
         "evidence_class": "controlled_dated_observation",
         "details": {"labels": ["source claim"]},
     }
+
+
+def _labels(value: object) -> list[str]:
+    """Narrow the fixture while preserving the list whose ownership is tested."""
+    assert isinstance(value, dict)
+    labels = value["labels"]
+    assert isinstance(labels, list) and all(isinstance(label, str) for label in labels)
+    return cast(list[str], labels)
 
 
 def _record(**kwargs: Any) -> ContextPointRecord:
@@ -87,7 +95,7 @@ def test_shared_input_does_not_share_mutable_state_between_records() -> None:
     second = _record(temporal_semantics=semantics)
     expected = asdict(second)
     assert first.temporal_semantics is not None
-    first.temporal_semantics["details"]["labels"].append("record-owned edit")
+    _labels(first.temporal_semantics["details"]).append("record-owned edit")
     assert asdict(second) == expected
     assert semantics == _semantics()
 
@@ -102,7 +110,7 @@ def test_replacement_takes_an_independent_capture() -> None:
         original.temporal_semantics is not None and original.source_record is not None
     )
     original.temporal_semantics["comparability_posture"] = "refused"
-    original.source_record["native"]["labels"].append("record-owned edit")
+    _labels(original.source_record["native"]).append("record-owned edit")
     assert asdict(replacement) == expected
     alternate = _semantics()
     replaced_again = replace(original, temporal_semantics=alternate)
@@ -120,7 +128,7 @@ def test_occurrence_component_is_captured_independently_of_caller_and_replacemen
     intervals = _admitted_context_intervals(record)
     assert intervals
     support.temporal_semantics["comparability_posture"] = "refused"
-    support.temporal_semantics["details"]["labels"].append("caller edit")
+    _labels(support.temporal_semantics["details"]).append("caller edit")
     assert asdict(record) == expected
     assert _admitted_context_intervals(record) == intervals
     assert record.occurrence_supports is not None
