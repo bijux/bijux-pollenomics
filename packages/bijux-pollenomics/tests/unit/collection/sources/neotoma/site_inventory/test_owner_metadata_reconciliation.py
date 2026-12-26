@@ -195,6 +195,7 @@ def test_invalid_native_unit_owner_cannot_form_a_distinct_record():
     with pytest.raises(ValueError, match="owner identity"):
         merge_neotoma_site_rows([site(dataset_id=4), bad])
 
+
 @pytest.mark.parametrize("surface", ["unit", "dataset"])
 def test_duplicate_native_owner_within_one_source_row_is_refused(surface):
     row = site()
@@ -219,6 +220,7 @@ def test_conflicting_site_geopolitical_metadata_is_not_discarded():
         with pytest.raises(ValueError, match="geopolitical"):
             merge_neotoma_site_rows(rows)
 
+
 @pytest.mark.parametrize("field", ["datasetname", "datasettype", "datasetnotes"])
 def test_dataset_metadata_from_both_paths_is_reconciled(field):
     row = source([], [])
@@ -241,3 +243,14 @@ def test_unbound_outer_dataset_metadata_is_not_adopted():
     row["dataset"] = {"datasetname": "unbound"}
     with pytest.raises(ValueError, match="owner is unavailable"):
         build_neotoma_dataset_from_download(row)
+
+
+def test_opaque_and_native_owner_tokens_do_not_alias():
+    row = site()
+    row["collectionunits"][0]["datasets"] = [
+        {"datasetid": "native:3"},
+        {"datasetid": 3},
+        {"datasetid": 3.0},
+    ]
+    result = merge_neotoma_site_rows([row])
+    assert len(result[0]["collectionunits"][0]["datasets"]) == 3

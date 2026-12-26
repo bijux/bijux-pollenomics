@@ -18,10 +18,16 @@ def native_owner_key(value: object) -> str:
     """Canonicalize declared positive IDs using the governed legacy grammar."""
     if value is None or (isinstance(value, str) and not value.strip()):
         return ""
+    if isinstance(value, bool):
+        raise ValueError("Neotoma source owner identity is invalid")
     try:
-        return str(positive_native_id(value, allow_decimal_text=True))
-    except ValueError as error:
-        raise ValueError("Neotoma source owner identity is invalid") from error
+        return f"native:{positive_native_id(value, allow_decimal_text=True)}"
+    except ValueError:
+        # Flat inventory readers retain opaque or non-integer identity tokens.
+        # Their type and representation remain distinct from native identities.
+        if not isinstance(value, (str, int, float)):
+            raise ValueError("Neotoma source owner identity is invalid") from None
+        return f"legacy:{type(value).__name__}:{json.dumps(value, allow_nan=False)}"
 
 
 def reconcile_owner_field(
@@ -38,7 +44,9 @@ def reconcile_owner_field(
     if field in {"collectionunitid", "datasetid"}:
         if native_owner_key(left) != native_owner_key(right):
             raise ValueError(f"Neotoma {owner} has conflicting {field} claims")
-        existing[field] = int(native_owner_key(left))
+        key = native_owner_key(left)
+        if key.startswith("native:"):
+            existing[field] = int(key.removeprefix("native:"))
         return
     first = left.strip() if isinstance(left, str) else left
     second = right.strip() if isinstance(right, str) else right

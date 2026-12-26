@@ -105,7 +105,9 @@ def normalize_unambiguous_sample_order(site: dict[str, object]) -> None:
             continue
         unit_key = collection_unit_key(unit)
         if unit_key in unit_keys:
-            raise ValueError(f"Neotoma site {site.get('siteid')!r} has duplicate collection unit {unit_key!r}")
+            raise ValueError(
+                f"Neotoma site {site.get('siteid')!r} has duplicate collection unit {unit_key!r}"
+            )
         unit_keys.add(unit_key)
         if not isinstance(unit.get("datasets"), list):
             continue
@@ -115,7 +117,9 @@ def normalize_unambiguous_sample_order(site: dict[str, object]) -> None:
                 continue
             key = dataset_key(dataset)
             if key in dataset_keys:
-                raise ValueError(f"Neotoma collection unit {unit_key!r} has duplicate dataset {key!r}")
+                raise ValueError(
+                    f"Neotoma collection unit {unit_key!r} has duplicate dataset {key!r}"
+                )
             dataset_keys.add(key)
             validate_chronology_owners(dataset.get("chronologies"))
             if not isinstance(dataset.get("samples"), list):
@@ -138,7 +142,14 @@ def merge_neotoma_site_row(
 ) -> None:
     """Merge one incoming Neotoma site row into an existing deduplicated site row."""
     _reconcile_geography(existing, incoming)
-    for field in ("sitename", "area", "altitude", "notes", "sitedescription", "geopolitical"):
+    for field in (
+        "sitename",
+        "area",
+        "altitude",
+        "notes",
+        "sitedescription",
+        "geopolitical",
+    ):
         reconcile_owner_field(
             existing, incoming, field, f"site {existing.get('siteid')!r}"
         )
