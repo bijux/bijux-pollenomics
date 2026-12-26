@@ -5,14 +5,12 @@ from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.landclim_cereal_screen.source import EDGES
 from bijux_pollenomics_dev.source_completion.swedish_recent_ages.scenarios import (
     uniform_shift_scenario,
 )
 
 from .test_claims import claim
-
-EDGES = (0, 100, 350, *range(700, 11701, 500))
-
 
 def _entries() -> list[tuple[dict[str, Any], dict[str, Any]]]:
     owner = {
