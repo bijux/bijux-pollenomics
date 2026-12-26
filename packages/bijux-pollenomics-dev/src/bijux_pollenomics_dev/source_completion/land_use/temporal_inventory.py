@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 from decimal import Decimal
 import hashlib
@@ -24,6 +25,7 @@ NATIVE_RECEIPT = Path(
     "reports/science/swedish-landscape-history/kk10-native/native-receipt.json"
 )
 HYDE_ACCOUNT = Path("reports/science/hyde-cropland-source-account.md")
+NATIVE_WINDOWS = NATIVE_RECEIPT.parent
 PINS = {
     HISTORY_RECEIPT: "3d99b28f5f42a22596185c1d071ce0b0795f2d37a491d2932407299174462434",
     NATIVE_RECEIPT: "19d9e885233422b7908f8ccbeab73775f5ccdb69badad9fd8491098c24185b68",
@@ -149,6 +151,26 @@ def build(root: Path) -> dict[str, Any]:
         7901,
     ):
         raise ValueError("Native annual label support differs")
+    point_examples = []
+    for name, lower, upper, packed_sum in (
+        ("window-100-350.json", 100, 350, 280381),
+        ("window-350-700.json", 350, 700, 375579),
+    ):
+        relative = NATIVE_WINDOWS / name
+        data = _read(root, relative)
+        hashes[str(relative)] = _hash(data)
+        example = json.loads(data)
+        expected = packed_sum / (upper - lower) * native["packing"]["scale_float32"]
+        if (
+            example["source_sha256"] != native["source"]["sha256"]
+            or example["window_bp_half_open"] != [lower, upper]
+            or example["native_index"] != [1836, 2376]
+            or example["annual_points"] != upper - lower
+            or example["packed_sum"] != packed_sum
+            or abs(example["mean_fraction"] - expected) > 1e-14
+        ):
+            raise ValueError("Native point-label example differs from its receipt")
+        point_examples.append(example)
     histories = _histories(root, receipt, hashes)
     records = []
     for row in histories:
@@ -157,6 +179,8 @@ def build(root: Path) -> dict[str, Any]:
         records.append(
             {
                 "grid_id": row["grid_id"],
+                "latitude": row["latitude"],
+                "longitude": row["longitude"],
                 "younger_bp": lower,
                 "older_bp": upper,
                 "pollen_status": row["status"],
@@ -165,6 +189,7 @@ def build(root: Path) -> dict[str, Any]:
                 "modeled_AL_percent": row["source_AL"],
                 "requested_integer_labels": coverage.requested,
                 "native_integer_labels": coverage.available,
+                "missing_integer_labels": coverage.requested - coverage.available,
                 "native_label_status": coverage.status,
                 "kk10_window_mean": "unavailable: annual point support and spatial aggregation not qualified",
                 "hyde_window_mean": "unavailable: release, calendar correspondence and reuse remain unqualified",
@@ -172,8 +197,8 @@ def build(root: Path) -> dict[str, Any]:
         )
     if len(records) != 650:
         raise ValueError("Published frame must preserve all 650 grid-window keys")
-    for relative, digest in hashes.items():
-        if _hash(_read(root, Path(relative))) != digest:
+    for source_path, digest in hashes.items():
+        if _hash(_read(root, Path(source_path))) != digest:
             raise ValueError("A source or calculation owner changed during inventory")
     return {
         "schema_version": "swedish-land-use-temporal-eligibility.v1",
@@ -183,5 +208,18 @@ def build(root: Path) -> dict[str, Any]:
             "HYDE calendar, exact release and reuse decisions remain unresolved; no values are copied.",
             "Published pollen reconstructions are modeled source windows, not raw lake observations.",
         ],
+        "native_point_examples": point_examples,
         "rows": records,
     }
+
+
+def main() -> None:
+    """Print the source-bound inventory for a selected checkout."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", type=Path, required=True)
+    args = parser.parse_args()
+    print(json.dumps(build(args.repository), indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,7 @@
 """Check source-bound pollen windows and explicit model refusals."""
 
 from collections import Counter
+import json
 from pathlib import Path
 
 import pytest
@@ -43,6 +44,17 @@ def test_frozen_grid_windows_preserve_complete_and_missing_rows() -> None:
     )
     assert partial["native_integer_labels"] == 301
     assert partial["native_label_status"] == "partial_labels"
+    assert partial["missing_integer_labels"] == 199
+    assert [row["annual_points"] for row in data["native_point_examples"]] == [250, 350]
+
+
+def test_published_inventory_replays_from_owned_sources() -> None:
+    root = Path(__file__).resolve().parents[5]
+    output = (
+        root
+        / "reports/science/swedish-landscape-history/temporal-support/eligibility.json"
+    )
+    assert json.loads(output.read_text()) == temporal_inventory.build(root)
 
 
 def test_stale_source_and_foreign_temporal_owner_are_refused(
