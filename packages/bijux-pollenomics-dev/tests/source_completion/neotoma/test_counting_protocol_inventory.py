@@ -1,6 +1,7 @@
 """Controls for source-bound counting protocol inventories."""
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -9,7 +10,7 @@ from bijux_pollenomics_dev.source_completion.neotoma.counting_protocol_inventory
 )
 
 
-def product():
+def product() -> dict[str, Any]:
     return {
         "source_use": {"purpose": "swedish-counting-protocol-review"},
         "counts": {"datasets": 2, "samples": 2},
@@ -40,7 +41,9 @@ def product():
     }
 
 
-def test_inventory_keeps_assumed_effort_separate_and_refuses_missing_authority():
+def test_inventory_keeps_assumed_effort_separate_and_refuses_missing_authority() -> (
+    None
+):
     datasets, samples = build_inventory(product())
     assert datasets[0]["backcalculation_sum"] == 200
     assert datasets[0]["observed_counting_effort"] is None
@@ -51,7 +54,7 @@ def test_inventory_keeps_assumed_effort_separate_and_refuses_missing_authority()
     )
 
 
-def test_inventory_refuses_duplicate_missing_or_wrong_purpose():
+def test_inventory_refuses_duplicate_missing_or_wrong_purpose() -> None:
     for change in ("purpose", "duplicate", "unowned"):
         value = deepcopy(product())
         if change == "purpose":

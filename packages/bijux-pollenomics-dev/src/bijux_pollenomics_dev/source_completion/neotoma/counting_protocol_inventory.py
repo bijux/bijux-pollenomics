@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 
@@ -43,7 +44,11 @@ def build_inventory(
                 "metadata_use_status": row["metadata_use_status"],
                 "same_site_literature_lead": leads.get(row["dataset_id"]),
                 "lead_to_source_sample_link": "not_verified",
-                "source_notes": row.get("source_notes") if permitted else None,
+                "source_notes_json": json.dumps(
+                    row.get("source_notes"), ensure_ascii=False
+                )
+                if permitted
+                else None,
                 "source_notes_sha256": row.get("source_notes_sha256")
                 if permitted
                 else None,
