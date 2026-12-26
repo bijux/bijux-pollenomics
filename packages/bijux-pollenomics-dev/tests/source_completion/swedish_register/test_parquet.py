@@ -6,6 +6,7 @@ from typing import Any
 
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,
 )
@@ -93,6 +94,7 @@ def test_escape_symlink_and_failed_writer_leave_no_artifact(
 
 def test_legacy_v1_artifact_remains_readable_without_new_claims(tmp_path: Path) -> None:
     import pyarrow as pa
+
     from bijux_pollenomics_dev.source_completion.swedish_register.coverage import (
         coverage,
     )

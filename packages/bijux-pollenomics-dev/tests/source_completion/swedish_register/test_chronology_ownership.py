@@ -4,6 +4,7 @@ from copy import deepcopy
 from typing import Any
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register.chronology_ownership import (
     verify_age_claims,
 )

@@ -4,6 +4,7 @@ from copy import deepcopy
 from typing import Any
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,
     register_records,

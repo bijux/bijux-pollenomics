@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register import (
     dataset_capture_delta as delta,
 )

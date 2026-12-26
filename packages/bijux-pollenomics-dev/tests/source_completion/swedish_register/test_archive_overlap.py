@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register.archive_overlap import (
     overlap,
     render_overlap,

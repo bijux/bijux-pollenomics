@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register.country_difference import (
     write_difference,
 )

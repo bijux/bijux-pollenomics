@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from bijux_pollenomics_dev.source_completion.swedish_register.query_delta import compare
 from bijux_pollenomics_dev.source_completion.swedish_register.query_leads import assess
 
