@@ -1,8 +1,8 @@
 """Compare native source occurrences without claiming complete archive coverage."""
 
+from copy import deepcopy
 import hashlib
 import json
-from copy import deepcopy
 from pathlib import Path
 from typing import Any, cast
 

@@ -1,8 +1,8 @@
 """New provider leads remain source metadata until independently qualified."""
 
+from copy import deepcopy
 import hashlib
 import json
-from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
