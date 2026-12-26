@@ -21,6 +21,12 @@ def pair() -> dict[str, Any]:
         "second_dataset_id": "dataset:b",
         "decision": "unresolved_overlap_keep_separate",
         "depth_unit_comparison": "source_depth_unit_not_recorded",
+        "source_profiles": {
+            "dataset:a": [
+                {"reported_depth": -2, "sample_ids": ["sample:1", "sample:2"]}
+            ],
+            "dataset:b": [{"reported_depth": -2, "sample_ids": ["sample:3"]}],
+        },
         "horizons": [
             {
                 "reported_depth": -2,
@@ -53,6 +59,8 @@ def test_overlap_rendering_retains_ambiguous_ids_and_escapes_source_text() -> No
     text = " ".join(document.itertext())
     assert all(identity in text for identity in ("sample:1", "sample:2", "sample:3"))
     assert "unresolved comparison" in text and "not aligned physical horizons" in text
+    assert len(document.findall(".//{http://www.w3.org/2000/svg}circle")) == 2
+    assert "Each strip has its own scale" in text
     assert b"<unsafe>" not in raw and b"&lt;unsafe&gt;" in raw
 
 
@@ -83,3 +91,23 @@ def test_private_bundle_is_hashed_and_existing_evidence_is_preserved(
     with pytest.raises(ReportRebuildError, match="absent"):
         products.publish(tmp_path, output, product, ["source comparison"])
     assert {p.name: p.read_bytes() for p in output.iterdir()} == before
+
+
+def test_unpaired_depth_remains_visible_on_its_own_strip() -> None:
+    row = pair()
+    row["source_profiles"]["dataset:a"].append(
+        {"reported_depth": 8, "sample_ids": ["sample:unpaired"]}
+    )
+    document = ET.fromstring(products.depth_overlap_svg([row]))
+    assert "sample:unpaired" in " ".join(document.itertext())
+    assert len(document.findall(".//{http://www.w3.org/2000/svg}circle")) == 3
+
+
+def test_nonfinite_rendered_range_is_refused() -> None:
+    row = pair()
+    row["source_profiles"]["dataset:a"] = [
+        {"reported_depth": depth, "sample_ids": [str(depth)]}
+        for depth in (-1e308, 1e308)
+    ]
+    with pytest.raises(ValueError, match="plotted finitely"):
+        products.depth_overlap_svg([row])

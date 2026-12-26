@@ -131,6 +131,13 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
             for record in (first, second)
         },
         "horizons": horizons,
+        "source_profiles": {
+            record.dataset["dataset_id"]: [
+                {"reported_depth": depth, "sample_ids": identities}
+                for depth, identities in record.depths().items()
+            ]
+            for record in (first, second)
+        },
     }
 
 

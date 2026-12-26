@@ -7,6 +7,7 @@ from hashlib import sha256
 from html import escape
 import io
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -38,49 +39,93 @@ def decision_csv(pairs: list[dict[str, Any]]) -> bytes:
 
 
 def depth_overlap_svg(pairs: list[dict[str, Any]]) -> bytes:
-    """Show each reported-depth comparison, including unresolved and absent overlaps."""
-    height = 140 + sum(78 + 19 * len(pair["horizons"]) for pair in pairs)
+    """Plot separate reported-depth strips; connectors show literal labels only."""
+    height = 100 + 470 * len(pairs)
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="{height}" role="img" aria-labelledby="title desc">',
         '<title id="title">Reported-depth overlaps between retained source datasets</title>',
-        '<desc id="desc">Literal source depth labels are not aligned physical horizons. Matching vectors do not prove duplication or independent cores. All raw sample IDs survive.</desc>',
+        '<desc id="desc">Literal source depth labels are not aligned physical horizons. Each strip has its own scale. Dotted connectors identify equal reported labels only. Matching vectors do not prove duplication or independent cores. Hover over a mark to inspect every source sample ID.</desc>',
         '<rect width="100%" height="100%" fill="white"/>',
         '<g font-family="sans-serif" font-size="12" fill="#172b4d">',
         '<text x="20" y="25">Source overlap review: no independent pool is admitted</text>',
-        '<text x="20" y="48">Depth units, offsets and physical identities require their own evidence.</text>',
+        '<text x="20" y="48">Separate depth scales; source units and offsets remain explicit. Green = equal vectors, red = different, grey = unresolved or unpaired.</text>',
     ]
-    y = 78
-    for pair in pairs:
+    for index, pair in enumerate(pairs):
+        top = 90 + 470 * index
         label = f"{pair['site_id']}: {pair['first_dataset_id']} / {pair['second_dataset_id']}"
-        lines.append(f'<text x="20" y="{y}">{escape(label)}</text>')
-        lines.append(
-            f'<text x="20" y="{y + 20}">{escape(str(pair["decision"]))}; '
-            f"{escape(str(pair['depth_unit_comparison']))}</text>"
+        lines.extend(
+            [
+                f'<text x="20" y="{top}">{escape(label)}</text>',
+                f'<text x="20" y="{top + 22}">{escape(str(pair["decision"]))}; {escape(str(pair["depth_unit_comparison"]))}</text>',
+            ]
         )
-        y += 40
-        for horizon in pair["horizons"]:
-            matched = horizon["literal_pollen_vectors_equal"]
-            status = (
-                "equal literal vectors"
-                if matched is True
-                else (
-                    "different literal vectors"
-                    if matched is False
+        statuses = {row["reported_depth"]: row for row in pair["horizons"]}
+        positions: dict[str, dict[int | float, float]] = {}
+        for x, dataset in (
+            (240, pair["first_dataset_id"]),
+            (850, pair["second_dataset_id"]),
+        ):
+            profile = pair["source_profiles"][dataset]
+            positions[dataset] = {}
+            lines.append(f'<text x="{x - 80}" y="{top + 50}">{escape(dataset)}</text>')
+            if not profile:
+                lines.append(
+                    f'<text x="{x - 80}" y="{top + 80}">No finite reported depths</text>'
+                )
+                continue
+            lower = min(row["reported_depth"] for row in profile)
+            upper = max(row["reported_depth"] for row in profile)
+            if not math.isfinite(upper - lower):
+                raise ValueError("Reported depth range cannot be plotted finitely")
+            lines.append(
+                f'<line x1="{x}" x2="{x}" y1="{top + 70}" y2="{top + 370}" stroke="#8291a3"/>'
+            )
+            for row in profile:
+                depth = row["reported_depth"]
+                fraction = (depth - lower) / (upper - lower) if upper != lower else 0.5
+                y = top + 70 + 300 * fraction
+                positions[dataset][depth] = y
+                comparison = statuses.get(depth)
+                match = (
+                    comparison["literal_pollen_vectors_equal"] if comparison else None
+                )
+                color = (
+                    "#20734c"
+                    if match is True
+                    else "#b7463e"
+                    if match is False
+                    else "#8291a3"
+                )
+                status = (
+                    "equal literal vectors"
+                    if match is True
+                    else "different literal vectors"
+                    if match is False
                     else "unresolved comparison"
                 )
+                title = f"{dataset}; source depth {depth}; {', '.join(row['sample_ids'])}; {status}"
+                lines.append(
+                    f'<circle cx="{x}" cy="{y:.3f}" r="4" fill="{color}"><title>{escape(title)}</title></circle>'
+                )
+            for depth, y in ((lower, top + 70), (upper, top + 370)):
+                lines.append(
+                    f'<text x="{x - 65}" y="{y + 4}">{escape(str(depth))}</text>'
+                )
+            lines.append(
+                f'<text x="{x - 80}" y="{top + 395}">{len(profile)} depth labels; {sum(len(row["sample_ids"]) for row in profile)} sample IDs</text>'
             )
-            label = (
-                f"{horizon['reported_depth']}: "
-                f"{', '.join(horizon['first_sample_ids'])} / "
-                f"{', '.join(horizon['second_sample_ids'])}; {status}"
+        first, second = (
+            positions[pair[name]] for name in ("first_dataset_id", "second_dataset_id")
+        )
+        for depth in first.keys() & second.keys():
+            lines.append(
+                f'<line x1="247" x2="843" y1="{first[depth]:.3f}" y2="{second[depth]:.3f}" stroke="#bac6d0" stroke-dasharray="3 5"><title>Equal reported label {escape(str(depth))}; physical alignment unestablished</title></line>'
             )
-            lines.append(f'<text x="35" y="{y}">{escape(label)}</text>')
-            y += 19
         if not pair["horizons"]:
-            lines.append(f'<text x="35" y="{y}">No shared reported depth labels</text>')
-        y += 38
-    lines.append("</g></svg>")
-    return ("\n".join(lines) + "\n").encode()
+            lines.append(
+                f'<text x="20" y="{top + 425}">No shared reported depth labels</text>'
+            )
+    return ("\n".join([*lines, "</g></svg>"]) + "\n").encode()
 
 
 def publish(
