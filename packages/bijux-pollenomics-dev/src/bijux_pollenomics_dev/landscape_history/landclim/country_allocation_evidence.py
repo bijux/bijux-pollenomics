@@ -80,6 +80,11 @@ def build(repository: Path) -> dict[str, Any]:
     geometry = paired_sensitivity.diagnostic(
         root, country_weights=True, cereal_components=True
     )
+    source_pins = {
+        **geometry["input_sha256"],
+        **geometry["published_source_sha256"],
+        **geometry["country_weighted"]["boundary_sha256"],
+    }
     evidence = paired_source_evidence.build_evidence(root)
     areas = geometry["country_weighted"]["cell_areas"]
     centers = {
@@ -179,10 +184,15 @@ def build(repository: Path) -> dict[str, Any]:
         }
     if _owners(root) != before:
         raise ValueError("Calculation owner changed during analysis")
+    for name, expected in source_pins.items():
+        with (root / name).open("rb") as source:
+            if hashlib.file_digest(source, "sha256").hexdigest() != expected:
+                raise ValueError("A source changed during allocation analysis")
     return {
         "schema": "swedish-country-cell-allocation.v1",
         "owner_sha256": before,
         "source_hashes": geometry["published_source_sha256"],
+        "input_hashes": geometry["input_sha256"],
         "boundary_hashes": geometry["country_weighted"]["boundary_sha256"],
         "geometry_runtime": geometry["country_weighted"]["geometry_runtime"],
         "area_method": geometry["country_weighted"]["area_method"],
