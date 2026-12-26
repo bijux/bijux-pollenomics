@@ -4,7 +4,12 @@ from collections.abc import Callable, Mapping
 from typing import Any, cast
 
 from .constants import REQUIRED_BASELINE_PATHS
-from .validation import present_at_path, same_json, validate_baseline_counts
+from .validation import (
+    present_at_path,
+    same_json,
+    validate_baseline_counts,
+    validate_producer_fields,
+)
 
 
 def build_review(
@@ -201,6 +206,7 @@ def validate_baseline(
     for section in ("identity", "schemas", "counts", "input_artifacts"):
         parse_mapping(value.get(section), f"{label} {section}")
     validate_baseline_counts(value, label)
+    validate_producer_fields(value, label)
 
 
 def optional_baseline_id(value: Mapping[str, object] | None) -> str | None:

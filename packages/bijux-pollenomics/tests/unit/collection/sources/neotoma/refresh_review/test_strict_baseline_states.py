@@ -17,9 +17,9 @@ def baseline() -> dict:
             "source_snapshot_id": "source",
             "optional": None,
             "raw_generated_on": None,
-            "relational_materialization_sha256": "r",
-            "compact_sha256": "c",
-            "lineage_sha256": "l",
+            "relational_materialization_sha256": "a" * 64,
+            "compact_sha256": "b" * 64,
+            "lineage_sha256": "c" * 64,
         },
         "schemas": {
             "relational_snapshot": "snapshot",
@@ -42,10 +42,14 @@ def baseline() -> dict:
             "compact_records": 1,
         },
         "input_artifacts": {
-            "raw_archive": {"path": "raw", "manifest_sha256": "a", "part_sha256": {}},
-            "relational_detail": {"path": "rel", "materialization_sha256": "b"},
-            "compact_site_layer": {"path": "compact", "sha256": "c"},
-            "compact_lineage": {"path": "lineage", "sha256": "d"},
+            "raw_archive": {
+                "path": "raw",
+                "manifest_sha256": "a" * 64,
+                "part_sha256": {},
+            },
+            "relational_detail": {"path": "rel", "materialization_sha256": "b" * 64},
+            "compact_site_layer": {"path": "compact", "sha256": "c" * 64},
+            "compact_lineage": {"path": "lineage", "sha256": "d" * 64},
         },
     }
     return rehash(value)
@@ -163,3 +167,39 @@ def test_unreviewed_top_level_content_is_not_silently_ignored() -> None:
     rehash(candidate)
     with pytest.raises(ValueError, match="baseline fields"):
         refresh_review.build_neotoma_refresh_review(prior, candidate)
+
+
+@pytest.mark.parametrize(
+    ("section", "path", "bad"),
+    [
+        ("identity", ("compact_sha256",), None),
+        ("identity", ("lineage_sha256",), "not-a-digest"),
+        ("identity", ("source_snapshot_id",), True),
+        ("input_artifacts", ("compact_site_layer", "path"), None),
+        ("input_artifacts", ("compact_site_layer", "path"), "../escape"),
+        ("input_artifacts", ("compact_lineage", "sha256"), None),
+        ("input_artifacts", ("raw_archive", "manifest_sha256"), "short"),
+        ("schemas", ("relational_snapshot",), None),
+        ("schemas", ("upstream_archive_contract", "source"), False),
+    ],
+)
+def test_invalid_producer_fields_are_refused_even_when_both_sides_match(
+    section: str, path: tuple[str, ...], bad: object
+) -> None:
+    value = baseline()
+    target = value[section]
+    for component in path[:-1]:
+        target = target[component]
+    target[path[-1]] = bad
+    rehash(value)
+    with pytest.raises(ValueError):
+        refresh_review.build_neotoma_refresh_review(value, value)
+
+
+def test_nullable_raw_generation_date_is_retained() -> None:
+    value = baseline()
+    assert value["identity"]["raw_generated_on"] is None
+    assert (
+        refresh_review.build_neotoma_refresh_review(value, value)["status"]
+        == "fixed_point"
+    )

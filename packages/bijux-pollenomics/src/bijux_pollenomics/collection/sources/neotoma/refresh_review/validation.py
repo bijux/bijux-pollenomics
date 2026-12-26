@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import json
 from pathlib import Path, PurePosixPath
+import re
 from typing import Any, cast
 
 
@@ -139,3 +140,67 @@ def validate_baseline_counts(value: Mapping[str, object], label: str) -> None:
         count = upstream["part_count"]
         if type(count) is not int or count < 0:
             raise ValueError(f"Invalid {label} Neotoma part count")
+
+
+def validate_producer_fields(value: Mapping[str, object], label: str) -> None:
+    """Refuse present values the baseline producer cannot emit."""
+    identity = value.get("identity")
+    schemas = value.get("schemas")
+    artifacts = value.get("input_artifacts")
+    if isinstance(identity, Mapping):
+        for key, entry in identity.items():
+            if key == "raw_generated_on" and entry is None:
+                continue
+            if key in {
+                "source_snapshot_id",
+                "raw_generated_on",
+                "build_id",
+                "relational_materialization_sha256",
+                "compact_sha256",
+                "lineage_sha256",
+            }:
+                if not isinstance(entry, str) or not entry.strip():
+                    raise ValueError(f"Invalid {label} Neotoma identity {key}")
+                if key.endswith("sha256") and not re.fullmatch(r"[0-9a-f]{64}", entry):
+                    raise ValueError(f"Invalid {label} Neotoma digest {key}")
+    if isinstance(schemas, Mapping):
+        for key in ("relational_snapshot", "relational_manifest", "compact_lineage"):
+            if key in schemas:
+                required_text(schemas[key], f"{label} {key}")
+        surface_schemas = schemas.get("surfaces")
+        if isinstance(surface_schemas, Mapping):
+            for name, schema in surface_schemas.items():
+                required_text(schema, f"{label} surface {name}")
+        upstream = schemas.get("upstream_archive_contract")
+        if isinstance(upstream, Mapping):
+            for key in ("source", "endpoint_template", "datasettype"):
+                if key in upstream:
+                    required_text(upstream[key], f"{label} archive {key}")
+    if isinstance(artifacts, Mapping):
+        for group in (
+            "raw_archive",
+            "relational_detail",
+            "compact_site_layer",
+            "compact_lineage",
+        ):
+            item = artifacts.get(group)
+            if not isinstance(item, Mapping):
+                continue
+            if "path" in item:
+                safe_public_path(required_text(item["path"], f"{label} {group} path"))
+            for key in ("manifest_sha256", "materialization_sha256", "sha256"):
+                if key in item and (
+                    not isinstance(item[key], str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", item[key])
+                ):
+                    raise ValueError(f"Invalid {label} Neotoma {group} digest")
+            parts = item.get("part_sha256")
+            if isinstance(parts, Mapping):
+                for name, digest in parts.items():
+                    if (
+                        not isinstance(name, str)
+                        or safe_filename(name) != name
+                        or not isinstance(digest, str)
+                        or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    ):
+                        raise ValueError(f"Invalid {label} Neotoma raw part identity")

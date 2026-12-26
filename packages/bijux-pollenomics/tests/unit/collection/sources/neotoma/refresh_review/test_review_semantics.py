@@ -17,9 +17,9 @@ def _baseline() -> dict[str, object]:
             "build_id": "build",
             "source_snapshot_id": "source",
             "raw_generated_on": None,
-            "relational_materialization_sha256": "r",
-            "compact_sha256": "c",
-            "lineage_sha256": "l",
+            "relational_materialization_sha256": "a" * 64,
+            "compact_sha256": "b" * 64,
+            "lineage_sha256": "c" * 64,
         },
         "schemas": {
             "relational_snapshot": "snapshot",
@@ -43,10 +43,14 @@ def _baseline() -> dict[str, object]:
             "compact_records": 1,
         },
         "input_artifacts": {
-            "raw_archive": {"path": "raw", "manifest_sha256": "a", "part_sha256": {}},
-            "relational_detail": {"path": "rel", "materialization_sha256": "b"},
-            "compact_site_layer": {"path": "compact", "sha256": "c"},
-            "compact_lineage": {"path": "lineage", "sha256": "d"},
+            "raw_archive": {
+                "path": "raw",
+                "manifest_sha256": "a" * 64,
+                "part_sha256": {},
+            },
+            "relational_detail": {"path": "rel", "materialization_sha256": "b" * 64},
+            "compact_site_layer": {"path": "compact", "sha256": "c" * 64},
+            "compact_lineage": {"path": "lineage", "sha256": "d" * 64},
         },
     }
     value["baseline_id"] = (
