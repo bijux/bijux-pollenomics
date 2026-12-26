@@ -29,7 +29,7 @@ from .access import PURPOSE, checked_projection
 from .comparisons import compare_sites, literal_window_samples, matching_vector_leads
 from .metadata import bind_permitted_metadata
 from .methods import collect_method_fields
-from .records import dataset_records, same_owner, source_depth_units, unique_rows
+from .records import dataset_records, depth_profile_status, same_owner, unique_rows
 
 
 def reconcile_registered_records(
@@ -207,13 +207,8 @@ def collect(
         surfaces["age_claims"],
     )
     for record in records.values():
-        record.dataset["depth_profile_status"] = (
-            "explicit_unit_contradiction"
-            if any(
-                source_depth_units(sample) - {"cm"}
-                for sample in record.samples.values()
-            )
-            else "documented_neotoma_cm"
+        record.dataset["depth_profile_status"] = depth_profile_status(
+            record.samples.values()
         )
     pairs = compare_sites(records)
     for pair in pairs:
@@ -221,7 +216,7 @@ def collect(
             None
             if any(
                 records[pair[key]].dataset["depth_profile_status"]
-                == "explicit_unit_contradiction"
+                != "documented_neotoma_cm"
                 for key in ("first_dataset_id", "second_dataset_id")
             )
             else "cm"

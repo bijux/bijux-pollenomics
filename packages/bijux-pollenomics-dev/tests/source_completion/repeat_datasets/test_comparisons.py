@@ -166,3 +166,23 @@ def test_depth_units_alias_cannot_enter_documented_cm_parallel_pool() -> None:
     pair = compare_pair(first, second)
     assert pair["decision"] == "unresolved_overlap_keep_separate"
     assert pair["joint_pool_status"] == "blocked_without_physical_independence_decision"
+
+
+def test_invalid_depth_unit_blocks_only_its_pair() -> None:
+    from bijux_pollenomics_dev.source_completion.repeat_datasets.records import (
+        depth_profile_status,
+    )
+
+    first, second = profile("first"), profile("second")
+    second.samples["second:1"]["source_payload"] = {"depth_units": " "}
+    second.dataset["depth_profile_status"] = depth_profile_status(
+        second.samples.values()
+    )
+    pair = compare_pair(first, second)
+    assert second.dataset["depth_profile_status"] == "invalid_source_depth_unit"
+    assert pair["depth_unit_comparison"] == "invalid_source_depth_unit"
+    assert pair["decision"] == "unresolved_overlap_keep_separate"
+    assert (
+        depth_profile_status(profile("independent").samples.values())
+        == "documented_neotoma_cm"
+    )

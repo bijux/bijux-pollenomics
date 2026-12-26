@@ -94,7 +94,8 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
     complete_parallel = (
         same_unit
         and all(
-            record.dataset.get("depth_profile_status") != "explicit_unit_contradiction"
+            record.dataset.get("depth_profile_status")
+            not in {"explicit_unit_contradiction", "invalid_source_depth_unit"}
             for record in (first, second)
         )
         and unit_status

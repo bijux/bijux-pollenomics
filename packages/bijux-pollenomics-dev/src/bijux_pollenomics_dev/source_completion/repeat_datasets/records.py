@@ -106,6 +106,17 @@ def source_depth_units(sample: Row) -> set[str]:
     return units
 
 
+def depth_profile_status(samples: Iterable[Row]) -> str:
+    """Qualify a source depth profile without aborting other independent sites."""
+    try:
+        explicit = set().union(*(source_depth_units(sample) for sample in samples))
+    except ValueError:
+        return "invalid_source_depth_unit"
+    return (
+        "explicit_unit_contradiction" if explicit - {"cm"} else "documented_neotoma_cm"
+    )
+
+
 def signature(row: Row, fields: tuple[str, ...]) -> str:
     """Compare literal typed values without summing counts or selecting an age."""
     return json.dumps(
