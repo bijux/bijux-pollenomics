@@ -68,7 +68,8 @@
       const older = feature.properties.windows[index + 1];
       detail = row.status === 'eligible' && older && older.status === 'eligible' && row.open_land !== null && older.open_land !== null ? `${(row.open_land - older.open_land).toFixed(4)} percentage points` : 'Unavailable: either adjacent source window lacks support.';
     }
-    selected.textContent = `Grid ${feature.id}; ${row.younger_bp}–${row.older_bp} BP; ${metric.options[metric.selectedIndex].text}: ${detail}. Status ${row.status}; quality ${row.quality}. Whole-degree modeled cell; not a local lake estimate.`;
+    const ring = feature.geometry.coordinates[0];
+    selected.textContent = `Grid ${feature.id}; ${row.younger_bp}–${row.older_bp} BP; ${metric.options[metric.selectedIndex].text}: ${detail}. Status ${row.status}; quality ${row.quality}. Source footprint CRS84 longitude ${ring[0][0]}–${ring[2][0]}°E, latitude ${ring[0][1]}–${ring[2][1]}°N. Whole-degree modeled cell; not a local lake estimate.`;
     const history = document.createElement('a');
     history.href = `../cell-histories/cells/${encodeURIComponent(feature.id)}/history.csv`;
     history.textContent = ' Open this cell’s full source-window history.';
@@ -79,7 +80,8 @@
     const feature = sites.find(row => row.id === site.value);
     if (!byId('show-sites').checked || !feature) { selected.textContent = 'Site metadata layer unavailable or hidden.'; return; }
     const p = feature.properties;
-    selected.textContent = `${p.name}: source site metadata, ${p.source_sample_count} source samples and ${p.source_window_count === null ? "an unreported number of" : p.source_window_count} source windows in the metadata. Selected display period ${period.options[period.selectedIndex].text}; metadata counts are not period-specific. Local fit and site dossier unavailable.`;
+    const [longitude, latitude] = feature.geometry.coordinates;
+    selected.textContent = `${p.name}: source location ${longitude}°E, ${latitude}°N (CRS84). Source site metadata, ${p.source_sample_count} source samples and ${p.source_window_count === null ? "an unreported number of" : p.source_window_count} source windows in the metadata. Selected display period ${period.options[period.selectedIndex].text}; metadata counts are not period-specific. Local fit and site dossier unavailable.`;
     const key = period.value === '0' ? 'younger' : period.value === '100' ? 'older' : null;
     if (feature.id === 'neotoma:28872:39241:54001' && key) {
       const pollen = data.pollen[key];
