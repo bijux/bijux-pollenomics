@@ -333,3 +333,12 @@ def test_csv_source_text_cannot_become_a_formula(text: str) -> None:
     """Source identifiers remain data when opened by spreadsheet consumers."""
     with pytest.raises(ValueError, match="spreadsheet"):
         csv_bytes([{"source_name": text}])
+
+
+def test_native_missing_marker_and_negative_number_remain_literal() -> None:
+    """A source dash marker and a represented negative coordinate are inert data."""
+    assert (
+        csv_bytes([{"coordinate": "-", "other": "-12.5"}])
+        == b"coordinate,other\n-,-12.5\n"
+    )
+    assert csv_bytes([{"coordinate": "-10.20.59E"}]) == b"coordinate\n-10.20.59E\n"

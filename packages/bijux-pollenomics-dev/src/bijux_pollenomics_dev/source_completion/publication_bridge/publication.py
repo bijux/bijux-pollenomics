@@ -10,6 +10,7 @@ from html import escape
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 from typing import Any
 
@@ -32,12 +33,18 @@ def csv_bytes(rows: list[dict[str, Any]]) -> bytes:
                 )
             if isinstance(value, str) and value.lstrip().startswith(("=", "+", "@")):
                 raise ValueError("Publication text is unsafe for a spreadsheet CSV")
-            if isinstance(value, str) and value.lstrip().startswith("-"):
+            if (
+                isinstance(value, str)
+                and value.lstrip().startswith("-")
+                and value.strip() != "-"
+                and re.fullmatch(r"-\d{1,3}\.\d{2}\.\d{2}(?:\.\d+)?[NSEW]", value)
+                is None
+            ):
                 try:
                     numeric = Decimal(value)
                 except InvalidOperation:
                     raise ValueError(
-                        "Publication text is unsafe for a spreadsheet CSV"
+                        f"Publication text in {key} is unsafe for a spreadsheet CSV"
                     ) from None
                 if not numeric.is_finite():
                     raise ValueError("Publication text is unsafe for a spreadsheet CSV")
