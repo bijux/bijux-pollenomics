@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from functools import cache
 from pathlib import Path
 
 from ....sources.archive import build_archive_project_catalog
+from .cached_rows import isolated_cached_rows
 from .evidence_rows import build_project_sample_locality_evidence_rows
 from .semantics import _normalize_text
 from .worksheets import build_project_locality_worksheet_rows
 
 
-@cache
+@isolated_cached_rows
 def build_project_locality_substitution_ledger(
     output_root: Path,
 ) -> tuple[dict[str, object], ...]:

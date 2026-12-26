@@ -5,6 +5,7 @@ from pathlib import Path
 from .....core.files import write_json, write_text
 from .....core.tabular import render_csv_rows
 from ....sources.archive import build_archive_project_catalog
+from .cache_control import clear_locality_evidence_caches
 from .completeness import (
     build_project_locality_completeness_rows,
     build_species_locality_completeness_rows,
@@ -23,6 +24,7 @@ from .worksheets import build_project_locality_worksheet_rows
 
 
 def materialize_project_sample_locality_evidence_library(output_root: Path) -> None:
+    clear_locality_evidence_caches()
     output_root = Path(output_root)
     source_root = output_root / "adna" / "governance" / "source_library"
     source_root.mkdir(parents=True, exist_ok=True)

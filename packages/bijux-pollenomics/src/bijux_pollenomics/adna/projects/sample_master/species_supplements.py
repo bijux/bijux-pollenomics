@@ -31,7 +31,6 @@ from .tables import (
     _build_horse_panel_context_rows,
     _build_horse_time_series_rows,
     _build_sheep_table_rows,
-    _read_xlsx_member_rows,
     _read_xlsx_rows,
 )
 from .tables.goat_imputation import (
@@ -41,6 +40,7 @@ from .tables.goat_imputation import (
 )
 from .tables.horse_chronology import HORSE_COMPARATIVE_SUPPLEMENT
 from .tables.horse_domestication import _horse_domestication_primary_rows
+from .tables.workbook import _read_xlsx_member_payload_rows, _read_xlsx_payload_rows
 
 
 def _sheep_supplementary_sample_rows(
@@ -61,8 +61,9 @@ def _sheep_supplementary_sample_rows(
         return ()
 
     rows: list[AdnaProjectSampleMasterRow] = []
-    workbook_rows = _read_xlsx_member_rows(
-        supplement_path,
+    bundle_payload = supplement_path.read_bytes()
+    workbook_rows = _read_xlsx_member_payload_rows(
+        bundle_payload,
         member_name="Supplementary_Data_1.xlsx",
         sheet_name="Sheet1",
     )
@@ -82,8 +83,8 @@ def _sheep_supplementary_sample_rows(
             chronology_key="Date",
         )
     )
-    workbook_rows = _read_xlsx_member_rows(
-        supplement_path,
+    workbook_rows = _read_xlsx_member_payload_rows(
+        bundle_payload,
         member_name="Supplementary_Data_2.xlsx",
         sheet_name="Sheet1",
     )
@@ -274,8 +275,9 @@ def _goat_imputation_supplementary_sample_rows(
     )
     if workbook_path is None or not workbook_path.is_file():
         return ()
-    table_rows = _read_xlsx_rows(
-        workbook_path, sheet_name="Table S2 downsampled samples"
+    workbook_payload = workbook_path.read_bytes()
+    table_rows = _read_xlsx_payload_rows(
+        workbook_payload, sheet_name="Table S2 downsampled samples"
     )
     rows = _build_goat_imputation_rows(
         species=species,
@@ -304,7 +306,7 @@ def _goat_imputation_supplementary_sample_rows(
     return _bind_goat_comparator_native_context(
         qualified,
         context=context_path.read_bytes(),
-        workbook_sha256=sha256(workbook_path.read_bytes()).hexdigest(),
+        workbook_sha256=sha256(workbook_payload).hexdigest(),
         table_rows=table_rows,
     )
 

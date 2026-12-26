@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2272](https://github.com/bijux/bijux-pollenomics/pull/2272) — worksheet source generations
+
+- Address [#1897](https://github.com/bijux/bijux-pollenomics/issues/1897) by binding worksheet caches and checked parsing to captured source bytes, preserving member and sheet identity.
+- Reuse one captured generation across multi-sheet consumers and isolate locality cached rows between callers and publication runs.
+
 ### [#2271](https://github.com/bijux/bijux-pollenomics/pull/2271) — Neotoma selected source ownership
 
 - Address [#1658](https://github.com/bijux/bijux-pollenomics/issues/1658) by reconciling selected dataset owners with request-associated responses before pollen publication, retaining explicit source-epoch and quarantine evidence.
