@@ -118,7 +118,11 @@ def _read_rows(
 def _prepared_relational_file_pins(
     relational_root: Path, declared: object
 ) -> dict[str, str]:
-    """Require the prepared manifest and every declared scoring source to remain fixed."""
+    """Require the prepared manifest and scoring sources to remain fixed.
+
+    Bundles without chronology and conflict pins must be prepared again; frozen
+    historical products retain their original provenance and are not rewritten.
+    """
     if (
         not isinstance(declared, dict)
         or not declared
