@@ -129,6 +129,72 @@ def test_identical_native_child_entries_keep_distinct_occurrence_ids() -> None:
         assert not any(row["excluded_occurrence_counts"].values())
 
 
+@pytest.mark.parametrize("shared_analysis_unit", [False, True])
+def test_repeated_depth_keeps_sample_and_observation_owners(
+    shared_analysis_unit: bool,
+) -> None:
+    """Equal depths do not join distinct source samples or establish replicates."""
+    source = download_row()
+    dataset = nested(source, "site", "collectionunit", "dataset")
+    samples = rows(dataset["samples"])
+    first = samples[0]
+    second = deepcopy(first)
+    second["sampleid"] = 9999
+    if not shared_analysis_unit:
+        second["analysisunitid"] = 9302
+    cast(list[object], dataset["samples"]).append(second)
+    result = snapshot([source])
+    selected = {row["source_sample_id"]: row for row in result["samples"]}
+    assert set(selected) == {first["sampleid"], second["sampleid"]}
+    assert selected[first["sampleid"]]["source_depth"] == selected[9999]["source_depth"]
+    assert selected[9999]["source_analysis_unit_id"] == second["analysisunitid"]
+    for table, parent, field in (
+        ("observations", "sample_id", "datum"),
+        ("age_claims", "subject_id", "ages"),
+    ):
+        for sample in (first, second):
+            owned = [
+                row
+                for row in result[table]
+                if row[parent] == f"neotoma:sample:{sample['sampleid']}"
+            ]
+            assert Counter(
+                json.dumps(row["source_payload"], sort_keys=True) for row in owned
+            ) == Counter(
+                json.dumps(row, sort_keys=True)
+                for row in cast(list[object], sample[field])
+            )
+
+
+@pytest.mark.parametrize(
+    ("element", "element_type", "expected"),
+    [
+        ("pollen", "pollen", "source_pollen"),
+        ("pollen", "spore", "other_or_unresolved_source_element"),
+        ("stomate", "stomate", "other_or_unresolved_source_element"),
+    ],
+)
+def test_capture_preserves_specimen_labels_before_source_classification(
+    element: str, element_type: str, expected: str
+) -> None:
+    """Capture every literal row; source vocabulary does not admit a taxon."""
+    from bijux_pollenomics.evidence.classification.neotoma.concepts import (
+        _source_evidence_universe,
+    )
+
+    source = download_row()
+    sample = rows(nested(source, "site", "collectionunit", "dataset")["samples"])[0]
+    datum = rows(sample["datum"])[0]
+    datum["element"], datum["elementtype"] = element, element_type
+    result = snapshot([source])
+    observed = next(
+        row for row in result["observations"] if row["source_payload"] == datum
+    )
+    assert observed["source_element"] == element
+    assert observed["source_element_type"] == element_type
+    assert _source_evidence_universe(observed, "unmapped") == expected
+
+
 def test_shared_parent_metadata_across_distinct_datasets_is_not_extra_pollen() -> None:
     first, second = download_row(201), download_row(202)
     sample = rows(nested(second, "site", "collectionunit", "dataset")["samples"])[0]

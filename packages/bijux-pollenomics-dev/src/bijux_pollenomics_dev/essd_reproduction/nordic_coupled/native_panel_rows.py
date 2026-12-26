@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from copy import deepcopy
 import json
 import math
@@ -130,9 +131,45 @@ def pollen_rows(sample: dict[str, Any]) -> list[dict[str, Any]]:
     return pollen
 
 
-def _panel(sample: dict[str, Any]) -> dict[str, Any]:
+def _conflicting_taxon_identities(
+    pollen_by_sample: list[list[dict[str, Any]]],
+) -> tuple[set[int], set[str]]:
+    """Find unresolved native ID/label relationships across the source roster."""
+    labels_by_id: dict[int, set[str]] = defaultdict(set)
+    ids_by_label: dict[str, set[int]] = defaultdict(set)
+    for pollen in pollen_by_sample:
+        for row in pollen:
+            labels_by_id[row["taxonid"]].add(row["variablename"])
+            ids_by_label[row["variablename"]].add(row["taxonid"])
+    conflicting_ids = {
+        identity for identity, labels in labels_by_id.items() if len(labels) > 1
+    }
+    conflicting_labels = {
+        label for label, identities in ids_by_label.items() if len(identities) > 1
+    }
+    for taxon in TAXA:
+        identity = cast(int, taxon["taxon_id"])
+        label = cast(str, taxon["label"])
+        if labels_by_id.get(identity, set()) - {label}:
+            conflicting_ids.add(identity)
+        if ids_by_label.get(label, set()) - {identity}:
+            conflicting_labels.add(label)
+    return conflicting_ids, conflicting_labels
+
+
+def _panel(
+    sample: dict[str, Any],
+    pollen: list[dict[str, Any]],
+    conflicting_ids: set[int],
+    conflicting_labels: set[str],
+) -> dict[str, Any]:
     datum = _rows(sample["datum"])
-    pollen = pollen_rows(sample)
+    conflicted = [
+        row
+        for row in pollen
+        if row["taxonid"] in conflicting_ids
+        or row["variablename"] in conflicting_labels
+    ]
     keys = [(row["taxonid"], row["variablename"]) for row in pollen]
     duplicate_pollen = len(set(keys)) != len(keys)
     states = []
@@ -177,16 +214,22 @@ def _panel(sample: dict[str, Any]) -> dict[str, Any]:
                 status = "measured_zero" if selected_count == 0 else "measured"
         states.append({**taxon, "status": status, "native_matches": matches})
         counts.append(selected_count)
-    complete = all(n is not None for n in counts) and not duplicate_pollen
-    pollen_n = None if duplicate_pollen else sum(row["value"] for row in pollen)
+    complete = (
+        all(n is not None for n in counts) and not duplicate_pollen and not conflicted
+    )
+    pollen_n = (
+        None if duplicate_pollen or conflicted else sum(row["value"] for row in pollen)
+    )
     panel_n = sum(cast(list[int], counts)) if complete else None
-    return {
+    result = {
         "literal_states": states,
         "panel_complete": complete,
         "panel_counts": counts,
         "panel_N": panel_n,
         "native_pollen_NISP_rows": pollen,
-        "pollen_denominator_status": "duplicate_native_pollen_rows"
+        "pollen_denominator_status": "conflicting_native_taxon_identity"
+        if conflicted
+        else "duplicate_native_pollen_rows"
         if duplicate_pollen
         else "complete",
         "pollen_N": pollen_n,
@@ -194,6 +237,12 @@ def _panel(sample: dict[str, Any]) -> dict[str, Any]:
         if pollen_n is not None and panel_n is not None
         else None,
     }
+    if conflicted:
+        result["source_taxon_identity_conflicts"] = [
+            {"taxonid": row["taxonid"], "variablename": row["variablename"]}
+            for row in conflicted
+        ]
+    return result
 
 
 def read_native(

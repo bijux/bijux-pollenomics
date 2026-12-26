@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
+from bijux_pollenomics.collection.sources.neotoma.native_elements import (
     is_native_pollen,
 )
 from bijux_pollenomics.evidence.sources.neotoma.taxon_identity import (

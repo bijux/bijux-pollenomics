@@ -111,9 +111,10 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src:packages/bij
 ```
 
 Use an absent artifact output and compare its bytes with `summary.json`.
-This exporter checks the candidate digest, sample decisions, country totals and
-refusal scope. It preserves the parent report values; it does not revalidate raw
-source custody or approve any scientific prerequisite.
+This exporter checks the candidate digest, refusal scope and country totals,
+then reconciles every sample identity and country against the validated raw and
+relational source authorities. It preserves the parent report values; it does
+not establish original acquisition custody or approve a scientific prerequisite.
 
 
 <!-- scientific-account-route:begin -->

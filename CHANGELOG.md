@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2284](https://github.com/bijux/bijux-pollenomics/pull/2284) — preserve Neotoma source identities in count review
+
+- Address [#1369](https://github.com/bijux/bijux-pollenomics/issues/1369) by reconciling compact screen samples and country partitions with the validated source roster.
+- Refuse conflicting FLINK taxon identities and bind review labels to source concepts; preserve repeated-depth source owners without inferring replicate independence or scientific admission.
+
 ### [#2283](https://github.com/bijux/bijux-pollenomics/pull/2283) — Swedish depositional context
 
 - Address [#2123](https://github.com/bijux/bijux-pollenomics/issues/2123) by preserving registered lake, bog, mixed, drained and other wetland contexts in separate source inventories and review routes.
