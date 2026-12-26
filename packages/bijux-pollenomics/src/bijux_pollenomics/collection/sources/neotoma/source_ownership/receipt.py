@@ -106,3 +106,44 @@ def capture_marked_archive_dispositions(
             hashlib.sha256(receipt_bytes).hexdigest(),
         ),
     )
+
+
+def capture_legacy_archive_dispositions(
+    raw_archive_root: Path, downloads: Sequence[Mapping[str, object]]
+) -> tuple[dict[str, Any] | None, tuple[tuple[str, str], ...]]:
+    """Reconcile a retained inventory if present, without inventing acquisition custody."""
+    from bijux_pollenomics.core.filesystem import read_regular_file
+
+    root = Path(raw_archive_root).absolute()
+    manifest_bytes = read_regular_file(
+        root / "manifest.json", max_bytes=4 * 1024 * 1024
+    )
+    manifest = decode_neotoma_json_object(manifest_bytes)
+    if "selected_inventory_sha256" in manifest:
+        raise ValueError("Marked archives require their recorded ownership receipt")
+    inventory_path = root.parent / "neotoma_pollen_dataset_inventory.json"
+    if not inventory_path.exists() and not inventory_path.is_symlink():
+        return None, ()
+    inventory_bytes = read_regular_file(inventory_path, max_bytes=32 * 1024 * 1024)
+    inventory = decode_neotoma_json_object(inventory_bytes)
+    retained, requested = (
+        inventory.get("retained_rows"),
+        manifest.get("requested_dataset_ids"),
+    )
+    if not isinstance(retained, list) or any(
+        not isinstance(row, dict) for row in retained
+    ):
+        raise ValueError("Legacy selected inventory rows are unavailable")
+    if not isinstance(requested, list):
+        raise ValueError("Legacy requested dataset identities are unavailable")
+    ids = [positive_native_id(value) for value in requested]
+    if ids != sorted(set(ids)):
+        raise ValueError("Legacy requested dataset identities are ambiguous")
+    outcomes = reconcile_selected_downloads(retained, downloads)
+    identified = [item["dataset_id"] for item in outcomes if "dataset_id" in item]
+    if identified != ids or inventory.get("retained_dataset_count") != len(ids):
+        raise ValueError("Legacy selected inventory and downloads differ")
+    digest = hashlib.sha256(inventory_bytes).hexdigest()
+    return {"status": "legacy_local_reconciliation", "dispositions": outcomes}, (
+        ("neotoma_pollen_dataset_inventory.json", digest),
+    )

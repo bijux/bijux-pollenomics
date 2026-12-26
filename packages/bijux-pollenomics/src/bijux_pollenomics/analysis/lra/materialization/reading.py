@@ -85,6 +85,7 @@ class NeotomaEvidence:
     normalized_files: tuple[tuple[str, str], ...]
     owner_files: tuple[tuple[str, str], ...] = ()
     selected_owner_statuses: tuple[tuple[str, str], ...] = ()
+    owner_evidence_status: str = "legacy_unverified"
 
     def manifest(self) -> dict[str, Any]:
         return json_object(self.manifest_bytes)
@@ -157,10 +158,19 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
         raise ValueError("Normalized manifest changed during validation")
     raw_rows, snapshot = load_validated_neotoma_raw_archive(raw)
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_legacy_archive_dispositions,
         capture_marked_archive_dispositions,
     )
 
     dispositions, owner_files = capture_marked_archive_dispositions(raw, raw_rows)
+    owner_evidence_status = "marked_receipt_reconciled"
+    if dispositions is None:
+        dispositions, owner_files = capture_legacy_archive_dispositions(raw, raw_rows)
+        owner_evidence_status = (
+            "legacy_inventory_reconciled_without_acquisition_custody"
+            if dispositions is not None
+            else "legacy_unverified"
+        )
     owner_statuses: tuple[tuple[str, str], ...] = ()
     if dispositions is not None:
         owner_statuses = tuple(
@@ -179,6 +189,7 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
         normalized_files,
         owner_files,
         owner_statuses,
+        owner_evidence_status,
     )
     evidence.assert_unchanged()
     return evidence

@@ -433,7 +433,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
     }
     if evidence.owner_files:
         payload["selected_source_owner_evidence"] = {
-            "status": "locally_reconciled",
+            "status": evidence.owner_evidence_status,
             "accepted_datasets": sum(
                 status == "accepted" for status in selected_owners.values()
             ),
@@ -446,6 +446,19 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
                 "scientific_admission",
             ],
         }
+    else:
+        payload["selected_source_owner_evidence"] = {
+            "status": "legacy_unverified",
+            "accepted_datasets": None,
+            "quarantined_datasets": None,
+            "claims_not_made": [
+                "selected_source_owner_correspondence",
+                "original_acquisition_custody",
+                "source_rights",
+                "scientific_admission",
+            ],
+        }
+        payload["claims_not_made"].append("selected_source_owner_correspondence")
     evidence.assert_unchanged()
     content = canonical_bytes(payload)
     return NeotomaPollenScreen(content, hashlib.sha256(content).hexdigest())

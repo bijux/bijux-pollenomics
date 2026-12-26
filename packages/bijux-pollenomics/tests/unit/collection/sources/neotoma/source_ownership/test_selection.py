@@ -374,3 +374,58 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
     inventory_path.write_bytes(inventory_path.read_bytes() + b" ")
     with pytest.raises(ValueError, match="Source authority changed"):
         evidence.assert_unchanged()
+
+
+def test_legacy_inventory_is_locally_reconciled_without_fabricating_capture(
+    tmp_path, monkeypatch
+):
+    import json
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_legacy_archive_dispositions,
+    )
+    from tests.support.neotoma import country_boundaries
+
+    inventory, downloads = (
+        [_inventory(), _inventory(202, 21, 302)],
+        [_download(), _download(202, 22, 302)],
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+    )
+    out = tmp_path / "neotoma"
+    collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
+    archive = out / "raw/neotoma_pollen_dataset_downloads"
+    manifest_path = archive / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest["selected_inventory_sha256"]
+    manifest_path.write_text(json.dumps(manifest))
+    result, files = capture_legacy_archive_dispositions(archive, downloads)
+    assert result is not None and result["status"] == "legacy_local_reconciliation"
+    assert [x["status"] for x in result["dispositions"]] == ["accepted", "quarantined"]
+    assert len(files) == 1 and files[0][0] == "neotoma_pollen_dataset_inventory.json"
+    (out / "raw/neotoma_pollen_dataset_inventory.json").unlink()
+    assert capture_legacy_archive_dispositions(archive, downloads) == (None, ())
+
+
+def test_screen_discloses_legacy_source_without_inventory(tmp_path):
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.reading import (
+        read_neotoma_evidence,
+    )
+    from tests.unit.analysis.lra.materialization.support import authorities
+
+    raw, normalized = authorities(tmp_path)
+    screen = assess_neotoma_pollen_screen(
+        read_neotoma_evidence(raw, normalized)
+    ).as_dict()
+    assert screen["selected_source_owner_evidence"]["status"] == "legacy_unverified"
+    assert "selected_source_owner_correspondence" in screen["claims_not_made"]
