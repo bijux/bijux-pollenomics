@@ -168,7 +168,9 @@ def test_count_observation_is_retained_and_screen_count_is_reconciled(
     monkeypatch.setattr(
         source, "load_validated_neotoma_raw_archive", lambda *_: ([], "source-snapshot")
     )
-    monkeypatch.setattr(source, "replay_assigned_screen", lambda *_: Replayed().as_dict())
+    monkeypatch.setattr(
+        source, "replay_assigned_screen", lambda *_: Replayed().as_dict()
+    )
     monkeypatch.setattr(source, "source_accounting", lambda *_, **_kwargs: accounting)
     monkeypatch.setattr(
         source,
