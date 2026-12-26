@@ -248,3 +248,21 @@ def test_request_bound_repeated_sample_with_changed_parent_refuses(
     with pytest.raises(ValueError, match="contradicts parent"):
         projection_fixture(tmp_path, selected_owner_site=1, repeated_sample=True)
     assert not (tmp_path / "projection").exists()
+
+
+@pytest.mark.parametrize("mutation", ["reused", "wrong_owner"])
+def test_request_bound_occurrence_cannot_be_reused_or_reparented(
+    tmp_path: Path, mutation: str
+) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=1)
+    cells = inputs["cell_bindings"]
+    if mutation == "reused":
+        cells[1] = replace(cells[1], observation_id=cells[0].observation_id)
+    else:
+        cells[0], cells[2] = (
+            replace(cells[0], observation_id=cells[2].observation_id),
+            replace(cells[2], observation_id=cells[0].observation_id),
+        )
+    with _refuses("source_cell_inventory_mismatch|source_cell_identity_mismatch"):
+        project_synthetic_neotoma_request(**inputs)
+    assert not inputs["output_directory"].exists()
