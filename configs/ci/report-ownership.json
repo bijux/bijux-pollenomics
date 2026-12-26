@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2279,
-  "paths_sha256": "00a10e9272803de0a1d234bdd0567ba01680dbed0fbb3f3c2c3459250b8673f0",
+  "path_count": 2280,
+  "paths_sha256": "502085e0062b5d474067825da42fa1619a685ca754d14e418c0af65ad86996d7",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -49135,6 +49135,16 @@
       "producer_paths": [],
       "role": "unresolved",
       "verification": "Retain and inspect exact source/output hashes and historical comparison fields in this custody manifest. Bind its independent construction/approval record before assigning a produced or authenticated retained-source role; the report producer does not write this file."
+    },
+    {
+      "owner_id": "source-relations/neotoma/swedish-source-register/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/source-relations/neotoma/swedish-source-register/README.md"
+      ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "Maintain this account against the source-qualified register workflow and its retained private receipts; editorial ownership does not certify source completeness, acquisition custody or scientific admission."
     },
     {
       "owner_id": "source-relations/neotoma/swedish-lake-core-identity/reader-account",
