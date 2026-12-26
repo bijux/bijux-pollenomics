@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2256](https://github.com/bijux/bijux-pollenomics/pull/2256) — Swedish land-use temporal support
+
+- Account for all published grid-window requests, retaining pollen-only values, native KK10 point-label coverage and explicit model refusals.
+- Address [#2189](https://github.com/bijux/bijux-pollenomics/issues/2189); retain unresolved source interval semantics, physical matching and HYDE release limitations.
+
 ### [#2255](https://github.com/bijux/bijux-pollenomics/pull/2255) — Original KK10 native source qualification
 
 - Inspect the attributed original scenario, its native coordinates and annual labels, with bounded Nordic sample and cross-reader controls.
