@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2258](https://github.com/bijux/bijux-pollenomics/pull/2258) — Swedish land-use spatial support
+
+- Reconcile retained KK10 pixels and modeled grid locations against conditional administrative-polygon support, preserving missing-source area and allocation bounds.
+- Address [#2190](https://github.com/bijux/bijux-pollenomics/issues/2190); retain unresolved native datum, terrestrial masks and HYDE source limitations.
+
 ### [#2257](https://github.com/bijux/bijux-pollenomics/pull/2257) — Country-cell allocation bounds
 
 - Bound country-intersection cover with exact joint allocation witnesses and source-bound eight-cell comparisons.

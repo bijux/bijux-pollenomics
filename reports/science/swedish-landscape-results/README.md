@@ -10,6 +10,7 @@ These results describe modeled vegetation on published Swedish-centred grid cell
 - [Paired open-land and cereal directions](../swedish-landscape-history/joint-directions/README.md), including missing support and uncertainty limitations.
 - [Original KK10 native scenario](../swedish-landscape-history/kk10-native/README.md), with bounded Nordic source values and explicit coastal and temporal limitations.
 - [Temporal support and losses](../swedish-landscape-history/temporal-support/README.md), preserving pollen-only windows and refusing unmatched model means.
+- [Native spatial support](../swedish-landscape-history/spatial-support/README.md), with modeled grid balances and explicit terrestrial and HYDE refusals.
 - [Published-window contrast calendar](../swedish-landscape-history/contrast-calendar/README.md), including fixed and changing support, missing windows and a bounded point-age screen.
 - [Recent cereal and non-cereal component changes](../swedish-landscape-history/component-change/README.md), including matched cells, missing bands and leave-one-cell sensitivity.
 - [Source-qualified regional operator comparison](../pollen-reconstruction/swedish-regional-comparison/README.md), with independent arithmetic and physical limitations.
