@@ -58,14 +58,14 @@ def _matching_sites(
     matches = [
         row["site"]
         for row in document["rows"]
-        if row["site"]["dataset"]["datasetid"] == dataset_id
+        if positive_native_id(row["site"]["dataset"]["datasetid"]) == dataset_id
     ]
     if len(matches) != 1:
         raise ValueError("dataset identity is not unique")
     exact_matches = [
         row["site"]
         for row in document["rows"]
-        if _exact(row["site"]["dataset"]["datasetid"]) == dataset_id
+        if positive_native_id(_exact(row["site"]["dataset"]["datasetid"])) == dataset_id
     ]
     if len(exact_matches) != 1:
         raise ValueError("exact dataset identity is not unique")
