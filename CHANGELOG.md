@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2277](https://github.com/bijux/bijux-pollenomics/pull/2277) — import cycles and workflow stage graphs
+
+- Address [#1896](https://github.com/bijux/bijux-pollenomics/issues/1896) with source-aware child imports, explicit ambiguity and directed, condition-qualified cycle witnesses.
+- Validate declared animal and atlas workflow graph invariants independently from import and distribution checks; detect conflicting module identities.
+- Align the existing Neotoma facade fixture with its supported exports. Existing topology diagnostics are unchanged.
+
 ### [#2274](https://github.com/bijux/bijux-pollenomics/pull/2274) — source posture observations and consumer qualifications
 
 - Address [#1923](https://github.com/bijux/bijux-pollenomics/issues/1923) by distinguishing missing, invalid, empty and available documents, exact counts and point/interval/partial/unknown support.

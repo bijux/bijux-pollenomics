@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from importlib.util import resolve_name
 from pathlib import Path
 
+from .import_graph.identity import module_paths as _module_paths
+
 __all__ = [
     "PackageFacadePolicy",
     "RepositoryTopologyPolicy",
@@ -368,11 +370,13 @@ def _audit_relative_imports(
     source_root: Path,
     violations: list[TopologyViolation],
 ) -> None:
-    module_paths = {
-        _module_name(source_root, path): path
-        for path in source_root.rglob("*.py")
-        if "__pycache__" not in path.parts
-    }
+    try:
+        module_paths = _module_paths(source_root)
+    except ValueError as error:
+        violations.append(
+            TopologyViolation("ambiguous_module_identity", ".", str(error))
+        )
+        return
     for module_name, path in sorted(module_paths.items()):
         package_name = (
             module_name
@@ -440,13 +444,6 @@ def _audit_conftest_imports(
                     ),
                 )
             )
-
-
-def _module_name(source_root: Path, path: Path) -> str:
-    relative_parts = list(path.relative_to(source_root).with_suffix("").parts)
-    if relative_parts[-1] == "__init__":
-        relative_parts.pop()
-    return ".".join((source_root.name, *relative_parts))
 
 
 def _display_path(path: Path) -> str:

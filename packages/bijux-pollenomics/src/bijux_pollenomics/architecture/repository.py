@@ -10,6 +10,7 @@ __all__ = [
     "PackageOwnershipContract",
     "RepositoryArchitectureContract",
     "build_repository_architecture_contract",
+    "validate_stage_graph",
 ]
 
 
@@ -99,8 +100,50 @@ class RepositoryArchitectureContract:
         }
 
 
+def validate_stage_graph(stages: tuple[ArchitectureStage, ...]) -> None:
+    """Check the declared workflow's unique stages, reciprocal edges and acyclicity."""
+    by_key = {stage.stage_key: stage for stage in stages}
+    if len(by_key) != len(stages) or any(
+        not isinstance(key, str) or not key for key in by_key
+    ):
+        raise ValueError("workflow stage keys must be nonempty and unique")
+    for stage in stages:
+        upstream = stage.upstream_stage_keys
+        downstream = stage.downstream_stage_keys
+        if len(set(upstream)) != len(upstream) or len(set(downstream)) != len(
+            downstream
+        ):
+            raise ValueError(f"duplicate workflow adjacency: {stage.stage_key}")
+        for key in upstream:
+            if key not in by_key:
+                raise ValueError(f"unknown workflow predecessor: {key}")
+            if stage.stage_key not in by_key[key].downstream_stage_keys:
+                raise ValueError(
+                    f"nonreciprocal workflow edge: {key} -> {stage.stage_key}"
+                )
+        for key in downstream:
+            if key not in by_key:
+                raise ValueError(f"unknown workflow successor: {key}")
+            if stage.stage_key not in by_key[key].upstream_stage_keys:
+                raise ValueError(
+                    f"nonreciprocal workflow edge: {stage.stage_key} -> {key}"
+                )
+    incoming = {key: len(stage.upstream_stage_keys) for key, stage in by_key.items()}
+    pending = [key for key, count in incoming.items() if count == 0]
+    visited = 0
+    while pending:
+        key = pending.pop()
+        visited += 1
+        for successor in by_key[key].downstream_stage_keys:
+            incoming[successor] -= 1
+            if incoming[successor] == 0:
+                pending.append(successor)
+    if visited != len(stages):
+        raise ValueError("declared workflow contains a cycle")
+
+
 def build_repository_architecture_contract() -> RepositoryArchitectureContract:
-    """Return the canonical repository architecture contract."""
+    """Return the declared animal and atlas publication workflow and ownership."""
     lifecycle_stages = (
         ArchitectureStage(
             stage_key="runtime_commands",
@@ -266,6 +309,12 @@ def build_repository_architecture_contract() -> RepositoryArchitectureContract:
             purpose="handbook explanations that interpret the tracked code and data surfaces",
         ),
     )
+    validate_stage_graph(lifecycle_stages)
+    validate_stage_graph(animal_adna_stages)
+    if {stage.stage_key for stage in lifecycle_stages} & {
+        stage.stage_key for stage in animal_adna_stages
+    }:
+        raise ValueError("workflow stage keys must be unique across declared graphs")
     return RepositoryArchitectureContract(
         lifecycle_stages=lifecycle_stages,
         animal_adna_stages=animal_adna_stages,
