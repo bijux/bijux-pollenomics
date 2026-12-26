@@ -95,3 +95,28 @@ def test_repeat_dataset_route_triggers_and_runs_behavioral_controls() -> None:
     ]
     assert len(controls) == 1
     assert "--basetemp=artifacts/swedish-repeat-dataset-tests" in controls[0]
+
+
+def test_age_recovery_route_exercises_screen_and_dependency_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    recovery = (
+        "packages/bijux-pollenomics-dev/tests/source_completion/swedish_age_recovery"
+    )
+    core = "packages/bijux-pollenomics/tests/unit/analysis/lra/materialization/neotoma/test_pollen_screen.py"
+    for changed in (
+        f"{recovery}/test_priorities.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/materialization/neotoma/pollen_screen.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/materialization/neotoma/accounting.py",
+        core,
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and recovery in line
+    ]
+    assert len(controls) == 1
+    assert core in controls[0]
+    assert "--basetemp=artifacts/" in controls[0]
