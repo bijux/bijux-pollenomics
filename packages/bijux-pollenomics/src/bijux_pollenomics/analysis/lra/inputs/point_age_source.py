@@ -158,12 +158,8 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
         eligible = []
         seen = set()
         for owner, exact_owner in zip(rows, exact_rows, strict=True):
-            native_id = owner["sampleid"]
-            if (
-                isinstance(native_id, bool)
-                or not isinstance(native_id, int)
-                or native_id in seen
-            ):
+            native_id = positive_native_id(owner["sampleid"])
+            if native_id in seen:
                 raise ValueError("native sample identities are invalid or duplicated")
             seen.add(native_id)
             if _exact(exact_owner["sampleid"]) != native_id:

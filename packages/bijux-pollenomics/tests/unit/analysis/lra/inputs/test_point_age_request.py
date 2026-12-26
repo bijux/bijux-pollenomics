@@ -218,6 +218,25 @@ def test_invalid_dataset_row_is_rejected_before_dataset_join(
         validate_request(request, input_root=tmp_path)
 
 
+@pytest.mark.parametrize("invalid_id", [0, -1])
+def test_out_of_window_sample_requires_valid_native_identity(
+    tmp_path: Path, invalid_id: int
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    samples = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    extra = json.loads(json.dumps(samples[0]))
+    extra["sampleid"] = invalid_id
+    extra["ages"][0]["age"] = 10000
+    samples.append(extra)
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal, match="positive integer"):
+        validate_request(request, input_root=tmp_path)
+
+
 @pytest.mark.parametrize(
     "owner",
     ["site", "unit", "outer_dataset", "inner_dataset", "chronology", "sample_age"],
