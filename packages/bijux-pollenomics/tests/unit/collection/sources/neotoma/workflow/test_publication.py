@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +85,7 @@ def test_unavailable_counts_refuse_before_raw_publication(
 
 
 @pytest.mark.parametrize("samples", [None, [{"sampleid": 11, "datum": []}]])
-def test_dataset_without_collection_unit_refuses_publication(
+def test_dataset_without_collection_unit_is_retained_as_quarantined(
     tmp_path: Path, source: list[str], monkeypatch: pytest.MonkeyPatch, samples: object
 ) -> None:
     from bijux_pollenomics.collection.sources.neotoma.site_inventory import (
@@ -98,29 +99,49 @@ def test_dataset_without_collection_unit_refuses_publication(
     )
     monkeypatch.setattr(
         collection,
-        "fetch_neotoma_dataset_download_rows",
-        lambda _: [
-            {
-                "site": {
-                    "siteid": 1,
-                    "dataset": {
-                        "datasetid": 201,
-                        "datasettype": "pollen",
-                        "samples": samples,
-                    },
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {
+            201: [
+                {
+                    "site": {
+                        "siteid": 1,
+                        "dataset": {
+                            "datasetid": 201,
+                            "datasettype": "pollen",
+                            "samples": samples,
+                        },
+                    }
                 }
-            }
-        ],
+            ]
+        },
     )
     output = tmp_path / "neotoma"
-    with pytest.raises(ValueError, match="collection unit"):
-        collect(output)
-    assert not output.exists()
-    assert not (tmp_path / ".neotoma.staging/raw/neotoma_pollen_sites.json").exists()
+    collect(output)
+    receipt = json.loads(
+        (output / "raw/neotoma_selected_download_dispositions.json").read_bytes()
+    )
+    assert receipt["dispositions"][0]["status"] == "quarantined"
+    assert receipt["archived_dataset_count"] == 0
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+
+    archived, _ = load_validated_neotoma_raw_archive(
+        output / "raw/neotoma_pollen_dataset_downloads"
+    )
+    assert archived == []
+    responses = json.loads(
+        (output / "raw/neotoma_selected_request_responses.json").read_bytes()
+    )
+    assert responses["entries"][0]["rows"][0]["site"]["dataset"]["samples"] == samples
+    assert (
+        json.loads((output / "raw/neotoma_pollen_sites.json").read_bytes())["rows"]
+        == []
+    )
 
 
 @pytest.mark.parametrize("siteid", [None, "", 0, True])
-def test_invalid_site_identity_refuses_publication(
+def test_invalid_site_identity_is_retained_as_quarantined(
     tmp_path: Path, source: list[str], monkeypatch: pytest.MonkeyPatch, siteid: object
 ) -> None:
     from bijux_pollenomics.collection.sources.neotoma.site_inventory import (
@@ -134,23 +155,36 @@ def test_invalid_site_identity_refuses_publication(
     )
     monkeypatch.setattr(
         collection,
-        "fetch_neotoma_dataset_download_rows",
-        lambda _: [
-            {
-                "site": {
-                    "siteid": siteid,
-                    "collectionunit": {
-                        "collectionunitid": 2,
-                        "dataset": {"datasetid": 201, "samples": []},
-                    },
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {
+            201: [
+                {
+                    "site": {
+                        "siteid": siteid,
+                        "collectionunit": {
+                            "collectionunitid": 2,
+                            "dataset": {"datasetid": 201, "samples": []},
+                        },
+                    }
                 }
-            }
-        ],
+            ]
+        },
     )
     output = tmp_path / "neotoma"
-    with pytest.raises(ValueError, match="site identity"):
-        collect(output)
-    assert not output.exists()
+    collect(output)
+    receipt = json.loads(
+        (output / "raw/neotoma_selected_download_dispositions.json").read_bytes()
+    )
+    assert receipt["dispositions"][0]["status"] == "quarantined"
+    assert receipt["archived_dataset_count"] == 0
+    responses = json.loads(
+        (output / "raw/neotoma_selected_request_responses.json").read_bytes()
+    )
+    assert responses["entries"][0]["rows"][0]["site"]["siteid"] == siteid
+    assert (
+        json.loads((output / "raw/neotoma_pollen_sites.json").read_bytes())["rows"]
+        == []
+    )
 
 
 def test_success_returns_published_paths_for_complete_collection(

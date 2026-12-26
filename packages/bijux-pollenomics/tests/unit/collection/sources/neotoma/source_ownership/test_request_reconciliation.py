@@ -59,3 +59,25 @@ def test_unchanged_site_change_and_missing_response_have_distinct_dispositions()
     assert missing[1]["reason"] == "request_response_unresolved"
     with pytest.raises(ValueError, match="selected inventory"):
         reconcile_request_batches(inventory, {201: [_download()]})
+
+
+def test_text_dataset_identity_is_retained_but_not_admitted_to_strict_archive():
+    row = _download()
+    row["site"]["dataset"]["datasetid"] = "201"
+    row["site"]["collectionunit"]["dataset"]["datasetid"] = "201"
+    outcome = reconcile_request_batches([_inventory()], {201: [row]})[0]
+    assert outcome["request_capture"]["coverage_status"] == "matched"
+    assert not outcome["request_capture"]["strict_archive_eligible"]
+    assert outcome["status"] == "quarantined"
+    assert outcome["reason"] == "strict_source_identity_unavailable"
+
+
+def test_nested_only_legacy_is_distinct_from_present_malformed_outer():
+    row = _download()
+    del row["site"]["dataset"]
+    outcome = reconcile_request_batches([_inventory()], {201: [row]})[0]
+    assert outcome["status"] == "accepted"
+    assert outcome["reason"] == "selected_owner_matches_legacy_nested_only"
+    row["site"]["dataset"] = None
+    outcome = reconcile_request_batches([_inventory()], {201: [row]})[0]
+    assert outcome["status"] == "quarantined"

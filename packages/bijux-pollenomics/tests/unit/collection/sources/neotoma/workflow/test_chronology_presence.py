@@ -15,6 +15,27 @@ from bijux_pollenomics.collection.sources.neotoma.site_inventory.source_projecti
 from .native_products import collect
 
 
+def _selected_inventory():
+    return [
+        {
+            "site": {
+                "siteid": 1,
+                "collectionunitid": 2,
+                "datasets": [
+                    {"datasetid": 201, "datasettype": "pollen", "database": "fixture"}
+                ],
+            }
+        }
+    ]
+
+
+def _qualify(download):
+    site = download["site"]
+    for dataset in (site["dataset"], site["collectionunit"]["dataset"]):
+        dataset.update(datasettype="pollen", database="fixture")
+    return download
+
+
 @pytest.mark.parametrize("chronologies", [None, "missing", "invalid", [None]])
 def test_live_fetch_refuses_unavailable_chronology_population(
     monkeypatch: pytest.MonkeyPatch, chronologies: object
@@ -29,14 +50,18 @@ def test_live_fetch_refuses_unavailable_chronology_population(
         "site": {"siteid": 1, "dataset": {"datasetid": 201}, "collectionunit": unit}
     }
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_inventory_rows", lambda _: []
+        collection,
+        "fetch_neotoma_dataset_inventory_rows",
+        lambda _: _selected_inventory(),
     )
     monkeypatch.setattr(
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **_: rows
     )
     monkeypatch.setattr(collection, "extract_neotoma_dataset_ids", lambda _: [201])
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda _: [download]
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {201: [_qualify(download)]},
     )
     with pytest.raises(ValueError, match="chronology population"):
         collection.fetch_neotoma_pollen_rows((4, 54, 35, 72), {})
@@ -60,14 +85,18 @@ def test_live_fetch_accepts_explicit_chronology_populations(
         }
     }
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_inventory_rows", lambda _: []
+        collection,
+        "fetch_neotoma_dataset_inventory_rows",
+        lambda _: _selected_inventory(),
     )
     monkeypatch.setattr(
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **_: rows
     )
     monkeypatch.setattr(collection, "extract_neotoma_dataset_ids", lambda _: [201])
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda _: [download]
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {201: [_qualify(download)]},
     )
     result = collection.fetch_neotoma_pollen_rows((4, 54, 35, 72), {})
     assert result[0]["chronology_count"] == expected
@@ -90,14 +119,18 @@ def test_live_fetch_keeps_collection_unit_precedence(
         }
     }
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_inventory_rows", lambda _: []
+        collection,
+        "fetch_neotoma_dataset_inventory_rows",
+        lambda _: _selected_inventory(),
     )
     monkeypatch.setattr(
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **_: rows
     )
     monkeypatch.setattr(collection, "extract_neotoma_dataset_ids", lambda _: [201])
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda _: [download]
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {201: [_qualify(download)]},
     )
     result = collection.fetch_neotoma_pollen_rows((4, 54, 35, 72), {})
     assert result[0]["chronology_count"] == expected
@@ -144,8 +177,30 @@ def test_missing_chronologies_cannot_publish_or_touch_sentinel(
     sentinel.write_text("prior source evidence")
     monkeypatch.setattr(
         collection,
-        "fetch_neotoma_dataset_download_rows",
-        lambda _: [{"site": {"dataset": {"datasetid": 201}, "collectionunit": {}}}],
+        "fetch_neotoma_dataset_response_batches",
+        lambda _: {
+            201: [
+                {
+                    "site": {
+                        "siteid": 1,
+                        "dataset": {
+                            "datasetid": 201,
+                            "datasettype": "pollen",
+                            "database": "fixture",
+                        },
+                        "collectionunit": {
+                            "collectionunitid": 2,
+                            "dataset": {
+                                "datasetid": 201,
+                                "datasettype": "pollen",
+                                "database": "fixture",
+                                "samples": [],
+                            },
+                        },
+                    }
+                }
+            ]
+        },
     )
     final = tmp_path / "neotoma"
     with pytest.raises(ValueError, match="chronology population"):

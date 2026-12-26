@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from ....core.files import write_json
-from ....core.filesystem import OwnedTreeWriter
+from ....core.filesystem import OwnedTreeWriter, read_regular_file
 from ....core.owned_tree import build_staging_output_dir
 from ....core.text import clean_optional_text
 from ...contracts.artifacts import NEOTOMA_POINT_CSV, NEOTOMA_POINT_GEOJSON
@@ -46,6 +46,12 @@ from .client import (
 from .client import (
     fetch_neotoma_dataset_inventory_rows as fetch_neotoma_dataset_inventory_rows_from_client,
 )
+from .client import (
+    fetch_neotoma_dataset_response as fetch_neotoma_dataset_response_from_client,
+)
+from .client import (
+    fetch_neotoma_dataset_responses as fetch_neotoma_dataset_responses_from_client,
+)
 from .client import fetch_neotoma_json as fetch_json
 from .client import (
     neotoma_download_dataset_id as neotoma_download_dataset_id_from_client,
@@ -65,7 +71,9 @@ from .site_inventory import (
     build_neotoma_site_snapshot_rows,
 )
 from .site_inventory.source_projection import require_download_chronology_populations
-from .source_ownership.selection import reconcile_selected_downloads
+from .source_ownership.request_receipt import build_request_receipt
+from .source_ownership.request_reconciliation import reconcile_request_batches
+from .source_ownership.response_archive import encode_responses
 
 # Neotoma bbox searches drop valid Nordic sites when paginated in smaller chunks.
 # Keep the inventory query large enough to fit in one response under current coverage.
@@ -101,11 +109,19 @@ def fetch_neotoma_pollen_rows(
         bbox=bbox,
         country_boundaries=country_boundaries,
     )
-    download_rows = fetch_neotoma_dataset_download_rows(
+    batches = fetch_neotoma_dataset_response_batches(
         extract_neotoma_dataset_ids(matched_inventory_rows)
     )
-    require_download_chronology_populations(download_rows)
-    return build_neotoma_site_rows_from_downloads(download_rows)
+    dispositions = reconcile_request_batches(matched_inventory_rows, batches)
+    if any(item["status"] != "accepted" for item in dispositions):
+        raise ValueError("Neotoma site summary has unresolved selected source owners")
+    accepted = [
+        batches[item["dataset_id"]][0]
+        for item in dispositions
+        if item["status"] == "accepted"
+    ]
+    require_download_chronology_populations(accepted)
+    return build_neotoma_site_rows_from_downloads(accepted)
 
 
 def fetch_neotoma_dataset_inventory_rows(
@@ -127,6 +143,27 @@ def fetch_neotoma_dataset_download_rows(
         download_workers=NEOTOMA_DOWNLOAD_WORKERS,
         fetch_neotoma_dataset_download_row_fn=fetch_neotoma_dataset_download_row,
         validate_neotoma_download_coverage_fn=validate_neotoma_download_coverage,
+    )
+
+
+def fetch_neotoma_dataset_response_batches(
+    dataset_ids: Iterable[int],
+) -> dict[int, list[dict[str, object]]]:
+    """Retain decoded responses under the IDs used to request them."""
+
+    def fetch_response(identity: int) -> list[dict[str, object]]:
+        return fetch_neotoma_dataset_response_from_client(
+            identity,
+            fetch_json_fn=fetch_json,
+            neotoma_data_url=NEOTOMA_DATA_URL,
+            request_timeout_seconds=NEOTOMA_REQUEST_TIMEOUT_SECONDS,
+            download_retries=NEOTOMA_DOWNLOAD_RETRIES,
+        )
+
+    return fetch_neotoma_dataset_responses_from_client(
+        dataset_ids,
+        download_workers=NEOTOMA_DOWNLOAD_WORKERS,
+        fetch_response_fn=fetch_response,
     )
 
 
@@ -335,63 +372,68 @@ def _collect_neotoma_data_into_dir(
         country_boundaries=country_boundaries,
     )
     dataset_ids = extract_neotoma_dataset_ids(matched_inventory_rows)
-    download_rows = fetch_neotoma_dataset_download_rows(dataset_ids)
-    downloaded_dataset_ids = extract_neotoma_download_dataset_ids(download_rows)
-    dispositions = reconcile_selected_downloads(matched_inventory_rows, download_rows)
-    accepted_indexes = {
-        index
-        for disposition in dispositions
-        if disposition["status"] == "accepted"
-        for index in disposition["download_rows"]
-    }
-    accepted_downloads = [
-        row for index, row in enumerate(download_rows) if index in accepted_indexes
+    batches = fetch_neotoma_dataset_response_batches(dataset_ids)
+    dispositions = reconcile_request_batches(matched_inventory_rows, batches)
+    matched_ids = [
+        item["dataset_id"]
+        for item in dispositions
+        if "dataset_id" in item and item["request_capture"]["strict_archive_eligible"]
     ]
+    download_rows = [batches[identity][0] for identity in matched_ids]
+    accepted_downloads = [
+        batches[item["dataset_id"]][0]
+        for item in dispositions
+        if item["status"] == "accepted"
+    ]
+    matched_id_set = set(matched_ids)
+    exceptional_batches = {
+        identity: batches[identity]
+        for identity in dataset_ids
+        if identity not in matched_id_set
+    }
     rows = build_neotoma_site_rows_from_downloads(accepted_downloads)
     require_download_chronology_populations(accepted_downloads)
     if any("count_availability_schema" in row for row in rows):
         raise ValueError("Neotoma collection has unavailable sample or taxon counts")
 
     inventory_path = raw_dir / "neotoma_pollen_dataset_inventory.json"
-    write_json(
-        inventory_path,
-        {
-            "generated_on": str(date.today()),
-            "source": "Neotoma",
-            "endpoint": f"{NEOTOMA_DATA_URL}/{NEOTOMA_INVENTORY_ENDPOINT}",
-            "datasettype": NEOTOMA_DATASETTYPE,
-            "loc": build_neotoma_bbox_geojson(bbox),
-            "queried_row_count": len(inventory_rows),
-            "retained_row_count": len(matched_inventory_rows),
-            "retained_dataset_count": len(dataset_ids),
-            "rows": inventory_rows,
-            "retained_rows": matched_inventory_rows,
-        },
-        writer=writer,
-    )
-    inventory_digest = hashlib.sha256(inventory_path.read_bytes()).hexdigest()
+    inventory_payload = {
+        "generated_on": str(date.today()),
+        "source": "Neotoma",
+        "endpoint": f"{NEOTOMA_DATA_URL}/{NEOTOMA_INVENTORY_ENDPOINT}",
+        "datasettype": NEOTOMA_DATASETTYPE,
+        "loc": build_neotoma_bbox_geojson(bbox),
+        "queried_row_count": len(inventory_rows),
+        "retained_row_count": len(matched_inventory_rows),
+        "retained_dataset_count": len(dataset_ids),
+        "rows": inventory_rows,
+        "retained_rows": matched_inventory_rows,
+    }
+    inventory_bytes = json.dumps(
+        inventory_payload, indent=2, ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+    write_json(inventory_path, inventory_payload, writer=writer)
+    inventory_digest = hashlib.sha256(inventory_bytes).hexdigest()
     archive_manifest = write_neotoma_download_archive(
         raw_dir,
         selected_inventory_sha256=inventory_digest,
-        requested_dataset_ids=dataset_ids,
-        downloaded_dataset_ids=downloaded_dataset_ids,
+        requested_dataset_ids=matched_ids,
+        downloaded_dataset_ids=matched_ids,
         download_rows=download_rows,
+        request_bound=True,
         writer=writer,
     )
+    response_name = "neotoma_selected_request_responses.json"
+    response_bytes = encode_responses(exceptional_batches)
+    writer.write_bytes(f"raw/{response_name}", response_bytes)
+    receipt = build_request_receipt(
+        inventory_bytes,
+        read_regular_file(archive_manifest, max_bytes=16 * 1024 * 1024),
+        response_bytes,
+        download_rows,
+    )
     write_json(
-        raw_dir / "neotoma_selected_download_dispositions.json",
-        {
-            "schema_version": "neotoma-selected-download-dispositions.v1",
-            "selected_inventory_sha256": inventory_digest,
-            "download_manifest_sha256": hashlib.sha256(
-                archive_manifest.read_bytes()
-            ).hexdigest(),
-            "selected_dataset_count": len(dataset_ids),
-            "download_row_count": len(download_rows),
-            "accepted_download_count": len(accepted_downloads),
-            "dispositions": dispositions,
-        },
-        writer=writer,
+        raw_dir / "neotoma_selected_download_dispositions.json", receipt, writer=writer
     )
     raw_path = raw_dir / "neotoma_pollen_sites.json"
     write_json(

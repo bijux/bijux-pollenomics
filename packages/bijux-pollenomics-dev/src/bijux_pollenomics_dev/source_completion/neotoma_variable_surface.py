@@ -297,7 +297,7 @@ def build(repository: Path) -> dict[str, object]:
             path = relational_root / str(part["path"])
             rows.extend(_rows(json.loads(path.read_bytes()).get("rows"), name))
         surfaces[name] = rows
-    return {
+    report: dict[str, object] = {
         "schema_version": "neotoma-native-variable-surface.v1",
         "source_family": "neotoma",
         "source_snapshot_id": source_id,
@@ -319,6 +319,27 @@ def build(repository: Path) -> dict[str, object]:
             "lra_admission",
         ],
     }
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_marked_archive_dispositions,
+    )
+
+    owner, _ = capture_marked_archive_dispositions(raw_root, downloads)
+    if (
+        owner is not None
+        and owner.get("schema_version") == "neotoma-request-bound-dispositions.v2"
+    ):
+        report["source_scope"] = "strict_archive_only"
+        report["selected_owner_correspondence"] = {
+            "selected_datasets": owner["selected_dataset_count"],
+            "strict_archive_datasets": owner["archived_dataset_count"],
+            "accepted_datasets": owner["accepted_dataset_count"],
+            "status": (
+                "matched"
+                if owner["selected_dataset_count"] == owner["accepted_dataset_count"]
+                else "quarantined"
+            ),
+        }
+    return report
 
 
 def main() -> None:
@@ -335,9 +356,14 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     reconciliation = report["reconciliation"]
+    owner_correspondence = report.get("selected_owner_correspondence")
     if (
         not isinstance(reconciliation, Mapping)
         or reconciliation.get("match") is not True
+        or (
+            isinstance(owner_correspondence, Mapping)
+            and owner_correspondence.get("status") != "matched"
+        )
     ):
         raise SystemExit(1)
 

@@ -20,8 +20,8 @@ def build_request_receipt(
 ) -> dict[str, Any]:
     """Recompute correspondence without treating conflicted responses as rows.
 
-    The strict archive retains identity-matching rows in request order. The
-    response archive retains every other request batch, including empty ones.
+    The strict archive retains rows with valid native source identities in request order.
+    The response archive retains every other batch, including empty ones.
     The caller must validate strict archive members and independently bind the
     resulting receipt to its source authority. The hashes bind decoded retained
     material; they do not authenticate HTTP acquisition.
@@ -63,8 +63,7 @@ def build_request_receipt(
     matched = [
         item["dataset_id"]
         for item in outcomes
-        if "dataset_id" in item
-        and item["request_capture"]["coverage_status"] == "matched"
+        if "dataset_id" in item and item["request_capture"]["strict_archive_eligible"]
     ]
     if matched != archivable:
         raise ValueError("Neotoma strict archive differs from request responses")

@@ -168,7 +168,13 @@ def read_neotoma_evidence(raw_root: Path, normalized_root: Path) -> NeotomaEvide
     )
 
     dispositions, owner_files = capture_marked_archive_dispositions(raw, raw_rows)
-    owner_evidence_status = "marked_receipt_reconciled"
+    owner_evidence_status = (
+        "request_bound_receipt_reconciled"
+        if dispositions is not None
+        and dispositions.get("schema_version")
+        == "neotoma-request-bound-dispositions.v2"
+        else "marked_receipt_reconciled"
+    )
     if dispositions is None:
         dispositions, owner_files = capture_legacy_archive_dispositions(raw, raw_rows)
         owner_evidence_status = (

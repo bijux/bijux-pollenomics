@@ -446,6 +446,19 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
                 "scientific_admission",
             ],
         }
+        if evidence.owner_evidence_status == "request_bound_receipt_reconciled":
+            missing_datasets = set(selected_owners) - set(
+                accounting.indexes["datasets"]
+            )
+            payload["selected_source_owner_evidence"].update(
+                selected_datasets=len(selected_owners),
+                datasets_without_materialized_source=len(missing_datasets),
+                sample_denominator_scope="materialized_source_datasets_only",
+            )
+            if missing_datasets:
+                payload["selected_source_owner_evidence"]["claims_not_made"].append(
+                    "sample_counts_of_unmaterialized_datasets"
+                )
     else:
         payload["selected_source_owner_evidence"] = {
             "status": "legacy_unverified",

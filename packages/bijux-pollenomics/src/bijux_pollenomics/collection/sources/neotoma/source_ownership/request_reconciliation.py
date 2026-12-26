@@ -40,7 +40,13 @@ def reconcile_request_batches(
             else "request_response_" + capture["coverage_status"]
         )
         status = "quarantined"
-        if owner is not None and capture["coverage_status"] == "matched":
+        if (
+            owner is not None
+            and capture["coverage_status"] == "matched"
+            and not capture["strict_archive_eligible"]
+        ):
+            reason = "strict_source_identity_unavailable"
+        if owner is not None and capture["strict_archive_eligible"]:
             try:
                 validate_neotoma_selected_download(
                     dict(rows[0]),
@@ -50,6 +56,7 @@ def reconcile_request_batches(
                     expected_dataset_type=owner["dataset_type"],
                     expected_database=owner["database"],
                     allow_outer_only=True,
+                    allow_nested_only=True,
                 )
             except ValueError as error:
                 reason = str(error)
@@ -59,6 +66,8 @@ def reconcile_request_batches(
                 reason = (
                     "selected_owner_matches_legacy_outer_only"
                     if paths == ["site.dataset"]
+                    else "selected_owner_matches_legacy_nested_only"
+                    if paths == ["site.collectionunit.dataset"]
                     else "selected_owner_matches"
                 )
         result.append(

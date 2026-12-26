@@ -411,6 +411,7 @@ def validate_neotoma_selected_download(
     expected_dataset_type: str,
     expected_database: str,
     allow_outer_only: bool = False,
+    allow_nested_only: bool = False,
 ) -> None:
     """Bind present dataset metadata to the declared site and core."""
     if any(
@@ -444,7 +445,9 @@ def validate_neotoma_selected_download(
         or unit["collectionunitid"] != expected_collection_unit_id
     ):
         raise ValueError("Neotoma selected download collection-unit owner differs")
-    datasets = [site.get("dataset")]
+    datasets = []
+    if not (allow_nested_only and "dataset" not in site):
+        datasets.append(site.get("dataset"))
     if not (allow_outer_only and "dataset" not in unit):
         datasets.append(unit.get("dataset"))
     for dataset in datasets:

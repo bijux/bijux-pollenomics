@@ -210,3 +210,63 @@ def test_real_builder_canonical_ledger_reconciles_all_generated_datums() -> None
     assert result["native_datum_rows"] == 4
     observations = snapshot["observations"]
     assert isinstance(observations, list) and len(observations) == 4
+
+
+def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
+    tmp_path, monkeypatch
+):
+    import json
+    import sys
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership import receipt
+    from bijux_pollenomics_dev.source_completion import (
+        neotoma_variable_surface as surface,
+    )
+
+    raw = tmp_path / "data/neotoma/raw/neotoma_pollen_dataset_downloads"
+    relational = tmp_path / "data/neotoma/relational"
+    raw.mkdir(parents=True)
+    relational.mkdir(parents=True)
+    (raw / "manifest.json").write_text("{}")
+    (relational / "manifest.json").write_text("{}")
+    monkeypatch.setattr(
+        surface, "load_validated_neotoma_raw_archive", lambda root: ([], "source")
+    )
+    monkeypatch.setattr(
+        surface,
+        "validate_neotoma_relational_materialization",
+        lambda root: {
+            "source_snapshot_id": "source",
+            "surfaces": {"variables": {"parts": []}, "conflicts": {"parts": []}},
+            "materialization_sha256": "fixture",
+            "build_id": "fixture",
+        },
+    )
+    monkeypatch.setattr(
+        receipt,
+        "capture_marked_archive_dispositions",
+        lambda root, rows: (
+            {
+                "schema_version": "neotoma-request-bound-dispositions.v2",
+                "selected_dataset_count": 2,
+                "archived_dataset_count": 1,
+                "accepted_dataset_count": 1,
+            },
+            (),
+        ),
+    )
+    result = surface.build(tmp_path)
+    assert result["source_scope"] == "strict_archive_only"
+    assert result["selected_owner_correspondence"]["status"] == "quarantined"
+    output = tmp_path / "artifacts" / "variable-report.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["variable-surface", "--repository", str(tmp_path), "--output", str(output)],
+    )
+    with pytest.raises(SystemExit) as error:
+        surface.main()
+    assert error.value.code == 1
+    assert (
+        json.loads(output.read_bytes())["selected_owner_correspondence"]["status"]
+        == "quarantined"
+    )

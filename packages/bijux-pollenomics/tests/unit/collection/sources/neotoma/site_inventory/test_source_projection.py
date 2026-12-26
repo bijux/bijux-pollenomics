@@ -48,8 +48,13 @@ class NeotomaSiteSourceProjectionTests(unittest.TestCase):
                                 "sitedescription": "",
                                 "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                                 "altitude": 10,
+                                "collectionunitid": 1,
                                 "datasets": [
-                                    {"datasetid": 201, "datasettype": "pollen"}
+                                    {
+                                        "datasetid": 201,
+                                        "datasettype": "pollen",
+                                        "database": "European Pollen Database",
+                                    }
                                 ],
                             }
                         },
@@ -60,8 +65,13 @@ class NeotomaSiteSourceProjectionTests(unittest.TestCase):
                                 "sitedescription": "",
                                 "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                                 "altitude": 10,
+                                "collectionunitid": 2,
                                 "datasets": [
-                                    {"datasetid": 202, "datasettype": "pollen"}
+                                    {
+                                        "datasetid": 202,
+                                        "datasettype": "pollen",
+                                        "database": "European Pollen Database",
+                                    }
                                 ],
                             }
                         },

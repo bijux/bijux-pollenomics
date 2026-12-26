@@ -10,6 +10,29 @@ from typing import Any
 from ..client import positive_native_id
 
 
+def _has_strict_source_identity(row: Mapping[str, object]) -> bool:
+    """Require native site, unit and source dataset IDs for the strict archive."""
+    site = row.get("site")
+    if not isinstance(site, Mapping):
+        return False
+    unit = site.get("collectionunit")
+    if not isinstance(unit, Mapping):
+        return False
+    dataset = unit.get("dataset") if "dataset" in unit else site.get("dataset")
+    if not isinstance(dataset, Mapping):
+        return False
+    try:
+        for value in (
+            site.get("siteid"),
+            unit.get("collectionunitid"),
+            dataset.get("datasetid"),
+        ):
+            positive_native_id(value)
+    except ValueError:
+        return False
+    return True
+
+
 def request_capture(
     requested_dataset_id: int, rows: Sequence[Mapping[str, object]]
 ) -> dict[str, Any]:
@@ -75,6 +98,11 @@ def request_capture(
     return {
         "requested_dataset_id": request_id,
         "response_row_count": len(occurrences),
+        "strict_archive_eligible": (
+            len(occurrences) == 1
+            and occurrences[0]["request_relation"] == "identity_matches_request"
+            and _has_strict_source_identity(rows[0])
+        ),
         "occurrences": occurrences,
         "coverage_status": (
             "matched"

@@ -43,7 +43,10 @@ def _download_dataset_id(row: Mapping[str, object], filename: str) -> int:
     surface = _surface()
     site = surface._mapping(row.get("site"), f"{filename} row site")
     unit = surface._mapping(site.get("collectionunit"), f"{filename} collection unit")
-    dataset = surface._mapping(unit.get("dataset"), f"{filename} dataset")
+    dataset = surface._mapping(
+        unit.get("dataset") if "dataset" in unit else site.get("dataset"),
+        f"{filename} dataset",
+    )
     return int(surface._integer(dataset.get("datasetid"), f"{filename} datasetid"))
 
 

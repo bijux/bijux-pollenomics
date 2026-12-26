@@ -153,7 +153,9 @@ def test_collector_preserves_quarantined_download_and_excludes_its_site(
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
     )
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
@@ -177,8 +179,8 @@ def test_collector_preserves_quarantined_download_and_excludes_its_site(
         ).hexdigest()
     )
     assert disposition["selected_dataset_count"] == 2
-    assert disposition["download_row_count"] == 2
-    assert disposition["accepted_download_count"] == 1
+    assert disposition["archived_dataset_count"] == 2
+    assert disposition["accepted_dataset_count"] == 1
     assert [item["status"] for item in disposition["dispositions"]] == [
         "accepted",
         "quarantined",
@@ -206,7 +208,10 @@ def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
     import json
     from bijux_pollenomics.collection.sources.neotoma import collection
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
-        verify_selected_download_receipt,
+        read_marked_archive_dispositions,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
+        build_request_receipt,
     )
     from tests.support.neotoma import country_boundaries
 
@@ -219,42 +224,39 @@ def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
     )
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
     raw = out / "raw"
     selected = (raw / "neotoma_pollen_dataset_inventory.json").read_bytes()
     manifest = (raw / "neotoma_pollen_dataset_downloads/manifest.json").read_bytes()
-    receipt = (raw / "neotoma_selected_download_dispositions.json").read_bytes()
-    assert (
-        verify_selected_download_receipt(selected, manifest, receipt, downloads)[
-            "accepted_download_count"
-        ]
-        == 1
-    )
+    receipt_path = raw / "neotoma_selected_download_dispositions.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    responses = (raw / "neotoma_selected_request_responses.json").read_bytes()
+    archive = raw / "neotoma_pollen_dataset_downloads"
+    assert build_request_receipt(selected, manifest, responses, downloads) == receipt
+    assert receipt["accepted_dataset_count"] == 1
     changed = deepcopy(downloads)
     changed[1]["site"]["siteid"] = 21
     with pytest.raises(ValueError, match="disposition differs"):
-        verify_selected_download_receipt(selected, manifest, receipt, changed)
-    missing_marker = json.loads(manifest)
-    del missing_marker["selected_inventory_sha256"]
-    with pytest.raises(ValueError, match="selected inventory differs"):
-        verify_selected_download_receipt(
-            selected, json.dumps(missing_marker).encode(), receipt, downloads
-        )
-    bad_manifest = json.loads(manifest)
-    bad_manifest["selected_inventory_sha256"] = "0" * 64
-    with pytest.raises(ValueError, match="selected inventory differs"):
-        verify_selected_download_receipt(
-            selected, json.dumps(bad_manifest).encode(), receipt, downloads
-        )
-    false_receipt = json.loads(receipt)
-    false_receipt["accepted_download_count"] = 2
+        read_marked_archive_dispositions(archive, changed)
+    for marker in (None, "0" * 64):
+        bad_manifest = json.loads(manifest)
+        if marker is None:
+            del bad_manifest["selected_inventory_sha256"]
+        else:
+            bad_manifest["selected_inventory_sha256"] = marker
+        with pytest.raises(ValueError, match="inventory digest differs"):
+            build_request_receipt(
+                selected, json.dumps(bad_manifest).encode(), responses, downloads
+            )
+    receipt["accepted_dataset_count"] = 2
+    receipt_path.write_text(json.dumps(receipt))
     with pytest.raises(ValueError, match="disposition differs"):
-        verify_selected_download_receipt(
-            selected, manifest, json.dumps(false_receipt).encode(), downloads
-        )
+        read_marked_archive_dispositions(archive, downloads)
 
 
 def test_marked_archive_requires_its_recomputable_owner_evidence(tmp_path, monkeypatch):
@@ -272,14 +274,16 @@ def test_marked_archive_requires_its_recomputable_owner_evidence(tmp_path, monke
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
     )
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
     raw = out / "raw"
     archive = raw / "neotoma_pollen_dataset_downloads"
     result = read_marked_archive_dispositions(archive, downloads)
-    assert result is not None and result["accepted_download_count"] == 1
+    assert result is not None and result["accepted_dataset_count"] == 1
     (raw / "neotoma_selected_download_dispositions.json").unlink()
     with pytest.raises((ValueError, OSError)):
         read_marked_archive_dispositions(archive, downloads)
@@ -442,6 +446,14 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path, request_b
     report = assess_neotoma_pollen_screen(evidence).as_dict()
     assert report["selected_source_owner_evidence"]["accepted_datasets"] == 8
     assert report["selected_source_owner_evidence"]["quarantined_datasets"] == 1
+    if request_bound:
+        assert report["selected_source_owner_evidence"]["selected_datasets"] == 9
+        assert (
+            report["selected_source_owner_evidence"][
+                "datasets_without_materialized_source"
+            ]
+            == 0
+        )
     samples = {row["sample_id"]: row for row in report["sample_decisions"]}
     assert len(samples) == 9
     assert report["country_denominators"]["SE"]["samples"] == 9
@@ -511,7 +523,9 @@ def test_legacy_inventory_is_locally_reconciled_without_fabricating_capture(
         collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
     )
     monkeypatch.setattr(
-        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {identity: [row] for identity, row in zip(ids, downloads)},
     )
     out = tmp_path / "neotoma"
     collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
@@ -543,3 +557,164 @@ def test_screen_discloses_legacy_source_without_inventory(tmp_path):
     ).as_dict()
     assert screen["selected_source_owner_evidence"]["status"] == "legacy_unverified"
     assert "selected_source_owner_correspondence" in screen["claims_not_made"]
+
+
+def test_collector_preserves_conflicting_identity_under_its_actual_request(
+    tmp_path, monkeypatch
+):
+    import json
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.response_archive import (
+        decode_responses,
+    )
+    from tests.support.neotoma import country_boundaries
+
+    inventory = [_inventory(), _inventory(202, 21, 302)]
+    first, conflict = _download(), _download(202, 21, 302)
+    conflict["site"]["dataset"]["datasetid"] = 999
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {201: [first], 202: [conflict]},
+    )
+    out = tmp_path / "neotoma"
+    collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
+    raw = out / "raw"
+    receipt = json.loads(
+        (raw / "neotoma_selected_download_dispositions.json").read_bytes()
+    )
+    assert receipt["selected_dataset_count"] == 2
+    assert receipt["archived_dataset_count"] == receipt["accepted_dataset_count"] == 1
+    assert [item["status"] for item in receipt["dispositions"]] == [
+        "accepted",
+        "quarantined",
+    ]
+    responses = (raw / "neotoma_selected_request_responses.json").read_bytes()
+    assert decode_responses(responses, requested_dataset_ids=[202]) == {202: [conflict]}
+    rows, source_id = load_validated_neotoma_raw_archive(
+        raw / "neotoma_pollen_dataset_downloads"
+    )
+    assert rows == [first]
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.reading import (
+        read_neotoma_evidence,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
+    )
+
+    decisions = build_neotoma_site_country_decisions(
+        rows,
+        country_boundaries(),
+        boundary_artifact_digest="sha256:fixture",
+        boundary_version="fixture",
+    )
+    snapshot = build_neotoma_relational_snapshot(
+        rows,
+        source_snapshot_id=source_id,
+        build_id="fixture",
+        country_by_site_id=decisions,
+    )
+    normalized = tmp_path / "normalized"
+    materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
+    evidence = read_neotoma_evidence(
+        raw / "neotoma_pollen_dataset_downloads", normalized
+    )
+    disclosure = assess_neotoma_pollen_screen(evidence).as_dict()[
+        "selected_source_owner_evidence"
+    ]
+    assert disclosure["selected_datasets"] == 2
+    assert disclosure["datasets_without_materialized_source"] == 1
+    assert disclosure["sample_denominator_scope"] == "materialized_source_datasets_only"
+    assert "sample_counts_of_unmaterialized_datasets" in disclosure["claims_not_made"]
+    from bijux_pollenomics.collection.sources.neotoma.roundtrip import (
+        audit_neotoma_roundtrip,
+    )
+
+    audit = audit_neotoma_roundtrip(
+        raw / "neotoma_pollen_dataset_downloads", normalized
+    )
+    assert audit["raw_part_count"] == 1
+    assert audit["status_scope"] == "strict_archive_and_selected_owner_correspondence"
+    assert audit["status"] == "refused"
+    assert audit["selected_owner_correspondence"] == {
+        "selected_datasets": 2,
+        "strict_archive_datasets": 1,
+        "accepted_datasets": 1,
+        "scientific_admission": "not_asserted",
+    }
+
+
+def test_collector_and_raw_reader_support_outer_only_legacy_dataset(
+    tmp_path, monkeypatch
+):
+    import json
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+    from tests.support.neotoma import country_boundaries
+
+    row = _download()
+    row["site"]["dataset"] = row["site"]["collectionunit"].pop("dataset")
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: [_inventory()]
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_response_batches", lambda ids: {201: [row]}
+    )
+    out = tmp_path / "neotoma"
+    collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
+    raw = out / "raw"
+    receipt = json.loads(
+        (raw / "neotoma_selected_download_dispositions.json").read_bytes()
+    )
+    assert receipt["accepted_dataset_count"] == receipt["archived_dataset_count"] == 1
+    assert (
+        receipt["dispositions"][0]["reason"]
+        == "selected_owner_matches_legacy_outer_only"
+    )
+    rows, _ = load_validated_neotoma_raw_archive(
+        raw / "neotoma_pollen_dataset_downloads"
+    )
+    assert rows == [row]
+
+
+def test_live_site_summary_does_not_admit_owner_mismatch(monkeypatch):
+    from bijux_pollenomics.collection.sources.neotoma import collection
+
+    inventory = [_inventory()]
+    changed = _download(site_id=21)
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {201: [changed]},
+    )
+    with pytest.raises(ValueError, match="unresolved selected source owners"):
+        collection.fetch_neotoma_pollen_rows((0, 0, 5, 5), {})

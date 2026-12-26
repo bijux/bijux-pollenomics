@@ -131,6 +131,7 @@ def reconcile_selected_downloads(
                     expected_dataset_type=owner.dataset_type,
                     expected_database=owner.database,
                     allow_outer_only=True,
+                    allow_nested_only=True,
                 )
             except ValueError as error:
                 reason = str(error)
@@ -143,6 +144,8 @@ def reconcile_selected_downloads(
                 reason = (
                     "selected_owner_matches_legacy_outer_only"
                     if "dataset" not in unit
+                    else "selected_owner_matches_legacy_nested_only"
+                    if "dataset" not in site
                     else "selected_owner_matches"
                 )
         outcomes.append(
