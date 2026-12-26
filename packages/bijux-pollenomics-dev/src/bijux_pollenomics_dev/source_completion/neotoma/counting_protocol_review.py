@@ -154,6 +154,7 @@ def publish(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run source-authorized accounting and publish a private protocol review."""
     parser = argparse.ArgumentParser(description=__doc__)
     for name in (
         "repository",
