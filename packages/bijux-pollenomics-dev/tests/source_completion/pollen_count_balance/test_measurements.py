@@ -184,3 +184,27 @@ def test_blocked_sample_numeric_states_are_unknown_instead_of_zero() -> None:
             [classify_measurement(record(), NumberToken("2"))],
             source_use_status="blocked",
         )
+
+
+@pytest.mark.parametrize("element", ["Pollen", " pollen ", "POLLEN"])
+def test_review_normalization_does_not_admit_native_pollen_or_its_sums(
+    element: str,
+) -> None:
+    row = classify_measurement(record(2, element=element), NumberToken("2"))
+    assert row["source_element_status"] == "source_label_pollen"
+    assert row["native_pollen_status"] == "not_literal_source_pollen"
+    assert row["accounting_disposition"] == "non_pollen_or_unresolved_element"
+    summary = summarize_sample(sample(), [row])
+    assert summary["native_pollen_integer_rows"] == 0
+    assert summary["non_pollen_or_unresolved_rows"] == 1
+    assert json.loads(summary["pollen_candidate_sums_by_exact_unit"]) == {}
+    assert json.loads(summary["reported_pollen_source_values_by_exact_unit"]) == {}
+    fractional = classify_measurement(
+        record(2.125, element=element), NumberToken("2.125")
+    )
+    summary = summarize_sample(sample(), [fractional])
+    assert summary["fractional_pollen_rows"] == 0
+    assert (
+        json.loads(summary["excluded_fractional_pollen_source_values_by_exact_unit"])
+        == {}
+    )

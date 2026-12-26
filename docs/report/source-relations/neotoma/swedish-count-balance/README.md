@@ -32,6 +32,11 @@ Observed counts do not require a chronology, radius, PPE or model-admission
 decision. Retained screen status is historical metadata; this producer does
 not rerun that screen to authorize or select observed counts.
 
+Normalized specimen review labels remain descriptive metadata. Native pollen
+partitions and pollen-only sums require both literal source labels to equal
+`pollen`; mixed case or padded review labels cannot acquire native admission
+through normalization.
+
 A separately reviewed historical route binds both dated DataCite DOI records
 for each of those four native dataset IDs. The records identify version 1.0,
 CC BY 4.0 and the native landing pages before the declared 2026 source snapshot.

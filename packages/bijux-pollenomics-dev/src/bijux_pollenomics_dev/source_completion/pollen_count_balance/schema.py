@@ -52,6 +52,7 @@ OBSERVATION_TEXT = (
     "reader_count_status",
     "reader_typed_count",
     "source_element_status",
+    "native_pollen_status",
     "accounting_disposition",
     "denominator_admission",
     "original_rounding_precision",

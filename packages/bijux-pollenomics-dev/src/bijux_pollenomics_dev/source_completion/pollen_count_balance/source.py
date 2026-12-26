@@ -307,7 +307,7 @@ def collect(
         for r in observations
         if r["country_code"] == "SE"
         and r["numeric_status"] == "fractional"
-        and r["source_element_status"] == "source_label_pollen"
+        and r["native_pollen_status"] == "literal_source_pollen"
     ]
     if fractional:
         worked["fractional_pollen"] = fractional[0]

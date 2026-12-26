@@ -8,7 +8,8 @@ from fractions import Fraction
 import json
 from typing import Any
 
-from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
+from bijux_pollenomics.collection.sources.neotoma.native_elements import (
+    is_native_pollen,
     source_element_status,
 )
 
@@ -64,6 +65,7 @@ def classify_measurement(
     pollen_status = source_element_status(
         row["source_element"], row["source_element_type"]
     )
+    literal_pollen = is_native_pollen(row["source_element"], row["source_element_type"])
     candidate = record["count_status"] == "count_candidate"
     if candidate and (
         exact["numeric_status"] != "nonnegative_integer"
@@ -72,7 +74,7 @@ def classify_measurement(
         raise ValueError("Reader count differs from the exact native numeric token")
     if not candidate:
         disposition = "reader_refused"
-    elif pollen_status != "source_label_pollen":
+    elif not literal_pollen:
         disposition = "non_pollen_or_unresolved_element"
     elif (
         isinstance(row["source_unit"], str)
@@ -113,6 +115,9 @@ def classify_measurement(
         if record["typed_count"] is not None
         else None,
         "source_element_status": pollen_status,
+        "native_pollen_status": "literal_source_pollen"
+        if literal_pollen
+        else "not_literal_source_pollen",
         "accounting_disposition": disposition,
         "denominator_admission": "not_admitted",
         "original_rounding_precision": "not_supplied_by_numeric_token",
@@ -191,18 +196,18 @@ def summarize_sample(
             sums[unit] = sums.get(unit, Fraction()) + Fraction(
                 Decimal(row["exact_numeric_value"])
             )
-            if row["source_element_status"] == "source_label_pollen":
+            if row["native_pollen_status"] == "literal_source_pollen":
                 pollen_source_values[unit] = pollen_source_values.get(
                     unit, Fraction()
                 ) + Fraction(Decimal(row["exact_numeric_value"]))
         if row["reader_count_status"] == "count_candidate":
             candidates[unit] = candidates.get(unit, 0) + int(row["reader_typed_count"])
-            if row["source_element_status"] == "source_label_pollen":
+            if row["native_pollen_status"] == "literal_source_pollen":
                 pollen_candidates[unit] = pollen_candidates.get(unit, 0) + int(
                     row["reader_typed_count"]
                 )
         if (
-            row["source_element_status"] == "source_label_pollen"
+            row["native_pollen_status"] == "literal_source_pollen"
             and row["numeric_status"] == "fractional"
         ):
             fractional_pollen[unit] = fractional_pollen.get(
@@ -238,7 +243,7 @@ def summarize_sample(
         ],
         "fractional_pollen_rows": sum(
             row["numeric_status"] == "fractional"
-            and row["source_element_status"] == "source_label_pollen"
+            and row["native_pollen_status"] == "literal_source_pollen"
             for row in observations
         ),
         "reported_sums_by_exact_unit": json.dumps(
