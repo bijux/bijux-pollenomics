@@ -1,4 +1,4 @@
-"""Locality row caches are isolated and reset with source-library refresh."""
+"""Locality row caches are isolated and reset at publication boundaries."""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,9 +8,12 @@ from typing import cast
 def test_cached_worksheet_rows_are_isolated_and_refresh_with_source_library(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from bijux_pollenomics.adna.projects.evidence.localities import worksheets
-    from bijux_pollenomics.adna.sources.library.cache_control import (
-        _clear_source_library_caches,
+    from bijux_pollenomics.adna.projects.evidence.localities import (
+        publication,
+        worksheets,
+    )
+    from bijux_pollenomics.adna.projects.evidence.localities.cache_control import (
+        clear_locality_evidence_caches,
     )
 
     source = tmp_path / "site.txt"
@@ -39,7 +42,7 @@ def test_cached_worksheet_rows_are_isolated_and_refresh_with_source_library(
     monkeypatch.setattr(
         worksheets, "resolve_project_context_coordinate_provenance", lambda *_: ()
     )
-    _clear_source_library_caches()
+    clear_locality_evidence_caches()
     first = worksheets.build_project_locality_worksheet_rows(tmp_path, "project")
     assert first[0]["original_locality_text"] == "first"
     first[0]["original_locality_text"] = "caller mutation"
@@ -47,11 +50,24 @@ def test_cached_worksheet_rows_are_isolated_and_refresh_with_source_library(
     assert again[0]["original_locality_text"] == "first"
     assert len(calls) == 1
     source.write_text("other")
-    _clear_source_library_caches()
-    refreshed = worksheets.build_project_locality_worksheet_rows(tmp_path, "project")
-    assert refreshed[0]["original_locality_text"] == "other"
+    observed = []
+
+    def inspect_publication(root):
+        observed.append(
+            worksheets.build_project_locality_worksheet_rows(root, "project")
+        )
+        raise RuntimeError("stop after observing publication boundary")
+
+    monkeypatch.setattr(
+        publication, "build_sample_locality_conflict_ledger", inspect_publication
+    )
+    import pytest
+
+    with pytest.raises(RuntimeError, match="publication boundary"):
+        publication.materialize_project_sample_locality_evidence_library(tmp_path)
+    assert observed[0][0]["original_locality_text"] == "other"
     assert len(calls) == 2
-    _clear_source_library_caches()
+    clear_locality_evidence_caches()
 
 
 def test_nested_mutation_cannot_change_cached_rows() -> None:

@@ -13,7 +13,7 @@ from bijux_pollenomics.adna.workflow.source_artifacts import read_source_artifac
 from bijux_pollenomics.core.xml_security import parse_hardened_xml
 
 from ...models import AdnaProjectSampleMasterRow
-from ..workbook import _read_xlsx_rows
+from ..workbook import _read_xlsx_payload_rows
 from .published import PUBLISHED_TABLE_PATH, read_published_reindeer_table
 
 _WORKBOOK = (
@@ -109,10 +109,8 @@ def build_reindeer_sample_rows(
 ) -> tuple[AdnaProjectSampleMasterRow, ...]:
     """Join only exact BioSample aliases and retain unjoined archive specimens."""
     workbook_path = Path(output_root) / _WORKBOOK.removeprefix("data/")
-    if (
-        sha256(read_source_artifact_bytes(workbook_path)).hexdigest()
-        != _WORKBOOK_SHA256
-    ):
+    workbook_payload = read_source_artifact_bytes(workbook_path)
+    if sha256(workbook_payload).hexdigest() != _WORKBOOK_SHA256:
         raise ValueError("Reindeer supplementary table changed")
     preprint_path = Path(output_root) / _PREPRINT.removeprefix("data/")
     if (
@@ -129,10 +127,8 @@ def build_reindeer_sample_rows(
     ):
         raise ValueError("Reindeer author preprint receipt changed")
     preprint_s3_path = Path(output_root) / _PREPRINT_S3.removeprefix("data/")
-    if (
-        sha256(read_source_artifact_bytes(preprint_s3_path)).hexdigest()
-        != _PREPRINT_S3_SHA256
-    ):
+    preprint_s3_payload = read_source_artifact_bytes(preprint_s3_path)
+    if sha256(preprint_s3_payload).hexdigest() != _PREPRINT_S3_SHA256:
         raise ValueError("Reindeer author Table S3 changed")
     preprint_s3_receipt = json.loads(
         preprint_s3_path.with_suffix(".xlsx.metadata.json").read_text(encoding="utf-8")
@@ -155,7 +151,9 @@ def build_reindeer_sample_rows(
         or article_receipt.get("published_article_doi") != "10.1111/mec.17274"
     ):
         raise ValueError("Reindeer published article receipt changed")
-    preprint_s3_sheet = _read_xlsx_rows(preprint_s3_path, sheet_name="Tabellenblatt1")
+    preprint_s3_sheet = _read_xlsx_payload_rows(
+        preprint_s3_payload, sheet_name="Tabellenblatt1"
+    )
     preprint_s3_ancient = preprint_s3_sheet[2:20]
     if (
         len(preprint_s3_ancient) != 18
@@ -169,7 +167,7 @@ def build_reindeer_sample_rows(
     preprint_s3_areas = {cells[0]: cells[1] for cells in preprint_s3_ancient}
     if preprint_s3_areas["B20"] != "Edgeøya":
         raise ValueError("Reindeer B20 author locality changed")
-    sheet = _read_xlsx_rows(workbook_path, sheet_name="SI Table S1")
+    sheet = _read_xlsx_payload_rows(workbook_payload, sheet_name="SI Table S1")
     if len(sheet) < 34 or sheet[3][: len(_HEADER)] != _HEADER:
         raise ValueError("Reindeer supplementary table layout changed")
     table: dict[str, tuple[int, tuple[str, ...]]] = {}

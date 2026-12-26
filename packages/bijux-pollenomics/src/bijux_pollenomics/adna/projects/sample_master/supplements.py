@@ -35,10 +35,7 @@ from .species_supplements import (
     _horse_time_series_supplementary_sample_rows,
     _sheep_supplementary_sample_rows,
 )
-from .tables import (
-    _read_xlsx_member_rows,
-    _read_xlsx_rows,
-)
+from .tables import _read_xlsx_rows
 from .tables.aurochs_natural_history import _build_aurochs_natural_history_rows
 from .tables.baltic_sheep import (
     _build_baltic_sheep_rows,
@@ -54,6 +51,7 @@ from .tables.fertile_crescent_cattle import _build_fertile_crescent_cattle_rows
 from .tables.obishir_sheep import build_obishir_sample_rows
 from .tables.pig_panel import _build_pig_panel_rows, load_pig_site_coordinate_evidence
 from .tables.reindeer import build_reindeer_sample_rows
+from .tables.workbook import _read_xlsx_member_payload_rows, _read_xlsx_payload_rows
 
 
 def _project_specific_sample_rows(
@@ -155,7 +153,9 @@ def _aurochs_natural_history_supplementary_sample_rows(
         species=species,
         project=project,
         workbook_source_path=workbook_source_path,
-        workbook_rows=_read_xlsx_rows(workbook_path, sheet_name="Supplementary Data 1"),
+        workbook_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="Supplementary Data 1"
+        ),
         workbook_sha256=sha256(workbook_payload).hexdigest(),
         archive_source_path=archive_source_path,
         archive_text=read_source_artifact_text(archive_path),
@@ -235,29 +235,30 @@ def _european_cat_supplementary_sample_rows(
     )
     if not archive_path.is_file() or not workbook_bundle_path.is_file():
         return ()
+    bundle_payload = workbook_bundle_path.read_bytes()
     return _build_european_cat_rows(
         species=species,
         project=project,
         archive_source_path=archive_source_path,
         archive_text=read_source_artifact_text(archive_path),
         workbook_source_path=workbook_bundle_source_path,
-        table_s1_rows=_read_xlsx_member_rows(
-            workbook_bundle_path,
+        table_s1_rows=_read_xlsx_member_payload_rows(
+            bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
             sheet_name="Table_S1",
         ),
-        table_s3_rows=_read_xlsx_member_rows(
-            workbook_bundle_path,
+        table_s3_rows=_read_xlsx_member_payload_rows(
+            bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
             sheet_name="Table_S3",
         ),
-        table_s4_rows=_read_xlsx_member_rows(
-            workbook_bundle_path,
+        table_s4_rows=_read_xlsx_member_payload_rows(
+            bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
             sheet_name="Table_S4",
         ),
-        table_s5_rows=_read_xlsx_member_rows(
-            workbook_bundle_path,
+        table_s5_rows=_read_xlsx_member_payload_rows(
+            bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
             sheet_name="Table_S5",
         ),
@@ -294,18 +295,19 @@ def _baltic_sheep_supplementary_sample_rows(
     archive_path = _resolve_data_relative_path(output_root, archive_source_path)
     if not workbook_path.is_file() or not archive_path.is_file():
         return ()
+    workbook_payload = workbook_path.read_bytes()
     return _build_baltic_sheep_rows(
         species=species,
         project=project,
         source_path=workbook_source_path,
-        ancient_remains_rows=_read_xlsx_rows(
-            workbook_path, sheet_name="STab 6 - Ancient remains"
+        ancient_remains_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="STab 6 - Ancient remains"
         ),
-        astf_context_rows=_read_xlsx_rows(
-            workbook_path, sheet_name="STab 4 - Continuity ASTF"
+        astf_context_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="STab 4 - Continuity ASTF"
         ),
-        akas_context_rows=_read_xlsx_rows(
-            workbook_path, sheet_name="STab 5 - Continuity AKAS"
+        akas_context_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="STab 5 - Continuity AKAS"
         ),
         archive_source_path=archive_source_path,
         archive_text=read_source_artifact_text(archive_path),

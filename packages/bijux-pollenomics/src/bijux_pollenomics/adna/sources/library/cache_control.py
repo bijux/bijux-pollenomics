@@ -12,15 +12,6 @@ from .storage import _build_source_artifact_index_cached
 
 
 def _clear_source_library_caches() -> None:
-    from bijux_pollenomics.adna.projects.evidence.localities.cache_control import (
-        clear_locality_evidence_caches,
-    )
-    from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
-        clear_workbook_caches,
-    )
-
-    clear_locality_evidence_caches()
-    clear_workbook_caches()
     _build_source_artifact_index_cached.cache_clear()
     _build_project_registry_cached.cache_clear()
     _build_paper_registry_cached.cache_clear()

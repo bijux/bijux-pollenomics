@@ -16,7 +16,7 @@ from bijux_pollenomics.core.files import write_json, write_text
 from bijux_pollenomics.core.tabular import render_csv_rows
 
 from ...models import AdnaProjectSampleMasterRow
-from ..workbook import _read_xlsx_rows
+from ..workbook import _read_xlsx_payload_rows
 from .official_evidence import (
     ARTICLE_SOURCE_PATH,
     ENA_SAMPLE_SOURCE_DIRECTORY,
@@ -160,16 +160,17 @@ def build_baltic_sheep_material_conflicts(
         or not all(source_artifact_exists(path) for path in official_paths)
     ):
         return ()
+    workbook_payload = workbook_path.read_bytes()
     audit = build_baltic_sheep_join_audit(
         source_path=_WORKBOOK_SOURCE_PATH,
-        ancient_remains_rows=_read_xlsx_rows(
-            workbook_path, sheet_name="STab 6 - Ancient remains"
+        ancient_remains_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="STab 6 - Ancient remains"
         ),
-        astf_context_rows=_read_xlsx_rows(
-            workbook_path, sheet_name="STab 4 - Continuity ASTF"
+        astf_context_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="STab 4 - Continuity ASTF"
         ),
-        akas_context_rows=_read_xlsx_rows(
-            workbook_path, sheet_name="STab 5 - Continuity AKAS"
+        akas_context_rows=_read_xlsx_payload_rows(
+            workbook_payload, sheet_name="STab 5 - Continuity AKAS"
         ),
         archive_source_path=_ARCHIVE_SOURCE_PATH,
         archive_text=read_source_artifact_text(archive_path),

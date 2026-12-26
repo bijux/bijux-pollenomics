@@ -22,15 +22,30 @@ def _read_xlsx_member_rows(
     sheet_name: str,
 ) -> tuple[tuple[str, ...], ...]:
     """Read a member from one observed archive generation."""
-    return _cached_xlsx_member_rows(
-        (Path(bundle_path).read_bytes(), member_name, sheet_name)
+    return _read_xlsx_member_payload_rows(
+        Path(bundle_path).read_bytes(), member_name=member_name, sheet_name=sheet_name
     )
 
 
+def _read_xlsx_member_payload_rows(
+    payload: bytes, *, member_name: str, sheet_name: str
+) -> tuple[tuple[str, ...], ...]:
+    """Read one member from a bundle captured by the caller."""
+    if len(payload) > _MAX_CACHED_WORKBOOK_BYTES:
+        return _decode_xlsx_member_rows(payload, member_name, sheet_name)
+    return _cached_xlsx_member_rows((payload, member_name, sheet_name))
+
+
+@lru_cache(maxsize=2)
 def _cached_xlsx_member_rows(
     cache_key: tuple[bytes, str, str],
 ) -> tuple[tuple[str, ...], ...]:
-    payload, member_name, sheet_name = cache_key
+    return _decode_xlsx_member_rows(*cache_key)
+
+
+def _decode_xlsx_member_rows(
+    payload: bytes, member_name: str, sheet_name: str
+) -> tuple[tuple[str, ...], ...]:
     try:
         with zipfile.ZipFile(BytesIO(payload)) as outer:
             if member_name not in outer.namelist():
@@ -90,6 +105,7 @@ def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...],
 def clear_workbook_caches() -> None:
     """Discard decoded source workbooks after an acquisition refresh."""
     _cached_xlsx_rows.cache_clear()
+    _cached_xlsx_member_rows.cache_clear()
 
 
 def _xlsx_shared_strings(workbook: zipfile.ZipFile) -> tuple[str, ...]:

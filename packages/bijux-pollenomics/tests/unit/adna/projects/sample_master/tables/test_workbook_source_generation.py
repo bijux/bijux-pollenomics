@@ -43,6 +43,9 @@ def test_bundle_member_and_sheet_are_distinct_cache_inputs(tmp_path: Path) -> No
     before = workbook._cached_xlsx_rows.cache_info().hits
     assert read(path, member_name="one.xlsx", sheet_name="First") == (("1",),)
     assert workbook._cached_xlsx_rows.cache_info().hits == before + 1
+    before_bundle = workbook._cached_xlsx_member_rows.cache_info().hits
+    assert read(path, member_name="one.xlsx", sheet_name="First") == (("1",),)
+    assert workbook._cached_xlsx_member_rows.cache_info().hits == before_bundle + 1
 
 
 def test_published_reindeer_parses_the_verified_bytes(
@@ -86,3 +89,80 @@ def test_published_reindeer_parses_the_verified_bytes(
         == published._EXPECTED_ANCIENT
     )
     assert path.read_bytes() == b"replacement generation"
+
+
+def test_cat_consumer_keeps_one_bundle_generation(tmp_path: Path, monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna.projects.sample_master import supplements
+
+    bundle = tmp_path / "science.adt2642_tables s1_to_s8.zip"
+    bundle.write_bytes(b"original")
+    archive = tmp_path / "archive.html"
+    archive.write_text("archive")
+    paper = SimpleNamespace(expected_supplementary_artifacts=(str(bundle),))
+    project = SimpleNamespace(project_accession="project")
+    monkeypatch.setattr(supplements, "_paper_row_by_project", lambda *_: paper)
+    monkeypatch.setattr(
+        supplements,
+        "_resolve_data_relative_path",
+        lambda _root, name: bundle if str(name).endswith(".zip") else archive,
+    )
+    monkeypatch.setattr(supplements, "read_source_artifact_text", lambda _: "archive")
+    seen = []
+
+    def read(payload: bytes, *, member_name: str, sheet_name: str):
+        seen.append((payload, member_name, sheet_name))
+        bundle.write_bytes(b"replaced")
+        return ()
+
+    monkeypatch.setattr(supplements, "_read_xlsx_member_payload_rows", read)
+    monkeypatch.setattr(supplements, "_build_european_cat_rows", lambda **_: ())
+    assert (
+        supplements._european_cat_supplementary_sample_rows(tmp_path, object(), project)
+        == ()
+    )
+    assert [item[2] for item in seen] == [
+        "Table_S1",
+        "Table_S3",
+        "Table_S4",
+        "Table_S5",
+    ]
+    assert {item[0] for item in seen} == {b"original"}
+
+
+def test_sheep_consumer_keeps_one_bundle_generation(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna.projects.sample_master import species_supplements
+
+    bundle = tmp_path / "42003_2021_2794_MOESM4_ESM.zip"
+    bundle.write_bytes(b"original")
+    paper = SimpleNamespace(expected_supplementary_artifacts=(str(bundle),))
+    project = SimpleNamespace(project_accession="project")
+    monkeypatch.setattr(species_supplements, "_paper_row_by_project", lambda *_: paper)
+    monkeypatch.setattr(
+        species_supplements, "_resolve_data_relative_path", lambda *_: bundle
+    )
+    seen = []
+
+    def read(payload: bytes, *, member_name: str, sheet_name: str):
+        seen.append((payload, member_name, sheet_name))
+        bundle.write_bytes(b"replaced")
+        return ()
+
+    monkeypatch.setattr(species_supplements, "_read_xlsx_member_payload_rows", read)
+    monkeypatch.setattr(species_supplements, "_build_sheep_table_rows", lambda **_: ())
+    assert (
+        species_supplements._sheep_supplementary_sample_rows(
+            tmp_path, object(), project
+        )
+        == ()
+    )
+    assert [item[1] for item in seen] == [
+        "Supplementary_Data_1.xlsx",
+        "Supplementary_Data_2.xlsx",
+    ]
+    assert {item[0] for item in seen} == {b"original"}
