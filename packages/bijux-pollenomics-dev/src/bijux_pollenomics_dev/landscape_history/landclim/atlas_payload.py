@@ -28,11 +28,27 @@ def payload(frames: dict[str, Any], geometry: dict[str, Any]) -> dict[str, Any]:
         if actual != periods:
             raise ValueError("Grid window axes do not match")
     holdout = captions(frames)["holdout"]
+    pollen = {
+        key: {
+            "positive": sum(
+                1
+                for row in frames["pollen"]
+                if row["point_window"] == key and row["status"] == "positive"
+            ),
+            "unreported": sum(
+                1
+                for row in frames["pollen"]
+                if row["point_window"] == key and row["status"] == "unreported"
+            ),
+        }
+        for key in ("younger", "older")
+    }
     return {
         "schema": "swedish-landscape-atlas.v1",
         "windows": periods,
         "grids": geometry["grids"],
         "sites": geometry["sites"],
+        "pollen": pollen,
         "headline": (
             f"Retained prediction holdout: {holdout['site_count']} sites, "
             f"{holdout['sample_count']} samples, "

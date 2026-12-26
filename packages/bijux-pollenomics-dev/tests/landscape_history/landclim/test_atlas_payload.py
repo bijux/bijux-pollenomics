@@ -17,6 +17,10 @@ def test_payload_retains_window_support_zero_and_site_denominators() -> None:
     assert len(data["windows"]) == 25
     assert len(data["grids"]["features"]) == 26
     assert len(data["sites"]["features"]) == 2
+    assert data["pollen"] == {
+        "younger": {"positive": 2, "unreported": 0},
+        "older": {"positive": 4, "unreported": 1},
+    }
     assert "3 sites" in data["headline"] and "51 of 54" in data["headline"]
     north = next(row for row in data["grids"]["features"] if row["id"] == "1436")
     assert north["properties"]["windows"][0]["cereals"] == 0

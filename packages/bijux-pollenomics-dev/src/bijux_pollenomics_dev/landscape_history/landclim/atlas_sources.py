@@ -10,6 +10,12 @@ import subprocess
 from typing import Any
 
 from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
+from bijux_pollenomics_dev.source_completion.neotoma.cereal_window_witness import (
+    SOURCE as POLLEN_SOURCE,
+)
+from bijux_pollenomics_dev.source_completion.neotoma.cereal_window_witness import (
+    source_roster,
+)
 
 from .inputs import SOURCE
 
@@ -23,6 +29,9 @@ COMPONENTS = (
 )
 COMPONENT_RECEIPT = (
     "reports/science/swedish-landscape-history/component-change/receipt.json"
+)
+POLLEN_ROSTER = (
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json"
 )
 SOURCE_LOCK = "reports/source-lock.json"
 
@@ -124,6 +133,14 @@ def source_frames(repository: Path) -> dict[str, Any]:
             "local_estimate": "unavailable",
         }
 
+    read(POLLEN_SOURCE.as_posix(), lock[POLLEN_SOURCE.as_posix()])
+    recorded_roster = json.loads(read(POLLEN_ROSTER, lock[POLLEN_ROSTER]))
+    pollen = source_roster(root)
+    if any(
+        recorded_roster[key] != pollen[key]
+        for key in ("rows", "profile", "chronology", "policy")
+    ):
+        raise ValueError("Pollen roster differs from its source-bound account")
     report = json.loads(read(HOLDOUT, lock[HOLDOUT]))
     coverage = list(
         csv.DictReader(
@@ -149,6 +166,7 @@ def source_frames(repository: Path) -> dict[str, Any]:
         "grid_rows": cells,
         "site": sites["KAS"],
         "paired_site": sites["BOKE"],
+        "pollen": pollen["rows"],
         "holdout": {
             **report["country_source_denominators"]["SE"],
             **coverage[0],

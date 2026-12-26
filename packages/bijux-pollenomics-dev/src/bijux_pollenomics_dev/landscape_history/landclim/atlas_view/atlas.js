@@ -59,6 +59,15 @@
     if (!byId('show-sites').checked || !feature) { selected.textContent = 'Site metadata layer unavailable or hidden.'; return; }
     const p = feature.properties;
     selected.textContent = `${p.name}: source site metadata, ${p.source_sample_count} source samples and ${p.source_window_count} source windows in the metadata. Selected display period ${period.options[period.selectedIndex].text}; these counts are not period-specific. Local fit and site dossier unavailable.`;
+    const key = period.value === '0' ? 'younger' : period.value === '100' ? 'older' : null;
+    if (feature.id === '937075:BOKE' && key) {
+      const pollen = data.pollen[key];
+      selected.textContent += ` Native rye pollen: ${pollen.positive} positive, ${pollen.unreported} unreported samples in this half-open point-age screen. Missing age bounds and source-window membership do not establish exact correspondence.`;
+      const record = document.createElement('a');
+      record.href = '../../pollen-reconstruction/native-cereal-window-witness/README.md';
+      record.textContent = ' Read the point-age source account.';
+      selected.append(record);
+    }
   }
   function drawMap() {
     const ns = 'http://www.w3.org/2000/svg';
