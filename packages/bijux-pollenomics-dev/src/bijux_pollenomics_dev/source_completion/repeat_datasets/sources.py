@@ -25,6 +25,7 @@ from ..swedish_recent_ages.authorized_claims import (
 from .access import PURPOSE, checked_projection
 from .comparisons import compare_sites, literal_window_samples, matching_vector_leads
 from .metadata import bind_permitted_metadata
+from .methods import collect_method_fields
 from .records import dataset_records, same_owner, unique_rows
 
 
@@ -182,8 +183,14 @@ def collect(
             value, [row for row in surfaces["age_claims"] if row["dataset_id"] == key]
         )
     bind_permitted_metadata(surfaces["datasets"], surfaces["samples"], granted_metadata)
+    methods = collect_method_fields(evidence, source_use, set(selected))
     for dataset in surfaces["datasets"]:
         key = dataset["dataset_id"]
+        dataset["collection_unit_metadata"] = methods[key].get("values", {})
+        dataset["collection_unit_metadata_status"] = methods[key]["status"]
+        dataset["collection_unit_metadata_presence"] = methods[key].get(
+            "field_presence"
+        )
         dataset["count_use_status"] = (
             "permitted" if key in granted_counts else "blocked"
         )
@@ -255,6 +262,10 @@ def collect(
         "owner_evidence_status": evidence.owner_evidence_status,
         "scope": "Every registered assigned-SE site with multiple source datasets; other and country-unresolved register entities remain outside this comparison, not scientifically excluded.",
         "source_use": source_use.receipt(),
+        "method_projection_evidence": {
+            key: {field: value for field, value in result.items() if field != "values"}
+            for key, result in methods.items()
+        },
         "chronology_authorities": {
             str(key): [asdict(authority) for authority in result.authorities]
             for key, result in chronology_use.items()

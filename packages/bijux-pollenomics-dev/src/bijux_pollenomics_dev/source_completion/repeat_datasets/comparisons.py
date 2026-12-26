@@ -148,6 +148,9 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
                 "collection_unit_metadata_status": record.dataset.get(
                     "collection_unit_metadata_status", "source_fields_supplied"
                 ),
+                "collection_unit_metadata_presence": record.dataset.get(
+                    "collection_unit_metadata_presence"
+                ),
                 "preparation_aliquot_transcription_status": "not_established_by_method_metadata",
             }
             for record in (first, second)
