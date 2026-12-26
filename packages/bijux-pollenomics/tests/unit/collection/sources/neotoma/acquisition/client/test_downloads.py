@@ -10,6 +10,7 @@ from urllib.error import HTTPError
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 from bijux_pollenomics.collection.sources.neotoma.collection import (
     fetch_neotoma_dataset_download_row,
     fetch_neotoma_dataset_download_rows,
@@ -152,6 +153,17 @@ def test_download_native_identity_requires_positive_nonboolean_identifier(
 ) -> None:
     row = {"site": {"collectionunit": {"dataset": {"datasetid": identity}}}}
     assert neotoma_download_dataset_id(row) is None
+
+
+def test_shared_identity_parser_separates_native_and_legacy_text() -> None:
+    assert positive_native_id(123) == positive_native_id(
+        " 123 ", allow_decimal_text=True
+    )
+    with pytest.raises(ValueError):
+        positive_native_id("123")
+    for value in (True, 1.0, "12_3", "+123", "１２３", "0", "9" * 5000):
+        with pytest.raises(ValueError):
+            positive_native_id(value, allow_decimal_text=True)
 
 
 @pytest.mark.parametrize("mirror_id", [999, None, True])
