@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2303](https://github.com/bijux/bijux-pollenomics/pull/2303) — Swedish native-depth observations and endpoint witnesses
+
+- Address [#2120](https://github.com/bijux/bijux-pollenomics/issues/2120) with private tables and figures for all 101 registered source sites, retaining native units, missingness and country-qualified age/depth support.
+- Reconcile the frozen historical lookup with exact sample/model witnesses, endpoint sensitivities and recorded sequence gaps; preserve unresolved taxonomy, chronology, terrestrial sums and physical independence without admitting vegetation cover or cultivation.
+
 ### [#2302](https://github.com/bijux/bijux-pollenomics/pull/2302) — Swedish repeat-dataset source decisions
 
 - Address [#2125](https://github.com/bijux/bijux-pollenomics/issues/2125) with private, source-authorized depth, count, method and chronology comparisons for registered repeat datasets.

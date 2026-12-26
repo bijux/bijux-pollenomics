@@ -247,16 +247,19 @@ def test_whitelist_preserves_missing_null_and_exact_owner(
         count_metadata(site, 2)
 
 
+@pytest.mark.parametrize(
+    "purpose", ["swedish-count-balance", "swedish-observed-site-profiles"]
+)
 @pytest.mark.parametrize("use", ["analysis", "derivative"])
 def test_new_current_count_denial_replaces_cached_allowance(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use: str, purpose: str
 ) -> None:
-    evidence, access, _part = fixture(tmp_path, monkeypatch)
+    evidence, access, _part = fixture(tmp_path, monkeypatch, purpose=purpose)
     raw = (tmp_path / "1.json").read_bytes()
     identity = SourceIdentity("neotoma:dataset:1", "a" * 64, sha256(raw).hexdigest())
     denied = DecisionRecord(
         "deny-current",
-        UseRequest(identity, "counts", use, "swedish-count-balance"),
+        UseRequest(identity, "counts", use, purpose),
         "deny",
         "preparer",
         "reviewer",
@@ -358,3 +361,60 @@ def test_source_metadata_preserves_each_depth_unit_alias(field: str) -> None:
     }
     projected = count_metadata(site, 3)
     assert projected["samples"]["4"][field] == {"present": True, "value": "mm"}
+
+
+def test_profile_purpose_separately_authorizes_coarse_geography(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, access, _part = fixture(
+        tmp_path, monkeypatch, purpose="swedish-observed-site-profiles"
+    )
+    result = materialize_count_details(evidence, access, historical_records=tmp_path)
+    assert set(result.permitted) == {1, 2}
+    assert result.metadata[1].value["samples"]["10"]["depthunit"] == {
+        "present": False,
+        "value": None,
+    }
+    assert result.metadata[1].value["samples"]["10"]["source_sample_ordinal"] == 0
+    authorities = result.qualifications[1]["coordinate_authorities"]
+    assert {
+        (item["request"]["data_class"], item["request"]["use"]) for item in authorities
+    } == {
+        ("coordinates", "analysis"),
+        ("coordinates", "internal"),
+        ("coordinates", "derivative"),
+        ("exports", "internal"),
+    }
+    assert result.qualifications[1]["latitude_band"]["band"] == "unresolved"
+    assert "geography" not in json.dumps(result.metadata[1].value)
+
+
+def test_coordinate_denial_does_not_suppress_depth_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, access, _part = fixture(
+        tmp_path, monkeypatch, purpose="swedish-observed-site-profiles"
+    )
+    identity = SourceIdentity(
+        "neotoma:dataset:1",
+        "a" * 64,
+        sha256((tmp_path / "1.json").read_bytes()).hexdigest(),
+    )
+    denial = DecisionRecord(
+        "deny-coordinate-use",
+        UseRequest(identity, "coordinates", "analysis", access.purpose),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "evidence",
+    )
+    result = materialize_count_details(
+        evidence, access, historical_records=tmp_path, reviewer_records=(denial,)
+    )
+    assert 1 in result.permitted and 1 in result.metadata
+    assert result.qualifications[1]["latitude_band"] == {
+        "band": "unresolved",
+        "reason": "coordinate_use_refused",
+    }
+    assert "coordinate_authorities" not in result.qualifications[1]

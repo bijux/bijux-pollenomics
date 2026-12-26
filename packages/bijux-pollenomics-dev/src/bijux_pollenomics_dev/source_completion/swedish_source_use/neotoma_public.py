@@ -29,6 +29,8 @@ from bijux_pollenomics.evidence.source_use.published_license import (
     PublishedLicenseGrant,
 )
 
+from .purposes import PRIVATE_COUNT_PURPOSES
+
 _POLICY_URL = "https://www.neotomadb.org/data/data-use-and-embargo-policy"
 _POLICY_SHA256 = "ba75c8f22491f5b5e83a835f964aedea53b62e526cf6ea36bb10b376e774b3a4"
 _PURPOSE = "swedish-observation-review"
@@ -120,13 +122,7 @@ def materialize_public_observations(
     Correspondence verification reads retained custody material before the
     analytical callback; this is not a guard against every raw-source parse.
     """
-    if purpose not in {
-        "swedish-observation-review",
-        "swedish-count-balance",
-        "swedish-repeat-dataset-review",
-        "swedish-counting-protocol-review",
-        "swedish-recent-age-cereal-review",
-    }:
+    if purpose not in PRIVATE_COUNT_PURPOSES | {"swedish-observation-review"}:
         raise ValueError("Public observation purpose is not supported")
     if (
         not isinstance(dataset_ids, tuple)
@@ -269,12 +265,7 @@ def _materialize_checked(
         ("counts", "analysis"),
         ("counts", "internal"),
     )
-    if purpose in {
-        "swedish-count-balance",
-        "swedish-repeat-dataset-review",
-        "swedish-counting-protocol-review",
-        "swedish-recent-age-cereal-review",
-    }:
+    if purpose in PRIVATE_COUNT_PURPOSES:
         scopes += (("counts", "derivative"), ("exports", "internal"))
     grants = tuple(
         PublishedLicenseGrant(
@@ -300,13 +291,7 @@ def _materialize_checked(
         license_grants=grants,
         verify_license=verify,
         additional_requirements=(("counts", "derivative"), ("exports", "internal"))
-        if purpose
-        in {
-            "swedish-count-balance",
-            "swedish-repeat-dataset-review",
-            "swedish-counting-protocol-review",
-            "swedish-recent-age-cereal-review",
-        }
+        if purpose in PRIVATE_COUNT_PURPOSES
         else (),
         load_source=lambda _source: public,
         compute=lambda captured: _samples(

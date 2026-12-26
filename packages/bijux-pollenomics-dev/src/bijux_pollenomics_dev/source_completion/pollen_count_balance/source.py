@@ -22,6 +22,7 @@ from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionVerifier,
 )
 
+from ..swedish_source_use.purposes import OBSERVED_PROFILES
 from .access import capture_access
 from .denominators import dataset_constraints
 from .licensed_native import materialize_count_details
@@ -254,6 +255,13 @@ def collect(
             if metadata is not None
             else None
         )
+        if purpose == OBSERVED_PROFILES:
+            summary["retained_comparable_age_claim_ids"] = retained_decisions[key][
+                "owned_comparable_age_claim_ids"
+            ]
+            summary["retained_screen_reason_codes"] = retained_decisions[key][
+                "reason_codes"
+            ]
         sample_rows.append(summary)
     digitized_datasets = {
         row["dataset_id"]
@@ -327,6 +335,16 @@ def collect(
     ):
         raise ValueError("Register or retained screen changed during the audit")
     return {
+        **(
+            {
+                "profile_source_metadata": {
+                    f"neotoma:dataset:{identity}": value
+                    for identity, value in metadata_values.items()
+                }
+            }
+            if purpose == OBSERVED_PROFILES
+            else {}
+        ),
         "samples": sample_rows,
         "observations": observations,
         "denominator_constraints": constraints,
