@@ -1053,3 +1053,52 @@ def test_live_site_summary_refuses_sample_reused_under_another_owner(
     )
     with pytest.raises(ValueError, match="conflicting dataset owners"):
         collection.fetch_neotoma_pollen_rows((0, 0, 5, 5), {})
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_live_summary_retains_occurrence_owners_and_value_presence(
+    monkeypatch, reverse
+):
+    from bijux_pollenomics.collection.sources.neotoma import collection
+
+    inventory = [_inventory(), _inventory(202, 21, 302)]
+    first, second = _download(), _download(202, 21, 302)
+    for row in (first, second):
+        data = row["site"]["collectionunit"]["dataset"]["samples"][0]["datum"]
+        del data[1]
+    del second["site"]["collectionunit"]["dataset"]["samples"][0]["datum"][0]["value"]
+    if reverse:
+        inventory.reverse()
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {201: [first], 202: [second]},
+    )
+    rows = collection.fetch_neotoma_pollen_rows((0, 0, 5, 5), {})
+    actual = []
+    for site in rows:
+        for unit in site["collectionunits"]:
+            for dataset in unit["datasets"]:
+                for sample in dataset["samples"]:
+                    for datum in sample["datum"]:
+                        actual.append(
+                            (
+                                site["siteid"],
+                                unit["collectionunitid"],
+                                dataset["datasetid"],
+                                sample["sampleid"],
+                                datum["taxonid"],
+                                "value" in datum,
+                                datum.get("value"),
+                            )
+                        )
+    assert sorted(actual) == [
+        (20, 301, 201, 9202, 1947, True, 0),
+        (21, 302, 202, 9203, 1947, False, None),
+    ]
