@@ -670,6 +670,19 @@ def test_collector_preserves_conflicting_identity_under_its_actual_request(
         "scientific_admission": "not_asserted",
     }
 
+    from bijux_pollenomics.collection.sources.neotoma.lineage import (
+        build_neotoma_compact_lineage,
+    )
+
+    lineage = build_neotoma_compact_lineage(
+        compact_geojson_path=out / "normalized/nordic_pollen_sites.geojson",
+        relational_root=normalized,
+        raw_archive_root=raw / "neotoma_pollen_dataset_downloads",
+    )
+    assert lineage["status"] == "complete"
+    assert lineage["unmaterialized_quarantined_site_ids"] == ["neotoma:site:21"]
+    assert lineage["summary"]["unmaterialized_quarantined_site_count"] == 1
+
     import hashlib
     import shutil
     from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_receipt import (
@@ -836,3 +849,168 @@ def test_live_site_summary_does_not_admit_owner_mismatch(monkeypatch):
     )
     with pytest.raises(ValueError, match="unresolved selected source owners"):
         collection.fetch_neotoma_pollen_rows((0, 0, 5, 5), {})
+
+
+@pytest.mark.parametrize("shared_unit", [False, True])
+def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
+    tmp_path, monkeypatch, shared_unit
+):
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.lineage import (
+        build_neotoma_compact_lineage,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.production import (
+        load_validated_neotoma_raw_archive,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
+    )
+    from tests.support.neotoma import country_boundaries
+
+    accepted_unit = 301 if shared_unit else 302
+    inventory = [
+        _inventory(201, 20, 301),
+        _inventory(202, 20, accepted_unit),
+        _inventory(203, 30, 303),
+        _inventory(204, 40, 304),
+    ]
+    batches = {
+        201: [_download(201, 20, 301)],
+        202: [_download(202, 20, accepted_unit)],
+        203: [_download(203, 30, 303)],
+        204: [_download(204, 40, 304)],
+    }
+    accepted_samples = batches[202][0]["site"]["collectionunit"]["dataset"]["samples"]
+    empty_sample = deepcopy(accepted_samples[0])
+    empty_sample["sampleid"] = 1
+    empty_sample["datum"] = []
+    accepted_samples.insert(0, empty_sample)
+    for identity in (201, 203):
+        batches[identity][0]["site"]["dataset"]["database"] = "other"
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_response_batches", lambda ids: batches
+    )
+    output = tmp_path / "neotoma"
+    collection_report = collection.collect_neotoma_data(
+        output, country_boundaries(), (0, 0, 5, 5)
+    )
+    raw = output / "raw/neotoma_pollen_dataset_downloads"
+    rows, source_id = load_validated_neotoma_raw_archive(raw)
+    decisions = build_neotoma_site_country_decisions(
+        rows,
+        country_boundaries(),
+        boundary_artifact_digest="sha256:fixture",
+        boundary_version="fixture",
+    )
+    snapshot = build_neotoma_relational_snapshot(
+        rows,
+        source_snapshot_id=source_id,
+        build_id="fixture",
+        country_by_site_id=decisions,
+    )
+    normalized = tmp_path / "relational"
+    materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
+    lineage = build_neotoma_compact_lineage(
+        compact_geojson_path=collection_report.normalized_geojson_path,
+        relational_root=normalized,
+        raw_archive_root=raw,
+    )
+    assert lineage["status"] == "complete"
+    owner_input = lineage["input_artifacts"]["selected_source_owner"]
+    assert owner_input["original_acquisition_custody"] == "not_asserted"
+    assert owner_input["source_snapshot_id"] == source_id
+    assert {item["path"].rsplit("/", 1)[-1] for item in owner_input["files"]} == {
+        "neotoma_pollen_dataset_inventory.json",
+        "neotoma_selected_download_dispositions.json",
+        "neotoma_selected_request_responses.json",
+    }
+    forward = {
+        row["relational_site_id"]: row for row in lineage["compact_to_relational"]
+    }
+    shared = forward["neotoma:site:20"]
+    assert shared["site_owner_scope"] == "mixed"
+    assert shared["relational_site_locator"] is None
+    assert shared["relational_detail_query"] is None
+    assert shared["detail_row_counts"]["collection_units"] == (0 if shared_unit else 1)
+    assert (
+        shared["sample_evidence_locator"]["parent_identities"]["dataset_id"]
+        == "neotoma:dataset:202"
+    )
+    assert shared["sample_evidence_locator"]["identity_value"] == "neotoma:sample:9203"
+    assert (
+        shared["observation_evidence_locator"]["parent_identities"]["dataset_id"]
+        == "neotoma:dataset:202"
+    )
+    assert forward["neotoma:site:40"]["relational_site_locator"] is not None
+    reverse = {
+        row["relational_site_id"]: row for row in lineage["relational_to_compact"]
+    }
+    assert (
+        reverse["neotoma:site:30"]["compact_publication_reason_code"]
+        == "selected_source_owner_quarantined"
+    )
+    assert reverse["neotoma:site:30"]["relational_site_locator"] is None
+    assert lineage["summary"]["selected_owner_exclusion_count"] == 1
+    import json
+    from bijux_pollenomics.collection.sources.neotoma.refresh_review import (
+        build_neotoma_refresh_baseline,
+    )
+
+    lineage_path = tmp_path / "lineage.json"
+    lineage_path.write_text(json.dumps(lineage))
+    baseline = build_neotoma_refresh_baseline(
+        raw_archive_root=raw,
+        relational_root=normalized,
+        compact_geojson_path=collection_report.normalized_geojson_path,
+        lineage_path=lineage_path,
+    )
+    assert baseline["identity"]["source_snapshot_id"] == source_id
+    forged = deepcopy(lineage)
+    forged_shared = next(
+        row
+        for row in forged["compact_to_relational"]
+        if row["relational_site_id"] == "neotoma:site:20"
+    )
+    forged_shared["sample_evidence_locator"]["parent_identities"]["dataset_id"] = (
+        "neotoma:dataset:201"
+    )
+    lineage_path.write_text(json.dumps(forged))
+    with pytest.raises(
+        ValueError, match="lineage differs from selected source authority"
+    ):
+        build_neotoma_refresh_baseline(
+            raw_archive_root=raw,
+            relational_root=normalized,
+            compact_geojson_path=collection_report.normalized_geojson_path,
+            lineage_path=lineage_path,
+        )
+
+    missing = build_neotoma_compact_lineage(
+        compact_geojson_path=collection_report.normalized_geojson_path,
+        relational_root=normalized,
+    )
+    assert missing["status"] == "refused"
+    assert missing["refusal_reasons"] == ["missing_selected_source_owner_authority"]
+    assert missing["compact_to_relational"] == []
+    inventory_path = raw.parent / "neotoma_pollen_dataset_inventory.json"
+    inventory_path.write_bytes(inventory_path.read_bytes() + b" ")
+    stale = build_neotoma_compact_lineage(
+        compact_geojson_path=collection_report.normalized_geojson_path,
+        relational_root=normalized,
+        raw_archive_root=raw,
+    )
+    assert stale["status"] == "refused"
+    assert stale["refusal_reasons"] == ["unverified_selected_source_owner_authority"]
+    assert stale["compact_to_relational"] == []

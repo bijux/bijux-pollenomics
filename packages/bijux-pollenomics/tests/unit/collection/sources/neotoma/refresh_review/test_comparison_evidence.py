@@ -139,7 +139,10 @@ def test_actual_materializations_bind_review_and_declared_candidate_config(
     )
     candidate_lineage = tmp_path / "candidate-lineage.json"
     write_neotoma_compact_lineage(
-        candidate_lineage, compact_geojson_path=compact, relational_root=output
+        candidate_lineage,
+        compact_geojson_path=compact,
+        relational_root=output,
+        raw_archive_root=raw,
     )
     prior = build_neotoma_refresh_baseline(
         raw_archive_root=raw,
