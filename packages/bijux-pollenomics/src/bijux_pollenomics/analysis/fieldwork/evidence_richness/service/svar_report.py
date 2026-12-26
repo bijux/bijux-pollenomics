@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
-from ...svar_ownership import SvarOwner, reconcile_svar_owners
+from ...svar_ownership import (
+    SvarOwner,
+    count_conflicting_locations,
+    reconcile_svar_owners,
+)
 from ..candidates import _derive_svar_lake_candidates
 from ..inputs import _load_sweden_svar_lakes
 from ..methodology import _build_empty_report, _build_methodology
@@ -34,31 +39,17 @@ def _build_svar_lake_report(
             for lake in source_lakes
         )
     )
-    owner_review = [
-        {
-            "registry_id": lake.lake_registry_id,
-            "registry_uuid": lake.lake_registry_uuid,
-            "name": lake.lake_name,
-            "latitude": lake.latitude,
-            "longitude": lake.longitude,
-            "posture": posture,
-        }
-        for lake, posture in zip(source_lakes, postures, strict=True)
-        if posture != "registry_id"
-    ]
-    owner_review.sort(
-        key=lambda row: (
-            str(row["registry_id"]),
-            str(row["registry_uuid"]),
-            str(row["name"]),
-            str(row["latitude"]),
-            str(row["longitude"]),
-        )
+    owner_review = dict(sorted(Counter(postures).items()))
+    owner_review["conflicting_location_id_count"] = count_conflicting_locations(
+        [
+            (lake.lake_registry_id, lake.latitude, lake.longitude)
+            for lake in source_lakes
+        ]
     )
     svar_lakes = tuple(
         lake
         for lake, posture in zip(source_lakes, postures, strict=True)
-        if posture in {"registry_id", "uuid_only"}
+        if posture == "registry_id"
     )
     if not svar_lakes or not context.human_points:
         report = _build_empty_report(

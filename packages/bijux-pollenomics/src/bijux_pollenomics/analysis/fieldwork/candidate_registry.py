@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 import json
 from pathlib import Path
@@ -10,6 +10,7 @@ from ...core import haversine_km
 from .candidate_accounting import LakeRow, normalize_name, read_screened_registry
 from .svar_ownership import (
     SvarOwner,
+    count_conflicting_locations,
     native_owner_text,
     reconcile_svar_owners,
     screen_identity_blockers,
@@ -67,26 +68,9 @@ def build_sweden_lake_candidate_registry(
         for row in lake_rows
     )
     postures = reconcile_svar_owners(owners)
-    unresolved_owners = [
-        {
-            "registry_id": row["lake_id"],
-            "registry_uuid": owner.registry_uuid,
-            "name": str(row["properties"].get("name", "")),
-            "latitude": row["latitude"],
-            "longitude": row["longitude"],
-            "reason": posture,
-        }
-        for row, owner, posture in zip(lake_rows, owners, postures, strict=True)
-        if posture != "registry_id"
-    ]
-    unresolved_owners.sort(
-        key=lambda row: (
-            str(row["registry_id"]),
-            str(row["registry_uuid"]),
-            str(row["name"]),
-            str(row["latitude"]),
-            str(row["longitude"]),
-        )
+    owner_counts = dict(sorted(Counter(postures).items()))
+    location_conflicts = count_conflicting_locations(
+        [(row["lake_id"], row["latitude"], row["longitude"]) for row in lake_rows]
     )
     qualified_ids = {
         row["lake_id"]
@@ -213,6 +197,12 @@ def build_sweden_lake_candidate_registry(
         },
         "features": features,
     }
+    exclusions = accounting["screening_exclusions"]
+    if not isinstance(exclusions, list):
+        raise ValueError("SVAR screening exclusions are unavailable")
+    accounting["screening_exclusions"] = [
+        {"reason_code": item["reason_code"]} for item in exclusions
+    ]
     review: dict[str, object] = {
         "schema_version": "sweden-lake-candidate-registry-review.v2",
         "generated_on": generated_on,
@@ -220,8 +210,9 @@ def build_sweden_lake_candidate_registry(
         **accounting,
         "owner_reconciliation": {
             "qualified_count": len(lake_rows),
-            "unresolved": unresolved_owners,
-            "unresolved_pollen_records": unresolved_points,
+            "owner_posture_counts": owner_counts,
+            "conflicting_location_id_count": location_conflicts,
+            "unresolved_pollen_count": len(unresolved_points),
         },
         "candidate_count": len(features),
         "pollen_linked_lake_count": len(pollen_matches),

@@ -170,10 +170,17 @@ def test_conflicting_owner_ids_are_not_used_for_pollen_matching(tmp_path: Path) 
             named_targets=[],
         )
         assert registry["features"] == []
-        assert review["owner_reconciliation"]["unresolved_pollen_records"] == [
-            "test:p1"
-        ]
-        assert len(review["owner_reconciliation"]["unresolved"]) == 2
+        assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
+        assert (
+            review["owner_reconciliation"]["owner_posture_counts"][
+                "conflicting_registry_id"
+            ]
+            == 2
+        )
+        assert review["owner_reconciliation"]["conflicting_location_id_count"] == 1
+        assert "Alpha" not in json.dumps(review)
+        assert "Beta" not in json.dumps(review)
+        assert "shared" not in json.dumps(review)
 
 
 def test_equidistant_centres_are_unresolved_without_comparing_dicts(
@@ -213,7 +220,7 @@ def test_equidistant_centres_are_unresolved_without_comparing_dicts(
         named_targets=[],
     )
     assert registry["features"] == []
-    assert review["owner_reconciliation"]["unresolved_pollen_records"] == ["test:p1"]
+    assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
 
 
 def test_missing_id_nearest_owner_is_not_reassigned(tmp_path: Path) -> None:
@@ -252,7 +259,48 @@ def test_missing_id_nearest_owner_is_not_reassigned(tmp_path: Path) -> None:
             named_targets=[],
         )
         assert registry["features"] == []
-        assert review["owner_reconciliation"]["unresolved_pollen_records"] == [
-            "test:p1"
-        ]
-        assert review["screening_exclusions"][0]["source_fields"]["sj_uuid"] == "uuid-1"
+        assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
+        assert "uuid-1" not in json.dumps(review)
+
+
+def test_missing_name_and_id_still_block_nearest_match(tmp_path: Path) -> None:
+    missing = _lake_feature(
+        lake_id="missing", name="", longitude=14.0, latitude=57.0, area_km2=1
+    )
+    missing["properties"].update(
+        {"sjoid": None, "record_id": None, "sj_uuid": "private-uuid"}
+    )
+    other = _lake_feature(
+        lake_id="known", name="Nearby", longitude=14.01, latitude=57.0, area_km2=1
+    )
+    (tmp_path / "svar.json").write_text(
+        json.dumps({"type": "FeatureCollection", "features": [missing, other]})
+    )
+    (tmp_path / "pollen.json").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {"type": "Point", "coordinates": [14.0, 57.0]},
+                        "properties": {
+                            "country": "Sweden",
+                            "layer_key": "test",
+                            "record_id": "private-pollen",
+                        },
+                    }
+                ],
+            }
+        )
+    )
+    registry, review = build_sweden_lake_candidate_registry(
+        svar_geojson_path=tmp_path / "svar.json",
+        pollen_geojson_paths=[tmp_path / "pollen.json"],
+        generated_on="2026-01-01",
+        named_targets=[],
+    )
+    assert registry["features"] == []
+    assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
+    assert "private-uuid" not in json.dumps(review)
+    assert "private-pollen" not in json.dumps(review)

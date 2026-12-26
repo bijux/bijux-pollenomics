@@ -389,17 +389,12 @@ def test_conflicting_source_owners_do_not_transfer_ranked_evidence(
             animal_localities=[],
         )
         candidates = [row.candidate for row in report.assessments]
-        assert {candidate.lake_name for candidate in candidates} == {
-            "Gamma",
-            "Delta",
-            "Epsilon",
-        }
-        assert len({candidate.lake_token for candidate in candidates}) == 3
-        assert {
-            candidate.lake_registry_uuid
-            for candidate in candidates
-            if not candidate.lake_registry_id
-        } == {"uuid-u1", "uuid-u2"}
+        assert {candidate.lake_name for candidate in candidates} == {"Gamma"}
+        assert "uuid-u1" not in str(report.as_dict())
+        assert "uuid-u2" not in str(report.as_dict())
         review = report.methodology["source_owner_review"]
-        assert sum(row["posture"] == "conflicting_registry_id" for row in review) == 2
-        assert sum(row["posture"] == "uuid_only" for row in review) == 2
+        assert review["conflicting_registry_id"] == 2
+        assert review["conflicting_location_id_count"] == 1
+        assert review["uuid_only"] == 2
+        assert "Alpha" not in str(review) and "Beta" not in str(review)
+        assert "shared" not in str(review)

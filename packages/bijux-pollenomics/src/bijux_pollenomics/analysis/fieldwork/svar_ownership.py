@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 from typing import Any
 
-from .candidate_accounting import LakeRow, _finite, _screen, _unique
+from bijux_pollenomics.collection.spatial.representative_points import (
+    geometry_to_representative_point,
+)
+
+from .candidate_accounting import LakeRow, _finite, _unique, normalize_name
 
 
 @dataclass(frozen=True)
@@ -45,21 +50,29 @@ def reconcile_svar_owners(owners: Sequence[SvarOwner]) -> tuple[str, ...]:
     return tuple(postures)
 
 
+def count_conflicting_locations(
+    owners: Sequence[tuple[str, float, float]],
+) -> int:
+    """Count native IDs with multiple source points without publishing keys."""
+    locations: dict[str, set[tuple[float, float]]] = defaultdict(set)
+    for identity, latitude, longitude in owners:
+        if identity:
+            locations[identity].add((latitude, longitude))
+    return sum(len(points) > 1 for points in locations.values())
+
+
 def screen_identity_blockers(
     path: Path, accounting: dict[str, object]
 ) -> list[LakeRow]:
-    """Retain matchable points with unresolved identities as spatial blockers.
+    """Retain valid source points from excluded rows as non-admitting blockers.
 
-    This preserves the historical screening owner's output: a second byte-bound
-    read examines only its identity exclusions and cannot promote an owner.
+    The historical screening owner is unchanged. A byte-bound second read
+    retains spatial competition even when name or identity was unavailable.
     """
     exclusions = accounting["screening_exclusions"]
     if not isinstance(exclusions, list):
         raise ValueError("SVAR screening exclusions are unavailable")
-    identity_exclusions = [
-        item for item in exclusions if str(item["reason_code"]).startswith("identity_")
-    ]
-    if not identity_exclusions:
+    if not exclusions:
         return []
     source = path.read_bytes()
     if sha256(source).hexdigest() != accounting["registry_sha256"]:
@@ -67,21 +80,32 @@ def screen_identity_blockers(
     payload: Any = json.loads(
         source, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
     )
-    blockers = []
-    for item in identity_exclusions:
+    blockers: list[LakeRow] = []
+    for item in exclusions:
         feature = payload["features"][item["source_feature_index"]]
-        properties = feature["properties"]
-        synthetic = {
-            **feature,
-            "properties": {**properties, "sjoid": "unresolved-owner"},
-        }
-        row, _ = _screen(synthetic)
-        if row is None:
+        if not isinstance(feature, dict) or feature.get("type") != "Feature":
             continue
-        row["lake_id"] = ""
-        row["feature"] = feature
-        row["properties"] = properties
-        blockers.append(row)
-        if "sj_uuid" in properties:
-            item["source_fields"]["sj_uuid"] = properties["sj_uuid"]
+        geometry = feature.get("geometry")
+        properties = feature.get("properties")
+        if not isinstance(geometry, dict) or not isinstance(properties, dict):
+            continue
+        try:
+            point = geometry_to_representative_point(geometry)
+        except (OverflowError, ValueError, TypeError):
+            continue
+        if point is None or not all(math.isfinite(value) for value in point[:2]):
+            continue
+        longitude, latitude, geometry_type = point
+        name = properties.get("name")
+        blockers.append(
+            {
+                "lake_id": "",
+                "name_key": normalize_name(name) if isinstance(name, str) else "",
+                "latitude": round(latitude, 6),
+                "longitude": round(longitude, 6),
+                "source_geometry_type": geometry_type,
+                "feature": feature,
+                "properties": properties,
+            }
+        )
     return blockers
