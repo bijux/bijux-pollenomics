@@ -236,3 +236,26 @@ def test_exact_retained_human_readme_has_an_explicit_compatibility_route(
         ensure_homo_sapiens_adna_layout(tmp_path, "v66")
         assert "bijux-layout:human-source-view:sha256=" in readme.read_text()
         assert "| present |" not in readme.read_text()
+
+
+def test_retained_older_release_does_not_supply_requested_release(
+    tmp_path: Path,
+) -> None:
+    older = tmp_path / "aadr/v98"
+    (older / "1240k").mkdir(parents=True)
+    manifest = older / "release_manifest.json"
+    annotation = older / "1240k/v98.1240K.aadr.PUB.anno"
+    manifest.write_text(json.dumps({"source": "AADR", "requested_version": "v98"}))
+    annotation.write_text("older release annotation\n")
+    original = {path: path.read_bytes() for path in (manifest, annotation)}
+
+    ensure_homo_sapiens_adna_layout(tmp_path, "v99.1")
+
+    text = _readme(tmp_path)
+    assert "| `raw/aadr` | source directory exists |" in text
+    assert "| `raw/aadr/v99.1/release_manifest.json` | missing |" in text
+    assert "| `raw/aadr/v99.1/1240k/v99.1.1240K.aadr.PUB.anno` | missing |" in text
+    assert "| readable; release label matches |" not in text
+    assert "| readable file; contents not validated |" not in text
+    assert all(path.read_bytes() == content for path, content in original.items())
+    assert not (tmp_path / "aadr/v99.1").exists()
