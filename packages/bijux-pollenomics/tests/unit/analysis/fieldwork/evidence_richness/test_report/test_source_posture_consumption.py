@@ -140,3 +140,35 @@ def test_posture_registry_status_reaches_presentation(
     )
     assert f"registry_{status}" in rendered
     assert "no checked-in records" not in rendered
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("availability_status", True),
+        ("availability_status", "invented"),
+        ("refusal_reasons", "site_sequences_missing"),
+        ("refusal_reasons", ["site_sequences_missing"]),
+        ("temporal_dispositions", {"point": True}),
+        ("temporal_dispositions", {"point": "2"}),
+        ("source_document_status", {"site_sequences": True}),
+        ("source_document_status", {"site_sequences": "missing"}),
+        ("record_count", 1.5),
+    ],
+)
+def test_malformed_optional_posture_never_renders_available(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    row = {"source_key": "landclim", "availability_status": "available", field: value}
+    _write(tmp_path / "source_spatiotemporal_posture_registry.json", {"rows": [row]})
+    coverage = _build_context_temporal_coverage_summary(
+        (), context_root=tmp_path, sead_points=()
+    )
+    posture = coverage["landclim_pollen"]["source_posture"]
+    assert posture["availability_status"] == "refused"
+    assert posture["refusal_reasons"]
+    rendered = _render_source_temporal_coverage(
+        SimpleNamespace(methodology={"source_temporal_coverage": coverage})
+    )
+    assert "source posture refused" in rendered
+    assert "source posture available" not in rendered

@@ -7,7 +7,12 @@ import json
 import math
 from pathlib import Path
 
-__all__ = ["PostureDocument", "read_posture_count", "read_posture_document"]
+__all__ = [
+    "PostureDocument",
+    "read_posture_count",
+    "read_posture_document",
+    "posture_record_refusals",
+]
 
 
 @dataclass(frozen=True)
@@ -119,3 +124,77 @@ def _temporal_observation_posture(feature: object) -> str:
 # Compatibility names for the existing source producers.
 _read_document = read_posture_document
 _int = read_posture_count
+
+
+def posture_record_refusals(payload: dict[str, object]) -> tuple[str, ...]:
+    """Validate optional registry fields while allowing absent legacy metadata."""
+    invalid = []
+    availability = payload.get("availability_status")
+    if "availability_status" in payload and (
+        not isinstance(availability, str)
+        or availability
+        not in {
+            "available",
+            "available_with_limitations",
+            "review_required",
+            "refused",
+            "unavailable",
+        }
+    ):
+        invalid.append("availability_status_invalid")
+    for field in ("refusal_reasons", "caveats"):
+        if field in payload:
+            values = payload[field]
+            if not isinstance(values, (list, tuple)) or any(
+                not isinstance(value, str) for value in values
+            ):
+                invalid.append(f"{field}_invalid")
+    for field in ("record_count", "numeric_interval_record_count"):
+        value = payload.get(field)
+        if value is not None and (type(value) is not int or value < 0):
+            invalid.append(f"{field}_invalid")
+    for field in (
+        "temporal_dispositions",
+        "source_rejected_features",
+        "detail_metrics",
+        "source_document_status",
+    ):
+        if field not in payload:
+            continue
+        values = payload[field]
+        if not isinstance(values, dict):
+            invalid.append(f"{field}_invalid")
+            continue
+        for key, value in values.items():
+            valid = isinstance(key, str) and bool(key.strip())
+            if field == "source_document_status":
+                valid = (
+                    valid
+                    and isinstance(value, str)
+                    and value in {"missing", "invalid", "empty", "available"}
+                )
+            else:
+                valid = valid and (
+                    (value is None and field == "detail_metrics")
+                    or (type(value) is int and value >= 0)
+                )
+                if field == "temporal_dispositions":
+                    valid = valid and key in {
+                        "point",
+                        "interval",
+                        "partial",
+                        "unknown",
+                        "invalid",
+                    }
+            if not valid:
+                invalid.append(f"{field}_invalid")
+                break
+    if availability == "available":
+        reasons = payload.get("refusal_reasons")
+        statuses = payload.get("source_document_status")
+        if (isinstance(reasons, (list, tuple)) and reasons) or (
+            isinstance(statuses, dict)
+            and any(value in ("missing", "invalid") for value in statuses.values())
+        ):
+            invalid.append("availability_refusal_conflict")
+    return tuple(invalid)

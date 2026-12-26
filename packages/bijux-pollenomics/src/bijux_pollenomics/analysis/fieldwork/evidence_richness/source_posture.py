@@ -7,6 +7,7 @@ from pathlib import Path
 
 from bijux_pollenomics.collection.catalog.spatiotemporal.records import (
     PostureDocument,
+    posture_record_refusals,
     read_posture_count,
     read_posture_document,
 )
@@ -108,6 +109,17 @@ def _merge_source_spatiotemporal_posture(
         }
         if source_family == "landclim":
             summary["capture_posture"] = "source_posture_unavailable"
+        return
+    invalid = posture_record_refusals(payload)
+    if invalid:
+        summary["source_posture"] = {
+            "availability_status": "refused",
+            "source_document_status": {"registry_row": "invalid"},
+            "refusal_reasons": list(invalid),
+            "scope": "governing_source_surface_not_filtered_context_records",
+        }
+        if source_family == "landclim":
+            summary["capture_posture"] = "source_posture_refused"
         return
     for field in (
         "spatial_representation",
