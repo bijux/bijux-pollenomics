@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import tomllib
 
+from .import_graph.identity import module_name as _module_name
+from .import_graph.identity import module_paths as _module_paths
 from .workspace_metadata import (
     _physical,
     ownerships,
@@ -166,16 +168,7 @@ def find_package_import_cycles(source_root: Path) -> tuple[ImportCycle, ...]:
     source = source_root.resolve()
     if not source.is_dir():
         raise ValueError(f"source root is not a directory: {source}")
-    module_paths: dict[str, Path] = {}
-    for path in sorted(source.rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
-        name = _module_name(source, path)
-        if name in module_paths:
-            raise ValueError(
-                f"ambiguous module identity {name}: {module_paths[name]} and {path}"
-            )
-        module_paths[name] = path
+    module_paths = _module_paths(source)
     module_names = frozenset(module_paths)
     package_bindings = {
         name: _package_bindings(path)
@@ -498,10 +491,3 @@ def _cycle_witness(
             path.append(neighbor)
             stack.append((neighbor, iter(sorted(dependencies[neighbor] & component))))
     raise ValueError("strongly connected component has no directed cycle")
-
-
-def _module_name(source_root: Path, path: Path) -> str:
-    relative_parts = list(path.relative_to(source_root).with_suffix("").parts)
-    if relative_parts[-1] == "__init__":
-        relative_parts.pop()
-    return ".".join((source_root.name, *relative_parts))

@@ -126,3 +126,27 @@ def test_namespace_package_child_import_uses_canonical_module_name(
     assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
         ("owned_package.first", "owned_package.namespace.child")
     ]
+
+
+def test_topology_reports_collision_and_keeps_namespace_policy_distinct(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.architecture.topology import audit_repository_topology
+
+    source = tmp_path / "owned_package"
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    _write(source / "__init__.py", "")
+    _write(source / "child.py", "")
+    _write(source / "child" / "__init__.py", "")
+    violations = audit_repository_topology(source, tests)
+    assert any(item.code == "ambiguous_module_identity" for item in violations)
+
+    (source / "child.py").unlink()
+    _write(source / "namespace" / "item.py", "")
+    assert find_package_import_cycles(source) == ()
+    violations = audit_repository_topology(source, tests)
+    assert any(
+        item.code == "missing_package_marker" and item.path == "namespace"
+        for item in violations
+    )
