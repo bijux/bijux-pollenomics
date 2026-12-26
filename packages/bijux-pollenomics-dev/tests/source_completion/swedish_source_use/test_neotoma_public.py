@@ -135,6 +135,26 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         1: "review_decision_or_condition_refused"
     }
 
+    repeat, repeat_refusals = module.materialize_public_observations(
+        Evidence(),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        purpose="swedish-repeat-dataset-review",
+    )
+    assert not repeat_refusals
+    assert {a.request.purpose for a in repeat[1].authorities} == {
+        "swedish-repeat-dataset-review"
+    }
+    assert {(a.request.data_class, a.request.use) for a in repeat[1].authorities} == {
+        ("counts", "analysis"),
+        ("counts", "internal"),
+        ("counts", "derivative"),
+        ("exports", "internal"),
+    }
+
     # A recomputed public capture must not turn a Boolean into native ID 1.
     mutated_dataset = dataset(1, 12)
     mutated_dataset["samples"][0]["datum"][0]["taxonid"] = True

@@ -120,7 +120,11 @@ def materialize_public_observations(
     Correspondence verification reads retained custody material before the
     analytical callback; this is not a guard against every raw-source parse.
     """
-    if purpose not in {"swedish-observation-review", "swedish-count-balance"}:
+    if purpose not in {
+        "swedish-observation-review",
+        "swedish-count-balance",
+        "swedish-repeat-dataset-review",
+    }:
         raise ValueError("Public observation purpose is not supported")
     if (
         not isinstance(dataset_ids, tuple)
@@ -263,7 +267,7 @@ def _materialize_checked(
         ("counts", "analysis"),
         ("counts", "internal"),
     )
-    if purpose == "swedish-count-balance":
+    if purpose in {"swedish-count-balance", "swedish-repeat-dataset-review"}:
         scopes += (("counts", "derivative"), ("exports", "internal"))
     grants = tuple(
         PublishedLicenseGrant(
@@ -289,7 +293,7 @@ def _materialize_checked(
         license_grants=grants,
         verify_license=verify,
         additional_requirements=(("counts", "derivative"), ("exports", "internal"))
-        if purpose == "swedish-count-balance"
+        if purpose in {"swedish-count-balance", "swedish-repeat-dataset-review"}
         else (),
         load_source=lambda _source: public,
         compute=lambda captured: _samples(

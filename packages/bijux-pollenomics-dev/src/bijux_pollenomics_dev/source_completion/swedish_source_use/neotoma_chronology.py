@@ -98,6 +98,13 @@ def _fields(
         "sample_ages": {
             str(sample): field(indexed[sample], "ages") for sample in selected
         },
+        "sample_support": {
+            str(sample): {
+                name: field(indexed[sample], name)
+                for name in ("depth", "thickness", "analysisunitid")
+            }
+            for sample in selected
+        },
     }
 
     if _contains_geography(selected_fields):
@@ -124,14 +131,17 @@ def materialize_public_chronology(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    purpose: str = "swedish-chronology-review",
 ) -> tuple[dict[int, InternalResult], dict[int, str]]:
-    """Allow matched selected ages, unit models and collection dates internally.
+    """Allow matched selected ages, sample support, unit models and collection dates internally.
 
     The caller owns and independently pins the selected-sample roster and HTTPS
     capture. This comparison reads retained custody before analytical callbacks.
     It excludes geography, unselected ages, public export, and scientific model
     selection; content hashes do not authenticate original acquisition.
     """
+    if purpose not in {"swedish-chronology-review", "swedish-repeat-dataset-review"}:
+        raise ValueError("Chronology purpose is not supported")
     if not targets or any(
         type(k) is not int
         or k <= 0
@@ -247,6 +257,7 @@ def materialize_public_chronology(
                 tuple(reviewer_records),
                 dict(reviewer_context or {}),
                 verify_reviewer,
+                purpose,
             )
         except SourceUseRefusal:
             refusals[identity] = "review_decision_or_condition_refused"
@@ -265,13 +276,14 @@ def _materialize_checked(
     records: tuple[DecisionRecord, ...],
     context: dict[str, str],
     reviewer: DecisionVerifier | None,
+    purpose: str,
 ) -> InternalResult:
     source = SourceIdentity(
         f"neotoma:dataset:{identity}",
         snapshot.removeprefix("sha256:"),
         sha256(public).hexdigest(),
     )
-    plan = MaterializationPlan((source,), ("chronology", "metadata"), _PURPOSE)
+    plan = MaterializationPlan((source,), ("chronology", "metadata"), purpose)
     scopes = tuple(
         (kind, use)
         for kind in ("chronology", "metadata")
@@ -279,12 +291,12 @@ def _materialize_checked(
     ) + (("exports", "internal"),)
     grants = tuple(
         PublishedLicenseGrant(
-            f"neotoma-public:{identity}:{kind}:{use}:{_PURPOSE}",
+            f"neotoma-public:{identity}:{kind}:{use}:{purpose}",
             "Neotoma Paleoecology Database",
             _POLICY_URL,
             _POLICY_SHA256,
             capture_sha256,
-            UseRequest(source, kind, use, _PURPOSE),
+            UseRequest(source, kind, use, purpose),
             (("attribution", "required"), ("license", "CC-BY-4.0")),
         )
         for kind, use in scopes

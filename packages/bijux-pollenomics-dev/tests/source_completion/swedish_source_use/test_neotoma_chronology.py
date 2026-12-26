@@ -96,6 +96,14 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         for kind in ("chronology", "metadata")
         for use in ("analysis", "internal", "derivative")
     } | {("exports", "internal")}
+    repeat, repeat_refusals = module.materialize_public_chronology(
+        Evidence(), {1: (30,)}, **args, purpose="swedish-repeat-dataset-review"
+    )
+    assert not repeat_refusals
+    assert {a.request.purpose for a in repeat[1].authorities} == {
+        "swedish-repeat-dataset-review"
+    }
+
     changed = site(True)
     changed_body = encode({"status": "success", "data": [{"site": changed}]})
     changed_pin = receipt(changed_body)
@@ -142,3 +150,15 @@ def test_omitted_age_array_is_distinct_from_explicit_null() -> None:
     assert not module._same_native_value(
         module._fields(first, 1, (30,)), module._fields(second, 1, (30,))
     )
+
+
+def test_selected_depth_and_analysis_unit_are_source_bound() -> None:
+    first, second = site(), site()
+    first["collectionunit"]["dataset"]["samples"][0].update(depth=2.5, analysisunitid=4)
+    second["collectionunit"]["dataset"]["samples"][0].update(
+        depth=2.5, analysisunitid=5
+    )
+    a = module._fields(first, 1, (30,))
+    b = module._fields(second, 1, (30,))
+    assert a["sample_support"]["30"]["depth"] == {"present": True, "value": 2.5}
+    assert not module._same_native_value(a, b)
