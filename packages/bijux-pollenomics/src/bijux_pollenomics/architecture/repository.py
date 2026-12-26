@@ -103,7 +103,9 @@ class RepositoryArchitectureContract:
 def validate_stage_graph(stages: tuple[ArchitectureStage, ...]) -> None:
     """Check the declared workflow's unique stages, reciprocal edges and acyclicity."""
     by_key = {stage.stage_key: stage for stage in stages}
-    if len(by_key) != len(stages) or any(not key for key in by_key):
+    if len(by_key) != len(stages) or any(
+        not isinstance(key, str) or not key for key in by_key
+    ):
         raise ValueError("workflow stage keys must be nonempty and unique")
     for stage in stages:
         upstream = stage.upstream_stage_keys

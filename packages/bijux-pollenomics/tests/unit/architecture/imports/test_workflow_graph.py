@@ -28,6 +28,7 @@ def test_checked_in_workflows_are_well_formed() -> None:
 def test_workflow_rejects_duplicate_unknown_and_nonreciprocal_edges() -> None:
     a, b = _stage("a", downstream=("b",)), _stage("b", upstream=("a",))
     for stages in (
+        (_stage(""),),
         (a, a),
         (replace(a, downstream_stage_keys=("missing",)), b),
         (replace(a, downstream_stage_keys=("b", "b")), b),
