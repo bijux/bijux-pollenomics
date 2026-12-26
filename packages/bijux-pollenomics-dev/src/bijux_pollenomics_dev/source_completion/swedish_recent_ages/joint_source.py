@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, TypedDict, TypeVar
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
@@ -11,12 +12,24 @@ from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionVerifier,
 )
 from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefusal
+from bijux_pollenomics.evidence.source_use.published_license import (
+    PublishedLicenseGrant,
+)
 
 from ..swedish_source_use.neotoma_chronology import materialize_public_chronology
 from ..swedish_source_use.neotoma_public import materialize_public_observations
 
 _PURPOSE = "swedish-recent-age-cereal-review"
 _Result = TypeVar("_Result")
+
+
+@dataclass(frozen=True)
+class JointSourceResult:
+    """Private result and the authorities that governed both source classes."""
+
+    value: Any
+    chronology_authorities: tuple[DecisionRecord | PublishedLicenseGrant, ...]
+    observation_authorities: tuple[DecisionRecord | PublishedLicenseGrant, ...]
 
 
 class _SourceArguments(TypedDict):
@@ -43,7 +56,7 @@ def compute_with_joint_source(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
-) -> _Result:
+) -> JointSourceResult:
     """Run a private computation only after both matched source uses succeed.
 
     The source-use results are materialized within this call and are never
@@ -92,4 +105,4 @@ def compute_with_joint_source(
     evidence.assert_unchanged()
     result = compute(age_fields, selected_counts)
     evidence.assert_unchanged()
-    return result
+    return JointSourceResult(result, age_result.authorities, count_result.authorities)

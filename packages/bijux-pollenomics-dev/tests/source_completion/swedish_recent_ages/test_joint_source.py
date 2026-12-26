@@ -90,12 +90,15 @@ def test_joint_use_refuses_either_denial_before_computation(
         calls.append(True)
         return age["sample_ages"]["4"]["value"][0]["age"], counts[4][0]["value"]
 
-    assert compute_with_joint_source(
+    result = compute_with_joint_source(
         cast(NeotomaEvidence, Evidence()), 3, (4,), compute=compute, **args
-    ) == (
+    )
+    assert result.value == (
         19,
         13,
     )
+    assert len(result.chronology_authorities) == 7
+    assert len(result.observation_authorities) == 4
     assert calls == [True]
     source = SourceIdentity(
         "neotoma:dataset:3", "a" * 64, hashlib.sha256(public).hexdigest()
