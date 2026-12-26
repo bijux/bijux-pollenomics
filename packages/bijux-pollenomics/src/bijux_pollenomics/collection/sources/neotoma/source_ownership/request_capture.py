@@ -17,6 +17,8 @@ def request_capture(
 
     Digests bind canonical decoded JSON, not HTTP response bytes or source
     authenticity. Each ordinal remains distinct even when payloads repeat.
+    Matching identity is not an owner or metadata verification; the observed
+    path list shows which metadata paths were present.
     """
     request_id = positive_native_id(requested_dataset_id)
     occurrences = []
@@ -66,6 +68,7 @@ def request_capture(
                 "decoded_sha256": sha256(encoded).hexdigest(),
                 "source_dataset_id": source_id,
                 "identity_paths": identities,
+                "observed_identity_paths": sorted(identities),
                 "request_relation": relation,
             }
         )

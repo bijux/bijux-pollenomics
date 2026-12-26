@@ -64,3 +64,18 @@ def test_request_capture_binds_every_decoded_field():
         original["occurrences"][0]["decoded_sha256"]
         != changed["occurrences"][0]["decoded_sha256"]
     )
+
+
+def test_request_capture_discloses_absent_and_malformed_paths():
+    row = download_row(201)
+    del row["site"]["collectionunit"]["dataset"]
+    single = request_capture(201, [row])
+    assert single["coverage_status"] == "matched"
+    assert single["occurrences"][0]["observed_identity_paths"] == ["site.dataset"]
+    row["site"]["collectionunit"]["dataset"] = None
+    malformed = request_capture(201, [row])
+    assert malformed["coverage_status"] == "unresolved"
+    assert (
+        malformed["occurrences"][0]["identity_paths"]["site.collectionunit.dataset"]
+        is None
+    )
