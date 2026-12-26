@@ -209,30 +209,56 @@ def reconcile_dataset_chronologies(
         raise ValueError(f"{context}: unavailable or malformed population conflict")
     else:
 
-        def indexed(population: list[object]) -> dict[int, dict[str, object]]:
-            found: dict[int, dict[str, object]] = {}
+        def indexed(
+            population: list[object],
+        ) -> dict[int, tuple[str, dict[str, object]]]:
+            found: dict[int, tuple[str, dict[str, object]]] = {}
             for wrapper in population:
                 if not isinstance(wrapper, dict):
                     raise ValueError(f"{context}: malformed chronology wrapper")
                 nested = wrapper.get("chronology")
-                payload = nested if isinstance(nested, dict) else wrapper
+                wrapped = isinstance(nested, dict) and "chronologyid" in nested
+                payload = nested if wrapped else wrapper
+                assert isinstance(payload, dict)
+                envelope = (
+                    {k: v for k, v in wrapper.items() if k != "chronology"}
+                    if wrapped
+                    else {}
+                )
                 try:
                     identity = positive_native_id(payload.get("chronologyid"))
                 except ValueError as error:
                     raise ValueError(
                         f"{context}: invalid chronology identity"
                     ) from error
-                if identity in found and found[identity] != wrapper:
+                signature = json.dumps(
+                    [payload, envelope],
+                    sort_keys=True,
+                    ensure_ascii=False,
+                    allow_nan=False,
+                )
+                if identity in found and found[identity][0] != signature:
                     raise ValueError(f"{context}: chronology payload conflict")
-                found[identity] = wrapper
+                if identity not in found or json.dumps(
+                    wrapper, sort_keys=True
+                ) < json.dumps(found[identity][1], sort_keys=True):
+                    found[identity] = (signature, wrapper)
             return found
 
         a, b = indexed(left), indexed(right)
         if a.keys() != b.keys():
             raise ValueError(f"{context}: source populations conflict")
-        if any(a[key] != b[key] for key in a):
+        if any(a[key][0] != b[key][0] for key in a):
             raise ValueError(f"{context}: chronology payload conflict")
-        existing["chronologies"] = [copy.deepcopy(a[key]) for key in sorted(a)]
+        existing["chronologies"] = [
+            copy.deepcopy(
+                min(
+                    (a[key][1], b[key][1]),
+                    key=lambda row: json.dumps(row, sort_keys=True),
+                )
+            )
+            for key in sorted(a)
+        ]
     default_a, default_b = (
         existing.get("defaultchronology"),
         incoming.get("defaultchronology"),

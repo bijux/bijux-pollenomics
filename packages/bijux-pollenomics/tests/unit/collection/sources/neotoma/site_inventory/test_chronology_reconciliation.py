@@ -120,3 +120,13 @@ def test_boolean_default_cannot_match_integer_identity() -> None:
     right["collectionunits"][0]["datasets"][0]["defaultchronology"] = 1
     with pytest.raises(ValueError, match="invalid default chronology"):
         merge_neotoma_site_rows([left, right])
+
+
+def test_matching_flat_and_wrapped_chronology_preserve_same_identity() -> None:
+    flat = {"chronologyid": 5, "chronology": {"modelagetype": "Calendar years BP"}}
+    wrapped = {"chronology": deepcopy(flat)}
+    first, second = site([flat]), site([wrapped])
+    forward = merge_neotoma_site_rows([first, second])
+    assert forward == merge_neotoma_site_rows([second, first])
+    kept = forward[0]["collectionunits"][0]["datasets"][0]["chronologies"]
+    assert len(kept) == 1
