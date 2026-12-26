@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import copy
 from functools import lru_cache
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.analysis.lra.materialization.models import canonical_bytes
 from bijux_pollenomics.analysis.lra.materialization.reading import NeotomaEvidence
 from bijux_pollenomics_dev.source_completion.neotoma_screen_summary import (
     summary_bytes as source_summary_bytes,
@@ -204,6 +206,26 @@ def test_summary_refuses_other_source_manifest(screen: dict[str, Any]) -> None:
     evidence.raw_files = (("manifest.json", "0" * 64),)
     with pytest.raises(ValueError, match="source manifests"):
         source_summary_bytes(screen, cast(NeotomaEvidence, evidence))
+
+
+def test_summary_refuses_rehashed_candidate_substitution(
+    screen: dict[str, Any],
+) -> None:
+    changed = copy.deepcopy(screen)
+    original = changed["candidate_sample_ids"][0]
+    replacement = "neotoma:sample:999999999999999999999"
+    changed["candidate_sample_ids"] = sorted(
+        replacement if value == original else value
+        for value in changed["candidate_sample_ids"]
+    )
+    changed["candidate_sample_ids_sha256"] = hashlib.sha256(
+        canonical_bytes(changed["candidate_sample_ids"])
+    ).hexdigest()
+    next(row for row in changed["sample_decisions"] if row["sample_id"] == original)[
+        "sample_id"
+    ] = replacement
+    with pytest.raises(ValueError, match="source roster"):
+        summary_bytes(changed)
 
 
 @pytest.mark.parametrize(
