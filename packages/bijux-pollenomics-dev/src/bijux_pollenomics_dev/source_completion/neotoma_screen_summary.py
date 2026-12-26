@@ -11,7 +11,11 @@ import re
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.materialization.models import canonical_bytes
-from bijux_pollenomics.analysis.lra.materialization.reading import json_object
+from bijux_pollenomics.analysis.lra.materialization.reading import (
+    NeotomaEvidence,
+    json_object,
+    read_neotoma_evidence,
+)
 from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 from bijux_pollenomics.evidence.sources.neotoma.contract import COUNTRY_CODES
 
@@ -54,8 +58,8 @@ def _canonical_sample_id(value: object) -> bool:
         return False
 
 
-def summary_bytes(screen: dict[str, Any]) -> bytes:
-    """Preserve parent values and refusal scope without inspecting source rows."""
+def summary_bytes(screen: dict[str, Any], evidence: NeotomaEvidence) -> bytes:
+    """Reconcile source-owned samples before preserving the refusal-only summary."""
     if any(field not in screen for field in _SUMMARY_FIELDS):
         raise ValueError("Pollen screen lacks a compact summary field")
     if (
@@ -162,6 +166,33 @@ def summary_bytes(screen: dict[str, Any]) -> bytes:
         for field in ("samples", "screen_candidate_samples", "screen_refused_samples")
     ):
         raise ValueError("Pollen screen country ownership and denominators differ")
+    evidence.assert_unchanged()
+    manifest = evidence.manifest()
+    if (
+        manifest.get("source_snapshot_id") != screen["source_snapshot_id"]
+        or manifest.get("build_id") != screen["normalized_build_id"]
+        or dict(evidence.raw_files).get("manifest.json")
+        != screen["raw_manifest_sha256"]
+        or dict(evidence.normalized_files).get("manifest.json")
+        != screen["normalized_manifest_sha256"]
+    ):
+        raise ValueError("Pollen screen source manifests differ from source evidence")
+    source_countries: dict[str, str] = {}
+    for source_row in evidence.rows("samples"):
+        row = source_row.payload()
+        identity, country = row.get("sample_id"), row.get("country_code")
+        if (
+            not isinstance(identity, str)
+            or not _canonical_sample_id(identity)
+            or identity in source_countries
+            or not isinstance(country, str)
+            or country not in COUNTRY_CODES
+        ):
+            raise ValueError("Source sample roster has invalid or duplicate identities")
+        source_countries[identity] = country
+    if source_countries != {row["sample_id"]: row["country_code"] for row in decisions}:
+        raise ValueError("Pollen screen sample owners differ from the source roster")
+    evidence.assert_unchanged()
     return (
         json.dumps({field: screen[field] for field in _SUMMARY_FIELDS}, indent=2) + "\n"
     ).encode()
@@ -181,7 +212,11 @@ def main() -> None:
     output = output.resolve()
     if output.exists() or not output.is_relative_to(repository / "artifacts"):
         raise ValueError("Absent repository artifact output required")
-    content = summary_bytes(json_object(args.screen.read_bytes()))
+    evidence = read_neotoma_evidence(
+        repository / "data/neotoma/raw/neotoma_pollen_dataset_downloads",
+        repository / "data/neotoma/relational",
+    )
+    content = summary_bytes(json_object(args.screen.read_bytes()), evidence)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("xb") as stream:
         stream.write(content)

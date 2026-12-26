@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+from functools import lru_cache
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -10,11 +11,52 @@ from typing import Any, cast
 import pytest
 
 from bijux_pollenomics_dev.source_completion.neotoma_screen_summary import (
-    summary_bytes,
+    summary_bytes as source_summary_bytes,
 )
+from bijux_pollenomics.analysis.lra.materialization.reading import NeotomaEvidence
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 REPORT = REPOSITORY / "docs/report/source-relations/neotoma/pollen-screen"
+
+
+class _Row:
+    def __init__(self, row: dict[str, Any]) -> None:
+        self.row = row
+
+    def payload(self) -> dict[str, Any]:
+        return self.row
+
+
+class _Evidence:
+    def __init__(self, original: dict[str, Any]) -> None:
+        self.original = original
+        self.raw_files = (("manifest.json", original["raw_manifest_sha256"]),)
+        self.normalized_files = (
+            ("manifest.json", original["normalized_manifest_sha256"]),
+        )
+
+    def assert_unchanged(self) -> None:
+        pass
+
+    def manifest(self) -> dict[str, str]:
+        return {
+            "source_snapshot_id": self.original["source_snapshot_id"],
+            "build_id": self.original["normalized_build_id"],
+        }
+
+    def rows(self, surface: str) -> list[_Row]:
+        assert surface == "samples"
+        return [_Row(row) for row in self.original["sample_decisions"]]
+
+
+@lru_cache(maxsize=1)
+def _original_evidence() -> NeotomaEvidence:
+    original = json.loads((REPORT / "report.json").read_bytes())
+    return cast(NeotomaEvidence, _Evidence(original))
+
+
+def summary_bytes(value: dict[str, Any]) -> bytes:
+    return source_summary_bytes(value, _original_evidence())
 
 
 @pytest.fixture(scope="module")
@@ -121,6 +163,33 @@ def test_summary_requires_nonblank_refused_sample_identity_and_country(
     refused["sample_id"] = ""
     with pytest.raises(ValueError, match="sample|candidate"):
         summary_bytes(changed)
+
+
+def test_summary_refuses_replaced_or_reassigned_source_sample(
+    screen: dict[str, Any],
+) -> None:
+    changed = copy.deepcopy(screen)
+    refused = next(
+        row for row in changed["sample_decisions"] if row["screen_status"] == "refused"
+    )
+    refused["sample_id"] = "neotoma:sample:999999999999999999999"
+    with pytest.raises(ValueError, match="source roster"):
+        summary_bytes(changed)
+    changed = copy.deepcopy(screen)
+    rows = changed["sample_decisions"]
+    first = next(row for row in rows if row["country_code"] == "SE")
+    second = next(
+        row
+        for row in rows
+        if row["country_code"] == "DK"
+        and row["screen_status"] == first["screen_status"]
+    )
+    first["country_code"], second["country_code"] = (
+        second["country_code"],
+        first["country_code"],
+    )
+    with pytest.raises(ValueError, match="source roster"):
+        summary_bytes(changed)
     changed = copy.deepcopy(screen)
     refused = next(
         row for row in changed["sample_decisions"] if row["screen_status"] == "refused"
@@ -128,6 +197,13 @@ def test_summary_requires_nonblank_refused_sample_identity_and_country(
     del refused["country_code"]
     with pytest.raises(ValueError, match="country"):
         summary_bytes(changed)
+
+
+def test_summary_refuses_other_source_manifest(screen: dict[str, Any]) -> None:
+    evidence = _Evidence(screen)
+    evidence.raw_files = (("manifest.json", "0" * 64),)
+    with pytest.raises(ValueError, match="source manifests"):
+        source_summary_bytes(screen, cast(NeotomaEvidence, evidence))
 
 
 @pytest.mark.parametrize(
