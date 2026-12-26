@@ -205,3 +205,71 @@ def test_replayed_default_cannot_conceal_missing_age_type() -> None:
         row["conflict_kind"] == "default_chronology_assertions_conflict"
         for row in rows(snapshot["conflicts"])
     )
+
+
+@pytest.mark.parametrize("flag", ["false", "true", 0, 1, [], {}])
+def test_malformed_source_default_remains_distinct_from_false(flag: object) -> None:
+    source = download_row()
+    chronologies = rows(nested(source, "site", "collectionunit")["chronologies"])
+    nested(chronologies[0], "chronology", "chronology")["isdefault"] = flag
+    snapshot = build_neotoma_relational_snapshot(
+        [source], source_snapshot_id="sha256:fixture", build_id="fixture-build"
+    )
+    model = next(
+        row
+        for row in rows(snapshot["chronologies"])
+        if row["source_chronology_id"] == 7001
+    )
+    assert model["source_is_default_assertion"] is None
+    assert mapping(mapping(model["source_payload"])["chronology"])["isdefault"] == flag
+    diagnostics = [
+        row
+        for row in rows(snapshot["orphans"])
+        if row["reason"] == "invalid_chronology_default_assertion"
+    ]
+    assert len(diagnostics) == 1
+    assert diagnostics[0]["source_value"] == flag
+
+
+def test_missing_source_default_is_retained_as_unrecorded_payload() -> None:
+    source = download_row()
+    chronologies = rows(nested(source, "site", "collectionunit")["chronologies"])
+    metadata = nested(chronologies[0], "chronology", "chronology")
+    metadata.pop("isdefault")
+    snapshot = build_neotoma_relational_snapshot(
+        [source], source_snapshot_id="sha256:fixture", build_id="fixture-build"
+    )
+    model = next(
+        row
+        for row in rows(snapshot["chronologies"])
+        if row["source_chronology_id"] == 7001
+    )
+    assert model["source_is_default_assertion"] is False
+    assert "isdefault" not in mapping(mapping(model["source_payload"])["chronology"])
+    assert not any(
+        row["reason"] == "invalid_chronology_default_assertion"
+        for row in rows(snapshot["orphans"])
+    )
+
+
+@pytest.mark.parametrize(
+    ("metadata", "expected"),
+    [
+        ({"isdefault": True}, "asserted"),
+        ({"isdefault": False}, "not_asserted"),
+        ({}, "unrecorded"),
+        ({"isdefault": None}, "unrecorded"),
+        (None, "unrecorded"),
+        ({"isdefault": "false"}, "malformed"),
+        ({"isdefault": 0}, "malformed"),
+        ([], "malformed"),
+    ],
+)
+def test_native_default_assertion_preserves_source_states(
+    metadata: object, expected: str
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.chronology.default_assertions import (
+        native_default_assertion,
+    )
+
+    assert native_default_assertion(metadata) == expected
