@@ -129,3 +129,22 @@ def test_ambiguous_independent_heads_and_bad_reviewers_are_not_approvals():
         )
     with pytest.raises(ValueError):
         SourceIdentity("neotoma:dataset:42", "not-a-hash", "b" * 64)
+
+
+def test_changed_model_evidence_stales_only_its_own_decision():
+    other_source = SourceIdentity("neotoma:dataset:43", "a" * 64, "c" * 64)
+    other_request = replace(REQUEST, source=other_source)
+    other_decision = replace(
+        DECISION, decision_id="other-source-decision", request=other_request
+    )
+    records = [DECISION, other_decision]
+    changed = replace(REQUEST, source=replace(SOURCE, evidence_sha256="d" * 64))
+    assert (
+        assess_use(
+            changed, records, context={"workspace": "private"}, verify=verify
+        ).reason
+        == "stale_source_or_evidence"
+    )
+    assert assess_use(
+        other_request, records, context={"workspace": "private"}, verify=verify
+    ).allowed
