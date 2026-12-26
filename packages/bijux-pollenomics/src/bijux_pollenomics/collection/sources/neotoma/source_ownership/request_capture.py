@@ -8,6 +8,7 @@ import json
 from typing import Any
 
 from ..client import positive_native_id
+from .native_dataset import native_dataset
 
 
 def _has_strict_source_identity(row: Mapping[str, object]) -> bool:
@@ -18,7 +19,7 @@ def _has_strict_source_identity(row: Mapping[str, object]) -> bool:
     unit = site.get("collectionunit")
     if not isinstance(unit, Mapping):
         return False
-    dataset = unit.get("dataset") if "dataset" in unit else site.get("dataset")
+    dataset = native_dataset(site)
     if not isinstance(dataset, Mapping):
         return False
     try:

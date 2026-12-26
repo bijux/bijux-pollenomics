@@ -14,6 +14,7 @@ from ..diagnostics import add_orphan, register_record
 from ..identifiers import invalid_default_chronology_reference
 from ..source_payloads import copy_source_payload_excluding
 from ..state import RelationalBuildState
+from ...source_ownership.native_dataset import native_dataset
 from .chronologies import project_chronologies
 from .parent_refusals import (
     refuse_chronology_sibling,
@@ -137,14 +138,14 @@ def project_download_row(
         occurrence_counts=state.registered_occurrences,
     )
 
-    dataset = unit.get("dataset")
-    if not isinstance(dataset, Mapping):
+    dataset = native_dataset(site)
+    if dataset is None:
         add_orphan(
             state.orphans,
             "collection_unit",
             unit_id,
             "missing_dataset",
-            source_value=dataset,
+            source_value=unit.get("dataset"),
             source_field_present="dataset" in unit,
             excluded_source_row_counts={},
         )

@@ -251,6 +251,13 @@ def test_wrong_parent_container_retains_exact_value_and_presence(
         assert refused[0]["source_field_present"] is True
         assert refused[0]["excluded_source_row_counts"] == {}
         del parent[field]
+        if field == "dataset":
+            outer_only = snapshot([source])
+            assert len(outer_only["datasets"]) == 1
+            assert not any(
+                row["reason"] == "missing_dataset" for row in outer_only["orphans"]
+            )
+            del parents["site"]["dataset"]
         absent = snapshot([source])
         absent_refused = next(
             r for r in absent["orphans"] if r["reason"] == reasons[field]

@@ -1,10 +1,12 @@
 """Reconcile Swedish and unassigned samples against native source occurrences."""
 
 from collections import Counter
-from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.production import (
     load_validated_neotoma_raw_archive,
+)
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
+    native_dataset,
 )
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import (
     digest,
@@ -47,9 +49,11 @@ def swedish_native_occurrences(
         if not isinstance(site, dict):
             continue
         unit = site.get("collectionunit")
-        if not isinstance(unit, dict) or not isinstance(unit.get("dataset"), dict):
+        if not isinstance(unit, dict):
             continue
-        dataset: dict[str, Any] = unit["dataset"]
+        dataset = native_dataset(site)
+        if not isinstance(dataset, dict):
+            continue
         native_samples = dataset.get("samples")
         if not isinstance(native_samples, list):
             continue

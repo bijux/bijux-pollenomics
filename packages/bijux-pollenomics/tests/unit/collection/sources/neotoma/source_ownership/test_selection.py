@@ -694,10 +694,63 @@ def test_collector_and_raw_reader_support_outer_only_legacy_dataset(
         receipt["dispositions"][0]["reason"]
         == "selected_owner_matches_legacy_outer_only"
     )
-    rows, _ = load_validated_neotoma_raw_archive(
+    rows, source_id = load_validated_neotoma_raw_archive(
         raw / "neotoma_pollen_dataset_downloads"
     )
     assert rows == [row]
+
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.relational import (
+        build_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.materialization import (
+        materialize_neotoma_relational_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.roundtrip import (
+        audit_neotoma_roundtrip,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.reading import (
+        read_neotoma_evidence,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+        assess_neotoma_pollen_screen,
+    )
+
+    decisions = build_neotoma_site_country_decisions(
+        rows,
+        country_boundaries(),
+        boundary_artifact_digest="sha256:fixture",
+        boundary_version="fixture",
+    )
+    snapshot = build_neotoma_relational_snapshot(
+        rows,
+        source_snapshot_id=source_id,
+        build_id="fixture",
+        country_by_site_id=decisions,
+    )
+    normalized = tmp_path / "normalized"
+    materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
+    evidence = read_neotoma_evidence(
+        raw / "neotoma_pollen_dataset_downloads", normalized
+    )
+    screen = assess_neotoma_pollen_screen(evidence).as_dict()
+    assert screen["selected_source_owner_evidence"]["accepted_datasets"] == 1
+    assert (
+        screen["selected_source_owner_evidence"]["datasets_without_materialized_source"]
+        == 0
+    )
+    assert all(
+        "selected_source_owner_not_accepted" not in item["reason_codes"]
+        for item in screen["sample_decisions"]
+    )
+    assert (
+        audit_neotoma_roundtrip(raw / "neotoma_pollen_dataset_downloads", normalized)[
+            "status"
+        ]
+        == "complete"
+    )
 
 
 def test_live_site_summary_does_not_admit_owner_mismatch(monkeypatch):

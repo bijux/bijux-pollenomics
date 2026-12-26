@@ -270,3 +270,21 @@ def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
         json.loads(output.read_bytes())["selected_owner_correspondence"]["status"]
         == "quarantined"
     )
+
+
+def test_outer_only_dataset_preserves_native_datum_occurrences():
+    from bijux_pollenomics_dev.source_completion.neotoma_variable_surface import (
+        native_datums,
+    )
+
+    datum = {"taxonid": 309, "variablename": "Typha", "units": "NISP", "value": 3}
+    row = {
+        "site": {
+            "dataset": {"datasetid": 1, "samples": [{"sampleid": 2, "datum": [datum]}]},
+            "collectionunit": {"collectionunitid": 3},
+        }
+    }
+    assert list(native_datums([row])) == [datum]
+    row["site"]["collectionunit"]["dataset"] = None
+    with pytest.raises(ValueError, match="dataset"):
+        list(native_datums([row]))

@@ -14,6 +14,7 @@ from bijux_pollenomics.evidence.sources.neotoma import (
 
 from .production import _load_validated_raw_archive
 from .relational.identifiers import optional_source_id
+from .source_ownership.native_dataset import native_dataset
 
 SURFACES = (
     "sites",
@@ -91,7 +92,7 @@ def native_hierarchy(rows: Iterable[Mapping[str, object]]) -> dict[str, Counter[
                 },
             )
         ] += 1
-        dataset = _object(unit.get("dataset"), "dataset")
+        dataset = _object(native_dataset(site), "dataset")
         dataset_id = _id("dataset", dataset.get("datasetid"))
         parents = (site_id, unit_id, dataset_id)
         found["datasets"][

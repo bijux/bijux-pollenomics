@@ -14,6 +14,9 @@ from bijux_pollenomics.collection.sources.neotoma.production import (
     load_validated_neotoma_raw_archive,
 )
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
+from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
+    native_dataset,
+)
 from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
     variable_id,
 )
@@ -43,8 +46,8 @@ def native_datums(
     """Walk every native datum without dropping unknown taxon or group labels."""
     for download in downloads:
         site = _child(download.get("site"), "site")
-        unit = _child(site.get("collectionunit"), "collection unit")
-        dataset = _child(unit.get("dataset"), "dataset")
+        _child(site.get("collectionunit"), "collection unit")
+        dataset = _child(native_dataset(site), "dataset")
         for sample in _rows(dataset.get("samples"), "samples"):
             yield from _rows(sample.get("datum"), "datum")
 
