@@ -60,6 +60,10 @@ def test_overlap_rendering_retains_ambiguous_ids_and_escapes_source_text() -> No
     text = " ".join(document.itertext())
     assert all(identity in text for identity in ("sample:1", "sample:2", "sample:3"))
     assert "unresolved comparison" in text and "not aligned physical horizons" in text
+    assert all(
+        circle.get("fill") == "#8291a3"
+        for circle in document.findall(".//{http://www.w3.org/2000/svg}circle")
+    )
     assert len(document.findall(".//{http://www.w3.org/2000/svg}circle")) == 2
     assert "Each strip has its own scale" in text
     assert b"<unsafe>" not in raw and b"&lt;unsafe&gt;" in raw

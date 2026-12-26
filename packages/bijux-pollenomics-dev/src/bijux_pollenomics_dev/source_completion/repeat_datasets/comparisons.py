@@ -65,14 +65,17 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         if unique and count_permitted:
             left_pollen = first.vector(left[0], pollen_only=True)
             right_pollen = second.vector(right[0], pollen_only=True)
-            pollen_equal = (
-                bool(left_pollen and right_pollen) and left_pollen == right_pollen
-            )
-            measurements_equal = first.vector(
-                left[0], pollen_only=False
-            ) == second.vector(right[0], pollen_only=False)
+            if left_pollen and right_pollen:
+                pollen_equal = left_pollen == right_pollen
+            left_measurements = first.vector(left[0], pollen_only=False)
+            right_measurements = second.vector(right[0], pollen_only=False)
+            if left_measurements and right_measurements:
+                measurements_equal = left_measurements == right_measurements
         if unique and ages_permitted:
-            ages_equal = first.age_claims(left[0]) == second.age_claims(right[0])
+            left_ages = first.age_claims(left[0])
+            right_ages = second.age_claims(right[0])
+            if left_ages and right_ages:
+                ages_equal = left_ages == right_ages
         horizons.append(
             {
                 "reported_depth": depth,
@@ -87,7 +90,7 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         )
     matches = (
         sum(row["literal_pollen_vectors_equal"] is True for row in horizons)
-        if count_permitted
+        if any(row["literal_pollen_vectors_equal"] is not None for row in horizons)
         else None
     )
     total_samples = len(first.samples) + len(second.samples)

@@ -86,7 +86,12 @@ def test_empty_measurements_are_not_matching_count_evidence() -> None:
     first, second = profile("first"), profile("second")
     first.measurements.clear()
     second.measurements.clear()
-    assert compare_pair(first, second)["matching_pollen_vectors_at_shared_depth"] == 0
+    pair = compare_pair(first, second)
+    assert pair["matching_pollen_vectors_at_shared_depth"] is None
+    assert all(row["literal_pollen_vectors_equal"] is None for row in pair["horizons"])
+    assert all(
+        row["literal_measurement_vectors_equal"] is None for row in pair["horizons"]
+    )
     assert matching_vector_leads({"first": first, "second": second}) == []
 
 
@@ -186,3 +191,19 @@ def test_invalid_depth_unit_blocks_only_its_pair() -> None:
         depth_profile_status(profile("independent").samples.values())
         == "documented_neotoma_cm"
     )
+
+
+def test_missing_age_and_one_sided_measurements_remain_unresolved() -> None:
+    first, second = profile("first"), profile("second")
+    first.measurements.pop("first:1")
+    first.ages.pop("first:1")
+    second.ages.pop("second:1")
+    second.ages.pop("second:2")
+    pair = compare_pair(first, second)
+    first_depth = pair["horizons"][0]
+    assert first_depth["literal_pollen_vectors_equal"] is None
+    assert first_depth["literal_measurement_vectors_equal"] is None
+    assert first_depth["literal_age_claims_equal"] is None
+    assert pair["horizons"][1]["literal_pollen_vectors_equal"] is True
+    assert pair["horizons"][1]["literal_age_claims_equal"] is None
+    assert pair["decision"] == "unresolved_overlap_keep_separate"
