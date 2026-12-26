@@ -1,0 +1,115 @@
+# Swedish sample and observation count balance
+
+This source-custody account retains every sample in the identified Swedish
+Neotoma register before deciding whether a measurement is an integer count,
+pollen-labelled, or inside the retained chronological screen. The private
+ledger records original sample, dataset, collection-unit and observation keys,
+source units, specimen labels, exact captured numeric tokens and actual reader
+refusals. It does not approve an investigator's terrestrial pollen denominator.
+
+## Source frame and exclusions
+
+The frozen register contains 5,926 samples in 106 datasets: 5,764 samples at
+98 Swedish-assigned sites and 162 samples at three geographically unresolved
+sites. Source membership is not a country decision. All samples remain in
+`sample-count-balance.parquet`, including empty and screened-out samples.
+`observation-ledger.parquet` contains their 170,036 source observation
+occurrences. Multiple archive representations and repeated determinations are
+not thereby independent biological observations.
+
+The Swedish-assigned partition reconciles 162,683 observations to 159,337
+integer count candidates and 3,346 refusals. Of those candidates, 125,067 have
+agreeing pollen specimen labels: 108,167 belong to the 5,011 preliminary
+screen candidates and 16,900 remain outside that screen. The passing partition
+contains 107,872 native `NISP` rows and 295 `NISP digitized` rows. These are
+observation rows, not numbers of grains, admitted LRA samples or recovered
+original counts. Other source units, including volume, concentration and
+influx, remain separate and never become count totals through unit conversion.
+
+Across the complete register, the exclusive categories are 130,380 native
+pollen-labelled integer candidates, 295 digitized candidates, 35,855
+non-pollen or unresolved-element count candidates, and 3,506 actual-reader
+refusals. These sum to 170,036. The retained screen marks 5,090 register
+samples as necessary candidates and 836 as refused; this historical status
+is recorded separately from a current source-reader replay.
+
+## Fractional values and original sums
+
+The Swedish-assigned source has 204 fractional pollen `NISP` rows on
+171 screened samples, in datasets 53966, 54003, 54004 and 54005. Their exact
+decimal spellings and rational residues remain attached to the native source
+locators. They are not rounded into the integer panel. Source-value totals,
+integer-candidate totals and excluded fractional source values are reported
+per exact unit and sample. Their difference quantifies reported source values;
+it does not estimate a number of true grains. Split grains, replicate averages
+and digitisation remain hypotheses unless a source protocol establishes them.
+
+The dataset constraints retain the literal source notes and their hashes.
+The reviewed notes for datasets 44727 and 44763 state that adjusted diagram
+percentages were back-calculated using an assumed total of 200; the actual
+original sums were not reported. The notes for 44897 and 44898 instead refer
+to sums shown on the original diagrams. All four describe a tree sum that
+excludes Corylus. That source statement is not a general terrestrial pollen
+definition and is not transferred to another dataset or revised note.
+
+Original percentage columns, diagram precision and primary/supplementary
+traverse protocols are not supplied by these observation records. The ledger
+therefore preserves specific unavailable or unresolved states in
+`denominator-constraints.csv`. It admits no original terrestrial denominator,
+unique count reconstruction, or pooling of supplementary scans. Digitized
+units never enter a native-unit sum. Repeated variable/unit groups are exposed
+and acquire no independence or duplicate-removal decision from their presence.
+
+The maintained controls test an explicitly declared rounding rule with several
+feasible denominators, shared versus distinct scan denominators, and an
+unavailable protocol. Candidate percentage constraints require supplied original
+values and their documented precision; no original percentage check is claimed
+where those inputs are absent. A source-labelled non-pollen addition cannot
+change the pollen candidate sum. Equal-size measurements swapped across native
+sample owners fail reconciliation even when their overall numeric total stays
+unchanged.
+
+## Private products and reproduction
+
+The private bundle contains `sample-count-balance.parquet`,
+`observation-ledger.parquet`, `denominator-constraints.csv`, `exclusions.svg`
+and `manifest.json`. Stable Parquet columns preserve source fields as JSON
+where their native type may vary; nulls do not change the physical schema.
+The manifest binds source inventories, register and screen bytes, repository
+revision, command, units, support counts, worked included/refused/fractional
+measurements and peer hashes. Repository HEAD is not an attestation of the
+executing installed code or a clean checkout. Byte verification and legacy
+owner reconciliation do not authenticate original HTTP acquisition.
+
+Rights remain unassessed. These are private source-custody diagnostics, not an
+authorization to analyse or redistribute counts, figures, coordinates or
+derived cover. The producer writes only a new directory under ignored
+repository `artifacts/`, mode 0700, with mode 0600 peers, and refuses replacement
+or output outside that boundary. Public scientific results require separately
+qualified use decisions and their source revisions; availability supplies none.
+
+Set `NEOTOMA_RAW`, `NEOTOMA_RELATIONAL`, `SWEDISH_REGISTER` and `REGISTER_SHA`
+to the separately retained, identified inputs. From a locked source-register
+environment at the repository root:
+
+```sh
+mkdir -p artifacts/swedish-counts
+uv run --frozen --package bijux-pollenomics-dev --extra source-register python -m bijux_pollenomics_dev.source_completion.pollen_count_balance.products \
+  --repository . \
+  --raw-root "$NEOTOMA_RAW" --normalized-root "$NEOTOMA_RELATIONAL" \
+  --register "$SWEDISH_REGISTER" --register-sha256 "$REGISTER_SHA" \
+  --retained-screen docs/report/source-relations/neotoma/pollen-screen/report.json \
+  --output artifacts/swedish-counts/count-balance
+```
+
+The frozen relational manifest is
+`6f6777a40b67bd0704eb1a982f19e6d451cad0d6e4a41dfebf5e3f28be33105b`;
+the raw manifest is
+`248dc5c1a8aedc441484f2c0a5d4bc54317329aa4fb96f4a3a16f8cec80c947d`.
+The first-register Parquet serialization is
+`bd5a94a57196551f9b9cace8c865e2af25e85ec6f8ba97b4bd8b661c7cbfd296`.
+Later source editions must report their own reconciled totals. See the
+[register account](../swedish-source-register/README.md),
+[source prerequisite screen](../pollen-screen/README.md) and
+[author parameter boundary](../author-parameter-binding/README.md) for the
+distinct source, chronology and parameter qualifications.

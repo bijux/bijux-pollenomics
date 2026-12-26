@@ -23,7 +23,7 @@ from .measurements import NumberToken
 def native_tokens(
     evidence: NeotomaEvidence, selected: dict[str, dict[str, Any]]
 ) -> dict[str, dict[str, Any]]:
-    """Read authenticated source parts; never match merely by total or position."""
+    """Read byte-verified source parts; never match merely by total or position."""
     output: dict[str, dict[str, Any]] = {}
     found: set[str] = set()
     ordinals: Counter[tuple[str, str]] = Counter()
