@@ -29,6 +29,7 @@ MEASUREMENT = (
     "source_taxon_group",
     "source_ecological_group",
     "source_value",
+    "source_value_token",
     "detection_status",
     "source_payload",
 )

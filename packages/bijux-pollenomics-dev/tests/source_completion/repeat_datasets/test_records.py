@@ -127,3 +127,13 @@ def test_changed_age_preserves_source_support() -> None:
     assert before.vector("sample:a", pollen_only=True) == after.vector(
         "sample:a", pollen_only=True
     )
+
+
+def test_distinct_exact_source_values_cannot_match_after_float_projection() -> None:
+    groups = records()
+    groups[2][0]["source_value"] = 9007199254740992.0
+    groups[2][0]["source_value_token"] = "9007199254740992.0"
+    first = dataset_records(*groups)["dataset:a"].vector("sample:a", pollen_only=True)
+    groups[2][0]["source_value_token"] = "9007199254740993.0"
+    second = dataset_records(*groups)["dataset:a"].vector("sample:a", pollen_only=True)
+    assert first != second
