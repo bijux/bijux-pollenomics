@@ -13,6 +13,8 @@ from bijux_pollenomics_dev.landscape_history.landclim.component_precision import
     joint_rounding,
 )
 from bijux_pollenomics_dev.landscape_history.landclim.component_precision_physical import (
+    Constraint,
+    Vector,
     _strictly_feasible,
     _vertices,
     joint_physical_rounding,
@@ -78,20 +80,16 @@ def test_incompatible_cover_is_refused() -> None:
 
 
 def test_degenerate_point_and_strict_boundary_exclusion() -> None:
-    axes = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
-    constraints = tuple(
-        bound
-        for axis in axes
-        for bound in (
-            (axis, Fraction(0), False),
-            (tuple(-v for v in axis), Fraction(0), False),
-        )
-    )
-    feasible = constraints + (((1, 0, 0, 0), Fraction(1), True),)
+    axes: tuple[Vector, ...] = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
+    constraints: list[Constraint] = []
+    for axis in axes:
+        negative: Vector = (-axis[0], -axis[1], -axis[2], -axis[3])
+        constraints.extend(((axis, Fraction(0), False), (negative, Fraction(0), False)))
+    feasible = tuple(constraints) + (((1, 0, 0, 0), Fraction(1), True),)
     point = _vertices(feasible)
     assert point == {(Fraction(0),) * 4}
     assert _strictly_feasible(point, feasible)
-    excluded = constraints + (((1, 0, 0, 0), Fraction(0), True),)
+    excluded = tuple(constraints) + (((1, 0, 0, 0), Fraction(0), True),)
     assert _vertices(excluded) == point
     assert not _strictly_feasible(point, excluded)
 

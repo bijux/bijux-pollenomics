@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from fractions import Fraction
-from functools import lru_cache
+from functools import cache
 from itertools import combinations
 from typing import Any
 
@@ -28,7 +28,7 @@ def _dot(left: Vector, right: tuple[Fraction, ...]) -> Fraction:
     return sum((Fraction(a) * b for a, b in zip(left, right, strict=True)), Fraction())
 
 
-@lru_cache(maxsize=None)
+@cache
 def _inverse(rows: tuple[Vector, ...]) -> tuple[tuple[Fraction, ...], ...] | None:
     matrix = [
         [Fraction(x) for x in row] + [Fraction(int(i == j)) for j in range(4)]

@@ -93,3 +93,39 @@ on handled failure. Abrupt interruption can leave a partial directory. The
 receipt records the source revision, input and calculation-owner hashes, and
 the plotting-library version. Hashes and source reconciliation do not establish
 the truth of the source values, source independence, or model validity.
+
+## Candidate acceptance error and numerical controls
+
+The retained research clarification interprets the proposed “±10%” as **10
+percentage points of reconstructed cover**. It is provisional acceptance
+guidance, not observed model accuracy, a pollen-loss threshold or an adopted
+validation protocol. Before evaluation, specify the component, scientific
+purpose, matched location, period, categories and footprint, observational
+uncertainty, metric and prospective decision rule. Do not choose the tolerance
+after viewing performance.
+
+The [precision review inventory](../../swedish-landscape-results/precision-inventory.json)
+retains an exact near-zero control: a reference of 0.01% and an estimate of
+0.02% differ by 0.01 percentage points but by 100% relative error. The ten-point
+candidate and a ten-percent relative rule therefore give different numerical
+comparisons. A zero reference makes relative error undefined; an unavailable
+reference withholds both comparisons and all error bounds. Even a supplied
+reference interval yields only a conditional deterministic bound, not a total
+scientific error or confidence interval. No matched observational reference or
+adopted evaluation protocol is supplied by this precision audit.
+
+A separate synthetic three-term control exercises percent conversion,
+near-cancellation and binary rounding at an explicit margin. Its exact rational
+residual is `1/2^53` percentage points; naive sequential binary64 arithmetic
+returns zero, while compensated summation retains the residual. The control
+records the common baseline shared by the first and third terms, rather than
+adding marginal extrema as independent probabilities. The existing operational
+31-taxon classification is also checked against its exact-binary owner on a
+synthetic composition.
+
+These numerical controls do **not** certify an empirical LandClim/OpenLand/KK10
+classifier. Matched three-source support, a justified common decision function
+and qualified material scientific uncertainty remain unavailable to this audit.
+That refusal is explicit in the machine record. The eight-cell strict rounding
+record and the 44-row physical-feasibility inventory retain their different
+stated domains; neither substitutes for these missing scientific quantities.

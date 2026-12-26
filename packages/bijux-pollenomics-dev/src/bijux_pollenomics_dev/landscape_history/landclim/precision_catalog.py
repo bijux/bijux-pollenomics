@@ -7,7 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 from typing import Any
+
+from . import acceptance_error, precision_controls
 
 INDEX = Path("reports/science/swedish-landscape-results/README.md")
 OWNER = Path(
@@ -34,6 +37,54 @@ CLASSES = {
     "reports/science/swedish-landscape-history/turnover/README.md": "modeled cover turnover",
 }
 PATTERN = re.compile(r"^- \[([^]]+)\]\(([^)]+)\)")
+
+
+POLLEN_INDEX = Path("docs/report/pollen-reconstruction/README.md")
+EVIDENCE_INDEX = {
+    "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
+    "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "conditional counting-protocol evidence",
+    "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "chronology source-gap and conditional recovery evidence",
+}
+COMPONENT_FIELDS = (
+    "rounding",
+    "numerical_approximation",
+    "sampling_uncertainty",
+    "scientific_uncertainty",
+    "model_scenarios",
+)
+
+
+def _unknown_account(path: str, *, kind: str) -> dict[str, Any]:
+    return {
+        "entrypoint": path,
+        "account_kind": kind,
+        "result_class": None,
+        "precision_review": "not_yet_assessed",
+        **dict.fromkeys(COMPONENT_FIELDS, "not_yet_assessed"),
+        "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+        "total_scientific_error_interval": None,
+        "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+    }
+
+
+def _reader_target(root: Path, parent: Path, value: str) -> str | None:
+    value = value.split("#", 1)[0]
+    prefix = "https://github.com/bijux/bijux-pollenomics/blob/main/"
+    if value.startswith(prefix):
+        target = root / value.removeprefix(prefix)
+    elif "://" in value:
+        return None
+    else:
+        target = parent / value
+    if target.suffix != ".md":
+        return None
+    if target.is_symlink() or not target.resolve().is_relative_to(root):
+        raise ValueError("Published reader escapes its ordinary repository source")
+    relative = target.resolve().relative_to(root).as_posix()
+    if not relative.startswith(("docs/report/", "reports/science/")):
+        raise ValueError("Published reader is outside the scientific account namespace")
+    return relative
+
 
 # These statements summarize the linked account, not an independent numerical
 # certificate or a claim that every output in the account has been audited.
@@ -202,96 +253,169 @@ def _digest(path: Path) -> str:
 
 
 def build(repository: Path) -> dict[str, Any]:
-    """Account for every indexed target and bounded additional path candidates."""
+    """Account for current declared results and keep evidence readers distinct."""
     root = repository.resolve()
     owner = root / OWNER
     if __file__ is None or Path(__file__).resolve() != owner.resolve():
         raise ValueError("Catalog owner differs from selected checkout")
-    index = root / INDEX
-    sources = {str(INDEX): _digest(index), str(OWNER): _digest(owner)}
-    entries = []
-    seen = set()
+    tracked = set(
+        subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-files",
+                "-z",
+                "--",
+                "docs/report",
+                "reports/science",
+            ],
+        )
+        .decode()
+        .strip("\0")
+        .split("\0")
+    )
+    sources = {
+        str(INDEX): _digest(root / INDEX),
+        str(POLLEN_INDEX): _digest(root / POLLEN_INDEX),
+        str(OWNER): _digest(owner),
+    }
+    for module in (acceptance_error, precision_controls):
+        filename = module.__file__
+        if filename is None:
+            raise ValueError("Precision control owner is unavailable")
+        module_path = Path(filename).resolve()
+        expected = owner.with_name(module_path.name)
+        if module_path != expected.resolve():
+            raise ValueError("Precision control owner differs from selected checkout")
+        sources[module_path.relative_to(root).as_posix()] = _digest(module_path)
+    for dependency_path in (
+        owner.with_name("classification.py"),
+        owner.with_name("partition_check.py"),
+        root
+        / "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py",
+        root
+        / "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py",
+    ):
+        sources[dependency_path.relative_to(root).as_posix()] = _digest(dependency_path)
+    entries: list[dict[str, Any]] = []
+    evidence: list[dict[str, Any]] = []
+    seen: set[str] = set()
     for line in (
-        index.read_text()
+        (root / INDEX)
+        .read_text()
         .split("<!-- scientific-verification-and-limits:begin -->", 1)[0]
         .splitlines()
     ):
         match = PATTERN.match(line)
         if match is None:
             continue
-        target = (index.parent / match.group(2)).resolve()
-        if not target.is_relative_to(root):
-            raise ValueError("Indexed result escapes checkout")
-        relative = target.relative_to(root).as_posix()
-        if relative in seen or relative not in CLASSES:
+        relative = _reader_target(root, (root / INDEX).parent, match.group(2))
+        if relative is None or relative not in tracked or relative in seen:
+            raise ValueError("Indexed result identities are invalid or repeated")
+        if relative not in CLASSES and relative not in EVIDENCE_INDEX:
             raise ValueError("Indexed result identities changed; review catalog")
         seen.add(relative)
-        sources[relative] = _digest(target)
-        entry = {
-            "entrypoint": relative,
-            "index_label": match.group(1),
-            "result_class": CLASSES[relative],
-            "precision_review": "not_yet_assessed",
-            "rounding": "not_yet_assessed",
-            "numerical_approximation": "not_yet_assessed",
-            "sampling_uncertainty": "not_yet_assessed",
-            "scientific_uncertainty": "not_yet_assessed",
-            "model_scenarios": "not_yet_assessed",
-        }
+        sources[relative] = _digest(root / relative)
+        entry = _unknown_account(
+            relative,
+            kind="declared_numerical_result"
+            if relative in CLASSES
+            else "source_evidence_account",
+        )
+        entry["index_label"] = match.group(1)
+        if relative in EVIDENCE_INDEX:
+            entry["evidence_scope"] = EVIDENCE_INDEX[relative]
+            entry["precision_review"] = "evidence_reader_not_a_new_modeled_result_class"
+            evidence.append(entry)
+            continue
+        entry["result_class"] = CLASSES[relative]
         if relative.endswith("/component-change/README.md"):
             sources[str(COMPONENT)] = _digest(root / COMPONENT)
-            entry["precision_review"] = "component_table_rounding_only"
-            entry["rounding"] = (
-                "see precision-inventory.json; physical-boundary cases use exact rational feasibility"
+            entry.update(
+                precision_review="component_table_rounding_only",
+                rounding="see precision-inventory.json; physical-boundary cases use exact rational feasibility",
+                numerical_approximation="upstream numerical error unquantified",
+                sampling_uncertainty="unavailable for the component summaries",
+                scientific_uncertainty="unquantified",
+                model_scenarios="unweighted cohort and omission sensitivities",
+                dependency_and_correlation_assumptions="common endpoint/component rounding witnesses; no independent marginal-extrema combination",
             )
-            entry["numerical_approximation"] = "upstream numerical error unquantified"
-            entry["sampling_uncertainty"] = "unavailable for the component summaries"
-            entry["scientific_uncertainty"] = "unquantified"
-            entry["model_scenarios"] = "unweighted cohort and omission sensitivities"
         elif relative in ACCOUNT_LIMITS:
             entry.update(ACCOUNT_LIMITS[relative])
             entry["precision_review"] = "documented_account_limits_only"
         entries.append(entry)
-    if seen != set(CLASSES):
+    if seen != set(CLASSES) | set(EVIDENCE_INDEX):
         raise ValueError("Indexed result identities changed; review catalog")
+    parent_targets: set[str] = set()
+    body = (
+        (root / POLLEN_INDEX)
+        .read_text()
+        .split("<!-- scientific-account-route:begin -->", 1)[0]
+    )
+    for target in re.findall(r"\[[^]]+\]\(([^)]+)\)", body):
+        relative = _reader_target(root, (root / POLLEN_INDEX).parent, target)
+        if relative is not None:
+            if relative not in tracked:
+                raise ValueError(
+                    "Linked scientific reader is not a tracked publication source"
+                )
+            parent_targets.add(relative)
     patterns = (
         "reports/science/swedish*/**/README.md",
         "reports/science/pollen-reconstruction/swedish*/**/README.md",
         "docs/report/pollen-reconstruction/swedish*/**/README.md",
     )
+    discovered = {
+        p.relative_to(root).as_posix()
+        for pattern in patterns
+        for p in root.glob(pattern)
+        if p.is_file() and p.relative_to(root).as_posix() in tracked
+    }
     candidates = sorted(
-        {
-            p.relative_to(root).as_posix()
-            for pattern in patterns
-            for p in root.glob(pattern)
-            if p.is_file()
-        }
-        - seen
-        - {str(INDEX)}
+        (discovered | parent_targets) - seen - {str(INDEX), str(POLLEN_INDEX)}
     )
-    for path in candidates:
-        sources[path] = _digest(root / path)
-    if any(_digest(root / path) != digest for path, digest in sources.items()):
-        raise ValueError("Catalog source changed during inventory")
     extra = []
     for path in candidates:
-        entry = {
-            "entrypoint": path,
-            "precision_review": "not_yet_assessed",
-            "rounding": "not_yet_assessed",
-            "numerical_approximation": "not_yet_assessed",
-        }
+        sources[path] = _digest(root / path)
+        entry = _unknown_account(
+            path,
+            kind="linked_source_account"
+            if path in parent_targets
+            else "unreviewed_publication_candidate",
+        )
+        entry["membership"] = (
+            "maintained_pollen_reader_link"
+            if path in parent_targets
+            else "declared_related_path_discovery"
+        )
         if path in ADDITIONAL_LIMITS:
             entry.update(ADDITIONAL_LIMITS[path])
             entry["precision_review"] = "documented_account_limits_only"
         extra.append(entry)
+    candidate = acceptance_error.candidate_account()
+    numerical = precision_controls.numerical_controls()
+    if any(_digest(root / path) != digest for path, digest in sources.items()):
+        raise ValueError("Catalog source changed during inventory")
     return {
         "schema": "swedish-result-precision-catalog.v1",
         "source_sha256": sources,
-        "scope": "Direct targets of the Swedish landscape results index plus Swedish-named candidate entrypoints from the declared directory patterns. The patterns are not a complete publication inventory.",
+        "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
+        "coverage": {
+            "results_index_targets": len(seen),
+            "declared_numerical_result_classes": len(entries),
+            "indexed_source_evidence_accounts": len(evidence),
+            "pollen_parent_targets": len(parent_targets),
+            "uncovered_pollen_parent_targets": sorted(
+                parent_targets - seen - set(candidates)
+            ),
+        },
         "indexed_results": entries,
+        "indexed_evidence_accounts": evidence,
         "additional_candidates": extra,
-        "limitation": "An unassessed term is not evidence that an uncertainty component is absent, zero or unquantifiable.",
+        "candidate_acceptance_rule": candidate,
+        "numerical_controls": numerical,
+        "limitation": "An unassessed term is not absent or zero. Numerical display witnesses do not replace missing scientific terms or validate an empirical three-source classifier.",
     }
 
 

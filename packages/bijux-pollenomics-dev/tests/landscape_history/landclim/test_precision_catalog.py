@@ -1,7 +1,7 @@
 """Detect source and membership drift in the bounded precision catalog."""
 
-import json
 from collections.abc import Iterator
+import json
 from pathlib import Path
 
 import pytest
@@ -23,11 +23,22 @@ def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
         )
         == 1
     )
+    assert result["coverage"]["results_index_targets"] == 17
+    assert result["coverage"]["indexed_source_evidence_accounts"] == 3
+    assert not result["coverage"]["uncovered_pollen_parent_targets"]
+    for row in result["additional_candidates"] + result["indexed_evidence_accounts"]:
+        assert all(field in row for field in precision_catalog.COMPONENT_FIELDS)
+        assert row["total_scientific_error_interval"] is None
     assert all(
-        row["precision_review"] == "documented_account_limits_only"
-        and row["rounding"] == "not_yet_assessed"
-        for row in result["additional_candidates"]
+        row["result_class"] is None for row in result["indexed_evidence_accounts"]
     )
+    assert (
+        result["candidate_acceptance_rule"]["unavailable_reference_control"][
+            "evaluation_status"
+        ]
+        == "withheld"
+    )
+    assert result["numerical_controls"]["three_term_contrast"]["exact_above_margin"]
     assert result == json.loads(
         (
             root / "reports/science/swedish-landscape-results/precision-inventory.json"

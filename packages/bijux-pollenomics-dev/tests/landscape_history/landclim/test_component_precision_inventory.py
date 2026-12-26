@@ -7,6 +7,9 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim import (
+    component_precision as precision,
+)
+from bijux_pollenomics_dev.landscape_history.landclim import (
     component_precision_inventory as inventory,
 )
 
@@ -31,15 +34,13 @@ def test_full_table_and_retained_inventory() -> None:
         for row in result["rows"]
         if row["rounding_status"] != "certified_conditional_on_display_rule"
     )
-    retained = root / inventory.precision.SOURCE / "precision-inventory.json"
+    retained = root / precision.SOURCE / "precision-inventory.json"
     assert result == json.loads(retained.read_text())
 
 
 def test_foreign_precision_owner_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     root = Path(__file__).resolve().parents[5]
-    monkeypatch.setattr(
-        inventory.precision, "__file__", str(root / "artifacts/other.py")
-    )
+    monkeypatch.setattr(precision, "__file__", str(root / "artifacts/other.py"))
     with pytest.raises(ValueError, match="selected checkout"):
         inventory.build(root)
 
