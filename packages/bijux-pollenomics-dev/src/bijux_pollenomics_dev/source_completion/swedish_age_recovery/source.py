@@ -18,6 +18,7 @@ from bijux_pollenomics.collection.sources.neotoma.production import (
     load_validated_neotoma_raw_archive,
 )
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
+    NeotomaEvidence,
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
@@ -34,6 +35,7 @@ class CapturedRecoveryReview:
     unit_evidence: tuple[dict[str, Any], ...]
     assigned_screen: tuple[dict[str, Any], ...]
     site_names: dict[str, str | None]
+    age_claims: tuple[dict[str, Any], ...]
     count_observations: tuple[dict[str, Any], ...]
     source_snapshot_id: str
     raw_manifest_sha256: str
@@ -41,6 +43,7 @@ class CapturedRecoveryReview:
     screen_sha256: str
     owner_evidence_status: str
     unresolved_inventory_occurrences: int
+    source_evidence: NeotomaEvidence
 
 
 _DECISION_FIELDS = (
@@ -140,10 +143,11 @@ def capture_source_review(
     controls = [row.payload() for row in evidence.rows("chronology_controls")]
     conflicts = [row.payload() for row in evidence.rows("conflicts")]
     orphans = [row.payload() for row in evidence.rows("orphans")]
+    age_claims = [row.payload() for row in evidence.rows("age_claims")]
     result = review_chronology_gaps(
         samples,
         retained["sample_decisions"],
-        [row.payload() for row in evidence.rows("age_claims")],
+        age_claims,
     )
     unit_evidence = describe_chronology_evidence(
         samples, models, controls, orphans, conflicts
@@ -186,6 +190,7 @@ def capture_source_review(
         unit_evidence,
         assigned_screen,
         site_names,
+        tuple(row for row in age_claims if row.get("subject_id") in withheld),
         tuple(observation_rows),
         manifest["source_snapshot_id"],
         raw_sha,
@@ -193,4 +198,5 @@ def capture_source_review(
         screen_sha256,
         evidence.owner_evidence_status,
         evidence.unresolved_inventory_occurrences,
+        evidence,
     )

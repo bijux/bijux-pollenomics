@@ -40,12 +40,14 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
         (assigned,),
         {"site": "Source site"},
         (),
+        (),
         "snapshot",
         "raw",
         "relational",
         "screen",
         "legacy_unverified",
         0,
+        None,
     )
     provenance = {
         "source_snapshot": "snapshot",
