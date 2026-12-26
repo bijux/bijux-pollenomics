@@ -31,13 +31,15 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
                 m=d.getElementById('metric'), q=d.getElementById('quality');
           const change=e=>e.dispatchEvent(new Event('change'));
           p.value='100';change(p);
+          d.querySelector('[aria-label="Source site Bökesjön"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+          const pangaea=d.getElementById('selection').textContent;
           d.querySelector('[aria-label="Source site Bökesjön (Neotoma dataset 54001)"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
           const older=d.getElementById('selection').textContent;
           p.value='0';change(p);const younger=d.getElementById('selection').textContent;
           d.querySelector('[aria-label^="Grid 779,"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
           const colocated=d.getElementById('selection').textContent;
           m.value='cereals';change(m);g.value='1436';d.getElementById('show-grid').click();
-          const zero=d.getElementById('selection').textContent;
+          const zero=d.getElementById('selection').textContent, history=d.querySelector('#selection a').getAttribute('href');
           g.value='1336';p.value='350';change(p);d.getElementById('show-grid').click();
           const missing=d.getElementById('selection').textContent;
           const before=d.getElementById('support').textContent, headline=d.getElementById('headline').textContent, caption=d.getElementById('review-caption').textContent;
@@ -46,7 +48,7 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
           p.value='7700';change(p);
           const olderPartial=d.getElementById('comparison').textContent;
           const marker=d.createElement('pre');marker.id='atlas-probe';marker.textContent=JSON.stringify({
-            older,younger,colocated,zero,missing,before,after,filtered,headline,
+            older,younger,pangaea,colocated,zero,history,missing,before,after,filtered,headline,
             headlineAfter:d.getElementById('headline').textContent, caption, captionAfter:d.getElementById('review-caption').textContent, figure:d.getElementById('review-figure').getAttribute('src'),
             outside:!!d.querySelector('[aria-label="Source site Kassjön"]'),
             olderPartial, periodCount:p.options.length});d.body.append(marker);
@@ -71,10 +73,16 @@ def test_file_release_keeps_site_grid_and_window_support_distinct() -> None:
         match = re.search(r'<pre id="atlas-probe">(.*?)</pre>', result.stdout)
         assert match, "The browser did not execute the atlas controls"
         seen = json.loads(unescape(match.group(1)))
+        assert "Native rye pollen" not in seen["pangaea"]
         assert "4 positive, 1 unreported" in seen["older"]
         assert "2 positive, 0 unreported" in seen["younger"]
         assert "Grid 779; 0–100 BP" in seen["colocated"]
         assert "Grid 1436" in seen["zero"] and "0%" in seen["zero"]
+        assert seen["history"] == "../cell-histories/cells/1436/history.csv"
+        assert (
+            root
+            / "reports/science/swedish-landscape-history/cell-histories/cells/1436/history.csv"
+        ).is_file()
         assert "Grid 1336" in seen["missing"] and "Unavailable" in seen["missing"]
         assert seen["before"] != seen["after"] and "outside" in seen["filtered"]
         assert seen["headline"] == seen["headlineAfter"]
