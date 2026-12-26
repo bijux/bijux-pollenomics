@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2300](https://github.com/bijux/bijux-pollenomics/pull/2300) — Swedish pollen counting protocols
+
+- Address [#2172](https://github.com/bijux/bijux-pollenomics/issues/2172) with private, source-qualified protocol dispositions for registered datasets and samples, retaining unknown effort and supplementary-scan rules.
+- Compare fixed-count, fixed-area and capped first-detection models while withholding empirical endpoint comparisons without matched protocol and denominator evidence.
+
 ### [#2299](https://github.com/bijux/bijux-pollenomics/pull/2299) — Swedish sample count accounting
 
 - Address [#2133](https://github.com/bijux/bijux-pollenomics/issues/2133) with private sample and observation balances, literal pollen partitions, exact decimal residues and separate native, digitized, non-pollen and refused measurements.
