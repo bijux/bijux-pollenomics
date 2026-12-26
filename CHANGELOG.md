@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2274](https://github.com/bijux/bijux-pollenomics/pull/2274) — source posture observations and consumer qualifications
+
+- Address [#1923](https://github.com/bijux/bijux-pollenomics/issues/1923) by distinguishing missing, invalid, empty and available documents, exact counts and point/interval/partial/unknown support.
+- Preserve source statuses and refusals through fieldwork methodology and Markdown, keeping governing-source populations separate from scoped context counts.
+- Refuse malformed registry qualifications without changing historical closed-bounds totals or claiming scientific chronology admission.
+
 ### [#2273](https://github.com/bijux/bijux-pollenomics/pull/2273) — fieldwork ranking sensitivity profiles
 
 - Address [#1902](https://github.com/bijux/bijux-pollenomics/issues/1902) by validating sensitivity declarations before scoring and indexing unique matched profile owners without changing ordered ranks.
