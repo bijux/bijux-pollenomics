@@ -328,14 +328,13 @@ def neotoma_download_dataset_id(
             return None
         if isinstance(value, int):
             identity = value
+        elif isinstance(value, str):
+            text = clean_optional_text_fn(value).strip()
+            if not text or not text.isascii() or not text.isdecimal():
+                return None
+            identity = int(text)
         else:
-            text = clean_optional_text_fn(value)
-            if not text:
-                return None
-            try:
-                identity = int(text)
-            except ValueError:
-                return None
+            return None
         if identity <= 0:
             return None
         identities.add(identity)

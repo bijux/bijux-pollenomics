@@ -144,7 +144,9 @@ def test_download_authenticates_https_server() -> None:
         ]
 
 
-@pytest.mark.parametrize("identity", [True, False, 0, -1, "0", "-1"])
+@pytest.mark.parametrize(
+    "identity", [True, False, 0, -1, "0", "-1", "12_3", "+123", "１２３"]
+)
 def test_download_native_identity_requires_positive_nonboolean_identifier(
     identity: object,
 ) -> None:
