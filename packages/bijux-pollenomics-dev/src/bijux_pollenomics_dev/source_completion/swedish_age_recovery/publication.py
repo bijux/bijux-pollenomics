@@ -14,9 +14,10 @@ import subprocess
 import sys
 from typing import Any
 
-from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
 
-from ..swedish_register.artifacts import new_artifact
+from ...ci.report_rebuild.artifact_paths import require_absent_artifact_output
+from ...ci.report_rebuild.contracts import ReportRebuildError
 from .blockers import recorded_dependencies
 from .register import RegisterBinding, bind_register
 from .source import CapturedRecoveryReview, capture_source_review
@@ -297,18 +298,16 @@ def publish(
 ) -> None:
     """Write a new private bundle; a missing manifest identifies incomplete output."""
     repository = repository.resolve(strict=True)
-    destination = output if output.is_absolute() else repository / output
-    parent = destination.parent.resolve(strict=True)
-    artifacts = repository / "artifacts"
-    if (
-        artifacts.is_symlink()
-        or destination.is_symlink()
-        or destination.exists()
-        or not parent.is_relative_to(artifacts.resolve(strict=True))
-    ):
+    try:
+        destination = require_absent_artifact_output(
+            repository, output if output.is_absolute() else repository / output
+        )
+    except ReportRebuildError as error:
         raise ValueError(
             "A new ordinary directory under repository artifacts is required"
-        )
+        ) from error
+    parent = destination.parent.stat(follow_symlinks=False)
+    parent_identity = parent.st_dev, parent.st_ino
     peers = build_products(captured, binding)
     captured.source_evidence.assert_unchanged()
     if (
@@ -350,12 +349,16 @@ def publish(
     peers["manifest.json"] = (
         json.dumps(metadata, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     ).encode("utf-8")
-    destination.mkdir(mode=0o700)
-    for name, raw in peers.items():
-        with new_artifact(repository, destination / name, Path(name).suffix) as stream:
-            stream.write(raw)
-    if any((destination / name).stat().st_mode & 0o077 for name in peers):
-        raise ValueError("Private product permissions differ")
+    with OwnedTreeWriter(
+        destination,
+        max_bytes=sum(map(len, peers.values())),
+        max_files=len(peers),
+        private=True,
+        expected_parent=parent_identity,
+    ) as writer:
+        for name, raw in peers.items():
+            writer.write_bytes(name, raw)
+        writer.validate_publication_attachment(destination)
 
 
 def main(argv: list[str] | None = None) -> int:

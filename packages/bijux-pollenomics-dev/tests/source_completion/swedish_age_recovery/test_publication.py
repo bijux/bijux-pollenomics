@@ -4,9 +4,13 @@ import csv
 from hashlib import sha256
 import io
 import json
+from pathlib import Path
+from typing import cast
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
+from bijux_pollenomics_dev.source_completion.swedish_age_recovery import publication
 from bijux_pollenomics_dev.source_completion.swedish_age_recovery.publication import (
     build_products,
     publish,
@@ -25,15 +29,17 @@ from bijux_pollenomics_dev.source_completion.swedish_age_recovery.source import 
 class Evidence:
     unchanged = True
 
-    def assert_unchanged(self):
+    def assert_unchanged(self) -> None:
         if not self.unchanged:
             raise ValueError("source changed")
 
-    def input_records(self):
+    def input_records(self) -> list[dict[str, str]]:
         return [{"authority": "raw", "path": "manifest.json", "sha256": "source"}]
 
 
-def fixture(screen_sha, register_sha):
+def fixture(
+    screen_sha: str, register_sha: str
+) -> tuple[CapturedRecoveryReview, RegisterBinding, Evidence]:
     sample = {
         "sample_id": "sample",
         "site_id": "site",
@@ -104,7 +110,7 @@ def fixture(screen_sha, register_sha):
         screen_sha,
         "legacy_unverified",
         0,
-        evidence,
+        cast(NeotomaEvidence, evidence),
     )
     binding = RegisterBinding(
         register_sha, 3, 2, 1, "a" * 64, "b" * 64, "c" * 64, "2026-01-01T00:00:00Z"
@@ -112,7 +118,7 @@ def fixture(screen_sha, register_sha):
     return captured, binding, evidence
 
 
-def test_products_preserve_nulls_zero_counts_and_conditional_scope():
+def test_products_preserve_nulls_zero_counts_and_conditional_scope() -> None:
     captured, binding, _ = fixture("screen", "register")
     products = build_products(captured, binding)
     (row,) = list(csv.DictReader(io.StringIO(products["age-recovery.csv"].decode())))
@@ -134,8 +140,8 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope():
 
 
 def test_private_publication_rechecks_inputs_and_refuses_replacement(
-    tmp_path, monkeypatch
-):
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
     screen = tmp_path / "screen"
@@ -187,8 +193,41 @@ def test_private_publication_rechecks_inputs_and_refuses_replacement(
     assert not (artifacts / "stale").exists()
 
 
-def test_csv_rejects_formula_text_without_rewriting_source_names():
+def test_csv_rejects_formula_text_without_rewriting_source_names() -> None:
     captured, binding, _ = fixture("screen", "register")
     captured.site_names["site"] = "=malicious"
     with pytest.raises(ValueError, match="unsafe"):
         build_products(captured, binding)
+
+
+def test_parent_replacement_cannot_redirect_private_source_peers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = tmp_path / "artifacts"
+    parent.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    screen, register = tmp_path / "screen", tmp_path / "register"
+    screen.write_bytes(b"screen")
+    register.write_bytes(b"register")
+    captured, binding, _ = fixture(
+        sha256(b"screen").hexdigest(), sha256(b"register").hexdigest()
+    )
+    original = publication.build_products
+
+    def replace_parent(
+        source: CapturedRecoveryReview, roster: RegisterBinding
+    ) -> dict[str, bytes]:
+        peers = original(source, roster)
+        parent.rename(tmp_path / "original-artifacts")
+        parent.symlink_to(outside, target_is_directory=True)
+        return peers
+
+    monkeypatch.setattr(publication, "build_products", replace_parent)
+    monkeypatch.setattr(
+        "bijux_pollenomics_dev.source_completion.swedish_age_recovery.publication.subprocess.check_output",
+        lambda *_args, **_kwargs: "abc123\n",
+    )
+    with pytest.raises((OSError, ValueError)):
+        publish(tmp_path, parent / "review", captured, binding, screen, register, [])
+    assert not list(outside.iterdir())
