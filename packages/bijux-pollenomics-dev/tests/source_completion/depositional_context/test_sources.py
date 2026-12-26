@@ -1,0 +1,132 @@
+"""Context projections retain source owners, blank windows and country frames."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from bijux_pollenomics.evidence.source_custody import SourceRow
+from bijux_pollenomics_dev.source_completion.depositional_context.publication import (
+    publication_roles,
+)
+from bijux_pollenomics_dev.source_completion.depositional_context.sources import (
+    neotoma_roles,
+)
+
+
+def _publication(edition: str = "937075", identity: str = "source!2") -> dict[str, Any]:
+    return {
+        "source_id": identity,
+        "edition": edition,
+        "workbook": "source.xlsx",
+        "reported_country": "Sweden",
+        "normalized_country_projection": "",
+        "country_basis": "native_reported_country",
+        "swedish_centre_member": False,
+        "native_cells": {"C": "lake/bog", "H": "L", "I": "B", "M": "12"},
+        "native_header_cells": {
+            "1": {
+                "C": "siteType",
+                "H": "Basin type (ie. Lake or Bog)",
+                "I": "",
+                "J": "",
+                "M": "No. of dates",
+            },
+            "2": {
+                "H": "0-100 cal BP",
+                "I": "100-350 cal BP",
+                "J": "350-700 cal BP",
+                "M": "",
+            },
+        },
+    }
+
+
+def test_publication_keeps_country_membership_independent_of_centre() -> None:
+    first, second = _publication(), _publication(identity="other!2")
+    second.update(reported_country="Norway", swedish_centre_member=True)
+    rows = publication_roles([first, second])
+    assert len(rows) == 1
+    assert rows[0].source_record_id == first["source_id"]
+    assert rows[0].literal_context == "lake/bog"
+    assert rows[0].context_class == "mixed"
+    assert rows[0].model_radius_m is None
+    assert rows[0].source_period is None
+
+
+def test_native_context_column_owner_stops_before_chronology_count() -> None:
+    rows = publication_roles([_publication("897303")])
+    assert [row.literal_context for row in rows] == ["L", "B", None]
+    assert [row.context_class for row in rows] == ["lake", "bog", "unknown"]
+    assert [row.source_period for row in rows] == [
+        "0-100 cal BP",
+        "100-350 cal BP",
+        "350-700 cal BP",
+    ]
+    assert all("M" not in row.source_locator for row in rows)
+
+
+def test_no_context_vocabulary_is_invented_for_marquer() -> None:
+    row = publication_roles([_publication("900966")])[0]
+    assert row.literal_context is None
+    assert row.context_class == "unknown"
+
+
+def test_publication_refuses_missing_context_headers_and_repeated_id() -> None:
+    row = _publication("897303")
+    del row["native_header_cells"]["2"]["H"]
+    with pytest.raises(ValueError, match="source label"):
+        publication_roles([row])
+    with pytest.raises(ValueError, match="repeated"):
+        publication_roles([_publication(), _publication()])
+
+
+def _unit(identifier: str, site: str, literal: str | None) -> SourceRow:
+    return SourceRow(
+        "collection_units",
+        "surfaces/collection_units/part.json",
+        0,
+        json.dumps(
+            {
+                "collection_unit_id": identifier,
+                "site_id": site,
+                "source_payload": {"depositionalenvironment": literal},
+            }
+        ).encode(),
+    )
+
+
+def test_neotoma_preserves_selected_owners_and_missing_context() -> None:
+    register: list[dict[str, Any]] = [
+        {
+            "entity_kind": "collection_unit",
+            "collection_unit_id": identifier,
+            "site_id": site,
+            "country_decision_status": status,
+        }
+        for identifier, site, status in [
+            ("u", "s", "assigned"),
+            ("v", "t", "unresolved"),
+        ]
+    ]
+    rows = neotoma_roles(
+        register,
+        [
+            _unit("u", "s", "Raised Bog"),
+            _unit("v", "t", None),
+            _unit("outside", "x", "lake"),
+        ],
+    )
+    assert len(rows) == 2
+    assert rows[0].context_class == "bog"
+    assert rows[1].context_class == "unknown"
+    assert rows[1].country_status == "unresolved"
+    assert all(row.model_radius_m is None for row in rows)
+    with pytest.raises(ValueError, match="owner"):
+        neotoma_roles(register, [_unit("u", "t", "Raised Bog"), _unit("v", "s", None)])
+    with pytest.raises(ValueError, match="missing"):
+        neotoma_roles(register, [_unit("u", "s", "Raised Bog")])
+    with pytest.raises(ValueError, match="repeats"):
+        neotoma_roles(register, [_unit("u", "s", "Bog"), _unit("u", "s", "Bog")])
