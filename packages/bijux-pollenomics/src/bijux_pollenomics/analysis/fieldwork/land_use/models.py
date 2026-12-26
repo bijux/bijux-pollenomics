@@ -76,12 +76,15 @@ def resolve_target_identities(
             if identity in governed_ids:
                 raise ValueError("Named SVAR identity is duplicated")
             latitude, longitude = match.get("latitude"), match.get("longitude")
-            if any(
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or not math.isfinite(value)
-                for value in (latitude, longitude)
-            ) or not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+            if (
+                isinstance(latitude, bool)
+                or not isinstance(latitude, (int, float))
+                or isinstance(longitude, bool)
+                or not isinstance(longitude, (int, float))
+                or not math.isfinite(latitude)
+                or not math.isfinite(longitude)
+                or not (-90 <= latitude <= 90 and -180 <= longitude <= 180)
+            ):
                 raise ValueError("Named SVAR authority has invalid coordinates")
             governed_ids[identity] = len(resolved)
             target = replace(

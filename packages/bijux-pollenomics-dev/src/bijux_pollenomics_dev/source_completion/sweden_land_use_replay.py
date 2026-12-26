@@ -237,7 +237,9 @@ def semantic_diff(
                         raise ValueError("Invalid SVAR registry identity")
                     # Old time rows lack a source key; their names cannot establish one.
                     label = row[keys[0]]
-                    parts = ("registry", identity) if identity else ("name-only", label)
+                    parts: tuple[object, ...] = (
+                        ("registry", identity) if identity else ("name-only", label)
+                    )
                     if kind == "rows":
                         parts += (row["landclim_record_id"],)
                     key = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))

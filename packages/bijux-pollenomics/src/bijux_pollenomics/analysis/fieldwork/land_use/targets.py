@@ -23,7 +23,7 @@ def named_registry_details(context_root: Path) -> dict[str, dict[str, object]]:
         raise ValueError("Named SVAR review is incomplete")
     review = json.loads(review_path.read_text(encoding="utf-8"))
     features = json.loads(features_path.read_text(encoding="utf-8"))
-    by_id: dict[str, dict[str, object]] = {}
+    by_id: dict[str, dict[str, Any]] = {}
     for feature in features["features"]:
         properties = feature["properties"]
         record_id = properties["record_id"]
@@ -35,8 +35,10 @@ def named_registry_details(context_root: Path) -> dict[str, dict[str, object]]:
         if row["registry_status"] != "matched":
             continue
         feature = by_id.get(row["registry_match"])
-        source = feature["properties"] if feature is not None else None
-        if source is None or source["source"] != "SMHI SVAR":
+        if feature is None:
+            raise ValueError("Named SVAR match has no source feature")
+        source = feature["properties"]
+        if source["source"] != "SMHI SVAR":
             raise ValueError("Named SVAR match has no source feature")
         name = row["requested_name"]
         if name in result:
