@@ -43,7 +43,7 @@ PINS = {
     REPORT
     + "trial-scores.csv.gz": "377a467844c34ea6f6ceab6f9d786f750621ae69a9e3deb0a7dfe51c5da2db1c",
     DEV
-    + "nordic_direct_pollen.py": "dd383d993ebabb3ac03329db40acf1bd90d9d18c495872096b978c103e1f0b36",
+    + "nordic_direct_pollen.py": "00513712622d30075d999e56db9a497ec7c5fa4667f6eceab64c85b56aec68f0",
     DEV
     + "nordic_pollen_development.py": "b6eea0761a3fec377886c58c3813df9840b9cfbfd1a7d2d093f72461e1de9235",
     ANALYSIS

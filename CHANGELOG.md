@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2282](https://github.com/bijux/bijux-pollenomics/pull/2282) — Neotoma chronology default assertions
+
+- Address [#1368](https://github.com/bijux/bijux-pollenomics/issues/1368) by retaining malformed source defaults and selecting Nordic ages only from identified, screen-owned claims with unambiguous source assertions.
+- Account for source chronology controls and conflicting models; require chronology and conflict pins when preparing current scoring inputs. Historical products retain their original provenance.
+
 ### [#2281](https://github.com/bijux/bijux-pollenomics/pull/2281) — publication membership and sample claims
 
 - Address [#2113](https://github.com/bijux/bijux-pollenomics/issues/2113) with original edition rows, both geographic anti-joins, reciprocal candidate links and explicit missing count and workbook states.

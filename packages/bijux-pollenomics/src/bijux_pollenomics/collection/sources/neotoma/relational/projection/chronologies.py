@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import copy
 
+from ...chronology.default_assertions import native_default_assertion
 from ..diagnostics import add_conflict, add_orphan, register_record
 from ..identifiers import (
     digest,
@@ -93,9 +94,22 @@ def project_chronologies(
         if chronology_source_id is not None:
             chronology_ids_by_source[chronology_source_id] = chronology_id
         chronology_metadata = chronology.get("chronology")
+        default_status = native_default_assertion(chronology_metadata)
+        if default_status == "malformed":
+            add_orphan(
+                state.orphans,
+                "chronology",
+                chronology_id,
+                "invalid_chronology_default_assertion",
+                source_value=(
+                    chronology_metadata.get("isdefault")
+                    if isinstance(chronology_metadata, Mapping)
+                    else chronology_metadata
+                ),
+            )
         if not isinstance(chronology_metadata, Mapping):
             chronology_metadata = {}
-        source_is_default = chronology_metadata.get("isdefault") is True
+        source_is_default = default_status == "asserted"
         if source_is_default and chronology_source_id is not None:
             flagged_default_ids.add(chronology_source_id)
             age_type = chronology_metadata.get("modelagetype")
@@ -116,7 +130,9 @@ def project_chronologies(
                 "selected_by_collection_unit_reference": (
                     source_reference_matches(chronology_source_id, default_source_id)
                 ),
-                "source_is_default_assertion": source_is_default,
+                "source_is_default_assertion": (
+                    None if default_status == "malformed" else source_is_default
+                ),
                 "source_payload": copy_source_payload_excluding(
                     chronology, "chroncontrols"
                 ),

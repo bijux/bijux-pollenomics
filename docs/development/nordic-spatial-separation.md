@@ -66,3 +66,9 @@ snapshot or a proof of all transitive runtime dependencies. The source's
 Neotoma attribution and unresolved source-specific rights and scientific
 admission remain as stated in the existing source account; this diagnostic
 admits no source as an independently validated LRA input.
+
+The current producer pin includes chronology default-assertion checks. The fold
+account consumes only its baseline-method and taxon constants, country roster,
+and digest helper; those definitions are unchanged from the preceding pinned
+producer. A current replay records the current producer digest and does not
+replace or authenticate a receipt from the historical producer.

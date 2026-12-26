@@ -10,6 +10,7 @@ from ..relational.chronology import age_temporal_posture, require_neotoma_point_
 from ..relational.identifiers import digest
 from .source_support import (
     _OWNER_FIELDS,
+    _control_dispositions,
     _control_support,
     _number,
     _owned,
@@ -555,4 +556,8 @@ def assess_neotoma_chronology_quality(
             key: sorted(value) for key, value in sorted(sample_flags.items())
         },
         "claim_diagnostics": claim_diagnostics,
+        "control_diagnostic_semantics": "One disposition per unique projected control; source occurrence multiplicity and conflicting variants remain separate, and profile evaluation does not admit an age.",
+        "control_diagnostics": _control_dispositions(
+            chronology_controls, model_index, profiles
+        ),
     }
