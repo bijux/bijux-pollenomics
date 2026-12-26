@@ -35,6 +35,7 @@
   function refreshSupport() {
     const current = visibleGrids();
     const usable = current.filter(feature => feature.properties.windows.find(w => String(w.younger_bp) === period.value).status === 'eligible');
+    byId('comparison').textContent = `KK10 comparison unavailable for ${period.options[period.selectedIndex].text}: source identity, coastal denominator and matched time support have not been qualified.`;
     byId('support').textContent = `${usable.length} eligible modeled cells of ${current.length} represented after the quality filter; source frame ${grids.length} cells. Site metadata: ${sites.length} records; no site is implied to have a local estimate.`;
   }
   function showGrid() {
