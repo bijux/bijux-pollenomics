@@ -5,17 +5,11 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from hashlib import sha256
-import json
 from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
-from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
-    native_dataset,
-)
-from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     DecisionVerifier,
@@ -25,6 +19,7 @@ from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefus
 from ..pollen_count_balance.access import CountAccess, capture_access
 from ..pollen_count_balance.licensed_native import materialize_count_details
 from ..swedish_recent_ages.capture import capture_signed_frame
+from .support import reconcile_recovery_support
 
 
 @dataclass(frozen=True)
@@ -33,6 +28,7 @@ class RecoveryAccess:
 
     counts: CountAccess
     chronology_review: dict[str, Any]
+    site_names: dict[str, str | None]
 
     def receipt(self) -> dict[str, Any]:
         """Retain the separate authorities and conditions for later inspection."""
@@ -46,55 +42,11 @@ class RecoveryAccess:
 def licensed_site_names(
     evidence: NeotomaEvidence, access: RecoveryAccess
 ) -> dict[str, str | None]:
-    """Project names from the exact licensed metadata bytes, retaining conflicts."""
-    captured = {sha256(raw).hexdigest(): raw for _, raw in access.counts.files}
-    raw_paths = {digest: name for name, digest in evidence.raw_files}
-    names: dict[str, set[str | None]] = defaultdict(set)
-    for identity, result in access.counts.metadata.items():
-        if len(result.plan.sources) != 1 or result.plan.data_classes != ("metadata",):
-            raise ValueError("Recovery metadata authority has another source scope")
-        source = result.plan.sources[0]
-        if source.native_key != f"neotoma:dataset:{identity}":
-            raise ValueError("Recovery metadata source owner differs")
-        digest = source.evidence_sha256
-        raw = captured.get(digest)
-        if raw is None and digest in raw_paths:
-            raw = read_regular_file(
-                evidence.raw_root / raw_paths[digest], max_bytes=128 * 1024 * 1024
-            )
-        if raw is None or sha256(raw).hexdigest() != digest:
-            raise ValueError("Recovery metadata source bytes are unavailable")
-        body = json.loads(raw)
-        rows = body.get("rows") if "rows" in body else body.get("data")
-        if not isinstance(rows, list):
-            raise ValueError("Recovery metadata source has no row array")
-        matching: list[dict[str, Any]] = []
-        for row in rows:
-            site = row.get("site") if isinstance(row, dict) else None
-            dataset = native_dataset(site) if isinstance(site, dict) else None
-            if (
-                isinstance(site, dict)
-                and isinstance(dataset, dict)
-                and dataset.get("datasetid") == identity
-            ):
-                matching.append(site)
-        if len(matching) != 1:
-            raise ValueError("Recovery metadata source owner is ambiguous")
-        site = matching[0]
-        name, number = site.get("sitename"), site.get("siteid")
-        if (
-            type(number) is not int
-            or number <= 0
-            or (name is not None and not isinstance(name, str))
-        ):
-            raise ValueError("Recovery metadata site name or owner is invalid")
-        names[f"neotoma:site:{number}"].add(name)
-    evidence.assert_unchanged()
-    access.counts.assert_unchanged()
-    return {
-        key: next(iter(values)) if len(values) == 1 else None
-        for key, values in names.items()
-    }
+    """Read only the detached, authorized metadata projection and check stability."""
+    names = reconcile_recovery_support(evidence, access.counts.metadata)
+    if names != access.site_names:
+        raise ValueError("Recovery source support changed after authorization")
+    return names
 
 
 def sample_roster(
@@ -176,6 +128,7 @@ def authorize_recovery(
         reviewer_records=reviewer_records,
         reviewer_context=reviewer_context,
         verify_reviewer=verify_reviewer,
+        include_site_name=True,
     )
     if (
         counts.refusals
@@ -183,6 +136,7 @@ def authorize_recovery(
         or set(counts.metadata) != set(targets)
     ):
         raise SourceUseRefusal("Complete recovery count and metadata use was refused")
+    names = reconcile_recovery_support(evidence, counts.metadata)
     files = dict(counts.files)
     ages = capture_signed_frame(
         evidence.raw_root,
@@ -206,4 +160,4 @@ def authorize_recovery(
         raise SourceUseRefusal("Recovery chronology and count source rosters differ")
     evidence.assert_unchanged()
     counts.assert_unchanged()
-    return RecoveryAccess(counts, ages)
+    return RecoveryAccess(counts, ages, names)

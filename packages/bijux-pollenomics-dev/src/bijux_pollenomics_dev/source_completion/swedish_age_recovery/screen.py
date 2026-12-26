@@ -10,6 +10,7 @@ from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
     sample_screen_decision,
+    validate_observation_projection,
 )
 from bijux_pollenomics.analysis.lra.materialization.neotoma.series import (
     source_element_status,
@@ -37,12 +38,14 @@ def replay_assigned_screen(evidence: NeotomaEvidence) -> dict[str, Any]:
     accounting = source_accounting(evidence, identities, quality_sample_ids=identities)
     tokens = native_tokens(evidence, samples)
     seen: set[str] = set()
+    projected_seen: set[str] = set()
     counts: dict[str, Counter[str]] = defaultdict(Counter)
     for source in evidence.rows("observations"):
         observation = source.payload()
         identity = observation.get("sample_id")
         if not isinstance(identity, str) or identity not in samples:
             continue
+        validate_observation_projection(observation, projected_seen)
         observation_token(observation, tokens, seen)
         record = accounting.observation(source)
         counts[identity]["observations"] += 1
