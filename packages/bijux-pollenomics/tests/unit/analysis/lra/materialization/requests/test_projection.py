@@ -207,3 +207,44 @@ def test_consistent_raw_pollen_labels_preserve_selected_count_denominators(
         validate_request(request, input_root=result.output_directory).sha256
         == result.request_sha256
     )
+
+
+def test_request_bound_owner_and_expected_source_roster(tmp_path: Path) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=1)
+    inputs["cell_bindings"].reverse()
+    inputs["chronology_bindings"].reverse()
+    result = project_synthetic_neotoma_request(**inputs)
+    request = json.loads((result.output_directory / "request.json").read_bytes())
+    assert [
+        (
+            role,
+            request[role]["samples"][0]["sample_id"],
+            request[role]["samples"][0]["counts"],
+        )
+        for role in ("regional", "local")
+    ] == [
+        ("regional", "neotoma:sample:100", [0, 100]),
+        ("local", "neotoma:sample:200", [70, 30]),
+    ]
+
+
+def test_request_bound_quarantined_owner_cannot_enter_request(tmp_path: Path) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=999)
+    with _refuses("source_cell_not_count"):
+        project_synthetic_neotoma_request(**inputs)
+    assert not inputs["output_directory"].exists()
+
+
+def test_request_bound_missing_value_is_not_observed_zero(tmp_path: Path) -> None:
+    inputs = projection_fixture(tmp_path, selected_owner_site=1, omit_first_value=True)
+    with _refuses("source_cell_not_count|invalid_count_denominator"):
+        project_synthetic_neotoma_request(**inputs)
+    assert not inputs["output_directory"].exists()
+
+
+def test_request_bound_repeated_sample_with_changed_parent_refuses(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(ValueError, match="contradicts parent"):
+        projection_fixture(tmp_path, selected_owner_site=1, repeated_sample=True)
+    assert not (tmp_path / "projection").exists()
