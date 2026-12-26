@@ -68,6 +68,15 @@ def test_refused_and_candidate_alternatives_remain_separate() -> None:
     }
     assert result["lra_admitted_samples"] == 0
     assert result["chronology_selected"] is False
+    assert result["point_lead_accounting"] == {
+        "baseline_screen_samples": 1,
+        "baseline_screen_sites": 1,
+        "additional_refused_negative_point_leads": 1,
+        "additional_lead_sites": 1,
+        "conditional_union_samples": 2,
+        "conditional_union_sites": 1,
+        "scope": "source-point lead accounting only; no screen pass or scientific admission",
+    }
     assert result == review_signed_claims(samples[::-1], decisions[::-1], claims[::-1])
 
 

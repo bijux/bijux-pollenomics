@@ -138,6 +138,26 @@ def review_signed_claims(
                 "claims": sorted(sample_claims, key=lambda row: row["claim_id"]),
             }
         )
+    baseline = {
+        identity
+        for identity, decision in selected.items()
+        if decision["screen_status"] == "necessary_candidate"
+    }
+    signed_leads = {
+        row["sample_id"]
+        for row in rows
+        if row["screen_status"] == "refused" and row["route"] == "negative_source_point"
+    }
+    union = baseline | signed_leads
+    lead_accounting = {
+        "baseline_screen_samples": len(baseline),
+        "baseline_screen_sites": len({swedish[key]["site_id"] for key in baseline}),
+        "additional_refused_negative_point_leads": len(signed_leads),
+        "additional_lead_sites": len({swedish[key]["site_id"] for key in signed_leads}),
+        "conditional_union_samples": len(union),
+        "conditional_union_sites": len({swedish[key]["site_id"] for key in union}),
+        "scope": "source-point lead accounting only; no screen pass or scientific admission",
+    }
     return {
         "assigned_swedish_samples": len(swedish),
         "assigned_swedish_sites": len({row["site_id"] for row in swedish.values()}),
@@ -153,6 +173,7 @@ def review_signed_claims(
         "unassigned_source_sites": "not_evaluated_by_assigned_country_filter",
         "negative_claim_rows": sum(len(values) for values in by_sample.values()),
         "sample_routes": dict(sorted(statuses.items())),
+        "point_lead_accounting": lead_accounting,
         "samples": rows,
         "chronology_selected": False,
         "lra_admitted_samples": 0,

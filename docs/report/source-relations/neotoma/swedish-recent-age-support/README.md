@@ -16,6 +16,9 @@ year, one has no recorded collection date, and one source point falls after
 the recorded collection year. A calendar-year comparison does not resolve
 within-year ordering, authenticate a fitted age model or admit any lead to an
 LRA reconstruction. Negative points remain outside the 0–100 BP window.
+The private account reports the screen's site and sample support alongside a
+conditional union with distinct refused negative-point leads. That union counts
+source leads only; it is not an additional screen pass or a recovered cohort.
 
 The private endpoint scenario binds one Ageröds source chronology to its full
 135-sample source roster and the corresponding literal cereal-pollen
