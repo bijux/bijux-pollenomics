@@ -25,6 +25,9 @@ def verify_selected_download_receipt(
     inventory = decode_neotoma_json_object(inventory_bytes)
     manifest = decode_neotoma_json_object(manifest_bytes)
     receipt = decode_neotoma_json_object(receipt_bytes)
+    marker = manifest.get("selected_inventory_sha256")
+    if marker is not None and marker != hashlib.sha256(inventory_bytes).hexdigest():
+        raise ValueError("Download manifest selected inventory differs")
     retained = inventory.get("retained_rows")
     if not isinstance(retained, list) or any(
         not isinstance(row, dict) for row in retained

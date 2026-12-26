@@ -259,11 +259,13 @@ def write_neotoma_download_archive(
     download_rows: Iterable[Mapping[str, object]],
     rows_per_part: int = NEOTOMA_DOWNLOAD_ROWS_PER_PART,
     writer: OwnedTreeWriter | None = None,
+    selected_inventory_sha256: str | None = None,
 ) -> Path:
     """Write the full Neotoma dataset downloads into a chunked archive directory."""
     return write_neotoma_download_archive_to_dir(
         raw_dir,
         writer=writer,
+        selected_inventory_sha256=selected_inventory_sha256,
         requested_dataset_ids=requested_dataset_ids,
         downloaded_dataset_ids=downloaded_dataset_ids,
         download_rows=download_rows,
@@ -365,8 +367,10 @@ def _collect_neotoma_data_into_dir(
         },
         writer=writer,
     )
+    inventory_digest = hashlib.sha256(inventory_path.read_bytes()).hexdigest()
     archive_manifest = write_neotoma_download_archive(
         raw_dir,
+        selected_inventory_sha256=inventory_digest,
         requested_dataset_ids=dataset_ids,
         downloaded_dataset_ids=downloaded_dataset_ids,
         download_rows=download_rows,
@@ -376,9 +380,7 @@ def _collect_neotoma_data_into_dir(
         raw_dir / "neotoma_selected_download_dispositions.json",
         {
             "schema_version": "neotoma-selected-download-dispositions.v1",
-            "selected_inventory_sha256": hashlib.sha256(
-                inventory_path.read_bytes()
-            ).hexdigest(),
+            "selected_inventory_sha256": inventory_digest,
             "download_manifest_sha256": hashlib.sha256(
                 archive_manifest.read_bytes()
             ).hexdigest(),
