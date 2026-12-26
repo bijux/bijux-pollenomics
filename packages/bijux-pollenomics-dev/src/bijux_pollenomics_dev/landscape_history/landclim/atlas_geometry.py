@@ -78,25 +78,28 @@ def layers(repository: Path, frames: dict[str, Any]) -> dict[str, Any]:
                 },
             }
         )
-    site = frames["site"]
-    point = {
-        "type": "Feature",
-        "id": site["id"],
-        "geometry": {
-            "type": "Point",
-            "coordinates": [site["longitude"], site["latitude"]],
-        },
-        "properties": {
-            "name": site["name"],
-            "source": "PANGAEA 937075 metadata workbook",
-            "source_grid_label": site["source_grid_label"],
-            "source_sample_count": site["source_sample_count"],
-            "source_window_count": site["source_window_count"],
-            "local_estimate": "unavailable",
-            "dossier": "unavailable",
-        },
-    }
+    points = []
+    for site in (frames["site"], frames["paired_site"]):
+        points.append(
+            {
+                "type": "Feature",
+                "id": site["id"],
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [site["longitude"], site["latitude"]],
+                },
+                "properties": {
+                    "name": site["name"],
+                    "source": "PANGAEA 937075 metadata workbook",
+                    "source_grid_label": site["source_grid_label"],
+                    "source_sample_count": site["source_sample_count"],
+                    "source_window_count": site["source_window_count"],
+                    "local_estimate": "unavailable",
+                    "dossier": "unavailable",
+                },
+            }
+        )
     return {
         "grids": {"type": "FeatureCollection", "features": features},
-        "sites": {"type": "FeatureCollection", "features": [point]},
+        "sites": {"type": "FeatureCollection", "features": points},
     }

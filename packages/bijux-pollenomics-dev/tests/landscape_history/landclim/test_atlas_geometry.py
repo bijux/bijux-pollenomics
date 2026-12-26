@@ -31,6 +31,14 @@ def test_grid_and_site_layers_keep_native_support_and_refusals() -> None:
     assert site["geometry"]["coordinates"] == [20.016667, 63.916667]
     assert site["properties"]["local_estimate"] == "unavailable"
     assert "open_land" not in site["properties"]
+    paired = result["sites"]["features"][1]
+    assert paired["id"] == "937075:BOKE"
+    lon, lat = paired["geometry"]["coordinates"]
+    grid = next(row for row in grids if row["id"] == "779")
+    ring = grid["geometry"]["coordinates"][0]
+    assert ring[0][0] < lon < ring[2][0] and ring[0][1] < lat < ring[2][1]
+    assert paired["properties"]["local_estimate"] == "unavailable"
+    assert "open_land" not in paired["properties"]
 
 
 def test_geojson_round_trips_through_independent_geometry_library() -> None:

@@ -105,12 +105,24 @@ def source_frames(repository: Path) -> dict[str, Any]:
 
     read(SITE_WORKBOOK, lock[SITE_WORKBOOK])
     sheet = read_xlsx_sheet_rows(root / SITE_WORKBOOK, "LANDCLIMII metadata file")
-    matches = [row for row in sheet if len(row) > 16 and row[1] == "KAS"]
-    if len(matches) != 1:
-        raise ValueError("KAS metadata identity is not unique")
-    site = matches[0]
-    if site[0] != "Kassjön" or site[2] != "lake" or site[8] != "Sweden":
-        raise ValueError("KAS source name, type or country differs")
+    sites = {}
+    for code, name in (("KAS", "Kassjön"), ("BOKE", "Bökesjön")):
+        matches = [row for row in sheet if len(row) > 16 and row[1] == code]
+        if len(matches) != 1:
+            raise ValueError(f"{code} metadata identity is not unique")
+        site = matches[0]
+        if site[0] != name or site[2] != "lake" or site[8] != "Sweden":
+            raise ValueError("Source site name, type or country differs")
+        sites[code] = {
+            "id": f"937075:{code}",
+            "name": site[0],
+            "longitude": float(site[4]),
+            "latitude": float(site[5]),
+            "source_grid_label": site[7],
+            "source_sample_count": int(site[11]),
+            "source_window_count": int(site[12]),
+            "local_estimate": "unavailable",
+        }
 
     report = json.loads(read(HOLDOUT, lock[HOLDOUT]))
     coverage = list(
@@ -135,16 +147,8 @@ def source_frames(repository: Path) -> dict[str, Any]:
     return {
         "sources": identity,
         "grid_rows": cells,
-        "site": {
-            "id": "937075:KAS",
-            "name": site[0],
-            "longitude": float(site[4]),
-            "latitude": float(site[5]),
-            "source_grid_label": site[7],
-            "source_sample_count": int(site[11]),
-            "source_window_count": int(site[12]),
-            "local_estimate": "unavailable",
-        },
+        "site": sites["KAS"],
+        "paired_site": sites["BOKE"],
         "holdout": {
             **report["country_source_denominators"]["SE"],
             **coverage[0],
