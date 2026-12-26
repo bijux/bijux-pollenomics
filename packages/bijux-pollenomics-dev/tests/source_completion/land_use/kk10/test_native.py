@@ -112,6 +112,11 @@ def test_bounded_native_fixture_preserves_fill_and_float32_scale(
     assert receipt["packing"]["scale_float32"] == float(np.float32(0.0001))
     assert receipt["reader"]["owner_sha256"] == kk10.file_digest(Path(kk10.__file__))
     assert receipt["coastal_support"]["state"] == "unresolved"
+    assert receipt["axes"]["latitude_intervals_per_180_degrees"] == 2160
+    assert (
+        receipt["axes"]["catalogue_latitude_span_arcminutes_at_five_minute_spacing"]
+        == 10900
+    )
     assert (
         "not classified as open water" in receipt["coastal_support"]["fill_semantics"]
     )

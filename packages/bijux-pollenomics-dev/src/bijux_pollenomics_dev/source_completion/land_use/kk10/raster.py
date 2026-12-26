@@ -14,6 +14,7 @@ from bijux_pollenomics.collection.sources.kk10.authority import (
     SOURCE_SHA256,
 )
 
+from . import native
 from .native import file_digest
 
 
@@ -49,19 +50,25 @@ def compare_window_points(
         raise ValueError("Window source differs from the identified native KK10 file")
     owner = Path(__file__).resolve()
     owner_sha256 = file_digest(owner)
-    with h5py.File(source, "r") as native:
-        times = np.asarray(native["time"][:])
+    native_owner = Path(native.__file__).resolve()
+    if native_owner != owner.with_name("native.py"):
+        raise ValueError("Native reader and raster owner come from different checkouts")
+    native_owner_sha256 = file_digest(native_owner)
+    with h5py.File(source, "r") as source_file:
+        times = np.asarray(source_file["time"][:])
         if not np.array_equal(times, np.arange(8000, 99, -1)):
             raise ValueError("Native annual time axis differs")
-        latitude = float(native["lat"][native_row])
-        longitude = float(native["lon"][native_col])
+        latitude = float(source_file["lat"][native_row])
+        longitude = float(source_file["lon"][native_col])
         if (
             abs(latitude - (-90 + (native_row + 0.5) / 12)) > 1e-11
             or abs(longitude - (-180 + (native_col + 0.5) / 12)) > 1e-11
         ):
             raise ValueError("Selected coordinates differ from the native cell centers")
         lo, hi = min(indices), max(indices) + 1
-        expected = np.asarray(native["land_use"][lo:hi, native_row, native_col])[::-1]
+        expected = np.asarray(source_file["land_use"][lo:hi, native_row, native_col])[
+            ::-1
+        ]
         with rasterio.open(f"netcdf:{source}:land_use") as raster:
             if (raster.count, raster.height, raster.width) != (7901, 2160, 4320):
                 raise ValueError("Raster dimensions differ from the native source")
@@ -75,7 +82,10 @@ def compare_window_points(
         raise ValueError("Window has missing or invalid source points")
     if file_digest(source) != SOURCE_SHA256:
         raise ValueError("Window source changed during comparison")
-    if file_digest(owner) != owner_sha256:
+    if (
+        file_digest(owner) != owner_sha256
+        or file_digest(native_owner) != native_owner_sha256
+    ):
         raise ValueError("Window comparison owner changed during inspection")
     return {
         "window_bp_half_open": [lower_bp, upper_bp],
@@ -83,6 +93,7 @@ def compare_window_points(
         "native_center_lon_lat": [longitude, latitude],
         "source_sha256": SOURCE_SHA256,
         "reader_owner_sha256": owner_sha256,
+        "native_owner_sha256": native_owner_sha256,
         "gdal_version": rasterio.__gdal_version__,
         "rasterio_version": rasterio.__version__,
         "annual_points": len(indices),
@@ -110,6 +121,10 @@ def compare_raster(source: Path, sample: Path) -> dict[str, Any]:
         raise ValueError("Raster source differs from the identified native KK10 file")
     owner = Path(__file__).resolve()
     owner_hash = file_digest(owner)
+    native_owner = Path(native.__file__).resolve()
+    if native_owner != owner.with_name("native.py"):
+        raise ValueError("Native reader and raster owner come from different checkouts")
+    native_owner_hash = file_digest(native_owner)
     sample_hash = file_digest(sample)
     with np.load(sample, allow_pickle=False) as saved:
         lat = np.asarray(saved["latitude"])
@@ -145,12 +160,17 @@ def compare_raster(source: Path, sample: Path) -> dict[str, Any]:
             x, y = dataset.xy(2159 - int(lat_i[0]), int(lon_i[0]))
             if file_digest(source) != SOURCE_SHA256:
                 raise ValueError("Raster source changed during the comparison")
-            if file_digest(owner) != owner_hash or file_digest(sample) != sample_hash:
+            if (
+                file_digest(owner) != owner_hash
+                or file_digest(native_owner) != native_owner_hash
+                or file_digest(sample) != sample_hash
+            ):
                 raise ValueError("Raster owner or sample changed during the comparison")
             return {
                 "source_sha256": SOURCE_SHA256,
                 "sample_sha256": sample_hash,
                 "reader_owner_sha256": owner_hash,
+                "native_owner_sha256": native_owner_hash,
                 "gdal_version": rasterio.__gdal_version__,
                 "rasterio_version": rasterio.__version__,
                 "values_compared": int(packed.size),

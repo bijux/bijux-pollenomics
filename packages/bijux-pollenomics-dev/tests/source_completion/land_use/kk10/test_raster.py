@@ -7,7 +7,7 @@ from typing import Any, cast
 import numpy as np
 import pytest
 
-from bijux_pollenomics_dev.source_completion.land_use.kk10 import raster
+from bijux_pollenomics_dev.source_completion.land_use.kk10 import native, raster
 
 
 def sample(path: Path, longitude_shift: float = 0.0) -> np.ndarray:
@@ -59,6 +59,10 @@ def test_native_coordinate_mapping_and_shift_refusal(
     result = raster.compare_raster(source, path)
     assert result["values_compared"] == 217728
     assert result["times_bp"] == [8000, 4050, 100]
+    with monkeypatch.context() as foreign:
+        foreign.setattr(native, "__file__", str(tmp_path / "native.py"))
+        with pytest.raises(ValueError, match="different checkouts"):
+            raster.compare_raster(source, path)
     sample(path, longitude_shift=1 / 24)
     with pytest.raises(ValueError, match="native five-minute centers"):
         raster.compare_raster(source, path)

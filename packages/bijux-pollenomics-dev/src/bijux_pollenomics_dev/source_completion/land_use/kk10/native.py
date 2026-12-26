@@ -231,6 +231,10 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
             "annual_bp_first": 8000,
             "annual_bp_last": 100,
             "years": 7901,
+            "latitude_intervals_per_180_degrees": 180 * 60 // 5,
+            "catalogue_latitude_intervals": 2180,
+            "catalogue_latitude_span_arcminutes_at_five_minute_spacing": 2180 * 5,
+            "catalogue_discrepancy": "The source catalogue's stated 2180 intervals would span 181 degrees 40 minutes at five-minute spacing; its wording's origin is unverified.",
         },
         "nordic_bounds_centers": [
             float(lat[li[0]]),
