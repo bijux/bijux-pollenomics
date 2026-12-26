@@ -60,6 +60,27 @@ def _jsonl(rows: tuple[dict[str, Any], ...]) -> bytes:
 def _waterfall(captured: CapturedRecoveryReview) -> bytes:
     summary = captured.review.summary
     site_lookup = {row["site_id"]: row for row in captured.review.sites}
+    before = summary["samples_before_screen"]
+    after = summary["samples_screen_candidates"]
+    complete_loss = sum(
+        row["screen_refused"]
+        for row in captured.review.sites
+        if row["site_loss"] == "complete"
+    )
+    partial_loss = sum(
+        row["screen_refused"]
+        for row in captured.review.sites
+        if row["site_loss"] == "partial"
+    )
+    if (
+        any(
+            type(value) is not int or value < 0
+            for value in (before, after, complete_loss, partial_loss)
+        )
+        or before != after + complete_loss + partial_loss
+        or summary["samples_screen_refused"] != complete_loss + partial_loss
+    ):
+        raise ValueError("Waterfall source sample counts do not reconcile")
     partial = next(
         (
             row
@@ -69,7 +90,7 @@ def _waterfall(captured: CapturedRecoveryReview) -> bytes:
         None,
     )
     lines = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" role="img" aria-labelledby="title desc">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" role="img" aria-labelledby="title desc">',
         '<title id="title">Swedish sample screen and site loss</title>',
         '<desc id="desc">Assigned Swedish source samples before and after a necessary count and age screen. Neither screen candidates nor source observations are LRA admissions.</desc>',
         '<rect width="100%" height="100%" fill="white"/><g font-family="sans-serif" fill="#172b4d" font-size="16">',
@@ -95,6 +116,49 @@ def _waterfall(captured: CapturedRecoveryReview) -> bytes:
         lines.append(
             '<text x="20" y="181">No partial-loss case is present in this input frame.</text>'
         )
+    baseline, scale = 510, 220 / max(before, 1)
+    bars = (
+        ("before", "Assigned source", before, before, "#6a7c8f"),
+        (
+            "complete-site-loss",
+            "Completely lost sites",
+            complete_loss,
+            before,
+            "#b64d49",
+        ),
+        (
+            "partial-site-loss",
+            "Partially lost sites",
+            partial_loss,
+            before - complete_loss,
+            "#c18a39",
+        ),
+        ("after", "Necessary candidates", after, after, "#287c92"),
+    )
+    lines.append(
+        f'<line x1="50" y1="{baseline}" x2="1060" y2="{baseline}" stroke="#738190"/>'
+    )
+    for index, (role, label, count, upper, color) in enumerate(bars):
+        x = 70 + 270 * index
+        top = baseline - upper * scale
+        height = count * scale
+        lines.append(
+            f'<rect data-role="{role}" data-source-samples="{count}" x="{x}" y="{top:.3f}" width="130" height="{height:.3f}" fill="{color}"/>'
+        )
+        sign = "−" if role in {"complete-site-loss", "partial-site-loss"} else ""
+        lines.append(f'<text x="{x}" y="{top - 12:.3f}">{sign}{count:,}</text>')
+        lines.append(
+            f'<text x="{x - 15}" y="540" font-size="14">{escape(label)}</text>'
+        )
+        if index < 3:
+            remaining = upper if index == 0 else upper - count
+            y = baseline - remaining * scale
+            lines.append(
+                f'<line x1="{x + 130}" y1="{y:.3f}" x2="{x + 270}" y2="{y:.3f}" stroke="#a2adb7" stroke-dasharray="4 4"/>'
+            )
+    lines.append(
+        '<text x="20" y="577" font-size="14">Source-screen sample membership; no independent-basin count, recovered cohort or LRA admission is inferred.</text>'
+    )
     lines.extend(["</g></svg>", ""])
     return "\n".join(lines).encode("utf-8")
 
@@ -107,7 +171,7 @@ def _priority_html(
     rows = [
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Swedish evidence recovery review</title>',
         "<h1>Swedish evidence recovery review</h1>",
-        "<p>Private source-review artifact. Affected source sites are not independent basins, recovered samples or LRA admissions. Source rights, physical identities, costs, recent paired-window gains and regional effects are not established; no budget ranking is asserted.</p>",
+        "<p>Private source-review artifact. Affected source sites are not independent basins, recovered samples or LRA admissions. Private source-use authorities are retained separately and do not authorize public export. Physical identities, costs, recent paired-window gains and regional effects remain unestablished; no budget ranking is asserted.</p>",
         "<p>No separately qualified depth table or depth-to-age mapping is established here; the age categories describe screen evidence and do not select a recovery decision.</p>",
         '<p>Missing ages are not BP zero. Retained count observations are in <a href="depth-count-observations.jsonl">the private source observation file</a>; a count candidate is not an admitted pollen denominator.</p>',
         '<p>Available and unavailable age cases, exact sample keys and claim references are in <a href="age-recovery.csv">the recovery list</a>. Native chronology rows and unresolved controls are in <a href="site-chronology.csv">the site review</a>; linked model, control, orphan and conflict rows are retained in <a href="chronology-evidence.jsonl">the source evidence file</a>.</p>',
@@ -116,7 +180,8 @@ def _priority_html(
         + escape(json.dumps(captured.review.summary, indent=2, sort_keys=True))
         + "</pre>",
         "<h2>Evidence dependencies</h2><p>One shared source item appears once. Samples with another unresolved or unassessed requirement cannot be reported as recovered by resolving this item alone.</p>",
-        "<table><thead><tr><th>Evidence item</th><th>Status</th><th>Source sites</th><th>Samples</th><th>Other requirements open</th><th>Scientific owner</th></tr></thead><tbody>",
+        "<p>Screen priority orders conditional upper bounds on additional screened source sites, then sample records. Equal bounds use stable source IDs for display. These are not feasible or achieved gains: evidence may remain unavailable and future scientific-admission requirements remain separate. Unknown dimensions are not scored as zero. Owner links identify evidence responsibility, not an assertion that the linked issue is open.</p>",
+        "<table><thead><tr><th>Order</th><th>Evidence item</th><th>Role</th><th>Status</th><th>Additional source sites: upper bound</th><th>Sample records: upper bound</th><th>Affected source sites</th><th>Affected samples</th><th>Other requirements open</th><th>Scientific owner</th></tr></thead><tbody>",
     ]
     samples_by_id = {row["sample_id"]: row for row in captured.review.samples}
     supported = next(
@@ -162,15 +227,29 @@ def _priority_html(
     else:
         examples.append("<p>No null-age case was retained in this input frame.</p>")
     rows[3:3] = examples
-    for row in blockers:
+    ordered = sorted(
+        blockers,
+        key=lambda row: (
+            row["screen_priority_rank"] is None,
+            row["screen_priority_rank"] or 0,
+            row["dependency_id"],
+        ),
+    )
+    for row in ordered:
         owner = str(row["scientific_owner"])
         rows.append(
             "<tr>"
             + "".join(
-                "<td>" + escape(str(row[key])) + "</td>"
+                "<td>"
+                + ("unavailable" if row[key] is None else escape(str(row[key])))
+                + "</td>"
                 for key in (
+                    "screen_priority_rank",
                     "mechanism",
+                    "role",
                     "status",
+                    "conditional_new_screen_sites_upper_bound",
+                    "conditional_screen_samples_upper_bound",
                     "affected_source_sites",
                     "affected_samples",
                     "samples_with_other_unresolved_requirements",
@@ -187,7 +266,7 @@ def _priority_html(
 def build_products(
     captured: CapturedRecoveryReview, binding: RegisterBinding
 ) -> dict[str, bytes]:
-    """Render private source records and explicitly unranked evidence requirements."""
+    """Render private source records and qualified source-screen priority bounds."""
     sites = {row["site_id"]: row for row in captured.review.sites}
     samples = [
         {
@@ -217,7 +296,22 @@ def build_products(
         }
         for row in captured.unit_evidence
     ]
-    blockers = recorded_dependencies(captured.review.samples)
+    authorized: set[str] = set()
+    if captured.source_use is not None:
+        counts = captured.source_use["count_balance"]
+        authorized = (
+            set(counts["permitted"])
+            & set(counts["metadata_authorities"])
+            & {
+                f"neotoma:dataset:{identity}"
+                for identity in captured.source_use["chronology_review"]
+            }
+        )
+    blockers = recorded_dependencies(
+        captured.review.samples,
+        site_losses={key: row["site_loss"] for key, row in sites.items()},
+        privately_authorized_datasets=authorized,
+    )
     return {
         "age-recovery.csv": _csv(
             samples,
@@ -273,10 +367,16 @@ def build_products(
                 "mechanism",
                 "status",
                 "scientific_owner",
+                "role",
+                "conditional_screen_samples_upper_bound",
+                "conditional_new_screen_sites_upper_bound",
+                "screen_priority_rank",
                 "affected_source_sites",
                 "affected_samples",
                 "samples_with_other_unresolved_requirements",
                 "independent_basins",
+                "recent_paired_windows",
+                "regions",
                 "acquisition_cost",
                 "coverage_gain",
                 "ranking_status",

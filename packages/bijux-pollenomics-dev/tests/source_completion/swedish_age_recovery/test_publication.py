@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 from typing import cast
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -127,6 +128,17 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope() -> None:
     assert json.loads(products["depth-count-observations.jsonl"])["typed_count"] == 0
     svg = products["sample-waterfall.svg"].decode()
     assert "A &amp; B" in svg and "not BP zero" in svg and "unit not asserted" in svg
+    plotted = {
+        row.attrib["data-role"]: int(row.attrib["data-source-samples"])
+        for row in ET.fromstring(svg).findall(".//{http://www.w3.org/2000/svg}rect")
+        if "data-role" in row.attrib
+    }
+    assert plotted == {
+        "before": 2,
+        "complete-site-loss": 0,
+        "partial-site-loss": 1,
+        "after": 1,
+    }
     page = products["evidence-priorities.html"].decode()
     assert "3 samples" in page and "1 other registered samples" in page
     assert "not independent basins" in page and "no budget ranking" in page
@@ -137,6 +149,18 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope() -> None:
         row["recovered_samples"] == "" and row["independent_basins"] == ""
         for row in blockers
     )
+    ranked = [row for row in blockers if row["screen_priority_rank"]]
+    assert len(ranked) == 1
+    assert ranked[0]["conditional_screen_samples_upper_bound"] == "1"
+    assert ranked[0]["conditional_new_screen_sites_upper_bound"] == "0"
+    assert "not feasible or achieved gains" in page
+
+
+def test_waterfall_refuses_inconsistent_site_and_sample_denominators() -> None:
+    captured, binding, _ = fixture("screen", "register")
+    captured.review.summary["samples_screen_refused"] = 2
+    with pytest.raises(ValueError, match="counts do not reconcile"):
+        build_products(captured, binding)
 
 
 def test_private_publication_rechecks_inputs_and_refuses_replacement(
