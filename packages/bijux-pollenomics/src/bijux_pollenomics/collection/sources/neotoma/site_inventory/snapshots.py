@@ -75,8 +75,6 @@ def build_neotoma_dataset_snapshot(
                 value is not None and (type(value) is not int or value < 0)
             ):
                 raise ValueError(f"Invalid Neotoma compact count: {key}")
-        if dataset["chronology_count"] is None:
-            raise ValueError("Invalid Neotoma compact count: chronology_count")
         return copy.deepcopy(dataset)
     if "samples" not in dataset and any(key in dataset for key in count_keys):
         raise ValueError(

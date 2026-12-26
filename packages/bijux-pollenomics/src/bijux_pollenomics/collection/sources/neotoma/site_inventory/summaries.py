@@ -105,8 +105,11 @@ def populate_neotoma_site_summary_fields(row: dict[str, object]) -> None:
     samples_available = True
     analysis_units_available = True
     taxa_available = True
+    chronologies_available = True
 
     for dataset in datasets:
+        if count_neotoma_dataset_chronologies(dataset) is None:
+            chronologies_available = False
         for chronology in normalize_chronologies(dataset.get("chronologies")):
             chronology_id = chronology_key(chronology)
             if chronology_id:
@@ -155,7 +158,7 @@ def populate_neotoma_site_summary_fields(row: dict[str, object]) -> None:
     row["analysis_unit_count"] = (
         len(analysis_unit_ids) if analysis_units_available else None
     )
-    row["chronology_count"] = len(chronology_ids)
+    row["chronology_count"] = len(chronology_ids) if chronologies_available else None
     row["taxon_count"] = len(taxon_keys) if taxa_available else None
     if not samples_available or not analysis_units_available or not taxa_available:
         row["count_availability_schema"] = COUNT_AVAILABILITY_SCHEMA
@@ -203,15 +206,14 @@ def count_neotoma_dataset_analysis_units(dataset: dict[str, object]) -> int | No
     )
 
 
-def count_neotoma_dataset_chronologies(dataset: dict[str, object]) -> int:
+def count_neotoma_dataset_chronologies(dataset: dict[str, object]) -> int | None:
     """Count unique chronologies in one Neotoma dataset payload."""
-    return len(
-        {
-            chronology_key(chronology)
-            for chronology in normalize_chronologies(dataset.get("chronologies"))
-            if chronology_key(chronology)
-        }
-    )
+    population = dataset.get("chronologies")
+    if not isinstance(population, list) or any(
+        not isinstance(row, dict) or not chronology_key(row) for row in population
+    ):
+        return None
+    return len({chronology_key(chronology) for chronology in population})
 
 
 def count_neotoma_dataset_taxa(dataset: dict[str, object]) -> int | None:
