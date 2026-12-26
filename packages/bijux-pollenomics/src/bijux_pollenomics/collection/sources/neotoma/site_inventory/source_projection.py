@@ -4,6 +4,7 @@ from collections.abc import Iterable
 import copy
 
 from ..client import positive_native_id
+from .owner_metadata import reconcile_dataset_doi, validate_chronology_owners
 
 
 def require_download_chronology_populations(download_rows: Iterable[object]) -> None:
@@ -109,6 +110,23 @@ def build_neotoma_dataset_from_download(
         dataset = {key: copy.deepcopy(value) for key, value in site_dataset.items()}
     else:
         return None
+    outer_dataset = site.get("dataset")
+    if isinstance(outer_dataset, dict):
+        outer_id, inner_id = outer_dataset.get("datasetid"), dataset.get("datasetid")
+        if outer_id is not None and inner_id is not None:
+            try:
+                same_owner = positive_native_id(outer_id) == positive_native_id(
+                    inner_id
+                )
+            except ValueError as error:
+                raise ValueError("Neotoma dataset source owner is invalid") from error
+            if not same_owner:
+                raise ValueError("Neotoma dataset source owner differs")
+        elif outer_dataset.get("doi") is not None:
+            raise ValueError("Neotoma doi source owner is unavailable")
+        reconcile_dataset_doi(dataset, outer_dataset, preserve_existing=True)
+    else:
+        reconcile_dataset_doi(dataset, {}, preserve_existing=True)
     chronology_owner = collection_unit if isinstance(collection_unit, dict) else site
     chronologies = chronology_owner.get("chronologies")
     default_chronology = chronology_owner.get("defaultchronology")
@@ -116,6 +134,7 @@ def build_neotoma_dataset_from_download(
         chronologies = site.get("chronologies")
     if default_chronology is None:
         default_chronology = site.get("defaultchronology")
+    validate_chronology_owners(chronologies)
     dataset["chronologies"] = copy.deepcopy(chronologies)
     dataset["defaultchronology"] = copy.deepcopy(default_chronology)
     return dataset
