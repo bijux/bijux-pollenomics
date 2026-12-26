@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2281,
-  "paths_sha256": "407d6121d1dffe0331864caae8983175a5fc30da0524bb6d6d0ae8d3e2f2f206",
+  "path_count": 2282,
+  "paths_sha256": "31d3a260594fb93dbc678c18e21fb6adec723fa3db398a73bf5c2647c0488108",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53295,6 +53295,16 @@
       "producer_paths": [],
       "producer_inputs": [],
       "verification": "Maintain this account against pinned publication and quarantine metadata and private reproduction receipts; editorial ownership establishes neither source rights, core identity nor released-estimate contribution."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-depositional-context/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-depositional-context/README.md"
+      ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "Maintain against identified private depositional-context products and their source authorities. Editorial ownership does not qualify dated receptor transitions, independent basins, model footprints, source rights or scientific admission."
     }
   ]
 }

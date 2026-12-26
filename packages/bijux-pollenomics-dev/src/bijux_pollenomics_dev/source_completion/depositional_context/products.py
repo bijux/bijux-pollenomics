@@ -85,7 +85,7 @@ def matrix_svg(rows: list[dict[str, Any]]) -> bytes:
     )
     height = 220 + 30 * len(groups)
     lines = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="{height}" role="img" aria-labelledby="title desc">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="{height}" viewBox="0 0 1400 {height}" role="img" aria-labelledby="title desc">',
         '<title id="title">Source depositional context and model review routes</title>',
         '<desc id="desc">Counts refer to source context claims within separate partitions and source periods. They are not independent basins, pollen observations or admitted models.</desc>',
         '<rect width="100%" height="100%" fill="white"/>',
