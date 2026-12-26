@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
@@ -28,10 +27,33 @@ AreaStatus = Literal[
 ]
 
 
+def qualify_point_geometry(
+    geometry: object,
+) -> tuple[tuple[float, float] | None, str | None]:
+    """Check declared geographic point coordinates without wrapping or coercion."""
+    if not isinstance(geometry, dict) or geometry.get("type") != "Point":
+        return None, "point_geometry_unavailable"
+    coordinates = geometry.get("coordinates")
+    if not isinstance(coordinates, list) or len(coordinates) < 2:
+        return None, "coordinate_pair_unavailable"
+    longitude, latitude = coordinates[:2]
+    if not isinstance(longitude, (int, float)) or not isinstance(
+        latitude, (int, float)
+    ):
+        return None, "non_numeric_coordinate"
+    reason = coordinate_refusal_reason(longitude, latitude)
+    if reason:
+        return None, reason
+    return (float(longitude), float(latitude)), None
+
+
 def geometry_coordinate_refusal(geometry: object) -> str | None:
     """Validate all declared lon/lat positions without changing source geometry."""
     if not isinstance(geometry, dict):
         return "geometry_unavailable"
+    kind = geometry.get("type")
+    if not isinstance(kind, str) or kind not in {"Point", "Polygon", "MultiPolygon"}:
+        return "geometry_type_unsupported"
 
     def inspect(value: object) -> str | None:
         if not isinstance(value, (list, tuple)) or not value:
@@ -123,37 +145,3 @@ def read_svar_area_literals(
     if areas.keys() != selected_ids:
         raise ValueError("SVAR selected area source is incomplete")
     return areas
-
-
-def audit_excluded_source_geometry(
-    path: Path, accounting: dict[str, object]
-) -> Counter[str]:
-    """Identify invalid positions omitted by the unchanged historical screen."""
-    exclusions = accounting.get("screening_exclusions")
-    if not isinstance(exclusions, list):
-        raise ValueError("SVAR screening exclusions are unavailable")
-    relevant = [
-        item
-        for item in exclusions
-        if item["reason_code"]
-        in {"geometry_not_object", "representative_point_unavailable"}
-    ]
-    if not relevant:
-        return Counter()
-    source = path.read_bytes()
-    if hashlib.sha256(source).hexdigest() != accounting["registry_sha256"]:
-        raise ValueError("SVAR registry changed during geometry qualification")
-    payload = json.loads(
-        source,
-        object_pairs_hook=_unique,
-        parse_float=SourceFloat,
-        parse_constant=_finite,
-    )
-    counts: Counter[str] = Counter()
-    for item in relevant:
-        feature = payload["features"][item["source_feature_index"]]
-        geometry = feature.get("geometry") if isinstance(feature, dict) else None
-        reason = geometry_coordinate_refusal(geometry)
-        if reason:
-            counts[reason] += 1
-    return counts

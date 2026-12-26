@@ -615,3 +615,101 @@ def test_invalid_svar_coordinate_is_refused_before_full_scoring(tmp_path: Path) 
     assert report.methodology["source_owner_review"][
         "source_coordinate_refusal_counts"
     ] == {"longitude_out_of_range": 1}
+
+
+@pytest.mark.parametrize(
+    ("coordinates", "reason", "expected"),
+    [
+        ([373, 57], "source_coordinate_refusal_counts", {"longitude_out_of_range": 1}),
+        ([13, 57], "source_owner_unavailable_count", 1),
+    ],
+)
+def test_unreadable_svar_owner_cannot_disappear_before_full_scoring(
+    tmp_path: Path, coordinates, reason, expected
+) -> None:
+    invalid = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": coordinates},
+        "properties": None,
+    }
+    valid = _svar_polygon_feature(
+        record_id="good", name="Lake Alpha", latitude=57.02, longitude=13.0
+    )
+    pollen = _point_feature(
+        source="Neotoma",
+        layer_key="neotoma-pollen",
+        layer_label="Pollen",
+        category="Pollen",
+        country="Sweden",
+        record_id="p1",
+        name="Lake Alpha",
+        latitude=57.0,
+        longitude=13.0,
+        description="Lake basin",
+    )
+    _write_json(
+        tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson",
+        {"type": "FeatureCollection", "features": [pollen]},
+    )
+    _write_json(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        {"type": "FeatureCollection", "features": [invalid, valid]},
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.02, 13.0, sample_count=1)],
+        animal_localities=[],
+    )
+    from collections import Counter
+
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_svar_lakes,
+    )
+
+    refusals = Counter()
+    _load_sweden_svar_lakes(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        coordinate_refusals=refusals,
+    )
+    observed = (
+        {
+            key: value
+            for key, value in refusals.items()
+            if key != "source_owner_unavailable"
+        }
+        if reason == "source_coordinate_refusal_counts"
+        else refusals["source_owner_unavailable"]
+    )
+    assert observed == expected
+    assert report.candidate_count == 0
+    assert report.methodology["refusal_reason"] == "governing_svar_registry_invalid"
+
+
+def test_full_report_discloses_refused_pollen_coordinate_without_wrapping(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    invalid = _point_feature(
+        source="Neotoma",
+        layer_key="neotoma-pollen",
+        layer_label="Pollen",
+        category="Pollen",
+        country="Sweden",
+        record_id="bad",
+        name="Lake Alpha",
+        latitude=57.0,
+        longitude=373.0,
+        description="Lake basin",
+    )
+    path = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
+    _write_json(path, {"type": "FeatureCollection", "features": [invalid]})
+    original = path.read_bytes()
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path, human_localities=[], animal_localities=[]
+    )
+    assert report.candidate_count == 0
+    review = report.methodology["pollen_coordinate_review"]
+    assert review["refusal_counts"] == {"longitude_out_of_range": 1}
+    assert review["source_sha256"] == [hashlib.sha256(original).hexdigest()]
+    assert path.read_bytes() == original

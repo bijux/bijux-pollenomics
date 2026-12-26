@@ -16,6 +16,7 @@ from bijux_pollenomics.collection.spatial.representative_points import (
 )
 
 from .candidate_accounting import LakeRow, _finite, _unique, normalize_name
+from .source_qualification import geometry_coordinate_refusal
 
 
 @dataclass(frozen=True)
@@ -62,7 +63,10 @@ def count_conflicting_locations(
 
 
 def screen_identity_blockers(
-    path: Path, accounting: dict[str, object]
+    path: Path,
+    accounting: dict[str, object],
+    *,
+    coordinate_refusals: Counter[str] | None = None,
 ) -> list[LakeRow]:
     """Retain valid source points from excluded rows as non-admitting blockers.
 
@@ -83,12 +87,16 @@ def screen_identity_blockers(
     blockers: list[LakeRow] = []
     for item in exclusions:
         feature = payload["features"][item["source_feature_index"]]
-        if not isinstance(feature, dict) or feature.get("type") != "Feature":
+        geometry = feature.get("geometry") if isinstance(feature, dict) else None
+        reason = geometry_coordinate_refusal(geometry)
+        if reason:
+            if coordinate_refusals is not None:
+                coordinate_refusals[reason] += 1
             continue
-        geometry = feature.get("geometry")
-        properties = feature.get("properties")
-        if not isinstance(geometry, dict) or not isinstance(properties, dict):
+        if not isinstance(feature, dict) or not isinstance(geometry, dict):
             continue
+        raw_properties = feature.get("properties")
+        properties = raw_properties if isinstance(raw_properties, dict) else {}
         try:
             point = geometry_to_representative_point(geometry)
         except (OverflowError, ValueError, TypeError):

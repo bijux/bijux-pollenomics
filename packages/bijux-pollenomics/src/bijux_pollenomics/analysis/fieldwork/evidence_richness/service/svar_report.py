@@ -71,9 +71,14 @@ def _build_svar_lake_report(
         or lake.lake_name_status in {"fallback_waterwebb_label", "unnamed"}
     )
     owner_review["withheld_owner_count"] = len(quarantined)
-    owner_review["source_coordinate_refusal_counts"] = dict(
-        sorted(coordinate_refusals.items())
-    )
+    owner_review["source_coordinate_refusal_counts"] = {
+        reason: count
+        for reason, count in sorted(coordinate_refusals.items())
+        if reason != "source_owner_unavailable"
+    }
+    owner_review["source_owner_unavailable_count"] = coordinate_refusals[
+        "source_owner_unavailable"
+    ]
     admitted_pollen = tuple(
         point
         for point in context.pollen_points

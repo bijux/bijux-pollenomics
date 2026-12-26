@@ -8,15 +8,12 @@ import math
 from pathlib import Path
 from typing import TypedDict
 
-from ...collection.spatial.country_classification.validation import (
-    coordinate_refusal_reason,
-)
 from ...core import haversine_km
 from .candidate_accounting import LakeRow, normalize_name, read_screened_registry
 from .source_qualification import (
     SourceFloat,
-    audit_excluded_source_geometry,
     geometry_coordinate_refusal,
+    qualify_point_geometry,
     qualify_svar_area,
     read_svar_area_literals,
 )
@@ -76,7 +73,10 @@ def build_sweden_lake_candidate_registry(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Derive a compact official registry for evidence-linked and named lakes."""
     lake_rows, accounting = read_screened_registry(svar_geojson_path)
-    blockers = screen_identity_blockers(svar_geojson_path, accounting)
+    excluded_coordinate_refusals: Counter[str] = Counter()
+    blockers = screen_identity_blockers(
+        svar_geojson_path, accounting, coordinate_refusals=excluded_coordinate_refusals
+    )
     owners = tuple(
         SvarOwner(row["lake_id"], native_owner_text(row["properties"].get("sj_uuid")))
         for row in lake_rows
@@ -95,9 +95,7 @@ def build_sweden_lake_candidate_registry(
     lake_coordinate_refusals = Counter(
         reason for reason in (*coordinate_reasons, *blocker_reasons) if reason
     )
-    lake_coordinate_refusals.update(
-        audit_excluded_source_geometry(svar_geojson_path, accounting)
-    )
+    lake_coordinate_refusals.update(excluded_coordinate_refusals)
     qualified_ids = {
         row["lake_id"]
         for row, posture, reason in zip(
@@ -346,23 +344,12 @@ def _load_pollen_points(
                 or str(properties.get("country", "")).strip() != "Sweden"
             ):
                 continue
-            if not isinstance(geometry, dict) or geometry.get("type") != "Point":
-                refusals["point_geometry_unavailable"] += 1
-                continue
-            coordinates = geometry.get("coordinates")
-            if not isinstance(coordinates, list) or len(coordinates) < 2:
-                refusals["coordinate_pair_unavailable"] += 1
-                continue
-            longitude, latitude = coordinates[:2]
-            if not isinstance(longitude, (int, float)) or not isinstance(
-                latitude, (int, float)
-            ):
-                refusals["non_numeric_coordinate"] += 1
-                continue
-            reason = coordinate_refusal_reason(longitude, latitude)
-            if reason:
+            point, reason = qualify_point_geometry(geometry)
+            if point is None:
+                assert reason is not None
                 refusals[reason] += 1
                 continue
+            longitude, latitude = point
             points.append(
                 {
                     "latitude": float(latitude),

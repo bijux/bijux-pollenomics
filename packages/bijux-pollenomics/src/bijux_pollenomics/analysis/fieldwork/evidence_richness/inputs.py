@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 
@@ -15,9 +16,6 @@ from bijux_pollenomics.collection.sources.neotoma.client import _unique_json_mem
 from bijux_pollenomics.collection.sources.neotoma.flat_site_precision import (
     check_flat_site_identity_tokens,
 )
-from bijux_pollenomics.collection.spatial.country_classification.validation import (
-    coordinate_refusal_reason,
-)
 from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
@@ -25,6 +23,7 @@ from bijux_pollenomics.collection.spatial.representative_points import (
 from ..source_qualification import (
     SourceFloat,
     geometry_coordinate_refusal,
+    qualify_point_geometry,
     qualify_svar_area,
 )
 from ..svar_ownership import native_owner_text
@@ -88,7 +87,12 @@ def _decode_occurrence_supports(
     return tuple(supports)
 
 
-def _load_sweden_pollen_points(context_root: Path) -> tuple[ContextPointRecord, ...]:
+def _load_sweden_pollen_points(
+    context_root: Path,
+    *,
+    coordinate_refusals: Counter[str] | None = None,
+    source_digests: list[str] | None = None,
+) -> tuple[ContextPointRecord, ...]:
     paths = (
         context_root / "neotoma" / "normalized" / "nordic_pollen_sites.geojson",
         context_root
@@ -98,7 +102,14 @@ def _load_sweden_pollen_points(context_root: Path) -> tuple[ContextPointRecord, 
     )
     records: list[ContextPointRecord] = []
     for path in paths:
-        records.extend(_load_sweden_context_points(path, country="Sweden"))
+        records.extend(
+            _load_sweden_context_points(
+                path,
+                country="Sweden",
+                coordinate_refusals=coordinate_refusals,
+                source_digests=source_digests,
+            )
+        )
     return tuple(records)
 
 
@@ -106,10 +117,15 @@ def _load_sweden_context_points(
     path: Path,
     *,
     country: str,
+    coordinate_refusals: Counter[str] | None = None,
+    source_digests: list[str] | None = None,
 ) -> tuple[ContextPointRecord, ...]:
     if not path.exists():
         return ()
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    source_bytes = path.read_bytes()
+    if source_digests is not None:
+        source_digests.append(hashlib.sha256(source_bytes).hexdigest())
+    payload = json.loads(source_bytes)
     features = payload.get("features", [])
     records: list[ContextPointRecord] = []
     for feature in features:
@@ -117,24 +133,17 @@ def _load_sweden_context_points(
             continue
         properties = feature.get("properties", {})
         geometry = feature.get("geometry", {})
-        if not isinstance(properties, dict) or not isinstance(geometry, dict):
+        if not isinstance(properties, dict):
             continue
         if str(properties.get("country", "")).strip() != country:
             continue
-        coordinates = geometry.get("coordinates", [])
-        if (
-            geometry.get("type") != "Point"
-            or not isinstance(coordinates, list)
-            or len(coordinates) < 2
-        ):
+        point, coordinate_reason = qualify_point_geometry(geometry)
+        if point is None:
+            if coordinate_refusals is not None:
+                assert coordinate_reason is not None
+                coordinate_refusals[coordinate_reason] += 1
             continue
-        longitude, latitude = coordinates[0], coordinates[1]
-        if not isinstance(latitude, (int, float)) or not isinstance(
-            longitude, (int, float)
-        ):
-            continue
-        if coordinate_refusal_reason(longitude, latitude) is not None:
-            continue
+        longitude, latitude = point
         popup_rows = tuple(
             (
                 str(item.get("label", "")),
@@ -249,18 +258,29 @@ def _load_sweden_svar_lakes(
     lakes: list[_SvarLakeRecord] = []
     for feature in features:
         if not isinstance(feature, dict):
+            if coordinate_refusals is not None:
+                coordinate_refusals["source_owner_unavailable"] += 1
             continue
         properties = feature.get("properties", {})
+        raw_country = (
+            properties.get("country") if isinstance(properties, dict) else None
+        )
+        country = raw_country.strip() if isinstance(raw_country, str) else ""
+        if country and country not in {"SE", "Sweden"}:
+            continue
         geometry = feature.get("geometry", {})
-        if not isinstance(properties, dict) or not isinstance(geometry, dict):
-            continue
-        country = str(properties.get("country", "")).strip()
-        if country not in {"SE", "Sweden"}:
-            continue
         coordinate_reason = geometry_coordinate_refusal(geometry)
         if coordinate_reason:
             if coordinate_refusals is not None:
                 coordinate_refusals[coordinate_reason] += 1
+            continue
+        if not isinstance(properties, dict):
+            if coordinate_refusals is not None:
+                coordinate_refusals["source_owner_unavailable"] += 1
+            continue
+        if not country:
+            if coordinate_refusals is not None:
+                coordinate_refusals["source_owner_unavailable"] += 1
             continue
         representative_point = geometry_to_representative_point(geometry)
         if representative_point is None:
