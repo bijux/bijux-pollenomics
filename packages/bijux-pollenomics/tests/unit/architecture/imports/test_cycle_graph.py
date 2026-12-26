@@ -1,6 +1,8 @@
 """Import identity and cycle diagnostics preserve actual graph structure."""
 
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -73,11 +75,21 @@ def test_provable_from_package_child_cycle_is_detected(
     source = tmp_path / "owned_package"
     _write(source / "__init__.py", "")
     _write(source / "sub" / "__init__.py", "")
-    _write(source / "first.py", statement + "\n")
-    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    _write(source / "first.py", statement + "\nmarker = 1\n")
+    _write(source / "sub" / "child.py", "from owned_package.first import marker\n")
     assert [cycle.modules for cycle in find_package_import_cycles(source)] == [
         ("owned_package.first", "owned_package.sub.child")
     ]
+    result = subprocess.run(
+        [sys.executable, "-c", "import owned_package.first"],
+        cwd=tmp_path,
+        env={"PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "partially initialized module" in result.stderr
 
 
 @pytest.mark.parametrize(
@@ -96,8 +108,17 @@ def test_package_attribute_does_not_imply_shadowed_child_import(
     _write(source / "__init__.py", "")
     _write(source / "sub" / "__init__.py", export)
     _write(source / "first.py", "from owned_package.sub import child\n")
-    _write(source / "sub" / "child.py", "import owned_package.first\n")
+    _write(source / "sub" / "child.py", "raise RuntimeError('child should not load')\n")
     assert find_package_import_cycles(source) == ()
+    result = subprocess.run(
+        [sys.executable, "-c", "import owned_package.first"],
+        cwd=tmp_path,
+        env={"PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_package_relative_alias_remains_an_ambiguous_attribute(tmp_path: Path) -> None:
