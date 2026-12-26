@@ -855,6 +855,8 @@ def test_live_site_summary_does_not_admit_owner_mismatch(monkeypatch):
 def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     tmp_path, monkeypatch, shared_unit
 ):
+    import json
+
     from bijux_pollenomics.collection.sources.neotoma import collection
     from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
         build_neotoma_site_country_decisions,
@@ -922,6 +924,72 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     )
     normalized = tmp_path / "relational"
     materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
+    from bijux_pollenomics.collection.sources.neotoma import (
+        read_compact_source_evidence,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.compact_source import (
+        validate_compact_source,
+    )
+
+    assert validate_compact_source(collection_report.raw_path, raw) == source_id
+    detail = read_compact_source_evidence(collection_report.raw_path, raw, normalized)
+    assert {row.payload()["dataset_id"] for row in detail.rows("datasets")} == {
+        "neotoma:dataset:202",
+        "neotoma:dataset:204",
+    }
+    observations = [row.payload() for row in detail.rows("observations")]
+    assert {row["dataset_id"] for row in observations} == {
+        "neotoma:dataset:202",
+        "neotoma:dataset:204",
+    }
+    assert {
+        (
+            row["dataset_id"],
+            row["sample_id"],
+            row["source_payload"]["taxonid"],
+            row["source_payload"].get("value"),
+        )
+        for row in observations
+    } == {
+        ("neotoma:dataset:202", "neotoma:sample:9203", 1947, 0),
+        ("neotoma:dataset:202", "neotoma:sample:9203", 8000, 12.5),
+        ("neotoma:dataset:204", "neotoma:sample:9205", 1947, 0),
+        ("neotoma:dataset:204", "neotoma:sample:9205", 8000, 12.5),
+    }
+    altered = json.loads(collection_report.raw_path.read_text())
+    altered["rows"][0]["siteid"] = float(altered["rows"][0]["siteid"])
+    altered_path = tmp_path / "altered-compact.json"
+    altered_path.write_text(json.dumps(altered))
+    with pytest.raises(ValueError, match="compact inventory differs"):
+        validate_compact_source(altered_path, raw)
+    altered = json.loads(collection_report.raw_path.read_text())
+    altered["rows"][0]["siteid"] = 999
+    altered_path = tmp_path / "altered-compact.json"
+    altered_path.write_text(json.dumps(altered))
+    with pytest.raises(ValueError, match="compact inventory differs"):
+        validate_compact_source(altered_path, raw)
+    del altered["source_authority"]
+    altered_path.write_text(json.dumps(altered))
+    with pytest.raises(ValueError, match="source authority is unavailable"):
+        validate_compact_source(altered_path, raw)
+    with pytest.raises((OSError, ValueError)):
+        validate_compact_source(collection_report.raw_path, tmp_path / "missing")
+    monkeypatch.setattr(
+        collection, "load_repository_country_boundaries", lambda _: country_boundaries()
+    )
+    original_geojson = collection_report.normalized_geojson_path.read_bytes()
+    refreshed = collection.materialize_neotoma_repository_surfaces(tmp_path)
+    assert refreshed.raw_path == collection_report.raw_path
+    collection_report.normalized_geojson_path.write_bytes(original_geojson)
+    original_compact = collection_report.raw_path.read_bytes()
+    stripped = json.loads(original_compact)
+    del stripped["source_authority"]
+    collection_report.raw_path.write_text(json.dumps(stripped))
+    with pytest.raises(ValueError, match="compact source authority is unavailable"):
+        collection.materialize_neotoma_repository_surfaces(tmp_path)
+    with pytest.raises(ValueError, match="compact inventory changed"):
+        list(detail.rows("samples"))
+    collection_report.raw_path.write_bytes(original_compact)
     lineage = build_neotoma_compact_lineage(
         compact_geojson_path=collection_report.normalized_geojson_path,
         relational_root=normalized,
@@ -1017,6 +1085,10 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     assert missing["compact_to_relational"] == []
     inventory_path = raw.parent / "neotoma_pollen_dataset_inventory.json"
     inventory_path.write_bytes(inventory_path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="Source authority changed"):
+        list(detail.rows("observations"))
+    with pytest.raises(ValueError):
+        validate_compact_source(collection_report.raw_path, raw)
     stale = build_neotoma_compact_lineage(
         compact_geojson_path=collection_report.normalized_geojson_path,
         relational_root=normalized,

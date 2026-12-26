@@ -438,6 +438,12 @@ def _collect_neotoma_data_into_dir(
     write_json(
         raw_dir / "neotoma_selected_download_dispositions.json", receipt, writer=writer
     )
+    from .compact_source import compact_source_binding
+    from .production import load_validated_neotoma_raw_archive
+
+    _, source_snapshot_id = load_validated_neotoma_raw_archive(
+        archive_manifest.parent.absolute()
+    )
     raw_path = raw_dir / "neotoma_pollen_sites.json"
     write_json(
         raw_path,
@@ -447,6 +453,7 @@ def _collect_neotoma_data_into_dir(
             "datasettype": NEOTOMA_DATASETTYPE,
             "site_count": len(rows),
             "dataset_count": len(accepted_downloads),
+            "source_authority": compact_source_binding(source_snapshot_id),
             "rows": build_neotoma_site_snapshot_rows(rows),
         },
         writer=writer,
@@ -476,6 +483,27 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
     raw_path = output_root / "raw" / "neotoma_pollen_sites.json"
     content = raw_path.read_text(encoding="utf-8")
     payload = json.loads(content, object_pairs_hook=_unique_json_members)
+    if "source_authority" in payload:
+        from .compact_source import validate_compact_source
+
+        validate_compact_source(
+            raw_path.absolute(),
+            (raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME).absolute(),
+        )
+    else:
+        manifest_path = (
+            raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME / "manifest.json"
+        )
+        if manifest_path.is_file():
+            archive_manifest = json.loads(
+                manifest_path.read_text(encoding="utf-8"),
+                object_pairs_hook=_unique_json_members,
+            )
+            if (
+                archive_manifest.get("request_bound_archive")
+                == "neotoma-request-bound.v2"
+            ):
+                raise ValueError("Neotoma compact source authority is unavailable")
     check_flat_site_tokens(content, payload)
     check_flat_count_tokens(content, payload)
     raw_rows = payload.get("rows", [])
