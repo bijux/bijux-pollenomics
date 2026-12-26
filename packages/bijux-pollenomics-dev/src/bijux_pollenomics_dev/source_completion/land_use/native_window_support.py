@@ -39,6 +39,14 @@ def _hash(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _verify_input_hashes(root: Path, hashes: dict[str, str]) -> None:
+    """Refuse source or calculation-owner changes across a native scan."""
+    for relative, expected in hashes.items():
+        path = root / relative
+        if not path.resolve().is_relative_to(root) or _hash(path) != expected:
+            raise ValueError(f"Native scan input changed: {relative}")
+
+
 def _owners(root: Path) -> dict[str, str]:
     modules = [
         (_SELF, sys.modules[__name__]),
@@ -73,11 +81,17 @@ def count_windows(
     """Count valid and missing pixel-years without imputing source fill."""
     if (
         bp.ndim != 1
+        or not np.issubdtype(bp.dtype, np.integer)
         or raw.ndim != 3
         or raw.shape[0] != len(bp)
         or raw.dtype != np.dtype("int16")
     ):
         raise ValueError("Native time and pixel axes differ")
+    if any(
+        type(lower) is not int or type(upper) is not int or lower >= upper
+        for lower, upper in windows
+    ):
+        raise ValueError("Native windows require ordered integer boundaries")
     if len(set(map(int, bp))) != len(bp):
         raise ValueError("Native time labels must be unique")
     if np.any((raw != -32768) & ((raw < 0) | (raw > 10000))):
@@ -117,6 +131,9 @@ def scan(repository: Path, source: Path) -> dict[str, Any]:
     ]:
         raise ValueError("Retained native sample axes differ")
     inventory = temporal_inventory.build(root)
+    input_hashes = dict(inventory["source_sha256"])
+    input_hashes[inputs.SOURCE] = _hash(root / inputs.SOURCE)
+    _verify_input_hashes(root, input_hashes)
     if source.stat().st_size != SOURCE_BYTES or _hash(source) != SOURCE_SHA256:
         raise ValueError("KK10 source bytes differ from the admitted source")
     h5py = import_module("h5py")
@@ -247,6 +264,7 @@ def scan(repository: Path, source: Path) -> dict[str, Any]:
         or _hash(source) != SOURCE_SHA256
     ):
         raise ValueError("Native source or owner changed during scanning")
+    _verify_input_hashes(root, input_hashes)
     return {
         "schema": "swedish-native-window-support.v1",
         "native_source_sha256": SOURCE_SHA256,
@@ -254,6 +272,7 @@ def scan(repository: Path, source: Path) -> dict[str, Any]:
         "native_sample_sha256": sample_sha,
         "reader_versions": {"h5py": h5py.__version__, "numpy": np.__version__},
         "owner_sha256": owners,
+        "input_sha256": input_hashes,
         "chunk_shape": [100, 120, 120],
         "spatial_chunk_count": len(chunk_groups),
         "point_label_policy": "Half-open BP label selection, not observed interval duration.",

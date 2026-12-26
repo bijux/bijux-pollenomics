@@ -1,9 +1,13 @@
 """Exercise native time/pixel masks without assuming fill is water."""
 
+import hashlib
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.source_completion.land_use.native_window_support import (
+    _verify_input_hashes,
     count_windows,
 )
 
@@ -29,3 +33,28 @@ def test_native_pixel_and_time_corruption_is_refused() -> None:
         )
     with pytest.raises(ValueError, match="axes"):
         count_windows(np.array([100]), np.array([[1]], dtype=np.int16), ((100, 350),))
+    with pytest.raises(ValueError, match="axes"):
+        count_windows(
+            np.array([100.5]), np.array([[[1]]], dtype=np.int16), ((100, 350),)
+        )
+    with pytest.raises(ValueError, match="ordered integer"):
+        count_windows(np.array([100]), np.array([[[1]]], dtype=np.int16), ((350, 100),))
+    with pytest.raises(ValueError, match="ordered integer"):
+        count_windows(np.array([100]), np.array([[[1]]], dtype=np.int16), ((100, 100),))
+    with pytest.raises(ValueError, match="ordered integer"):
+        count_windows(
+            np.array([100]),
+            np.array([[[1]]], dtype=np.int16),
+            ((100, 100.5),),  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.parametrize("name", ["temporal.py", "grid.geojson"])
+def test_changed_temporal_or_grid_input_is_refused(tmp_path: Path, name: str) -> None:
+    path = tmp_path / name
+    path.write_bytes(b"original")
+    hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest()}
+    _verify_input_hashes(tmp_path, hashes)
+    path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="input changed"):
+        _verify_input_hashes(tmp_path, hashes)

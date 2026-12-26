@@ -70,7 +70,7 @@
   ],
   "owner_sha256": {
     "area_weight": "a111e04fdd076ab6eb2b8d7da2d441c5c418b4ff3dddf2b2b3abe806e6c736e5",
-    "comparison": "125baab8a297e70abaf843084766d4e69c3e408dab2aceac9858312a2dead216"
+    "comparison": "6f91de75c0534142c6f8931cbc1fb4ae19edeb8cd7a94fb33cbac3bf32948f1c"
   },
   "pollen_only_pair": {
     "area_weighted_change_pp": 8.676092109780543,
@@ -981,6 +981,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -2765,6 +2766,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -3665,6 +3667,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -4565,6 +4568,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -5465,6 +5469,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -6365,6 +6370,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -7265,6 +7271,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -8169,6 +8176,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -9070,6 +9078,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -9971,6 +9980,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -10871,6 +10881,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -16219,6 +16230,7 @@
       "pollen_status": "eligible",
       "reasons": [
         "kk10_partial_labels",
+        "kk10_missing_pixel_years",
         "kk10_interval_mean_unqualified",
         "native_datum_and_land_mask_unqualified",
         "different_vegetation_and_land_use_estimands",
@@ -23606,7 +23618,7 @@
   "source_ancestry": "LandClim versus the admitted native KK10 and HYDE inputs is unresolved; study-level OpenLand shared REVEALS and standard-KK10 ancestry is not evidence of native row identity.",
   "source_frame": "26 published whole-degree LandClim grid cells by 25 source windows",
   "source_sha256": {
-    "reports/science/swedish-landscape-history/land-use-comparison/native-window-support.json": "cd7a6ea59512d70ea5197413a83983adf88957173b5dec8a9522ab6b7f19c397",
+    "reports/science/swedish-landscape-history/land-use-comparison/native-window-support.json": "69bb210668848c3421260f9674ab741170403287ae50aed32132f9c0c72a16bc",
     "reports/science/swedish-landscape-history/represented-cells/receipt.json": "a809140306c75061a54afcf75ab8920c83344503bb270656c43e027a1a3de575",
     "reports/science/swedish-landscape-history/temporal-support/eligibility.json": "ef81a02a248bdd7dc54a8dd992858e40adb5851e3e2a62a44ad45d30ca345f99"
   },

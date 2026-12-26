@@ -25,6 +25,18 @@ def test_actual_source_frame_retains_unavailable_model_rows() -> None:
     )
     assert bad["pollen_status"] == "invalid" and bad["modeled_OL_percent"] == ""
     assert all(r["cross_source_difference"] is None for r in result["rows"])
+    partial = next(
+        r for r in result["rows"] if (r["grid_id"], r["younger_bp"]) == ("779", 7700)
+    )
+    assert partial["native_missing_pixel_years"] == 17157
+    assert {"kk10_partial_labels", "kk10_missing_pixel_years"} <= set(
+        partial["reasons"]
+    )
+    absent = next(
+        r for r in result["rows"] if (r["grid_id"], r["younger_bp"]) == ("779", 0)
+    )
+    assert "kk10_no_labels" in absent["reasons"]
+    assert "kk10_missing_pixel_years" not in absent["reasons"]
     pair = result["pollen_only_pair"]
     assert len(pair["grid_ids"]) == len(pair["lost_grid_ids"]) == 25
     assert pair["area_weighted_change_pp"] == pytest.approx(8.676092109780543)
@@ -86,7 +98,7 @@ def test_support_refusals_are_not_equal_count_substitutions() -> None:
             right_mask="a",
             available=True,
         )
-        == "support_identical"
+        == "declared_support_labels_match_unverified"
     )
     with pytest.raises(ValueError, match="identities"):
         comparison.require_identical_keys({"932", "1"}, {"1128", "1"})
@@ -98,6 +110,19 @@ def test_joint_directions_keep_ties_missing_and_unique_area() -> None:
     assert forward == ("increase", "decrease", "increase")
     assert reverse == ("decrease", "increase", "decrease")
     assert comparison.direction((0.0, None, -1.0)) == ("tie", "missing", "decrease")
+    assert comparison.direction(("unresolved", None, 1.0)) == (
+        "unresolved",
+        "missing",
+        "increase",
+    )
+    assert comparison.direction(("unresolved", None, -1.0)) == (
+        "unresolved",
+        "missing",
+        "decrease",
+    )
+    assert comparison.transition_areas([("g", 10.0, ("unresolved", None, 1.0))]) == {
+        ("unresolved", "missing", "increase"): 10.0
+    }
     assert comparison.transition_areas([("g", 10.0, (1.0, -1.0, 2.0))]) == {
         forward: 10.0
     }

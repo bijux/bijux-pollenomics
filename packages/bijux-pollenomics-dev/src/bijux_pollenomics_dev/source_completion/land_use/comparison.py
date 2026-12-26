@@ -10,7 +10,7 @@ from io import StringIO
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from bijux_pollenomics.collection.sources.kk10.authority import SOURCE_SHA256
 from bijux_pollenomics_dev.landscape_history.landclim import aggregation
@@ -27,7 +27,7 @@ _RECENT = Path(
     "reports/science/swedish-landscape-history/represented-cells/receipt.json"
 )
 _PINS = {
-    _NATIVE: "cd7a6ea59512d70ea5197413a83983adf88957173b5dec8a9522ab6b7f19c397",
+    _NATIVE: "69bb210668848c3421260f9674ab741170403287ae50aed32132f9c0c72a16bc",
     _TEMPORAL: "ef81a02a248bdd7dc54a8dd992858e40adb5851e3e2a62a44ad45d30ca345f99",
     _RECENT: "a809140306c75061a54afcf75ab8920c83344503bb270656c43e027a1a3de575",
 }
@@ -54,7 +54,11 @@ def support_decision(
     right_mask: str,
     available: bool,
 ) -> str:
-    """Classify supplied support before any numerical comparison is allowed."""
+    """Compare declared support labels without authorizing a numerical comparison.
+
+    Matching caller-supplied labels does not establish datum, physical mask,
+    calendar provenance or a common scientific estimand.
+    """
     if (
         type(available) is not bool
         or not left_mask
@@ -69,17 +73,23 @@ def support_decision(
         return "different_time_support"
     if left_mask != right_mask:
         return "different_spatial_support"
-    return "support_identical"
+    return "declared_support_labels_match_unverified"
 
 
 def direction(
-    values: tuple[float | None, float | None, float | None],
+    values: tuple[
+        float | None | Literal["unresolved"],
+        float | None | Literal["unresolved"],
+        float | None | Literal["unresolved"],
+    ],
 ) -> tuple[str, str, str]:
-    """Classify a synthetic three-source direction without imputing missing."""
+    """Classify synthetic directions, keeping missing and unresolved distinct."""
 
-    def one(value: float | None) -> str:
+    def one(value: float | None | Literal["unresolved"]) -> str:
         if value is None:
             return "missing"
+        if value == "unresolved":
+            return "unresolved"
         if not math.isfinite(value):
             raise ValueError("Direction requires finite values")
         return "increase" if value > 0 else "decrease" if value < 0 else "tie"
@@ -88,7 +98,17 @@ def direction(
 
 
 def transition_areas(
-    rows: list[tuple[str, float, tuple[float | None, float | None, float | None]]],
+    rows: list[
+        tuple[
+            str,
+            float,
+            tuple[
+                float | None | Literal["unresolved"],
+                float | None | Literal["unresolved"],
+                float | None | Literal["unresolved"],
+            ],
+        ]
+    ],
 ) -> dict[tuple[str, str, str], float]:
     """Count each declared grid once within a direction partition."""
     seen: set[str] = set()
@@ -175,7 +195,7 @@ def build(repository: Path) -> dict[str, Any]:
             reasons.append("pollen_" + pollen["pollen_status"])
         if pollen["native_label_status"] != "complete_labels":
             reasons.append("kk10_" + pollen["native_label_status"])
-        elif source["missing_pixel_years"]:
+        if source["missing_pixel_years"]:
             reasons.append("kk10_missing_pixel_years")
         reasons.extend(
             (
