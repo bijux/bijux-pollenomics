@@ -1,0 +1,11 @@
+body { color: #152b36; background: #fff; font: 1rem/1.5 system-ui, sans-serif; margin: auto; max-width: 76rem; padding: 1rem; }
+section { border-top: 1px solid #7b8b93; margin-block: 1.5rem; padding-block: .5rem; }
+label { display: inline-block; margin: .3rem .8rem .3rem 0; }
+select, button { font: inherit; padding: .25rem; }
+:focus-visible { outline: 3px solid #8b3400; outline-offset: 3px; }
+#selection { border: 1px solid #677b85; margin-block: 1rem; min-height: 5rem; padding: .8rem; }
+img { display: block; max-width: 100%; height: auto; }
+
+#map { display: block; width: min(100%, 720px); border: 1px solid #677b85; background: #fff; }
+#map [tabindex="0"] { cursor: pointer; stroke: #244350; stroke-width: 1; }
+#map [tabindex="0"]:focus { outline: none; stroke: #8b3400; stroke-width: 4; }
