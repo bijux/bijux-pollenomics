@@ -22,6 +22,86 @@ class _Target:
     coordinate_source: str
 
 
+@dataclass(frozen=True)
+class _RegistryTarget(_Target):
+    """A target with an explicit source identity or unresolved ranked origin."""
+
+    registry_id: str = ""
+    target_origin: str = "governed"
+
+
+def _with_registry_identity(
+    target: _Target, identity: str, origin: str
+) -> _RegistryTarget:
+    return _RegistryTarget(
+        requested_name=target.requested_name,
+        registry_name=target.registry_name,
+        latitude=target.latitude,
+        longitude=target.longitude,
+        target_class=target.target_class,
+        lake_decision=target.lake_decision,
+        decision_reason=target.decision_reason,
+        coordinate_source=target.coordinate_source,
+        registry_id=identity,
+        target_origin=origin,
+    )
+
+
+def resolve_target_identities(
+    targets: tuple[_Target, ...], named_registry: dict[str, dict[str, object]] | None
+) -> tuple[_Target, ...]:
+    """Bind explicit reviewed names and coalesce ranked records only by native ID."""
+    if any(
+        getattr(target, "target_origin", "governed") not in {"governed", "ranked"}
+        for target in targets
+    ):
+        raise ValueError("Unknown SVAR target origin")
+    named = named_registry or {}
+    resolved: list[_Target] = []
+    governed_ids: set[str] = set()
+    for target in targets:
+        if getattr(target, "target_origin", "governed") != "governed":
+            continue
+        match = named.get(target.requested_name)
+        if match is not None and target.target_class == "registered_lake":
+            identity = match.get("registry_id")
+            if (
+                not isinstance(identity, str)
+                or not identity
+                or identity != identity.strip()
+                or match.get("registry_name") != target.registry_name
+            ):
+                raise ValueError("Named SVAR authority has an invalid identity")
+            if identity in governed_ids:
+                raise ValueError("Named SVAR identity is duplicated")
+            governed_ids.add(identity)
+            target = _with_registry_identity(target, identity, "governed")
+        resolved.append(target)
+    ranked_ids: set[str] = set()
+    for target in targets:
+        if getattr(target, "target_origin", "governed") != "ranked":
+            continue
+        identity = getattr(target, "registry_id", "")
+        if not isinstance(identity, str) or identity != identity.strip():
+            raise ValueError("Ranked SVAR identity is malformed")
+        if identity:
+            if identity in ranked_ids:
+                raise ValueError("Ranked SVAR identity is duplicated")
+            ranked_ids.add(identity)
+            if identity in governed_ids:
+                continue
+        resolved.append(target)
+    unresolved: set[str] = set()
+    for target in resolved:
+        if target.target_class == "registered_lake" and not getattr(
+            target, "registry_id", ""
+        ):
+            if target.requested_name in unresolved:
+                raise ValueError("Name-only lake targets are ambiguous")
+            unresolved.add(target.requested_name)
+    return tuple(resolved)
+
+
 GOVERNED_NAMED_TARGETS = (
     _Target(
         requested_name="Finjasjön",

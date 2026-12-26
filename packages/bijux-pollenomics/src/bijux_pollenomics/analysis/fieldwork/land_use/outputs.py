@@ -59,17 +59,23 @@ def render_markdown(payload: dict[str, object]) -> str:
         f"{row['decision_reason']} |"
         for row in decisions
     )
-    most_recent_rows: dict[str, dict[str, Any]] = {}
+    most_recent_rows: dict[tuple[str, str], dict[str, Any]] = {}
     rows = cast(list[dict[str, Any]], payload["rows"])
+    has_registry_ids = any("registry_id" in row for row in rows)
     for row in rows:
-        target_name = str(row["target_name"])
-        if target_name not in most_recent_rows or int(row["time_start_bp"]) < int(
-            most_recent_rows[target_name]["time_start_bp"]
+        identity = (str(row["target_name"]), str(row.get("registry_id", "")))
+        if identity not in most_recent_rows or int(row["time_start_bp"]) < int(
+            most_recent_rows[identity]["time_start_bp"]
         ):
-            most_recent_rows[target_name] = row
-    recent_rows = sorted(most_recent_rows.values(), key=lambda row: row["target_name"])
+            most_recent_rows[identity] = row
+    recent_rows = sorted(
+        most_recent_rows.values(),
+        key=lambda row: (row["target_name"], row.get("registry_id", "")),
+    )
     synthesis_rows = "\n".join(
-        f"| {row['target_name']} | {row['time_label']} | {row['quality_class']} | "
+        f"| {row['target_name']} | "
+        f"{str(row.get('registry_id') or ('unresolved' if row.get('target_class') == 'registered_lake' else 'not_applicable')) + ' | ' if has_registry_ids else ''}"
+        f"{row['time_label']} | {row['quality_class']} | "
         f"{_value_posture(row)} | "
         f"{_markdown_number(row['forest_cover'])} | "
         f"{_markdown_number(row.get('tree_assigned_cover'))} | "
@@ -82,6 +88,8 @@ def render_markdown(payload: dict[str, object]) -> str:
         for row in recent_rows
     )
     methodology = cast(Mapping[str, object], payload["methodology"])
+    identity_header = "SVAR ID | " if has_registry_ids else ""
+    identity_separator = "--- | " if has_registry_ids else ""
     return f"""# Southern Sweden temporal land-use synthesis
 
 This surface joins published LandClim time windows to temporally compatible
@@ -119,8 +127,8 @@ not an authenticated source botanical classification.
 
 ## Most Recent LandClim Time Slot
 
-| Target | Window | Quality | Availability | Source ET + ST (%) | Tree-assigned (%) | Open land | Agricultural land | Cerealia-type vegetation cover (%) | Rye vegetation cover (%) | SEAD sites | Human aDNA localities | Animal aDNA localities | Posture |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Target | {identity_header}Window | Quality | Availability | Source ET + ST (%) | Tree-assigned (%) | Open land | Agricultural land | Cerealia-type vegetation cover (%) | Rye vegetation cover (%) | SEAD sites | Human aDNA localities | Animal aDNA localities | Posture |
+| --- | {identity_separator}--- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 {synthesis_rows}
 
 This table shows the latest source time slot per covered target, even when its

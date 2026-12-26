@@ -285,10 +285,11 @@ def summarize_rows(
         raise ValueError("SEAD grouped status set differs")
     features = groups["eligible"] + groups["held"]
     result: list[dict[str, object]] = []
-    seen: set[tuple[str, int, int]] = set()
+    seen: set[tuple[str, str, int, int]] = set()
     for row in rows:
         try:
             name = row["target_name"]
+            registry_id = row.get("registry_id", "")
             latitude = float(row["latitude"])
             longitude = float(row["longitude"])
             start = int(row["time_start_bp"])
@@ -299,13 +300,23 @@ def summarize_rows(
             raise ValueError("Sweden fieldwork row is invalid") from exc
         if (
             not name
+            or not isinstance(registry_id, str)
+            or registry_id != registry_id.strip()
             or not math.isfinite(latitude)
             or not math.isfinite(longitude)
             or start >= end
-            or (name, start, end) in seen
+            or (
+                "svar" if registry_id else "unresolved",
+                registry_id or name,
+                start,
+                end,
+            )
+            in seen
         ):
             raise ValueError("Sweden fieldwork target/window identity differs")
-        seen.add((name, start, end))
+        seen.add(
+            ("svar" if registry_id else "unresolved", registry_id or name, start, end)
+        )
         target = _Target(
             requested_name=name,
             registry_name=name,
@@ -371,6 +382,7 @@ def summarize_rows(
         result.append(
             {
                 "target_name": name,
+                **({"registry_id": registry_id} if "registry_id" in row else {}),
                 "time_start_bp": start,
                 "time_end_bp": end,
                 "time_label": row.get("time_label", ""),
