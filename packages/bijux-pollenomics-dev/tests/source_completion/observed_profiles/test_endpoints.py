@@ -76,9 +76,21 @@ def test_exact_sample_age_join_rejects_ancient_dataset_level_support() -> None:
     assert product["pairs"][0]["pattern"] == "neither"
     assert product["pairs"][0]["younger"]["observable_samples"] == 0
     assert product["pairs"][0]["younger"]["positive_sample_ids"] == []
-    assert len(product["window_witnesses"]) == 1
-    assert product["window_witnesses"][0]["window"] != 0
-    assert product["window_witnesses"][0]["chronology_claim_id"]
+    actual = [
+        row for row in product["window_witnesses"] if row["observation_id"] is not None
+    ]
+    missing = [
+        row for row in product["window_witnesses"] if row["observation_id"] is None
+    ]
+    assert len(actual) == 1 and actual[0]["window"] != 0
+    assert actual[0]["chronology_claim_id"]
+    assert len(missing) == 2 and all(row["historical_count"] is None for row in missing)
+    assert product["pairs"][0]["younger"]["reported_direct_nisp"] is None
+    assert product["pairs"][0]["younger"]["direct_row_sum_nisp"] == 0
+    assert (
+        product["pairs"][0]["younger"]["detection_state"]
+        == "no_reported_direct_channel_unknown_not_zero"
+    )
 
 
 def test_explicit_zero_is_observable_without_positive_endpoint_support() -> None:
@@ -170,7 +182,11 @@ def test_historical_mapping_is_exact_tuple_and_non_admitting(tmp_path: Path) -> 
     assert raw == path.read_bytes()
     document["rows"].append(deepcopy(row))
     path.write_text(json.dumps(document))
-    with pytest.raises(ValueError, match="repeated"):
+    consistent, _ = read_policy(path, sha256(path.read_bytes()).hexdigest(), "source")
+    assert consistent == targets
+    document["rows"][1]["author_lookup_target"] = "Secale"
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="conflicting"):
         read_policy(path, sha256(path.read_bytes()).hexdigest(), "source")
 
 
@@ -235,3 +251,16 @@ def test_fragility_counts_native_records_not_the_reported_grain_value() -> None:
     assert pair["minimum_sample_disputes_to_remove_younger"] == 1
     assert pair["minimum_occurrence_record_disputes_to_remove_younger"] == 1
     assert pair["physical_horizon_and_lab_removal_status"].startswith("unresolved")
+
+
+def test_ancient_only_model_retains_all_empty_declared_windows() -> None:
+    raw = frame()
+    ages = {
+        sample["sample_id"]: [claim(sample, 14000)] for sample in raw["samples"][:3]
+    }
+    result = review_endpoints(raw, raw["observations"], ages, {})
+    assert len(result["profile_windows"]) == 25
+    assert all(row["sample_ids"] == [] for row in result["profile_windows"])
+    assert result["pairs"] == []
+    assert len(result["source_age_rows"]) == 4
+    assert result["sites"][0]["pattern"] == "unresolved_no_same_profile_endpoint_pair"

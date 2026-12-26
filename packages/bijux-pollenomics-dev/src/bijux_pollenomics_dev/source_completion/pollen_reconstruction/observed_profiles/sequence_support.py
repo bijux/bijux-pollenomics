@@ -138,6 +138,14 @@ def sequence_support(
             else:
                 _emit_run(rows, run, profile)
         _emit_run(rows, run, profile)
+        profile["longest_reported_run_samples"] = max(
+            (
+                len(row["positive_sample_ids"])
+                for row in rows
+                if row["dataset_id"] == dataset
+            ),
+            default=0,
+        )
         if not any(row["dataset_id"] == dataset for row in rows):
             rows.append(
                 {

@@ -30,7 +30,7 @@ def read_policy(
     if not isinstance(rows, list):
         raise ValueError("Historical source concept roster is absent")
     targets: dict[tuple[int, str, str], str] = {}
-    seen: set[tuple[int, str, str]] = set()
+    seen: dict[tuple[int, str, str], str | None] = {}
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("Historical source concept is not an object")
@@ -46,12 +46,14 @@ def read_policy(
         ):
             raise ValueError("Historical source concept identity is invalid")
         key = identity, name, unit
-        if key in seen or row.get("scientific_admission_allowed") is not False:
-            raise ValueError("Historical source concept is repeated or admits science")
-        seen.add(key)
+        if row.get("scientific_admission_allowed") is not False:
+            raise ValueError("Historical source concept admits science")
         target = row.get("author_lookup_target")
         if target is not None and not isinstance(target, str):
             raise ValueError("Historical lookup label is invalid")
+        if key in seen and seen[key] != target:
+            raise ValueError("Historical source tuple has conflicting lookup labels")
+        seen[key] = target
         if target in DIRECT_LABELS:
             targets[key] = target
     if not targets:

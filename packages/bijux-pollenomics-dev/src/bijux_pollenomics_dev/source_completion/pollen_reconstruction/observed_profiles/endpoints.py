@@ -98,6 +98,7 @@ def review_endpoints(
             raise ValueError("Historical occurrence differs from its native owner")
         by_sample[row["sample_id"]].append(row)
     bins: dict[tuple[str, str, int], list[str]] = defaultdict(list)
+    source_profiles: set[tuple[str, str]] = set()
     age_rows = []
     window_witnesses = []
     if any(sid not in samples for sid in source_ages):
@@ -160,6 +161,12 @@ def review_endpoints(
                 )
                 continue
             window = source_window(age)
+            eligible = (
+                age.get("agetype")
+                in {"Calendar years BP", "Calibrated radiocarbon years BP"}
+                and age_temporal_posture(age)["comparability_status"] == "comparable"
+            )
+
             model_id = (
                 sample["collection_unit_id"].replace("collection-unit:", "chronology:")
                 + f":{model}"
@@ -170,6 +177,8 @@ def review_endpoints(
                 )
             if window is not None:
                 seen_models.add(model)
+            if eligible and sample["country_code"] == "SE":
+                source_profiles.add((sample["dataset_id"], model_id))
             if claim.get("chronology_id") != model_id:
                 raise ValueError(
                     "Historical claim model differs from its native reference"
@@ -200,6 +209,26 @@ def review_endpoints(
             if window is None or sample["country_code"] != "SE":
                 continue
             bins[(sample["dataset_id"], model_id, window)].append(sid)
+            direct_rows = [
+                row
+                for row in by_sample[sid]
+                if row["historical_lookup"] in DIRECT_LABELS
+                and row["historical_count"] is not None
+            ]
+            if not direct_rows:
+                window_witnesses.append(
+                    {
+                        **age_row,
+                        "observation_id": None,
+                        "historical_lookup": None,
+                        "historical_count": None,
+                        "native_count_locator": None,
+                        "positive": False,
+                        "positive_direct_witness": False,
+                        "historical_status": "no_reported_direct_channel_unknown_not_zero",
+                        "denominator_admission": "not_admitted",
+                    }
+                )
             for row in by_sample[sid]:
                 window_witnesses.append(
                     {
@@ -208,11 +237,15 @@ def review_endpoints(
                         "native_count_locator": row["native_source_locator"],
                         "positive": row["historical_count"] is not None
                         and row["historical_count"] > 0,
+                        "positive_direct_witness": row["historical_lookup"]
+                        in DIRECT_LABELS
+                        and row["historical_count"] is not None
+                        and row["historical_count"] > 0,
                     }
                 )
     profiles = []
     pairs = []
-    for dataset, model in sorted({(dataset, model) for dataset, model, _ in bins}):
+    for dataset, model in sorted(source_profiles):
         profile = []
         for window in range(25):
             roster = bins[(dataset, model, window)]
@@ -269,7 +302,17 @@ def review_endpoints(
                 ),
                 "horizon_interpretation": "native_analysis_unit_ownership_not_physical_core_equivalence",
                 "physical_horizon_status": "not_inferred_from_shared_window_or_depth",
-                "reported_direct_nisp": sum(row["historical_count"] for row in direct),
+                "direct_row_sum_nisp": sum(row["historical_count"] for row in direct),
+                "reported_direct_nisp": sum(row["historical_count"] for row in direct)
+                if direct
+                else None,
+                "detection_state": "reported_positive_historical_lookup"
+                if positive
+                else "zero_only_in_present_channels_remaining_taxa_unreported"
+                if direct
+                else "no_reported_direct_channel_unknown_not_zero"
+                if roster
+                else "no_dated_samples_under_historical_source_rule",
                 "denominator_status": "not_original_terrestrial_sum",
                 "taxon_policy_status": "historical_unreviewed_source_lookup",
             }
