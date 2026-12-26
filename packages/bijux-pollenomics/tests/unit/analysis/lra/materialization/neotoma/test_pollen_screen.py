@@ -55,6 +55,41 @@ def test_screen_refuses_duplicate_or_reassigned_source_occurrence(
         assess_neotoma_pollen_screen(evidence)
 
 
+@pytest.mark.parametrize(
+    ("field", "changed"),
+    [
+        ("source_unit", "%"),
+        ("unit_family", "percent"),
+        ("source_value", 999),
+        ("source_element", "stomata"),
+        ("source_taxon_id", True),
+        ("variable_id", "neotoma:variable:999"),
+        ("source_denominator", 100),
+    ],
+)
+def test_screen_refuses_projection_changed_without_native_payload(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str, changed: object
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    original_rows = NeotomaEvidence.rows
+
+    def altered_rows(self: NeotomaEvidence, surface: str) -> Iterator[SourceRow]:
+        for index, source in enumerate(original_rows(self, surface)):
+            if surface == "observations" and index == 0:
+                row = source.payload()
+                row[field] = changed
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+            else:
+                yield source
+
+    monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
+    with pytest.raises(ValueError, match="projection differs"):
+        assess_neotoma_pollen_screen(evidence)
+
+
 def test_chronology_quality_flags_reach_screen_and_bounded_review_without_admission(
     tmp_path: Path,
 ) -> None:

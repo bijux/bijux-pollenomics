@@ -10,6 +10,14 @@ import math
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
+from bijux_pollenomics.collection.sources.neotoma.relational.projection.observations import (
+    _detection_status,
+)
+from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
+    unit_family,
+    variable_id,
+)
+from bijux_pollenomics.core.text import clean_optional_text
 from bijux_pollenomics.evidence.sources.neotoma.contract import COUNTRY_CODES
 
 from ..models import canonical_bytes
@@ -43,6 +51,29 @@ def _check_observation_identity(row: dict[str, Any], seen: set[str]) -> None:
         raise ValueError("Invalid source observation sample identity")
     if not isinstance(identity, str) or not isinstance(payload, dict):
         raise ValueError("Invalid source observation identity")
+    text_unit = clean_optional_text(payload.get("units"))
+    expected_fields = {
+        "source_taxon_id": payload.get("taxonid"),
+        "source_reported_name": payload.get("variablename"),
+        "source_element": payload.get("element"),
+        "source_element_type": payload.get("elementtype"),
+        "source_ecological_group": payload.get("ecologicalgroup"),
+        "source_taxon_group": payload.get("taxongroup"),
+        "source_unit": payload.get("units"),
+        "source_value": payload.get("value"),
+        "source_context": payload.get("context"),
+        "variable_id": variable_id(payload),
+        "unit_family": unit_family(text_unit),
+        "aggregation_key": f"neotoma:exact-unit:{text_unit}" if text_unit else None,
+        "detection_status": _detection_status(payload),
+        "source_denominator": None,
+        "denominator_status": "not_provided_by_source",
+    }
+    if any(
+        key not in row or canonical_bytes(row[key]) != canonical_bytes(value)
+        for key, value in expected_fields.items()
+    ):
+        raise ValueError("Source observation projection differs from native payload")
     prefix = f"neotoma:observation:{sample_id.removeprefix('neotoma:sample:')}:{digest(payload)[:20]}:"
     occurrence = identity[len(prefix) :] if identity.startswith(prefix) else ""
     if (
