@@ -22,6 +22,8 @@ def test_binary_control_exposes_stopping_bias() -> None:
     assert adaptive["expected_count"] == 1.5
     assert area["detection"] == pytest.approx((1 - math.exp(-1)) / (1 - math.exp(-2)))
     assert area["undefined_probability"] == pytest.approx(math.exp(-2))
+    assert area["expected_count"] == pytest.approx(2 / (1 - math.exp(-2)))
+    assert area["expected_count_unconditional"] == 2
 
 
 def test_rare_target_and_boundary_populations() -> None:
@@ -31,6 +33,9 @@ def test_rare_target_and_boundary_populations() -> None:
     assert adaptive["bias"] > 0
     tiny, _, _ = compare_stopping_rules(1e-9, 1, 1)
     assert tiny["detection"] == pytest.approx(1e-9, rel=1e-14)
+    _, tiny_area, _ = compare_stopping_rules(0.01, 2, 1e-6)
+    assert tiny_area["expected_count"] == pytest.approx(1.0000005, rel=1e-12)
+    assert tiny_area["expected_count_unconditional"] == 1e-6
     for p in (0.0, 1.0):
         results = compare_stopping_rules(p, 3, 2)
         for result in results:

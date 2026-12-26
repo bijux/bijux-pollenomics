@@ -15,6 +15,7 @@ class Outcome(TypedDict):
     bias: float
     standard_deviation: float
     expected_count: float
+    expected_count_unconditional: float
     undefined_probability: float
 
 
@@ -42,7 +43,8 @@ def compare_stopping_rules(
 
     Each encountered grain has an independent constant target probability. For
     fixed area the total grain count is Poisson with the supplied mean; moments
-    and detection condition on a nonempty count. Adaptive counting stops on the
+    and detection condition on a nonempty count; the unconditional effort is also
+    reported separately. Adaptive counting stops on the
     first target or at the fixed cap, using the observed target count divided by
     the total counted. These are controlled models, not source protocols.
     """
@@ -58,6 +60,7 @@ def compare_stopping_rules(
         "bias": 0.0,
         "standard_deviation": math.sqrt(p * q / cap),
         "expected_count": float(cap),
+        "expected_count_unconditional": float(cap),
         "undefined_probability": 0.0,
     }
     terms = [p] + [p * math.exp(log_no_hit * index) for index in range(1, cap)]
@@ -70,6 +73,8 @@ def compare_stopping_rules(
         "bias": first_mean - p,
         "standard_deviation": math.sqrt(max(0.0, first_square - first_mean**2)),
         "expected_count": 1.0
+        + math.fsum(math.exp(log_no_hit * index) for index in range(1, cap)),
+        "expected_count_unconditional": 1.0
         + math.fsum(math.exp(log_no_hit * index) for index in range(1, cap)),
         "undefined_probability": 0.0,
     }
@@ -87,7 +92,8 @@ def compare_stopping_rules(
         "mean_fraction": p,
         "bias": 0.0,
         "standard_deviation": math.sqrt(p * q * math.fsum(reciprocal) / nonempty),
-        "expected_count": lam,
+        "expected_count": lam / nonempty,
+        "expected_count_unconditional": lam,
         "undefined_probability": zero,
     }
     return fixed, area, adaptive
