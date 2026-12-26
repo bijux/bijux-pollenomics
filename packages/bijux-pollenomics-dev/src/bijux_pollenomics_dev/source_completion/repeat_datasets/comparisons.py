@@ -124,8 +124,22 @@ def compare_pair(first: DatasetRecords, second: DatasetRecords) -> dict[str, Any
         else "offset_and_common_axis_not_established",
         "source_methods": {
             record.dataset["dataset_id"]: {
-                name: record.dataset.get("source_payload", {}).get(name)
-                for name in ("datasettype", "database", "datasetnotes")
+                "dataset_metadata": {
+                    name: record.dataset.get("source_payload", {}).get(name)
+                    for name in ("datasettype", "database", "datasetnotes")
+                },
+                "collection_unit_metadata": {
+                    name: record.dataset.get("collection_unit_metadata", {}).get(name)
+                    for name in (
+                        "collectiondevice",
+                        "collunittype",
+                        "collectionunit",
+                        "handle",
+                        "notes",
+                        "colldate",
+                    )
+                },
+                "preparation_aliquot_transcription_status": "not_established_by_method_metadata",
             }
             for record in (first, second)
         },
