@@ -15,7 +15,7 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
-from bijux_pollenomics.evidence.source_custody import SourceRow
+from bijux_pollenomics.evidence.source_custody import SourceRow, checked_directory
 
 from .publication import publication_roles
 from .roles import ContextRole, checked_roles, context_role
@@ -68,6 +68,7 @@ def read_bridge(
     directory: Path, manifest_sha256: str
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Read the verified publication bridge, keeping metadata claims qualified."""
+    directory = checked_directory(directory)
     manifest_raw = read_regular_file(directory / "manifest.json", max_bytes=2_000_000)
     if hashlib.sha256(manifest_raw).hexdigest() != manifest_sha256:
         raise ValueError("Publication bridge manifest identity differs")
@@ -105,6 +106,8 @@ def collect(
 
     from ..swedish_register.coverage import coverage
 
+    repository = checked_directory(repository)
+    register = checked_directory(register.parent) / register.name
     register_raw = read_regular_file(register, max_bytes=16_000_000)
     if hashlib.sha256(register_raw).hexdigest() != register_sha256:
         raise ValueError("Source register identity differs")

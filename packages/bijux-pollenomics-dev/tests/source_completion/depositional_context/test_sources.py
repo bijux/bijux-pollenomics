@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,6 +15,7 @@ from bijux_pollenomics_dev.source_completion.depositional_context.publication im
 )
 from bijux_pollenomics_dev.source_completion.depositional_context.sources import (
     neotoma_roles,
+    read_bridge,
 )
 
 
@@ -98,6 +101,33 @@ def _unit(identifier: str, site: str, literal: str | None) -> SourceRow:
             }
         ).encode(),
     )
+
+
+def test_bridge_accepts_relative_directory_and_refuses_redirected_authority(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / "bridge"
+    directory.mkdir()
+    raw = b"source_id,native_cells,native_header_cells\n"
+    (directory / "sequence-grid-bridge.csv").write_bytes(raw)
+    manifest = json.dumps(
+        {
+            "schema_version": "swedish-publication-bridge.v1",
+            "native_source_rows": 0,
+            "product_sha256": {
+                "sequence-grid-bridge.csv": hashlib.sha256(raw).hexdigest()
+            },
+        }
+    ).encode()
+    (directory / "manifest.json").write_bytes(manifest)
+    digest = hashlib.sha256(manifest).hexdigest()
+    monkeypatch.chdir(tmp_path)
+    assert read_bridge(Path("bridge"), digest)[0] == []
+    Path("alias").symlink_to(directory, target_is_directory=True)
+    with pytest.raises(ValueError, match="symlink"):
+        read_bridge(Path("alias"), digest)
+    with pytest.raises(ValueError, match="identity"):
+        read_bridge(Path("bridge"), "0" * 64)
 
 
 def test_neotoma_preserves_selected_owners_and_missing_context() -> None:
