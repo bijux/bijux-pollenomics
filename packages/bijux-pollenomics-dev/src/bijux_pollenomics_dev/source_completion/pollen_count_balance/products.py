@@ -50,7 +50,7 @@ def exclusions_svg(product: dict[str, Any]) -> bytes:
             f"{key}: {value} observation rows"
             for key, value in sorted(product["accounting_dispositions"].items())
         ],
-        "All terrestrial denominators: not admitted. Rights: not assessed by this audit.",
+        "Terrestrial denominators: not admitted. Count uses: source-specific; blocked values remain null.",
         "Native and digitized units remain separate; missing or fractional values are not rounded.",
     ]
     for index, line in enumerate(lines):
@@ -96,7 +96,7 @@ def parquet_bytes(
         schema = pa.schema(
             [
                 *(pa.field(key, pa.string()) for key in SAMPLE_TEXT),
-                *(pa.field(key, pa.int64(), nullable=False) for key in SAMPLE_INTEGERS),
+                *(pa.field(key, pa.int64()) for key in SAMPLE_INTEGERS),
             ]
         )
         encoded = rows
@@ -161,8 +161,8 @@ def publish(
         ).strip(),
         revision_scope="repository_HEAD_not_executing_code_or_clean_checkout_attestation",
         command=command,
-        rights_status="unassessed_no_permission_inferred",
-        output_scope="private_source_custody_audit_not_authorized_analysis_or_public_export",
+        rights_status="per_source_count_grants_and_explicit_refusals",
+        output_scope="private_count_accounting_no_public_coordinate_or_scientific_admission",
         units={
             "rows": "source observation occurrences, not grains",
             "values": "literal source units; exact decimal/fraction representations",
@@ -188,7 +188,8 @@ def publish(
         name: sha256(data).hexdigest() for name, data in peers.items()
     }
     metadata["fractional_pollen_sample_count"] = sum(
-        row["fractional_pollen_rows"] > 0 for row in product["samples"]
+        row["fractional_pollen_rows"] is not None and row["fractional_pollen_rows"] > 0
+        for row in product["samples"]
     )
     metadata["sample_screen_partitions"] = dict(
         Counter(row["retained_screen_status"] for row in product["samples"])
@@ -214,6 +215,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--register", type=Path, required=True)
     parser.add_argument("--register-sha256", required=True)
     parser.add_argument("--retained-screen", type=Path, required=True)
+    parser.add_argument("--policy", type=Path, required=True)
+    parser.add_argument("--capture-receipt", type=Path, required=True)
+    parser.add_argument("--trusted-capture-sha256", required=True)
+    parser.add_argument("--public-responses", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     product = collect(
@@ -222,6 +227,10 @@ def main(argv: list[str] | None = None) -> int:
         args.register,
         args.register_sha256,
         args.retained_screen,
+        policy=args.policy,
+        capture_receipt=args.capture_receipt,
+        trusted_capture_sha256=args.trusted_capture_sha256,
+        public_responses=args.public_responses,
     )
     command = [
         "python",

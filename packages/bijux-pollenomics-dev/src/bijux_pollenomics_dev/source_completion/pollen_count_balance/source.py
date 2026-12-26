@@ -3,26 +3,29 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
 from hashlib import sha256
 import json
 from pathlib import Path
 from typing import Any
 
-from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
-    source_accounting,
-)
+from bijux_pollenomics.analysis.lra.materialization.counts import assess_count
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
-    assess_neotoma_pollen_screen,
+    _check_observation_identity,
 )
-from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    DecisionVerifier,
+)
 
-from .denominators import dataset_constraints
+from .access import capture_access
 from .measurements import classify_measurement, summarize_sample
 from .native import native_tokens, observation_token
+from .schema import OBSERVATION_TEXT, SOURCE_JSON
 
 
 def require_register_sources(
@@ -51,6 +54,14 @@ def collect(
     register: Path,
     register_sha256: str,
     retained_screen: Path,
+    *,
+    policy: Path,
+    capture_receipt: Path,
+    trusted_capture_sha256: str,
+    public_responses: Path,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
 ) -> dict[str, Any]:
     """Keep actual reader decisions, original numeric tokens and every register sample."""
     import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
@@ -76,8 +87,6 @@ def collect(
     require_register_sources(
         provenance, manifest, evidence.manifest_bytes, retained, screen_bytes
     )
-    fresh_screen = assess_neotoma_pollen_screen(evidence).as_dict()
-    fresh_decisions = {r["sample_id"]: r for r in fresh_screen["sample_decisions"]}
     retained_decisions = {r["sample_id"]: r for r in retained["sample_decisions"]}
     if any(
         key not in retained_decisions
@@ -94,69 +103,143 @@ def collect(
         for key, row in samples.items()
     ):
         raise ValueError("Register sample differs from its retained screen decision")
-    accounting = source_accounting(evidence, None)
+    dataset_ids = tuple(
+        sorted(int(key.removeprefix("neotoma:dataset:")) for key in datasets)
+    )
+    access = capture_access(
+        evidence,
+        dataset_ids,
+        policy=policy,
+        capture_receipt=capture_receipt,
+        trusted_capture_sha256=trusted_capture_sha256,
+        public_responses=public_responses,
+        reviewer_records=reviewer_records,
+        reviewer_context=reviewer_context,
+        verify_reviewer=verify_reviewer,
+    )
+    permitted_ids = {f"neotoma:dataset:{key}" for key in access.permitted}
+    actual_samples = {
+        r.payload()["sample_id"]: r.payload() for r in evidence.rows("samples")
+    }
     for key, sample in samples.items():
-        actual = accounting.indexes["samples"].get(key)
+        actual = actual_samples.get(key)
         if actual is None or any(
-            actual.payload()[k] != sample[k]
+            actual[k] != sample[k]
             for k in ("dataset_id", "collection_unit_id", "site_id", "country_code")
         ):
             raise ValueError("Registered sample differs from the actual source reader")
-    native = native_tokens(evidence, samples)
+    permitted_samples = {
+        key: row for key, row in samples.items() if row["dataset_id"] in permitted_ids
+    }
+    guarded_sample_ids = {
+        f"neotoma:sample:{identity}"
+        for result in access.permitted.values()
+        for identity in result.value
+    }
+    if guarded_sample_ids != permitted_samples.keys():
+        raise ValueError(
+            "Guarded count sample roster differs from the registered sources"
+        )
+    native = native_tokens(evidence, permitted_samples)
     observations = []
     by_sample: dict[str, list[dict[str, Any]]] = defaultdict(list)
     seen: set[str] = set()
+    projected_seen: set[str] = set()
+    metadata_seen: set[str] = set()
     for source in evidence.rows("observations"):
         row = source.payload()
         if row["sample_id"] not in samples:
             continue
-        token = observation_token(row, native, seen)
-        record = accounting.observation(source)
-        item = classify_measurement(
-            record, token["numeric_token"], value_present=token["value_present"]
-        )
-        item["native_source_locator"] = json.dumps(token["locator"], sort_keys=True)
-        item["native_payload_sha256"] = token["payload_digest"]
-        item["retained_screen_status"] = samples[row["sample_id"]]["screen_status"]
-        item["current_screen_status"] = fresh_decisions[row["sample_id"]][
-            "screen_status"
-        ]
+        owner = samples[row["sample_id"]]
+        if any(
+            row[key] != owner[key]
+            for key in ("dataset_id", "collection_unit_id", "site_id", "country_code")
+        ):
+            raise ValueError("Observation metadata differs from its registered owner")
+        identity = row["observation_id"]
+        if not isinstance(identity, str) or identity in metadata_seen:
+            raise ValueError("Observation metadata identity is absent or repeated")
+        metadata_seen.add(identity)
+        if row["dataset_id"] not in permitted_ids:
+            reason = access.refusals[
+                int(row["dataset_id"].removeprefix("neotoma:dataset:"))
+            ]
+            item = {
+                **dict.fromkeys(OBSERVATION_TEXT),
+                **dict.fromkeys(SOURCE_JSON),
+                **{
+                    key: row[key]
+                    for key in (
+                        "observation_id",
+                        "sample_id",
+                        "dataset_id",
+                        "collection_unit_id",
+                        "site_id",
+                        "country_code",
+                    )
+                },
+                "source_use_status": "blocked",
+                "source_use_reason": reason,
+                "accounting_disposition": "source_use_blocked",
+                "reader_count_reasons": ["source_use_authority_unresolved"],
+                "denominator_admission": "not_admitted",
+                "source_locator": json.dumps(source.locator(), sort_keys=True),
+            }
+        else:
+            token = observation_token(row, native, seen)
+            _check_observation_identity(row, projected_seen)
+            assessment = assess_count(row)
+            record = {
+                "source_observation": row,
+                "source_locator": source.locator(),
+                "count_status": assessment.status,
+                "typed_count": assessment.exact_count,
+                "count_reason_codes": [assessment.reason] if assessment.reason else [],
+            }
+            item = classify_measurement(
+                record, token["numeric_token"], value_present=token["value_present"]
+            )
+            item["source_use_status"] = "permitted"
+            item["source_use_reason"] = None
+            item["native_source_locator"] = json.dumps(token["locator"], sort_keys=True)
+            item["native_payload_sha256"] = token["payload_digest"]
+        item["retained_screen_status"] = owner["screen_status"]
+        item["current_screen_status"] = "not_reassessed_for_observed_counts"
         observations.append(item)
         by_sample[row["sample_id"]].append(item)
     if seen != native.keys():
         raise ValueError(
-            "Projected observations do not cover the native registered frame"
+            "Projected observations do not cover the permitted native frame"
         )
-    sample_rows = [
-        summarize_sample(row, by_sample[key]) for key, row in sorted(samples.items())
+    sample_rows = []
+    for key, row in sorted(samples.items()):
+        permitted = row["dataset_id"] in permitted_ids
+        sample_reason = (
+            None
+            if permitted
+            else access.refusals[
+                int(row["dataset_id"].removeprefix("neotoma:dataset:"))
+            ]
+        )
+        summary = summarize_sample(
+            {**row, "source_use_reason": sample_reason},
+            by_sample[key],
+            source_use_status="permitted" if permitted else "blocked",
+        )
+        summary["current_screen_status"] = "not_reassessed_for_observed_counts"
+        sample_rows.append(summary)
+    constraints = [
+        {
+            "dataset_id": key,
+            "source_use_status": "permitted" if key in permitted_ids else "blocked",
+            "terrestrial_sum_status": "source_method_metadata_not_yet_authorized"
+            if key in permitted_ids
+            else "source_use_blocked",
+            "denominator_admission": "not_admitted",
+            "original_terrestrial_sum": None,
+        }
+        for key in sorted(datasets)
     ]
-    for row in sample_rows:
-        row["current_screen_status"] = fresh_decisions[row["sample_id"]][
-            "screen_status"
-        ]
-    digitized_datasets = {
-        r["dataset_id"]
-        for r in observations
-        if isinstance(r["source_unit"], str)
-        and r["source_unit"].strip() == "NISP digitized"
-    }
-    constraints = []
-    for key, owner in sorted(datasets.items()):
-        dataset_source = accounting.indexes["datasets"].get(key)
-        if dataset_source is None:
-            constraints.append(
-                {
-                    **owner,
-                    "terrestrial_sum_status": "no_materialized_dataset",
-                    "denominator_admission": "not_admitted",
-                }
-            )
-        else:
-            constraints.append(
-                dataset_constraints(
-                    dataset_source.payload(), has_digitized=key in digitized_datasets
-                )
-            )
     if sum(r["observation_rows"] for r in sample_rows) != len(observations):
         raise ValueError("Per-sample count balance does not reconcile")
     worked = {}
@@ -182,6 +265,7 @@ def collect(
     if fractional:
         worked["fractional_pollen"] = fractional[0]
     evidence.assert_unchanged()
+    access.assert_unchanged()
     if (
         read_regular_file(register, max_bytes=64 * 1024 * 1024) != register_bytes
         or read_regular_file(retained_screen, max_bytes=128 * 1024 * 1024)
@@ -197,12 +281,20 @@ def collect(
         "source_inputs": evidence.input_records(),
         "register_sha256": register_sha256,
         "retained_screen_sha256": sha256(screen_bytes).hexdigest(),
-        "current_screen_digest": digest(fresh_screen),
+        "current_screen_status": "not_reassessed_for_observed_counts",
+        "source_use": access.receipt(),
+        "historical_full_frame_numeric_replay": "not_reproduced; sources without current authority retain metadata-only blocked rows",
         "register_coverage": register_coverage,
         "counts": {
             "samples": len(sample_rows),
             "observations": len(observations),
             "datasets": len(datasets),
+            "permitted_datasets": len(access.permitted),
+            "blocked_datasets": len(access.refusals),
+            "permitted_samples": len(permitted_samples),
+            "blocked_samples": len(samples) - len(permitted_samples),
+            "permitted_observations": len(seen),
+            "blocked_observation_metadata_rows": len(observations) - len(seen),
         },
         "outside_register_scope": {
             "materialized_samples": manifest["surfaces"]["samples"]["row_count"]

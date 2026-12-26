@@ -2,6 +2,7 @@
 
 SAMPLE_INTEGERS = (
     "observation_rows",
+    "blocked_observation_rows",
     "reader_count_candidate_rows",
     "reader_refused_rows",
     "native_pollen_integer_rows",
@@ -16,6 +17,8 @@ SAMPLE_TEXT = (
     "site_id",
     "country_code",
     "source_owner_disposition",
+    "source_use_status",
+    "source_use_reason",
     "retained_screen_status",
     "current_screen_status",
     "reported_sums_by_exact_unit",
@@ -30,6 +33,8 @@ SAMPLE_TEXT = (
 )
 OBSERVATION_TEXT = (
     "observation_id",
+    "source_use_status",
+    "source_use_reason",
     "sample_id",
     "dataset_id",
     "collection_unit_id",

@@ -121,7 +121,10 @@ def classify_measurement(
 
 
 def summarize_sample(
-    sample: dict[str, Any], observations: list[dict[str, Any]]
+    sample: dict[str, Any],
+    observations: list[dict[str, Any]],
+    *,
+    source_use_status: str = "permitted",
 ) -> dict[str, Any]:
     """Retain every registered sample, including those with no observations."""
     for row in observations:
@@ -136,6 +139,40 @@ def summarize_sample(
             )
         ):
             raise ValueError("Observation differs from its registered sample owner")
+    if source_use_status not in {"permitted", "blocked"}:
+        raise ValueError("An explicit count-use outcome is required")
+    if source_use_status == "blocked":
+        if any(
+            row["accounting_disposition"] != "source_use_blocked"
+            for row in observations
+        ):
+            raise ValueError("Blocked sample contains materialized numeric records")
+        from .schema import SAMPLE_INTEGERS, SAMPLE_TEXT
+
+        return {
+            **dict.fromkeys(SAMPLE_TEXT),
+            **dict.fromkeys(SAMPLE_INTEGERS),
+            **{
+                key: sample[key]
+                for key in (
+                    "sample_id",
+                    "dataset_id",
+                    "collection_unit_id",
+                    "site_id",
+                    "country_code",
+                )
+            },
+            "source_owner_disposition": sample.get("source_owner_disposition"),
+            "retained_screen_status": sample["screen_status"],
+            "current_screen_status": "not_reassessed_for_observed_counts",
+            "source_use_status": "blocked",
+            "source_use_reason": sample["source_use_reason"],
+            "observation_rows": len(observations),
+            "blocked_observation_rows": len(observations),
+            "sum_scope": "not_materialized_without_source_use_authority",
+            "terrestrial_denominator_status": "not_admitted",
+            "pooling_status": "not_materialized",
+        }
     dispositions = Counter(row["accounting_disposition"] for row in observations)
     components = Counter(
         (row["variable_id"], json.dumps(row["source_unit"], sort_keys=True))
@@ -183,6 +220,9 @@ def summarize_sample(
             )
         },
         "source_owner_disposition": sample.get("source_owner_disposition"),
+        "source_use_status": "permitted",
+        "source_use_reason": None,
+        "blocked_observation_rows": 0,
         "retained_screen_status": sample["screen_status"],
         "observation_rows": len(observations),
         "reader_count_candidate_rows": sum(

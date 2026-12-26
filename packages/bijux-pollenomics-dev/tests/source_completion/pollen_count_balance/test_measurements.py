@@ -161,3 +161,26 @@ def test_empty_sample_is_retained_and_units_never_combined() -> None:
         '"ml"': "2",
         '"NISP"': "2",
     }
+
+
+def test_blocked_sample_numeric_states_are_unknown_instead_of_zero() -> None:
+    owner = {**sample(), "source_use_reason": "current_public_download_unavailable"}
+    blocked = {**owner, "accounting_disposition": "source_use_blocked"}
+    result = summarize_sample(owner, [blocked], source_use_status="blocked")
+    assert result["observation_rows"] == result["blocked_observation_rows"] == 1
+    for field in (
+        "reader_count_candidate_rows",
+        "reader_refused_rows",
+        "fractional_pollen_rows",
+        "reported_sums_by_exact_unit",
+        "pollen_candidate_sums_by_exact_unit",
+    ):
+        assert result[field] is None
+    assert result["source_use_status"] == "blocked"
+    assert result["current_screen_status"] == "not_reassessed_for_observed_counts"
+    with pytest.raises(ValueError, match="materialized numeric"):
+        summarize_sample(
+            owner,
+            [classify_measurement(record(), NumberToken("2"))],
+            source_use_status="blocked",
+        )

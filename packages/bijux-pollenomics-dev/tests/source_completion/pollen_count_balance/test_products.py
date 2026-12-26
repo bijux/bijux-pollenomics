@@ -55,7 +55,7 @@ def test_svg_is_source_count_accounting_not_grains() -> None:
     text = " ".join(root.itertext())
     assert "observation rows" in text
     assert "not approved pollen denominators or measured grains" in text
-    assert "Rights: not assessed" in text
+    assert "blocked values remain null" in text
     assert "a" * 64 in text
 
 
@@ -88,7 +88,7 @@ def test_private_peers_are_checksummed_and_round_trip(
     assert (out / "manifest.json").stat().st_mode & 0o077 == 0
     assert (
         json.loads((out / "manifest.json").read_bytes())["rights_status"]
-        == "unassessed_no_permission_inferred"
+        == "per_source_count_grants_and_explicit_refusals"
     )
     observation = pq.read_table(out / "observation-ledger.parquet").to_pylist()[0]
     assert observation["numeric_token"] == "1.125"
