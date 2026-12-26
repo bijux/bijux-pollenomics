@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2271](https://github.com/bijux/bijux-pollenomics/pull/2271) — Neotoma selected source ownership
+
+- Address [#1658](https://github.com/bijux/bijux-pollenomics/issues/1658) by reconciling selected dataset owners with request-associated responses before pollen publication, retaining explicit source-epoch and quarantine evidence.
+- Bind compact inventory and lineage to accepted raw/relational source owners; preserve occurrence multiplicity, zero and unavailable values, and require explicit legacy-byte selection.
+- Keep acquisition authentication, source rights, scientific admission and resumable capture outside the verified guarantees.
+
 ### [#2270](https://github.com/bijux/bijux-pollenomics/pull/2270) — collection source selection
 
 - Address [#1905](https://github.com/bijux/bijux-pollenomics/issues/1905) by validating every selector before expanding all sources, refusing unknown or blank requests before collection.
