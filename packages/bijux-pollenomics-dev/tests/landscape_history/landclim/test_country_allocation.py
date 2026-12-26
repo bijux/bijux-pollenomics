@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics_dev.landscape_history.landclim.country_allocation import (
     bounds,
     extremal_witness,
+    group_witness,
     validate_joint,
 )
 
@@ -51,3 +52,11 @@ def test_exact_finite_simplex_has_attaining_witnesses() -> None:
                             == bounds(shares[target], fraction)[int(maximum)]
                         )
                         validate_joint(shares, fraction, witness)
+                        grouped = group_witness(
+                            shares, fraction, [0, 1], maximum=maximum
+                        )
+                        assert (
+                            sum(grouped, F())
+                            == bounds(sum(shares, F()), fraction)[int(maximum)]
+                        )
+                        validate_joint(shares, fraction, grouped)

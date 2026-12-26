@@ -76,3 +76,39 @@ def extremal_witness(
     result = tuple(assigned[:-1])
     validate_joint(shares, fraction, result)
     return result
+
+
+def group_witness(
+    shares: Sequence[Fraction],
+    fraction: Fraction,
+    members: Sequence[int],
+    *,
+    maximum: bool,
+) -> tuple[Fraction, ...]:
+    """Attain one group bound while preserving all disjoint categories."""
+    if (
+        not shares
+        or any(not isinstance(value, Fraction) or value < 0 for value in shares)
+        or sum(shares, Fraction()) > 1
+        or not members
+        or len(set(members)) != len(members)
+        or any(
+            type(index) is not int or not 0 <= index < len(shares) for index in members
+        )
+        or type(maximum) is not bool
+    ):
+        raise ValueError("Invalid disjoint categories or group")
+    group = sum((shares[index] for index in members), Fraction())
+    group_inside = bounds(group, fraction)[int(maximum)]
+    complement = 1 - group
+    complement_inside = fraction - group_inside
+    result = tuple(
+        share * group_inside / group
+        if index in members and group
+        else share * complement_inside / complement
+        if index not in members and complement
+        else Fraction()
+        for index, share in enumerate(shares)
+    )
+    validate_joint(shares, fraction, result)
+    return result
