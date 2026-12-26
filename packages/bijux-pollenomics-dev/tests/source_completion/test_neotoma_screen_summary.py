@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import copy
-from functools import lru_cache
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.analysis.lra.materialization.reading import NeotomaEvidence
 from bijux_pollenomics_dev.source_completion.neotoma_screen_summary import (
     summary_bytes as source_summary_bytes,
 )
-from bijux_pollenomics.analysis.lra.materialization.reading import NeotomaEvidence
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 REPORT = REPOSITORY / "docs/report/source-relations/neotoma/pollen-screen"
