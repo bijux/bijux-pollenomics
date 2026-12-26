@@ -223,6 +223,37 @@ def build(root: Path) -> dict[str, Any]:
             "license": "PANGAEA 937075 CC BY 4.0",
         },
         "assumption": "For this conditional exercise, source AL is nested in OL and also assumed to occupy used land. Neither cereal-to-cultivation identity nor extreme ecological allocations are established.",
+        "openness_evidence": {
+            "used_land": "No source-qualified ecological range is available; physical bounds are [0,1], not an evidence-based plausible interval.",
+            "unused_land": "Natural openness is not measured by these modeled cover means; physical bounds are [0,1], including fully open unused land.",
+            "uncertainty": "Joint temporal and ecological uncertainty is not supplied. Allocation witnesses are not confidence intervals.",
+            "alternatives": [
+                "wetland change",
+                "disturbance",
+                "afforestation",
+                "naturally open woodland",
+                "browsing",
+                "cleared land",
+            ],
+        },
+        "control_results": {
+            "equal_openness": str(
+                partition.openness_prediction(
+                    Fraction(1, 4), Fraction(3, 5), Fraction(3, 5)
+                )
+            ),
+            "overlap_union_bounds": [
+                str(value)
+                for value in partition.union_bounds(Fraction(3, 5), Fraction(1, 2))
+            ],
+            "zero_cereal_crop_bounds": [
+                str(value)
+                for value in partition.crop_fraction_bounds(
+                    Fraction(0), Fraction(0), Fraction(1, 2)
+                )
+            ],
+            "inference": "Equal openness at a different used fraction yields the same open fraction. The physical witnesses do not establish ecological plausibility or a unique land-use history.",
+        },
         "scenarios": result,
         "support_refusals": {
             "KK10": "no admitted matching native edition, physical denominator or temporal coverage",

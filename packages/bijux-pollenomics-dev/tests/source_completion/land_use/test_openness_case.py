@@ -66,3 +66,16 @@ def test_foreign_calculation_owner_refuses(monkeypatch: pytest.MonkeyPatch) -> N
     )
     with pytest.raises(ValueError, match="owner differs"):
         openness_case.build(root)
+
+
+def test_case_reports_unidentified_ecology_and_exact_controls() -> None:
+    root = Path(__file__).resolve().parents[5]
+    account = openness_case.build(root)
+    assert account["control_results"]["equal_openness"] == "3/5"
+    assert account["control_results"]["overlap_union_bounds"] == ["3/5", "1"]
+    assert account["control_results"]["zero_cereal_crop_bounds"] == ["0", "1"]
+    assert (
+        "not an evidence-based plausible interval"
+        in account["openness_evidence"]["used_land"]
+    )
+    assert "independent dated" in account["support_refusals"]["archaeology"]
