@@ -25,8 +25,8 @@ def geometry(points: Any) -> dict[str, str]:
 
 
 def test_band_requires_whole_geometry_without_exposing_coordinates() -> None:
-    assert latitude_band(geometry([[13, 56], [14, 58]])) == {
-        "band": "[55,60) degrees north",
+    assert latitude_band(geometry([[13, 56], [14, 57]])) == {
+        "band": "[55,58) degrees north",
         "reason": "whole_source_geometry",
     }
     assert (
@@ -40,3 +40,20 @@ def test_band_requires_whole_geometry_without_exposing_coordinates() -> None:
 )
 def test_invalid_geometry_never_acquires_a_band(points: Any) -> None:
     assert latitude_band(geometry(points))["band"] == "unresolved"
+
+
+@pytest.mark.parametrize(
+    "latitude,expected",
+    [
+        (55, "[55,58) degrees north"),
+        (58, "[58,61) degrees north"),
+        (61, "[61,64) degrees north"),
+        (64, "[64,67) degrees north"),
+        (67, "at or north of 67 degrees north"),
+        (54, "south of 55 degrees north"),
+    ],
+)
+def test_requested_bands_retain_boundaries_and_outside_sites(
+    latitude: int, expected: str
+) -> None:
+    assert latitude_band(geometry([[13, latitude]]))["band"] == expected

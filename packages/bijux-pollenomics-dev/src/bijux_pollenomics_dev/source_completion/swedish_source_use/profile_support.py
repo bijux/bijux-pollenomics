@@ -18,6 +18,10 @@ def extend_sample_support(
     dataset = native_dataset(site)
     if not isinstance(dataset, dict):
         raise ValueError("Profile sample support has no native dataset")
+    metadata["site_name"] = {
+        "present": "sitename" in site,
+        "value": site.get("sitename"),
+    }
     for ordinal, sample in enumerate(dataset["samples"]):
         fields = metadata["samples"][str(sample["sampleid"])]
         for name in ("depthunit", "depth_unit", "depth_units"):
@@ -27,7 +31,7 @@ def extend_sample_support(
 
 
 def latitude_band(site: dict[str, Any]) -> dict[str, str]:
-    """Assign only a wholly contained five-degree band in declared WGS84."""
+    """Assign only a wholly contained requested Swedish band in declared WGS84."""
     unavailable = {"band": "unresolved", "reason": "source_geography_unavailable"}
     source = site.get("geography")
     if source is None:
@@ -58,15 +62,23 @@ def latitude_band(site: dict[str, Any]) -> dict[str, str]:
             for point in points
         ):
             raise ValueError
-        bands = {math.floor(point[1] / 5) * 5 for point in points}
+
+        def band(latitude: float) -> str:
+            if latitude < 55:
+                return "south of 55 degrees north"
+            if latitude >= 67:
+                return "at or north of 67 degrees north"
+            lower = 55 + math.floor((latitude - 55) / 3) * 3
+            return f"[{lower},{lower + 3}) degrees north"
+
+        bands = {band(point[1]) for point in points}
         if len(bands) != 1:
             return {
                 "band": "unresolved",
                 "reason": "source_geometry_crosses_latitude_bands",
             }
-        lower = next(iter(bands))
         return {
-            "band": f"[{lower},{lower + 5}) degrees north",
+            "band": next(iter(bands)),
             "reason": "whole_source_geometry",
         }
     except (ValueError, TypeError, KeyError, AttributeError):
