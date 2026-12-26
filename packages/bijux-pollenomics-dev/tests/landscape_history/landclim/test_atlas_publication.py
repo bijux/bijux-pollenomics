@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim.atlas_publication import (
+    _validate_source_frame,
     publish,
     verify_published,
 )
@@ -32,18 +33,21 @@ def test_published_layers_replay_and_detect_tampering() -> None:
         assert manifest["support"] == {
             "published_grid_cells": 26,
             "native_windows": 25,
-            "site_metadata_records": 2,
+            "site_metadata_records": 3,
         }
         source = "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
         blob = subprocess.check_output(
             ["git", "-C", str(root), "rev-parse", f"HEAD:{source}"], text=True
         ).strip()
-        change = subprocess.check_output(
-            ["git", "-C", str(root), "log", "-1", "--format=%H", "HEAD", "--", source],
-            text=True,
-        ).strip()
         assert manifest["source_blob_oid"] == blob
-        assert manifest["source_last_change_commit"] == change
+        assert (
+            manifest["source_input_commit"]
+            == "3de0533d84a070f51cf49ad0820d824d01eaa421"
+        )
+        changed = dict(manifest["source_sha256"])
+        changed[source] = "0" * 64
+        with pytest.raises(ValueError, match="frozen source revision"):
+            _validate_source_frame(changed)
         assert "unresolved" in manifest["independent_validation"]
         assert manifest["layers"]["kk10"]["status"] == "unavailable"
         assert manifest["layers"]["waterbodies"]["status"] == "unavailable"

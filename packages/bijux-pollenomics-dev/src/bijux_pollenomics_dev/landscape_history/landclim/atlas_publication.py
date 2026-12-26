@@ -19,6 +19,8 @@ from .inputs import SOURCE
 
 OWNER = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim"
 WEB = f"{OWNER}/atlas_view"
+SOURCE_INPUT_COMMIT = "3de0533d84a070f51cf49ad0820d824d01eaa421"
+SOURCE_FRAME_SHA256 = "c7cffdb20a213a8e623038e11c5bfcec8cd4deb7df0d28895deb95f6560aad23"
 
 
 def _json(value: object) -> bytes:
@@ -38,17 +40,11 @@ def _source_blob_oid(root: Path) -> str:
     return result.stdout.strip()
 
 
-def _source_last_change_commit(root: Path) -> str:
-    result = subprocess.run(
-        ["git", "-C", str(root), "log", "-1", "--format=%H", "HEAD", "--", SOURCE],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    commit = result.stdout.strip()
-    if not commit:
-        raise ValueError("The source has no tracked change revision")
-    return commit
+def _validate_source_frame(sources: dict[str, str]) -> None:
+    """Keep the identified input revision bound even in a shallow checkout."""
+    encoded = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode()
+    if hashlib.sha256(encoded).hexdigest() != SOURCE_FRAME_SHA256:
+        raise ValueError("Atlas input frame differs from its frozen source revision")
 
 
 def verify_published(destination: Path) -> None:
@@ -89,6 +85,7 @@ def publish(repository: Path, destination: Path) -> None:
             )
         owners[path] = hashlib.sha256(_read_tracked(root, path)).hexdigest()
     frames = source_frames(root)
+    _validate_source_frame(frames["sources"])
     geometry = layers(root, frames)
     review = caption_document(frames)
     document = payload(frames, geometry)
@@ -106,7 +103,7 @@ def publish(repository: Path, destination: Path) -> None:
     manifest: dict[str, Any] = {
         "schema": "swedish-landscape-atlas-manifest.v1",
         "source_blob_oid": _source_blob_oid(root),
-        "source_last_change_commit": _source_last_change_commit(root),
+        "source_input_commit": SOURCE_INPUT_COMMIT,
         "source_sha256": frames["sources"],
         "owner_sha256": owners,
         "independent_validation": "unresolved: point pollen and modeled grid may share source observations",
