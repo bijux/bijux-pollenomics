@@ -108,6 +108,9 @@ def compare_raster(source: Path, sample: Path) -> dict[str, Any]:
 
     if source.stat().st_size != SOURCE_BYTES or file_digest(source) != SOURCE_SHA256:
         raise ValueError("Raster source differs from the identified native KK10 file")
+    owner = Path(__file__).resolve()
+    owner_hash = file_digest(owner)
+    sample_hash = file_digest(sample)
     with np.load(sample, allow_pickle=False) as saved:
         lat = np.asarray(saved["latitude"])
         lon = np.asarray(saved["longitude"])
@@ -142,7 +145,12 @@ def compare_raster(source: Path, sample: Path) -> dict[str, Any]:
             x, y = dataset.xy(2159 - int(lat_i[0]), int(lon_i[0]))
             if file_digest(source) != SOURCE_SHA256:
                 raise ValueError("Raster source changed during the comparison")
+            if file_digest(owner) != owner_hash or file_digest(sample) != sample_hash:
+                raise ValueError("Raster owner or sample changed during the comparison")
             return {
+                "source_sha256": SOURCE_SHA256,
+                "sample_sha256": sample_hash,
+                "reader_owner_sha256": owner_hash,
                 "gdal_version": rasterio.__gdal_version__,
                 "rasterio_version": rasterio.__version__,
                 "values_compared": int(packed.size),

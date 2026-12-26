@@ -38,9 +38,12 @@ def test_global_axes_require_full_ordered_centers_and_years():
         kk10.validate_axes(lat, lon, *axes()[2:3], year)
 
 
-def test_wrong_source_identity_is_refused(tmp_path):
+def test_wrong_source_identity_is_refused(tmp_path, monkeypatch):
     path = tmp_path / "wrong.nc"
     path.write_bytes(b"OpenLand is not the original KK10 archive")
+    with pytest.raises(ValueError, match="size or digest"):
+        kk10.inspect_source(path)
+    monkeypatch.setattr(kk10, "SOURCE_BYTES", path.stat().st_size)
     with pytest.raises(ValueError, match="size or digest"):
         kk10.inspect_source(path)
 
