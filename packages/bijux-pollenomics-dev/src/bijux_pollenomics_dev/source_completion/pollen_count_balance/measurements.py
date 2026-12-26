@@ -74,7 +74,10 @@ def classify_measurement(
         disposition = "reader_refused"
     elif pollen_status != "source_label_pollen":
         disposition = "non_pollen_or_unresolved_element"
-    elif row["source_unit"] == "NISP digitized":
+    elif (
+        isinstance(row["source_unit"], str)
+        and row["source_unit"].strip() == "NISP digitized"
+    ):
         disposition = "digitized_pollen_integer_candidate"
     else:
         disposition = "native_pollen_integer_candidate"
@@ -137,12 +140,17 @@ def summarize_sample(
     candidates: dict[str, int] = {}
     pollen_candidates: dict[str, int] = {}
     fractional_pollen: dict[str, Fraction] = {}
+    pollen_source_values: dict[str, Fraction] = {}
     for row in observations:
         unit = json.dumps(row["source_unit"], ensure_ascii=False)
         if row["exact_numeric_value"] is not None:
             sums[unit] = sums.get(unit, Fraction()) + Fraction(
                 Decimal(row["exact_numeric_value"])
             )
+            if row["source_element_status"] == "source_label_pollen":
+                pollen_source_values[unit] = pollen_source_values.get(
+                    unit, Fraction()
+                ) + Fraction(Decimal(row["exact_numeric_value"]))
         if row["reader_count_status"] == "count_candidate":
             candidates[unit] = candidates.get(unit, 0) + int(row["reader_typed_count"])
             if row["source_element_status"] == "source_label_pollen":
@@ -192,6 +200,10 @@ def summarize_sample(
         "reader_candidate_sums_by_exact_unit": json.dumps(candidates, sort_keys=True),
         "pollen_candidate_sums_by_exact_unit": json.dumps(
             pollen_candidates, sort_keys=True
+        ),
+        "reported_pollen_source_values_by_exact_unit": json.dumps(
+            {unit: str(value) for unit, value in pollen_source_values.items()},
+            sort_keys=True,
         ),
         "excluded_fractional_pollen_source_values_by_exact_unit": json.dumps(
             {unit: str(value) for unit, value in fractional_pollen.items()},
