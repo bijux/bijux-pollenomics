@@ -150,3 +150,39 @@ def _sample_unit_contradicted(sample: Row, conflict: Row | None) -> bool:
         and _unit_contradiction(variant)
         for variant in variants
     )
+
+
+def _control_dispositions(
+    controls: Sequence[Row], models: Mapping[str, Row], profiles: Sequence[Row]
+) -> dict[str, dict[str, Any]]:
+    """Account for each control without treating source support as admission."""
+    dispositions: dict[str, dict[str, Any]] = {}
+    for control in controls:
+        control_id = control["chronology_control_id"]
+        model_id = control.get("chronology_id")
+        model = models.get(model_id) if isinstance(model_id, str) else None
+        matches = [
+            profile
+            for profile in profiles
+            if profile.get("chronology_id") == model_id and _owned(control, profile)
+        ]
+        if model is None:
+            status = "chronology_model_unavailable"
+        elif not _owned(control, model):
+            status = "chronology_model_owner_mismatch"
+        elif matches:
+            status = "evaluated_in_profiles"
+        else:
+            status = "not_referenced_by_sample_profile"
+        if status != "evaluated_in_profiles":
+            matches = []
+        dispositions[control_id] = {
+            "chronology_id": model_id,
+            "status": status,
+            "profile_ids": sorted(profile["profile_id"] for profile in matches),
+            "profile_envelope_statuses": {
+                profile["profile_id"]: profile["control_envelope_status"]
+                for profile in sorted(matches, key=lambda row: row["profile_id"])
+            },
+        }
+    return dict(sorted(dispositions.items()))
