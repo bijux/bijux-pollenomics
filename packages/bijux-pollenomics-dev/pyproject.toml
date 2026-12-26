@@ -32,6 +32,7 @@ Changelog = "https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux
 Security = "https://github.com/bijux/bijux-pollenomics/blob/main/SECURITY.md"
 
 [project.optional-dependencies]
+source-register = ["pyarrow>=23.0.1,<24"]
 landscape-geometry = ["shapely>=2.1.2,<2.3"]
 land-use-netcdf = ["h5py>=3.16,<4", "netCDF4>=1.7.6,<2", "rasterio>=1.4.4,<2"]
 reports = [

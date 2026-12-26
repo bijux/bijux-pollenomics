@@ -1,0 +1,49 @@
+"""Keep optional Parquet support isolated and its source tests exercised."""
+
+from fnmatch import fnmatchcase
+from pathlib import Path
+import tomllib
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[4]
+WORKFLOW = ".github/workflows/swedish-source-register.yml"
+REGISTER_TESTS = (
+    "packages/bijux-pollenomics-dev/tests/source_completion/swedish_register"
+)
+
+
+def test_register_route_installs_and_exercises_the_optional_extra() -> None:
+    config = tomllib.loads(
+        (ROOT / "packages/bijux-pollenomics-dev/pyproject.toml").read_text()
+    )
+    extras = config["project"]["optional-dependencies"]
+    assert any(value.startswith("pyarrow") for value in extras["source-register"])
+    assert not any(value.startswith("pyarrow") for value in extras["dev"])
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_register/model.py",
+        f"{REGISTER_TESTS}/test_capture.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/client.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_custody.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/validation.py",
+        "packages/bijux-pollenomics-dev/tests/conftest.py",
+        "packages/bijux-pollenomics-dev/tests/ci/conftest.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/conftest.py",
+        "packages/bijux-pollenomics-dev/pyproject.toml",
+        "packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py",
+        "uv.lock",
+        WORKFLOW,
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    step = workflow["jobs"]["source-register"]["steps"][-1]
+    command = step["run"]
+    assert "uv sync --frozen" in command and "--extra source-register" in command
+    assert "python -c 'import pyarrow'" in command
+    assert (
+        REGISTER_TESTS in command and "test_swedish_source_register_route.py" in command
+    )
+    assert "--basetemp=artifacts/" in command
+    assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command

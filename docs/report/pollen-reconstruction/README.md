@@ -15,6 +15,8 @@ The [governed result table](results.csv), [scientific scope](scope.json) and
 [verified file manifest](manifest.json) remain at this location. This page
 preserves earlier website citations.
 
+The [frozen Swedish source-register account](../source-relations/neotoma/swedish-source-register/README.md) describes the bounded input frame and private reproduction route.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

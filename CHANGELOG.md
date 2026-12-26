@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2280](https://github.com/bijux/bijux-pollenomics/pull/2280) — Swedish Neotoma source register
+
+- Address [#2112](https://github.com/bijux/bijux-pollenomics/issues/2112) with a source-qualified Swedish register, owner reconciliation and separate query and country membership.
+- Retain private coverage, provider-case and coastal-lead products with reproducible source identities; physical grouping, source rights, original acquisition custody and LRA admission remain unresolved.
+
 ### [#2277](https://github.com/bijux/bijux-pollenomics/pull/2277) — import cycles and workflow stage graphs
 
 - Address [#1896](https://github.com/bijux/bijux-pollenomics/issues/1896) with source-aware child imports, explicit ambiguity and directed, condition-qualified cycle witnesses.
