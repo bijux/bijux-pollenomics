@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2261](https://github.com/bijux/bijux-pollenomics/pull/2261) — Neotoma chronology membership and ownership
+
+- Reconcile source chronology populations and default identities, preserving conflicts and unavailable source evidence.
+- Address [#1368](https://github.com/bijux/bijux-pollenomics/issues/1368) by binding Swedish and unassigned sample ages and retained models to native source records; retain unresolved chronology and LRA admission limits.
+
 ### [#2260](https://github.com/bijux/bijux-pollenomics/pull/2260) — Neotoma count and source identities
 
 - Validate native identifiers before coverage and point-source joins, preserving explicit unit and denominator refusals.
