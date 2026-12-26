@@ -1,0 +1,237 @@
+"""Historical lookup endpoints are native source witnesses, never approved taxa."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
+    build_age_claim,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.endpoints import (
+    review_endpoints,
+    source_window,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.historical_policy import (
+    classify_occurrences,
+    read_policy,
+)
+
+from .test_profiles import counts
+
+
+def frame() -> dict[str, Any]:
+    result = counts()
+    for sample in result["samples"]:
+        sample["retained_screen_status"] = "necessary_candidate"
+    for row in result["observations"]:
+        row.update(
+            numeric_status="nonnegative_integer",
+            exact_integer=row["exact_numeric_value"],
+            historical_lookup="Secale",
+            historical_count=int(row["exact_numeric_value"]),
+            native_source_locator='{"datum":0}',
+        )
+    return result
+
+
+def claim(sample: dict[str, Any], point: int, *, model: int = 9) -> dict[str, Any]:
+    unit = sample["collection_unit_id"].rsplit(":", 1)[1]
+    native = {
+        "age": point,
+        "agetype": "Calibrated radiocarbon years BP",
+        "chronologyid": model,
+        "ageyounger": None,
+        "ageolder": None,
+    }
+    return build_age_claim(
+        native,
+        occurrence=1,
+        sample_id=sample["sample_id"],
+        dataset_id=sample["dataset_id"],
+        collection_unit_id=sample["collection_unit_id"],
+        site_id=sample["site_id"],
+        country_code=sample["country_code"],
+        default_source_id=None,
+        chronology_ids_by_source={str(model): f"neotoma:chronology:{unit}:{model}"},
+        source_snapshot_id="source",
+        build_id="build",
+        orphans=[],
+    )
+
+
+def test_exact_sample_age_join_rejects_ancient_dataset_level_support() -> None:
+    raw = frame()
+    ages = {
+        sample["sample_id"]: [claim(sample, point)]
+        for sample, point in zip(raw["samples"][:3], (4000, 170, 30), strict=True)
+    }
+    raw["observations"] = raw["observations"][:1]
+    product = review_endpoints(raw, raw["observations"], ages, {})
+    assert product["pairs"][0]["pattern"] == "neither"
+    assert product["pairs"][0]["younger"]["observable_samples"] == 0
+    assert product["pairs"][0]["younger"]["positive_sample_ids"] == []
+    assert len(product["window_witnesses"]) == 1
+    assert product["window_witnesses"][0]["window"] != 0
+    assert product["window_witnesses"][0]["chronology_claim_id"]
+
+
+def test_explicit_zero_is_observable_without_positive_endpoint_support() -> None:
+    raw = frame()
+    ages = {
+        sample["sample_id"]: [claim(sample, point)]
+        for sample, point in zip(raw["samples"][:3], (170, 150, 30), strict=True)
+    }
+    product = review_endpoints(raw, raw["observations"], ages, {})
+    assert product["pairs"][0]["pattern"] == "older_only"
+    younger = product["pairs"][0]["younger"]
+    assert younger["observable_samples"] == 1
+    assert len(younger["explicit_zero_observation_ids"]) == 1
+    assert younger["positive_sample_ids"] == []
+
+
+def test_different_chronologies_cannot_supply_the_two_endpoints() -> None:
+    raw = frame()
+    ages = {
+        raw["samples"][0]["sample_id"]: [claim(raw["samples"][0], 30, model=9)],
+        raw["samples"][2]["sample_id"]: [claim(raw["samples"][2], 170, model=10)],
+    }
+    result = review_endpoints(raw, raw["observations"], ages, {})
+    assert result["pairs"] == []
+    assert result["sites"][0]["pattern"] == "unresolved_no_same_profile_endpoint_pair"
+
+
+def test_point_window_is_half_open_and_never_trims_crossing_intervals() -> None:
+    assert source_window({"age": 100, "agetype": "Calendar years BP"}) == 1
+    assert source_window({"age": 0, "agetype": "Calendar years BP"}) == 0
+    assert source_window({"age": -7.4, "agetype": "Calendar years BP"}) is None
+    assert (
+        source_window(
+            {
+                "age": 74,
+                "ageyounger": -10,
+                "ageolder": 152,
+                "agetype": "Calendar years BP",
+            }
+        )
+        is None
+    )
+
+
+def test_age_owner_and_model_reference_cannot_drift() -> None:
+    raw = frame()
+    age = claim(raw["samples"][0], 30)
+    age["dataset_id"] = "another-dataset"
+    with pytest.raises(ValueError, match="owner"):
+        review_endpoints(
+            raw, raw["observations"], {raw["samples"][0]["sample_id"]: [age]}, {}
+        )
+    age = claim(raw["samples"][0], 30)
+    age["chronology_id"] = "another-model"
+    with pytest.raises(ValueError, match="model"):
+        review_endpoints(
+            raw, raw["observations"], {raw["samples"][0]["sample_id"]: [age]}, {}
+        )
+
+
+def test_coordinate_country_and_scientific_classes_are_not_inferred() -> None:
+    raw = frame()
+    result = review_endpoints(
+        raw, raw["observations"], {}, {"neotoma:dataset:1": "review_decision_refused"}
+    )
+    assert result["sites"][0]["pattern"] == "unresolved_source_use"
+    assert result["sites"][1]["pattern"] == "unresolved_no_same_profile_endpoint_pair"
+    assert "unreviewed" in result["scope"]
+
+
+def test_historical_mapping_is_exact_tuple_and_non_admitting(tmp_path: Path) -> None:
+    row = {
+        "source_native_id": 1403,
+        "source_reported_name": "Hystrix",
+        "source_unit": "NISP",
+        "author_lookup_target": "Cerealia-t",
+        "scientific_admission_allowed": False,
+        "review_state": "needs_discussion",
+    }
+    document: dict[str, Any] = {
+        "source_snapshot_id": "source",
+        "scientific_admission_allowed": False,
+        "rows": [row],
+    }
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps(document))
+    targets, raw = read_policy(path, sha256(path.read_bytes()).hexdigest(), "source")
+    assert targets == {(1403, "Hystrix", "NISP"): "Cerealia-t"}
+    assert raw == path.read_bytes()
+    document["rows"].append(deepcopy(row))
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="repeated"):
+        read_policy(path, sha256(path.read_bytes()).hexdigest(), "source")
+
+
+def test_non_native_pollen_and_fractional_values_never_enter_direct_totals() -> None:
+    raw = frame()
+    row = raw["observations"][0]
+    targets = {(3926, "Secale cereale", "NISP"): "Secale"}
+    assert classify_occurrences(raw, targets)[0]["historical_count"] == 2
+    row["numeric_status"] = "fractional"
+    assert classify_occurrences(raw, targets)[0]["historical_count"] is None
+    row["native_pollen_status"] = "not_literal_source_pollen"
+    remaining = classify_occurrences(raw, targets)
+    assert len(remaining) == 1
+    assert remaining[0]["sample_id"] == raw["samples"][2]["sample_id"]
+
+
+def test_window_coincidence_does_not_imply_same_sample_or_physical_horizon() -> None:
+    raw = frame()
+    for sample in raw["samples"][:2]:
+        support = json.loads(sample["source_sample_support"])
+        support["analysisunitid"] = {"present": True, "value": 201}
+        sample["source_sample_support"] = json.dumps(support)
+    other = {
+        **raw["observations"][0],
+        **{
+            key: raw["samples"][1][key]
+            for key in (
+                "sample_id",
+                "dataset_id",
+                "collection_unit_id",
+                "site_id",
+                "country_code",
+            )
+        },
+        "observation_id": "other-source-occurrence",
+        "historical_lookup": "Cerealia-t",
+    }
+    raw["observations"].append(other)
+    ages = {
+        sample["sample_id"]: [claim(sample, point)]
+        for sample, point in zip(raw["samples"][:3], (30, 40, 170), strict=True)
+    }
+    product = review_endpoints(raw, raw["observations"], ages, {})
+    cell = product["pairs"][0]["younger"]
+    assert cell["window_only_codetection"] is True
+    assert cell["same_sample_codetection_ids"] == []
+    assert cell["same_native_analysis_unit_keys"] == [
+        "neotoma:collection-unit:1/native-analysis-unit:201"
+    ]
+    assert cell["physical_horizon_status"] == "not_inferred_from_shared_window_or_depth"
+
+
+def test_fragility_counts_native_records_not_the_reported_grain_value() -> None:
+    raw = frame()
+    raw["observations"][1]["historical_count"] = 100
+    ages = {
+        sample["sample_id"]: [claim(sample, point)]
+        for sample, point in zip(raw["samples"][:3], (170, 150, 30), strict=True)
+    }
+    pair = review_endpoints(raw, raw["observations"], ages, {})["pairs"][0]
+    assert pair["pattern"] == "both"
+    assert pair["minimum_sample_disputes_to_remove_younger"] == 1
+    assert pair["minimum_occurrence_record_disputes_to_remove_younger"] == 1
+    assert pair["physical_horizon_and_lab_removal_status"].startswith("unresolved")
