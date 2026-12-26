@@ -12,8 +12,6 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 from zipfile import ZipFile
 
-import pyarrow.parquet as pq  # type: ignore[import-untyped]
-
 from bijux_pollenomics.collection.sources.landclim.publication_rows import (
     native_sheet,
     read_publication_rows,
@@ -23,7 +21,6 @@ from bijux_pollenomics.collection.sources.rootsi.cells import read_rootsi_cell_r
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ..rootsi_landclim_overlap import EXPECTED_CANDIDATE_SHA256, verify_candidate_inputs
-from ..swedish_register.coverage import coverage
 from .claims import claim_graph
 from .roster import bridge_rows, country_table
 
@@ -120,6 +117,10 @@ def collect(
     register_sha256: str,
 ) -> dict[str, Any]:
     """Construct a source-qualified metadata review without scientific admission."""
+    import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
+
+    from ..swedish_register.coverage import coverage
+
     captured = {}
     for path, expected in PINS.items():
         raw = read_regular_file(repository / path, max_bytes=16_000_000)
