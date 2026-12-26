@@ -11,6 +11,7 @@ from ...svar_ownership import (
     reconcile_svar_owners,
 )
 from ..candidates import _derive_svar_lake_candidates
+from ..candidates.matching import _is_direct_lake_pollen_match
 from ..inputs import _load_sweden_svar_lakes
 from ..methodology import _build_empty_report, _build_methodology
 from ..models import _SVAR_AGGREGATE_RADIUS_WEIGHTS, LakeEvidenceRichnessReport
@@ -32,7 +33,7 @@ def _build_svar_lake_report(
     svar_lake_path: Path,
     context: _ReportContext,
 ) -> LakeEvidenceRichnessReport:
-    source_lakes = _load_sweden_svar_lakes(svar_lake_path)
+    source_lakes = _load_sweden_svar_lakes(svar_lake_path, include_unnamed=True)
     postures = reconcile_svar_owners(
         tuple(
             SvarOwner(lake.lake_registry_id, lake.lake_registry_uuid)
@@ -50,6 +51,24 @@ def _build_svar_lake_report(
         lake
         for lake, posture in zip(source_lakes, postures, strict=True)
         if posture == "registry_id"
+        and lake.name_key
+        and lake.lake_name_status not in {"fallback_waterwebb_label", "unnamed"}
+    )
+    quarantined = tuple(
+        lake
+        for lake, posture in zip(source_lakes, postures, strict=True)
+        if posture != "registry_id"
+        or not lake.name_key
+        or lake.lake_name_status in {"fallback_waterwebb_label", "unnamed"}
+    )
+    owner_review["withheld_owner_count"] = len(quarantined)
+    admitted_pollen = tuple(
+        point
+        for point in context.pollen_points
+        if not any(_is_direct_lake_pollen_match(lake, point) for lake in quarantined)
+    )
+    owner_review["withheld_pollen_point_count"] = len(context.pollen_points) - len(
+        admitted_pollen
     )
     if not svar_lakes or not context.human_points:
         report = _build_empty_report(
@@ -62,13 +81,13 @@ def _build_svar_lake_report(
         return report
     candidates = _derive_svar_lake_candidates(
         svar_lakes,
-        pollen_points=context.pollen_points,
+        pollen_points=admitted_pollen,
         neotoma_position_notes=context.neotoma_position_notes,
         human_points=context.human_points,
     )
     candidates = _attach_temporal_context(
         candidates,
-        pollen_points=context.pollen_points,
+        pollen_points=admitted_pollen,
         human_points=context.human_points,
         animal_points=context.animal_points,
         sead_points=context.sead_points,
@@ -92,7 +111,7 @@ def _build_svar_lake_report(
         raa_density_admitted=context.raa_authority.get("admitted") is True,
         aggregate_radius_weights=_SVAR_AGGREGATE_RADIUS_WEIGHTS,
         total_score_policy=_svar_total_score,
-        pollen_points=context.pollen_points,
+        pollen_points=admitted_pollen,
     )
     assessments = _rank_candidate_score_rows(
         rows,

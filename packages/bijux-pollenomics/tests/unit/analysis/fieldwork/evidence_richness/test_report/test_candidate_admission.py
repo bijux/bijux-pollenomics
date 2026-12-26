@@ -398,3 +398,108 @@ def test_conflicting_source_owners_do_not_transfer_ranked_evidence(
         assert review["uuid_only"] == 2
         assert "Alpha" not in str(review) and "Beta" not in str(review)
         assert "shared" not in str(review)
+
+
+def test_quarantined_owner_pollen_never_transfers_to_ranked_lake(
+    tmp_path: Path,
+) -> None:
+    source = [
+        _svar_polygon_feature(
+            record_id="shared", name="Lake Alpha", latitude=57.0, longitude=14.0
+        ),
+        _svar_polygon_feature(
+            record_id="shared", name="Lake Elsewhere", latitude=58.0, longitude=14.0
+        ),
+        _svar_polygon_feature(
+            record_id="good", name="Lake Alpha", latitude=57.02, longitude=14.0
+        ),
+    ]
+    pollen = _point_feature(
+        source="Neotoma",
+        layer_key="neotoma-pollen",
+        layer_label="Pollen",
+        category="Pollen",
+        country="Sweden",
+        record_id="p1",
+        name="Lake Alpha",
+        latitude=57.0,
+        longitude=14.0,
+        description="Lake basin",
+    )
+    _write_json(
+        tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson",
+        {"type": "FeatureCollection", "features": [pollen]},
+    )
+    for rows in (source, source[::-1]):
+        _write_json(
+            tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+            {"type": "FeatureCollection", "features": rows},
+        )
+        report = build_sweden_lake_evidence_richness_report(
+            context_root=tmp_path,
+            human_localities=[_locality("near", 57.02, 14.0, sample_count=1)],
+            animal_localities=[],
+        )
+        assert report.candidate_count == 1
+        candidate = report.assessments[0].candidate
+        assert candidate.lake_registry_id == "good"
+        assert candidate.direct_pollen_record_count == 0
+        assert all(
+            score.nearby_pollen_lake_count == 0
+            for score in report.assessments[0].band_scores
+        )
+        assert all("p1" not in record for record in candidate.supporting_source_records)
+        assert all(
+            "p1" not in anchor.source_record
+            for anchor in candidate.temporal_context_points
+        )
+        assert (
+            report.methodology["source_owner_review"]["withheld_pollen_point_count"]
+            == 1
+        )
+
+
+def test_unnamed_missing_owner_blocks_full_report_transfer(tmp_path: Path) -> None:
+    missing = _svar_polygon_feature(
+        record_id="missing", name="", latitude=57.0, longitude=14.0
+    )
+    missing["properties"].update(
+        {
+            "sjoid": None,
+            "record_id": None,
+            "sj_uuid": "private-uuid",
+            "register_name": "",
+        }
+    )
+    good = _svar_polygon_feature(
+        record_id="good", name="Lake Alpha", latitude=57.02, longitude=14.0
+    )
+    pollen = _point_feature(
+        source="Neotoma",
+        layer_key="neotoma-pollen",
+        layer_label="Pollen",
+        category="Pollen",
+        country="Sweden",
+        record_id="p1",
+        name="Lake Alpha",
+        latitude=57.0,
+        longitude=14.0,
+        description="Lake basin",
+    )
+    _write_json(
+        tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson",
+        {"type": "FeatureCollection", "features": [pollen]},
+    )
+    _write_json(
+        tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+        {"type": "FeatureCollection", "features": [missing, good]},
+    )
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.02, 14.0, sample_count=1)],
+        animal_localities=[],
+    )
+    assert report.candidate_count == 1
+    assert report.assessments[0].candidate.direct_pollen_record_count == 0
+    assert report.methodology["source_owner_review"]["withheld_pollen_point_count"] == 1
+    assert "private-uuid" not in str(report.as_dict())

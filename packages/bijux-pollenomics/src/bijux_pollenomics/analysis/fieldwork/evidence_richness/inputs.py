@@ -230,7 +230,9 @@ def _load_sweden_density_cells(path: Path) -> tuple[_DensityCell, ...]:
     return tuple(cells)
 
 
-def _load_sweden_svar_lakes(path: Path) -> tuple[_SvarLakeRecord, ...]:
+def _load_sweden_svar_lakes(
+    path: Path, *, include_unnamed: bool = False
+) -> tuple[_SvarLakeRecord, ...]:
     if not path.exists():
         return ()
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -254,20 +256,20 @@ def _load_sweden_svar_lakes(path: Path) -> tuple[_SvarLakeRecord, ...]:
             (
                 value.strip()
                 for value in (
-                    str(properties.get("name", "")),
-                    str(properties.get("register_name", "")),
-                    str(properties.get("water_name", "")),
-                    str(properties.get("fallback_name", "")),
+                    properties.get("name"),
+                    properties.get("register_name"),
+                    properties.get("water_name"),
+                    properties.get("fallback_name"),
                 )
-                if value.strip()
+                if isinstance(value, str) and value.strip()
             ),
             "",
         )
-        if not lake_name:
+        if not lake_name and not include_unnamed:
             continue
         cleaned_name = _clean_lake_name_display(lake_name)
         name_key = _lake_name_key(cleaned_name)
-        if not name_key:
+        if not name_key and not include_unnamed:
             continue
         area_km2 = properties.get("area_km2")
         lakes.append(
