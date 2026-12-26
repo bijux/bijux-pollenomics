@@ -348,8 +348,9 @@ def validate_neotoma_selected_download(
     expected_collection_unit_id: int,
     expected_dataset_type: str,
     expected_database: str,
+    allow_outer_only: bool = False,
 ) -> None:
-    """Bind both dataset metadata paths to the caller's declared site and core."""
+    """Bind present dataset metadata to the declared site and core."""
     if any(
         type(value) is not int or value <= 0
         for value in (
@@ -381,7 +382,10 @@ def validate_neotoma_selected_download(
         or unit["collectionunitid"] != expected_collection_unit_id
     ):
         raise ValueError("Neotoma selected download collection-unit owner differs")
-    for dataset in (site.get("dataset"), unit.get("dataset")):
+    datasets = [site.get("dataset")]
+    if not (allow_outer_only and "dataset" not in unit):
+        datasets.append(unit.get("dataset"))
+    for dataset in datasets:
         if (
             not isinstance(dataset, dict)
             or dataset.get("datasettype") != expected_dataset_type

@@ -130,12 +130,21 @@ def reconcile_selected_downloads(
                     expected_collection_unit_id=owner.collection_unit_id,
                     expected_dataset_type=owner.dataset_type,
                     expected_database=owner.database,
+                    allow_outer_only=True,
                 )
             except ValueError as error:
                 reason = str(error)
             else:
                 status = "accepted"
-                reason = "selected_owner_matches"
+                site = available[0][1]["site"]
+                assert isinstance(site, Mapping)
+                unit = site["collectionunit"]
+                assert isinstance(unit, Mapping)
+                reason = (
+                    "selected_owner_matches_legacy_outer_only"
+                    if "dataset" not in unit
+                    else "selected_owner_matches"
+                )
         outcomes.append(
             {
                 "dataset_id": dataset_id,

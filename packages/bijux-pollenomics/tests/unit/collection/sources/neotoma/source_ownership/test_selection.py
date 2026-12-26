@@ -78,6 +78,34 @@ def test_each_source_owner_claim_is_bound(change):
     )
 
 
+def test_legacy_outer_dataset_is_distinguished_from_missing_or_conflicting_claims():
+    row = _download()
+    del row["site"]["collectionunit"]["dataset"]
+    result = reconcile_selected_downloads([_inventory()], [row])[0]
+    assert result["status"] == "accepted"
+    assert result["reason"] == "selected_owner_matches_legacy_outer_only"
+    for value in (
+        None,
+        {},
+        {
+            "datasetid": 201,
+            "datasettype": "diatom",
+            "database": "European Pollen Database",
+        },
+    ):
+        changed = deepcopy(row)
+        changed["site"]["collectionunit"]["dataset"] = value
+        assert (
+            reconcile_selected_downloads([_inventory()], [changed])[0]["status"]
+            == "quarantined"
+        )
+    row["site"]["dataset"]["database"] = "other"
+    assert (
+        reconcile_selected_downloads([_inventory()], [row])[0]["status"]
+        == "quarantined"
+    )
+
+
 def test_duplicate_inventory_owner_and_unbound_download_stay_explicit():
     row = _download()
     row["site"]["dataset"]["datasetid"] = 999
@@ -281,6 +309,15 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
     from bijux_pollenomics.collection.sources.neotoma.production import (
         load_validated_neotoma_raw_archive,
     )
+    from bijux_pollenomics.collection.sources.neotoma.country.decisions import (
+        build_neotoma_site_country_decisions,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.frontier import (
+        assess_neotoma_lra_frontier,
+    )
+    from bijux_pollenomics.analysis.lra.materialization.neotoma.series.projection import (
+        build_neotoma_candidate_series,
+    )
     from bijux_pollenomics.collection.sources.neotoma.relational import (
         build_neotoma_relational_snapshot,
     )
@@ -339,11 +376,31 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
     (raw.parent / "neotoma_selected_download_dispositions.json").write_text(
         json.dumps(receipt)
     )
+    boundaries = {
+        "Sweden": {
+            "features": [
+                {
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [[14, 59], [16, 59], [16, 61], [14, 61], [14, 59]]
+                        ],
+                    }
+                }
+            ]
+        }
+    }
+    decisions = build_neotoma_site_country_decisions(
+        raw_rows,
+        boundaries,
+        boundary_artifact_digest="sha256:fixture",
+        boundary_version="fixture",
+    )
     snapshot = build_neotoma_relational_snapshot(
         raw_rows,
         source_snapshot_id=source_id,
         build_id="owner-fixture",
-        country_by_site_id=dict.fromkeys(range(1, 10), "SE"),
+        country_by_site_id=decisions,
     )
     normalized = tmp_path / "marked-normalized"
     materialize_neotoma_relational_snapshot(normalized, snapshot, rows_per_part=3)
@@ -353,6 +410,26 @@ def test_marked_archive_quarantine_blocks_only_owned_samples(tmp_path):
     assert report["selected_source_owner_evidence"]["quarantined_datasets"] == 1
     samples = {row["sample_id"]: row for row in report["sample_decisions"]}
     assert len(samples) == 9
+    assert report["country_denominators"]["SE"]["samples"] == 9
+    assert samples["neotoma:sample:100"]["country_code"] == "SE"
+    rejected = assess_neotoma_lra_frontier(evidence, ["neotoma:sample:100"]).as_dict()
+    assert rejected["selected_denominators"]["samples"] == 1
+    assert rejected["selected_denominators"]["count_candidate_observations"] == 0
+    assert rejected["selected_denominators"]["candidate_source_variables"] == 0
+    assert (
+        rejected["selected_denominators"][
+            "samples_with_count_and_comparable_age_claims"
+        ]
+        == 0
+    )
+    rejected_series = build_neotoma_candidate_series(
+        evidence, ["neotoma:sample:100"]
+    ).as_dict()["series"][0]
+    assert rejected_series["pollen_labelled_count_candidates"] == 0
+    assert rejected_series["candidate_exact_source_units"] == []
+    assert "selected_source_owner_not_accepted" in rejected_series["lra_reason_codes"]
+    good = assess_neotoma_lra_frontier(evidence, ["neotoma:sample:200"]).as_dict()
+    assert good["selected_denominators"]["count_candidate_observations"] > 0
     assert (
         "selected_source_owner_not_accepted"
         in samples["neotoma:sample:100"]["reason_codes"]
