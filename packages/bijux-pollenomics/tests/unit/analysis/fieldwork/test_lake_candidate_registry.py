@@ -304,3 +304,79 @@ def test_missing_name_and_id_still_block_nearest_match(tmp_path: Path) -> None:
     assert review["owner_reconciliation"]["unresolved_pollen_count"] == 1
     assert "private-uuid" not in json.dumps(review)
     assert "private-pollen" not in json.dumps(review)
+
+
+def test_distinct_symmetric_and_nearly_equidistant_centres(tmp_path: Path) -> None:
+    def feature(identity: str, longitude: float) -> dict[str, object]:
+        result = _lake_feature(
+            lake_id=identity,
+            name=identity,
+            longitude=longitude,
+            latitude=0.0,
+            area_km2=1,
+        )
+        result["geometry"] = {"type": "Point", "coordinates": [longitude, 0.0]}
+        return result
+
+    (tmp_path / "pollen.json").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {"type": "Point", "coordinates": [0.0, 0.0]},
+                        "properties": {
+                            "country": "Sweden",
+                            "layer_key": "test",
+                            "record_id": "p1",
+                        },
+                    }
+                ],
+            }
+        )
+    )
+    for offset, expected_count in ((0.0, 0), (1e-12, 0), (1e-6, 1)):
+        rows = [feature("west", -0.01), feature("east", 0.01 + offset)]
+        for ordered in (rows, rows[::-1]):
+            (tmp_path / "svar.json").write_text(
+                json.dumps({"type": "FeatureCollection", "features": ordered})
+            )
+            registry, review = build_sweden_lake_candidate_registry(
+                svar_geojson_path=tmp_path / "svar.json",
+                pollen_geojson_paths=[tmp_path / "pollen.json"],
+                generated_on="2026-01-01",
+                named_targets=[],
+            )
+            assert len(registry["features"]) == expected_count
+            assert (
+                review["owner_reconciliation"]["unresolved_pollen_count"]
+                == 1 - expected_count
+            )
+
+
+def test_tie_margin_brackets_floating_point_distance_difference() -> None:
+    from bijux_pollenomics.analysis.fieldwork.candidate_registry import (
+        _match_pollen_points,
+    )
+
+    def lake(identity: str, longitude: float):
+        return {
+            "lake_id": identity,
+            "name_key": identity,
+            "latitude": 0.0,
+            "longitude": longitude,
+            "source_geometry_type": "Point",
+            "feature": {},
+            "properties": {},
+        }
+
+    point = {"latitude": 0.0, "longitude": 0.0, "source_record": "p"}
+    for delta, unresolved_expected in ((0.0, True), (1e-12, True), (1e-9, False)):
+        rows = [lake("west", -0.01), lake("east", 0.01 + delta)]
+        for ordered in (rows, rows[::-1]):
+            matches, unresolved = _match_pollen_points(
+                ordered, [point], {"east", "west"}
+            )
+            assert bool(unresolved) is unresolved_expected
+            assert bool(matches) is not unresolved_expected

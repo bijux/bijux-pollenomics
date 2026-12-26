@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 import json
+import math
 from pathlib import Path
 from typing import TypedDict
 
@@ -32,6 +33,8 @@ SOUTHERN_SWEDEN_LAKE_REVIEW_TARGETS = (
 )
 _TARGET_REGISTRY_ALIASES = {"bjaresjosjon": ("bjaresjo",)}
 _MAX_POLLEN_MATCH_DISTANCE_KM = 2.5
+# One micrometre is a conservative computational tie margin, not site accuracy.
+_DISTANCE_TIE_MARGIN_KM = 1e-9
 _SAMPLING_MISSING_INPUTS = (
     "bathymetry and basin depth",
     "sediment preservation and prior coring history",
@@ -305,7 +308,13 @@ def _match_pollen_points(
             for lake in lake_rows
         ]
         distance = min(distance for distance, _ in distances)
-        nearest = [lake for value, lake in distances if value == distance]
+        nearest = [
+            lake
+            for value, lake in distances
+            if math.isclose(
+                value, distance, rel_tol=0.0, abs_tol=_DISTANCE_TIE_MARGIN_KM
+            )
+        ]
         if len(nearest) != 1 or nearest[0]["lake_id"] not in qualified_ids:
             if distance <= _MAX_POLLEN_MATCH_DISTANCE_KM:
                 unresolved.append(point["source_record"])
