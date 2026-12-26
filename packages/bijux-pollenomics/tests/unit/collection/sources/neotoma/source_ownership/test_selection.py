@@ -170,3 +170,48 @@ def test_non_pollen_inventory_and_matching_download_are_not_admitted():
     assert (
         reconcile_selected_downloads([inventory], [row])[0]["status"] == "quarantined"
     )
+
+
+def test_disposition_receipt_is_recomputed_and_rejects_changed_source(
+    tmp_path, monkeypatch
+):
+    import json
+    from bijux_pollenomics.collection.sources.neotoma import collection
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        verify_selected_download_receipt,
+    )
+    from tests.support.neotoma import country_boundaries
+
+    inventory = [_inventory(), _inventory(202, 21, 302)]
+    downloads = [_download(), _download(202, 22, 302)]
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_download_rows", lambda ids: downloads
+    )
+    out = tmp_path / "neotoma"
+    collection.collect_neotoma_data(out, country_boundaries(), (0, 0, 5, 5))
+    raw = out / "raw"
+    selected = (raw / "neotoma_pollen_dataset_inventory.json").read_bytes()
+    manifest = (raw / "neotoma_pollen_dataset_downloads/manifest.json").read_bytes()
+    receipt = (raw / "neotoma_selected_download_dispositions.json").read_bytes()
+    assert (
+        verify_selected_download_receipt(selected, manifest, receipt, downloads)[
+            "accepted_download_count"
+        ]
+        == 1
+    )
+    changed = deepcopy(downloads)
+    changed[1]["site"]["siteid"] = 21
+    with pytest.raises(ValueError, match="disposition differs"):
+        verify_selected_download_receipt(selected, manifest, receipt, changed)
+    false_receipt = json.loads(receipt)
+    false_receipt["accepted_download_count"] = 2
+    with pytest.raises(ValueError, match="disposition differs"):
+        verify_selected_download_receipt(
+            selected, manifest, json.dumps(false_receipt).encode(), downloads
+        )
