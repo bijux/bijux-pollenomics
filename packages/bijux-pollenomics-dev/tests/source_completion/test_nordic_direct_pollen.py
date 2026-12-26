@@ -1,11 +1,14 @@
 """Tests for source-coordinate handling in the Nordic pollen study."""
 
+import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
 from bijux_pollenomics_dev.source_completion.nordic_direct_pollen import (
     _is_direct_pollen_count,
+    _prepared_relational_file_pins,
     _screened_age_selection,
     _select_comparable_age,
     _site_coordinate,
@@ -211,3 +214,26 @@ def test_screen_owned_age_selection_preserves_foreign_and_refusal_dispositions()
     assert refusal["reason"] == "malformed_source_chronology_default"
     with pytest.raises(ValueError, match="Screen-owned"):
         _screened_age_selection("sample:1", [first], ["missing"], model, frozenset())
+
+
+def test_prepared_scoring_requires_chronology_and_conflict_source_pins(
+    tmp_path: Path,
+) -> None:
+    names = ("samples", "age_claims", "observations", "chronologies", "conflicts")
+    pins = {}
+    for name in names:
+        path = tmp_path / f"{name}.json"
+        path.write_bytes(name.encode())
+        pins[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest = {
+        "surfaces": {name: {"parts": [{"path": f"{name}.json"}]} for name in names}
+    }
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest))
+    pins["manifest.json"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    assert _prepared_relational_file_pins(tmp_path, pins) == pins
+    for name in ("chronologies", "conflicts"):
+        incomplete = dict(pins)
+        incomplete.pop(f"{name}.json")
+        with pytest.raises(ValueError, match="omit a scoring surface"):
+            _prepared_relational_file_pins(tmp_path, incomplete)

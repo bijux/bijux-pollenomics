@@ -145,7 +145,13 @@ def _prepared_relational_file_pins(
     manifest = json.loads(manifest_body)
     required = {
         part["path"]
-        for name in ("samples", "age_claims", "observations")
+        for name in (
+            "samples",
+            "age_claims",
+            "observations",
+            "chronologies",
+            "conflicts",
+        )
         for part in manifest["surfaces"][name]["parts"]
     }
     if not required.issubset(pins):
