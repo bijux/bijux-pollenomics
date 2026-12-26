@@ -1,4 +1,4 @@
-"""The broader register and assigned Swedish screen remain separate frames."""
+"""The broader register and assigned Swedish screen remain source-bound frames."""
 
 from hashlib import sha256
 import json
@@ -14,31 +14,89 @@ from bijux_pollenomics_dev.source_completion.swedish_age_recovery.source import 
 )
 
 
-def sample(identity, country):
-    return {
-        "entity_kind": "sample",
-        "sample_id": identity,
-        "site_id": "site",
-        "collection_unit_id": "unit",
-        "dataset_id": "dataset",
-        "country_code": country,
-        "screen_status": "refused",
-        "lra_admission_status": "refused",
-        "reason_codes": ["no_sample_owned_comparable_typed_age"],
-        "owned_comparable_age_claim_ids": [],
+def entity(kind, identity, country):
+    site = "site-" + country
+    unit = "unit-" + country
+    dataset = "dataset-" + country
+    row = {"entity_kind": kind, "site_id": site, "country_code": country}
+    if kind == "site":
+        row.update(
+            source_site_id=identity,
+            source_name="Site " + country,
+            source_geopolitical=[],
+            country_decision_method=None,
+            country_decision_status=None,
+            country_ambiguity_reason=None,
+            boundary_version=None,
+        )
+    if kind in {"collection_unit", "dataset", "sample"}:
+        row["collection_unit_id"] = unit
+    if kind in {"dataset", "sample"}:
+        row.update(dataset_id=dataset, source_owner_disposition="accepted")
+    if kind == "sample":
+        row.update(
+            sample_id="sample-" + country,
+            screen_status="refused",
+            lra_admission_status="refused",
+            reason_codes=["no_sample_owned_comparable_typed_age"],
+            owned_comparable_age_claim_ids=[],
+        )
+    return row
+
+
+class SourceRow:
+    def __init__(self, row):
+        self.row = row
+
+    def payload(self):
+        return self.row
+
+
+class Evidence:
+    selected_owner_statuses = (
+        ("dataset-SE", "accepted"),
+        ("dataset-UNASSIGNED", "accepted"),
+    )
+
+    def __init__(self, rows):
+        self.source = rows
+
+    def rows(self, surface):
+        return [SourceRow(row) for row in self.source[surface]]
+
+    def assert_unchanged(self):
+        return None
+
+
+def test_register_binding_reconciles_all_selected_source_members(tmp_path, monkeypatch):
+    rows = [
+        entity(kind, identity, country)
+        for country, identity in [("SE", 1), ("UNASSIGNED", 2)]
+        for kind in ("site", "collection_unit", "dataset", "sample")
+    ]
+    source_rows = {
+        name: [] for name in ("sites", "collection_units", "datasets", "samples")
     }
-
-
-def test_register_binding_reconciles_screen_and_discloses_other_members(
-    tmp_path, monkeypatch
-):
-    assigned = sample("s", "SE")
-    site = {"entity_kind": "site", "site_id": "site", "source_name": "Source site"}
+    for row in rows:
+        native = dict(row)
+        if row["entity_kind"] == "site":
+            native["source_payload"] = {"sitename": row["source_name"]}
+        source_rows[
+            {
+                "site": "sites",
+                "collection_unit": "collection_units",
+                "dataset": "datasets",
+                "sample": "samples",
+            }[row["entity_kind"]]
+        ].append(native)
+    screen = tuple(row for row in rows if row["entity_kind"] == "sample")
+    assigned = tuple(row for row in screen if row["country_code"] == "SE")
     captured = CapturedRecoveryReview(
         ChronologyRecoveryReview((), (), {}),
         (),
-        (assigned,),
-        {"site": "Source site"},
+        assigned,
+        screen,
+        {"site-SE": "Site SE"},
         (),
         (),
         (),
@@ -48,7 +106,7 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
         "screen",
         "legacy_unverified",
         0,
-        None,
+        Evidence(source_rows),
     )
     provenance = {
         "source_snapshot": "snapshot",
@@ -63,13 +121,11 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
 
     class Table:
         schema = Schema()
-        rows = [site, assigned, sample("u", "UNASSIGNED")]
 
         def to_pylist(self):
-            return self.rows
+            return rows
 
-    table = Table()
-    monkeypatch.setattr(register, "_load_register", lambda _: table)
+    monkeypatch.setattr(register, "_load_register", lambda _: Table())
     path = tmp_path / "register.parquet"
     path.write_bytes(b"register")
     digest = sha256(b"register").hexdigest()
@@ -81,19 +137,26 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
     ) == (2, 1, 1)
     with pytest.raises(ValueError, match="expected identity"):
         register.bind_register(captured, path, "0" * 64)
-    table.rows = [{**site, "source_name": "Wrong"}, assigned]
-    with pytest.raises(ValueError, match="site name differs"):
+    other_sample = next(
+        row for row in rows if row.get("sample_id") == "sample-UNASSIGNED"
+    )
+    other_sample["dataset_id"] = "foreign"
+    with pytest.raises(ValueError, match="source owner differs"):
         register.bind_register(captured, path, digest)
-    table.rows = [site, {**assigned, "dataset_id": "foreign"}]
-    with pytest.raises(ValueError, match="screen or owner"):
+    other_sample["dataset_id"] = "dataset-UNASSIGNED"
+    rows.remove(other_sample)
+    with pytest.raises(ValueError, match="sample source roster differs"):
         register.bind_register(captured, path, digest)
-    table.rows = [site, sample("other", "SE")]
-    with pytest.raises(ValueError, match="rosters differ"):
+    rows.append(other_sample)
+    site = next(
+        row
+        for row in rows
+        if row.get("site_id") == "site-SE" and row["entity_kind"] == "site"
+    )
+    site["source_name"] = "Wrong"
+    with pytest.raises(ValueError, match="site differs"):
         register.bind_register(captured, path, digest)
-    table.rows = [site, assigned, assigned]
-    with pytest.raises(ValueError, match="rosters differ"):
-        register.bind_register(captured, path, digest)
-    table.rows = [site, assigned]
+    site["source_name"] = "Site SE"
     provenance["screen_sha256"] = "different"
     Schema.metadata = {b"bijux.source_register": json.dumps(provenance).encode()}
     with pytest.raises(ValueError, match="provenance differs"):

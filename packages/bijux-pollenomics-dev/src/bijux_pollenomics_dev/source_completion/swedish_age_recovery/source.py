@@ -34,6 +34,7 @@ class CapturedRecoveryReview:
     review: ChronologyRecoveryReview
     unit_evidence: tuple[dict[str, Any], ...]
     assigned_screen: tuple[dict[str, Any], ...]
+    source_screen: tuple[dict[str, Any], ...]
     site_names: dict[str, str | None]
     age_claims: tuple[dict[str, Any], ...]
     chronology_evidence: tuple[dict[str, Any], ...]
@@ -220,6 +221,7 @@ def capture_source_review(
         result,
         unit_evidence,
         assigned_screen,
+        tuple(retained["sample_decisions"]),
         site_names,
         tuple(row for row in age_claims if row.get("subject_id") in withheld),
         chronology_evidence,

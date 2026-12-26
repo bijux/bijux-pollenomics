@@ -36,6 +36,103 @@ def _load_register(raw: bytes) -> Any:
     return table
 
 
+def _bind_source_roster(
+    captured: CapturedRecoveryReview, rows: list[dict[str, Any]]
+) -> None:
+    """Check every selected site's native child membership, including unassigned rows.
+
+    This checks the supplied register's selected sites, not whether its captured
+    query is a complete source inventory. Query completeness remains governed by
+    the register's own source capture and its independently supplied digest.
+    """
+    evidence = captured.source_evidence
+    keys = {
+        "site": "site_id",
+        "collection_unit": "collection_unit_id",
+        "dataset": "dataset_id",
+        "sample": "sample_id",
+    }
+    source_surfaces = {
+        "site": "sites",
+        "collection_unit": "collection_units",
+        "dataset": "datasets",
+        "sample": "samples",
+    }
+    selected: dict[str, dict[str, dict[str, Any]]] = {}
+    native: dict[str, dict[str, dict[str, Any]]] = {}
+    for kind, key in keys.items():
+        subset = [row for row in rows if row["entity_kind"] == kind]
+        selected[kind] = {row[key]: row for row in subset}
+        if len(selected[kind]) != len(subset):
+            raise ValueError("Register source identity repeats")
+        source_rows = [
+            source.payload() for source in evidence.rows(source_surfaces[kind])
+        ]
+        native[kind] = {row[key]: row for row in source_rows}
+        if len(native[kind]) != len(source_rows):
+            raise ValueError("Native source identity repeats")
+    site_ids = set(selected["site"])
+    if not site_ids <= native["site"].keys():
+        raise ValueError("Register site is absent from source")
+    for site_id, row in selected["site"].items():
+        actual = native["site"][site_id]
+        payload = actual.get("source_payload")
+        if (
+            not isinstance(payload, dict)
+            or row.get("source_name") != payload.get("sitename")
+            or any(
+                row.get(field) != actual.get(field)
+                for field in (
+                    "source_site_id",
+                    "country_code",
+                    "source_geopolitical",
+                    "country_decision_method",
+                    "country_decision_status",
+                    "country_ambiguity_reason",
+                    "boundary_version",
+                )
+            )
+        ):
+            raise ValueError("Register site differs from source owner")
+    for kind in keys:
+        if kind == "site":
+            continue
+        expected = {
+            identity: row
+            for identity, row in native[kind].items()
+            if row.get("site_id") in site_ids
+        }
+        if expected.keys() != selected[kind].keys():
+            raise ValueError(f"Register {kind} source roster differs")
+        fields = {
+            "collection_unit": ("site_id", "country_code"),
+            "dataset": ("site_id", "collection_unit_id", "country_code"),
+            "sample": ("site_id", "collection_unit_id", "dataset_id", "country_code"),
+        }[kind]
+        for identity, row in selected[kind].items():
+            if any(row.get(field) != expected[identity].get(field) for field in fields):
+                raise ValueError(f"Register {kind} source owner differs")
+            if kind in {"dataset", "sample"}:
+                expected_owner = dict(evidence.selected_owner_statuses).get(
+                    row["dataset_id"], "unverified"
+                )
+                if row.get("source_owner_disposition") != expected_owner:
+                    raise ValueError("Register dataset owner disposition differs")
+    screen = {row["sample_id"]: row for row in captured.source_screen}
+    for sample_id, row in selected["sample"].items():
+        decision = screen.get(sample_id)
+        if decision is None or any(
+            row.get(field) != decision.get(field)
+            for field in (
+                "screen_status",
+                "lra_admission_status",
+                "reason_codes",
+                "owned_comparable_age_claim_ids",
+            )
+        ):
+            raise ValueError("Register sample screen differs")
+
+
 def bind_register(
     captured: CapturedRecoveryReview, path: Path, expected_sha256: str
 ) -> RegisterBinding:
@@ -65,6 +162,8 @@ def bind_register(
     ):
         raise ValueError("Register provenance differs from screen source authority")
     rows = table.to_pylist()
+    captured.source_evidence.assert_unchanged()
+    _bind_source_roster(captured, rows)
     sites = {row["site_id"]: row for row in rows if row["entity_kind"] == "site"}
     if any(
         site_id not in sites or sites[site_id]["source_name"] != name
@@ -95,6 +194,7 @@ def bind_register(
     for sample_id, row in assigned.items():
         if any(row[field] != screen[sample_id].get(field) for field in fields):
             raise ValueError("Register sample screen or owner differs")
+    captured.source_evidence.assert_unchanged()
     if read_regular_file(path, max_bytes=128 * 1024 * 1024) != raw:
         raise ValueError("Register changed during source review")
     return RegisterBinding(
