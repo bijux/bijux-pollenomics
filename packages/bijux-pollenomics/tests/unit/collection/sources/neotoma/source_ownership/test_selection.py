@@ -997,6 +997,17 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
             lineage_path=lineage_path,
         )
 
+    stripped = deepcopy(lineage)
+    del stripped["input_artifacts"]["selected_source_owner"]
+    lineage_path.write_text(json.dumps(stripped))
+    with pytest.raises(ValueError, match="lineage selected source owner"):
+        build_neotoma_refresh_baseline(
+            raw_archive_root=raw,
+            relational_root=normalized,
+            compact_geojson_path=collection_report.normalized_geojson_path,
+            lineage_path=lineage_path,
+        )
+
     missing = build_neotoma_compact_lineage(
         compact_geojson_path=collection_report.normalized_geojson_path,
         relational_root=normalized,

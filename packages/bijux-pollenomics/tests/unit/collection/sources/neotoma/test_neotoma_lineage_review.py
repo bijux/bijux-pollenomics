@@ -385,6 +385,20 @@ def test_compact_lineage_refuses_missing_site_without_exact_governed_exclusion(
     ]
 
 
+def test_legacy_archive_lineage_cannot_drop_owner_authority(tmp_path: Path) -> None:
+    raw_root, relational_root, compact_path, lineage_path = _fixture(tmp_path)
+    lineage = json.loads(lineage_path.read_text(encoding="utf-8"))
+    del lineage["input_artifacts"]["selected_source_owner"]
+    lineage_path.write_text(json.dumps(lineage), encoding="utf-8")
+    with pytest.raises(ValueError, match="lineage selected source owner"):
+        build_neotoma_refresh_baseline(
+            raw_archive_root=raw_root,
+            relational_root=relational_root,
+            compact_geojson_path=compact_path,
+            lineage_path=lineage_path,
+        )
+
+
 def test_refresh_baseline_is_immutable_and_fixed_point_is_zero_diff(
     tmp_path: Path,
 ) -> None:
