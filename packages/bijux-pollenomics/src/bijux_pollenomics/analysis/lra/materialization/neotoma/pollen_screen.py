@@ -10,14 +10,9 @@ import math
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import digest
-from bijux_pollenomics.collection.sources.neotoma.relational.projection.observations import (
-    _detection_status,
-)
 from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
-    unit_family,
     variable_id,
 )
-from bijux_pollenomics.core.text import clean_optional_text
 from bijux_pollenomics.evidence.sources.neotoma.contract import COUNTRY_CODES
 
 from ..counts import assess_nonnegative_integer
@@ -53,7 +48,6 @@ def _check_observation_identity(row: dict[str, Any], seen: set[str]) -> None:
         raise ValueError("Invalid source observation sample identity")
     if not isinstance(identity, str) or not isinstance(payload, dict):
         raise ValueError("Invalid source observation identity")
-    text_unit = clean_optional_text(payload.get("units"))
     expected_fields = {
         "source_taxon_id": payload.get("taxonid"),
         "source_reported_name": payload.get("variablename"),
@@ -61,13 +55,8 @@ def _check_observation_identity(row: dict[str, Any], seen: set[str]) -> None:
         "source_element_type": payload.get("elementtype"),
         "source_ecological_group": payload.get("ecologicalgroup"),
         "source_taxon_group": payload.get("taxongroup"),
-        "source_unit": payload.get("units"),
-        "source_value": payload.get("value"),
         "source_context": payload.get("context"),
         "variable_id": variable_id(payload),
-        "unit_family": unit_family(text_unit),
-        "aggregation_key": f"neotoma:exact-unit:{text_unit}" if text_unit else None,
-        "detection_status": _detection_status(payload),
         "source_denominator": None,
         "denominator_status": "not_provided_by_source",
     }
@@ -122,6 +111,7 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         evidence, accounting.indexes["samples"]
     )
     actual_swedish: Counter[tuple[str, str]] = Counter()
+    selected_observation_ids: set[str] = set()
     projected_totals: Counter[tuple[str, str]] = Counter()
     for source in accounting.indexes["samples"].values():
         country = source.payload()["country_code"]
@@ -144,9 +134,11 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
         country = str(observation["country_code"])
         if country in {"SE", "UNASSIGNED"}:
             actual_swedish[(sample_id, digest(observation["source_payload"]))] += 1
+            selected_observation_ids.add(observation["observation_id"])
             projected_totals[(country, "observation_rows")] += 1
-            count, _ = assess_nonnegative_integer(observation["source_value"])
-            if observation["source_unit"] == "NISP" and count is not None:
+            native = observation["source_payload"]
+            count, _ = assess_nonnegative_integer(native.get("value"))
+            if native.get("units") == "NISP" and count is not None:
                 projected_totals[(country, "NISP_integer_rows")] += 1
                 projected_totals[(country, "NISP_integer_sum")] += count
         sample_counts = by_sample[sample_id]
@@ -174,6 +166,13 @@ def assess_neotoma_pollen_screen(evidence: NeotomaEvidence) -> NeotomaPollenScre
 
     if actual_swedish != expected_swedish:
         raise ValueError("Swedish source observation occurrences differ")
+    expected_ids = {
+        f"neotoma:observation:{sample_id.removeprefix('neotoma:sample:')}:{payload_digest[:20]}:{ordinal}"
+        for (sample_id, payload_digest), multiplicity in expected_swedish.items()
+        for ordinal in range(1, multiplicity + 1)
+    }
+    if selected_observation_ids != expected_ids:
+        raise ValueError("Swedish source observation ordinals differ")
     if projected_totals != native_totals:
         raise ValueError("Swedish source row, sample or NISP count totals differ")
 

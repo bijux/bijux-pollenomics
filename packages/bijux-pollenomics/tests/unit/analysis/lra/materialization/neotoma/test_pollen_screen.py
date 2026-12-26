@@ -112,9 +112,6 @@ def test_screen_refuses_duplicate_or_reassigned_source_occurrence(
 @pytest.mark.parametrize(
     ("field", "changed"),
     [
-        ("source_unit", "%"),
-        ("unit_family", "percent"),
-        ("source_value", 999),
         ("source_element", "stomata"),
         ("source_taxon_id", True),
         ("variable_id", "neotoma:variable:999"),
@@ -141,6 +138,75 @@ def test_screen_refuses_projection_changed_without_native_payload(
 
     monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
     with pytest.raises(ValueError, match="projection differs"):
+        assess_neotoma_pollen_screen(evidence)
+
+
+@pytest.mark.parametrize(
+    ("field", "changed", "reason"),
+    [
+        ("source_unit", "%", "inconsistent_source_projection"),
+        ("source_value", 999, "inconsistent_source_projection"),
+        ("unit_family", "percent", "inconsistent_unit_family"),
+    ],
+)
+def test_screen_retains_count_projection_refusal_reason(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    changed: object,
+    reason: str,
+) -> None:
+    from bijux_pollenomics.analysis.lra.materialization.counts import assess_count
+
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    original_rows = NeotomaEvidence.rows
+
+    def altered_rows(self: NeotomaEvidence, surface: str) -> Iterator[SourceRow]:
+        altered = False
+        for source in original_rows(self, surface):
+            row = source.payload()
+            if (
+                surface == "observations"
+                and not altered
+                and assess_count(row).reason is None
+            ):
+                altered = True
+                row[field] = changed
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+            else:
+                yield source
+
+    monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
+    result = assess_neotoma_pollen_screen(evidence).as_dict()
+    assert (
+        result["screen_denominators"]["count_refusal_reason_occurrences"][reason] == 1
+    )
+    assert result["screen_denominators"]["count_candidate_observations"] == 17
+
+
+def test_screen_refuses_missing_native_occurrence_ordinal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, normalized = authorities(tmp_path)
+    evidence = read_neotoma_evidence(raw, normalized)
+    original_rows = NeotomaEvidence.rows
+
+    def altered_rows(self: NeotomaEvidence, surface: str) -> Iterator[SourceRow]:
+        for index, source in enumerate(original_rows(self, surface)):
+            if surface == "observations" and index == 0:
+                row = source.payload()
+                row["observation_id"] = row["observation_id"].rsplit(":", 1)[0] + ":999"
+                yield SourceRow(
+                    source.surface, source.path, source.row_index, canonical_bytes(row)
+                )
+            else:
+                yield source
+
+    monkeypatch.setattr(NeotomaEvidence, "rows", altered_rows)
+    with pytest.raises(ValueError, match="ordinals differ"):
         assess_neotoma_pollen_screen(evidence)
 
 
