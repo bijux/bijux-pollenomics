@@ -1,0 +1,103 @@
+{
+  "display_rule": "six decimals, nearest with exact ties toward positive infinity",
+  "limitations": {
+    "ensemble_sampling": "unavailable for this displayed comparison",
+    "model_scenarios": "unweighted and not probabilities",
+    "rounding": "exact rational display intervals; not source measurement uncertainty",
+    "scientific_model": "unquantified; no probabilistic interval is claimed",
+    "upstream_numerical": "unquantified: source and binary64 weighted computation are not certified by this record"
+  },
+  "physical_domain": "every endpoint rounding interval must lie wholly within 0 <= cereal <= open land <= 100 percent; ambiguous boundary cases are refused",
+  "result_class": "fixed-recent southern represented-cell modeled cover comparison",
+  "rounding": {
+    "display": {
+      "al_change_pp": "-3.117853",
+      "noncereal_change_pp": "-8.197804",
+      "ol_change_pp": "-11.315657",
+      "older_al_percent": "6.062496",
+      "older_ol_percent": "60.833790",
+      "younger_al_percent": "2.944643",
+      "younger_ol_percent": "49.518133"
+    },
+    "feasible_residual_range": {
+      "lower": "-16395609/2000000",
+      "lower_inclusive": true,
+      "upper": "-16395607/2000000",
+      "upper_inclusive": false
+    },
+    "intervals": {
+      "al_change_pp": {
+        "lower_inclusive": "-6235707/2000000",
+        "upper_exclusive": "-1247141/400000"
+      },
+      "noncereal_change_pp": {
+        "lower_inclusive": "-16395609/2000000",
+        "upper_exclusive": "-16395607/2000000"
+      },
+      "ol_change_pp": {
+        "lower_inclusive": "-4526263/400000",
+        "upper_exclusive": "-22631313/2000000"
+      },
+      "older_al_percent": {
+        "lower_inclusive": "12124991/2000000",
+        "upper_exclusive": "12124993/2000000"
+      },
+      "older_ol_percent": {
+        "lower_inclusive": "121667579/2000000",
+        "upper_exclusive": "121667581/2000000"
+      },
+      "younger_al_percent": {
+        "lower_inclusive": "1177857/400000",
+        "upper_exclusive": "5889287/2000000"
+      },
+      "younger_ol_percent": {
+        "lower_inclusive": "19807253/400000",
+        "upper_exclusive": "99036267/2000000"
+      }
+    },
+    "witness": {
+      "al_change_pp": "-3117853/1000000",
+      "noncereal_change_pp": "-2049451/250000",
+      "ol_change_pp": "-11315657/1000000",
+      "older_al_percent": "189453/31250",
+      "older_ol_percent": "6083379/100000",
+      "younger_al_percent": "2944643/1000000",
+      "younger_ol_percent": "49518133/1000000"
+    }
+  },
+  "schema": "swedish-component-precision.v1",
+  "source": {
+    "grid_ids": [
+      "779",
+      "829",
+      "830",
+      "831",
+      "832",
+      "878",
+      "880",
+      "882"
+    ],
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "producer_sha256": "252f8949383da4f266d554af270328728917b6f6a0cbe9ebb2c905552c03dfc5",
+    "receipt_sha256": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5",
+    "source_doi": "10.1594/PANGAEA.937075",
+    "source_revision": {
+      "kind": "git_blob",
+      "object_id": "683a11cca21a6bf4d4d29cdf5b11b180804747a5",
+      "path": "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    },
+    "table": "reports/science/swedish-landscape-history/component-change/component-change.csv",
+    "table_sha256": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
+    "windows_bp": [
+      [
+        100,
+        350
+      ],
+      [
+        0,
+        100
+      ]
+    ]
+  },
+  "unit": "percentage points for changes; percent for endpoint cover"
+}

@@ -1,6 +1,14 @@
 # Recent modeled open-land components
 
-[Component table](component-change.csv) · [Figure](diverging-bars.svg) · [Source and calculation receipt](receipt.json)
+[Component table](component-change.csv) · [Figure](diverging-bars.svg) · [Source and calculation receipt](receipt.json) · [Precision and limitations](precision.json)
+
+The [precision inventory](precision-inventory.json) accounts for every row of
+the component table. It checks a proposed six-decimal rendering; it does not
+assert that every figure uses that rendering. Of 44 rows, 31 admit a common
+rounding witness, 10 are not certified because their display intervals cross
+the assumed physical boundary, and three lack source support. The upstream
+numerical error and scientific uncertainty remain unquantified. These records
+cover this component table only, not every Swedish published result.
 
 These calculations compare published LandClim II REVEALS estimates for
 0–100 BP with 100–350 BP. They use the same matched Swedish-centred cells and
@@ -15,6 +23,31 @@ non-cereal remainder by **8.197804**. The cereal decrease comprises **3.020270**
 points of rye and **0.097583** of the other cereal type. Removing cell 779 or
 878 separately reverses the sign of the smaller other-cereal change. This is a
 leave-one-cell sensitivity, not a recommendation to discard either cell.
+
+The [precision record](precision.json) covers this eight-cell summary only.
+It records the older and younger open-land and cereal endpoint displays and the
+three displayed changes to six decimal places. Exact rational intervals use
+round-to-nearest with ties toward positive infinity. The reported residual range
+is jointly feasible with both endpoints and both changes, and an exact common
+witness is included. The checker admits only endpoint rounding intervals wholly
+within 0 ≤ cereal ≤ open land ≤ 100%; it refuses ambiguous boundary-crossing
+intervals, even when a narrower feasible subset may exist. This is a constraint
+on the displays, not a scientific
+confidence interval. The source precision, upstream binary64 numerical error,
+sampling uncertainty and model uncertainty are not established by this record.
+In particular, the six decimal places are not evidence for six-decimal ecological
+accuracy. This record does not certify the other table rows or the underlying
+physical model.
+
+Reproduce the precision record from the locked component table and receipt:
+
+```sh
+uv run python -m bijux_pollenomics_dev.landscape_history.landclim.component_precision \
+  --repository . --output artifacts/component-precision.json
+```
+
+The output path must not exist. A comparison against the retained record checks
+this finite display calculation; it does not independently validate the source.
 
 The retained cell-level rows include grid 829, where cereal cover decreases by
 about 16.19 points while open land decreases by about 15.08 points, leaving a
