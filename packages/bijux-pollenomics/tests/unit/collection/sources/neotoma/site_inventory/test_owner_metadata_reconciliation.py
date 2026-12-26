@@ -254,3 +254,20 @@ def test_opaque_and_native_owner_tokens_do_not_alias():
     ]
     result = merge_neotoma_site_rows([row])
     assert len(result[0]["collectionunits"][0]["datasets"]) == 3
+
+
+@pytest.mark.parametrize("token", [0, -1, 1.5, "opaque"])
+def test_legacy_owner_tokens_remain_distinct_from_native_owners(token):
+    row = site()
+    row["collectionunits"][0]["datasets"] = [
+        {"datasetid": token},
+        {"datasetid": 1},
+    ]
+    assert len(merge_neotoma_site_rows([row])[0]["collectionunits"][0]["datasets"]) == 2
+
+
+@pytest.mark.parametrize("token", [True, float("nan"), float("inf"), float("-inf")])
+def test_ambiguous_or_nonfinite_owner_tokens_are_refused(token):
+    row = site(dataset_id=token)
+    with pytest.raises(ValueError):
+        merge_neotoma_site_rows([row])
