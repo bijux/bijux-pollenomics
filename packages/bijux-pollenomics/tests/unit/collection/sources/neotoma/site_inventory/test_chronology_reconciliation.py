@@ -130,3 +130,34 @@ def test_matching_flat_and_wrapped_chronology_preserve_same_identity() -> None:
     assert forward == merge_neotoma_site_rows([second, first])
     kept = forward[0]["collectionunits"][0]["datasets"][0]["chronologies"]
     assert len(kept) == 1
+
+
+@pytest.mark.parametrize("native_id", [True, False, 0, -1, 1.0, "12_3", "", None])
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_invalid_chronology_identity_is_unavailable(
+    native_id: object, wrapped: bool
+) -> None:
+    from bijux_pollenomics.collection.sources.neotoma.site_inventory.snapshots import (
+        build_neotoma_dataset_snapshot,
+    )
+    from bijux_pollenomics.collection.sources.neotoma.site_inventory.summaries import (
+        populate_neotoma_site_summary_fields,
+    )
+
+    payload = {"chronologyid": native_id}
+    row = site([{"chronology": payload} if wrapped else payload])
+    populate_neotoma_site_summary_fields(row)
+    assert row["chronology_count"] is None
+    assert (
+        build_neotoma_dataset_snapshot(row["collectionunits"][0]["datasets"][0])[
+            "chronology_count"
+        ]
+        is None
+    )
+
+
+def test_default_absent_from_complete_population_is_refused() -> None:
+    row = site([{"chronologyid": 5}])
+    row["collectionunits"][0]["datasets"][0]["defaultchronology"] = 7
+    with pytest.raises(ValueError, match="default chronology is absent"):
+        merge_neotoma_site_rows([row, deepcopy(row)])

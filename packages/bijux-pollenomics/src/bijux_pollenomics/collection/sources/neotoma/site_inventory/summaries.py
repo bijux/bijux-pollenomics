@@ -241,10 +241,11 @@ def count_neotoma_dataset_taxa(dataset: dict[str, object]) -> int | None:
 
 def chronology_key(chronology: dict[str, object]) -> str:
     """Build a stable identity key for one chronology payload."""
-    chronology_id = clean_optional_text(chronology.get("chronologyid"))
-    if chronology_id:
-        return chronology_id
-    nested = chronology.get("chronology")
-    if isinstance(nested, dict):
-        return clean_optional_text(nested.get("chronologyid"))
-    return ""
+    value = chronology.get("chronologyid")
+    if value is None:
+        nested = chronology.get("chronology")
+        value = nested.get("chronologyid") if isinstance(nested, dict) else None
+    try:
+        return str(positive_native_id(value, allow_decimal_text=True))
+    except ValueError:
+        return ""

@@ -271,6 +271,13 @@ def reconcile_dataset_chronologies(
             raise ValueError(f"{context}: invalid default chronology") from error
     if default_a != default_b:
         raise ValueError(f"{context}: default chronology selection conflict")
+    if (
+        isinstance(left, list)
+        and isinstance(right, list)
+        and default_a is not None
+        and default_a not in a
+    ):
+        raise ValueError(f"{context}: default chronology is absent from the population")
 
 
 def reconcile_dataset_samples(
