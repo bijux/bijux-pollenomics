@@ -12,3 +12,14 @@ NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
 PRIVATE_COUNT_PURPOSES = NATIVE_COUNT_DETAIL_PURPOSES | {
     "swedish-recent-age-cereal-review"
 }
+
+HISTORICAL_CHRONOLOGY_PURPOSES = frozenset(
+    {
+        "swedish-chronology-review",
+        "swedish-repeat-dataset-review",
+        OBSERVED_PROFILES,
+    }
+)
+CURRENT_CHRONOLOGY_PURPOSES = HISTORICAL_CHRONOLOGY_PURPOSES | {
+    "swedish-recent-age-cereal-review"
+}

@@ -37,6 +37,7 @@ from .neotoma_public import (
     _dataset_response,
     _same_native_value,
 )
+from .purposes import CURRENT_CHRONOLOGY_PURPOSES, HISTORICAL_CHRONOLOGY_PURPOSES
 
 _PURPOSE = "swedish-chronology-review"
 
@@ -142,11 +143,7 @@ def materialize_public_chronology(
     It excludes geography, unselected ages, public export, and scientific model
     selection; content hashes do not authenticate original acquisition.
     """
-    if purpose not in {
-        "swedish-chronology-review",
-        "swedish-repeat-dataset-review",
-        "swedish-recent-age-cereal-review",
-    }:
+    if purpose not in CURRENT_CHRONOLOGY_PURPOSES:
         raise ValueError("Chronology purpose is not supported")
     if not targets or any(
         type(k) is not int
@@ -346,7 +343,7 @@ def materialize_historical_chronology(
     Historical licence correspondence does not establish original acquisition,
     current availability, scientific model selection or public release.
     """
-    if purpose not in {"swedish-chronology-review", "swedish-repeat-dataset-review"}:
+    if purpose not in HISTORICAL_CHRONOLOGY_PURPOSES:
         raise ValueError("Historical chronology purpose is not supported")
     if not targets or any(
         type(identity) is not int
@@ -524,10 +521,7 @@ def materialize_selected_chronology(
             "source_or_public_capture_unavailable",
         }
     }
-    if fallback and purpose in {
-        "swedish-chronology-review",
-        "swedish-repeat-dataset-review",
-    }:
+    if fallback and purpose in HISTORICAL_CHRONOLOGY_PURPOSES:
         historical, historical_refusals = materialize_historical_chronology(
             evidence,
             fallback,

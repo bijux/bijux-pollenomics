@@ -247,16 +247,19 @@ def test_whitelist_preserves_missing_null_and_exact_owner(
         count_metadata(site, 2)
 
 
+@pytest.mark.parametrize(
+    "purpose", ["swedish-count-balance", "swedish-observed-site-profiles"]
+)
 @pytest.mark.parametrize("use", ["analysis", "derivative"])
 def test_new_current_count_denial_replaces_cached_allowance(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, use: str, purpose: str
 ) -> None:
-    evidence, access, _part = fixture(tmp_path, monkeypatch)
+    evidence, access, _part = fixture(tmp_path, monkeypatch, purpose=purpose)
     raw = (tmp_path / "1.json").read_bytes()
     identity = SourceIdentity("neotoma:dataset:1", "a" * 64, sha256(raw).hexdigest())
     denied = DecisionRecord(
         "deny-current",
-        UseRequest(identity, "counts", use, "swedish-count-balance"),
+        UseRequest(identity, "counts", use, purpose),
         "deny",
         "preparer",
         "reviewer",

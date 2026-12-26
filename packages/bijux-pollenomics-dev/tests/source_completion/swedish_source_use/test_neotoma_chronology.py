@@ -125,6 +125,16 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
     assert ("chronology", "derivative") in {
         (a.request.data_class, a.request.use) for a in joint[1].authorities
     }
+    observed, observed_refusals = module.materialize_public_chronology(
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        **args,
+        purpose="swedish-observed-site-profiles",
+    )
+    assert not observed_refusals
+    assert {a.request.purpose for a in observed[1].authorities} == {
+        "swedish-observed-site-profiles"
+    }
 
     changed = site(True)
     changed_body = encode({"status": "success", "data": [{"site": changed}]})
@@ -186,8 +196,11 @@ def test_selected_depth_and_analysis_unit_are_source_bound() -> None:
     assert not _same_native_value(a, b)
 
 
+@pytest.mark.parametrize(
+    "purpose", ["swedish-repeat-dataset-review", "swedish-observed-site-profiles"]
+)
 def test_historical_chronology_uses_exact_roster_and_respects_denial(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
 ) -> None:
     manifest_content = encode({"generated_on": "2025-01-01"})
     part = encode({"rows": [{"site": site()}]})
@@ -222,20 +235,18 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         cast(NeotomaEvidence, Evidence()),
         {1: (30,)},
         historical_records=tmp_path,
-        purpose="swedish-repeat-dataset-review",
+        purpose=purpose,
     )
     assert not refused
     assert set(result[1].value["sample_ages"]) == {"30"}
     assert "excluded-coordinates" not in str(result[1].value)
-    assert {a.request.purpose for a in result[1].authorities} == {
-        "swedish-repeat-dataset-review"
-    }
+    assert {a.request.purpose for a in result[1].authorities} == {purpose}
     source = SourceIdentity(
         "neotoma:dataset:1", "a" * 64, hashlib.sha256(part).hexdigest()
     )
     denial = DecisionRecord(
         "deny-age",
-        UseRequest(source, "chronology", "derivative", "swedish-repeat-dataset-review"),
+        UseRequest(source, "chronology", "derivative", purpose),
         "deny",
         "preparer",
         "reviewer",
@@ -246,7 +257,7 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         cast(NeotomaEvidence, Evidence()),
         {1: (30,)},
         historical_records=tmp_path,
-        purpose="swedish-repeat-dataset-review",
+        purpose=purpose,
         reviewer_records=(denial,),
     )
     assert not denied and why == {1: "review_decision_or_condition_refused"}
@@ -261,9 +272,7 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
     current_source = SourceIdentity("neotoma:dataset:1", "a" * 64, "c" * 64)
     current_denial = DecisionRecord(
         "deny-current-age",
-        UseRequest(
-            current_source, "chronology", "derivative", "swedish-repeat-dataset-review"
-        ),
+        UseRequest(current_source, "chronology", "derivative", purpose),
         "deny",
         "preparer",
         "reviewer",
@@ -278,7 +287,7 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
         public_responses={},
         historical_records=tmp_path,
-        purpose="swedish-repeat-dataset-review",
+        purpose=purpose,
         reviewer_records=(current_denial,),
     )
     assert not denied_fallback and fallback_reason == {
@@ -288,14 +297,14 @@ def test_historical_chronology_uses_exact_roster_and_respects_denial(
         cast(NeotomaEvidence, Evidence()),
         {2: (30,)},
         historical_records=tmp_path,
-        purpose="swedish-repeat-dataset-review",
+        purpose=purpose,
     )
     assert missing == {2: "historical_licence_or_source_unavailable"}
     _, missing_sample = module.materialize_historical_chronology(
         cast(NeotomaEvidence, Evidence()),
         {1: (999,)},
         historical_records=tmp_path,
-        purpose="swedish-repeat-dataset-review",
+        purpose=purpose,
     )
     assert missing_sample == {1: "historical_licence_or_source_invalid"}
     with pytest.raises(ValueError, match="purpose"):
