@@ -118,6 +118,12 @@ all occurrences of the ten consumed scalar fields as decoded native text and
 attributes. Absent elements, empty elements, nil attributes and numeric zero
 remain distinguishable. Raw XML retains lexical byte authority.
 
+Area and elevation are converted to binary floating-point values. A nonzero
+source value that would round to zero refuses replay, while true zero,
+representable subnormal values and missing values remain distinct. Other
+finite values may be rounded by the conversion. This rule applies to current
+replay; it does not establish which code produced a historical export.
+
 The replay manifest takes its WFS endpoint and capture identity from the
 verified capture. Its provider portal URL is a configured reference, not a
 claim that the portal was accessed during replay. A zero-feature capture is
