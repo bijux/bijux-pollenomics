@@ -11,11 +11,15 @@ from typing import Any
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
     assess_neotoma_pollen_screen,
 )
+from bijux_pollenomics.collection.sources.neotoma.production import (
+    load_validated_neotoma_raw_archive,
+)
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
 
+from .controls import describe_chronology_evidence, reconcile_native_controls
 from .review import ChronologyRecoveryReview, review_chronology_gaps
 
 
@@ -24,6 +28,7 @@ class CapturedRecoveryReview:
     """Source-qualified preliminary screen review and its exact input identities."""
 
     review: ChronologyRecoveryReview
+    unit_evidence: tuple[dict[str, Any], ...]
     source_snapshot_id: str
     raw_manifest_sha256: str
     normalized_manifest_sha256: str
@@ -99,16 +104,35 @@ def capture_source_review(
     replay = assess_neotoma_pollen_screen(evidence).as_dict()
     if _screen_decisions(retained) != _screen_decisions(replay):
         raise ValueError("Retained and source-replayed screen decisions differ")
+    samples = [row.payload() for row in evidence.rows("samples")]
+    models = [row.payload() for row in evidence.rows("chronologies")]
+    controls = [row.payload() for row in evidence.rows("chronology_controls")]
+    conflicts = [row.payload() for row in evidence.rows("conflicts")]
+    orphans = [row.payload() for row in evidence.rows("orphans")]
     result = review_chronology_gaps(
-        [row.payload() for row in evidence.rows("samples")],
+        samples,
         retained["sample_decisions"],
         [row.payload() for row in evidence.rows("age_claims")],
+    )
+    unit_evidence = describe_chronology_evidence(
+        samples, models, controls, orphans, conflicts
+    )
+    raw_rows, source_snapshot = load_validated_neotoma_raw_archive(evidence.raw_root)
+    if source_snapshot != manifest["source_snapshot_id"]:
+        raise ValueError("Chronology source snapshot differs")
+    reconcile_native_controls(
+        raw_rows,
+        models,
+        controls,
+        conflicts,
+        {row["collection_unit_id"] for row in unit_evidence},
     )
     evidence.assert_unchanged()
     if read_regular_file(screen_path, max_bytes=128 * 1024 * 1024) != screen_raw:
         raise ValueError("Retained screen changed during source review")
     return CapturedRecoveryReview(
         result,
+        unit_evidence,
         manifest["source_snapshot_id"],
         raw_sha,
         normalized_sha,

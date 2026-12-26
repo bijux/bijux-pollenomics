@@ -12,6 +12,7 @@ from bijux_pollenomics_dev.source_completion.swedish_age_recovery.review import 
 
 
 class Evidence:
+    raw_root = None
     manifest_bytes = b"identified manifest"
     raw_files = (("manifest.json", "raw-sha"),)
     owner_evidence_status = "legacy_unverified"
@@ -60,6 +61,9 @@ def test_retained_screen_must_match_native_replay_and_stay_unchanged(
     raw = json.dumps(document).encode()
     path.write_bytes(raw)
     monkeypatch.setattr(source, "read_neotoma_evidence", lambda *_: Evidence())
+    monkeypatch.setattr(
+        source, "load_validated_neotoma_raw_archive", lambda *_: ([], "source-snapshot")
+    )
     monkeypatch.setattr(
         source,
         "review_chronology_gaps",
