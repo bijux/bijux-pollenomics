@@ -24,5 +24,10 @@ def test_publication_replays_and_refuses_existing_destination() -> None:
             "receipt.json",
         ):
             assert (first / name).read_bytes() == (second / name).read_bytes()
+            assert (first / name).read_bytes() == (
+                root
+                / "reports/science/swedish-landscape-history/land-use-openness"
+                / name
+            ).read_bytes()
         with pytest.raises(ValueError, match="absent path"):
             openness_publication.publish(root, first)

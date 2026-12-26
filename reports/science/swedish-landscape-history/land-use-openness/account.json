@@ -1,0 +1,145 @@
+{
+  "assumption": "For this conditional exercise, source AL is nested in OL and also assumed to occupy used land. Neither cereal-to-cultivation identity nor extreme ecological allocations are established.",
+  "control_results": {
+    "equal_openness": "3/5",
+    "inference": "Equal openness at a different used fraction yields the same open fraction. The physical witnesses do not establish ecological plausibility or a unique land-use history.",
+    "overlap_union_bounds": [
+      "3/5",
+      "1"
+    ],
+    "zero_cereal_crop_bounds": [
+      "0",
+      "1"
+    ]
+  },
+  "openness_evidence": {
+    "alternatives": [
+      "wetland change",
+      "disturbance",
+      "afforestation",
+      "naturally open woodland",
+      "browsing",
+      "cleared land"
+    ],
+    "uncertainty": "Joint temporal and ecological uncertainty is not supplied. Allocation witnesses are not confidence intervals.",
+    "unused_land": "Natural openness is not measured by these modeled cover means; physical bounds are [0,1], including fully open unused land.",
+    "used_land": "No source-qualified ecological range is available; physical bounds are [0,1], not an evidence-based plausible interval."
+  },
+  "scenarios": [
+    {
+      "cereal_assumed_used": "139382061003119/2000000000000000",
+      "non_cereal_open_fraction": "1073123821454891/2000000000000000",
+      "open_fraction": "121250588245801/200000000000000",
+      "open_in_unused": "1073123821454891/2000000000000000",
+      "open_in_used": "139382061003119/2000000000000000",
+      "scenario": "increasing_use",
+      "unused_openness": "1073123821454891/1200000000000000",
+      "used_fraction": "2/5",
+      "used_openness": "139382061003119/800000000000000",
+      "window_bp": [
+        100,
+        350
+      ]
+    },
+    {
+      "cereal_assumed_used": "25497527328581/500000000000000",
+      "non_cereal_open_fraction": "193279521650709/500000000000000",
+      "open_fraction": "21877704897929/50000000000000",
+      "open_in_unused": "1/5",
+      "open_in_used": "11877704897929/50000000000000",
+      "scenario": "increasing_use",
+      "unused_openness": "1",
+      "used_fraction": "4/5",
+      "used_openness": "11877704897929/40000000000000",
+      "window_bp": [
+        0,
+        100
+      ]
+    },
+    {
+      "cereal_assumed_used": "139382061003119/2000000000000000",
+      "non_cereal_open_fraction": "1073123821454891/2000000000000000",
+      "open_fraction": "121250588245801/200000000000000",
+      "open_in_unused": "1/5",
+      "open_in_used": "81250588245801/200000000000000",
+      "scenario": "decreasing_use",
+      "unused_openness": "1",
+      "used_fraction": "4/5",
+      "used_openness": "81250588245801/160000000000000",
+      "window_bp": [
+        100,
+        350
+      ]
+    },
+    {
+      "cereal_assumed_used": "25497527328581/500000000000000",
+      "non_cereal_open_fraction": "193279521650709/500000000000000",
+      "open_fraction": "21877704897929/50000000000000",
+      "open_in_unused": "193279521650709/500000000000000",
+      "open_in_used": "25497527328581/500000000000000",
+      "scenario": "decreasing_use",
+      "unused_openness": "64426507216903/100000000000000",
+      "used_fraction": "2/5",
+      "used_openness": "25497527328581/200000000000000",
+      "window_bp": [
+        0,
+        100
+      ]
+    },
+    {
+      "cereal_assumed_used": "139382061003119/2000000000000000",
+      "non_cereal_open_fraction": "1073123821454891/2000000000000000",
+      "open_fraction": "121250588245801/200000000000000",
+      "open_in_unused": "1073123821454891/2000000000000000",
+      "open_in_used": "139382061003119/2000000000000000",
+      "scenario": "constant_use",
+      "unused_openness": "1073123821454891/1200000000000000",
+      "used_fraction": "2/5",
+      "used_openness": "139382061003119/800000000000000",
+      "window_bp": [
+        100,
+        350
+      ]
+    },
+    {
+      "cereal_assumed_used": "25497527328581/500000000000000",
+      "non_cereal_open_fraction": "193279521650709/500000000000000",
+      "open_fraction": "21877704897929/50000000000000",
+      "open_in_unused": "193279521650709/500000000000000",
+      "open_in_used": "25497527328581/500000000000000",
+      "scenario": "constant_use",
+      "unused_openness": "64426507216903/100000000000000",
+      "used_fraction": "2/5",
+      "used_openness": "25497527328581/200000000000000",
+      "window_bp": [
+        0,
+        100
+      ]
+    }
+  ],
+  "schema_version": "swedish-open-land-use-partition.v1",
+  "scope": "exact conditional feasibility for modeled endpoint means; not a probability, confidence interval, national estimate or causal finding",
+  "source": {
+    "grid_id": 779,
+    "license": "PANGAEA 937075 CC BY 4.0",
+    "quantity": "modeled percentage cover, not observed pollen percentage or land-use area",
+    "spatial_support": "published whole one-degree cell 13-14 E, 55-56 N; not a Swedish land intersection",
+    "windows": "source-defined BP relative to 1950; no raw sample equivalence"
+  },
+  "source_sha256": {
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx": "6b805ee27f07d3d047bb785ae5315388b1d3a4b123d510a27f77a86915bc7488",
+    "data/landclim/raw/landclim_ii_reveals_results.zip": "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/openness_case.py": "ca457b01004432850a144470a3a32c37a3ea3d593f6098268c54ac486352b16c",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/openness_partition.py": "da703377a6739501b63c66dcca6933f022b23991ee6bf35d32aed43b7d6a39d0",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py": "8406d8e04a0abe5b3f2505d97b986c34699c2a69f415b9e406aa58f645db0e85",
+    "reports/science/swedish-landscape-history/paired-source-cells.csv": "d460bd6a17dc55b21e6e1c6f213db51ac0cc60b8ac09e95fabb80bdc8c60c03e"
+  },
+  "support_refusals": {
+    "HYDE": "no admitted matching release, calendar, units or source-use decision",
+    "KK10": "no admitted matching native edition, physical denominator or temporal coverage",
+    "archaeology": "no independent dated land-use record with matched whole-cell and window support",
+    "cereal_pollen": "no admitted taxon/denominator-matched raw pollen comparison",
+    "pasture": "not directly identified by modeled OL or AL"
+  }
+}
