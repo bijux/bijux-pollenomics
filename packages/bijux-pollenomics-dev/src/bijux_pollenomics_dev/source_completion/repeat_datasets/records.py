@@ -22,8 +22,11 @@ MEASUREMENT = (
     "source_denominator",
     "denominator_status",
     "source_context",
+    "source_taxon_group",
+    "source_ecological_group",
     "source_value",
     "detection_status",
+    "source_payload",
 )
 AGE = (
     "chronology_id",
@@ -33,6 +36,7 @@ AGE = (
     "source_age_older",
     "source_age_younger",
     "comparability_status",
+    "source_payload",
 )
 
 
