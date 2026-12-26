@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-import pyarrow as pa  # type: ignore[import-untyped]
+import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,

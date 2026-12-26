@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any, cast
 from xml.etree import ElementTree as ET
 
-import pyarrow as pa  # type: ignore[import-untyped]
-import pyarrow.parquet as pq  # type: ignore[import-untyped]
+import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
+import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
 from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 

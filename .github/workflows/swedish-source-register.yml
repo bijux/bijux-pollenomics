@@ -1,0 +1,48 @@
+name: Swedish source register
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/**'
+      - 'packages/bijux-pollenomics-dev/tests/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/conftest.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/swedish_register/**'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_custody.py'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/**'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'packages/bijux-pollenomics/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/swedish-source-register.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-register:
+    name: Swedish source register
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Check source register and workflow contract
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src:${{ github.workspace }}/packages/bijux-pollenomics/src:${{ github.workspace }}/packages/bijux-pollenomics-lra/src
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/swedish-register-python
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --no-default-groups --python 3.11
+          uv run --no-sync python -c 'import pyarrow'
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_register --basetemp=artifacts/swedish-register-tests
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py --basetemp=artifacts/swedish-register-route-tests

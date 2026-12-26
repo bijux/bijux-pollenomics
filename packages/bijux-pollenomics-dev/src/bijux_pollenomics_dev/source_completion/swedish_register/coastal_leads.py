@@ -10,8 +10,8 @@ from pathlib import Path
 import re
 from typing import Any
 
-import pyarrow as pa  # type: ignore[import-untyped]
-import pyarrow.parquet as pq  # type: ignore[import-untyped]
+import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
+import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
 from .artifacts import new_artifact
 from .capture import RELATIONAL, _read_object, _surface

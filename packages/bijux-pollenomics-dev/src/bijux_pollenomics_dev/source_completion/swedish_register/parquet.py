@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 import re
 
-import pyarrow as pa  # type: ignore[import-untyped]
-import pyarrow.parquet as pq  # type: ignore[import-untyped]
+import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
+import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
 from .artifacts import new_artifact
 from .model import SwedishSourceRegister, register_records

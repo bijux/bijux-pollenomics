@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-import pyarrow.parquet as pq  # type: ignore[import-untyped]
+import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_register.capture import (
