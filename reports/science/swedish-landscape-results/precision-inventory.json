@@ -2,18 +2,38 @@
   "additional_candidates": [
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-conditional-love/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "three abundance-density ratios are scenarios, not independent experiments or probabilities",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The account reports Decimal50 inverse/covariance checks and four finite-depth annulus-factor checks (maximum factor difference about 5.71e-12). Quadrature estimates are nonrigorous; exact rational identifiability checks do not enclose physical/model error.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-conditional-love/README.md",
+          "sha256": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-conditional-love/report.json",
+          "sha256": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json",
+          "sha256": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-conditional-love/source-proof.json",
+          "sha256": "bc4a3b4107b0e738e31852c1dea9933c1e90d1cdb4c7e6f5873cc7d04cfb63dd"
+        }
+      ],
       "result_class": "conditional local two-taxon inversion",
-      "rounding": "not_yet_assessed",
+      "rounding": "Displayed decimals and approximate lambda endpoints are presentation precision; upstream source rounding is unquantified. Exact serialized endpoint residuals are distinguished from binary64 zero.",
       "sampling_uncertainty": "conditional fixed-N multinomial counting with shared PPE; count\u2013PPE cross-covariance is assumed zero",
       "scientific_uncertainty": "chronology, radius, mask and model assumptions are not included in delta standard errors",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "cover/SE in conditional two-taxon fractions; covariance fraction squared; lambda dimensionless"
     },
     {
       "account_kind": "linked_source_account",
@@ -32,138 +52,274 @@
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "retained three-dataset point-age bins are a bounded source population",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "Native source hashes and ownership are checked before the finite Lean witness/completion checks; decoding, bin assignment and executable identity are outside those proofs. No floating-point or biological error bound is inferred.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md",
+          "sha256": "2105aac7c9d9c4d5587c2a8cc6434640432b513b1722aeac1ed64e0c02497e1e"
+        }
+      ],
       "result_class": "native sample co-detection accounting",
-      "rounding": "not_yet_assessed",
+      "rounding": "Integer finite-relation totals require no display-rounding interval; original measurement rounding/precision is not recovered.",
       "sampling_uncertainty": "not assessed for the retained co-detection accounting",
       "scientific_uncertainty": "pooled positivity is distinct from a reported same-sample witness",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "integer sample/bin/taxon-pair/witness counts; reported NISP and Boolean relations, not pollen percentages"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "older-bin persistence and spatial predictions use matched available site bins",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The account reports a separate decimal comparison of the four means within1e-15 fraction units. Its Lean control checks bin/site-label separation, excluding score arithmetic and source parsing; no general numerical enclosure is established.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md",
+          "sha256": "45ec857218c3367f76800930cd0f880a12809b27566dd3aa587ac795bfc67204"
+        }
+      ],
       "result_class": "retrospective pollen persistence comparison",
-      "rounding": "not_yet_assessed",
+      "rounding": "Reader MAE decimals are rounded displays; original source rounding is unquantified and zero predicted support retains null deviance rather than smoothing.",
       "sampling_uncertainty": "no uncertainty interval is estimated from the three sites",
       "scientific_uncertainty": "exposed inputs and outcomes do not establish prospective predictive skill",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "MAE in observed 31-taxon pollen fractions; Hellinger dimensionless; conditional multinomial deviance dimensionless"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "five profiles and two grouping rules reuse 21 target windows; 210 scores are not independent observations",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The account reports Decimal50/exact-integer checks of 1,890 saved scores (maximum discrepancy 1.1833e-11, tolerance 2e-9 absolute+2e-10 relative) and a separate prediction equation check. These case-specific tolerances are not confidence levels or a general physical/numerical bound.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md",
+          "sha256": "ab52a4d6fdc9bd4ca10807b3f93a5f255970f948eadf6b582d49f5db761a78bc"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/report.json",
+          "sha256": "a87afba1ba06736efdc8d7f1d9b8212acf6aaaa634c9a56435f2889e081c6439"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-grouped-forward-development/source-proof.json",
+          "sha256": "b2ff8e0b3f8d27e8abedb644b338e6238a8534bdad220270c2808e5d7f527559"
+        }
+      ],
       "result_class": "source-group-withheld forward-pollen development",
-      "rounding": "not_yet_assessed",
+      "rounding": "Tabulated L1/per-taxon losses are rounded displays; saved score/source rounding has no certified enclosure.",
       "sampling_uncertainty": "empirical interval coverage is not established",
       "scientific_uncertainty": "chronology intervals, basin geometry and PPE transfer are not validated",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "literal two-taxon pollen fractions; L1 fraction error and per-taxon error in percentage points; squared error fraction squared; multinomial negative log likelihood dimensionless"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "native chronology alternatives are not weighted by probability or ranked by accuracy",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The retained comparison reports Decimal50 discrepancies below 2.04e-16 for cover/contrast checks at 2e-13 tolerance. The distinct joint aliquot scenario reports covariance discrepancy below 1.15e-18; neither is a global rounding enclosure or a chronology-error model.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md",
+          "sha256": "e4ed51531c2c43fde25388aa503ad94d09a3d8f5ba7b90467fd3e8c68f4d27fb"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/report.json",
+          "sha256": "27ab3800dce9f9a620e0ed0b0ed99cf2c2e5781330f2dae0a631c2082e95254a"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/paired-uncertainty.json",
+          "sha256": "248c94af458b2f941426ef518b4a2493b772bcd3501b6208eb3106049cb8c5a4"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/paired-uncertainty-source.json",
+          "sha256": "a68a0568f8298f78d394c015ce4f951a208d81ebd327b7e12a33c6ec08559a72"
+        }
+      ],
       "result_class": "same-core alternative chronology contrasts",
-      "rounding": "not_yet_assessed",
+      "rounding": "Displayed extrema/SE are rounded; upstream age/count/PPE precision is not established by the serialized digits.",
       "sampling_uncertainty": "original paired standard errors remain unavailable without cross-chronology covariance; a separate per-sample scenario is conditional",
       "scientific_uncertainty": "the comparison supplies neither chronology probabilities nor an age-error posterior",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "conditional two-taxon cover fractions; displayed changes/SE in percentage points; covariance in squared cover fractions; native BP ages in years"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "finite radius and wind alternatives are not a joint uncertainty posterior",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The account reports Decimal50 cover/covariance discrepancies up to 2.220446049250313e-16/1.3877787807814457e-17 and 150 independent factor tuples with maximum difference 1.4675954895793097e-11. Factor/convergence diagnostics are nonrigorous, not certified enclosures.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md",
+          "sha256": "fd7cbb376ae8f2593f27a5e7a9d1fea3ef15c28c6a80b264a618a1479f5f68e1"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-common-panel/report.json",
+          "sha256": "009e9d5613fa4adec6b887e5c20c7a78d406bbe2ac93deef2e73b48618ee2330"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-common-panel/physical-factor-qualification.json",
+          "sha256": "963119da1911603ecf4ae5df5cc65be619813905205be2110d673143c4156526"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-common-panel/published-model-comparison.json",
+          "sha256": "7cfede17b61e33067c156927bb425c75eb733c5f203f63aa6bf9cf38db06f9fd"
+        }
+      ],
       "result_class": "conditional common-panel regional estimates",
-      "rounding": "not_yet_assessed",
+      "rounding": "Reader fractions are rounded for display; source input rounding is unquantified and published 31-taxon percentage-point units are kept distinct from normalized two-taxon fractions.",
       "sampling_uncertainty": "fixed-panel multinomial and shared PPE covariances are conditional; empirical coverage and cross-window covariance are not established",
       "scientific_uncertainty": "grid association, chronology, basin radius and transport remain assumptions",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "two-taxon panel cover/SE in fractions; within-result covariance fraction squared; displayed panel changes in percentage points; physical response in its retained model units"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "radius and wind alternatives are sensitivity scenarios, not empirical interval coverage",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The account reports Decimal50 cover/covariance differences up to 2.220446049250313e-16/6.938893903907228e-18 and 284 factor tuples with maximum difference 7.875591845341035e-11. The separate shared-PPE check uses 1e-12 fraction-squared consistency tolerance, not a certified numerical/physical enclosure.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md",
+          "sha256": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json",
+          "sha256": "a68d112c80202cb2b97245434a2cfe01af8f8f71733141f54768c711388ff7c2"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/physical-factor-qualification.json",
+          "sha256": "dfc8c695279e1887cb532aec677198dd479934853c8a7dce6f6a5b92a30a51c1"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-lake-panels/published-model-comparison.json",
+          "sha256": "9fd22af053f8bca83ca4a39e435a8603f303a6b0372301c42d6348e921137aed"
+        }
+      ],
       "result_class": "conditional lake-panel regional estimates",
-      "rounding": "not_yet_assessed",
+      "rounding": "Reader fractions are rounded displays; the exact 1-q complement used by the separate Gram scenario is distinct from independently serialized floating-point complements. Source rounding is unquantified.",
       "sampling_uncertainty": "fixed-total multinomial counts and diagonal PPE covariance are assumptions; cross-window covariance is not supplied",
       "scientific_uncertainty": "chronology, physical geometry and model transfer remain conditional",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "two-taxon cover/SE in fractions; covariance fraction squared; panel ratios dimensionless; stated changes percentage points"
     },
     {
       "account_kind": "linked_source_account",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md",
       "membership": "maintained_pollen_reader_link",
-      "model_scenarios": "not_yet_assessed",
-      "numerical_approximation": "not_yet_assessed",
-      "precision_review": "not_yet_assessed",
-      "result_class": null,
-      "rounding": "not_yet_assessed",
-      "sampling_uncertainty": "not_yet_assessed",
-      "scientific_uncertainty": "not_yet_assessed",
-      "total_scientific_error_interval": null
+      "model_scenarios": "unreviewed pinned historical lookup and source-point windows remain separate from depth evidence",
+      "numerical_approximation": "The reader reports identity/token/state reconciliation of 170,036 source occurrences and pinned historical witness accounting. Logical sample/window completion bounds are exact finite possibilities, not occurrence probabilities; no terrestrial percentage, cover, chronology or numerical model-error interval is inferred.",
+      "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md",
+          "sha256": "e2284f3027fd5e87ce72d22c79851c59f5eed7fa399859282ed2c810a8cc0ed7"
+        }
+      ],
+      "result_class": "native-depth observed pollen and conditional historical endpoint accounting",
+      "rounding": "Native decimal tokens are preserved; original measurement precision is unrecovered. Scatter coordinates and labels are display approximations without a scientific rounding bound; missing cells are never measured zeros.",
+      "sampling_uncertainty": "not estimated; native record counts and logical completion bounds are not independent sampling probabilities",
+      "scientific_uncertainty": "terrestrial denominator, reviewed cereal/open-land classes, approved chronologies and calendar recurrence remain unestablished",
+      "total_scientific_error_interval": null,
+      "units": "literal native measurement units and exact decimal tokens; integer-NISP eligibility separate; source depth midpoint centimetres; native record/sample/window counts and logical completion fractions"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "zero-fill and generic-to-specific mappings are explicit unweighted hypotheses",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The reader reports selected independent scalar differences 3.33e-16 for ratios, 1.735e-18 counting covariance and 1.084e-19 PPE covariance; 300 physical tuples differ by at most 1.5019e-11. Selected scalar checks are not all-profile independent covariance checks; quadrature diagnostics do not enclose physical error.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md",
+          "sha256": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/report.json",
+          "sha256": "580fc3271b85a3c67eb325db4bd4a57ce96d614b81d225c9dc62da5d880d2dcc"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-source-mask-review.json",
+          "sha256": "19b4cf2bd6bc11de2835680a61d0d35200adc4cdd81e11d21f36f2fc73be9389"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-physical-response-review.json",
+          "sha256": "123de5038343c22bcf02c25a3b69160755d0c3c563cc4705e10db9630323147e"
+        }
+      ],
       "result_class": "conditional taxon and parameter-transfer scenarios",
-      "rounding": "not_yet_assessed",
+      "rounding": "Displayed count-coverage and scenario changes are rounded; source measurement/parameter rounding is not quantified by byte-identical writer reproduction.",
       "sampling_uncertainty": "conditional delta standard errors omit taxonomy, sparse reporting, chronology and basin uncertainty",
       "scientific_uncertainty": "all 267 retained point ages lack raw bounds; taxonomic transfer and source-use review remain open",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "conditional mapped-panel cover/SE in fractions; covariance fraction squared; count-mass coverage percent and scenario changes percentage points; NISP counts"
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "static basin alternatives are sensitivities, not probability intervals",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The account reports 385 scalar inverse/count/PPE controls, 77 zero-PPE controls and 55 physical factors with maximum discrepancy 7.50e-11. Native-R comparison tolerances 1e-8 absolute/2e-12 relative are consistency thresholds, not global error bounds or confidence levels.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md",
+          "sha256": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json",
+          "sha256": "8ccd776179ab48e1cd5258086046ed0cf58281482aecd83595800c83275790dd"
+        },
+        {
+          "path": "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/execution/independent-math-review.json",
+          "sha256": "bbe0fa0fb324ff7eaa4b2a295d6624c31ab58cdc364720887e5d2064f3e3fc8a"
+        }
+      ],
       "result_class": "static-basin reconstruction scenarios",
-      "rounding": "not_yet_assessed",
+      "rounding": "The reader's example percentages and SE are rounded; raw measurement and parameter precision are not established by those digits.",
       "sampling_uncertainty": "conditional counting variance and assumed PPE covariance exclude chronology and geometry uncertainty",
       "scientific_uncertainty": "historical core identity, basin geometry and transport remain conditional",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "direct/corrected taxon-panel fractions; displayed cover percent, SE/changes percentage points; covariance fraction squared; reported pollen NISP counts"
     },
     {
       "account_kind": "linked_source_account",
@@ -257,18 +413,38 @@
     },
     {
       "account_kind": "unreviewed_publication_candidate",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/agricultural-indicators/README.md",
       "membership": "declared_related_path_discovery",
       "model_scenarios": "latitude bands and retained modeled grids define represented support",
-      "numerical_approximation": "not_yet_assessed",
+      "numerical_approximation": "The reader reports an independent archive reconciliation of 2,250 rows, six metrics and 650 dispositions plus byte-identical export replay; it supplies no general numerical-error enclosure or regional covariance.",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/agricultural-indicators/README.md",
+          "sha256": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/agricultural-indicators/result.json",
+          "sha256": "f82587070911fba2fd70e896d4a9b484da406e25e1063841f63577acd6956543"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/agricultural-indicators/independent-check.json",
+          "sha256": "d60ce53fdbc446e42d542ec0a556f7e33e6eefe17ac38832f20ffbb20f6beedb"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/agricultural-indicators/protocol.json",
+          "sha256": "f7d9d922db099e448ddbf4b811574de1001624e94fe2acf24c88872b668e72d1"
+        }
+      ],
       "result_class": "regional modeled agricultural indicators",
-      "rounding": "not_yet_assessed",
+      "rounding": "Displayed two-decimal endpoints are rounded summaries; original source rounding is unquantified. Same-cell cereal extrema, not independently summed component extrema, retain the actual grouped support.",
       "sampling_uncertainty": "spatial minima and maxima across grids are not confidence or prediction intervals",
       "scientific_uncertainty": "indicator taxa do not measure pasture area, grazing intensity or agricultural land use",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent, changes percentage points; spatial extrema in cover percent; BP windows in years"
     }
   ],
   "candidate_acceptance_rule": {
@@ -465,6 +641,7 @@
   "indexed_results": [
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/README.md",
@@ -472,14 +649,22 @@
       "model_scenarios": "alternative latitude bands and changing cell support are not probabilistic samples",
       "numerical_approximation": "weighted means use source values; no general numerical error bound is claimed",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/README.md",
+          "sha256": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e"
+        }
+      ],
       "result_class": "regional modeled vegetation histories",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "spatial minima and maxima are not confidence or prediction intervals",
       "scientific_uncertainty": "joint covariance and matched independent observations remain unavailable",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/represented-cells/README.md",
@@ -487,14 +672,22 @@
       "model_scenarios": "fixed, endpoint and both-high rosters are alternative represented-support cohorts",
       "numerical_approximation": "a fixed-cohort mean was independently recomputed; no general error bound is reported",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/represented-cells/README.md",
+          "sha256": "a6969c45bbfb71f9564b4a273a0ea5720c3e004c0ec594e0751f3c84fd925620"
+        }
+      ],
       "result_class": "represented-cell contrasts",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "not quantified in this account",
       "scientific_uncertainty": "source-age uncertainty and matched independent observations remain unestablished",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/country-allocation/README.md",
@@ -502,14 +695,22 @@
       "model_scenarios": "older and younger within-cell allocations vary independently; marginal extrema are not jointly asserted",
       "numerical_approximation": "exact fractions after binary64 polygon areas; no geometric error bound is established",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/country-allocation/README.md",
+          "sha256": "87b4baf0e94e14d0dcc678f8d5615ed05b73e9da6890c010de05a2f9d09710c6"
+        }
+      ],
       "result_class": "country-intersection allocation bounds",
       "rounding": "reported range endpoints are rounded outward; source rounding is not quantified",
       "sampling_uncertainty": "allocation ranges are not sampling intervals",
       "scientific_uncertainty": "source and boundary uncertainty are not quantified",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/atlas/README.md",
@@ -517,14 +718,22 @@
       "model_scenarios": "fixed and high-quality cohorts are support alternatives, not probability-weighted draws",
       "numerical_approximation": "geometry roundtrip and source reconciliation are checks, not general numerical bounds",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/atlas/README.md",
+          "sha256": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146"
+        }
+      ],
       "result_class": "modeled grid and site atlas",
       "rounding": "the atlas uses unrounded modeled caption inputs; display rounding is not assessed here",
       "sampling_uncertainty": "not assessed by the atlas account",
       "scientific_uncertainty": "site identity, local fits and external model matches remain unresolved",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/cell-histories/README.md",
@@ -532,14 +741,22 @@
       "model_scenarios": "the catalogue-label screen is conditional and does not identify historical participation",
       "numerical_approximation": "source rows were reconciled; this is not a numerical error bound",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/cell-histories/README.md",
+          "sha256": "8233998a8a4450512a2616f3738e7425fbacc71d6fc25516b5d81212f4dc1f2e"
+        }
+      ],
       "result_class": "individual modeled cell histories",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "not quantified in this account",
       "scientific_uncertainty": "chronology, within-cell allocation and model uncertainty are unresolved",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/joint-directions/README.md",
@@ -547,14 +764,22 @@
       "model_scenarios": "small-change threshold is an unweighted sensitivity",
       "numerical_approximation": "signs use retained source values; a general numerical error bound is not established",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/joint-directions/README.md",
+          "sha256": "774fe9bd1df62601d89ea1302a33756d51e25b3eaaee1756caa2ed1f30c57f1a"
+        }
+      ],
       "result_class": "paired component directions",
       "rounding": "0.001 percentage-point small-change threshold is a scenario, not source precision",
       "sampling_uncertainty": "joint endpoint and component uncertainty is unavailable",
       "scientific_uncertainty": "independent matched vegetation evidence is unavailable",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/kk10-native/README.md",
@@ -562,14 +787,22 @@
       "model_scenarios": "point-label means and the land-fraction example use explicitly declared conventions",
       "numerical_approximation": "reader agreement and raster sentinel checks are not an error or source-truth certificate",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/kk10-native/README.md",
+          "sha256": "146643874518fe6f7e617d11ebae465c05fb4ada33f92e578710595f2ac2ae0e"
+        }
+      ],
       "result_class": "native land-use source values",
       "rounding": "packed int16 values use a float32 scale near 0.0001; the account does not bound original source rounding",
       "sampling_uncertainty": "the source is one scenario and does not supply an ensemble spread",
       "scientific_uncertainty": "datum, historical land mask and interval meaning remain unqualified",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "native packed integers and decoded unit land-use fractions; source point labels in BP years"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/temporal-support/README.md",
@@ -577,14 +810,22 @@
       "model_scenarios": "interpolation and missing-exposure controls are synthetic assumptions, not admitted HYDE values",
       "numerical_approximation": "point-label means are reproduced from packed sums; no general error bound is reported",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/temporal-support/README.md",
+          "sha256": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439"
+        }
+      ],
       "result_class": "time-support and source values",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "not assessed for the time-label inventory",
       "scientific_uncertainty": "point-label interval semantics and HYDE calendar and identity remain unresolved",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "pollen modeled cover percent; KK10 unit-fraction point-label means; source-label counts and BP years, not inferred durations"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/spatial-support/README.md",
@@ -592,14 +833,22 @@
       "model_scenarios": "inferred native edges and administrative intersections are conditional geometry assumptions",
       "numerical_approximation": "administrative area residual is a numerical reconciliation, not a geometric error bound",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/spatial-support/README.md",
+          "sha256": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03"
+        }
+      ],
       "result_class": "native spatial support balances",
       "rounding": "source rounding is not quantified in this account",
       "sampling_uncertainty": "not assessed for the spatial balance",
       "scientific_uncertainty": "native datum, shoreline and terrestrial mask remain unqualified",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "square metres for areas/residuals; unit land-use fractions for means/allocation bounds"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/land-use-comparison/README.md",
@@ -607,14 +856,22 @@
       "model_scenarios": "all cross-source numerical comparisons are withheld; the 25-grid contrast is pollen-only",
       "numerical_approximation": "source keys and native point-label counts are reconciled; this is not a general numerical error bound",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/land-use-comparison/README.md",
+          "sha256": "3a24af2c027635088bc8ccbb4ac4c4b769dc641388a336020c031a2e015eb725"
+        }
+      ],
       "result_class": "pollen and land-use comparison support",
       "rounding": "the displayed pollen-only change is rounded; a source-rounding bound is not reported",
       "sampling_uncertainty": "not quantified for the pollen-only contrast",
       "scientific_uncertainty": "joint scientific uncertainty, independent evidence and a common estimand remain unavailable",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "LandClim modeled cover percent and changes percentage points; KK10 unit land-use fractions and native BP point-label counts; HYDE numerical comparison unavailable"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/contrast-calendar/README.md",
@@ -622,14 +879,22 @@
       "model_scenarios": "fixed and endpoint rosters and the illustrative 1750 CE boundary are declared alternatives",
       "numerical_approximation": "exact signs refer to retained modeled values; a general numerical bound is not reported",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/contrast-calendar/README.md",
+          "sha256": "e9cebcd268cfdd1866f75109a5fdbf3d6891173b78836413d353b2b389342c58"
+        }
+      ],
       "result_class": "published-window contrasts",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "joint temporal uncertainty is unresolved",
       "scientific_uncertainty": "source sample identities, collection dates and age bounds are not established for the comparison",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "common endpoint/component rounding witnesses; no independent marginal-extrema combination",
       "entrypoint": "reports/science/swedish-landscape-history/component-change/README.md",
@@ -637,14 +902,22 @@
       "model_scenarios": "unweighted cohort and omission sensitivities",
       "numerical_approximation": "upstream numerical error unquantified",
       "precision_review": "component_table_rounding_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/component-change/README.md",
+          "sha256": "ad7a54e882efb0f65515f690d504b91bc114737a2d04650510a9f5a78a9f74af"
+        }
+      ],
       "result_class": "modeled component changes",
       "rounding": "see precision-inventory.json; physical-boundary cases use exact rational feasibility",
       "sampling_uncertainty": "unavailable for the component summaries",
       "scientific_uncertainty": "unquantified",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
@@ -652,14 +925,22 @@
       "model_scenarios": "one-percent weight boxes are deterministic sensitivities, not empirical intervals",
       "numerical_approximation": "case-specific rational comparison and tolerance; not a general floating-point error proof",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
+          "sha256": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c"
+        }
+      ],
       "result_class": "regional operator comparison",
       "rounding": "the retained rounded host table is compared within 0.000501 percentage points",
       "sampling_uncertainty": "not assessed by the arithmetic comparison",
       "scientific_uncertainty": "chronology, physical transport and ecological applicability remain conditional",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "conditional cover/SE as fractions or explicitly converted percent/percentage points; covariance fraction squared"
     },
     {
       "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/turnover/README.md",
@@ -667,11 +948,18 @@
       "model_scenarios": "fixed represented-cell support and five source-defined groups are conditional",
       "numerical_approximation": "an independent source-row recomputation is reported, not a general error bound",
       "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/turnover/README.md",
+          "sha256": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d"
+        }
+      ],
       "result_class": "modeled cover turnover",
       "rounding": "source and display rounding are not quantified in this account",
       "sampling_uncertainty": "no uncertainty interval is inferred",
       "scientific_uncertainty": "joint uncertainty and independent vegetation observations are unavailable",
-      "total_scientific_error_interval": null
+      "total_scientific_error_interval": null,
+      "units": "half-sum of absolute modeled changes and contrasts in percentage points; no area-conversion estimate"
     }
   ],
   "limitation": "An unassessed term is not absent or zero. Numerical display witnesses do not replace missing scientific terms or validate an empirical three-source classifier.",
@@ -728,16 +1016,35 @@
   "source_sha256": {
     "docs/report/pollen-reconstruction/README.md": "06c55beb497381bdb943245c7562297dd305cdb95471533aba570373fce8ed3e",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
+    "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
+    "docs/report/pollen-reconstruction/swedish-conditional-love/report.json": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60",
+    "docs/report/pollen-reconstruction/swedish-conditional-love/source-proof.json": "bc4a3b4107b0e738e31852c1dea9933c1e90d1cdb4c7e6f5873cc7d04cfb63dd",
     "docs/report/pollen-reconstruction/swedish-depositional-context/README.md": "d01a5ec4a7c7bb0b6ae6254888e5c536111827036f26c80ed91cde2b16459730",
     "docs/report/pollen-reconstruction/swedish-direct-pollen/native-codetection/README.md": "2105aac7c9d9c4d5587c2a8cc6434640432b513b1722aeac1ed64e0c02497e1e",
     "docs/report/pollen-reconstruction/swedish-direct-pollen/persistence/README.md": "45ec857218c3367f76800930cd0f880a12809b27566dd3aa587ac795bfc67204",
     "docs/report/pollen-reconstruction/swedish-grouped-forward-development/README.md": "ab52a4d6fdc9bd4ca10807b3f93a5f255970f948eadf6b582d49f5db761a78bc",
+    "docs/report/pollen-reconstruction/swedish-grouped-forward-development/report.json": "a87afba1ba06736efdc8d7f1d9b8212acf6aaaa634c9a56435f2889e081c6439",
+    "docs/report/pollen-reconstruction/swedish-grouped-forward-development/source-proof.json": "b2ff8e0b3f8d27e8abedb644b338e6238a8534bdad220270c2808e5d7f527559",
     "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md": "e4ed51531c2c43fde25388aa503ad94d09a3d8f5ba7b90467fd3e8c68f4d27fb",
+    "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/paired-uncertainty-source.json": "a68a0568f8298f78d394c015ce4f951a208d81ebd327b7e12a33c6ec08559a72",
+    "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/paired-uncertainty.json": "248c94af458b2f941426ef518b4a2493b772bcd3501b6208eb3106049cb8c5a4",
+    "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/report.json": "27ab3800dce9f9a620e0ed0b0ed99cf2c2e5781330f2dae0a631c2082e95254a",
     "docs/report/pollen-reconstruction/swedish-observed-common-panel/README.md": "fd7cbb376ae8f2593f27a5e7a9d1fea3ef15c28c6a80b264a618a1479f5f68e1",
+    "docs/report/pollen-reconstruction/swedish-observed-common-panel/physical-factor-qualification.json": "963119da1911603ecf4ae5df5cc65be619813905205be2110d673143c4156526",
+    "docs/report/pollen-reconstruction/swedish-observed-common-panel/published-model-comparison.json": "7cfede17b61e33067c156927bb425c75eb733c5f203f63aa6bf9cf38db06f9fd",
+    "docs/report/pollen-reconstruction/swedish-observed-common-panel/report.json": "009e9d5613fa4adec6b887e5c20c7a78d406bbe2ac93deef2e73b48618ee2330",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/README.md": "1fcb344abfc8dc3f704c0e64590785975582334eee8475bad3817cdf63451ff9",
+    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/physical-factor-qualification.json": "dfc8c695279e1887cb532aec677198dd479934853c8a7dce6f6a5b92a30a51c1",
+    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/published-model-comparison.json": "9fd22af053f8bca83ca4a39e435a8603f303a6b0372301c42d6348e921137aed",
+    "docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json": "a68d112c80202cb2b97245434a2cfe01af8f8f71733141f54768c711388ff7c2",
     "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md": "e2284f3027fd5e87ce72d22c79851c59f5eed7fa399859282ed2c810a8cc0ed7",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc",
+    "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-physical-response-review.json": "123de5038343c22bcf02c25a3b69160755d0c3c563cc4705e10db9630323147e",
+    "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-source-mask-review.json": "19b4cf2bd6bc11de2835680a61d0d35200adc4cdd81e11d21f36f2fc73be9389",
+    "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/report.json": "580fc3271b85a3c67eb325db4bd4a57ce96d614b81d225c9dc62da5d880d2dcc",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
+    "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/execution/independent-math-review.json": "bbe0fa0fb324ff7eaa4b2a295d6624c31ab58cdc364720887e5d2064f3e3fc8a",
+    "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json": "8ccd776179ab48e1cd5258086046ed0cf58281482aecd83595800c83275790dd",
     "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "6f281f7c9aff258a3bbf3f3fb19d58213adaf74c968d4978743cf06c08698bda",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "02f5319e6b963a44ac6d1c1753281670fc14ed664acc96a0857bff6949892ebd",
     "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "1a2ac83bf754483fe8a9cd9c6281873ff86408d90d4de11751936a714216f040",
@@ -748,7 +1055,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "65011a80237b336929e2888dbe2d456a80149001c5639112a03c0807f4a57213",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "f5515e3e318b46df10581242dab7861fd5765ead256491debbb863e9fd91d835",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -757,6 +1064,9 @@
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
+    "reports/science/swedish-landscape-history/agricultural-indicators/independent-check.json": "d60ce53fdbc446e42d542ec0a556f7e33e6eefe17ac38832f20ffbb20f6beedb",
+    "reports/science/swedish-landscape-history/agricultural-indicators/protocol.json": "f7d9d922db099e448ddbf4b811574de1001624e94fe2acf24c88872b668e72d1",
+    "reports/science/swedish-landscape-history/agricultural-indicators/result.json": "f82587070911fba2fd70e896d4a9b484da406e25e1063841f63577acd6956543",
     "reports/science/swedish-landscape-history/atlas/README.md": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146",
     "reports/science/swedish-landscape-history/cell-histories/README.md": "8233998a8a4450512a2616f3738e7425fbacc71d6fc25516b5d81212f4dc1f2e",
     "reports/science/swedish-landscape-history/component-change/README.md": "ad7a54e882efb0f65515f690d504b91bc114737a2d04650510a9f5a78a9f74af",
@@ -770,6 +1080,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "55d0346798383f613084cc14fc262305e27e66faf89ad94ba692e3abcd2a35d1"
+    "reports/science/swedish-landscape-results/README.md": "f8f127c8b2b37334ab7414df76387f810f9b5a8ca1f0c7bc3fc01fb460897a43"
   }
 }
