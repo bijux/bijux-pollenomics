@@ -8,6 +8,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.analysis.lra.materialization.neotoma.accounting import (
+    source_accounting,
+)
 from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
     assess_neotoma_pollen_screen,
 )
@@ -30,6 +33,7 @@ class CapturedRecoveryReview:
     review: ChronologyRecoveryReview
     unit_evidence: tuple[dict[str, Any], ...]
     assigned_screen: tuple[dict[str, Any], ...]
+    count_observations: tuple[dict[str, Any], ...]
     source_snapshot_id: str
     raw_manifest_sha256: str
     normalized_manifest_sha256: str
@@ -128,6 +132,26 @@ def capture_source_review(
         conflicts,
         {row["collection_unit_id"] for row in unit_evidence},
     )
+    withheld = {row["sample_id"]: row for row in result.samples}
+    accounting = source_accounting(evidence, sorted(withheld))
+    observation_rows = []
+    candidate_counts = {sample_id: 0 for sample_id in withheld}
+    observation_counts = {sample_id: 0 for sample_id in withheld}
+    for source_row in evidence.rows("observations"):
+        sample_id = source_row.payload().get("sample_id")
+        if sample_id not in withheld:
+            continue
+        record = accounting.observation(source_row)
+        observation_rows.append(record)
+        observation_counts[sample_id] += 1
+        candidate_counts[sample_id] += int(record["count_status"] == "count_candidate")
+    decisions_by_id = {d["sample_id"]: d for d in retained["sample_decisions"]}
+    for sample_id, row in withheld.items():
+        if candidate_counts[sample_id] != row["count_candidate_observations"]:
+            raise ValueError("Retained source count support differs from screen")
+        decision = decisions_by_id[sample_id]
+        if observation_counts[sample_id] != decision["observation_count"]:
+            raise ValueError("Retained observation count differs from screen")
     evidence.assert_unchanged()
     if read_regular_file(screen_path, max_bytes=128 * 1024 * 1024) != screen_raw:
         raise ValueError("Retained screen changed during source review")
@@ -137,6 +161,7 @@ def capture_source_review(
         tuple(
             row for row in retained["sample_decisions"] if row["country_code"] == "SE"
         ),
+        tuple(observation_rows),
         manifest["source_snapshot_id"],
         raw_sha,
         normalized_sha,

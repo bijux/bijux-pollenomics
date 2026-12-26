@@ -61,6 +61,7 @@ def test_retained_screen_must_match_native_replay_and_stay_unchanged(
     raw = json.dumps(document).encode()
     path.write_bytes(raw)
     monkeypatch.setattr(source, "read_neotoma_evidence", lambda *_: Evidence())
+    monkeypatch.setattr(source, "source_accounting", lambda *_: None)
     monkeypatch.setattr(
         source, "load_validated_neotoma_raw_archive", lambda *_: ([], "source-snapshot")
     )
@@ -118,3 +119,57 @@ def test_incomplete_or_duplicate_screen_decisions_are_refused():
     del document["sample_decisions"][0]["site_id"]
     with pytest.raises(ValueError, match="incomplete"):
         source._screen_decisions(document)
+
+
+def test_count_observation_is_retained_and_screen_count_is_reconciled(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "screen.json"
+    document = screen()
+    raw = json.dumps(document).encode()
+    path.write_bytes(raw)
+
+    class Observation:
+        def payload(self):
+            return {"sample_id": "sample", "source_value": 0, "source_unit": "NISP"}
+
+    class WithObservation(Evidence):
+        def rows(self, surface):
+            return (Observation(),) if surface == "observations" else ()
+
+    class Accounting:
+        status = "count_candidate"
+
+        def observation(self, row):
+            return {
+                "source_observation": row.payload(),
+                "count_status": self.status,
+                "typed_count": 0,
+            }
+
+    class Replayed:
+        def as_dict(self):
+            return document
+
+    accounting = Accounting()
+    monkeypatch.setattr(source, "read_neotoma_evidence", lambda *_: WithObservation())
+    monkeypatch.setattr(
+        source, "load_validated_neotoma_raw_archive", lambda *_: ([], "source-snapshot")
+    )
+    monkeypatch.setattr(source, "assess_neotoma_pollen_screen", lambda *_: Replayed())
+    monkeypatch.setattr(source, "source_accounting", lambda *_: accounting)
+    monkeypatch.setattr(
+        source,
+        "review_chronology_gaps",
+        lambda *_: ChronologyRecoveryReview(
+            ({"sample_id": "sample", "count_candidate_observations": 1},), (), {}
+        ),
+    )
+    result = source.capture_source_review(
+        tmp_path, tmp_path, path, sha256(raw).hexdigest()
+    )
+    assert result.count_observations[0]["source_observation"]["source_value"] == 0
+    assert result.count_observations[0]["typed_count"] == 0
+    accounting.status = "refused"
+    with pytest.raises(ValueError, match="count support differs"):
+        source.capture_source_review(tmp_path, tmp_path, path, sha256(raw).hexdigest())

@@ -37,6 +37,7 @@ def test_register_binding_reconciles_screen_and_discloses_other_members(
         ChronologyRecoveryReview((), (), {}),
         (),
         (assigned,),
+        (),
         "snapshot",
         "raw",
         "relational",
