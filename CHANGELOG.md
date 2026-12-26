@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2269](https://github.com/bijux/bijux-pollenomics/pull/2269) — fieldwork coordinate and lake area evidence
+
+- Address [#1541](https://github.com/bijux/bijux-pollenomics/issues/1541) by qualifying coordinates and source area values before matching and suitability scoring.
+- Retain unresolved source records and conservative matching refusals; retained SVAR area units remain unverified and historical products are unchanged.
+
 ### [#2268](https://github.com/bijux/bijux-pollenomics/pull/2268) — OpenLand projected center identity
 
 - Address [#1692](https://github.com/bijux/bijux-pollenomics/issues/1692) by refusing distinct source centers that collapse to the same emitted center or polygon before country attribution.
