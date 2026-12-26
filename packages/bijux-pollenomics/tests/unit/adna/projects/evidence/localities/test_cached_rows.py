@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from typing import cast
 
 
-def test_cached_worksheet_rows_are_isolated_and_refresh_with_source_library(
+def test_cached_worksheet_rows_are_isolated_and_refresh_for_publication(
     tmp_path: Path, monkeypatch
 ) -> None:
     from bijux_pollenomics.adna.projects.evidence.localities import (
