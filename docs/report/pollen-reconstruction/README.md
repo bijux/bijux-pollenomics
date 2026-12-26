@@ -17,6 +17,8 @@ preserves earlier website citations.
 
 The [frozen Swedish source-register account](../source-relations/neotoma/swedish-source-register/README.md) describes the bounded input frame and private reproduction route.
 
+The [Swedish source-use account](../source-relations/neotoma/swedish-source-use/README.md) records bounded internal-use authority and unresolved release decisions.
+
 The [publication sequence and grid-selection account](../source-relations/landclim/swedish-publication-bridge/README.md) retains both country-membership differences, sample-claim accounting and unresolved source identities, with a private reproduction route.
 
 The [Swedish depositional context inventory](swedish-depositional-context/README.md) preserves lake, bog and transitional source labels without granting receptor-model eligibility.
