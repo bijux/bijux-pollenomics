@@ -49,6 +49,12 @@ def fixture(
         "source_depth": 0,
         "depth_unit": "not_asserted",
         "age_route": "no_typed_or_numeric_age",
+        "native_age_field_status": "records_present",
+        "native_age_occurrences": 1,
+        "normalized_age_occurrences": 1,
+        "typed_or_numeric_age_occurrences": 0,
+        "null_valued_age_occurrences": 1,
+        "native_age_correspondence": "verified_no_occurrence_loss",
         "age_claim_ids": ["claim"],
         "age_refusal_reasons": [],
         "screen_refusal_reasons": ["no_sample_owned_comparable_typed_age"],
@@ -67,6 +73,15 @@ def fixture(
         "collection_unit_id": "unit",
         "sample_count": 2,
         "sample_depth_present": 1,
+        "native_age_omitted_samples": 0,
+        "native_age_null_samples": 0,
+        "native_age_empty_array_samples": 1,
+        "native_age_records_present_samples": 1,
+        "native_age_occurrences": 1,
+        "normalized_age_occurrences": 1,
+        "typed_or_numeric_age_occurrences": 0,
+        "null_valued_age_occurrences": 1,
+        "native_age_correspondence": "verified_no_occurrence_loss",
         "chronology_rows": 1,
         "identified_chronology_rows": 0,
         "control_rows": 1,
@@ -78,6 +93,10 @@ def fixture(
         "depth_age_mapping_status": "not_established",
     }
     summary = {
+        "samples_with_comparable_source_age": 2,
+        "samples_without_comparable_source_age": 0,
+        "sites_with_comparable_source_age": 1,
+        "sites_without_comparable_source_age": 0,
         "samples_before_screen": 2,
         "sites_before_screen": 1,
         "samples_screen_candidates": 1,
@@ -124,10 +143,23 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope() -> None:
     products = build_products(captured, binding)
     (row,) = list(csv.DictReader(io.StringIO(products["age-recovery.csv"].decode())))
     assert row["site_name"] == "A & B" and row["source_depth"] == "0"
+    assert row["native_age_field_status"] == "records_present"
+    assert row["null_valued_age_occurrences"] == "1"
+    (unit_row,) = list(
+        csv.DictReader(io.StringIO(products["site-chronology.csv"].decode()))
+    )
+    assert unit_row["native_age_empty_array_samples"] == "1"
+    assert (
+        unit_row["native_age_occurrences"]
+        == unit_row["normalized_age_occurrences"]
+        == "1"
+    )
     assert json.loads(products["age-claims.jsonl"])["source_age_value"] is None
     assert json.loads(products["depth-count-observations.jsonl"])["typed_count"] == 0
     svg = products["sample-waterfall.svg"].decode()
     assert "A &amp; B" in svg and "not BP zero" in svg and "unit not asserted" in svg
+    assert "Age-only source comparability: 2 samples across 1 sites" in svg
+    assert "Comparable source ages are not selected chronologies" in svg
     plotted = {
         row.attrib["data-role"]: int(row.attrib["data-source-samples"])
         for row in ET.fromstring(svg).findall(".//{http://www.w3.org/2000/svg}rect")
@@ -141,6 +173,7 @@ def test_products_preserve_nulls_zero_counts_and_conditional_scope() -> None:
     }
     page = products["evidence-priorities.html"].decode()
     assert "3 samples" in page and "1 other registered samples" in page
+    assert "Age-only source comparability: 2 samples across 1 sites" in page
     assert "not independent basins" in page and "no budget ranking" in page
     assert "Supported source-count lead: A &amp; B, sample; value 0 NISP" in page
     assert "Unavailable age: A &amp; B, sample" in page

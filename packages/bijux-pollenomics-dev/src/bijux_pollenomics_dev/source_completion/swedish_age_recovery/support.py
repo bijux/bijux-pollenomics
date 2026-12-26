@@ -97,3 +97,129 @@ def reconcile_recovery_support(
         key: next(iter(values)) if len(values) == 1 else None
         for key, values in names.items()
     }
+
+
+def attach_age_presence(
+    assigned_screen: tuple[dict[str, Any], ...],
+    recovery_samples: tuple[dict[str, Any], ...],
+    unit_evidence: tuple[dict[str, Any], ...],
+    presence: Mapping[str, dict[str, Any]],
+) -> tuple[tuple[dict[str, Any], ...], tuple[dict[str, Any], ...]]:
+    """Bind authorized native age-field states to exact sample and unit owners.
+
+    Reconciled absence describes only this source snapshot; it neither discovers
+    external depth tables nor establishes that an age or chronology is valid.
+    """
+    assigned = {row["sample_id"]: row for row in assigned_screen}
+    if len(assigned) != len(assigned_screen) or assigned.keys() != presence.keys():
+        raise ValueError("Native age presence differs from assigned sample roster")
+    by_unit: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    unit_sites: dict[str, str] = {}
+    enriched: dict[str, dict[str, Any]] = {}
+    for sample_id, row in assigned.items():
+        native = presence[sample_id]
+        if any(
+            native.get(key) != row.get(key)
+            for key in ("dataset_id", "collection_unit_id", "site_id")
+        ):
+            raise ValueError("Native age presence owner differs from screen")
+        present, null = native.get("ages_present"), native.get("ages_null")
+        native_count = native.get("native_age_occurrences")
+        normalized = native.get("normalized_age_occurrences")
+        typed = native.get("typed_or_numeric_age_occurrences")
+        null_records = native.get("null_valued_age_occurrences")
+        if (
+            type(present) is not bool
+            or type(null) is not bool
+            or null
+            and not present
+            or type(native_count) is not int
+            or native_count < 0
+            or type(normalized) is not int
+            or normalized != native_count
+            or type(typed) is not int
+            or not 0 <= typed <= native_count
+            or type(null_records) is not int
+            or not 0 <= null_records <= native_count - typed
+            or native.get("native_correspondence_verified") is not True
+            or (not present or null)
+            and native_count != 0
+        ):
+            raise ValueError("Native age presence is not reconciled")
+        status = (
+            "omitted"
+            if not present
+            else "null"
+            if null
+            else "empty_array"
+            if native_count == 0
+            else "records_present"
+        )
+        diagnostic = {
+            "native_age_field_status": status,
+            "native_age_occurrences": native_count,
+            "normalized_age_occurrences": normalized,
+            "typed_or_numeric_age_occurrences": typed,
+            "null_valued_age_occurrences": null_records,
+            "native_age_correspondence": "verified_no_occurrence_loss",
+        }
+        enriched[sample_id] = diagnostic
+        unit, site = row["collection_unit_id"], row["site_id"]
+        if unit in unit_sites and unit_sites[unit] != site:
+            raise ValueError("Native age presence unit has conflicting site owners")
+        unit_sites[unit] = site
+        by_unit[unit].append(diagnostic)
+    samples = []
+    seen: set[str] = set()
+    for row in recovery_samples:
+        sample_id = row["sample_id"]
+        if sample_id in seen or sample_id not in assigned:
+            raise ValueError(
+                "Recovery sample is absent or duplicated in the assigned roster"
+            )
+        if any(
+            row.get(key) != assigned[sample_id].get(key)
+            for key in ("dataset_id", "collection_unit_id", "site_id")
+        ):
+            raise ValueError("Recovery sample owner differs from screen")
+        seen.add(sample_id)
+        samples.append({**row, **enriched[sample_id]})
+    units = []
+    observed_units: set[str] = set()
+    for row in unit_evidence:
+        unit = row["collection_unit_id"]
+        if unit in observed_units or unit not in by_unit:
+            raise ValueError("Native age presence unit roster differs")
+        if row.get("site_id") != unit_sites[unit]:
+            raise ValueError("Native age presence unit site owner differs")
+        observed_units.add(unit)
+        states = by_unit[unit]
+        if row["sample_count"] != len(states):
+            raise ValueError("Native age presence unit sample count differs")
+        units.append(
+            {
+                **row,
+                **{
+                    f"native_age_{status}_samples": sum(
+                        item["native_age_field_status"] == status for item in states
+                    )
+                    for status in ("omitted", "null", "empty_array", "records_present")
+                },
+                "native_age_occurrences": sum(
+                    item["native_age_occurrences"] for item in states
+                ),
+                "normalized_age_occurrences": sum(
+                    item["normalized_age_occurrences"] for item in states
+                ),
+                "typed_or_numeric_age_occurrences": sum(
+                    item["typed_or_numeric_age_occurrences"] for item in states
+                ),
+                "null_valued_age_occurrences": sum(
+                    item["null_valued_age_occurrences"] for item in states
+                ),
+                "native_age_correspondence": "verified_no_occurrence_loss",
+            }
+        )
+    if observed_units != by_unit.keys():
+        raise ValueError("Native age presence unit roster differs")
+    return tuple(samples), tuple(units)

@@ -94,3 +94,72 @@ def test_support_uses_only_detached_name_and_refuses_self_consistent_depth_mutat
         reconcile_recovery_support(
             cast(NeotomaEvidence, Evidence(altered)), {3: authorized(True)}
         )
+
+
+def test_age_presence_is_bound_to_source_owners_and_unit_denominators() -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_age_recovery.support import (
+        attach_age_presence,
+    )
+
+    screen = tuple(
+        {
+            "sample_id": f"sample:{n}",
+            "dataset_id": "dataset:1",
+            "collection_unit_id": "unit:1",
+            "site_id": "site:1",
+        }
+        for n in range(4)
+    )
+    rows = tuple({**row, "age_route": "no_source_age_claim"} for row in screen)
+    unit = ({"collection_unit_id": "unit:1", "site_id": "site:1", "sample_count": 4},)
+    states = [
+        (False, False, 0, 0),
+        (True, True, 0, 0),
+        (True, False, 0, 0),
+        (True, False, 1, 1),
+    ]
+    presence = {
+        row["sample_id"]: {
+            "dataset_id": row["dataset_id"],
+            "collection_unit_id": row["collection_unit_id"],
+            "site_id": row["site_id"],
+            "ages_present": present,
+            "ages_null": null,
+            "native_age_occurrences": count,
+            "normalized_age_occurrences": count,
+            "typed_or_numeric_age_occurrences": 0,
+            "null_valued_age_occurrences": null_records,
+            "native_correspondence_verified": True,
+        }
+        for row, (present, null, count, null_records) in zip(
+            screen, states, strict=True
+        )
+    }
+    enriched, units = attach_age_presence(screen, rows, unit, presence)
+    assert [row["native_age_field_status"] for row in enriched] == [
+        "omitted",
+        "null",
+        "empty_array",
+        "records_present",
+    ]
+    assert enriched[-1]["null_valued_age_occurrences"] == 1
+    assert [
+        units[0][f"native_age_{name}_samples"]
+        for name in ("omitted", "null", "empty_array", "records_present")
+    ] == [1, 1, 1, 1]
+    assert (
+        units[0]["native_age_occurrences"]
+        == units[0]["normalized_age_occurrences"]
+        == 1
+    )
+    assert units[0]["null_valued_age_occurrences"] == 1
+    changed = deepcopy(presence)
+    changed["sample:3"]["normalized_age_occurrences"] = 0
+    with pytest.raises(ValueError, match="not reconciled"):
+        attach_age_presence(screen, rows, unit, changed)
+    changed = deepcopy(presence)
+    changed["sample:3"]["collection_unit_id"] = "unit:other"
+    with pytest.raises(ValueError, match="owner differs"):
+        attach_age_presence(screen, rows, unit, changed)
+    with pytest.raises(ValueError, match="sample roster"):
+        attach_age_presence(screen, rows, unit, {})

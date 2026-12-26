@@ -143,6 +143,7 @@ def test_capture_requires_all_scoped_sources_before_review(
         "native_age_occurrences": 1,
         "normalized_age_occurrences": 1,
         "typed_or_numeric_age_occurrences": 1,
+        "null_valued_age_occurrences": 0,
         "native_correspondence_verified": True,
     }
     protocol = tmp_path / "protocol.json"
@@ -226,6 +227,7 @@ def test_native_presence_distinguishes_absent_null_empty_and_null_valued_record(
             row["normalized_age_occurrences"],
         ) == (present, null, count, count)
         assert row["typed_or_numeric_age_occurrences"] == 0
+        assert row["null_valued_age_occurrences"] == (1 if suffix == "7" else 0)
         assert row["native_correspondence_verified"] is True
     with pytest.raises(ValueError, match="occurrence counts"):
         reconcile_authorized_claims(selected, [])

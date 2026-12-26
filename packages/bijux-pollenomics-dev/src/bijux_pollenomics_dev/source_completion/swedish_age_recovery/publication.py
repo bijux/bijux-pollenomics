@@ -90,7 +90,7 @@ def _waterfall(captured: CapturedRecoveryReview) -> bytes:
         None,
     )
     lines = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" role="img" aria-labelledby="title desc">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="680" role="img" aria-labelledby="title desc">',
         '<title id="title">Swedish sample screen and site loss</title>',
         '<desc id="desc">Assigned Swedish source samples before and after a necessary count and age screen. Neither screen candidates nor source observations are LRA admissions.</desc>',
         '<rect width="100%" height="100%" fill="white"/><g font-family="sans-serif" fill="#172b4d" font-size="16">',
@@ -116,7 +116,7 @@ def _waterfall(captured: CapturedRecoveryReview) -> bytes:
         lines.append(
             '<text x="20" y="181">No partial-loss case is present in this input frame.</text>'
         )
-    baseline, scale = 510, 220 / max(before, 1)
+    baseline, scale = 590, 220 / max(before, 1)
     bars = (
         ("before", "Assigned source", before, before, "#6a7c8f"),
         (
@@ -148,7 +148,7 @@ def _waterfall(captured: CapturedRecoveryReview) -> bytes:
         sign = "−" if role in {"complete-site-loss", "partial-site-loss"} else ""
         lines.append(f'<text x="{x}" y="{top - 12:.3f}">{sign}{count:,}</text>')
         lines.append(
-            f'<text x="{x - 15}" y="540" font-size="14">{escape(label)}</text>'
+            f'<text x="{x - 15}" y="620" font-size="14">{escape(label)}</text>'
         )
         if index < 3:
             remaining = upper if index == 0 else upper - count
@@ -157,7 +157,16 @@ def _waterfall(captured: CapturedRecoveryReview) -> bytes:
                 f'<line x1="{x + 130}" y1="{y:.3f}" x2="{x + 270}" y2="{y:.3f}" stroke="#a2adb7" stroke-dasharray="4 4"/>'
             )
     lines.append(
-        '<text x="20" y="577" font-size="14">Source-screen sample membership; no independent-basin count, recovered cohort or LRA admission is inferred.</text>'
+        '<text x="20" y="657" font-size="14">Source-screen sample membership; no independent-basin count, recovered cohort or LRA admission is inferred.</text>'
+    )
+    lines.append(
+        f'<text x="20" y="245">Age-only source comparability: {summary["samples_with_comparable_source_age"]} samples across {summary["sites_with_comparable_source_age"]} sites have a comparable age.</text>'
+    )
+    lines.append(
+        f'<text x="20" y="270">{summary["samples_without_comparable_source_age"]} samples and {summary["sites_without_comparable_source_age"]} sites lack a comparable age.</text>'
+    )
+    lines.append(
+        '<text x="20" y="295">Comparable source ages are not selected chronologies or scientific admissions.</text>'
     )
     lines.extend(["</g></svg>", ""])
     return "\n".join(lines).encode("utf-8")
@@ -176,6 +185,7 @@ def _priority_html(
         '<p>Missing ages are not BP zero. Retained count observations are in <a href="depth-count-observations.jsonl">the private source observation file</a>; a count candidate is not an admitted pollen denominator.</p>',
         '<p>Available and unavailable age cases, exact sample keys and claim references are in <a href="age-recovery.csv">the recovery list</a>. Native chronology rows and unresolved controls are in <a href="site-chronology.csv">the site review</a>; linked model, control, orphan and conflict rows are retained in <a href="chronology-evidence.jsonl">the source evidence file</a>.</p>',
         f"<p>The broader register retains {binding.total_registered_samples} samples: {binding.assigned_swedish_samples} assigned Swedish samples and {binding.other_registered_samples} other registered samples. Only the assigned Swedish frame is screened here.</p>",
+        f"<p>Age-only source comparability: {captured.review.summary['samples_with_comparable_source_age']} samples across {captured.review.summary['sites_with_comparable_source_age']} sites have a comparable source age; {captured.review.summary['samples_without_comparable_source_age']} samples and {captured.review.summary['sites_without_comparable_source_age']} sites lack one. This does not select a chronology or admit an LRA input.</p>",
         "<h2>Retained screen support</h2><pre>"
         + escape(json.dumps(captured.review.summary, indent=2, sort_keys=True))
         + "</pre>",
@@ -326,6 +336,12 @@ def build_products(
                 "depth_unit",
                 "site_loss",
                 "age_route",
+                "native_age_field_status",
+                "native_age_occurrences",
+                "normalized_age_occurrences",
+                "typed_or_numeric_age_occurrences",
+                "null_valued_age_occurrences",
+                "native_age_correspondence",
                 "age_claim_ids",
                 "age_refusal_reasons",
                 "screen_refusal_reasons",
@@ -346,6 +362,15 @@ def build_products(
                 "multiple_comparable_claim_samples",
                 "sample_count",
                 "sample_depth_present",
+                "native_age_omitted_samples",
+                "native_age_null_samples",
+                "native_age_empty_array_samples",
+                "native_age_records_present_samples",
+                "native_age_occurrences",
+                "normalized_age_occurrences",
+                "typed_or_numeric_age_occurrences",
+                "null_valued_age_occurrences",
+                "native_age_correspondence",
                 "chronology_rows",
                 "identified_chronology_rows",
                 "control_rows",

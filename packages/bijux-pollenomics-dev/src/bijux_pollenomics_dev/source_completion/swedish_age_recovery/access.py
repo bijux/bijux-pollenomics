@@ -155,6 +155,7 @@ def authorize_recovery(
         reviewer_records=reviewer_records,
         reviewer_context=reviewer_context,
         verify_reviewer=verify_reviewer,
+        include_native_age_presence=True,
     )
     if set(ages["source_use_authorities"]) != {str(key) for key in targets}:
         raise SourceUseRefusal("Recovery chronology and count source rosters differ")

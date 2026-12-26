@@ -65,6 +65,18 @@ def _age_presence(
             "typed_or_numeric_age_occurrences": sum(
                 typed_or_numeric(claim) for claim in bound["claims"]
             ),
+            "null_valued_age_occurrences": sum(
+                any(
+                    key in claim["source_payload"]
+                    and claim["source_payload"][key] is None
+                    for key in ("agetype", "age", "ageyounger", "ageolder")
+                )
+                and all(
+                    claim["source_payload"].get(key) is None
+                    for key in ("agetype", "age", "ageyounger", "ageolder")
+                )
+                for claim in bound["claims"]
+            ),
             "native_correspondence_verified": True,
         }
     return result

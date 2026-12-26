@@ -29,6 +29,7 @@ from .access import authorize_recovery, licensed_site_names
 from .controls import describe_chronology_evidence, reconcile_native_controls
 from .review import ChronologyRecoveryReview, review_chronology_gaps
 from .screen import replay_assigned_screen
+from .support import attach_age_presence
 
 
 @dataclass(frozen=True)
@@ -315,8 +316,24 @@ def capture_source_review(
         key: name if names.get(key) == name else None
         for key, name in captured.site_names.items()
     }
+    presence = access.chronology_review.get("native_age_presence")
+    if not isinstance(presence, dict):
+        raise ValueError("Authorized native age presence is unavailable")
+    samples, units = attach_age_presence(
+        captured.assigned_screen,
+        captured.review.samples,
+        captured.unit_evidence,
+        presence,
+    )
+    review = replace(captured.review, samples=samples)
     receipt = access.receipt()
     receipt["site_names"] = (
         "exact licensed source metadata; conflicting or unmatched names withheld"
     )
-    return replace(captured, source_use=receipt, site_names=qualified_names)
+    return replace(
+        captured,
+        source_use=receipt,
+        site_names=qualified_names,
+        review=review,
+        unit_evidence=units,
+    )
