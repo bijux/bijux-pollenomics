@@ -52,6 +52,40 @@ source dates as lake chronology, WFS parity, rights, qualified human review
 and ranking remain unqualified. The current ranked-candidate count stays zero.
 This authored evidence retention adds no new native execution claim.
 
+## Screening comparison on the retained export
+
+The [screening comparison](screen-comparison.json) replays the historical
+candidate-screening producer at commit `297fee2b1e204b30868dddb8464e5e2887c10c56`
+and the current occurrence-accounting owner on the same identified normalized
+export. Of 40,565 features, both select the same 40,523 ordered native identities
+and refuse the same 42 indexed occurrences; the current owner records each
+refusal as an empty name. This explains the 42-row difference for this export
+under those two screening rules. The comparison keeps native identifiers and
+geometry private and publishes only aggregate counts.
+
+The historical review's exact input and excluded IDs are still unidentified.
+Matching counts or screening behavior does not establish that it used this
+export, and the 42 current refusals are not a recovered historical omission
+list. The export is a retained normalized source, not an authenticated original
+WFS capture or a national lake census. Rights, geometry validity, source search
+and suitability for sampling or reconstruction remain separate decisions.
+
+With the governed private source available, reproduce the aggregate under the
+repository's Python environment, replacing `$SVAR_EXPORT` with the local source
+file and using a new output path:
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics/src:packages/bijux-pollenomics-dev/src \
+  python -m bijux_pollenomics_dev.source_completion.svar_population.replay \
+  --repository . --source "$SVAR_EXPORT" \
+  --source-sha256 d9a1943d1a35e7ab6d48e06156fef625e7c62c8bc410cecf9d8f592ccb07dfd8 \
+  --output artifacts/svar-screen-population-comparison.json
+```
+
+The owner rechecks the source and named code files sequentially; this is not an
+atomic snapshot or an attestation of the executing Python environment. A caller
+must independently establish source access and permitted use.
+
 ## Provider identity and rights
 
 On 1 October 2026, the still reachable [SMHI SVAR WFS endpoint](https://vattenwebb.smhi.se/svarwebb/svar.map?SERVICE=WFS&REQUEST=GetCapabilities)
@@ -156,8 +190,10 @@ acquisition date. The measured 40,565-feature census and its 99 subset joins
 remain reusable evidence; they do not supply the historical 40,523 IDs.
 The next provider clarification needs this honest provenance inventory,
 the `_3` and identity rules, exact-layer terms and a supported route with
-comparable coverage. The arithmetic difference of 42 remains unexplained; zero
-ranked candidates and all existing field decisions remain unchanged.
+comparable coverage. The historical difference remains unresolved because the
+review input is unknown; the retained export yields 42 empty-name exclusions
+under both screens. Zero ranked candidates and existing field decisions remain
+unchanged.
 
 To replay the byte and refusal checks, supply the private source-store root and
 write a disposable receipt under `artifacts/`, then compare the resulting JSON
@@ -184,11 +220,11 @@ must show the current zero-candidate refusal rather than old rank values.
 
 Source-native/context/propagation evidence: source units and eligibility/refusal populations do not become pollen observations or ecological events.
 
-**Supported claim.** The recovered SVAR export retains exact normalized bytes and a two-feature provider identity lead while preserving current zero-candidate refusal. A separate maintained streaming census and independent reader measure the retained normalized file's 40,565 features and exact seven-field matches for all 99 subset rows, without ranking admission.
+**Supported claim.** The recovered SVAR export retains exact normalized bytes and a two-feature provider identity lead while preserving current zero-candidate refusal. A separate maintained streaming census and independent reader measure the retained normalized file's 40,565 features and exact seven-field matches for all 99 subset rows, without ranking admission. Both historical and current screens agree by occurrence on 40,523 selections and 42 empty-name refusals for the identified retained export.
 
 **Unsupported claim.** Live endpoint availability or matching count does not prove raw capture parity, supported acquisition rights, full identity equivalence or admitted lake ranking.
 
-**Actual verification performed.** Read custody receipt, source count comparison and provider/rights review; no WFS recapture or 261 MB geometry parsing. The maintained source-built isolated-standard-library verifier and independent native source observer both returned zero on ada0128d4b96a0c0655e7b8c24ba81329f34a2cb. Complete source/refusal receipt is byte-identical to publication; all 3507 original inputs remain explicit. Exact 261041034 B GeoJSON and two private metadata files were hashed, not geometrically parsed; 40565 remains source metadata claim against 40523 review/99 subset/zero ranks. The 42 difference and WFS/export linkage, rights and qualified source review remain unresolved. No new provider capture, ranking or native-retention outcome. Separately, the maintained streaming consumer and independent source reader on source commit `5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87` both returned native zero. They measured 40,565 Feature objects (37,516 Polygon and 3,049 MultiPolygon), no missing geometry, 40,565 distinct nonempty record_id and sjoid values, and 40,564 distinct nonempty sj_uuid and sj_vatten_id values with one unusable value each. All 99 subset rows have exactly one full match and typed agreement for all seven declared fields. The earlier hash-only operation remains distinct; no new WFS, model, ranking or metadata-retention native outcome is claimed.
+**Actual verification performed.** Read custody receipt, source count comparison and provider/rights review; no WFS recapture or 261 MB geometry parsing. The maintained source-built isolated-standard-library verifier and independent native source observer both returned zero on ada0128d4b96a0c0655e7b8c24ba81329f34a2cb. Complete source/refusal receipt is byte-identical to publication; all 3507 original inputs remain explicit. Exact 261041034 B GeoJSON and two private metadata files were hashed, not geometrically parsed; 40565 remains source metadata claim against 40523 review/99 subset/zero ranks. The 42 difference and WFS/export linkage, rights and qualified source review remain unresolved. No new provider capture, ranking or native-retention outcome. Separately, the maintained streaming consumer and independent source reader on source commit `5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87` both returned native zero. They measured 40,565 Feature objects (37,516 Polygon and 3,049 MultiPolygon), no missing geometry, 40,565 distinct nonempty record_id and sjoid values, and 40,564 distinct nonempty sj_uuid and sj_vatten_id values with one unusable value each. All 99 subset rows have exactly one full match and typed agreement for all seven declared fields. The earlier hash-only operation remains distinct; no new WFS, model, ranking or metadata-retention native outcome is claimed. The source-bound historical and current screens were replayed on the retained normalized export, with an independent real-source replay matching the aggregate receipt. The historical review input remains unidentified.
 
 **Remaining input or review.** The historical 40,523 review's complete identity set, a versioned official source route, approved access/rights, provider units/CRS and qualified registry review remain required. The current full normalized-file census and 99 typed subset joins do not supply those authorities.
 
@@ -200,7 +236,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Negative or refused result.** raw_wfs_capture_bound_to_export=false, source_population_reconciled=false, qualified_review_accepted=false; 0 ranked candidates.
 
-**Matched denominator.** 40,565 normalized export lake claims versus 40,523 screened review rows; 99 derived features; 2 live feature identity checks; 0 admitted candidates; 42 is an arithmetic difference between counts with different predicates. Separately measured 40,565 normalized Feature objects: 37,516 Polygon plus 3,049 MultiPolygon; all 99 subset rows match one full feature across seven typed fields. Two native ID fields have 40,565 distinct nonempty values; two have 40,564 plus one unusable value each. These are descriptive source counts, not admitted lakes.
+**Matched denominator.** 40,565 normalized export lake claims versus 40,523 screened review rows; 99 derived features; 2 live feature identity checks; 0 admitted candidates; 42 is an arithmetic difference between counts with different predicates. Separately measured 40,565 normalized Feature objects: 37,516 Polygon plus 3,049 MultiPolygon; all 99 subset rows match one full feature across seven typed fields. Two native ID fields have 40,565 distinct nonempty values; two have 40,564 plus one unusable value each. These are descriptive source counts, not admitted lakes. On that identified export both screens retain 40,523 ordered source identities and refuse the same 42 empty-name occurrences.
 
 - [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/report.json](report.json) (SHA-256 `ab082b7899ce947b7bef8c0f8c58fc030aed79b54ee14edf50c81bf5e18f9baf`).
 
@@ -209,6 +245,8 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 - [Retained qualification evidence: reports/science/source-lineage/svar-normalized-source.json](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/source-lineage/svar-normalized-source.json) (SHA-256 `dd03a001e5d03e442b0805d7f09adf3e81fc3424e65d5bada651bd996522cbf9`).
 
 - [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/feature-census.json](feature-census.json) (SHA-256 `5ce50017af55e496ca391d34997ce5f182296f8e9db82ea20c118016d30ff0db`).
+
+- [Retained qualification evidence: docs/report/source-relations/svar/normalized-export/screen-comparison.json](screen-comparison.json) (SHA-256 `1c3883a61761dbf759e1ccd84ada5ca8503ea74f5197c4dad83d4c9612ebd043`).
 
 - [Canonical scientific account: reports/science/source-cohorts.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/source-cohorts.md).
 

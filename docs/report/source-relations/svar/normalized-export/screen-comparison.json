@@ -1,0 +1,48 @@
+{
+  "schema_version": "svar-screen-population-comparison.v1",
+  "source_sha256": "d9a1943d1a35e7ab6d48e06156fef625e7c62c8bc410cecf9d8f592ccb07dfd8",
+  "source_bytes": 261041034,
+  "historical_producer_commit": "297fee2b1e204b30868dddb8464e5e2887c10c56",
+  "current_source_files": {
+    "screen_owner": {
+      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/candidate_accounting.py",
+      "bytes": 5937,
+      "sha256": "84076af87d5b779c4fb54ada2293d27aaefbbf0d95fce7f7d23931e4e1ff737a"
+    },
+    "representative_points": {
+      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/collection/spatial/representative_points.py",
+      "bytes": 6400,
+      "sha256": "3f492c4ab28895f742cc4bf3d4599615f0a3529ceb5acd7b7887f77ed16ce45e"
+    },
+    "geojson_parser": {
+      "path": "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/geojson.py",
+      "bytes": 3394,
+      "sha256": "1d3249c53dc7ab6561675c5a21064ba61b1e283b8ef2a77bda1ab54217dce6fc"
+    },
+    "comparison": {
+      "path": "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/svar_population/screening.py",
+      "bytes": 2440,
+      "sha256": "5f54f8205fb815c3d594ca8e9769b626abc85ff3c2ae7e63ae0d222abc6081bd"
+    },
+    "replay": {
+      "path": "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/svar_population/replay.py",
+      "bytes": 8189,
+      "sha256": "dd969464d3f799f90f6d4cbdfd07b2d6d505ef721834762f9fb26b74b2c2b11c"
+    }
+  },
+  "comparison": {
+    "source_feature_count": 40565,
+    "screened_feature_count": 40523,
+    "excluded_feature_count": 42,
+    "exclusion_reasons": {
+      "name_empty": 42
+    },
+    "selected_occurrences_match": true,
+    "excluded_occurrences_match": true
+  },
+  "historical_review_input_identified": false,
+  "source_acquisition_or_redistribution_attested": false,
+  "atomic_source_snapshot_attested": false,
+  "executing_code_attested": false,
+  "interpretation": "The two producers were compared on the same identified normalized export. Agreement does not identify the historical review input, establish a national lake census, or authorize source redistribution."
+}

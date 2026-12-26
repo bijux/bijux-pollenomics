@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2264](https://github.com/bijux/bijux-pollenomics/pull/2264) — SVAR screened population comparison
+
+- Address [#1718](https://github.com/bijux/bijux-pollenomics/issues/1718) by comparing historical and current screening decisions on the same source-pinned export.
+- Preserve the unresolved historical input and source-rights limits; publish aggregate counts without native identities or geometry.
+
 ### [#2263](https://github.com/bijux/bijux-pollenomics/pull/2263) — Neotoma source owner metadata
 
 - Address [#1538](https://github.com/bijux/bijux-pollenomics/issues/1538) by reconciling site, collection-unit and dataset metadata by native owner, preserving complementary values and refusing conflicting claims.
