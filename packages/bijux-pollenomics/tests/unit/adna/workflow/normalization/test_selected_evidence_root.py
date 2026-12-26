@@ -203,6 +203,7 @@ def test_refresh_invalidates_same_stat_workbook_and_nested_member(
     from zipfile import ZIP_STORED
 
     from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
+        _cached_xlsx_rows,
         _read_xlsx_member_rows,
         _read_xlsx_rows,
         clear_workbook_caches,
@@ -234,8 +235,12 @@ def test_refresh_invalidates_same_stat_workbook_and_nested_member(
         with ZipFile(nested, "w", compression=ZIP_STORED) as archive:
             archive.writestr("source.xlsx", payload)
 
+    clear_workbook_caches()
     write("4408")
     assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4408",),)
+    hits = _cached_xlsx_rows.cache_info().hits
+    assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4408",),)
+    assert _cached_xlsx_rows.cache_info().hits == hits + 1
     assert _read_xlsx_member_rows(
         nested, member_name="source.xlsx", sheet_name="Sheet1"
     ) == (("4408",),)
@@ -247,10 +252,10 @@ def test_refresh_invalidates_same_stat_workbook_and_nested_member(
     for path, (size, atime, mtime) in zip((direct, nested), before, strict=True):
         assert path.stat().st_size == size
         os.utime(path, ns=(atime, mtime))
-    assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4408",),)
+    assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4409",),)
     assert _read_xlsx_member_rows(
         nested, member_name="source.xlsx", sheet_name="Sheet1"
-    ) == (("4408",),)
+    ) == (("4409",),)
     clear_workbook_caches()
     assert _read_xlsx_rows(direct, sheet_name="Sheet1") == (("4409",),)
     assert _read_xlsx_member_rows(

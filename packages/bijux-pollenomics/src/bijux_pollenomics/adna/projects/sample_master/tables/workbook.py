@@ -11,6 +11,9 @@ from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
 from ..models import _XLSX_NS
 
+# Cached workbook bytes are bounded to avoid retaining large source archives.
+_MAX_CACHED_WORKBOOK_BYTES = 8 * 1024 * 1024
+
 
 def _read_xlsx_member_rows(
     bundle_path: Path,
@@ -18,49 +21,24 @@ def _read_xlsx_member_rows(
     member_name: str,
     sheet_name: str,
 ) -> tuple[tuple[str, ...], ...]:
-    bundle_path = Path(bundle_path)
-    cache_key = (
-        str(bundle_path),
-        bundle_path.stat().st_mtime_ns,
-        bundle_path.stat().st_size,
-        member_name,
-        sheet_name,
+    """Read a member from one observed archive generation."""
+    return _cached_xlsx_member_rows(
+        (Path(bundle_path).read_bytes(), member_name, sheet_name)
     )
-    return _cached_xlsx_member_rows(cache_key)
 
 
-@lru_cache(maxsize=128)
 def _cached_xlsx_member_rows(
-    cache_key: tuple[str, int, int, str, str],
+    cache_key: tuple[bytes, str, str],
 ) -> tuple[tuple[str, ...], ...]:
-    bundle_path_text, _, _, member_name, sheet_name = cache_key
-    bundle_path = Path(bundle_path_text)
+    payload, member_name, sheet_name = cache_key
     try:
-        with zipfile.ZipFile(bundle_path) as outer:
+        with zipfile.ZipFile(BytesIO(payload)) as outer:
             if member_name not in outer.namelist():
                 return ()
             workbook_payload = outer.read(member_name)
-        with zipfile.ZipFile(BytesIO(workbook_payload)) as workbook:
-            shared_strings = _xlsx_shared_strings(workbook)
-            sheet_targets = _xlsx_sheet_targets(workbook)
-            target = sheet_targets[sheet_name]
-            root = ET.fromstring(workbook.read(target))
-            rows = []
-            for row in root.findall(".//a:sheetData/a:row", _XLSX_NS):
-                values: list[str] = []
-                for cell in row.findall("a:c", _XLSX_NS):
-                    cell_type = cell.attrib.get("t")
-                    value_node = cell.find("a:v", _XLSX_NS)
-                    if value_node is None or value_node.text is None:
-                        values.append("")
-                    elif cell_type == "s":
-                        values.append(shared_strings[int(value_node.text)])
-                    else:
-                        values.append(value_node.text.strip())
-                rows.append(tuple(values))
+        return _read_xlsx_payload_rows(workbook_payload, sheet_name=sheet_name)
     except (KeyError, ValueError, zipfile.BadZipFile):
         return ()
-    return tuple(rows)
 
 
 def _read_xlsx_rows(
@@ -68,23 +46,27 @@ def _read_xlsx_rows(
     *,
     sheet_name: str,
 ) -> tuple[tuple[str, ...], ...]:
-    workbook_path = Path(workbook_path)
-    cache_key = (
-        str(workbook_path),
-        workbook_path.stat().st_mtime_ns,
-        workbook_path.stat().st_size,
-        sheet_name,
+    """Read from the bytes captured at this call, not file stat metadata."""
+    return _read_xlsx_payload_rows(
+        Path(workbook_path).read_bytes(), sheet_name=sheet_name
     )
-    return _cached_xlsx_rows(cache_key)
 
 
-@lru_cache(maxsize=256)
-def _cached_xlsx_rows(
-    cache_key: tuple[str, int, int, str],
+def _read_xlsx_payload_rows(
+    payload: bytes, *, sheet_name: str
 ) -> tuple[tuple[str, ...], ...]:
-    workbook_path_text, _, _, sheet_name = cache_key
-    workbook_path = Path(workbook_path_text)
-    with zipfile.ZipFile(workbook_path) as workbook:
+    if len(payload) > _MAX_CACHED_WORKBOOK_BYTES:
+        return _decode_xlsx_rows(payload, sheet_name)
+    return _cached_xlsx_rows((payload, sheet_name))
+
+
+@lru_cache(maxsize=16)
+def _cached_xlsx_rows(cache_key: tuple[bytes, str]) -> tuple[tuple[str, ...], ...]:
+    return _decode_xlsx_rows(*cache_key)
+
+
+def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...], ...]:
+    with zipfile.ZipFile(BytesIO(payload)) as workbook:
         shared_strings = _xlsx_shared_strings(workbook)
         sheet_targets = _xlsx_sheet_targets(workbook)
         target = sheet_targets[sheet_name]
@@ -108,7 +90,6 @@ def _cached_xlsx_rows(
 def clear_workbook_caches() -> None:
     """Discard decoded source workbooks after an acquisition refresh."""
     _cached_xlsx_rows.cache_clear()
-    _cached_xlsx_member_rows.cache_clear()
 
 
 def _xlsx_shared_strings(workbook: zipfile.ZipFile) -> tuple[str, ...]:

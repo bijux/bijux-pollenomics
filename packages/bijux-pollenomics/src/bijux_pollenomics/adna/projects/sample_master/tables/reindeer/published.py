@@ -9,7 +9,7 @@ from pathlib import Path
 from bijux_pollenomics.adna.sources.library import ADNA_SOURCE_LIBRARY_DIR
 from bijux_pollenomics.adna.workflow.source_artifacts import read_source_artifact_bytes
 
-from ..workbook import _read_xlsx_rows
+from ..workbook import _read_xlsx_payload_rows
 
 PUBLISHED_TABLE_PATH = (
     f"{ADNA_SOURCE_LIBRARY_DIR}/papers/10.1111-mec.17274/"
@@ -56,7 +56,7 @@ def read_published_reindeer_table(
         or receipt.get("archive_member") != path.name
     ):
         raise ValueError("Reindeer published Table S3 receipt changed")
-    rows = _read_xlsx_rows(path, sheet_name="Tabellenblatt1")
+    rows = _read_xlsx_payload_rows(payload, sheet_name="Tabellenblatt1")
     populated = [
         (number, cells)
         for number, cells in enumerate(rows[2:], start=3)
