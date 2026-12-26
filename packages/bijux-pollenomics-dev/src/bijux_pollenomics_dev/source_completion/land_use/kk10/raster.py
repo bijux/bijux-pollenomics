@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from importlib import import_module
 import json
 from pathlib import Path
 from typing import Any
@@ -36,9 +37,9 @@ def compare_window_points(
     point values are annual interval means or measurements.
     """
     try:
-        import h5py
-        import rasterio
-        from rasterio.windows import Window
+        h5py = import_module("h5py")
+        rasterio = import_module("rasterio")
+        Window = import_module("rasterio.windows").Window
     except ImportError as exc:
         raise RuntimeError("Window comparison requires h5py and rasterio") from exc
     indices = annual_indices(lower_bp, upper_bp)
@@ -112,8 +113,8 @@ def compare_raster(source: Path, sample: Path) -> dict[str, Any]:
     This comparison does not validate the source's scientific model or land mask.
     """
     try:
-        import rasterio
-        from rasterio.windows import Window
+        rasterio = import_module("rasterio")
+        Window = import_module("rasterio.windows").Window
     except ImportError as exc:
         raise RuntimeError("Raster comparison requires the rasterio reader") from exc
 

@@ -6,6 +6,7 @@ import argparse
 from contextlib import suppress
 from fractions import Fraction
 import hashlib
+from importlib import import_module
 import json
 import os
 from pathlib import Path
@@ -107,19 +108,19 @@ def inspect_source(path: Path, sample_output: Path | None = None) -> dict[str, o
     Both interfaces use HDF5 internally. The pre/post hash detects changes but
     does not constitute an atomic snapshot or exclude an intervening ABA swap.
     """
+    if path.stat().st_size != SOURCE_BYTES or file_digest(path) != SOURCE_SHA256:
+        raise ValueError(
+            "KK10 source size or digest does not match the admitted source"
+        )
     try:
-        import h5py
-        import netCDF4
+        h5py = import_module("h5py")
+        netCDF4 = import_module("netCDF4")
     except ImportError as exc:
         raise RuntimeError(
             "KK10 inspection requires h5py and netCDF4 in the reader environment"
         ) from exc
     owner = Path(__file__).resolve()
     owner_hash = file_digest(owner)
-    if path.stat().st_size != SOURCE_BYTES or file_digest(path) != SOURCE_SHA256:
-        raise ValueError(
-            "KK10 source size or digest does not match the admitted source"
-        )
     records = []
     slabs = []
     with h5py.File(path, "r") as h5, netCDF4.Dataset(path) as nc:
