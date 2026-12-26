@@ -1,0 +1,68 @@
+{
+  "age_unit": "calibrated years BP relative to 1950; point and window supports distinct",
+  "coordinates": "OGC:CRS84 longitude, latitude in decimal degrees",
+  "grid_unit": "modeled percentage cover; change in percentage points",
+  "layers": {
+    "grids": {
+      "geometry": "whole-degree modeled source cell",
+      "source": "PANGAEA 937075",
+      "status": "available"
+    },
+    "kk10": {
+      "reason": "Native source, coastal denominator and matched window support remain unqualified.",
+      "status": "unavailable"
+    },
+    "local_fits": {
+      "reason": "No qualified site dossier or local fit was admitted.",
+      "status": "unavailable"
+    },
+    "sites": {
+      "local_reconstruction": "unavailable",
+      "source": "PANGAEA 937075 site metadata workbook",
+      "status": "metadata_only"
+    },
+    "waterbodies": {
+      "reason": "No qualified permitted lake geometry source was admitted.",
+      "status": "unavailable"
+    }
+  },
+  "outputs_sha256": {
+    "atlas-data.js": "c5d0bb3e663b65bfe51a65fffc5f311a5a2de21984d6c588817ffbb7d393bd04",
+    "atlas.css": "ebb8f97c481f20bc9880bcd2e6a70ca648792e9f6e97734252a30f4f54101dc3",
+    "atlas.js": "8be0f9eaf14669a070c989e24724edfb4a9541f4747f3d5981401b8d90b8803e",
+    "caption-data.json": "79b2b0319d063f45567a49fa7df813f9d88740d40f155a7511b52df998eb607b",
+    "grids.geojson": "c30b8d256bd7f13fe2473a5e3c3fbd6b1cd2536f92345d7b89916eeac05c5ab4",
+    "index.html": "c9da92cd2ba3f9c66869a2f2a1c40efcee065de49e63f053389c8b4d90adfc7d",
+    "review-figures.svg": "6334a93c32ff88575ddbf6ba61b967991882a79cba493dd5bf3150f5edee860f",
+    "sites.geojson": "414a905e5f321e04345f0634145235eba70d4577f9525b7aabbea47db58df667"
+  },
+  "owner_sha256": {
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_captions.py": "2223e5f15fe5eca4b665e270bfa1f09434c66e2236a13477a25ed7a8e9b2cef0",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_geometry.py": "ba746628cfeb6de9b541d74422331cd2a6a2e53073133a1d9fb733b16f157958",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_panels.py": "7c80a63eda99a80a12037cffc8a1193775f325c427dea0d56e4864b3cb5d7e9f",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_payload.py": "43c94eec0d8086712cf7f5403d27803050fd0b7c8bc66d7379f201084a7135c5",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "8abce40d5cdb988ab01f0701c63772edaead26da2ad28f0ffd49a5d1d21cb10e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_sources.py": "f02db459d9b76c1a2ace4b477fb7b42de72ee1aef4c703183fd8cc8fd44f9e75",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "7fdf35a15be5ed346861d99f1c2132c57b67ed8915fde3985139f6800f0b8508"
+  },
+  "schema": "swedish-landscape-atlas-manifest.v1",
+  "source_revision": "683a11cca21a6bf4d4d29cdf5b11b180804747a5",
+  "source_sha256": {
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "data/landclim/raw/landclim_ii_site_metadata.xlsx": "2d4a0cf1401e36c2606f7761cecc85c4bbc15272460c2a4926cb1702d4565ebb",
+    "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json": "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134",
+    "docs/report/regions/nordic/swedish-author-target-pollen/coverage.csv": "ab9b499b9fa8db1860497d4ce51dd7f19c8beaf00e774c16d5b9240a37dfea39",
+    "docs/report/regions/nordic/swedish-author-target-pollen/report.json": "f8c75a8e5cef4387bee3755a99fc55daf528a48a380e06129093a228384ec8bc",
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json": "f3a9399b996a0acea2cd2814f5a6a09dc8ecddaec334816192dc192cd62e7f92",
+    "reports/science/swedish-landscape-history/cell-dispositions.csv": "6c454e2f6729380f07d235bb6d03637e2388d2661f0f946c3b1b17db54acf92d",
+    "reports/science/swedish-landscape-history/cell-histories/receipt.json": "3d99b28f5f42a22596185c1d071ce0b0795f2d37a491d2932407299174462434",
+    "reports/science/swedish-landscape-history/component-change/component-change.csv": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
+    "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5"
+  },
+  "support": {
+    "native_windows": 25,
+    "published_grid_cells": 26,
+    "site_metadata_records": 2
+  }
+}

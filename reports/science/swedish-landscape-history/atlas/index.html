@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swedish-centred pollen landscape atlas</title>
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<header><h1>Swedish-centred pollen landscape atlas</h1>
+<p>Regional modeled grid cover and source site metadata are separate evidence. The cells are whole-degree areas, not Swedish land intersections or local lake estimates.</p></header>
+<main>
+<section aria-labelledby="controls"><h2 id="controls">View and support</h2>
+<label>Source period <select id="window"></select></label>
+<label>Grid metric <select id="metric"><option value="open_land">Modeled open land</option><option value="cereals">Modeled cereals</option><option value="change">Open-land change from the next older window</option><option value="coverage">Availability</option></select></label>
+<label>Source quality <select id="quality"><option value="all">All represented cells</option><option value="high">High quality only</option></select></label>
+<fieldset><legend>Evidence layers</legend><label><input type="checkbox" id="show-grids" checked> Published modeled grids</label> <label><input type="checkbox" id="show-sites" checked> Source site metadata</label> <label><input type="checkbox" disabled> Waterbody geometry: unavailable</label> <label><input type="checkbox" disabled> Qualified local fits: unavailable</label></fieldset>
+<p id="support" aria-live="polite"></p><p id="comparison">KK10 comparison unavailable: source identity, coastal denominator and matched time support have not been qualified.</p>
+<p><strong>Legend:</strong> numeric values are percent modeled cover; change is percentage points. Pale gray hatch indicates unavailable; pale yellow indicates zero, teal indicates a positive cover value, purple indicates a negative change.</p>
+</section>
+<section aria-labelledby="features"><h2 id="features">Select an evidence record</h2><p>Use Tab and the arrow keys to select a grid or site. The selected source period is retained when switching records.</p>
+<label>Grid <select id="grid"></select></label> <label>Site <select id="site"></select></label>
+<button id="show-grid" type="button">Show selected grid</button> <button id="show-site" type="button">Show selected site</button>
+<svg id="map" viewBox="0 0 720 680" role="group" aria-label="Modeled source cells and site metadata; use Tab to select a feature">
+<defs><pattern id="missing" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ececec"/><path d="M0 8L8 0" stroke="#777"/></pattern></defs>
+<g id="grid-layer"></g><g id="site-layer"></g></svg>
+<div id="selection" aria-live="polite"></div></section>
+<section><h2>Review panels</h2><p id="headline"></p><p>The holdout and grid cohorts have independent source revisions and denominators; filtered selections do not change these retained review figures.</p><img src="review-figures.svg" alt="Holdout coverage and five latitude-band changes"><p><a href="caption-data.json">Caption data and source identities</a></p></section>
+<section><h2>Evidence and downloads</h2><p><a href="layer-manifest.json">Layer manifest, status and source identities</a> · <a href="grids.geojson">Grid GeoJSON</a> · <a href="sites.geojson">Site GeoJSON</a> · <a href="README.md">Methods, license and limits</a></p></section>
+</main>
+<script src="atlas-data.js"></script><script src="atlas.js"></script>
+</body></html>

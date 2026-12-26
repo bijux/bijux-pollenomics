@@ -1,0 +1,45 @@
+{
+  "features": [
+    {
+      "geometry": {
+        "coordinates": [
+          20.016667,
+          63.916667
+        ],
+        "type": "Point"
+      },
+      "id": "937075:KAS",
+      "properties": {
+        "dossier": "unavailable",
+        "local_estimate": "unavailable",
+        "name": "Kassjön",
+        "source": "PANGAEA 937075 metadata workbook",
+        "source_grid_label": "1186",
+        "source_sample_count": 78,
+        "source_window_count": 15
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          13.4375,
+          55.575556
+        ],
+        "type": "Point"
+      },
+      "id": "937075:BOKE",
+      "properties": {
+        "dossier": "unavailable",
+        "local_estimate": "unavailable",
+        "name": "Bökesjön",
+        "source": "PANGAEA 937075 metadata workbook",
+        "source_grid_label": "779",
+        "source_sample_count": 52,
+        "source_window_count": 13
+      },
+      "type": "Feature"
+    }
+  ],
+  "type": "FeatureCollection"
+}

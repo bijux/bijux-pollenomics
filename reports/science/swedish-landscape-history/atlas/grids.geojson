@@ -1,0 +1,6843 @@
+{
+  "features": [
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              14.0,
+              60.0
+            ],
+            [
+              15.0,
+              60.0
+            ],
+            [
+              15.0,
+              61.0
+            ],
+            [
+              14.0,
+              61.0
+            ],
+            [
+              14.0,
+              60.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1030",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.737429662318247,
+            "older_bp": 100,
+            "open_land": 29.0510048529897,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 2.89439444095094,
+            "older_bp": 350,
+            "open_land": 55.8189037449925,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.522437366621819,
+            "older_bp": 700,
+            "open_land": 28.8574408666745,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0604197523666493,
+            "older_bp": 1200,
+            "open_land": 9.46760469975754,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 16.3660359964106,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.00167069983901017,
+            "older_bp": 2200,
+            "open_land": 22.9568462361627,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 8.08867289554299,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 12.5325170759889,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 16.787814133213,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 27.9817974703316,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 32.3750360368492,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 38.0610709711615,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 36.6179073373233,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 32.986596778505,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 40.3366396275418,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 23.4356036253542,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 16.4067559168208,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 17.9252013296596,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 33.1764068557884,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 22.7183497987156,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 17.5658555869202,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 21.7498051998371,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 17.4748227257196,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              15.0,
+              60.0
+            ],
+            [
+              16.0,
+              60.0
+            ],
+            [
+              16.0,
+              61.0
+            ],
+            [
+              15.0,
+              61.0
+            ],
+            [
+              15.0,
+              60.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1031",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 18.2171056431134,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 7.73372364885541,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 16.8259533856722,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 14.1123387943591,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 11.4184924121679,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 10.2553683189182,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 7.82193864147719,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 10.9386539063599,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 11.0526967601399,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 9.28905122588781,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 12.6919710979633,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 15.9087463893682,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 8.5954080075227,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 8.25584772375149,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 9.88868732874406,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 9.71085116047633,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 7.95964799709051,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 10.1676949695051,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 12.1732154792707,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.267943879849455,
+            "older_bp": 9200,
+            "open_land": 16.8769074106704,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 20.3892227031304,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 24.0499419211405,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 27.5379664323588,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 33.3521161365762,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              13.0,
+              61.0
+            ],
+            [
+              14.0,
+              61.0
+            ],
+            [
+              14.0,
+              62.0
+            ],
+            [
+              13.0,
+              62.0
+            ],
+            [
+              13.0,
+              61.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1079",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 66.463560260339,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.703769442907371,
+            "older_bp": 350,
+            "open_land": 81.1193231954492,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 1.20159130149893,
+            "older_bp": 700,
+            "open_land": 64.2548082175971,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.356315899601159,
+            "older_bp": 1200,
+            "open_land": 55.4509087344641,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 52.1670178612696,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 58.1687854076679,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 41.2930974092445,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": null,
+            "older_bp": 3200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 46.2424282724281,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 29.340101054815,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 40.0037635371716,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 35.7896987823272,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 29.6730597284243,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 43.6256446320498,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 26.6524328653503,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 27.256832324223,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 15.9245089304766,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 12.0783964547662,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": null,
+            "older_bp": 8700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": null,
+            "older_bp": 9200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": null,
+            "older_bp": 9700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              16.0,
+              61.0
+            ],
+            [
+              17.0,
+              61.0
+            ],
+            [
+              17.0,
+              62.0
+            ],
+            [
+              16.0,
+              62.0
+            ],
+            [
+              16.0,
+              61.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1082",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.709946766855641,
+            "older_bp": 100,
+            "open_land": 32.6819677501646,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 1.80770027589165,
+            "older_bp": 350,
+            "open_land": 29.6347919528455,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 1.78128364975551,
+            "older_bp": 700,
+            "open_land": 19.4178347480936,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.477774449085569,
+            "older_bp": 1200,
+            "open_land": 11.8935008786021,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 4.70365229650914,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 3.58736996396524,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 3.06959395773585,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 3.65062281747926,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 4.7800168899371,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 3.85403972003939,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 5.28240062829486,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 4.27970010157156,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 4.17810625287736,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 4.83114202499323,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 2.93524048787747,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 2.74046780326928,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 6.79661247862763,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 5.44231944676463,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 6.03237623841849,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 9.68873978659189,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 27.5077506212199,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              12.0,
+              62.0
+            ],
+            [
+              13.0,
+              62.0
+            ],
+            [
+              13.0,
+              63.0
+            ],
+            [
+              12.0,
+              63.0
+            ],
+            [
+              12.0,
+              62.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1128",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.348386739027539,
+            "older_bp": 100,
+            "open_land": 60.760982472268,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.128251144912565,
+            "older_bp": 350,
+            "open_land": 54.4591962102134,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.13723239773746,
+            "older_bp": 700,
+            "open_land": 56.3864706516537,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.239332072295693,
+            "older_bp": 1200,
+            "open_land": 40.222501765902,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.100326185874241,
+            "older_bp": 1700,
+            "open_land": 26.3300563034669,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 31.3193508739945,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 40.8054288073353,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 41.8534261694721,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.048178786653793,
+            "older_bp": 3700,
+            "open_land": 63.0978450133309,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.163080003782702,
+            "older_bp": 4200,
+            "open_land": 70.7267121018173,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 54.366229342914,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 43.2688097988209,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 29.5736489539467,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": null,
+            "older_bp": 6200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": null,
+            "older_bp": 6700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": null,
+            "older_bp": 7200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": null,
+            "older_bp": 7700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": null,
+            "older_bp": 8200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": null,
+            "older_bp": 8700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": null,
+            "older_bp": 9200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": null,
+            "older_bp": 9700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              12.0,
+              63.0
+            ],
+            [
+              13.0,
+              63.0
+            ],
+            [
+              13.0,
+              64.0
+            ],
+            [
+              12.0,
+              64.0
+            ],
+            [
+              12.0,
+              63.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1178",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 38.2565311963129,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 57.9602225452365,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 62.7905631450995,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 56.97439393828,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 54.8773284415571,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 57.3692313667652,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 56.4307031088755,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 50.2152677457946,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 33.3573038737708,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 51.1566744612745,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 50.8245732496153,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 47.6877232924292,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 45.0862946365614,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 40.0007593069212,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 76.6711972854416,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 70.4869266580369,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 69.7853902662479,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 83.0268295642279,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 79.0484805503563,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 63.5615491832641,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 72.4826964323616,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 26.3081383936135,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 21.3234343928389,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              14.0,
+              63.0
+            ],
+            [
+              15.0,
+              63.0
+            ],
+            [
+              15.0,
+              64.0
+            ],
+            [
+              14.0,
+              64.0
+            ],
+            [
+              14.0,
+              63.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1180",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 23.4085709071144,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.187936348616635,
+            "older_bp": 350,
+            "open_land": 17.87512117519,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 14.9973251631731,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0523884019914234,
+            "older_bp": 1200,
+            "open_land": 9.94560275066325,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 8.21607243608684,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 8.40682744691278,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 7.17518959723419,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 6.69950394678402,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 5.58587047199159,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 3.65783090053794,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 5.37828180699321,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 4.49217888413434,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 5.1237379235309,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 3.67436929871992,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 3.95148415594545,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 4.72615302374912,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 5.28114659411607,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 3.99867990877411,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 8.22644096838912,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 5.19998196524318,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 11.0774595244185,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 12.6496754260416,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.0,
+              64.0
+            ],
+            [
+              20.0,
+              64.0
+            ],
+            [
+              20.0,
+              65.0
+            ],
+            [
+              19.0,
+              65.0
+            ],
+            [
+              19.0,
+              64.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1235",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 15.5067241069746,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.450222027056275,
+            "older_bp": 350,
+            "open_land": 21.6739870711789,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 21.9069841469877,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": null,
+            "older_bp": 1200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 14.0878816337631,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 12.6519358847625,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 11.156275300845,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 12.9979189708624,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 16.2353182227612,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 10.5820618325338,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 11.2724221936314,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 13.4322138470449,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 10.1995837369352,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 10.6588465176573,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 6.27757261851311,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 11.5854903546305,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 7.38922466290527,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 12.9756661765352,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 20.8076532610116,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 21.0437152645388,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 17.9441746613327,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 28.2887604300715,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.0,
+              65.0
+            ],
+            [
+              20.0,
+              65.0
+            ],
+            [
+              20.0,
+              66.0
+            ],
+            [
+              19.0,
+              66.0
+            ],
+            [
+              19.0,
+              65.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1285",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": null,
+            "older_bp": 100,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 33.4302092111101,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 30.6320027818621,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 31.048412591528,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.303795377493885,
+            "older_bp": 1700,
+            "open_land": 25.4763350811816,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 34.165030807387,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 34.6393841784322,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 34.1814334139533,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 27.6951571054222,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 26.1455079390077,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": null,
+            "older_bp": 4700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 34.4459168779627,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 27.6225270781671,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 33.5754058533479,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 33.4873919631959,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 27.0694104930658,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.400051858463528,
+            "older_bp": 7700,
+            "open_land": 21.4695135916898,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 35.8057858882135,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": null,
+            "older_bp": 8700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": null,
+            "older_bp": 9200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": null,
+            "older_bp": 9700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              20.0,
+              66.0
+            ],
+            [
+              21.0,
+              66.0
+            ],
+            [
+              21.0,
+              67.0
+            ],
+            [
+              20.0,
+              67.0
+            ],
+            [
+              20.0,
+              66.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1336",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 1.05270936637654,
+            "older_bp": 100,
+            "open_land": 35.7959968320777,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 29.1119545815657,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": null,
+            "older_bp": 700,
+            "open_land": null,
+            "quality": "low",
+            "reason": "zero_mass",
+            "status": "invalid",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 21.4839038404088,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 18.443555740886,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 19.5294776160711,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 15.9129468810435,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.115930525310745,
+            "older_bp": 3200,
+            "open_land": 15.9292192994288,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 19.5477896401948,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": null,
+            "older_bp": 4200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": null,
+            "older_bp": 4700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": null,
+            "older_bp": 5200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": null,
+            "older_bp": 5700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": null,
+            "older_bp": 6200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": null,
+            "older_bp": 6700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": null,
+            "older_bp": 7200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": null,
+            "older_bp": 7700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": null,
+            "older_bp": 8200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": null,
+            "older_bp": 8700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": null,
+            "older_bp": 9200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": null,
+            "older_bp": 9700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              20.0,
+              67.0
+            ],
+            [
+              21.0,
+              67.0
+            ],
+            [
+              21.0,
+              68.0
+            ],
+            [
+              20.0,
+              68.0
+            ],
+            [
+              20.0,
+              67.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1386",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 16.7860609414534,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 16.3668342130064,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 19.0455556180324,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 22.0998783067749,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 20.3053620372358,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 15.733461520384,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 18.1652881139936,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 23.3434754489033,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 20.6655493067556,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 23.7305179743972,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 24.7558884040949,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 17.670709628387,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 18.3309513617235,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 22.3760160426131,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 15.4562107998847,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 21.2752457355951,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 20.8637479623616,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 12.2878089715836,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 15.2612518686121,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": null,
+            "older_bp": 9200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": null,
+            "older_bp": 9700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              21.0,
+              67.0
+            ],
+            [
+              22.0,
+              67.0
+            ],
+            [
+              22.0,
+              68.0
+            ],
+            [
+              21.0,
+              68.0
+            ],
+            [
+              21.0,
+              67.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1387",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 87.8181002312333,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 81.7175510715814,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 63.4925912899566,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 55.9174987321244,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 79.9561438207697,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 80.873824840767,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 72.7865718736856,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 70.5255758983572,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 67.8048634274478,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 76.8615409642097,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 78.9506291136324,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 78.8128493102227,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 66.7990172015184,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 39.7452051920246,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 28.5520304656578,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 27.3594932931045,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 17.1822864936295,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": null,
+            "older_bp": 8200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": null,
+            "older_bp": 8700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": null,
+            "older_bp": 9200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": null,
+            "older_bp": 9700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              18.0,
+              68.0
+            ],
+            [
+              19.0,
+              68.0
+            ],
+            [
+              19.0,
+              69.0
+            ],
+            [
+              18.0,
+              69.0
+            ],
+            [
+              18.0,
+              68.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1434",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 31.5757808210285,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 22.1137365633475,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 23.8511227879102,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 16.0669613449451,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 22.6223116929413,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 26.6328803069377,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 23.0440401153971,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 21.6964236216535,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 15.3884082757101,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 12.601755062454,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 11.7831735008658,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 14.3548750621991,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 12.7446284176545,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 8.17797246222652,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 10.5334421598693,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 12.1844148455288,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 9.75158969360798,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 14.9865748681358,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 15.4615684330245,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 13.2295594653425,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 14.2056145514567,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 38.0908885035904,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 62.0744504434344,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 43.6041442583172,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 46.6825401242117,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              20.0,
+              68.0
+            ],
+            [
+              21.0,
+              68.0
+            ],
+            [
+              21.0,
+              69.0
+            ],
+            [
+              20.0,
+              69.0
+            ],
+            [
+              20.0,
+              68.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "1436",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 0.0,
+            "older_bp": 100,
+            "open_land": 34.3463141948331,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 350,
+            "open_land": 37.1788711156204,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 700,
+            "open_land": 34.8260769027109,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1200,
+            "open_land": 29.3826005515381,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 1700,
+            "open_land": 32.6879130145496,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 25.7771921092129,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 34.0266568770284,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 23.6076159875963,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 26.773000480333,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 25.375906706722,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 28.7378839126985,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 27.2393728269596,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 20.1455040542029,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 19.9865267614837,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 16.6354026811804,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 15.6856470195254,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 14.9676113971429,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 9.37934434241093,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 17.182382874993,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 19.1400700997898,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 24.8677871076201,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 32.5876919396649,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 20.466322669217,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 30.9752627490494,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 26.47763557181,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              13.0,
+              55.0
+            ],
+            [
+              14.0,
+              55.0
+            ],
+            [
+              14.0,
+              56.0
+            ],
+            [
+              13.0,
+              56.0
+            ],
+            [
+              13.0,
+              55.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "779",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 5.0995054657162,
+            "older_bp": 100,
+            "open_land": 43.755409795858,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 6.96910305015595,
+            "older_bp": 350,
+            "open_land": 60.6252941229005,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 5.59577794876694,
+            "older_bp": 700,
+            "open_land": 45.2723076131093,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 2.60162305371493,
+            "older_bp": 1200,
+            "open_land": 50.8473132835204,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 1.11594337811317,
+            "older_bp": 1700,
+            "open_land": 37.3948964695445,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 1.20995925701606,
+            "older_bp": 2200,
+            "open_land": 48.602668887361,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.63947505856001,
+            "older_bp": 2700,
+            "open_land": 46.4806428530938,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0811965294445625,
+            "older_bp": 3200,
+            "open_land": 40.9793695880991,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0116207850970986,
+            "older_bp": 3700,
+            "open_land": 36.8512051069397,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.309213853461627,
+            "older_bp": 4200,
+            "open_land": 33.2446385631429,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0108647433922026,
+            "older_bp": 4700,
+            "open_land": 28.737901175194,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.00353102919242086,
+            "older_bp": 5200,
+            "open_land": 27.0267183439731,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0170504474013523,
+            "older_bp": 5700,
+            "open_land": 33.1789588754985,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.347682603939283,
+            "older_bp": 6200,
+            "open_land": 45.9271347987042,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 33.3065776760413,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0228158701867083,
+            "older_bp": 7200,
+            "open_land": 23.0210772552333,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 30.4199895848944,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 20.4379306679405,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 11.8925353738562,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 13.6076790139809,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 20.9164352642256,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 19.008312636798,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 40.5855050281068,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 58.3803709031478,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 66.1880920566519,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              13.0,
+              56.0
+            ],
+            [
+              14.0,
+              56.0
+            ],
+            [
+              14.0,
+              57.0
+            ],
+            [
+              13.0,
+              57.0
+            ],
+            [
+              13.0,
+              56.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "829",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 5.94987536330027,
+            "older_bp": 100,
+            "open_land": 55.7001065323569,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 22.13919817865,
+            "older_bp": 350,
+            "open_land": 70.7760234613997,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 9.68966638609691,
+            "older_bp": 700,
+            "open_land": 58.0306504527854,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 13.2587428642062,
+            "older_bp": 1200,
+            "open_land": 46.1954656860724,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 10.1956050490948,
+            "older_bp": 1700,
+            "open_land": 47.7664613561605,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 9.09817953842745,
+            "older_bp": 2200,
+            "open_land": 44.1640104510103,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 16.3797744026828,
+            "older_bp": 2700,
+            "open_land": 50.0328536763274,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 3.33946168143091,
+            "older_bp": 3200,
+            "open_land": 22.8794362983217,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.197482440371526,
+            "older_bp": 3700,
+            "open_land": 19.7406857166505,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.357787845405187,
+            "older_bp": 4200,
+            "open_land": 17.8384529247443,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.314974312418786,
+            "older_bp": 4700,
+            "open_land": 16.2352377990642,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.363293065462567,
+            "older_bp": 5200,
+            "open_land": 15.7930792704394,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.403194944778076,
+            "older_bp": 5700,
+            "open_land": 13.6117775351947,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.096337803143054,
+            "older_bp": 6200,
+            "open_land": 16.2794688100892,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.00647673499315793,
+            "older_bp": 6700,
+            "open_land": 11.0057124971989,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.747366030463313,
+            "older_bp": 7200,
+            "open_land": 15.177856033469,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.12979401013318,
+            "older_bp": 7700,
+            "open_land": 11.6113783179173,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.161231061088149,
+            "older_bp": 8200,
+            "open_land": 12.9105808898593,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.242003905913136,
+            "older_bp": 8700,
+            "open_land": 19.1200849747487,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.213439216028889,
+            "older_bp": 9200,
+            "open_land": 15.4405666810977,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0453586981549859,
+            "older_bp": 9700,
+            "open_land": 21.2971254408665,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0950862915329753,
+            "older_bp": 10200,
+            "open_land": 25.692023418987,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.583569381327635,
+            "older_bp": 10700,
+            "open_land": 45.8648415784855,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0537146727584348,
+            "older_bp": 11200,
+            "open_land": 58.6743081577298,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.528467376916075,
+            "older_bp": 11700,
+            "open_land": 80.5366360811067,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              14.0,
+              56.0
+            ],
+            [
+              15.0,
+              56.0
+            ],
+            [
+              15.0,
+              57.0
+            ],
+            [
+              14.0,
+              57.0
+            ],
+            [
+              14.0,
+              56.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "830",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 1.13710058356777,
+            "older_bp": 100,
+            "open_land": 26.1875918656277,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 2.37973456832792,
+            "older_bp": 350,
+            "open_land": 33.8381901340672,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 4.7243348586076,
+            "older_bp": 700,
+            "open_land": 31.1163093839155,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 4.19190337955635,
+            "older_bp": 1200,
+            "open_land": 30.5541399617803,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 1.00097097848324,
+            "older_bp": 1700,
+            "open_land": 14.4559900125939,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 2.59313649938974,
+            "older_bp": 2200,
+            "open_land": 19.8778572358525,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 6.39167658680229,
+            "older_bp": 2700,
+            "open_land": 20.6727718331353,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 1.66855052062538,
+            "older_bp": 3200,
+            "open_land": 14.3761310697652,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 4.33627375645759e-05,
+            "older_bp": 3700,
+            "open_land": 7.84861244884112,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.000135830197553125,
+            "older_bp": 4200,
+            "open_land": 6.36857539631808,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.000459501091320806,
+            "older_bp": 4700,
+            "open_land": 7.86952667083077,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.00371387460132468,
+            "older_bp": 5200,
+            "open_land": 1.62164272664341,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.00207793119183974,
+            "older_bp": 5700,
+            "open_land": 1.37445118380976,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 4.45348996619859,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.00290362338193481,
+            "older_bp": 6700,
+            "open_land": 8.47748220893995,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 9.04352125400699,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 6.29238703998385,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 7.04654321843008,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 10.8670365020845,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 11.6633917823264,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 12.802499757842,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 14.4230991293664,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 16.9475477273898,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 22.1029802869938,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 39.7672906326623,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              15.0,
+              56.0
+            ],
+            [
+              16.0,
+              56.0
+            ],
+            [
+              16.0,
+              57.0
+            ],
+            [
+              15.0,
+              57.0
+            ],
+            [
+              15.0,
+              56.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "831",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 1.51340995415614,
+            "older_bp": 100,
+            "open_land": 63.2846631907822,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 0.961609982752877,
+            "older_bp": 350,
+            "open_land": 62.5655193488305,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.636956577518504,
+            "older_bp": 700,
+            "open_land": 64.8066036314873,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.497076380188456,
+            "older_bp": 1200,
+            "open_land": 57.2877219042739,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.285348942437921,
+            "older_bp": 1700,
+            "open_land": 50.0767593068928,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 1.02119005040952,
+            "older_bp": 2200,
+            "open_land": 38.7414887344338,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.139688707658853,
+            "older_bp": 2700,
+            "open_land": 47.829359294499,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.140336086913002,
+            "older_bp": 3200,
+            "open_land": 28.0379980670248,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0781024974918308,
+            "older_bp": 3700,
+            "open_land": 23.9191732139288,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0576120923337109,
+            "older_bp": 4200,
+            "open_land": 9.65052866964644,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 12.9891694245625,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 15.8286978825629,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 14.570569329373,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 16.8814242747421,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 20.6328778262124,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 19.9991859025698,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 18.7942081115715,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 10.9177302162033,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 13.1264022462717,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 21.6542826032801,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 12.7482810105095,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 21.5873573446187,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 30.3776762091695,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 41.3898537304664,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 48.9988499886708,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              16.0,
+              56.0
+            ],
+            [
+              17.0,
+              56.0
+            ],
+            [
+              17.0,
+              57.0
+            ],
+            [
+              16.0,
+              57.0
+            ],
+            [
+              16.0,
+              56.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "832",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 1.36905655756717,
+            "older_bp": 100,
+            "open_land": 89.8378153551851,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 1.41302936364908,
+            "older_bp": 350,
+            "open_land": 83.687672619345,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 2.0250022785494,
+            "older_bp": 700,
+            "open_land": 42.7692073524022,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.848397127360968,
+            "older_bp": 1200,
+            "open_land": 40.7346342169227,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 1.26595399095842,
+            "older_bp": 1700,
+            "open_land": 43.4213218730979,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 1.39010126211973,
+            "older_bp": 2200,
+            "open_land": 50.5460414358885,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 1.21966239735421,
+            "older_bp": 2700,
+            "open_land": 42.5095649726017,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.60961707249284,
+            "older_bp": 3200,
+            "open_land": 38.0092042340618,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.137080757950801,
+            "older_bp": 3700,
+            "open_land": 43.8481686409386,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.011265631742684,
+            "older_bp": 4200,
+            "open_land": 27.5360095770062,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0448067685153598,
+            "older_bp": 4700,
+            "open_land": 21.6131663754765,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 42.5711925781338,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.832505282621462,
+            "older_bp": 5700,
+            "open_land": 58.5038339249295,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 55.1898406503349,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 43.2729017885696,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 39.4949920322516,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 37.6137803230951,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 37.9730031057638,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 33.6907415793068,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 25.053776593517,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 20.2811875163514,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 24.6686150158176,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 24.707710211099,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 43.0185037629102,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 55.9140162085785,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              12.0,
+              57.0
+            ],
+            [
+              13.0,
+              57.0
+            ],
+            [
+              13.0,
+              58.0
+            ],
+            [
+              12.0,
+              58.0
+            ],
+            [
+              12.0,
+              57.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "878",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 2.4211119545358,
+            "older_bp": 100,
+            "open_land": 40.7010698130912,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 7.07900868249561,
+            "older_bp": 350,
+            "open_land": 65.6316091005147,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 2.99564327812665,
+            "older_bp": 700,
+            "open_land": 42.302120586248,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 1.48424928768551,
+            "older_bp": 1200,
+            "open_land": 43.0322679949267,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 1.06756859614115,
+            "older_bp": 1700,
+            "open_land": 44.4191419019643,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.987777623508714,
+            "older_bp": 2200,
+            "open_land": 41.3432576098029,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.817620222720082,
+            "older_bp": 2700,
+            "open_land": 32.8487328526407,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.142889983962154,
+            "older_bp": 3200,
+            "open_land": 53.5573436502776,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.207864736475348,
+            "older_bp": 3700,
+            "open_land": 45.5497645797134,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0441763007809381,
+            "older_bp": 4200,
+            "open_land": 71.4474765182028,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0321125461781685,
+            "older_bp": 4700,
+            "open_land": 60.9567067291894,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 66.1395278640481,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0131980155878718,
+            "older_bp": 5700,
+            "open_land": 42.4740436316968,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0188667512580034,
+            "older_bp": 6200,
+            "open_land": 78.4224626311172,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 52.3511111479856,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 12.3376958527346,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 8.03363276215884,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0388297809916826,
+            "older_bp": 8200,
+            "open_land": 11.3047046823264,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 18.0573489503895,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 12.2077377319964,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 23.7232851775764,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 23.9273731451774,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 27.1967262287096,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 37.7661289755241,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 49.1299335717079,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              14.0,
+              57.0
+            ],
+            [
+              15.0,
+              57.0
+            ],
+            [
+              15.0,
+              58.0
+            ],
+            [
+              14.0,
+              58.0
+            ],
+            [
+              14.0,
+              57.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "880",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 4.47096527040129,
+            "older_bp": 100,
+            "open_land": 49.1272587625722,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 5.82764695943873,
+            "older_bp": 350,
+            "open_land": 54.5232451978005,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 2.66779351525764,
+            "older_bp": 700,
+            "open_land": 57.4827236913645,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 2.42845692535686,
+            "older_bp": 1200,
+            "open_land": 51.8632407890151,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 2.0491610644208,
+            "older_bp": 1700,
+            "open_land": 58.8074154779643,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.597067982131842,
+            "older_bp": 2200,
+            "open_land": 54.1767716986669,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.572291852685286,
+            "older_bp": 2700,
+            "open_land": 26.6821711721263,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.973439591972537,
+            "older_bp": 3200,
+            "open_land": 30.0033620834296,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 1.84059728232016,
+            "older_bp": 3700,
+            "open_land": 34.4404447691878,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 1.74478756787205,
+            "older_bp": 4200,
+            "open_land": 30.5591530791197,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 2.17507427948412,
+            "older_bp": 4700,
+            "open_land": 25.1660511069389,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.561440746860942,
+            "older_bp": 5200,
+            "open_land": 13.9466283748297,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.647718824862875,
+            "older_bp": 5700,
+            "open_land": 26.0727777958141,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.59829654144535,
+            "older_bp": 6200,
+            "open_land": 32.693003358192,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 1.62684915548092,
+            "older_bp": 6700,
+            "open_land": 20.2783829031804,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 2.79819065649644,
+            "older_bp": 7200,
+            "open_land": 26.1214924396315,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.51939468882347,
+            "older_bp": 7700,
+            "open_land": 52.4315144182589,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.029892732752044,
+            "older_bp": 8200,
+            "open_land": 54.0237913293571,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 21.8644940802696,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 21.3101657676692,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.190238080881023,
+            "older_bp": 9700,
+            "open_land": 14.6561619267021,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 34.925145637204,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 55.635997255665,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 34.4852589221522,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 60.3988380367094,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              16.0,
+              57.0
+            ],
+            [
+              17.0,
+              57.0
+            ],
+            [
+              17.0,
+              58.0
+            ],
+            [
+              16.0,
+              58.0
+            ],
+            [
+              16.0,
+              57.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "882",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 1.52867015923019,
+            "older_bp": 100,
+            "open_land": 26.8570527766066,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 1.60950698660155,
+            "older_bp": 350,
+            "open_land": 54.8288625006632,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.811974194357989,
+            "older_bp": 700,
+            "open_land": 37.3240514691641,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.396519022328502,
+            "older_bp": 1200,
+            "open_land": 27.4755017671527,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.218589732877428,
+            "older_bp": 1700,
+            "open_land": 34.1044747652203,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 34.1200082198526,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.246907542012648,
+            "older_bp": 2700,
+            "open_land": 33.062119860228,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.393037293406225,
+            "older_bp": 3200,
+            "open_land": 26.5680800838397,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.47365516668993,
+            "older_bp": 3700,
+            "open_land": 12.1847803736478,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.830090299236711,
+            "older_bp": 4200,
+            "open_land": 18.874411835478,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 21.0428134931896,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 14.7303591620956,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 27.1442877673898,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 35.009316061943,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 22.2640556462121,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 18.7599315115316,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 22.4389465813069,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 18.1000956359356,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 23.1922692719964,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 14.3212897535424,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 28.3319682743294,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": null,
+            "older_bp": 10200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": null,
+            "older_bp": 10700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": null,
+            "older_bp": 11200,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              11.0,
+              58.0
+            ],
+            [
+              12.0,
+              58.0
+            ],
+            [
+              12.0,
+              59.0
+            ],
+            [
+              11.0,
+              59.0
+            ],
+            [
+              11.0,
+              58.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "927",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 8.60357619950407,
+            "older_bp": 100,
+            "open_land": 38.5911289432853,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 12.2941632209659,
+            "older_bp": 350,
+            "open_land": 39.2797598680918,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.694179669413608,
+            "older_bp": 700,
+            "open_land": 19.9801061423164,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 3.70599893328502,
+            "older_bp": 1200,
+            "open_land": 37.4769659535671,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 2.09345581078465,
+            "older_bp": 1700,
+            "open_land": 24.4898560338997,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2200,
+            "open_land": 22.3958456165217,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 32.3058886013762,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.73967124457599,
+            "older_bp": 3200,
+            "open_land": 22.7173120661718,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 30.1177948148583,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 15.4635073385725,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 15.4058562208908,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 20.4472714648735,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 8.13902211075446,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 6.59069739857343,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 5.70835284344646,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 3.82277741227149,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 8.0067909113414,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 13.1257006514971,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 13.6476656876628,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 17.2018483380669,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 27.9836084714237,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 32.1394062799193,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 38.1574693000684,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 26.7098841128464,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              13.0,
+              58.0
+            ],
+            [
+              14.0,
+              58.0
+            ],
+            [
+              14.0,
+              59.0
+            ],
+            [
+              13.0,
+              59.0
+            ],
+            [
+              13.0,
+              58.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "929",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 3.58649659888948,
+            "older_bp": 100,
+            "open_land": 29.7405519861338,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 4.00526925748962,
+            "older_bp": 350,
+            "open_land": 24.6138943507441,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 3.30829298545437,
+            "older_bp": 700,
+            "open_land": 29.6706365397523,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 1.87415344344869,
+            "older_bp": 1200,
+            "open_land": 23.660214079099,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.900130596450962,
+            "older_bp": 1700,
+            "open_land": 24.0810515396138,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.646596831402737,
+            "older_bp": 2200,
+            "open_land": 21.7185591735606,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0765379019274236,
+            "older_bp": 2700,
+            "open_land": 24.8097286393363,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.165083158033544,
+            "older_bp": 3200,
+            "open_land": 24.5962789652883,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 17.693310905914,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 13.8426541346056,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 13.9972632817513,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 13.3383478069224,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 15.3993255627861,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 14.3706497690995,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 10.7034012854355,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 9.14900712812688,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 9.03507164812369,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 10.5361446808248,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 14.1677267145971,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 9.10044959781749,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 14.5542960713332,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 13.8579578967266,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 15.1496080240296,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 28.7330138060777,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 30.753882077476,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              16.0,
+              58.0
+            ],
+            [
+              17.0,
+              58.0
+            ],
+            [
+              17.0,
+              59.0
+            ],
+            [
+              16.0,
+              59.0
+            ],
+            [
+              16.0,
+              58.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "932",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": null,
+            "older_bp": 100,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 3.39200359890351,
+            "older_bp": 350,
+            "open_land": 38.7963573175043,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 0.55469657110837,
+            "older_bp": 700,
+            "open_land": 18.7511058867641,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 0.721570531748237,
+            "older_bp": 1200,
+            "open_land": 24.6833408684609,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.829584550301812,
+            "older_bp": 1700,
+            "open_land": 13.8627459141135,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.108135801162016,
+            "older_bp": 2200,
+            "open_land": 10.8393922786343,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.378207757160815,
+            "older_bp": 2700,
+            "open_land": 4.8650630663158,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 3.41126916809576,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 10.0584987210957,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 7.1390476901075,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 7.09046549512251,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.131266062620829,
+            "older_bp": 5200,
+            "open_land": 17.8242351758757,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.197825083114591,
+            "older_bp": 5700,
+            "open_land": 20.790462686473,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 4.26074891878679,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0647471985887502,
+            "older_bp": 6700,
+            "open_land": 5.92187423495682,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0971642044875731,
+            "older_bp": 7200,
+            "open_land": 4.86844620870938,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0847374307843317,
+            "older_bp": 7700,
+            "open_land": 6.79033379014259,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 68.8733933634193,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 20.2928675459908,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 17.2481513558913,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 10.534635399796,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 12.893753954988,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 12.5456471234117,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 11.8255648032917,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11700,
+            "open_land": 53.6910573603807,
+            "quality": "low",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              14.0,
+              59.0
+            ],
+            [
+              15.0,
+              59.0
+            ],
+            [
+              15.0,
+              60.0
+            ],
+            [
+              14.0,
+              60.0
+            ],
+            [
+              14.0,
+              59.0
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "id": "980",
+      "properties": {
+        "age_unit": "years BP relative to 1950",
+        "source": "PANGAEA 937075",
+        "unit": "percentage_cover",
+        "windows": [
+          {
+            "cereals": 6.11198124172568,
+            "older_bp": 100,
+            "open_land": 23.2186294140014,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 0
+          },
+          {
+            "cereals": 5.84963919013136,
+            "older_bp": 350,
+            "open_land": 23.3735899186627,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 100
+          },
+          {
+            "cereals": 2.73854573430823,
+            "older_bp": 700,
+            "open_land": 21.5573300672573,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 350
+          },
+          {
+            "cereals": 1.82973177367639,
+            "older_bp": 1200,
+            "open_land": 15.4101851907483,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 700
+          },
+          {
+            "cereals": 0.543063059282388,
+            "older_bp": 1700,
+            "open_land": 10.7220560600337,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1200
+          },
+          {
+            "cereals": 0.186848422735176,
+            "older_bp": 2200,
+            "open_land": 9.249639876787,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 1700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 2700,
+            "open_land": 6.91021173386282,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3200,
+            "open_land": 8.25304332059629,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 2700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 3700,
+            "open_land": 5.86454910003745,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4200,
+            "open_land": 6.21219888549449,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 3700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 4700,
+            "open_land": 4.9922764800679,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5200,
+            "open_land": 4.78599162291975,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 4700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 5700,
+            "open_land": 4.73012550855406,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6200,
+            "open_land": 5.11012530172439,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 5700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 6700,
+            "open_land": 6.24727882238123,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7200,
+            "open_land": 6.80333119585563,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 6700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 7700,
+            "open_land": 6.3314099952815,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8200,
+            "open_land": 8.65202163632991,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 7700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 8700,
+            "open_land": 8.81271043132583,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9200,
+            "open_land": 17.1316783232857,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 8700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 9700,
+            "open_land": 22.8048067647294,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10200,
+            "open_land": 24.37163679403,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 9700
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 10700,
+            "open_land": 34.7558991404133,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10200
+          },
+          {
+            "cereals": 0.0,
+            "older_bp": 11200,
+            "open_land": 40.8452362168221,
+            "quality": "high",
+            "reason": "",
+            "status": "eligible",
+            "younger_bp": 10700
+          },
+          {
+            "cereals": null,
+            "older_bp": 11700,
+            "open_land": null,
+            "quality": "no_pollen_data",
+            "reason": "no_pollen_data",
+            "status": "no_data",
+            "younger_bp": 11200
+          }
+        ]
+      },
+      "type": "Feature"
+    }
+  ],
+  "type": "FeatureCollection"
+}

@@ -1,0 +1,103 @@
+{
+  "evidence_boundary": "Three-site pollen prediction is not a local LOVE reconstruction; published grid values are modeled whole-cell cover, not independent vegetation observations or Swedish land-area totals.",
+  "panels": {
+    "holdout": {
+      "attempted_site_bins": 54,
+      "refused_site_bins": 3,
+      "sample_count": 228,
+      "scored_site_bins": 51,
+      "site_count": 3,
+      "unscored_site_bins": 0
+    },
+    "landscape": {
+      "bands": [
+        {
+          "cereal_change_pp": "-3.117853121134901197384150394",
+          "grid_count": 8,
+          "grid_ids": [
+            "779",
+            "829",
+            "830",
+            "831",
+            "832",
+            "878",
+            "880",
+            "882"
+          ],
+          "north_latitude": 58,
+          "open_land_change_pp": "-11.31565702129416170718706676",
+          "south_latitude": 55,
+          "status": "available"
+        },
+        {
+          "cereal_change_pp": "-1.212322548191759589663352593",
+          "grid_count": 5,
+          "grid_ids": [
+            "1030",
+            "1031",
+            "927",
+            "929",
+            "980"
+          ],
+          "north_latitude": 61,
+          "open_land_change_pp": "-2.277411995757686209381032694",
+          "south_latitude": 58,
+          "status": "available"
+        },
+        {
+          "cereal_change_pp": "-0.2763126505944325882294478919",
+          "grid_count": 4,
+          "grid_ids": [
+            "1082",
+            "1128",
+            "1178",
+            "1180"
+          ],
+          "north_latitude": 64,
+          "open_land_change_pp": "-1.069677234132815489137833522",
+          "south_latitude": 61,
+          "status": "available"
+        },
+        {
+          "cereal_change_pp": null,
+          "grid_count": 0,
+          "grid_ids": [],
+          "north_latitude": 67,
+          "open_land_change_pp": null,
+          "south_latitude": 64,
+          "status": "unavailable"
+        },
+        {
+          "cereal_change_pp": "0.0",
+          "grid_count": 4,
+          "grid_ids": [
+            "1386",
+            "1387",
+            "1434",
+            "1436"
+          ],
+          "north_latitude": 70,
+          "open_land_change_pp": "3.286723371124176474695453256",
+          "south_latitude": 67,
+          "status": "available"
+        }
+      ],
+      "cohort": "fixed recent, represented full spherical cell area",
+      "comparison": "0–100 BP minus 100–350 BP",
+      "unit": "percentage points of modeled cover"
+    }
+  },
+  "schema_version": "swedish-atlas-review-captions.v1",
+  "source_sha256": {
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "data/landclim/raw/landclim_ii_site_metadata.xlsx": "2d4a0cf1401e36c2606f7761cecc85c4bbc15272460c2a4926cb1702d4565ebb",
+    "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json": "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134",
+    "docs/report/regions/nordic/swedish-author-target-pollen/coverage.csv": "ab9b499b9fa8db1860497d4ce51dd7f19c8beaf00e774c16d5b9240a37dfea39",
+    "docs/report/regions/nordic/swedish-author-target-pollen/report.json": "f8c75a8e5cef4387bee3755a99fc55daf528a48a380e06129093a228384ec8bc",
+    "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json": "f3a9399b996a0acea2cd2814f5a6a09dc8ecddaec334816192dc192cd62e7f92",
+    "reports/science/swedish-landscape-history/cell-dispositions.csv": "6c454e2f6729380f07d235bb6d03637e2388d2661f0f946c3b1b17db54acf92d",
+    "reports/science/swedish-landscape-history/cell-histories/receipt.json": "3d99b28f5f42a22596185c1d071ce0b0795f2d37a491d2932407299174462434",
+    "reports/science/swedish-landscape-history/component-change/component-change.csv": "43a570452e90efcd1f8394dc468a8e2ea14fbbd582dd41bbf2fef2d540b23714",
+    "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5"
+  }
+}

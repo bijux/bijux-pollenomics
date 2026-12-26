@@ -4,6 +4,7 @@ These results describe modeled vegetation on published Swedish-centred grid cell
 
 - [Five latitude bands and regional histories](../swedish-landscape-history/README.md).
 - [Matched represented-cell comparison](../swedish-landscape-history/represented-cells/README.md), including fixed, paired-endpoint and both-high-quality cohorts.
+- [Interactive grid and site atlas](../swedish-landscape-history/atlas/README.md), separating source metadata, modeled cells, missing support and unavailable local fits.
 - [Published individual-cell histories](../swedish-landscape-history/cell-histories/README.md), including unavailable and invalid windows.
 - [Paired open-land and cereal directions](../swedish-landscape-history/joint-directions/README.md), including missing support and uncertainty limitations.
 - [Published-window contrast calendar](../swedish-landscape-history/contrast-calendar/README.md), including fixed and changing support, missing windows and a bounded point-age screen.
