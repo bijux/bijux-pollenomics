@@ -26,6 +26,7 @@ def test_register_route_installs_and_exercises_the_optional_extra() -> None:
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_register/model.py",
         f"{REGISTER_TESTS}/test_capture.py",
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_count_balance/test_products.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/observed_profiles/test_profiles.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/client.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_custody.py",
@@ -52,6 +53,11 @@ def test_register_route_installs_and_exercises_the_optional_extra() -> None:
         in command
     )
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
+
+    assert (
+        "packages/bijux-pollenomics-dev/tests/source_completion/observed_profiles --basetemp=artifacts/observed-profile-tests"
+        in command
+    )
 
 
 def test_recent_age_route_runs_source_and_authority_controls() -> None:
