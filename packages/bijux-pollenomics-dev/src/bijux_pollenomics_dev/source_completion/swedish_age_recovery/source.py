@@ -29,6 +29,7 @@ class CapturedRecoveryReview:
 
     review: ChronologyRecoveryReview
     unit_evidence: tuple[dict[str, Any], ...]
+    assigned_screen: tuple[dict[str, Any], ...]
     source_snapshot_id: str
     raw_manifest_sha256: str
     normalized_manifest_sha256: str
@@ -133,6 +134,9 @@ def capture_source_review(
     return CapturedRecoveryReview(
         result,
         unit_evidence,
+        tuple(
+            row for row in retained["sample_decisions"] if row["country_code"] == "SE"
+        ),
         manifest["source_snapshot_id"],
         raw_sha,
         normalized_sha,
