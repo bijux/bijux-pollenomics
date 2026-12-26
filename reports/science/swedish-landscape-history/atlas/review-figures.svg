@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title description">
 <title id="title">Swedish pollen holdout and modeled grid change</title>
-<desc id="description">The holdout has 3 sites and 228 samples; 51 of 54 site-bins were scored and 3 refused. Five matched latitude bands report open-land and cereal change; a missing band and an increase are labelled explicitly. Source and calculation details are in the adjacent caption record.</desc>
+<desc id="description">The holdout has 3 sites and 228 samples; 51 of 54 site-bins were scored and 3 refused. Five matched latitude bands report open-land and cereal change; Unavailable bands: 1; bands showing an increase: 1. Source and calculation details are in the adjacent caption record.</desc>
 <rect width="960" height="440" fill="white"/>
 <g fill="#172b39" font-family="sans-serif">
 <text x="30" y="38" font-size="22" font-weight="bold">Observed-pollen holdout</text>

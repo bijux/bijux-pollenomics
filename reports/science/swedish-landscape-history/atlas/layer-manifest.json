@@ -2,6 +2,7 @@
   "age_unit": "calibrated years BP relative to 1950; point and window supports distinct",
   "coordinates": "OGC:CRS84 longitude, latitude in decimal degrees",
   "grid_unit": "modeled percentage cover; change in percentage points",
+  "independent_validation": "unresolved: point pollen and modeled grid may share source observations",
   "layers": {
     "grids": {
       "geometry": "whole-degree modeled source cell",
@@ -32,17 +33,17 @@
     "atlas.js": "a624a146727492e6fbab35396f883edbbc1d08024f779fabcef372815c0784f4",
     "caption-data.json": "a5d570210a81161f5b60a56bdac6c025c490c089f2535b5d2f6ee30d3d7e6692",
     "grids.geojson": "c30b8d256bd7f13fe2473a5e3c3fbd6b1cd2536f92345d7b89916eeac05c5ab4",
-    "index.html": "6950391e82a795be2f6706989429eb9672bf7f79c782197c6a8d25a146084676",
-    "review-figures-high-quality.svg": "5105487a3d1d21ed263a499531d43e0da4788c1a68c1dd13bf7e10e0dea2473b",
-    "review-figures.svg": "6334a93c32ff88575ddbf6ba61b967991882a79cba493dd5bf3150f5edee860f",
+    "index.html": "c834e25b4469a184660002512cbf45f64fca32faf6b08ed780374c96ec0ee6af",
+    "review-figures-high-quality.svg": "90bb417c3c0133bea266e1cf592c1a09f0cd8e6981426c73d2db93aa3fd42d56",
+    "review-figures.svg": "3a74ae15f6c7f23c5e30ff5973f10e2acbc19b6c92e8216665f03ed0f952678a",
     "sites.geojson": "414a905e5f321e04345f0634145235eba70d4577f9525b7aabbea47db58df667"
   },
   "owner_sha256": {
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_captions.py": "692a90429d7a407497838c7fd285b4bad9c8758edb043f50111251bddba843a5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_geometry.py": "ba746628cfeb6de9b541d74422331cd2a6a2e53073133a1d9fb733b16f157958",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_panels.py": "e194b713bb7ffa90b4aff41c0010e341c9dd0619557bc38a2e0e369aea99d2cd",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_panels.py": "44fc8d6ac0626fd1d709964b980e84befb15c1f64d65ca7c99d244d7488f7e89",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_payload.py": "d0ea536ee9702b6f10b240ee08407f74d48cbf852fab729571e449aac5fa0ba2",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "90b51719bf84cfb2d2296e058f8cbbe9fb5f3a0f2cf87ae3e1b8f77570bde831",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_publication.py": "3ae4e5d7b5441cf3de451aa6918f5f87e87c9290a981668125bd24b64075a13d",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/atlas_sources.py": "f02db459d9b76c1a2ace4b477fb7b42de72ee1aef4c703183fd8cc8fd44f9e75",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py": "7fdf35a15be5ed346861d99f1c2132c57b67ed8915fde3985139f6800f0b8508"
