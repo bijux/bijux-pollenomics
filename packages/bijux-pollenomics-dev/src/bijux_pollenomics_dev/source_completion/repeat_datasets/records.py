@@ -9,6 +9,10 @@ import json
 import math
 from typing import Any, cast
 
+from bijux_pollenomics.collection.sources.neotoma.native_elements import (
+    is_native_pollen,
+)
+
 Row = dict[str, Any]
 OWNER = ("site_id", "collection_unit_id", "dataset_id", "country_code")
 MEASUREMENT = (
@@ -103,9 +107,8 @@ class DatasetRecords:
             signature(row, MEASUREMENT)
             for row in self.measurements.get(sample_id, [])
             if not pollen_only
-            or (
-                row.get("source_element") == "pollen"
-                and row.get("source_element_type") == "pollen"
+            or is_native_pollen(
+                row.get("source_element"), row.get("source_element_type")
             )
         )
 
