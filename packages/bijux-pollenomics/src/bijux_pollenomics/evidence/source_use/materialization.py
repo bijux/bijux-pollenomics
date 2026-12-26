@@ -16,6 +16,11 @@ from .decisions import (
     UseRequest,
     assess_use,
 )
+from .published_license import (
+    LicenseVerifier,
+    PublishedLicenseGrant,
+    assess_published_license,
+)
 
 
 class SourceUseRefusal(ValueError):
@@ -81,19 +86,33 @@ def authorize_plan(
     *,
     context: Mapping[str, str],
     verify: DecisionVerifier | None,
+    license_grants: Sequence[PublishedLicenseGrant] = (),
+    verify_license: LicenseVerifier | None = None,
 ) -> bool:
     """Require every declared source/class/use decision, never a union of rights."""
     if not isinstance(plan, MaterializationPlan) or not data_classes or not uses:
         raise ValueError("Source-use plan requires explicit classes and uses")
     snapshot_records = tuple(records)
+    snapshot_grants = tuple(license_grants)
     snapshot_context = dict(context)
     for source in plan.sources:
         for data_class in data_classes:
             for use in uses:
                 request = UseRequest(source, data_class, use, plan.purpose)
-                if not assess_use(
+                decision = assess_use(
                     request, snapshot_records, context=snapshot_context, verify=verify
-                ).allowed:
+                )
+                if decision.allowed:
+                    continue
+                if (
+                    decision.reason != "no_decision"
+                    or not assess_published_license(
+                        request,
+                        snapshot_grants,
+                        context=snapshot_context,
+                        verify=verify_license,
+                    ).allowed
+                ):
                     return False
     return True
 
@@ -106,6 +125,8 @@ def materialize_internal(
     verify: DecisionVerifier | None,
     load_source: Callable[[SourceIdentity], bytes],
     compute: Callable[[Mapping[str, bytes]], Any],
+    license_grants: Sequence[PublishedLicenseGrant] = (),
+    verify_license: LicenseVerifier | None = None,
 ) -> InternalResult:
     """Authorize all inputs, then compute only from exact captured evidence bytes.
 
@@ -120,7 +141,14 @@ def materialize_internal(
         else ("analysis", "internal")
     )
     if not authorize_plan(
-        plan, plan.data_classes, uses, records, context=context, verify=verify
+        plan,
+        plan.data_classes,
+        uses,
+        records,
+        context=context,
+        verify=verify,
+        license_grants=license_grants,
+        verify_license=verify_license,
     ):
         raise SourceUseRefusal("Required source-use decision is unavailable or refused")
     captured: dict[str, bytes] = {}
