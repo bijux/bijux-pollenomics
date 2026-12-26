@@ -1,5 +1,6 @@
 """Check source-bound allocation outcomes and loaded owner identity."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,11 @@ from bijux_pollenomics_dev.landscape_history.landclim import (  # noqa: E402
 def test_eight_paired_cells_preserve_joint_witnesses_and_source_rounding() -> None:
     root = Path(__file__).resolve().parents[5]
     result = country_allocation_evidence.build(root)
+    published = (
+        root
+        / "reports/science/swedish-landscape-history/country-allocation/evidence.json"
+    )
+    assert result == json.loads(published.read_bytes())
     assert len(result["rows"]) == 16
     assert len({row["grid_id"] for row in result["rows"]}) == 8
     rye = result["results"]["Secale"]["change_bounds_pp"]
