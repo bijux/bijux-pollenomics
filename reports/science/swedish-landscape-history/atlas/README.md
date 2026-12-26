@@ -5,17 +5,18 @@
 This bounded atlas shows 26 published Swedish-centred whole-degree LandClim II
 modeled cells over 25 native windows. Their 650 cell-window statuses include
 available values, missing support and an invalid result; numeric zero is kept
-separate from missing. The site layer contains two separately identified
-metadata records, Kassjön outside the centre-selected frame and Bökesjön in
-grid 779. The site metadata layer is not a national site register and does not
+separate from missing. The site layer contains two PANGAEA metadata records, Kassjön outside the
+centre-selected frame and Bökesjön in grid 779, and a separate Neotoma
+Bökesjön record with its own native site, collection and dataset IDs. The
+cross-provider relationship between the similarly named Bökesjön records is
+unresolved; coordinates and names alone do not establish dataset identity. The site metadata layer is not a national site register and does not
 turn the grid result into a local lake estimate. No lake polygon, local fit or
 site dossier is asserted where no source-qualified record is admitted.
 
 OL is modeled total open vegetation cover and AL is modeled agricultural/cereal
 cover, both in percentage of the whole source cell. Change is younger minus
 older window means in percentage points. A native grid window and a sample
-point-age screen are different temporal supports. Bökesjön's native rye
-observations use half-open `[0,100)` and `[100,350)` calibrated point-age
+point-age screen are different temporal supports. The Neotoma record's native rye observations use half-open `[0,100)` and `[100,350)` calibrated point-age
 screens; the source does not report sample age bounds. The native taxon policy
 is deliberately narrow and unreported pollen cells are not zero. The atlas
 withholds KK10, HYDE and archaeological comparisons where source identity,
@@ -79,7 +80,7 @@ the neighbouring published histories in a complete repository release.
 
 **Negative or refused result.** Waterbody geometry, local fits and KK10 comparison are explicitly unavailable; a source point does not inherit a modeled cell as its local estimate.
 
-**Matched denominator.** Twenty-six source cells over 25 windows; two deposited metadata sites; the separate historical holdout has 3 sites, 228 samples and 51 scored of 54 site-bins.
+**Matched denominator.** Twenty-six source cells over 25 windows; three source metadata records (including two whose relationship is unresolved); the separate historical holdout has 3 sites, 228 samples and 51 scored of 54 site-bins.
 
 Retained evidence: [layer manifest](layer-manifest.json), [review figure](review-figures.svg), [caption data](caption-data.json).
 
