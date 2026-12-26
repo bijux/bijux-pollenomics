@@ -102,6 +102,9 @@ def authorities(
             }
         }
         if selected_owner_site is not None:
+            row["site"]["collectionunit"]["chronologies"][0]["chronology"][
+                "chroncontrols"
+            ] = []
             row["site"]["dataset"].update(datasettype="pollen", database="fixture")
             row["site"]["collectionunit"]["dataset"].update(
                 datasettype="pollen", database="fixture"
