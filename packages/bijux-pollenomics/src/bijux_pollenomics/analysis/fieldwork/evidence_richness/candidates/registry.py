@@ -187,7 +187,7 @@ def _derive_svar_lake_candidates(
                 "lake_token": (
                     f"sweden_lake_registry:{lake.lake_registry_id}"
                     if lake.lake_registry_id
-                    else lake.lake_token
+                    else f"sweden_lake_registry_uuid:{lake.lake_registry_uuid}"
                 ),
                 "latitude": lake.latitude,
                 "longitude": lake.longitude,

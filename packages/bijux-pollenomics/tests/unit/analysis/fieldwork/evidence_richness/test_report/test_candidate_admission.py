@@ -354,3 +354,52 @@ def test_lake_candidates_flag_duplicate_names_and_source_position_notes() -> Non
         )
         assert "source_position_note" in lommesjon.ambiguity_flags
         assert "position is not clear" in lommesjon.ambiguity_note
+
+
+def test_conflicting_source_owners_do_not_transfer_ranked_evidence(
+    tmp_path: Path,
+) -> None:
+    source = [
+        _svar_polygon_feature(
+            record_id="shared", name="Alpha", latitude=57.0, longitude=14.0
+        ),
+        _svar_polygon_feature(
+            record_id="shared", name="Beta", latitude=58.0, longitude=14.0
+        ),
+        _svar_polygon_feature(
+            record_id="good", name="Gamma", latitude=57.01, longitude=14.0
+        ),
+        _svar_polygon_feature(
+            record_id="u1", name="Delta", latitude=57.02, longitude=14.0
+        ),
+        _svar_polygon_feature(
+            record_id="u2", name="Epsilon", latitude=57.03, longitude=14.0
+        ),
+    ]
+    for item in source[-2:]:
+        item["properties"]["sjoid"] = None
+    for rows in (source, source[::-1]):
+        _write_json(
+            tmp_path / "svar/normalized/sweden_lake_registry.geojson",
+            {"type": "FeatureCollection", "features": rows},
+        )
+        report = build_sweden_lake_evidence_richness_report(
+            context_root=tmp_path,
+            human_localities=[_locality("near", 57.02, 14.0, sample_count=1)],
+            animal_localities=[],
+        )
+        candidates = [row.candidate for row in report.assessments]
+        assert {candidate.lake_name for candidate in candidates} == {
+            "Gamma",
+            "Delta",
+            "Epsilon",
+        }
+        assert len({candidate.lake_token for candidate in candidates}) == 3
+        assert {
+            candidate.lake_registry_uuid
+            for candidate in candidates
+            if not candidate.lake_registry_id
+        } == {"uuid-u1", "uuid-u2"}
+        review = report.methodology["source_owner_review"]
+        assert sum(row["posture"] == "conflicting_registry_id" for row in review) == 2
+        assert sum(row["posture"] == "uuid_only" for row in review) == 2

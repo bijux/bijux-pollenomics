@@ -130,3 +130,129 @@ def test_candidate_registry_resolves_pollen_lakes_and_named_targets() -> None:
         )
         assert registry_path.is_file()
         assert review_path.is_file()
+
+
+def test_conflicting_owner_ids_are_not_used_for_pollen_matching(tmp_path: Path) -> None:
+    features = [
+        _lake_feature(
+            lake_id="shared", name="Alpha", longitude=14.0, latitude=57.0, area_km2=1
+        ),
+        _lake_feature(
+            lake_id="shared", name="Beta", longitude=15.0, latitude=57.0, area_km2=1
+        ),
+        _lake_feature(
+            lake_id="unique", name="Gamma", longitude=14.01, latitude=57.0, area_km2=1
+        ),
+    ]
+    pollen = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [14.0, 57.0]},
+                "properties": {
+                    "country": "Sweden",
+                    "layer_key": "test",
+                    "record_id": "p1",
+                },
+            }
+        ],
+    }
+    (tmp_path / "pollen.json").write_text(json.dumps(pollen))
+    for rows in (features, features[::-1]):
+        (tmp_path / "svar.json").write_text(
+            json.dumps({"type": "FeatureCollection", "features": rows})
+        )
+        registry, review = build_sweden_lake_candidate_registry(
+            svar_geojson_path=tmp_path / "svar.json",
+            pollen_geojson_paths=[tmp_path / "pollen.json"],
+            generated_on="2026-01-01",
+            named_targets=[],
+        )
+        assert registry["features"] == []
+        assert review["owner_reconciliation"]["unresolved_pollen_records"] == [
+            "test:p1"
+        ]
+        assert len(review["owner_reconciliation"]["unresolved"]) == 2
+
+
+def test_equidistant_centres_are_unresolved_without_comparing_dicts(
+    tmp_path: Path,
+) -> None:
+    rows = [
+        _lake_feature(
+            lake_id=identity, name=name, longitude=14.0, latitude=57.0, area_km2=1
+        )
+        for identity, name in (("a", "A"), ("b", "B"))
+    ]
+    (tmp_path / "svar.json").write_text(
+        json.dumps({"type": "FeatureCollection", "features": rows})
+    )
+    (tmp_path / "pollen.json").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {"type": "Point", "coordinates": [14.0, 57.0]},
+                        "properties": {
+                            "country": "Sweden",
+                            "layer_key": "test",
+                            "record_id": "p1",
+                        },
+                    }
+                ],
+            }
+        )
+    )
+    registry, review = build_sweden_lake_candidate_registry(
+        svar_geojson_path=tmp_path / "svar.json",
+        pollen_geojson_paths=[tmp_path / "pollen.json"],
+        generated_on="2026-01-01",
+        named_targets=[],
+    )
+    assert registry["features"] == []
+    assert review["owner_reconciliation"]["unresolved_pollen_records"] == ["test:p1"]
+
+
+def test_missing_id_nearest_owner_is_not_reassigned(tmp_path: Path) -> None:
+    missing = _lake_feature(
+        lake_id="missing", name="Nearest", longitude=14.0, latitude=57.0, area_km2=1
+    )
+    missing["properties"].update(
+        {"sjoid": None, "record_id": None, "sj_uuid": "uuid-1"}
+    )
+    second = _lake_feature(
+        lake_id="known", name="Nearby", longitude=14.01, latitude=57.0, area_km2=1
+    )
+    pollen = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [14.0, 57.0]},
+                "properties": {
+                    "country": "Sweden",
+                    "layer_key": "test",
+                    "record_id": "p1",
+                },
+            }
+        ],
+    }
+    (tmp_path / "pollen.json").write_text(json.dumps(pollen))
+    for rows in ([missing, second], [second, missing]):
+        (tmp_path / "svar.json").write_text(
+            json.dumps({"type": "FeatureCollection", "features": rows})
+        )
+        registry, review = build_sweden_lake_candidate_registry(
+            svar_geojson_path=tmp_path / "svar.json",
+            pollen_geojson_paths=[tmp_path / "pollen.json"],
+            generated_on="2026-01-01",
+            named_targets=[],
+        )
+        assert registry["features"] == []
+        assert review["owner_reconciliation"]["unresolved_pollen_records"] == [
+            "test:p1"
+        ]
+        assert review["screening_exclusions"][0]["source_fields"]["sj_uuid"] == "uuid-1"

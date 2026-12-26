@@ -21,6 +21,7 @@ from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
 
+from ..svar_ownership import native_owner_text
 from .candidates import (
     _build_lake_token,
     _clean_lake_name_display,
@@ -282,8 +283,8 @@ def _load_sweden_svar_lakes(path: Path) -> tuple[_SvarLakeRecord, ...]:
                 latitude=round(float(latitude), 6),
                 longitude=round(float(longitude), 6),
                 source_url=str(properties.get("source_url", "")).strip(),
-                lake_registry_id=str(properties.get("sjoid", "")).strip(),
-                lake_registry_uuid=str(properties.get("sj_uuid", "")).strip(),
+                lake_registry_id=native_owner_text(properties.get("sjoid")),
+                lake_registry_uuid=native_owner_text(properties.get("sj_uuid")),
                 lake_water_identity=str(properties.get("sj_vatten_id", "")).strip(),
                 lake_name_status=str(properties.get("lake_name_status", "")).strip(),
                 lake_area_km2=float(area_km2)

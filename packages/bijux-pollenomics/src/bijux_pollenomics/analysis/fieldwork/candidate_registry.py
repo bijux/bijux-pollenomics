@@ -8,6 +8,12 @@ from typing import TypedDict
 
 from ...core import haversine_km
 from .candidate_accounting import LakeRow, normalize_name, read_screened_registry
+from .svar_ownership import (
+    SvarOwner,
+    native_owner_text,
+    reconcile_svar_owners,
+    screen_identity_blockers,
+)
 
 __all__ = [
     "SOUTHERN_SWEDEN_LAKE_REVIEW_TARGETS",
@@ -55,9 +61,64 @@ def build_sweden_lake_candidate_registry(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Derive a compact official registry for evidence-linked and named lakes."""
     lake_rows, accounting = read_screened_registry(svar_geojson_path)
+    blockers = screen_identity_blockers(svar_geojson_path, accounting)
+    owners = tuple(
+        SvarOwner(row["lake_id"], native_owner_text(row["properties"].get("sj_uuid")))
+        for row in lake_rows
+    )
+    postures = reconcile_svar_owners(owners)
+    unresolved_owners = [
+        {
+            "registry_id": row["lake_id"],
+            "registry_uuid": owner.registry_uuid,
+            "name": str(row["properties"].get("name", "")),
+            "latitude": row["latitude"],
+            "longitude": row["longitude"],
+            "reason": posture,
+        }
+        for row, owner, posture in zip(lake_rows, owners, postures, strict=True)
+        if posture != "registry_id"
+    ]
+    unresolved_owners.sort(
+        key=lambda row: (
+            str(row["registry_id"]),
+            str(row["registry_uuid"]),
+            str(row["name"]),
+            str(row["latitude"]),
+            str(row["longitude"]),
+        )
+    )
+    qualified_ids = {
+        row["lake_id"]
+        for row, posture in zip(lake_rows, postures, strict=True)
+        if posture == "registry_id"
+    }
     pollen_points = _load_pollen_points(pollen_geojson_paths)
-    pollen_matches = _match_pollen_points(lake_rows, pollen_points)
-    target_matches, unresolved_targets = _match_named_targets(lake_rows, named_targets)
+    pollen_matches, unresolved_points = _match_pollen_points(
+        [*lake_rows, *blockers], pollen_points, qualified_ids
+    )
+    all_target_matches, unresolved_targets = _match_named_targets(
+        [*lake_rows, *blockers], named_targets
+    )
+    target_matches = {
+        name: identity
+        for name, identity in all_target_matches.items()
+        if identity in qualified_ids
+    }
+    unresolved_targets = (
+        *unresolved_targets,
+        *(
+            name
+            for name, identity in all_target_matches.items()
+            if identity not in qualified_ids
+        ),
+    )
+    source_name_keys = {row["name_key"] for row in [*lake_rows, *blockers]}
+    lake_rows = [
+        row
+        for row, posture in zip(lake_rows, postures, strict=True)
+        if posture == "registry_id"
+    ]
 
     selection_reasons: dict[str, set[str]] = defaultdict(set)
     for lake_id in pollen_matches:
@@ -120,7 +181,17 @@ def build_sweden_lake_candidate_registry(
             "requested_name": target,
             "registry_match": target_matches.get(target, ""),
             "registry_status": (
-                "matched" if target in target_matches else "not_present_in_svar_lakes"
+                "matched"
+                if target in target_matches
+                else "unresolved_identity"
+                if any(
+                    key in source_name_keys
+                    for key in (
+                        normalize_name(target),
+                        *_TARGET_REGISTRY_ALIASES.get(normalize_name(target), ()),
+                    )
+                )
+                else "not_present_in_svar_lakes"
             ),
         }
         for target in named_targets
@@ -147,6 +218,11 @@ def build_sweden_lake_candidate_registry(
         "generated_on": generated_on,
         "source": "SMHI SVAR",
         **accounting,
+        "owner_reconciliation": {
+            "qualified_count": len(lake_rows),
+            "unresolved": unresolved_owners,
+            "unresolved_pollen_records": unresolved_points,
+        },
         "candidate_count": len(features),
         "pollen_linked_lake_count": len(pollen_matches),
         "named_target_match_count": len(target_matches),
@@ -218,12 +294,14 @@ def _load_pollen_points(paths: Sequence[Path]) -> list[_PollenPoint]:
 def _match_pollen_points(
     lake_rows: Sequence[LakeRow],
     pollen_points: Sequence[_PollenPoint],
-) -> dict[str, list[tuple[float, str]]]:
+    qualified_ids: set[str],
+) -> tuple[dict[str, list[tuple[float, str]]], list[str]]:
     matches: dict[str, list[tuple[float, str]]] = defaultdict(list)
+    unresolved: list[str] = []
     if not lake_rows:
-        return {}
+        return {}, unresolved
     for point in pollen_points:
-        nearest = min(
+        distances = [
             (
                 haversine_km(
                     latitude_a=float(point["latitude"]),
@@ -234,13 +312,19 @@ def _match_pollen_points(
                 lake,
             )
             for lake in lake_rows
-        )
-        distance, lake = nearest
+        ]
+        distance = min(distance for distance, _ in distances)
+        nearest = [lake for value, lake in distances if value == distance]
+        if len(nearest) != 1 or nearest[0]["lake_id"] not in qualified_ids:
+            if distance <= _MAX_POLLEN_MATCH_DISTANCE_KM:
+                unresolved.append(point["source_record"])
+            continue
+        lake = nearest[0]
         if distance <= _MAX_POLLEN_MATCH_DISTANCE_KM:
             matches[str(lake["lake_id"])].append(
                 (round(distance, 4), str(point["source_record"]))
             )
-    return dict(matches)
+    return dict(matches), sorted(unresolved)
 
 
 def _match_named_targets(
