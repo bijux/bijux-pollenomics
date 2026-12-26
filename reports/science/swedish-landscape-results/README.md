@@ -15,6 +15,7 @@ These results describe modeled vegetation on published Swedish-centred grid cell
 - [Published-window contrast calendar](../swedish-landscape-history/contrast-calendar/README.md), including fixed and changing support, missing windows and a bounded point-age screen.
 - [Recent cereal and non-cereal component changes](../swedish-landscape-history/component-change/README.md), including matched cells, missing bands and leave-one-cell sensitivity.
 - [Source-qualified regional operator comparison](../pollen-reconstruction/swedish-regional-comparison/README.md), with independent arithmetic and physical limitations.
+- [Swedish pollen counting protocols and controlled detection](../pollen-reconstruction/swedish-counting-protocol/README.md), with private source dispositions and explicit stopping-rule assumptions.
 - [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
 
 <!-- scientific-verification-and-limits:begin -->

@@ -146,7 +146,13 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
         receipt=lambda: {"synthetic": True},
         metadata={},
     )
-    monkeypatch.setattr(source, "capture_access", lambda *_args, **_kwargs: access)
+    purposes: list[str] = []
+
+    def capture(*_args: Any, **kwargs: Any) -> Any:
+        purposes.append(kwargs["purpose"])
+        return access
+
+    monkeypatch.setattr(source, "capture_access", capture)
     monkeypatch.setattr(
         source,
         "materialize_count_details",
@@ -177,6 +183,7 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
         trusted_capture_sha256="a" * 64,
         public_responses=tmp_path,
     )
+    assert purposes == ["swedish-count-balance"]
     assert len(read_ids) == 1
     assert result["counts"]["samples"] == 2
     assert result["counts"]["permitted_samples"] == 1
@@ -224,5 +231,7 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
         capture_receipt=tmp_path,
         trusted_capture_sha256="a" * 64,
         public_responses=tmp_path,
+        purpose="swedish-counting-protocol-review",
     )
+    assert purposes[-1] == "swedish-counting-protocol-review"
     assert detached.reads == 1

@@ -147,7 +147,12 @@ def fixture(
 
 
 @pytest.mark.parametrize(
-    "purpose", ["swedish-count-balance", "swedish-repeat-dataset-review"]
+    "purpose",
+    [
+        "swedish-count-balance",
+        "swedish-repeat-dataset-review",
+        "swedish-counting-protocol-review",
+    ],
 )
 def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
@@ -192,14 +197,17 @@ def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
     assert all(a.request.purpose == purpose for a in result.permitted[2].authorities)
 
 
+@pytest.mark.parametrize(
+    "purpose", ["swedish-count-balance", "swedish-counting-protocol-review"]
+)
 def test_historical_reviewer_denial_precedes_count_extraction(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
 ) -> None:
-    evidence, access, part = fixture(tmp_path, monkeypatch)
+    evidence, access, part = fixture(tmp_path, monkeypatch, purpose=purpose)
     source = SourceIdentity("neotoma:dataset:2", "a" * 64, sha256(part).hexdigest())
     denial = DecisionRecord(
         "deny-old-counts",
-        UseRequest(source, "counts", "derivative", "swedish-count-balance"),
+        UseRequest(source, "counts", "derivative", purpose),
         "deny",
         "preparer",
         "reviewer",

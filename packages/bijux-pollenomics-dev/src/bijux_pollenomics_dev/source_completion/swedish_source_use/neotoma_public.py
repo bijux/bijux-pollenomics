@@ -124,6 +124,7 @@ def materialize_public_observations(
         "swedish-observation-review",
         "swedish-count-balance",
         "swedish-repeat-dataset-review",
+        "swedish-counting-protocol-review",
     }:
         raise ValueError("Public observation purpose is not supported")
     if (
@@ -267,7 +268,11 @@ def _materialize_checked(
         ("counts", "analysis"),
         ("counts", "internal"),
     )
-    if purpose in {"swedish-count-balance", "swedish-repeat-dataset-review"}:
+    if purpose in {
+        "swedish-count-balance",
+        "swedish-repeat-dataset-review",
+        "swedish-counting-protocol-review",
+    }:
         scopes += (("counts", "derivative"), ("exports", "internal"))
     grants = tuple(
         PublishedLicenseGrant(
@@ -293,7 +298,12 @@ def _materialize_checked(
         license_grants=grants,
         verify_license=verify,
         additional_requirements=(("counts", "derivative"), ("exports", "internal"))
-        if purpose in {"swedish-count-balance", "swedish-repeat-dataset-review"}
+        if purpose
+        in {
+            "swedish-count-balance",
+            "swedish-repeat-dataset-review",
+            "swedish-counting-protocol-review",
+        }
         else (),
         load_source=lambda _source: public,
         compute=lambda captured: _samples(
