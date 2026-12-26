@@ -340,7 +340,7 @@ def render_sead_evidence_block(facts: SeadEvidenceFacts) -> str:
             f"| unassigned sites | {facts.unassigned_site_count:,} | retained without a governed country assignment |",
             f"| atlas SEAD features | {facts.map_feature_count:,} | {facts.assigned_site_count:,} four-country site features plus {facts.map_feature_count - facts.assigned_site_count:,} Swedish chronology-discovery features; not a distinct-site count |",
             f"| chronology claims | {facts.chronology_claim_count:,} | {facts.comparable_claim_count:,} comparable, {facts.context_only_claim_count:,} context-only, {facts.refused_claim_count:,} refused by the numeric BP contract, {facts.unresolved_claim_count:,} unresolved |",
-            f"| source-native observations | {facts.observation_count:,} | quantitative observation denominator |",
+            f"| source-native observations | {facts.observation_count:,} | source observation records; not uniformly quantitative or independent samples |",
             f"| source-native taxon relations | {facts.taxon_relation_count:,} | preserved source taxonomy, not accepted cross-source classification |",
             f"| dimension relations | {facts.dimension_relation_count:,} | explicit source-native measurement dimensions |",
             f"| eligible / refused propagation events | {facts.eligible_event_count:,} / {facts.refused_event_count:,} | `{facts.propagation_status}`: `{facts.propagation_reason_code}` |",
