@@ -160,6 +160,7 @@ def write_review_bundle(
 
 
 def main() -> None:
+    """Build the confined source-use review bundle from identified inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     for option in (
         "repository",
