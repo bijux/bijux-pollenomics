@@ -16,6 +16,7 @@ _CONTEXTS = {
     "raised bog": "bog",
     "mire": "mire",
     "lake/bog": "mixed",
+    "bog/lake": "mixed",
     "marsh": "marsh",
     "fen": "fen",
     "unknown": "unknown",

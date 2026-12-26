@@ -32,7 +32,9 @@ def _publication(edition: str = "937075", identity: str = "source!2") -> dict[st
         "native_header_cells": {
             "1": {
                 "C": "siteType",
-                "H": "Basin type (ie. Lake or Bog)",
+                "H": "Basin type"
+                if edition == "900966"
+                else "Basin type (ie. Lake or Bog)",
                 "I": "",
                 "J": "",
                 "M": "No. of dates",
@@ -73,10 +75,28 @@ def test_native_context_column_owner_stops_before_chronology_count() -> None:
     assert all("M" not in row.source_locator for row in rows)
 
 
-def test_no_context_vocabulary_is_invented_for_marquer() -> None:
-    row = publication_roles([_publication("900966")])[0]
-    assert row.literal_context is None
-    assert row.context_class == "unknown"
+@pytest.mark.parametrize(
+    ("literal", "category"),
+    [("Lake", "lake"), ("Bog", "bog"), ("Bog/Lake", "mixed"), (None, "unknown")],
+)
+def test_marquer_retains_literal_basin_context_without_a_timeless_model(
+    literal: str | None, category: str
+) -> None:
+    source = _publication("900966")
+    if literal is None:
+        del source["native_cells"]["H"]
+    else:
+        source["native_cells"]["H"] = literal
+    row = publication_roles([source])[0]
+    assert row.literal_context == literal
+    assert row.context_class == category
+    assert row.source_locator.endswith(":H")
+    assert row.model_radius_m is None
+    assert row.dated_regime_status == "not_established"
+    assert row.publication_sample_claim_raw is None
+    source["native_header_cells"]["1"]["H"] = "unrelated field"
+    with pytest.raises(ValueError, match="native header"):
+        publication_roles([source])
 
 
 def test_publication_refuses_missing_context_headers_and_repeated_id() -> None:

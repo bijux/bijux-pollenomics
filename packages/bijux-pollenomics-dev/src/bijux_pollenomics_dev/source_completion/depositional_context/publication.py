@@ -83,12 +83,19 @@ def publication_roles(rows: list[dict[str, Any]]) -> tuple[ContextRole, ...]:
                     )
                 )
         elif edition in {"937075", "900966"}:
+            column, heading = (
+                ("C", "siteType") if edition == "937075" else ("H", "Basin type")
+            )
+            if headers.get("1", {}).get(column) != heading:
+                raise ValueError(
+                    "Publication context column differs from its native header"
+                )
             output.append(
                 context_role(
                     **base,
                     record_id=identity,
-                    locator=f"{identity}:C" if edition == "937075" else identity,
-                    literal=values.get("C") if edition == "937075" else None,
+                    locator=f"{identity}:{column}",
+                    literal=values.get(column),
                     publication_sample_claim_raw=values.get("L")
                     if edition == "937075"
                     else None,
