@@ -37,8 +37,7 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
         for i in (1, 2)
     ]
     rows = [{**owner, "entity_kind": "sample"} for owner in owners] + [
-        {"dataset_id": owner["dataset_id"], "entity_kind": "dataset"}
-        for owner in owners
+        {**owner, "entity_kind": "dataset"} for owner in owners
     ]
     register = tmp_path / "register.parquet"
     pq.write_table(pa.Table.from_pylist(rows), register)
@@ -196,3 +195,34 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
         result["samples"][0]["current_screen_status"]
         == "not_reassessed_for_observed_counts"
     )
+
+    class DetachedMetadata:
+        def __init__(self) -> None:
+            self.reads = 0
+
+        @property
+        def value(self) -> dict[str, Any]:
+            self.reads += 1
+            return {
+                "dataset": {
+                    "datasetnotes": {"value": None},
+                    "doi": {"value": []},
+                    "datasetpi": {"present": True, "value": []},
+                },
+                "samples": {"1": {"depth": {"present": False, "value": None}}},
+            }
+
+    detached = DetachedMetadata()
+    access.metadata = {1: detached}
+    source.collect(
+        tmp_path,
+        tmp_path,
+        register,
+        sha256(register.read_bytes()).hexdigest(),
+        screen_path,
+        policy=tmp_path,
+        capture_receipt=tmp_path,
+        trusted_capture_sha256="a" * 64,
+        public_responses=tmp_path,
+    )
+    assert detached.reads == 1

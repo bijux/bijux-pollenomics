@@ -222,6 +222,9 @@ def collect(
         raise ValueError(
             "Projected observations do not cover the permitted native frame"
         )
+    metadata_values = {
+        identity: result.value for identity, result in access.metadata.items()
+    }
     sample_rows = []
     for key, row in sorted(samples.items()):
         permitted = row["dataset_id"] in permitted_ids
@@ -238,12 +241,12 @@ def collect(
             source_use_status="permitted" if permitted else "blocked",
         )
         summary["current_screen_status"] = "not_reassessed_for_observed_counts"
-        metadata = access.metadata.get(
+        metadata = metadata_values.get(
             int(row["dataset_id"].removeprefix("neotoma:dataset:"))
         )
         summary["source_sample_support"] = (
             json.dumps(
-                metadata.value["samples"][key.removeprefix("neotoma:sample:")],
+                metadata["samples"][key.removeprefix("neotoma:sample:")],
                 sort_keys=True,
             )
             if metadata is not None
@@ -259,7 +262,7 @@ def collect(
     constraints = []
     for key, owner in sorted(datasets.items()):
         identity = int(key.removeprefix("neotoma:dataset:"))
-        metadata = access.metadata.get(identity)
+        metadata = metadata_values.get(identity)
         if metadata is None:
             constraint = {
                 "dataset_id": key,
@@ -268,8 +271,7 @@ def collect(
                 "denominator_admission": "not_admitted",
             }
         else:
-            details = metadata.value
-            fields = details["dataset"]
+            fields = metadata["dataset"]
             constraint = dataset_constraints(
                 {
                     **owner,
