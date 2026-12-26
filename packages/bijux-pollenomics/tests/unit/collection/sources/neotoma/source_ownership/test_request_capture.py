@@ -79,3 +79,21 @@ def test_request_capture_discloses_absent_and_malformed_paths():
         malformed["occurrences"][0]["identity_paths"]["site.collectionunit.dataset"]
         is None
     )
+
+
+def test_capture_verification_refuses_changed_or_reordered_occurrences():
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.request_capture import (
+        verify_request_capture,
+    )
+
+    first = download_row(201)
+    second = download_row(202)
+    receipt = request_capture(201, [first, second])
+    verify_request_capture(receipt, [first, second])
+    for rows in ([second, first], [first], [first, download_row(203)]):
+        with pytest.raises(ValueError, match="differs from retained response"):
+            verify_request_capture(receipt, rows)
+    altered = deepcopy(receipt)
+    altered["occurrences"][0]["decoded_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="differs from retained response"):
+        verify_request_capture(altered, [first, second])

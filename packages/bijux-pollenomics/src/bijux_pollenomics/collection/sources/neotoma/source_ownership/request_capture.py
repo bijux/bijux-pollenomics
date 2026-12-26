@@ -90,3 +90,16 @@ def request_capture(
             else "unresolved"
         ),
     }
+
+
+def verify_request_capture(
+    receipt: Mapping[str, object], rows: Sequence[Mapping[str, object]]
+) -> None:
+    """Recompute a receipt from retained decoded response occurrences.
+
+    The caller must bind the receipt itself to its input authority. This check
+    does not establish who made a request or when it was made.
+    """
+    request_id = positive_native_id(receipt.get("requested_dataset_id"))
+    if receipt != request_capture(request_id, rows):
+        raise ValueError("Neotoma request capture differs from retained response")
