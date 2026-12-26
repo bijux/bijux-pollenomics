@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from hashlib import sha256
 import json
+from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
@@ -29,6 +30,7 @@ from bijux_pollenomics.evidence.source_use.published_license import (
     PublishedLicenseGrant,
 )
 
+from .historical_neotoma import REVIEWED_DATACITE, assess_historical_license
 from .neotoma_public import (
     _POLICY_SHA256,
     _POLICY_URL,
@@ -322,3 +324,157 @@ def _materialize_checked(
             captured[source.native_key], identity, selected
         ),
     )
+
+
+def materialize_historical_chronology(
+    evidence: NeotomaEvidence,
+    targets: Mapping[int, tuple[int, ...]],
+    *,
+    historical_records: Path,
+    purpose: str,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
+) -> tuple[dict[int, InternalResult], dict[int, str]]:
+    """Use selected historical ages under source-specific, dated DOI licences.
+
+    Only explicitly reviewed native datasets and selected samples are covered.
+    Historical licence correspondence does not establish original acquisition,
+    current availability, scientific model selection or public release.
+    """
+    if purpose not in {"swedish-chronology-review", "swedish-repeat-dataset-review"}:
+        raise ValueError("Historical chronology purpose is not supported")
+    if not targets or any(
+        type(identity) is not int
+        or identity <= 0
+        or not isinstance(samples, tuple)
+        or not samples
+        or any(type(sample) is not int or sample <= 0 for sample in samples)
+        or len(set(samples)) != len(samples)
+        for identity, samples in targets.items()
+    ):
+        raise ValueError("Unique native dataset and sample identities are required")
+    evidence.assert_unchanged()
+    snapshot = evidence.manifest().get("source_snapshot_id")
+    if (
+        not isinstance(snapshot, str)
+        or len(snapshot) != 71
+        or not snapshot.startswith("sha256:")
+        or any(c not in "0123456789abcdef" for c in snapshot[7:])
+    ):
+        raise ValueError("Retained source snapshot is invalid")
+    raw_manifest = read_regular_file(
+        evidence.raw_root / "manifest.json", max_bytes=8 * 1024 * 1024
+    )
+    if sha256(raw_manifest).hexdigest() != dict(evidence.raw_files).get(
+        "manifest.json"
+    ):
+        raise ValueError("Raw source manifest changed")
+    source_date = json.loads(raw_manifest).get("generated_on")
+    if not isinstance(source_date, str):
+        raise ValueError("Retained source date is unavailable")
+    candidates: dict[int, tuple[bytes, int, object]] = {}
+    for name, digest in evidence.raw_files:
+        if not name.startswith("part-") or not name.endswith(".json"):
+            continue
+        raw = read_regular_file(evidence.raw_root / name, max_bytes=128 * 1024 * 1024)
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError("Retained source part changed")
+        for index, row in enumerate(json.loads(raw, parse_float=Decimal)["rows"]):
+            dataset = native_dataset(row["site"])
+            identity = dataset.get("datasetid") if isinstance(dataset, dict) else None
+            if (
+                isinstance(dataset, dict)
+                and type(identity) is int
+                and identity in targets
+            ):
+                if identity in candidates:
+                    raise ValueError("Retained source has a duplicate dataset")
+                candidates[identity] = (raw, index, dataset.get("doi"))
+    results: dict[int, InternalResult] = {}
+    refusals: dict[int, str] = {}
+    for target_id, samples in targets.items():
+        if target_id not in candidates or target_id not in REVIEWED_DATACITE:
+            refusals[target_id] = "historical_licence_or_source_unavailable"
+            continue
+        raw, index, dois = candidates[target_id]
+        try:
+            records = tuple(
+                read_regular_file(
+                    historical_records / f"datacite-{target_id}-{i}.json",
+                    max_bytes=8 * 1024 * 1024,
+                )
+                for i in (0, 1)
+            )
+            licence = assess_historical_license(
+                target_id,
+                dois,
+                (records[0], records[1]),
+                declared_source_date=source_date,
+            )
+            source = SourceIdentity(
+                f"neotoma:dataset:{target_id}", snapshot[7:], sha256(raw).hexdigest()
+            )
+            plan = MaterializationPlan((source,), ("chronology", "metadata"), purpose)
+            scopes = tuple(
+                (kind, use)
+                for kind in ("chronology", "metadata")
+                for use in ("analysis", "internal", "derivative")
+            ) + (("exports", "internal"),)
+            grants = tuple(
+                PublishedLicenseGrant(
+                    f"neotoma-historical:{target_id}:{kind}:{use}:{purpose}",
+                    "Neotoma Paleoecology Database",
+                    _POLICY_URL,
+                    _POLICY_SHA256,
+                    licence.evidence_sha256,
+                    UseRequest(source, kind, use, purpose),
+                    (("attribution", "required"), ("license", "CC-BY-4.0")),
+                )
+                for kind, use in scopes
+            )
+
+            def compute(
+                captured: Mapping[str, bytes],
+                key: str = source.native_key,
+                row_index: int = index,
+                dataset_id: int = target_id,
+                roster: tuple[int, ...] = samples,
+            ) -> dict[str, Any]:
+                body = json.loads(captured[key], parse_float=Decimal)
+                return _fields(body["rows"][row_index]["site"], dataset_id, roster)
+
+            def verify_grant(
+                grant: PublishedLicenseGrant,
+                approved: tuple[PublishedLicenseGrant, ...] = grants,
+            ) -> bool:
+                return grant in approved
+
+            def load(_source: SourceIdentity, data: bytes = raw) -> bytes:
+                return data
+
+            results[target_id] = materialize_internal(
+                plan,
+                reviewer_records,
+                context={
+                    **dict(reviewer_context or {}),
+                    "license": "CC-BY-4.0",
+                    "attribution": "required",
+                },
+                verify=verify_reviewer,
+                license_grants=grants,
+                verify_license=verify_grant,
+                additional_requirements=(
+                    ("chronology", "derivative"),
+                    ("metadata", "derivative"),
+                    ("exports", "internal"),
+                ),
+                load_source=load,
+                compute=compute,
+            )
+        except SourceUseRefusal:
+            refusals[target_id] = "review_decision_or_condition_refused"
+        except (ValueError, KeyError, TypeError, OSError):
+            refusals[target_id] = "historical_licence_or_source_invalid"
+    evidence.assert_unchanged()
+    return results, refusals

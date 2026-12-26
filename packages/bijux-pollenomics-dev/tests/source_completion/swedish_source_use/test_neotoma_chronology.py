@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -170,3 +171,87 @@ def test_selected_depth_and_analysis_unit_are_source_bound() -> None:
     b = module._fields(second, 1, (30,))
     assert a["sample_support"]["30"]["depth"] == {"present": True, "value": 2.5}
     assert not _same_native_value(a, b)
+
+
+def test_historical_chronology_uses_exact_roster_and_respects_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manifest_content = encode({"generated_on": "2025-01-01"})
+    part = encode({"rows": [{"site": site()}]})
+    (tmp_path / "manifest.json").write_bytes(manifest_content)
+    (tmp_path / "part-001.json").write_bytes(part)
+    for i in (0, 1):
+        (tmp_path / f"datacite-1-{i}.json").write_bytes(b"reviewed metadata")
+    monkeypatch.setattr(module, "REVIEWED_DATACITE", {1: ()})
+    monkeypatch.setattr(
+        module,
+        "assess_historical_license",
+        lambda *_args, **_kwargs: SimpleNamespace(evidence_sha256="b" * 64),
+    )
+
+    class Evidence:
+        raw_root = tmp_path
+        raw_files = (
+            ("manifest.json", hashlib.sha256(manifest_content).hexdigest()),
+            ("part-001.json", hashlib.sha256(part).hexdigest()),
+        )
+
+        def assert_unchanged(self):
+            for name, digest in self.raw_files:
+                assert (
+                    hashlib.sha256((tmp_path / name).read_bytes()).hexdigest() == digest
+                )
+
+        def manifest(self):
+            return {"source_snapshot_id": "sha256:" + "a" * 64}
+
+    result, refused = module.materialize_historical_chronology(
+        Evidence(),
+        {1: (30,)},
+        historical_records=tmp_path,
+        purpose="swedish-repeat-dataset-review",
+    )
+    assert not refused
+    assert set(result[1].value["sample_ages"]) == {"30"}
+    assert "excluded-coordinates" not in str(result[1].value)
+    assert {a.request.purpose for a in result[1].authorities} == {
+        "swedish-repeat-dataset-review"
+    }
+    source = SourceIdentity(
+        "neotoma:dataset:1", "a" * 64, hashlib.sha256(part).hexdigest()
+    )
+    denial = DecisionRecord(
+        "deny-age",
+        UseRequest(source, "chronology", "derivative", "swedish-repeat-dataset-review"),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied, why = module.materialize_historical_chronology(
+        Evidence(),
+        {1: (30,)},
+        historical_records=tmp_path,
+        purpose="swedish-repeat-dataset-review",
+        reviewer_records=(denial,),
+    )
+    assert not denied and why == {1: "review_decision_or_condition_refused"}
+    _, missing = module.materialize_historical_chronology(
+        Evidence(),
+        {2: (30,)},
+        historical_records=tmp_path,
+        purpose="swedish-repeat-dataset-review",
+    )
+    assert missing == {2: "historical_licence_or_source_unavailable"}
+    _, missing_sample = module.materialize_historical_chronology(
+        Evidence(),
+        {1: (999,)},
+        historical_records=tmp_path,
+        purpose="swedish-repeat-dataset-review",
+    )
+    assert missing_sample == {1: "historical_licence_or_source_invalid"}
+    with pytest.raises(ValueError, match="purpose"):
+        module.materialize_historical_chronology(
+            Evidence(), {1: (30,)}, historical_records=tmp_path, purpose="public-export"
+        )
