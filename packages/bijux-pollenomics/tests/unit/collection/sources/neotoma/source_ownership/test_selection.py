@@ -989,7 +989,18 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
         collection.materialize_neotoma_repository_surfaces(tmp_path)
     with pytest.raises(ValueError, match="compact inventory changed"):
         list(detail.rows("samples"))
-    collection_report.raw_path.write_bytes(original_compact)
+    manifest_path = raw / "manifest.json"
+    original_manifest = manifest_path.read_bytes()
+    manifest_path.unlink()
+    try:
+        with pytest.raises(ValueError, match="compact source authority is unavailable"):
+            collection.materialize_neotoma_repository_surfaces(tmp_path)
+        collection_report.raw_path.write_bytes(original_compact)
+        with pytest.raises((OSError, ValueError)):
+            collection.materialize_neotoma_repository_surfaces(tmp_path)
+    finally:
+        manifest_path.write_bytes(original_manifest)
+        collection_report.raw_path.write_bytes(original_compact)
     lineage = build_neotoma_compact_lineage(
         compact_geojson_path=collection_report.normalized_geojson_path,
         relational_root=normalized,

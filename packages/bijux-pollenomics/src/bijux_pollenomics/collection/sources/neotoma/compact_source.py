@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from bijux_pollenomics.analysis.lra.materialization.reading import NeotomaEvidence
 
 COMPACT_SOURCE_SCHEMA = "neotoma-compact-source-authority.v1"
+COMPACT_INVENTORY_SCHEMA = "neotoma-compact-site-inventory.v1"
 
 
 def compact_source_binding(snapshot: str) -> dict[str, object]:
@@ -44,6 +45,8 @@ def validate_compact_source(compact_path: Path, raw_root: Path) -> str:
     payload = decode_neotoma_json_object(
         read_regular_file(compact_path, max_bytes=512 * 1024 * 1024)
     )
+    if payload.get("schema_version") != COMPACT_INVENTORY_SCHEMA:
+        raise ValueError("Neotoma compact inventory schema is unavailable")
     binding = payload.get("source_authority")
     if (
         not isinstance(binding, dict)

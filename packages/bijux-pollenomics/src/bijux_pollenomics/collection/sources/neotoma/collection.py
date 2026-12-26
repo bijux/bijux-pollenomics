@@ -438,7 +438,7 @@ def _collect_neotoma_data_into_dir(
     write_json(
         raw_dir / "neotoma_selected_download_dispositions.json", receipt, writer=writer
     )
-    from .compact_source import compact_source_binding
+    from .compact_source import COMPACT_INVENTORY_SCHEMA, compact_source_binding
     from .production import load_validated_neotoma_raw_archive
 
     _, source_snapshot_id = load_validated_neotoma_raw_archive(
@@ -450,6 +450,7 @@ def _collect_neotoma_data_into_dir(
         {
             "generated_on": str(date.today()),
             "source": "Neotoma",
+            "schema_version": COMPACT_INVENTORY_SCHEMA,
             "datasettype": NEOTOMA_DATASETTYPE,
             "site_count": len(rows),
             "dataset_count": len(accepted_downloads),
@@ -483,14 +484,17 @@ def materialize_neotoma_repository_surfaces(data_root: Path) -> NeotomaDataRepor
     raw_path = output_root / "raw" / "neotoma_pollen_sites.json"
     content = raw_path.read_text(encoding="utf-8")
     payload = json.loads(content, object_pairs_hook=_unique_json_members)
-    if "source_authority" in payload:
-        from .compact_source import validate_compact_source
+    from .compact_source import COMPACT_INVENTORY_SCHEMA, validate_compact_source
 
+    schema = payload.get("schema_version")
+    if schema == COMPACT_INVENTORY_SCHEMA:
         validate_compact_source(
             raw_path.absolute(),
             (raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME).absolute(),
         )
     else:
+        if schema is not None or "source_authority" in payload:
+            raise ValueError("Neotoma compact inventory schema is unavailable")
         manifest_path = (
             raw_path.parent / NEOTOMA_DOWNLOAD_ARCHIVE_DIRNAME / "manifest.json"
         )
