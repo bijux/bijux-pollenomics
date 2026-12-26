@@ -4,6 +4,7 @@ from collections.abc import Iterable, Mapping
 import copy
 from dataclasses import dataclass, replace
 from datetime import date
+import hashlib
 import json
 from pathlib import Path
 
@@ -364,22 +365,28 @@ def _collect_neotoma_data_into_dir(
         },
         writer=writer,
     )
+    archive_manifest = write_neotoma_download_archive(
+        raw_dir,
+        requested_dataset_ids=dataset_ids,
+        downloaded_dataset_ids=downloaded_dataset_ids,
+        download_rows=download_rows,
+        writer=writer,
+    )
     write_json(
         raw_dir / "neotoma_selected_download_dispositions.json",
         {
             "schema_version": "neotoma-selected-download-dispositions.v1",
+            "selected_inventory_sha256": hashlib.sha256(
+                inventory_path.read_bytes()
+            ).hexdigest(),
+            "download_manifest_sha256": hashlib.sha256(
+                archive_manifest.read_bytes()
+            ).hexdigest(),
             "selected_dataset_count": len(dataset_ids),
             "download_row_count": len(download_rows),
             "accepted_download_count": len(accepted_downloads),
             "dispositions": dispositions,
         },
-        writer=writer,
-    )
-    write_neotoma_download_archive(
-        raw_dir,
-        requested_dataset_ids=dataset_ids,
-        downloaded_dataset_ids=downloaded_dataset_ids,
-        download_rows=download_rows,
         writer=writer,
     )
     raw_path = raw_dir / "neotoma_pollen_sites.json"

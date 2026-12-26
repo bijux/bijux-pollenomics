@@ -100,6 +100,7 @@ def test_missing_download_is_a_separate_unresolved_selected_owner():
 def test_collector_preserves_quarantined_download_and_excludes_its_site(
     tmp_path, monkeypatch
 ):
+    import hashlib
     import json
     from bijux_pollenomics.collection.sources.neotoma import collection
     from tests.support.neotoma import country_boundaries
@@ -123,6 +124,18 @@ def test_collector_preserves_quarantined_download_and_excludes_its_site(
     sites = json.loads((out / "raw/neotoma_pollen_sites.json").read_bytes())
     archive = json.loads(
         (out / "raw/neotoma_pollen_dataset_downloads/manifest.json").read_bytes()
+    )
+    assert (
+        disposition["selected_inventory_sha256"]
+        == hashlib.sha256(
+            (out / "raw/neotoma_pollen_dataset_inventory.json").read_bytes()
+        ).hexdigest()
+    )
+    assert (
+        disposition["download_manifest_sha256"]
+        == hashlib.sha256(
+            (out / "raw/neotoma_pollen_dataset_downloads/manifest.json").read_bytes()
+        ).hexdigest()
     )
     assert disposition["selected_dataset_count"] == 2
     assert disposition["download_row_count"] == 2
