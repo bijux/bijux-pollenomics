@@ -1,6 +1,6 @@
 """Bounded Neotoma candidate-series projection."""
 
-from bijux_pollenomics.collection.sources.neotoma.relational.variables import (
+from bijux_pollenomics.collection.sources.neotoma.native_elements import (
     source_element_status,
 )
 
