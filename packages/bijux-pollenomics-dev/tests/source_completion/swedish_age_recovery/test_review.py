@@ -1,0 +1,127 @@
+"""Screen and native owners remain distinct from chronology recovery."""
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.swedish_age_recovery.review import (
+    review_chronology_gaps,
+)
+
+
+def sample(key, site, depth):
+    return {
+        "sample_id": key,
+        "site_id": site,
+        "collection_unit_id": "unit",
+        "dataset_id": "dataset",
+        "country_code": "SE",
+        "source_depth": depth,
+        "source_payload": {"depth": depth},
+    }
+
+
+def decision(key, site, status, claims=()):
+    return {
+        "sample_id": key,
+        "site_id": site,
+        "collection_unit_id": "unit",
+        "dataset_id": "dataset",
+        "country_code": "SE",
+        "screen_status": status,
+        "reason_codes": []
+        if status == "necessary_candidate"
+        else ["no_sample_owned_comparable_typed_age"],
+        "owned_comparable_age_claim_ids": list(claims),
+        "count_candidate_observations": 1,
+    }
+
+
+def age(key, sample_id, site, status, reason=None, value=None, younger=None):
+    return {
+        "chronology_claim_id": key,
+        "subject_id": sample_id,
+        "subject_type": "sample",
+        "site_id": site,
+        "collection_unit_id": "unit",
+        "dataset_id": "dataset",
+        "country_code": "SE",
+        "comparability_status": status,
+        "refusal_reason": reason,
+        "source_age_type": None,
+        "source_age_value": value,
+        "source_age_younger": younger,
+        "source_age_older": None,
+    }
+
+
+def fixture():
+    samples = [
+        sample("a", "lost", 0),
+        sample("b", "mixed", 4),
+        sample("c", "mixed", 5),
+        sample("d", "retained", 6),
+    ]
+    decisions = [
+        decision("a", "lost", "refused"),
+        decision("b", "mixed", "refused"),
+        decision("c", "mixed", "necessary_candidate", ("valid",)),
+        decision("d", "retained", "necessary_candidate", ("valid2",)),
+    ]
+    claims = [
+        age("none", "a", "lost", "unresolved"),
+        age("negative", "b", "mixed", "refused", "negative_bp", -1),
+        age("valid", "c", "mixed", "comparable"),
+        age("alternative", "c", "mixed", "refused", "negative_bp", 2, -1),
+        age("valid2", "d", "retained", "comparable"),
+    ]
+    return samples, decisions, claims
+
+
+def test_site_partition_and_claim_alternative_do_not_invent_recovery():
+    samples, decisions, claims = fixture()
+    review = review_chronology_gaps(samples, decisions, claims)
+    assert review.summary["samples_before_screen"] == 4
+    assert review.summary["site_loss_counts"] == {
+        "complete": 1,
+        "partial": 1,
+        "none": 1,
+    }
+    assert review.summary["candidate_samples_with_negative_alternatives"] == 1
+    assert review.summary["candidate_negative_claim_rows"] == 1
+    assert review.summary["age_route_counts"] == {
+        "negative_refused_point": 1,
+        "no_typed_or_numeric_age": 1,
+    }
+    assert review.samples[0]["source_depth"] == 0
+    assert review.samples[0]["depth_unit"] == "not_asserted"
+    assert review == review_chronology_gaps(
+        list(reversed(samples)), list(reversed(decisions)), list(reversed(claims))
+    )
+
+
+@pytest.mark.parametrize(
+    "alteration",
+    [
+        "missing_screen",
+        "foreign_owner",
+        "depth_changed",
+        "comparable_removed",
+        "duplicate_claim",
+        "invented_state",
+    ],
+)
+def test_source_or_screen_mismatch_is_refused(alteration):
+    samples, decisions, claims = fixture()
+    if alteration == "missing_screen":
+        decisions.pop()
+    if alteration == "foreign_owner":
+        claims[0]["dataset_id"] = "foreign"
+    if alteration == "depth_changed":
+        samples[0]["source_depth"] = 1
+    if alteration == "comparable_removed":
+        decisions[2]["owned_comparable_age_claim_ids"] = []
+    if alteration == "duplicate_claim":
+        claims.append(dict(claims[0]))
+    if alteration == "invented_state":
+        decisions[0]["screen_status"] = "candidate"
+    with pytest.raises(ValueError):
+        review_chronology_gaps(samples, decisions, claims)
