@@ -45,6 +45,9 @@ class _Bindings(ast.NodeVisitor):
         ):
             if argument.annotation is not None:
                 self.visit(argument.annotation)
+        for variadic in (node.args.vararg, node.args.kwarg):
+            if variadic is not None and variadic.annotation is not None:
+                self.visit(variadic.annotation)
         # Function bodies do not run merely because a function is defined.
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:

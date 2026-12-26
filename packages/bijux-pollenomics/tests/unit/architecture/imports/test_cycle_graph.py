@@ -103,6 +103,8 @@ def test_provable_from_package_child_cycle_is_detected(
         "values = [(child := 42) for _ in [1]]\n",
         "class Registry:\n    globals()['child'] = 42\n",
         "def register(item):\n    globals()['child'] = 42\n    return item\n@register\ndef helper():\n    pass\n",
+        "def install():\n    globals()['child'] = 42\n    return object\ndef exported(*args: install()):\n    pass\n",
+        "def install():\n    globals()['child'] = 42\n    return object\ndef exported(**kwargs: install()):\n    pass\n",
     ],
 )
 def test_package_attribute_does_not_imply_shadowed_child_import(
