@@ -93,9 +93,27 @@ def capture_marked_archive_dispositions(
         root.parent / "neotoma_selected_download_dispositions.json",
         max_bytes=32 * 1024 * 1024,
     )
-    result = verify_selected_download_receipt(
-        inventory_bytes, manifest_bytes, receipt_bytes, downloads
-    )
+    receipt = decode_neotoma_json_object(receipt_bytes)
+    extra_files: tuple[tuple[str, str], ...] = ()
+    if receipt.get("schema_version") == "neotoma-request-bound-dispositions.v2":
+        from .request_receipt import build_request_receipt
+
+        response_name = "neotoma_selected_request_responses.json"
+        response_bytes = read_regular_file(
+            root.parent / response_name, max_bytes=512 * 1024 * 1024
+        )
+        result = build_request_receipt(
+            inventory_bytes, manifest_bytes, response_bytes, downloads
+        )
+        if receipt != result:
+            raise ValueError(
+                "Selected request disposition differs from source evidence"
+            )
+        extra_files = ((response_name, hashlib.sha256(response_bytes).hexdigest()),)
+    else:
+        result = verify_selected_download_receipt(
+            inventory_bytes, manifest_bytes, receipt_bytes, downloads
+        )
     return result, (
         (
             "neotoma_pollen_dataset_inventory.json",
@@ -105,7 +123,7 @@ def capture_marked_archive_dispositions(
             "neotoma_selected_download_dispositions.json",
             hashlib.sha256(receipt_bytes).hexdigest(),
         ),
-    )
+    ) + extra_files
 
 
 def capture_legacy_archive_dispositions(

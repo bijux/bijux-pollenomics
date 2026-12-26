@@ -86,3 +86,27 @@ def test_owner_conflict_stays_in_strict_identity_archive_but_is_not_admitted():
     assert receipt["archived_dataset_count"] == 2
     assert receipt["accepted_dataset_count"] == 1
     assert receipt["dispositions"][1]["status"] == "quarantined"
+
+
+def test_marked_reader_verifies_v2_responses_and_exposes_their_digest(tmp_path):
+    from bijux_pollenomics.collection.sources.neotoma.source_ownership.receipt import (
+        capture_marked_archive_dispositions,
+    )
+
+    inventory, manifest, responses, rows = inputs()
+    root = tmp_path / "raw" / "downloads"
+    root.mkdir(parents=True)
+    (root / "manifest.json").write_bytes(manifest)
+    (root.parent / "neotoma_pollen_dataset_inventory.json").write_bytes(inventory)
+    response_path = root.parent / "neotoma_selected_request_responses.json"
+    response_path.write_bytes(responses)
+    receipt = build_request_receipt(inventory, manifest, responses, rows[:1])
+    (root.parent / "neotoma_selected_download_dispositions.json").write_text(
+        json.dumps(receipt)
+    )
+    result, files = capture_marked_archive_dispositions(root, rows[:1])
+    assert result == receipt
+    assert dict(files)[response_path.name] == hashlib.sha256(responses).hexdigest()
+    response_path.write_bytes(responses + b" ")
+    with pytest.raises(ValueError, match="disposition differs"):
+        capture_marked_archive_dispositions(root, rows[:1])

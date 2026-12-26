@@ -102,7 +102,12 @@ class NeotomaEvidence:
             or any(
                 hashlib.sha256(
                     read_regular_file(
-                        self.raw_root.parent / name, max_bytes=32 * 1024 * 1024
+                        self.raw_root.parent / name,
+                        max_bytes=(
+                            512 * 1024 * 1024
+                            if name == "neotoma_selected_request_responses.json"
+                            else 32 * 1024 * 1024
+                        ),
                     )
                 ).hexdigest()
                 != digest
