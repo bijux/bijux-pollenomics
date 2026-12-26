@@ -14,7 +14,7 @@ from ...sources.boundaries.collection import (
 )
 from ...sources.svar.normalized_registry import normalized_registry_is_readable
 from .model import SourceSpatiotemporalPostureRecord
-from .records import _geojson_features, _load_json
+from .records import _geojson_features, _read_document
 
 __all__ = []
 
@@ -22,8 +22,8 @@ __all__ = []
 def _build_svar_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
     registry_path = output_root / "svar" / "normalized" / "sweden_lake_registry.geojson"
     authority_available = normalized_registry_is_readable(registry_path)
-    payload = _load_json(registry_path) if authority_available else {}
-    feature_count = len(_geojson_features(payload))
+    document = _read_document(registry_path, geojson=True)
+    feature_count = len(_geojson_features(document.payload))
     return SourceSpatiotemporalPostureRecord(
         source_key="svar",
         display_name="SMHI SVAR lake registry",
@@ -50,6 +50,8 @@ def _build_svar_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
             "the governing normalized registry is present."
         ),
         availability_status="available" if authority_available else "refused",
+        source_document_status={"registry": document.status},
+        source_rejected_features={"registry": document.rejected_features},
         refusal_reasons=(
             ()
             if authority_available
@@ -73,10 +75,11 @@ def _build_svar_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
 
 
 def _build_boundaries_row(output_root: Path) -> SourceSpatiotemporalPostureRecord:
-    payload = _load_json(
-        output_root / "boundaries" / "normalized" / "nordic_country_boundaries.geojson"
+    document = _read_document(
+        output_root / "boundaries" / "normalized" / "nordic_country_boundaries.geojson",
+        geojson=True,
     )
-    feature_count = len(_geojson_features(payload))
+    feature_count = len(_geojson_features(document.payload))
     try:
         boundary_authority = load_country_boundaries(
             output_root=output_root / "boundaries",
@@ -104,6 +107,8 @@ def _build_boundaries_row(output_root: Path) -> SourceSpatiotemporalPostureRecor
             "Use boundary geometry to constrain reporting scope, not to increase lake evidence scores."
         ),
         availability_status="review_required" if authority_available else "refused",
+        source_document_status={"boundaries": document.status},
+        source_rejected_features={"boundaries": document.rejected_features},
         refusal_reasons=(
             ("qualified_boundary_inclusion_review_missing",)
             if authority_available
