@@ -42,6 +42,11 @@ uv run --no-sync python -m \
   --trusted-capture-sha256 "$SOURCE_CAPTURE_SHA256" \
   --public-responses "$SOURCE_AUTHORITY/public-downloads" \
   --historical-records "$SOURCE_AUTHORITY" \
+  --historical-lookup-sha256 \
+    5727ed9f735436aa6c806368be0bf1f39402c4f84575cb94562e8c879b6bb057 \
+  --historical-reference "$HISTORICAL_WITNESS_ARCHIVE" \
+  --historical-reference-sha256 \
+    4f8859a78454b11ed808c7b43d326c97727515dfadc54f0354b9f067e1760bb3 \
   --output artifacts/swedish-depth-profiles
 ```
 
@@ -61,9 +66,18 @@ Open `artifacts/swedish-depth-profiles/index.html` locally. Each source site has
   are crosses;
 - `samples.csv` and `status.json`: the complete source sample frame, depth
   support, original sample order, class and age-panel blockers;
-- `cereal-episodes.csv` and `event-strips.svg`: explicit unavailable event
-  dispositions while cereal definitions, reporting and chronology conventions
-  remain unresolved. These files do not manufacture an episode or farming date.
+- `cereal-episodes.csv` and `event-strips.svg`: reported native-sample runs and
+  isolated observations under the explicitly unreviewed historical lookup;
+  unknown middle cells break runs and reversed depth order refuses a run;
+- `endpoint-witnesses.csv`: sample, dataset, chronology and native occurrence
+  witnesses, including explicit unknown rows where a dated sample has no
+  reported direct channel. An unavailable window remains a diagnosed row.
+
+The historical lookup pin identifies the retained candidate report, not a
+reviewed cereal definition. The optional private witness archive is independently
+pinned and only its scientific CSV members are read. No archive control or backlog
+text is interpreted. Omit both archive flags when no reference comparison is
+requested; source-owned observations and endpoint accounting still run.
 
 The bundle also contains a complete site inventory, sample-depth inventory,
 private index and checksum manifest. The manifest binds the generating command,
@@ -104,14 +118,53 @@ for. Exact coordinates are not exported. SE-assigned and unassigned-country
 populations remain separate in each band. A coordinate refusal does not remove
 permitted depth counts.
 
-Approved-age panels require applicable sample chronology and pooling decisions.
-Cereal endpoints, same-horizon cereal co-detection, recurrence, persistence,
-first-evidence intervals and witness-removal sensitivities additionally require
-the relevant taxon and reporting definitions. They remain explicitly unavailable
-here; the historical `26 / 4 / 9` endpoint and `1,387` lookup-row examples are not
-newly certified by a depth-only plot. The existing native observation IDs and
-sample keys are retained for those separately governed checks. Neither a source
-point age nor a first observed grain establishes the start of farming.
+## Historical endpoint and sequence accounting
+
+Approved-age panels and pooled comparisons still require applicable chronology
+and pooling decisions. A separate source-point replay reproduces the pinned
+historical review without pretending those decisions or a cereal crosswalk are
+approved. It retains literal native pollen labels, integer NISP candidates and
+the exact historical source-name/ID/unit lookup. Every candidate report decision
+remains `needs_discussion`; its broad historical labels must not be interpreted
+as accepted ecological or cultivated-cereal classes.
+
+For SE-assigned sources only, the declared historical convention uses fully
+qualified nonnegative source point ages under calendar or calibrated BP models,
+with younger `[0,100)` and older `[100,350)` windows. Native sample IDs link each
+observation to its own dataset and chronology. A source interval is never clipped
+to an endpoint, a different dataset cannot donate its chronology, and alternative
+models remain separate. Ancient-only detections cannot enter a recent endpoint.
+All 25 declared historical windows remain present for every eligible model,
+including models whose samples are entirely older than the displayed frame.
+
+The `historical-profile-windows.csv`, `endpoint-pairs.csv` and
+`historical-site-endpoints.csv` peers preserve exact witnesses and classify both,
+older only, younger only, neither or unresolved. `reported_direct_nisp` is null
+when no direct channel was reported; `direct_row_sum_nisp` is a separate
+historical arithmetic checksum and its empty sum is not a measured zero. The
+historical lookup's rye and other labels are compared at the same native sample
+and source analysis-unit key separately from window-only co-detection. Shared
+depth, source key or window does not establish a physical horizon, taxonomic
+nesting or simultaneous cultivation.
+
+Endpoint sensitivities count native observation records and distinct samples,
+not independent determinations or grains. Each paired profile retains the minimum
+record/sample disputes removing either endpoint and its shared dataset/model
+policy-dispute scenario. Physical-horizon and laboratory dependence remain
+explicitly unresolved where the sources do not establish them. A sensitivity
+scenario does not assert that a positive record is false.
+
+`source-sample-persistence.csv` and `source-window-persistence.csv` give distinct
+logical lower/upper completion fractions over declared samples and windows.
+Unknown cells can be either zero or positive and cannot connect reported runs.
+These bounds are not occurrence probabilities or continuous-presence estimates.
+Calendar duration and first-evidence intervals remain unavailable without
+qualified sampling, reporting and chronology assumptions; the first observed
+grain never dates the start of farming.
+
+If a chronology use is refused, permitted depth figures still publish and dated
+accounting retains that refusal. The historical archive's numeric CSVs are not
+parsed to bypass a current source-use refusal.
 
 ## Retained source replay
 
@@ -136,20 +189,28 @@ retain a usable depth sequence. Two unassigned-country sites have the same
 age-support disposition. Those source-age diagnostics do not approve a
 chronology or a dated comparison.
 
-An independent fold of the actual site CSVs reconciled every original accepted
-count-ledger observation identity, owner, numeric token, literal unit and reader
-status. It checked 609 private peer hashes and modes, 101 SVGs and 130,879 finite
-native-pollen markers. The remaining 39,157 original occurrences are not literal
-native pollen. There are 288,052 explicitly unreported channel cells and no
-recorded zero occurrences in this source replay; the controlled zero case is
-separate. Twenty source profiles require native depth-order reconciliation and
-are shown as scatter observations without connected trajectories.
+The source replay reconciled all 170,036 original observation identities,
+owners, tokens and reader states against the accepted count ledger. There are
+130,879 literal native-pollen occurrences, 39,157 other source occurrences and
+288,052 explicitly unreported channel cells. No recorded zero occurs in this
+source edition; synthetic zero controls remain distinct. Twenty profiles require
+native depth-order reconciliation and are displayed without connected lines.
 
-The private bundle manifest SHA-256 is
-`9ef9f177c97dbaea3d3bcd7fcb2b3a3a8007ecb5c7261b9c7c36ee612a0fef5f`.
-These values identify this source and producer replay; refreshed input editions
-must report their own accounting. The private products and native inputs are
-not committed as public measurement data.
+The independently pinned historical archive reconciles all 2,183 direct/unmatched
+native datum occurrences, 9,510 age records including missing placeholders, 2,225
+model/windows and 43 paired source profiles. Its regression account reproduces
+1,387 SE necessary-screen direct rows and 39 paired sites: 26 both-endpoint,
+four older-only and nine neither. Eight sites have a paired profile supported by
+one younger positive sample; only six have one distinct younger sample when
+alternative profiles are unioned. The eight-site cohort is therefore
+profile-sensitive, not model-invariant independent replication. Every sample and
+model witness remains available for inspection.
+
+The manifest binds actual source authority records, command, repository revision,
+input pins, reference comparison and every private peer hash. These totals apply
+to this source edition and historical lookup; refreshed inputs or policies must
+report new reconciled counts. Private products and source data are not committed
+as public measurement data.
 
 ## Verification
 
