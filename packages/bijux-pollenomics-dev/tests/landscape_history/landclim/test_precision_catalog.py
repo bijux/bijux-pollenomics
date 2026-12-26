@@ -151,3 +151,16 @@ def test_every_declared_class_has_source_qualified_units_and_components() -> Non
     assert "literal native measurement units" in observed["units"]
     assert "no terrestrial percentage" in observed["numerical_approximation"]
     assert "exact finite possibilities" in observed["numerical_approximation"]
+
+
+def test_cross_source_comparison_retains_distinct_units_and_refusal() -> None:
+    root = Path(__file__).resolve().parents[5]
+    result = precision_catalog.build(root)
+    comparison = next(
+        row
+        for row in result["indexed_results"]
+        if "/land-use-comparison/" in row["entrypoint"]
+    )
+    assert "LandClim modeled cover percent" in comparison["units"]
+    assert "KK10 unit land-use fractions" in comparison["units"]
+    assert "HYDE numerical comparison unavailable" in comparison["units"]
