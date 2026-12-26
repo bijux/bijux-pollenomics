@@ -217,6 +217,7 @@ def test_v2_variable_surface_discloses_and_refuses_quarantined_selected_owner(
 ):
     import json
     import sys
+
     from bijux_pollenomics.collection.sources.neotoma.source_ownership import receipt
     from bijux_pollenomics_dev.source_completion import (
         neotoma_variable_surface as surface,
