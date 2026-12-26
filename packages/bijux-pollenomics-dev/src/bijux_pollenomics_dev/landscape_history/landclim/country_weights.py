@@ -1,7 +1,7 @@
 """Compute represented Swedish administrative area for existing grid cells.
 
 This internal geometry helper accepts caller-supplied geometry; only the
-source-bound diagnostic authenticates the retained input identities.
+source-bound diagnostic checks the retained input byte identities.
 """
 
 from __future__ import annotations
@@ -100,8 +100,15 @@ def represented_cell_areas(
         if not intersection.is_valid:
             raise ValueError("Invalid boundary intersection")
         whole, represented = area(cell), area(intersection)
-        if not isfinite(whole) or not isfinite(represented) or represented <= 0:
-            raise ValueError("Empty or invalid represented cell area")
+        if (
+            not isfinite(whole)
+            or not isfinite(represented)
+            or whole <= 0
+            or represented < 0
+        ):
+            raise ValueError("Invalid represented cell area")
+        if represented == 0:
+            raise ValueError(f"Empty represented cell support: {grid}")
         if represented > whole * (1 + 1e-8):
             raise ValueError("Represented cell area exceeds the whole cell")
         result[grid] = {

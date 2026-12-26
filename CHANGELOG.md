@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2257](https://github.com/bijux/bijux-pollenomics/pull/2257) — Country-cell allocation bounds
+
+- Bound country-intersection cover with exact joint allocation witnesses and source-bound eight-cell comparisons.
+- Address [#1296](https://github.com/bijux/bijux-pollenomics/issues/1296); retain unquantified source rounding, geometry and land-mask limitations.
+
 ### [#2256](https://github.com/bijux/bijux-pollenomics/pull/2256) — Swedish land-use temporal support
 
 - Account for all published grid-window requests, retaining pollen-only values, native KK10 point-label coverage and explicit model refusals.
