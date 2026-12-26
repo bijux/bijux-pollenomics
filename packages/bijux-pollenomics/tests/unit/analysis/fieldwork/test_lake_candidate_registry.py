@@ -36,6 +36,7 @@ def _lake_feature(
             "sjoid": lake_id,
             "name": name,
             "area_km2": area_km2,
+            "area_unit": "km2",
             "source_url": f"https://example.test/svar/{lake_id}",
         },
     }

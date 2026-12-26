@@ -21,6 +21,7 @@ from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
 
+from ..source_qualification import SourceFloat, qualify_svar_area
 from ..svar_ownership import native_owner_text
 from .candidates import (
     _build_lake_token,
@@ -235,7 +236,7 @@ def _load_sweden_svar_lakes(
 ) -> tuple[_SvarLakeRecord, ...]:
     if not path.exists():
         return ()
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"), parse_float=SourceFloat)
     features = payload.get("features", [])
     lakes: list[_SvarLakeRecord] = []
     for feature in features:
@@ -271,7 +272,9 @@ def _load_sweden_svar_lakes(
         name_key = _lake_name_key(cleaned_name)
         if not name_key and not include_unnamed:
             continue
-        area_km2 = properties.get("area_km2")
+        area_km2, area_status = qualify_svar_area(
+            properties.get("area_km2"), properties.get("area_unit")
+        )
         lakes.append(
             _SvarLakeRecord(
                 lake_name=cleaned_name,
@@ -289,9 +292,8 @@ def _load_sweden_svar_lakes(
                 lake_registry_uuid=native_owner_text(properties.get("sj_uuid")),
                 lake_water_identity=str(properties.get("sj_vatten_id", "")).strip(),
                 lake_name_status=str(properties.get("lake_name_status", "")).strip(),
-                lake_area_km2=float(area_km2)
-                if isinstance(area_km2, (int, float))
-                else None,
+                lake_area_km2=area_km2,
+                lake_area_status=area_status,
                 lake_sampling_readiness_posture=str(
                     properties.get("sampling_readiness_posture", "site_review_required")
                 ).strip(),

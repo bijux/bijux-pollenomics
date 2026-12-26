@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 import tempfile
 
+import pytest
+
 from bijux_pollenomics.analysis import (
     build_sweden_lake_evidence_richness_report,
     render_lake_evidence_richness_markdown,
@@ -503,3 +505,86 @@ def test_unnamed_missing_owner_blocks_full_report_transfer(tmp_path: Path) -> No
     assert report.assessments[0].candidate.direct_pollen_record_count == 0
     assert report.methodology["source_owner_review"]["withheld_pollen_point_count"] == 1
     assert "private-uuid" not in str(report.as_dict())
+
+
+def test_mapped_area_requires_qualified_unit_and_does_not_reward_unknown(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    source = [
+        _svar_polygon_feature(
+            record_id="a", name="Alpha", latitude=57.0, longitude=14.0, area_km2=1.0
+        ),
+        _svar_polygon_feature(
+            record_id="b", name="Beta", latitude=57.01, longitude=14.0, area_km2=1.0
+        ),
+        _svar_polygon_feature(
+            record_id="c", name="Gamma", latitude=57.02, longitude=14.0, area_km2=0.0
+        ),
+        _svar_polygon_feature(
+            record_id="d", name="Delta", latitude=57.03, longitude=14.0, area_km2=1.0
+        ),
+    ]
+    source[0]["properties"]["area_km2"] = True
+    source[1]["properties"]["area_km2"] = None
+    source[2]["properties"]["area_unit"] = "km2"
+    source[3]["properties"]["area_unit"] = "km2"
+    path = tmp_path / "svar/normalized/sweden_lake_registry.geojson"
+    _write_json(path, {"type": "FeatureCollection", "features": source})
+    source_bytes = path.read_bytes()
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path,
+        human_localities=[_locality("near", 57.02, 14.0, sample_count=1)],
+        animal_localities=[],
+    )
+    candidates = {row.candidate.lake_name: row.candidate for row in report.assessments}
+    assert candidates["Alpha"].lake_area_km2 is None
+    assert candidates["Beta"].lake_area_km2 is None
+    assert candidates["Gamma"].lake_area_km2 == 0
+    assert candidates["Delta"].lake_area_km2 == 1
+    assert (
+        candidates["Alpha"].lake_sampling_fit
+        == candidates["Beta"].lake_sampling_fit
+        == 0
+    )
+    assert candidates["Gamma"].lake_sampling_fit > 0
+    assert "mapped_area_invalid_type" in candidates["Alpha"].lake_sampling_notes
+    assert (
+        report.methodology["source_registry_sha256"]
+        == hashlib.sha256(source_bytes).hexdigest()
+    )
+    assert path.read_bytes() == source_bytes
+
+
+def test_svar_area_source_change_during_loading_is_refused(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.service import (
+        svar_report,
+    )
+
+    path = tmp_path / "svar/normalized/sweden_lake_registry.geojson"
+    _write_json(
+        path,
+        {
+            "type": "FeatureCollection",
+            "features": [
+                _svar_polygon_feature(
+                    record_id="a", name="Alpha", latitude=57.0, longitude=14.0
+                )
+            ],
+        },
+    )
+    original = svar_report._load_sweden_svar_lakes
+
+    def changed(path_arg, *, include_unnamed=False):
+        rows = original(path_arg, include_unnamed=include_unnamed)
+        path_arg.write_text(path_arg.read_text() + " ")
+        return rows
+
+    monkeypatch.setattr(svar_report, "_load_sweden_svar_lakes", changed)
+    with pytest.raises(ValueError, match="SVAR source changed"):
+        build_sweden_lake_evidence_richness_report(
+            context_root=tmp_path, human_localities=[], animal_localities=[]
+        )

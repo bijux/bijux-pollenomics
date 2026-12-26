@@ -227,6 +227,7 @@ def _svar_polygon_feature(
             "sj_vatten_id": f"water-{record_id}",
             "district": "test-district",
             "area_km2": area_km2,
+            "area_unit": "km2",
             "lake_name_status": lake_name_status,
             "source_url": f"https://example.test/svar/{record_id}",
             "geometry_type": "Polygon",

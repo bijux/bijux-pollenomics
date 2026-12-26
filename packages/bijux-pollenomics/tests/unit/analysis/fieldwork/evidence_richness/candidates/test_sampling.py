@@ -16,7 +16,7 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness.candidates.sampling 
         ("Åsen", 0.049, "small_lake_review"),
         ("Åsen", 0.149, "compact_lake_candidate"),
         ("Åsen", 0.15, "sampling_lake_candidate"),
-        ("Åsen", None, "sampling_lake_candidate"),
+        ("Åsen", None, "mapped_area_unresolved"),
     ),
 )
 def test_sampling_posture_respects_identity_and_area_boundaries(

@@ -67,6 +67,11 @@ def _derive_svar_lake_candidates(
             lake.lake_name,
             lake_area_km2=lake.lake_area_km2,
         )
+        if lake.lake_area_status != "unspecified":
+            lake_sampling_notes = (
+                *lake_sampling_notes,
+                f"mapped_area_{lake.lake_area_status}",
+            )
         if lake_sampling_posture in {
             "engineered_waterbody_excluded",
             "wetland_context_excluded",
