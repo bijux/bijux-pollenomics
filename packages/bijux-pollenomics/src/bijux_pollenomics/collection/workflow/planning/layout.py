@@ -180,8 +180,9 @@ surfaces stay under `adna/governance/` so incomplete work remains visible.
 `adna/species/homo_sapiens/`. Its `raw/aadr -> ../../../../aadr` link preserves
 the source-family route without a copy. A compact, non-admitting
 source-accountability receipt belongs under `review/` when materialized.
-The human-view README records observed availability at generation time;
-neither directories nor this requested layout establish scientific admission.
+The human-view README distinguishes planned paths from availability observed
+at generation time; neither directories nor this requested layout establish
+scientific admission.
 
 The domesticated-animal curation program owns generated views under:
 
@@ -337,7 +338,9 @@ flowchart LR
 ${material_state}
 
 Availability is a read-only observation at generation time, or explicitly
-uninspected when no root was supplied.
+uninspected when no root was supplied. An inspected render concerns only the
+data root supplied to the generator; its observations do not transfer to
+another checkout. Portable repository readers retain the uninspected plan.
 Readability does not establish source validity or redistribution rights.
 A matching manifest release label is not
 checksum verification, an authenticated capture, validated annotation content
