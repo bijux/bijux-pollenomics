@@ -228,6 +228,8 @@ class SourceAccounting:
 def source_accounting(
     evidence: NeotomaEvidence,
     selected_sample_ids: Sequence[str] | None,
+    *,
+    quality_sample_ids: Sequence[str] | None = None,
 ) -> SourceAccounting:
     """Index declared source identities and partition an explicit sample selection."""
     indexes = {
@@ -256,14 +258,81 @@ def source_accounting(
     conflicts: dict[str, list[str]] = defaultdict(list)
     for identity, row in indexes["conflicts"].items():
         conflicts[row.payload()["subject_id"]].append(identity)
+    quality_rows = {
+        surface: [row.payload() for row in indexes[surface].values()]
+        for surface in (
+            "samples",
+            "age_claims",
+            "chronologies",
+            "chronology_controls",
+            "conflicts",
+        )
+    }
+    if quality_sample_ids is not None:
+        if isinstance(quality_sample_ids, (str, bytes)) or any(
+            not isinstance(value, str) or not value for value in quality_sample_ids
+        ):
+            raise ValueError(
+                "Quality sample IDs must be nonempty source identifier strings"
+            )
+        quality_ids = set(quality_sample_ids)
+        if len(quality_ids) != len(quality_sample_ids) or quality_ids - available:
+            raise ValueError(
+                "Quality sample IDs must be unique and present in the source inventory"
+            )
+        if not selected <= quality_ids:
+            raise ValueError("Selected samples must be included in the quality scope")
+        sample_rows = quality_rows["samples"]
+        units = {
+            row["collection_unit_id"]
+            for row in sample_rows
+            if row["sample_id"] in quality_ids
+        }
+        if any(
+            row["sample_id"] not in quality_ids and row["collection_unit_id"] in units
+            for row in sample_rows
+        ):
+            raise ValueError(
+                "Chronology quality scope must include every sample in each selected collection unit"
+            )
+        quality_rows["samples"] = [
+            row for row in sample_rows if row["sample_id"] in quality_ids
+        ]
+        quality_rows["age_claims"] = [
+            row
+            for row in quality_rows["age_claims"]
+            if row.get("subject_id") in quality_ids
+        ]
+        quality_rows["chronologies"] = [
+            row
+            for row in quality_rows["chronologies"]
+            if row.get("collection_unit_id") in units
+        ]
+        model_ids = {row["chronology_id"] for row in quality_rows["chronologies"]}
+        quality_rows["chronology_controls"] = [
+            row
+            for row in quality_rows["chronology_controls"]
+            if row.get("chronology_id") in model_ids
+        ]
+        subjects = (
+            quality_ids
+            | model_ids
+            | {
+                row["chronology_control_id"]
+                for row in quality_rows["chronology_controls"]
+            }
+        )
+        quality_rows["conflicts"] = [
+            row
+            for row in quality_rows["conflicts"]
+            if row.get("subject_id") in subjects
+        ]
     quality = assess_neotoma_chronology_quality(
-        samples=[row.payload() for row in indexes["samples"].values()],
-        age_claims=[row.payload() for row in indexes["age_claims"].values()],
-        chronologies=[row.payload() for row in indexes["chronologies"].values()],
-        chronology_controls=[
-            row.payload() for row in indexes["chronology_controls"].values()
-        ],
-        conflicts=[row.payload() for row in indexes["conflicts"].values()],
+        samples=quality_rows["samples"],
+        age_claims=quality_rows["age_claims"],
+        chronologies=quality_rows["chronologies"],
+        chronology_controls=quality_rows["chronology_controls"],
+        conflicts=quality_rows["conflicts"],
     )
     return SourceAccounting(
         evidence,
