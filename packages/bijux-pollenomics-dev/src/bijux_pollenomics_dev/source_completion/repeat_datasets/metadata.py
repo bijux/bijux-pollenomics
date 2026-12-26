@@ -78,6 +78,16 @@ def bind_permitted_metadata(
                         )
                     ):
                         raise ValueError("Guarded repeat sample support differs")
+                for field in ("depthunits", "depthunit", "depth_unit", "depth_units"):
+                    grant = support[field]
+                    if (
+                        type(grant["present"]) is not bool
+                        or grant["present"] != (field in original)
+                        or not same_native_value(grant["value"], original.get(field))
+                    ):
+                        raise ValueError(
+                            "Guarded repeat depth-unit declaration differs"
+                        )
                 sample["source_payload"] = {
                     name: field["value"]
                     for name, field in support.items()

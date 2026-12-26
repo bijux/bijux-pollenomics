@@ -39,7 +39,15 @@ def inputs() -> tuple[
                     "present": name in sample["source_payload"],
                     "value": sample["source_payload"].get(name),
                 }
-                for name in ("depth", "thickness", "analysisunitid")
+                for name in (
+                    "depth",
+                    "thickness",
+                    "analysisunitid",
+                    "depthunits",
+                    "depthunit",
+                    "depth_unit",
+                    "depth_units",
+                )
             }
         },
     }
@@ -82,4 +90,22 @@ def test_substituted_sample_id_and_changed_support_are_refused() -> None:
         bind_permitted_metadata(datasets, samples, changed)
     permitted["neotoma:dataset:1"]["samples"]["4"]["depth"]["value"] = True
     with pytest.raises(ValueError, match="support differs"):
+        bind_permitted_metadata(datasets, samples, permitted)
+
+
+@pytest.mark.parametrize(
+    "field", ["depthunits", "depthunit", "depth_unit", "depth_units"]
+)
+def test_explicit_unit_alias_is_source_bound(field: str) -> None:
+    datasets, samples, permitted = inputs()
+    samples[0]["source_payload"][field] = "mm"
+    permitted["neotoma:dataset:1"]["samples"]["4"][field] = {
+        "present": True,
+        "value": "mm",
+    }
+    bind_permitted_metadata(datasets, samples, permitted)
+    assert samples[0]["source_payload"][field] == "mm"
+    datasets, samples, permitted = inputs()
+    samples[0]["source_payload"][field] = "mm"
+    with pytest.raises(ValueError, match="depth-unit declaration differs"):
         bind_permitted_metadata(datasets, samples, permitted)

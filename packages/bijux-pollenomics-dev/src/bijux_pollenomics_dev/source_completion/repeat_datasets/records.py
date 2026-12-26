@@ -87,7 +87,7 @@ def source_depth_units(sample: Row) -> set[str]:
     payload = sample.get("source_payload", {})
     values = [
         payload[key]
-        for key in ("depthunits", "depthunit", "depth_unit")
+        for key in ("depthunits", "depthunit", "depth_unit", "depth_units")
         if payload.get(key) is not None
     ]
     if sample.get("source_depth_unit") is not None:

@@ -152,3 +152,17 @@ def test_explicit_source_profile_contradiction_blocks_parallel_axis_claim() -> N
     assert pair["decision"] == "unresolved_overlap_keep_separate"
     assert pair["matching_pollen_vectors_at_shared_depth"] == 2
     assert pair["depth_profile_status"]["first"] == "explicit_unit_contradiction"
+
+
+def test_depth_units_alias_cannot_enter_documented_cm_parallel_pool() -> None:
+    from bijux_pollenomics_dev.source_completion.repeat_datasets.records import (
+        source_depth_units,
+    )
+
+    first, second = profile("first"), profile("second")
+    second.samples["second:1"]["source_payload"] = {"depth_units": "mm"}
+    assert source_depth_units(second.samples["second:1"]) == {"mm"}
+    second.dataset["depth_profile_status"] = "explicit_unit_contradiction"
+    pair = compare_pair(first, second)
+    assert pair["decision"] == "unresolved_overlap_keep_separate"
+    assert pair["joint_pool_status"] == "blocked_without_physical_independence_decision"

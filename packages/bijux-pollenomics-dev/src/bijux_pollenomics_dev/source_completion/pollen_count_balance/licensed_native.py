@@ -105,6 +105,9 @@ def count_metadata(site: dict[str, Any], identity: int) -> dict[str, Any]:
                 for name in (
                     "depth",
                     "depthunits",
+                    "depthunit",
+                    "depth_unit",
+                    "depth_units",
                     "thickness",
                     "thicknessunits",
                     "analysisunitid",
