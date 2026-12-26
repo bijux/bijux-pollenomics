@@ -1,0 +1,118 @@
+"""Bind a historical screen review to the retained Neotoma source authorities."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from bijux_pollenomics.analysis.lra.materialization.neotoma.pollen_screen import (
+    assess_neotoma_pollen_screen,
+)
+from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
+    read_neotoma_evidence,
+)
+from bijux_pollenomics.core.filesystem import read_regular_file
+
+from .review import ChronologyRecoveryReview, review_chronology_gaps
+
+
+@dataclass(frozen=True)
+class CapturedRecoveryReview:
+    """Source-qualified preliminary screen review and its exact input identities."""
+
+    review: ChronologyRecoveryReview
+    source_snapshot_id: str
+    raw_manifest_sha256: str
+    normalized_manifest_sha256: str
+    screen_sha256: str
+    owner_evidence_status: str
+    unresolved_inventory_occurrences: int
+
+
+_DECISION_FIELDS = (
+    "sample_id",
+    "country_code",
+    "site_id",
+    "collection_unit_id",
+    "dataset_id",
+    "observation_count",
+    "count_candidate_observations",
+    "pollen_count_observations",
+    "owned_comparable_age_claim_ids",
+    "screen_status",
+    "reason_codes",
+    "lra_admission_status",
+)
+
+
+def _screen_decisions(document: dict[str, Any]) -> dict[str, tuple[Any, ...]]:
+    rows = document.get("sample_decisions")
+    if not isinstance(rows, list):
+        raise ValueError("Screen lacks its sample decisions")
+    result = {}
+    for row in rows:
+        if not isinstance(row, dict) or any(
+            field not in row for field in _DECISION_FIELDS
+        ):
+            raise ValueError("Screen decision is incomplete")
+        key = row["sample_id"]
+        if not isinstance(key, str) or not key or key in result:
+            raise ValueError("Screen sample identity is missing or duplicated")
+        result[key] = tuple(row[field] for field in _DECISION_FIELDS)
+    return result
+
+
+def capture_source_review(
+    raw_root: Path, relational_root: Path, screen_path: Path, screen_sha256: str
+) -> CapturedRecoveryReview:
+    """Replay the screen and its raw-age binding before reviewing retained IDs.
+
+    The existing native screen checks Swedish and unassigned source occurrence,
+    age and model membership. Equality here is limited to screen decision fields:
+    later audit metadata may legitimately add fields to the replay. The source
+    epoch and owner status qualify custody, not original acquisition or rights.
+    """
+    if len(screen_sha256) != 64 or any(
+        c not in "0123456789abcdef" for c in screen_sha256
+    ):
+        raise ValueError("Screen requires a lowercase SHA-256")
+    screen_raw = read_regular_file(screen_path, max_bytes=128 * 1024 * 1024)
+    if hashlib.sha256(screen_raw).hexdigest() != screen_sha256:
+        raise ValueError("Retained screen differs from its expected identity")
+    retained = json.loads(screen_raw)
+    if not isinstance(retained, dict):
+        raise ValueError("Screen must be an object")
+    evidence = read_neotoma_evidence(raw_root, relational_root)
+    manifest = evidence.manifest()
+    normalized_sha = hashlib.sha256(evidence.manifest_bytes).hexdigest()
+    raw_sha = dict(evidence.raw_files)["manifest.json"]
+    if (
+        retained.get("source_snapshot_id") != manifest["source_snapshot_id"]
+        or retained.get("normalized_build_id") != manifest["build_id"]
+        or retained.get("normalized_manifest_sha256") != normalized_sha
+        or retained.get("raw_manifest_sha256") != raw_sha
+    ):
+        raise ValueError("Screen and source authority identities differ")
+    replay = assess_neotoma_pollen_screen(evidence).as_dict()
+    if _screen_decisions(retained) != _screen_decisions(replay):
+        raise ValueError("Retained and source-replayed screen decisions differ")
+    result = review_chronology_gaps(
+        [row.payload() for row in evidence.rows("samples")],
+        retained["sample_decisions"],
+        [row.payload() for row in evidence.rows("age_claims")],
+    )
+    evidence.assert_unchanged()
+    if read_regular_file(screen_path, max_bytes=128 * 1024 * 1024) != screen_raw:
+        raise ValueError("Retained screen changed during source review")
+    return CapturedRecoveryReview(
+        result,
+        manifest["source_snapshot_id"],
+        raw_sha,
+        normalized_sha,
+        screen_sha256,
+        evidence.owner_evidence_status,
+        evidence.unresolved_inventory_occurrences,
+    )
