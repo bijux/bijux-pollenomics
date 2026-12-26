@@ -1025,3 +1025,31 @@ def test_compact_lineage_excludes_quarantined_owners_at_shared_and_whole_sites(
     assert stale["status"] == "refused"
     assert stale["refusal_reasons"] == ["unverified_selected_source_owner_authority"]
     assert stale["compact_to_relational"] == []
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_live_site_summary_refuses_sample_reused_under_another_owner(
+    monkeypatch, reverse
+):
+    from bijux_pollenomics.collection.sources.neotoma import collection
+
+    inventory = [_inventory(), _inventory(202, 21, 302)]
+    first, second = _download(), _download(202, 21, 302)
+    first_samples = first["site"]["collectionunit"]["dataset"]["samples"]
+    second_samples = second["site"]["collectionunit"]["dataset"]["samples"]
+    second_samples[0]["sampleid"] = first_samples[0]["sampleid"]
+    if reverse:
+        inventory.reverse()
+    monkeypatch.setattr(
+        collection, "fetch_neotoma_dataset_inventory_rows", lambda bbox: inventory
+    )
+    monkeypatch.setattr(
+        collection, "filter_neotoma_dataset_inventory_rows", lambda rows, **kwargs: rows
+    )
+    monkeypatch.setattr(
+        collection,
+        "fetch_neotoma_dataset_response_batches",
+        lambda ids: {201: [first], 202: [second]},
+    )
+    with pytest.raises(ValueError, match="conflicting dataset owners"):
+        collection.fetch_neotoma_pollen_rows((0, 0, 5, 5), {})
