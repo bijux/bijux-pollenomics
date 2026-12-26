@@ -101,9 +101,7 @@ def build_baseline(
         compact_geojson_path=Path(compact_geojson_path),
         relational_root=Path(relational_root),
         raw_archive_root=Path(raw_archive_root),
-        raw_public_root=required_text(
-            lineage_owner.get("path"), "lineage owner path"
-        ),
+        raw_public_root=required_text(lineage_owner.get("path"), "lineage owner path"),
         compact_public_path=required_text(
             lineage_compact.get("path"), "lineage compact path"
         ),
