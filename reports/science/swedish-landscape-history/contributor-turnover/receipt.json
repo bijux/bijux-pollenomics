@@ -10,12 +10,12 @@
     "grid_correspondence": "0bbf16bcbb9f27febd682cfe713bdd93869aec83d83268880e2efbd812dad085",
     "grid_input": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
     "native_workbook": "7324531ac6e77ca8e6a1920fd93dee57e1f0172e78de236c558b07e363db62ef",
-    "publication": "0c66114643d4a520d8783e27ee1a54035c6d4041d55b67d0880422e1fe0b145f",
+    "publication": "77147fe09394bb2a51addb9c10e12944d9887c1b7200b188590b67e26e39c180",
     "records": "7d663ca75ae42688a6a915b2fb6bf7248e5137c26d56f5b34a71dae4a10f6771"
   },
   "participation": "unknown unless independently attested; workbook L/B are availability marks, not model input evidence",
   "source": "Fyfe et al. (2021), A full Holocene record of transient gridded vegetation cover in Europe, PANGAEA 937075, CC BY 4.0",
-  "source_revision": "916dfe537ea6ac80bac831f769120a0ac45fa9d5",
+  "source_revision": "5370d80e81e8a7f1ae7fd843d1599775d0fe054a",
   "source_revision_qualification": "observed checkout revision; owner and input bytes rechecked, not an atomic snapshot",
   "source_sha256": {
     "data/boundaries/normalized/nordic_country_boundaries.geojson": "8c011078f381380e0384edcf2b056ac5fbf5ae33d8f497e0e48b6347663c9394",
