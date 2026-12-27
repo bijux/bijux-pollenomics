@@ -8,6 +8,9 @@ Source asymmetry is accounted for separately. The PSD check uses a symmetric
 midpoint only for its diagnostic and retains the original result. This is a
 conditional numeric support policy, not a BLAS proof, primitive-input error
 bound, source-accuracy claim, or guarantee of the sign of a cancelled value.
+The correlation-scale midpoint diagnostic refuses uncertainty of 1e-8 or
+more and a minimum eigenvalue below -1e-10 independently of that uncertainty;
+its capped boundary band is a practical check, not an eigensolver certificate.
 """
 
 from __future__ import annotations
@@ -245,14 +248,18 @@ def validate_block(block: PropagatedBlock) -> None:
         error_norm = max(math.fsum(float(v) for v in row) for row in relative_error)
         if error_norm > 0:
             error_norm = float(np.nextafter(error_norm, np.inf))
-        if error_norm >= 1:
+        if error_norm >= 1e-8:
             raise ValidationError("Covariance PSD precision is unresolved")
-        margin = 32 * correlation.shape[0] * _UNIT * row_norm
+        # This bounded ambiguity band is a practical diagnostic policy, not
+        # an eigensolver error bound. It cannot engulf a valid zero eigenvalue.
         tolerance = 1e-12 + error_norm
+        margin = min(32 * correlation.shape[0] * _UNIT * row_norm, tolerance / 4)
         try:
             minimum = float(np.linalg.eigvalsh(correlation).min())
         except np.linalg.LinAlgError as exc:
             raise ValidationError("Covariance PSD diagnostic failed") from exc
+        if minimum < -1e-10:
+            raise ValidationError("Propagated covariance midpoint is not supported PSD")
         if minimum < -tolerance - margin:
             raise ValidationError("Propagated covariance midpoint is not supported PSD")
         if minimum <= -tolerance + margin:

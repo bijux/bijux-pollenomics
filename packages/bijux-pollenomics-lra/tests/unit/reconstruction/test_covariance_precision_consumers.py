@@ -121,3 +121,35 @@ def test_unequal_scale_cross_covariance_has_nonzero_exact_reference() -> None:
     cross = (q0 * q1 / p1) * (-(1 - q1) * q1 / p1) * Fraction.from_float(1e-210)
     assert cross < 0
     assert -6.3e-132 < float(cross) < -6.2e-132
+
+
+@pytest.mark.parametrize("order", tuple(permutations(range(3))))
+def test_shared_aliquot_with_varying_geometry_remains_supported(
+    order: tuple[int, ...],
+) -> None:
+    axes = tuple("abc"[i] for i in order)
+    counts = np.array([42, 87, 96])[list(order)]
+    mask = np.ones(3, dtype=bool)
+    observation = api.AliquotCountInput("sample", 1, 2, 1, "a" * 64, axes, counts, mask)
+    results = tuple(
+        api.AliquotResultInput(
+            f"result-{i}",
+            ("sample",),
+            axes,
+            np.array([2.49, 3.15, 2.92 * (1 + i * 0.001)])[list(order)],
+        )
+        for i in range(8)
+    )
+    ppe = np.array([2.77, 2.62, 2.78])[list(order)]
+    covariance = np.diag(np.array([0.02, 0.03, 0.04])[list(order)])
+    product = api.joint_aliquot_covariance(
+        (observation,),
+        results,
+        parameter_ids=axes,
+        ppe=ppe,
+        ppe_covariance=covariance,
+        assume_distinct_aliquot_count_independence=True,
+        assume_count_ppe_independence=True,
+    )
+    assert product.total_covariance.shape == (24, 24)
+    assert np.isfinite(product.total_covariance).all()

@@ -119,6 +119,21 @@ def test_material_asymmetry_and_indefinite_matrix_refuse() -> None:
         )
 
 
+def test_uncertainty_never_licenses_materially_indefinite_midpoint() -> None:
+    for cross, uncertainty in ((1.8, 0.9), (1.0 + 1e-9, 1e-9)):
+        matrix = np.array([[1.0, cross], [cross, 1.0]])
+        error = np.array([[0.0, uncertainty], [uncertainty, 0.0]])
+        for order in permutations(range(2)):
+            with pytest.raises(ValidationError, match="PSD"):
+                validate_block(
+                    PropagatedBlock(
+                        matrix[np.ix_(order, order)],
+                        error[np.ix_(order, order)],
+                        np.zeros((2, 2)),
+                    )
+                )
+
+
 def test_strict_numpy_error_state_is_preserved() -> None:
     j = np.array([[0.03, 0.02], [0.02, -0.04]])
     c = np.diag([0.0, 1e-310])
