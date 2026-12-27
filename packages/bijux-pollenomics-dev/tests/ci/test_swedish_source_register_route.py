@@ -23,13 +23,19 @@ def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
         + "tests/source_completion/pollen_reconstruction/test_swedish_comparison_windows.py",
         prefix + "tests/landscape_history/landclim/test_cereal_share.py",
         prefix + "tests/landscape_history/landclim/test_classification.py",
+        prefix + "tests/landscape_history/landclim/test_component_publication.py",
+        prefix + "tests/landscape_history/landclim/test_contrast_publication.py",
+        prefix + "tests/landscape_history/landclim/test_joint_directions.py",
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_parameter_transfer.py",
+        "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_represented_publication.py",
+        "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_published_cell_history_release.py",
         prefix + "tests/essd_reproduction/test_published_figure_comparison.py",
         prefix
         + "tests/ci/report_rebuild/scientific_captures/source_roles/test_swedish_comparison_admission.py",
     )
     owners = (
         "source_completion/pollen_reconstruction/swedish_parameter_transfer/comparison.py",
-        "source_completion/pollen_reconstruction/swedish_static_basin/reconstruction.py",
+        "source_completion/pollen_reconstruction/swedish_parameter_transfer/sources.py",
         "landscape_history/landclim/cereal_share.py",
         "landscape_history/landclim/classification.py",
         "essd_reproduction/published_figure_comparison.py",
@@ -38,6 +44,9 @@ def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
     )
     for changed in (
         *tests,
+        prefix + "tests/landscape_history/landclim/classification_receipt.py",
+        prefix
+        + "tests/source_completion/pollen_reconstruction/fixtures/parameter_transfer/kernels.py.txt",
         *(prefix + "src/bijux_pollenomics_dev/" + p for p in owners),
     ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
