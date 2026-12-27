@@ -188,3 +188,12 @@ def test_result_refuses_unbound_taxon_labels() -> None:
             np.array([0.5, 2.0]),
             np.array([1.0, 3.0]),
         )
+
+
+def test_direct_result_refuses_the_producer_lost_positive_quotient() -> None:
+    regional = np.array([1e308, np.nextafter(0.0, 1.0)])
+    zero = np.zeros(2)
+    with pytest.raises(ValidationError, match="underflow"):
+        forward_deposition([1.0, 0.0], regional, [[0.0, 0.0]], [0.0], [1.0, 1.0])
+    with pytest.raises(ValidationError, match="underflow"):
+        ForwardResult(np.array([1.0, 0.0]), zero, regional, regional)

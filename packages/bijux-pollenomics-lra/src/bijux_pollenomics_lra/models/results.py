@@ -183,13 +183,14 @@ class ForwardResult(ImmutableBufferViews):
                     raise ValidationError(
                         "Forward result requires positive deposition mass"
                     )
-                if np.isfinite(mass):
-                    expected_pollen = total / mass
-                else:
-                    from bijux_pollenomics_lra.reconstruction.forward import (
-                        _normalize_overflowing_positive,
-                    )
+                from bijux_pollenomics_lra.reconstruction.forward import (
+                    _divide_checked,
+                    _normalize_overflowing_positive,
+                )
 
+                if np.isfinite(mass):
+                    expected_pollen = _divide_checked(total, mass)
+                else:
                     expected_pollen = _normalize_overflowing_positive(total)
                 if not np.array_equal(pollen, expected_pollen):
                     raise ValidationError("Forward result pollen fractions disagree")
