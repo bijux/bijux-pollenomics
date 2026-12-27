@@ -69,6 +69,24 @@ def _row(role: str, identity: dict[str, Any], **values: Any) -> dict[str, Any]:
     }
 
 
+def _age_unavailable(dataset: dict[str, Any]) -> tuple[str, str]:
+    status = dataset.get("chronology_source_status")
+    if status == "refused":
+        reason = dataset.get("chronology_source_reason")
+        if reason is not None and not isinstance(reason, str):
+            raise ValueError("A chronology refusal reason must be text or unavailable")
+        return "source_age_use_refused", reason or "Chronology use is refused"
+    if status == "permitted":
+        return (
+            "source_age_unreported_in_assessed_projection",
+            "Chronology use is permitted, but this projection has no age value; no age inferred",
+        )
+    return (
+        "source_age_authority_unavailable",
+        "Chronology source authority is unavailable",
+    )
+
+
 def plate_records(
     dossier: dict[str, Any],
     observations: list[dict[str, Any]],
@@ -84,13 +102,20 @@ def plate_records(
     if type(native) is not int or native <= 0 or site != f"neotoma:site:{native}":
         raise ValueError("Plate site identity is not canonical")
     index = {row["sample_id"]: row for row in samples}
-    if len(index) != len(samples) or len(index) != dossier["registered_samples"]:
+    if (
+        type(dossier["registered_samples"]) is not int
+        or dossier["registered_samples"] < 0
+        or len(index) != len(samples)
+        or len(index) != dossier["registered_samples"]
+    ):
         raise ValueError("Plate sample roster differs from the site dossier")
     datasets = {
         row["dataset_id"]: row["collection_unit_id"]
         for row in dossier["dataset_timeline"]
     }
     timeline = {row["dataset_id"]: row for row in dossier["dataset_timeline"]}
+    if len(timeline) != len(dossier["dataset_timeline"]):
+        raise ValueError("A plate dataset owner is repeated")
     for row in samples:
         for field, kind in zip(
             OWNERS, ("site", "collection-unit", "dataset", "sample"), strict=True
@@ -106,27 +131,21 @@ def plate_records(
         ):
             raise ValueError("Plate sample has a foreign native owner")
     rows: list[dict[str, Any]] = []
+    observed_samples: set[str] = set()
     for occurrence in observations:
         sample = index.get(occurrence["sample_id"])
         if sample is None or any(occurrence[k] != sample[k] for k in OWNERS):
             raise ValueError("Plate observation has a foreign native owner")
+        if sample["source_use_status"] != "permitted":
+            # The authorized sample roster can retain one refusal; the count
+            # grant must not leak observation identity, channel or multiplicity.
+            continue
+        observed_samples.add(sample["sample_id"])
         identity = {
             **{k: sample[k] for k in OWNERS},
             "observation_id": occurrence.get("observation_id"),
             "variable_id": occurrence["variable_id"],
         }
-        if sample["source_use_status"] != "permitted":
-            rows.append(
-                _row(
-                    "observed",
-                    identity,
-                    status="source_use_refused",
-                    reason="Source use is not permitted; protected values were not read",
-                    scientific_admission="not_assessed",
-                    scale="source_observation",
-                )
-            )
-            continue
         if occurrence["source_use_status"] != "permitted":
             raise ValueError("Plate observation contradicts its sample permission")
         status = occurrence["observation_status"]
@@ -163,7 +182,25 @@ def plate_records(
                 scale="source_observation",
             )
         )
-    if not rows:
+    for sample in samples:
+        if sample["sample_id"] in observed_samples:
+            continue
+        permitted = sample["source_use_status"] == "permitted"
+        rows.append(
+            _row(
+                "observed",
+                {k: sample[k] for k in OWNERS},
+                status="unreported_no_observation_rows"
+                if permitted
+                else "source_use_refused",
+                depth=_number(sample.get("depth")) if permitted else None,
+                depth_unit=sample.get("depth_unit") if permitted else None,
+                reason="Sample retained without observation rows; unavailable is not zero",
+                scientific_admission="not_assessed",
+                scale="source_observation",
+            )
+        )
+    if not samples:
         rows.append(
             _row(
                 "observed",
@@ -174,10 +211,18 @@ def plate_records(
                 scale="source_observation",
             )
         )
+    aged_samples: set[str] = set()
     for claim in dossier["source_age_claims"]:
         sample = index.get(claim["sample_id"])
         if sample is None or any(claim[k] != sample[k] for k in OWNERS):
             raise ValueError("Plate age claim has a foreign native owner")
+        if (
+            timeline[sample["dataset_id"]].get("chronology_source_status")
+            != "permitted"
+        ):
+            # A chronology denial also withholds its model/occurrence identities.
+            continue
+        aged_samples.add(sample["sample_id"])
         identity = {
             **{k: sample[k] for k in OWNERS},
             "chronology_id": claim.get("chronology_id"),
@@ -205,19 +250,22 @@ def plate_records(
         ):
             raise ValueError("A source age occurrence identity is invalid")
         permitted = (
-            sample["source_use_status"] == "permitted"
-            and timeline[sample["dataset_id"]].get("chronology_source_status")
+            timeline[sample["dataset_id"]].get("chronology_source_status")
             == "permitted"
             and claim.get("source_age") is not None
         )
         if permitted and not isinstance(claim["source_age"], dict):
             raise ValueError("A permitted source age claim requires a source object")
+        missing_status, missing_reason = _age_unavailable(
+            timeline[sample["dataset_id"]]
+        )
+        depth_permitted = sample["source_use_status"] == "permitted"
         rows.append(
             _row(
                 "source_age_support",
                 identity,
-                depth=_number(sample.get("depth")) if permitted else None,
-                depth_unit=sample.get("depth_unit") if permitted else None,
+                depth=_number(sample.get("depth")) if depth_permitted else None,
+                depth_unit=sample.get("depth_unit") if depth_permitted else None,
                 source_age_json=native_json_text(claim["source_age"])
                 if permitted
                 else None,
@@ -229,8 +277,27 @@ def plate_records(
                 if permitted and unresolved
                 else "source_claim_unreviewed"
                 if permitted
-                else "source_age_unavailable",
-                reason="Source-owned age support; no approved chronology or calendar mapping",
+                else missing_status,
+                reason="Source-owned age support; no approved chronology or calendar mapping"
+                if permitted
+                else missing_reason,
+                scientific_admission="not_selected_or_approved",
+                scale="source_age_claim",
+            )
+        )
+    for sample in samples:
+        if sample["sample_id"] in aged_samples:
+            continue
+        status, reason = _age_unavailable(timeline[sample["dataset_id"]])
+        depth_permitted = sample["source_use_status"] == "permitted"
+        rows.append(
+            _row(
+                "source_age_support",
+                {k: sample[k] for k in OWNERS},
+                status=status,
+                reason=reason,
+                depth=_number(sample.get("depth")) if depth_permitted else None,
+                depth_unit=sample.get("depth_unit") if depth_permitted else None,
                 scientific_admission="not_selected_or_approved",
                 scale="source_age_claim",
             )

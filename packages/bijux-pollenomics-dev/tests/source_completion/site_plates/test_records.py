@@ -112,6 +112,7 @@ def test_denied_source_is_not_parsed_or_disclosed() -> None:
         and rows[0]["value"] is None
         and rows[0]["depth"] is None
     )
+    assert rows[0]["observation_id"] is None and rows[0]["variable_id"] is None
 
 
 def test_independent_chronology_denial_does_not_parse_the_claim() -> None:
@@ -121,7 +122,9 @@ def test_independent_chronology_denial_does_not_parse_the_claim() -> None:
     rows = plate_records(dossier, observations, samples).rows
     assert rows[0]["value"] == "0"
     assert rows[1]["source_age_json"] is None
-    assert rows[1]["status"] == "source_age_unavailable"
+    assert rows[1]["status"] == "source_age_use_refused"
+    assert rows[1]["chronology_id"] is None and rows[1]["chronology_claim_id"] is None
+    assert rows[1]["depth"] == samples[0]["depth"]
 
 
 def test_unresolved_native_chronology_keeps_its_source_ordinal() -> None:
@@ -147,3 +150,54 @@ def test_parent_without_samples_receives_explicit_unavailable_observation() -> N
     assert rows[0]["role"] == "observed"
     assert rows[0]["status"] == "unavailable_no_observation_rows"
     assert all(row["value"] is None for row in rows)
+
+
+@pytest.mark.parametrize("authority", ["permitted", "refused", "unavailable"])
+def test_sample_without_age_claim_gets_owned_distinct_disposition(
+    authority: str,
+) -> None:
+    dossier, observations, samples = fixture()
+    dossier["source_age_claims"] = []
+    dossier["dataset_timeline"][0]["chronology_source_status"] = authority
+    row = plate_records(dossier, observations, samples).rows[1]
+    assert row["sample_id"] == samples[0]["sample_id"]
+    assert row["depth"] == samples[0]["depth"] and row["source_age_json"] is None
+    assert (
+        row["status"]
+        == {
+            "permitted": "source_age_unreported_in_assessed_projection",
+            "refused": "source_age_use_refused",
+            "unavailable": "source_age_authority_unavailable",
+        }[authority]
+    )
+
+
+def test_sample_without_observations_keeps_owned_depth_and_unknown_value() -> None:
+    dossier, _, samples = fixture()
+    row = plate_records(dossier, [], samples).rows[0]
+    assert row["sample_id"] == samples[0]["sample_id"]
+    assert row["depth"] == samples[0]["depth"] and row["value"] is None
+    assert row["status"] == "unreported_no_observation_rows"
+
+
+def test_count_denial_does_not_suppress_independently_granted_chronology() -> None:
+    dossier, observations, samples = fixture()
+    samples[0]["source_use_status"] = "blocked"
+    samples[0]["depth"] = object()
+    observations.append({**observations[0], "observation_id": "protected-second"})
+    rows = plate_records(dossier, observations, samples).rows
+    assert len([r for r in rows if r["role"] == "observed"]) == 1
+    assert rows[0]["variable_id"] is None and rows[0]["observation_id"] is None
+    assert rows[1]["source_age_json"] is not None and rows[1]["depth"] is None
+    assert rows[1]["status"] == "source_claim_unreviewed"
+
+
+@pytest.mark.parametrize("change", ["Boolean sample counter", "repeated dataset owner"])
+def test_dossier_roster_types_and_multiplicity_refuse(change: str) -> None:
+    dossier, observations, samples = fixture()
+    if change == "Boolean sample counter":
+        dossier["registered_samples"] = True
+    else:
+        dossier["dataset_timeline"].append(deepcopy(dossier["dataset_timeline"][0]))
+    with pytest.raises(ValueError):
+        plate_records(dossier, observations, samples)
