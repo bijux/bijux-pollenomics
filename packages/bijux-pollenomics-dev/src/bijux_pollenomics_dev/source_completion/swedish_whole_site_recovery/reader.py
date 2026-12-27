@@ -179,6 +179,14 @@ def read_review(root: Path) -> dict[str, Any]:
             or sample.get("reporting_completeness") != "not_established"
         ):
             raise ValueError("Recovery sample owner or scientific status differs")
+        if sample.get("reviewed_depth_scope") not in {
+            "not_applicable",
+            "source_note_unavailable_or_changed",
+            "authorized_cm_depth_unavailable",
+            "inside_reviewed_source_range",
+            "outside_reviewed_source_range",
+        }:
+            raise ValueError("Recovery sample reviewed depth status is unknown")
         if (
             sample.get("count_use_status") not in {"permitted", "blocked"}
             or sample.get("metadata_use_status") not in {"permitted", "unavailable"}

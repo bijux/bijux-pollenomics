@@ -355,6 +355,21 @@ def test_private_publisher_readback_and_corruption(
             read_review(output)
         review_path.write_bytes(original_review)
         manifest_path.write_bytes(original_manifest)
+    altered = json.loads(original_review)
+    altered["samples"][0]["reviewed_depth_scope"] = "unknown"
+    altered["sites"][0]["reviewed_depth_scope_counts"] = {
+        "unknown": 1,
+        "not_applicable": 1,
+    }
+    changed = json.dumps(altered).encode()
+    review_path.write_bytes(changed)
+    manifest = json.loads(original_manifest)
+    manifest["product_sha256"]["review.json"] = hashlib.sha256(changed).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="reviewed depth status is unknown"):
+        read_review(output)
+    review_path.write_bytes(original_review)
+    manifest_path.write_bytes(original_manifest)
     for filename, old, new in (
         ("sample-evidence.csv", b"not_supplied", b"approved"),
         ("whole-site-recovery.csv", b"not_supplied", b"approved"),
