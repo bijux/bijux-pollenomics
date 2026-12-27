@@ -47,3 +47,23 @@ def test_source_ledger_does_not_admit_or_zero_fill() -> None:
     wrong["source_use"]["purpose"] = "unrelated"
     with pytest.raises(ValueError, match="own source-use"):
         inventory_unassessed_windows(wrong, ages)
+
+
+def test_count_refusal_and_chronology_grant_remain_separate() -> None:
+    counts = {
+        "source_snapshot_id": "retained",
+        "source_use": {"purpose": TEMPORAL_POOLING, "permitted": [], "blocked": ["d1"]},
+        "samples": [
+            {
+                "sample_id": "s1",
+                "dataset_id": "d1",
+                "site_id": "site",
+                "country_code": "SE",
+            }
+        ],
+    }
+    ages = {"authorities": {"d1": {"purpose": TEMPORAL_POOLING}}, "refusals": {}}
+    result = inventory_unassessed_windows(counts, ages)
+    assert result["windows"][0]["count_authority_refused_datasets"] == ["d1"]
+    assert result["windows"][0]["chronology_authority_refused_datasets"] == []
+    assert result["windows"][0]["numeric_result"] is None

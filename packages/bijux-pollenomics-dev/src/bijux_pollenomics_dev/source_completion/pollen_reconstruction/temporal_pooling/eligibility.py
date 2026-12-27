@@ -31,7 +31,7 @@ def inventory_unassessed_windows(
         raise ValueError("Count authority has conflicting dispositions")
     age_granted = set(ages["authorities"])
     age_blocked = set(ages["refusals"])
-    if age_granted & age_blocked or age_granted & blocked:
+    if age_granted & age_blocked:
         raise ValueError("Chronology authority conflicts with source dispositions")
     if any(
         authority["purpose"] != TEMPORAL_POOLING
