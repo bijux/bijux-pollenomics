@@ -8,6 +8,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
 TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_dispersal.py",
+    "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_loess_neighborhoods.py",
+    "packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_loess_neighborhoods.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_ppe_normal_rejection_law.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/likelihood/test_shared_ppe_likelihood.py",
     "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_maher_score_law.py",
@@ -59,6 +62,10 @@ def test_repeat_identity_route_and_consumers() -> None:
     document = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
     paths = document["on"]["pull_request"]["paths"]
     for changed in (
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/loess.py",
+        "packages/bijux-pollenomics-lra/tests/reference/loess/native.R",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_correspondence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/loess_neighborhoods.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/supplied_pollen.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/draws.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/analytical.py",
