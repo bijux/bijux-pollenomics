@@ -120,8 +120,8 @@ def build_products(records: dict[str, Any]) -> dict[str, bytes]:
             ],
             "count_refused_samples": site["count_refused_samples"],
             "chronology_refused_samples": site["chronology_refused_samples"],
-            "source_noted_depth_scope_counts": native_json_text(
-                site["source_noted_depth_scope_counts"]
+            "reviewed_depth_scope_counts": native_json_text(
+                site["reviewed_depth_scope_counts"]
             ),
             "scientific_chronology_selection": "not_supplied",
             "reporting_completeness": "not_established",
@@ -145,7 +145,7 @@ def build_products(records: dict[str, Any]) -> dict[str, bytes]:
                 "count_source_support": native_json_text(
                     sample["count_source_support"]
                 ),
-                "source_noted_depth_scope": sample["source_noted_depth_scope"],
+                "reviewed_depth_scope": sample["reviewed_depth_scope"],
                 "chronology_source_support": native_json_text(
                     sample["chronology_source_support"]
                 ),
@@ -175,7 +175,7 @@ def build_products(records: dict[str, Any]) -> dict[str, bytes]:
         "permitted_source_label_match_count",
         "count_refused_samples",
         "chronology_refused_samples",
-        "source_noted_depth_scope_counts",
+        "reviewed_depth_scope_counts",
         "scientific_chronology_selection",
         "reporting_completeness",
     )
@@ -189,7 +189,7 @@ def build_products(records: dict[str, Any]) -> dict[str, bytes]:
         "chronology_use_status",
         "chronology_refusal_reason",
         "count_source_support",
-        "source_noted_depth_scope",
+        "reviewed_depth_scope",
         "chronology_source_support",
         "source_age_claims",
         "source_label_match_count",
@@ -280,6 +280,7 @@ def _publish_captured(
     review: SourceReview,
     search_path: Path,
     search_sha256: str,
+    expected_scope_sha256: str,
     owner_hashes: dict[str, str],
     command: list[str],
 ) -> None:
@@ -292,7 +293,11 @@ def _publish_captured(
     entries = search.get("entries")
     if not isinstance(entries, list):
         raise ValueError("Source-search review has no site entries")
-    records = decode_neotoma_source(_json(build_records(review, entries)))
+    records = decode_neotoma_source(
+        _json(
+            build_records(review, entries, expected_scope_sha256=expected_scope_sha256)
+        )
+    )
     peers = build_products(records)
     review.assert_unchanged()
     if (
@@ -321,6 +326,8 @@ def _publish_captured(
         "register_sha256": review.register_sha256,
         "screen_sha256": review.screen_sha256,
         "search_review_sha256": search_sha256,
+        "reviewed_scope_sha256": expected_scope_sha256,
+        "reviewed_scope_qualification": "Caller-pinned interpretation; the digest does not authenticate review or prove that bounds follow from the note.",
         "command": command,
         "observed_source_use": review.counts["source_use"],
         "chronology_source_use": {
@@ -379,6 +386,7 @@ def publish(
     capture_sha256: str,
     search_path: Path,
     search_sha256: str,
+    expected_scope_sha256: str,
     output: Path,
     command: list[str],
 ) -> None:
@@ -398,7 +406,14 @@ def publish(
         capture_sha256=capture_sha256,
     )
     _publish_captured(
-        repository, output, review, search_path, search_sha256, owner_hashes, command
+        repository,
+        output,
+        review,
+        search_path,
+        search_sha256,
+        expected_scope_sha256,
+        owner_hashes,
+        command,
     )
 
 
@@ -416,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
         "output",
     ):
         parser.add_argument("--" + name, required=True, type=Path)
-    for name in ("register-sha256", "capture-sha256", "search-sha256"):
+    for name in ("register-sha256", "capture-sha256", "search-sha256", "scope-sha256"):
         parser.add_argument("--" + name, required=True)
     args = parser.parse_args(argv)
     publish(
@@ -430,6 +445,7 @@ def main(argv: list[str] | None = None) -> int:
         capture_sha256=args.capture_sha256,
         search_path=args.search_review,
         search_sha256=args.search_sha256,
+        expected_scope_sha256=args.scope_sha256,
         output=args.output,
         command=[
             "python",

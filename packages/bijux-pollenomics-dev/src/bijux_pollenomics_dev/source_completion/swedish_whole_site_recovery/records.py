@@ -5,20 +5,46 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
+from hashlib import sha256
+import json
 import re
 from typing import Any
 
 from ..pollen_reconstruction.observed_profiles.profiles import sample_support
 from ..swedish_source_use.purposes import OBSERVED_PROFILES
 from .source import SourceReview
-from .source_limits import nonunique_reported_control_depths, noted_depth_scope
+from .source_limits import nonunique_reported_control_depths, reviewed_depth_scope
 
 _LABEL = re.compile(r"\b(?:cerealia|secale|triticum|hordeum|avena)\b", re.IGNORECASE)
 _OWNER = ("site_id", "collection_unit_id", "dataset_id", "sample_id")
 
 
+def reviewed_scope_digest(entries: Sequence[Mapping[str, Any]]) -> str:
+    """Hash caller-reviewed owner/model/range tuples; this is not authentication."""
+    rows = [
+        {
+            field: entry[field]
+            for field in (
+                "dataset_id",
+                "site_id",
+                "collection_unit_id",
+                "source_model_scope",
+            )
+        }
+        for entry in entries
+        if entry.get("source_model_scope") is not None
+    ]
+    rows.sort(key=lambda row: row["dataset_id"])
+    raw = json.dumps(
+        rows, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")
+    return sha256(raw).hexdigest()
+
+
 def _searches(
-    roster: Sequence[Mapping[str, Any]], searches: Sequence[Mapping[str, Any]]
+    roster: Sequence[Mapping[str, Any]],
+    searches: Sequence[Mapping[str, Any]],
+    expected_scope_sha256: str | None,
 ) -> dict[str, Mapping[str, Any]]:
     expected: dict[str, tuple[str, str]] = {}
     for row in roster:
@@ -95,6 +121,14 @@ def _searches(
     ]
     if len(set(orders)) != len(orders):
         raise ValueError("Source-search review order is repeated")
+    if expected_scope_sha256 is None:
+        if any(entry["source_model_scope"] is not None for entry in result.values()):
+            raise ValueError("Reviewed source-model scope requires a separate pin")
+    elif (
+        re.fullmatch(r"[0-9a-f]{64}", expected_scope_sha256) is None
+        or reviewed_scope_digest(list(result.values())) != expected_scope_sha256
+    ):
+        raise ValueError("Reviewed source-model scope differs from its declared pin")
     if set(result) != set(expected):
         raise ValueError("Source-search outcomes do not cover the roster")
     return result
@@ -155,7 +189,10 @@ def _observations(
 
 
 def build_records(
-    review: SourceReview, searches: Sequence[Mapping[str, Any]]
+    review: SourceReview,
+    searches: Sequence[Mapping[str, Any]],
+    *,
+    expected_scope_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Reconcile source-scoped records; literal label matches are not taxonomy.
 
@@ -170,7 +207,7 @@ def build_records(
     samples = {row["sample_id"]: row for row in roster.samples}
     if len(samples) != len(roster.samples):
         raise ValueError("Whole-site sample identities are repeated")
-    search_by_dataset = _searches(roster.samples, searches)
+    search_by_dataset = _searches(roster.samples, searches, expected_scope_sha256)
     if set(review.chronologies) != set(search_by_dataset):
         raise ValueError("Chronology outcomes do not cover the roster")
     observations = _observations(counts["observations"], samples)
@@ -209,7 +246,7 @@ def build_records(
         elif any(key in age for key in ("samples", "sample_support", "chronologies")):
             raise ValueError("Refused chronology exposes source fields")
         count_support = sample_support(dict(sample))
-        depth_scope = noted_depth_scope(
+        depth_scope = reviewed_depth_scope(
             age, count_support, search_by_dataset[dataset]["source_model_scope"]
         )
         sample_rows.append(
@@ -220,7 +257,7 @@ def build_records(
                 "chronology_use_status": status,
                 "chronology_refusal_reason": age.get("reason"),
                 "count_source_support": count_support,
-                "source_noted_depth_scope": depth_scope,
+                "reviewed_depth_scope": depth_scope,
                 "chronology_source_support": support,
                 "source_age_claims": claims,
                 "source_label_matches": observations[sample["sample_id"]]
@@ -244,7 +281,7 @@ def build_records(
                 "permitted_source_label_match_count": 0,
                 "count_refused_samples": 0,
                 "chronology_refused_samples": 0,
-                "source_noted_depth_scope_counts": defaultdict(int),
+                "reviewed_depth_scope_counts": defaultdict(int),
             }
         current = site_rows[site]
         if isinstance(name, str) and name:
@@ -257,7 +294,7 @@ def build_records(
         )
         current["count_refused_samples"] += count_status == "blocked"
         current["chronology_refused_samples"] += status == "refused"
-        current["source_noted_depth_scope_counts"][depth_scope] += 1
+        current["reviewed_depth_scope_counts"][depth_scope] += 1
     sites = []
     for _site, row in sorted(site_rows.items()):
         site_searches = [dict(search_by_dataset[d]) for d in sorted(row["datasets"])]
@@ -280,9 +317,7 @@ def build_records(
                 ),
                 "source_search": visible_searches,
                 "source_search_withheld": len(visible_searches) != len(site_searches),
-                "source_noted_depth_scope_counts": dict(
-                    row["source_noted_depth_scope_counts"]
-                ),
+                "reviewed_depth_scope_counts": dict(row["reviewed_depth_scope_counts"]),
                 "source_nonunique_reported_control_depths": {
                     dataset: nonunique_reported_control_depths(
                         review.chronologies[dataset],

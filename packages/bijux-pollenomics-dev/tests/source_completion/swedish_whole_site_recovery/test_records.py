@@ -8,6 +8,7 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.records import (
     build_records,
+    reviewed_scope_digest,
 )
 from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.roster import (
     whole_site_roster,
@@ -287,6 +288,7 @@ def test_private_publisher_readback_and_corruption(
         capture_sha256="b" * 64,
         search_path=source,
         search_sha256=hashlib.sha256(raw).hexdigest(),
+        expected_scope_sha256=hashlib.sha256(b"[]").hexdigest(),
         output=output,
         command=["synthetic"],
     )
@@ -338,6 +340,37 @@ def test_private_publisher_readback_and_corruption(
         peer.write_bytes(original)
         manifest_path.write_bytes(original_manifest)
 
+    scoped = deepcopy(searches)
+    scoped[1]["source_model_scope"] = {
+        "chronology_id": 12,
+        "note_sha256": "a" * 64,
+        "minimum": "2",
+        "maximum": "8",
+        "unit": "cm",
+    }
+    expected_pin = reviewed_scope_digest(scoped)
+    scoped[1]["source_model_scope"]["maximum"] = "9"
+    changed_search = json.dumps({"entries": scoped}).encode()
+    source.write_bytes(changed_search)
+    refused_output = tmp_path / "refused"
+    with pytest.raises(ValueError, match="scope differs from its declared pin"):
+        publication.publish(
+            repository=repository,
+            raw_root=tmp_path / "raw",
+            relational_root=tmp_path / "relational",
+            register=tmp_path / "register",
+            register_sha256="a" * 64,
+            screen=tmp_path / "screen",
+            authority=tmp_path / "authority",
+            capture_sha256="b" * 64,
+            search_path=source,
+            search_sha256=hashlib.sha256(changed_search).hexdigest(),
+            expected_scope_sha256=expected_pin,
+            output=refused_output,
+            command=["synthetic"],
+        )
+    assert not refused_output.exists()
+
 
 def test_public_publisher_requires_path_based_capture(
     monkeypatch: Any, tmp_path: Any
@@ -370,6 +403,7 @@ def test_public_publisher_requires_path_based_capture(
         capture_sha256="b" * 64,
         search_path=tmp_path / "search",
         search_sha256="c" * 64,
+        expected_scope_sha256="d" * 64,
         output=tmp_path / "output",
         command=["controlled test"],
     )
@@ -394,8 +428,13 @@ def test_reviewed_scope_and_priority_are_bound_to_search_owner() -> None:
         build_records(review, searches)
     searches[1]["source_model_scope"]["minimum"] = "2"
     searches[1]["source_model_scope"]["maximum"] = "8"
-    result = build_records(review, searches)
+    pin = reviewed_scope_digest(searches)
+    result = build_records(review, searches, expected_scope_sha256=pin)
+    changed = deepcopy(searches)
+    changed[1]["source_model_scope"]["maximum"] = "9"
+    with pytest.raises(ValueError, match="scope differs from its declared pin"):
+        build_records(review, changed, expected_scope_sha256=pin)
     assert (
-        result["samples"][1]["source_noted_depth_scope"]
+        result["samples"][1]["reviewed_depth_scope"]
         == "source_note_unavailable_or_changed"
     )

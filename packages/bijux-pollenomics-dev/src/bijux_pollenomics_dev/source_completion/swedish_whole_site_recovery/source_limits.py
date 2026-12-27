@@ -41,7 +41,7 @@ def _model(
     return matching[0]
 
 
-def noted_depth_scope(
+def reviewed_depth_scope(
     chronology: Mapping[str, Any],
     support: Mapping[str, Any],
     scope: Mapping[str, Any] | None,
@@ -66,9 +66,9 @@ def noted_depth_scope(
     if not depth.is_finite():
         return "authorized_cm_depth_unavailable"
     return (
-        "inside_source_noted_range"
+        "inside_reviewed_source_range"
         if Decimal(scope["minimum"]) <= depth <= Decimal(scope["maximum"])
-        else "outside_source_noted_range"
+        else "outside_reviewed_source_range"
     )
 
 

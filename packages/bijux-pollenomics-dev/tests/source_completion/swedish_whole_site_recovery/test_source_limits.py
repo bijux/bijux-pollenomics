@@ -7,7 +7,7 @@ from typing import Any
 
 from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.source_limits import (
     nonunique_reported_control_depths,
-    noted_depth_scope,
+    reviewed_depth_scope,
 )
 
 
@@ -61,12 +61,12 @@ def _depth(value: Decimal) -> dict[str, Any]:
 def test_source_limit_boundaries_and_nonunique_reported_controls() -> None:
     model = _source()
     assert (
-        noted_depth_scope(model, _depth(Decimal("8")), _scope())
-        == "inside_source_noted_range"
+        reviewed_depth_scope(model, _depth(Decimal("8")), _scope())
+        == "inside_reviewed_source_range"
     )
     assert (
-        noted_depth_scope(model, _depth(Decimal("8.001")), _scope())
-        == "outside_source_noted_range"
+        reviewed_depth_scope(model, _depth(Decimal("8.001")), _scope())
+        == "outside_reviewed_source_range"
     )
     repeated = nonunique_reported_control_depths(model, _scope())
     assert len(repeated) == 1 and repeated[0]["reported_depth_cm"] == "4"
@@ -86,15 +86,15 @@ def test_changed_note_denied_authority_and_unknown_units_do_not_establish_range(
     changed = deepcopy(_source())
     changed["chronologies"]["value"][0]["chronology"]["chronology"]["notes"] = "changed"
     assert (
-        noted_depth_scope(changed, _depth(Decimal("4")), _scope())
+        reviewed_depth_scope(changed, _depth(Decimal("4")), _scope())
         == "source_note_unavailable_or_changed"
     )
     assert (
-        noted_depth_scope({"status": "refused"}, _depth(Decimal("4")), _scope())
+        reviewed_depth_scope({"status": "refused"}, _depth(Decimal("4")), _scope())
         == "source_note_unavailable_or_changed"
     )
     assert (
-        noted_depth_scope(_source(), {"depth": 4}, _scope())
+        reviewed_depth_scope(_source(), {"depth": 4}, _scope())
         == "authorized_cm_depth_unavailable"
     )
-    assert noted_depth_scope(_source(), _depth(Decimal("4")), None) == "not_applicable"
+    assert reviewed_depth_scope(_source(), _depth(Decimal("4")), None) == "not_applicable"

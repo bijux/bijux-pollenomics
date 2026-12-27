@@ -271,11 +271,11 @@ def read_review(root: Path) -> dict[str, Any]:
             raise ValueError(
                 "Recovery decisions differ from the source site population"
             )
-        counts = site.get("source_noted_depth_scope_counts")
+        counts = site.get("reviewed_depth_scope_counts")
         if not isinstance(counts, dict) or sum(counts.values()) != len(rows):
             raise ValueError("Recovery source depth-scope counts differ")
         if counts != {
-            key: sum(row.get("source_noted_depth_scope") == key for row in rows)
+            key: sum(row.get("reviewed_depth_scope") == key for row in rows)
             for key in counts
         }:
             raise ValueError("Recovery source depth-scope partition differs")

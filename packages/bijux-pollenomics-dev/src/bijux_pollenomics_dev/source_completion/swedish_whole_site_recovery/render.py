@@ -69,7 +69,7 @@ def age_depth_svg(
                         age,
                         age_type,
                         str(row["sample_id"]),
-                        str(row.get("source_noted_depth_scope", "not_assessed")),
+                        str(row.get("reviewed_depth_scope", "not_assessed")),
                     )
                 )
             elif claim.get("source_age_value") is not None:
@@ -116,14 +116,14 @@ def age_depth_svg(
                 f'<text x="145" y="485" font-size="13">Source-reported age: {escape(age_types[0])}</text>'
             )
             svg.append(
-                '<text x="145" y="510" font-size="12">Hollow red: outside the source-noted depth range; all points remain unselected.</text>'
+                '<text x="145" y="510" font-size="12">Hollow red: outside the caller-reviewed depth range; all points remain unselected.</text>'
             )
             for depth, age, _kind, sample, scope in points:
                 x = _position(age, amin, amax, 145, 690)
                 y = _position(depth, ymin, ymax, 110, 325)
                 style = (
                     'fill="white" stroke="#b22626" stroke-width="2"'
-                    if scope == "outside_source_noted_range"
+                    if scope == "outside_reviewed_source_range"
                     else 'fill="#285a79"'
                 )
                 svg.append(
@@ -167,23 +167,23 @@ def index_html(records: Mapping[str, Any]) -> bytes:
             )
         if site["source_search_withheld"]:
             notes.append("Some metadata use is unavailable.")
-        scope_counts = site.get("source_noted_depth_scope_counts", {})
-        inside = scope_counts.get("inside_source_noted_range", 0)
-        outside = scope_counts.get("outside_source_noted_range", 0)
+        scope_counts = site.get("reviewed_depth_scope_counts", {})
+        inside = scope_counts.get("inside_reviewed_source_range", 0)
+        outside = scope_counts.get("outside_reviewed_source_range", 0)
         unknown = scope_counts.get(
             "authorized_cm_depth_unavailable", 0
         ) + scope_counts.get("source_note_unavailable_or_changed", 0)
         total_scope = inside + outside + unknown
         if total_scope:
             heading = (
-                "Reviewed source model range; "
+                "Caller-reviewed source range; "
                 if inside + outside
                 else "Source model range unavailable; "
             )
             notes.append(
                 f"{heading}{inside} inside, {outside} outside, {unknown} unassessed "
                 f"of {total_scope} applicable samples. "
-                "Inside the noted range is not an accepted chronology; zero levels have an approved calendar placement."
+                "Inside the reviewed range is not an accepted chronology; zero levels have an approved calendar placement."
             )
         repeated = sum(
             len(items)

@@ -55,9 +55,9 @@ def test_mixed_depth_scope_shows_unassessed_support() -> None:
         "source_label_match_count": None,
         "source_search": [],
         "source_search_withheld": False,
-        "source_noted_depth_scope_counts": {
-            "inside_source_noted_range": 1,
-            "outside_source_noted_range": 1,
+        "reviewed_depth_scope_counts": {
+            "inside_reviewed_source_range": 1,
+            "outside_reviewed_source_range": 1,
             "authorized_cm_depth_unavailable": 1,
         },
         "source_nonunique_reported_control_depths": {},
@@ -96,7 +96,7 @@ def test_all_unassessed_does_not_claim_a_verified_range() -> None:
         "source_label_match_count": None,
         "source_search": [],
         "source_search_withheld": True,
-        "source_noted_depth_scope_counts": {"source_note_unavailable_or_changed": 2},
+        "reviewed_depth_scope_counts": {"source_note_unavailable_or_changed": 2},
         "source_nonunique_reported_control_depths": {},
     }
     records = {
@@ -117,4 +117,4 @@ def test_all_unassessed_does_not_claim_a_verified_range() -> None:
     html = index_html(records)
     assert b"Source model range unavailable" in html
     assert b"2 unassessed of 2 applicable samples" in html
-    assert b"Reviewed source model range;" not in html
+    assert b"Caller-reviewed source range;" not in html
