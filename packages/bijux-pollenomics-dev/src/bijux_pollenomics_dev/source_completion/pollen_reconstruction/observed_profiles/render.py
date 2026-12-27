@@ -3,12 +3,31 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from decimal import Decimal
+from decimal import MAX_EMAX, MIN_EMIN, Context, Decimal, localcontext
 import json
 from typing import Any, cast
 from xml.etree import ElementTree as ET
 
 from ...swedish_source_use.neotoma_json import native_json_text
+
+
+def depth_axis(values: list[Decimal]) -> tuple[Decimal, Decimal, list[float]]:
+    """Keep source depths exact while bounding the derived drawing coordinates."""
+    if not values or any(not value.is_finite() for value in values):
+        raise ValueError("A depth axis requires finite source values")
+    lower, upper = min(values), max(values)
+    if lower == upper:
+        return lower, upper, [0.0] * len(values)
+    precision = max(50, max(len(value.as_tuple().digits) for value in values) + 10)
+    with localcontext(Context(prec=precision, Emin=MIN_EMIN, Emax=MAX_EMAX)):
+        # Normalize before subtraction so finite source exponents cannot overflow
+        # the axis extent. Only derived drawing positions become binary64.
+        magnitude = max(value.copy_abs() for value in values)
+        normalized = [value / magnitude for value in values]
+        left = min(normalized)
+        extent = max(normalized) - left
+        positions = [float((value - left) / extent) for value in normalized]
+    return lower, upper, positions
 
 
 def svg_bytes(
@@ -111,8 +130,8 @@ def svg_bytes(
         if not depths:
             text(x0, y0 + 80, "Unavailable: no qualified native depth", 13)
             continue
-        lo, hi = min(depths), max(depths)
-        extent = hi - lo or Decimal(1)
+        lo, hi, positions = depth_axis(depths)
+        axis_positions = iter(positions)
         scale = max(positive_values, default=Decimal(0)) or Decimal(1)
         ET.SubElement(
             svg,
@@ -129,7 +148,7 @@ def svg_bytes(
         for row in values:
             if row["depth"] is None:
                 continue
-            x = x0 + 35 + 375 * float((Decimal(str(row["depth"])) - lo) / extent)
+            x = x0 + 35 + 375 * next(axis_positions)
             if row["observation_status"] in {"reported_positive", "reported_zero"}:
                 value = Decimal(row["exact_numeric_value"])
                 y = y0 + 155 - 100 * float(value / scale)

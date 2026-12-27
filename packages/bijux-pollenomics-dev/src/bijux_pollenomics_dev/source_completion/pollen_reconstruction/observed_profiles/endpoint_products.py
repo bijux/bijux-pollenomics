@@ -9,6 +9,7 @@ from typing import Any, cast
 from xml.etree import ElementTree as ET
 
 from ...swedish_source_use.neotoma_json import native_json_text
+from .render import depth_axis
 
 
 def event_strips_svg(
@@ -76,13 +77,11 @@ def event_strips_svg(
                 "No qualified depth; inspect the complete sample inventory",
             )
             continue
-        lower, upper = (
-            min(Decimal(str(row["depth"])) for row in valid),
-            max(Decimal(str(row["depth"])) for row in valid),
+        lower, upper, positions = depth_axis(
+            [Decimal(str(row["depth"])) for row in valid]
         )
-        extent = upper - lower or Decimal(1)
-        for row in valid:
-            x = 80 + 1040 * float((Decimal(str(row["depth"])) - lower) / extent)
+        for row, position in zip(valid, positions, strict=True):
+            x = 80 + 1040 * position
             y = top + 30
             status = row["historical_status"]
             if status in {"reported_positive", "reported_zero_in_present_channel"}:

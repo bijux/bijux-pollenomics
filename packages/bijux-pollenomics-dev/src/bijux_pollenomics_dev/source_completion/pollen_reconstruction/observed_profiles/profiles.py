@@ -34,10 +34,10 @@ CLASS_REASONS = {
 def sample_support(sample: dict[str, Any]) -> dict[str, Any]:
     """Use the documented provider cm contract, refusing explicit contradictions."""
     source = sample.get("source_sample_support")
-    fields = decode_neotoma_source(source) if isinstance(source, str) else None
     empty = {"depth": None, "depth_unit": None, "source_sample_ordinal": None}
     if sample["source_use_status"] != "permitted":
         return {**empty, "depth_status": "source_count_use_refused"}
+    fields = decode_neotoma_source(source) if isinstance(source, str) else None
     if fields is None:
         return {**empty, "depth_status": "source_support_use_unavailable"}
     if not isinstance(fields, dict):

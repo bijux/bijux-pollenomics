@@ -24,6 +24,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_prof
     sample_support,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.render import (
+    depth_axis,
     svg_bytes,
 )
 from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_json import (
@@ -132,9 +133,11 @@ def test_all_sites_and_samples_survive_missing_age_depth_and_channel() -> None:
     assert "not_an_approved_chronology_criterion" in gaps["SE"]["criterion"]
 
 
-def test_exact_depth_survives_support_csv_and_both_svg_tooltips() -> None:
+@pytest.mark.parametrize(
+    "depth", [Decimal("0.100000000000000000001"), Decimal("1e1000000")]
+)
+def test_exact_depth_survives_support_csv_and_both_svg_tooltips(depth: Decimal) -> None:
     raw = counts()
-    depth = Decimal("0.100000000000000000001")
     raw["samples"][0]["source_sample_support"] = native_json_text(
         {"depth": {"present": True, "value": depth}, "source_sample_ordinal": 0}
     )
@@ -168,6 +171,40 @@ def test_exact_depth_survives_support_csv_and_both_svg_tooltips() -> None:
             json.loads(title.text or "{}", parse_float=Decimal).get("depth") == depth
             for title in titles
         )
+
+
+def test_refused_support_is_not_decoded_or_given_a_depth() -> None:
+    raw = counts()
+    sample = raw["samples"][0]
+    sample["source_use_status"] = "blocked"
+    sample["source_sample_support"] = '{"depth": NaN}'
+    for row in raw["observations"]:
+        if row["sample_id"] == sample["sample_id"]:
+            row["source_use_status"] = "blocked"
+    assert sample_support(sample)["depth_status"] == "source_count_use_refused"
+    result = build_profiles(raw)
+    denied = next(
+        row for row in result["samples"] if row["sample_id"] == sample["sample_id"]
+    )
+    assert denied["depth"] is None
+    assert denied["depth_status"] == "source_count_use_refused"
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [Decimal("-1e1000000"), Decimal(0), Decimal("1e1000000")],
+        [
+            Decimal("1.0000000000000000000000000000001"),
+            Decimal("1.0000000000000000000000000000002"),
+            Decimal("1.0000000000000000000000000000003"),
+        ],
+    ],
+)
+def test_depth_axis_bounds_only_drawing_coordinates(values: list[Decimal]) -> None:
+    lower, upper, positions = depth_axis(values)
+    assert (lower, upper) == (values[0], values[-1])
+    assert positions == [0.0, 0.5, 1.0]
 
 
 def test_zero_is_observed_but_missing_middle_is_unknown() -> None:
