@@ -584,12 +584,28 @@
   "coverage": {
     "declared_numerical_result_classes": 26,
     "indexed_numerical_result_classes": 15,
-    "indexed_source_evidence_accounts": 3,
+    "indexed_source_evidence_accounts": 4,
     "pollen_parent_targets": 10,
-    "results_index_targets": 18,
+    "results_index_targets": 19,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md",
+      "evidence_scope": "source ancestry and independent-validation boundary evidence",
+      "index_label": "Land-use source ancestry",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
     {
       "account_kind": "source_evidence_account",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
@@ -1087,12 +1103,13 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "30b4b175d7fae49c0ce44096d1142d21442e83ab7b91bba3cdd97944eb7442ca",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "87de9d3a02d29351e107a26a417cf731b05d46abce46f8f278e4283a2459026a",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
     "reports/science/nordic-pollen-study.md": "a94b1ffdcc939c531a2731618b7b414494a059812df3807483d40ebc2df5ceaf",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "2e886265d4215dc0a79fd7210e751544e7fd989164819139e5b1a03da8b8e875",
+    "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "64387a01b3f490e4417be0d5f286ccd58d7389e35ee6f0fb58c6c5ede8c359a7",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
@@ -1115,6 +1132,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "bdcae5fe7ca2976495c2e4b1ae0495efae2f4dbb6091f19ae3b8b800d9e23cdb"
+    "reports/science/swedish-landscape-results/README.md": "0ae2aa159532193540d3184a1cc05c866654c5a9d1c02ac0b61f84bcaf0d3f07"
   }
 }

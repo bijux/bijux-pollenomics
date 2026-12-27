@@ -16,6 +16,8 @@ from bijux_pollenomics.collection.sources.kk10.authority import SOURCE_SHA256
 from bijux_pollenomics_dev.landscape_history.landclim import aggregation
 
 from . import native_window_support, temporal_inventory
+from .ancestry import account as ancestry_account
+from .ancestry import graph as ancestry_graph
 
 _SELF = "bijux_pollenomics_dev.source_completion.land_use.comparison"
 _REPORT = Path("reports/science/swedish-landscape-history/land-use-comparison")
@@ -145,6 +147,23 @@ def build(repository: Path) -> dict[str, Any]:
     ):
         raise ValueError("Loaded area-weight owner differs from selected checkout")
     aggregation_sha = _hash(aggregation_path)
+    ancestry = ancestry_account.review(root)
+    ancestry_rows = {
+        (row["left"], row["right"]): row for row in ancestry["comparisons"]
+    }
+    if len(ancestry_rows) != len(ancestry["comparisons"]):
+        raise ValueError("Repeated source-ancestry comparison")
+    validation = {}
+    for source in ("local_native_kk10", "hyde_retained"):
+        row = ancestry_rows[("landclim_937075", source)]
+        decision = ancestry_graph.Assessment(
+            row["lineage_decision"],
+            tuple(row["shared_nodes"]),
+            tuple(row["unresolved_nodes"]),
+        )
+        validation[source] = ancestry_graph.validation_disposition(
+            decision, matched_support=False
+        )
     for name, expected in _PINS.items():
         if _hash(root / name) != expected:
             raise ValueError("A retained comparison source identity differs")
@@ -217,6 +236,7 @@ def build(repository: Path) -> dict[str, Any]:
                 "native_valid_pixel_years": source["valid_pixel_years"],
                 "native_missing_pixel_years": source["missing_pixel_years"],
                 "comparison_status": "unavailable",
+                "independent_validation": dict(validation),
                 "support_decision": support_decision(
                     left_window=(key[1], key[2]),
                     right_window=(key[1], key[2]),
@@ -305,6 +325,7 @@ def build(repository: Path) -> dict[str, Any]:
         or _hash(aggregation_path) != aggregation_sha
         or native_window_support._owners(root) != native_owners
         or any(_hash(root / name) != digest for name, digest in _PINS.items())
+        or ancestry_account.review(root) != ancestry
     ):
         raise ValueError("Comparison source changed during analysis")
     native_window_support._verify_input_hashes(root, native["input_sha256"])
@@ -370,7 +391,14 @@ def build(repository: Path) -> dict[str, Any]:
             "only_recent": sorted(recent_ids - long_ids, key=int),
             "matched_source_grid_ids": [],
         },
-        "source_ancestry": "LandClim versus the admitted native KK10 and HYDE inputs is unresolved; study-level OpenLand shared REVEALS and standard-KK10 ancestry is not evidence of native row identity.",
+        "source_ancestry": "LandClim versus the admitted native KK10 and unresolved HYDE inputs has unqualified ancestry; study-level OpenLand shared REVEALS and standard-KK10 ancestry is not evidence of native row identity.",
+        "ancestry_source_sha256": ancestry["source_sha256"],
+        "validation_design": {
+            "requested_grid_windows": len(rows),
+            "verified_untouched_validation_rows": 0,
+            "actual_prior_exposure": "unknown_not_inferred_from_missing_provenance",
+            "status": "withheld_no_prospective_reference_or_matched_panel_established",
+        },
         "rows": rows,
     }
 

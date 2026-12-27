@@ -29,6 +29,20 @@ def test_actual_source_frame_retains_unavailable_model_rows() -> None:
     )
     assert bad["pollen_status"] == "invalid" and bad["modeled_OL_percent"] == ""
     assert all(r["cross_source_difference"] is None for r in result["rows"])
+    assert all(
+        row["independent_validation"]
+        == {
+            "local_native_kk10": "withheld_unresolved_ancestry",
+            "hyde_retained": "withheld_unresolved_ancestry",
+        }
+        for row in result["rows"]
+    )
+    assert result["validation_design"] == {
+        "requested_grid_windows": 650,
+        "verified_untouched_validation_rows": 0,
+        "actual_prior_exposure": "unknown_not_inferred_from_missing_provenance",
+        "status": "withheld_no_prospective_reference_or_matched_panel_established",
+    }
     partial = next(
         r for r in result["rows"] if (r["grid_id"], r["younger_bp"]) == ("779", 7700)
     )

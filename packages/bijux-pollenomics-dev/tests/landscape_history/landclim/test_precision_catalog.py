@@ -23,8 +23,8 @@ def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
         )
         == 1
     )
-    assert result["coverage"]["results_index_targets"] == 18
-    assert result["coverage"]["indexed_source_evidence_accounts"] == 3
+    assert result["coverage"]["results_index_targets"] == 19
+    assert result["coverage"]["indexed_source_evidence_accounts"] == 4
     assert not result["coverage"]["uncovered_pollen_parent_targets"]
     for row in result["additional_candidates"] + result["indexed_evidence_accounts"]:
         assert all(field in row for field in precision_catalog.COMPONENT_FIELDS)

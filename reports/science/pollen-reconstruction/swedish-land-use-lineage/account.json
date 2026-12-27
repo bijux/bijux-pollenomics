@@ -1,0 +1,627 @@
+{
+  "comparisons": [
+    {
+      "evidence_needed": "Shared modeled input; use an independent reference for validation.",
+      "independent_validation": "withheld_shared_input",
+      "left": "openland_2022",
+      "lineage_decision": "dependent",
+      "place_support": "European source domains; common physical support not established",
+      "right": "paper_reveals_931856",
+      "shared_nodes": [
+        "paper_reveals_931856"
+      ],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "openland_2022",
+        "paper_reveals_931856",
+        "paper_standard_kk10",
+        "population_lemmen_2009",
+        "population_mcevedy_jones_1978"
+      ]
+    },
+    {
+      "evidence_needed": "Shared study-described covariate; use an independent reference for validation.",
+      "independent_validation": "withheld_shared_input",
+      "left": "openland_2022",
+      "lineage_decision": "dependent",
+      "place_support": "European source domains; common physical support not established",
+      "right": "paper_standard_kk10",
+      "shared_nodes": [
+        "paper_standard_kk10",
+        "population_lemmen_2009",
+        "population_mcevedy_jones_1978"
+      ],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "openland_2022",
+        "paper_reveals_931856",
+        "paper_standard_kk10",
+        "population_lemmen_2009",
+        "population_mcevedy_jones_1978"
+      ]
+    },
+    {
+      "evidence_needed": "Recover input-level version and row crosswalk; DOI succession is insufficient.",
+      "independent_validation": "withheld_unresolved_ancestry",
+      "left": "openland_2022",
+      "lineage_decision": "unresolved",
+      "place_support": "European source domains; common physical support not established",
+      "right": "landclim_937075",
+      "shared_nodes": [],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "landclim_937075",
+        "openland_2022",
+        "paper_reveals_931856",
+        "paper_standard_kk10",
+        "population_lemmen_2009",
+        "population_mcevedy_jones_1978"
+      ]
+    },
+    {
+      "evidence_needed": "Bind exact native source and each slice's covariate construction.",
+      "independent_validation": "withheld_unresolved_ancestry",
+      "left": "openland_2022",
+      "lineage_decision": "unresolved",
+      "place_support": "European source domains; common physical support not established",
+      "right": "local_native_kk10",
+      "shared_nodes": [],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "local_native_kk10",
+        "openland_2022",
+        "paper_reveals_931856",
+        "paper_standard_kk10",
+        "population_lemmen_2009",
+        "population_mcevedy_jones_1978"
+      ]
+    },
+    {
+      "evidence_needed": "Resolve input ancestry and matched physical and temporal support.",
+      "independent_validation": "withheld_unresolved_ancestry",
+      "left": "landclim_937075",
+      "lineage_decision": "unresolved",
+      "place_support": "European source domains; common physical support not established",
+      "right": "local_native_kk10",
+      "shared_nodes": [],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "landclim_937075",
+        "local_native_kk10"
+      ]
+    },
+    {
+      "evidence_needed": "Qualify HYDE release, source ancestry and matched support.",
+      "independent_validation": "withheld_unresolved_ancestry",
+      "left": "landclim_937075",
+      "lineage_decision": "unresolved",
+      "place_support": "European source domains; common physical support not established",
+      "right": "hyde_retained",
+      "shared_nodes": [],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "hyde_retained",
+        "landclim_937075"
+      ]
+    },
+    {
+      "evidence_needed": "Obtain release-specific demographic and historical source inventories.",
+      "independent_validation": "withheld_unresolved_ancestry",
+      "left": "local_native_kk10",
+      "lineage_decision": "unresolved",
+      "place_support": "European source domains; common physical support not established",
+      "right": "hyde_retained",
+      "shared_nodes": [],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "hyde_retained",
+        "local_native_kk10"
+      ]
+    },
+    {
+      "evidence_needed": "Identify reference accessions and verify whether they informed HYDE calibration.",
+      "independent_validation": "withheld_unresolved_ancestry",
+      "left": "hyde_retained",
+      "lineage_decision": "unresolved",
+      "place_support": "European source domains; common physical support not established",
+      "right": "uppakra_archaeological_article",
+      "shared_nodes": [],
+      "time_support": "Source-specific windows or ages; matched temporal support not established",
+      "unresolved_nodes": [
+        "hyde_retained",
+        "uppakra_archaeological_article"
+      ]
+    }
+  ],
+  "conditional_kk10_ablation": {
+    "consequence": "no source-attributed KK10 influence or predictive improvement is inferred",
+    "missing": [
+      "source-bound KK10 covariate and temporal extension for each OpenLand slice",
+      "complete covariate transformations and caches with verified removal",
+      "permitted original fitting inputs and executable model configuration",
+      "a source-qualified prespecified held-out regional design"
+    ],
+    "status": "withheld",
+    "with_and_without_covariate_run": "not_performed"
+  },
+  "existing_pollen_model_boundary": "separate maintained Neotoma-versus-LandClim report; not an OpenLand or HYDE validation decision",
+  "human_historical_source_families": {
+    "consequence": "do not count unqualified reused historical records as independent observations",
+    "next_evidence": "obtain the version-specific underlying source accessions, calibration inputs and documented alias mappings before claiming disjoint ancestry",
+    "scope": "the source accounts do not establish the original population and archaeological record accessions reused by each retained model edition or by a purported held-out reference",
+    "status": "unresolved"
+  },
+  "limitations": [
+    "DOI succession does not establish shared source rows",
+    "Paper-described KK10 is not identified with the retained native file",
+    "Unknown ancestry never clears independent validation",
+    "No source slice, observation or model was accessed or recomputed"
+  ],
+  "nodes": [
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "PANGAEA 931856, superseded; access restricted and licence unknown",
+      "evidence": "docs/report/source-relations/openland-intake/doi-lineage.md",
+      "id": "paper_reveals_931856",
+      "kind": "model",
+      "scope": "European modeled REVEALS inputs cited by the OpenLand study; exact source rows unresolved"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "McEvedy and Jones 1978, as attributed by Githumbi et al. 2022",
+      "evidence": "https://doi.org/10.3389/fevo.2022.795794",
+      "id": "population_mcevedy_jones_1978",
+      "kind": "prior",
+      "scope": "KK10 demographic driver described back to 3000 BP; exact input table unresolved"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "Lemmen 2009, as attributed by Githumbi et al. 2022",
+      "evidence": "https://doi.org/10.3389/fevo.2022.795794",
+      "id": "population_lemmen_2009",
+      "kind": "prior",
+      "scope": "KK10 demographic driver described for the earlier Holocene; exact input table unresolved"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [
+        "population_mcevedy_jones_1978",
+        "population_lemmen_2009"
+      ],
+      "edition": "standard KK10 scenario described by Githumbi et al. 2022; native file identity unresolved",
+      "evidence": "https://doi.org/10.3389/fevo.2022.795794",
+      "id": "paper_standard_kk10",
+      "kind": "model",
+      "scope": "European model covariate; per-window temporal transformation unresolved"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [
+        "paper_reveals_931856",
+        "paper_standard_kk10"
+      ],
+      "edition": "Pirzamanbein Git commit 894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "evidence": "docs/report/source-relations/openland-intake/README.md",
+      "id": "openland_2022",
+      "kind": "model",
+      "scope": "25 declared European one-degree modeled windows; CRS unqualified"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "PANGAEA 937075 successor, CC BY 4.0",
+      "evidence": "docs/report/source-relations/openland-intake/doi-lineage.md",
+      "id": "landclim_937075",
+      "kind": "model",
+      "scope": "European whole-degree published REVEALS; input-row equality with 931856 unknown"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "PANGAEA 871369 original KK10 scenario; locally fingerprinted source",
+      "evidence": "reports/science/swedish-landscape-history/kk10-native/native-receipt.json",
+      "id": "local_native_kk10",
+      "kind": "model",
+      "scope": "Global native grid, annual point labels 8000\u2013100 BP; coastal geometry and interval meaning unresolved"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "retained HYDE sources; release and rights reconciliation pending",
+      "evidence": "reports/science/hyde-cropland-source-account.md",
+      "id": "hyde_retained",
+      "kind": "model",
+      "scope": "modeled country and grid contexts; calendar and common support unresolved"
+    },
+    {
+      "ancestry_complete": false,
+      "documented_parents": [],
+      "edition": "Stjernquist Upp\u00e5kra article, 1995/1996; article-specific reuse licence not established",
+      "evidence": "reports/science/uppakra-landscape-source.md",
+      "id": "uppakra_archaeological_article",
+      "kind": "observation",
+      "scope": "Upp\u00e5kra settlement and wetland context; archaeological observations are not pollen"
+    }
+  ],
+  "openland_windows": [
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 100,
+      "slice_label_bp": 50,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 0
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 350,
+      "slice_label_bp": 225,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 100
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 700,
+      "slice_label_bp": 550,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 350
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 1200,
+      "slice_label_bp": 1000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 1700,
+      "slice_label_bp": 1500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 1200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 2200,
+      "slice_label_bp": 2000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 1700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 2700,
+      "slice_label_bp": 2500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 2200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 3200,
+      "slice_label_bp": 3000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 2700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 3700,
+      "slice_label_bp": 3500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 3200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 4200,
+      "slice_label_bp": 4000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 3700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 4700,
+      "slice_label_bp": 4500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 4200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 5200,
+      "slice_label_bp": 5000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 4700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 5700,
+      "slice_label_bp": 5500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 5200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 6200,
+      "slice_label_bp": 6000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 5700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 6700,
+      "slice_label_bp": 6500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 6200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 7200,
+      "slice_label_bp": 7000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 6700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 7700,
+      "slice_label_bp": 7500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 7200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 8200,
+      "slice_label_bp": 8000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 7700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 8700,
+      "slice_label_bp": 8500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 8200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 9200,
+      "slice_label_bp": 9000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 8700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 9700,
+      "slice_label_bp": 9500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 9200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 10200,
+      "slice_label_bp": 10000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 9700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 10700,
+      "slice_label_bp": 10500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 10200
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 11200,
+      "slice_label_bp": 11000,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 10700
+    },
+    {
+      "member_use": "private_source_review_only",
+      "native_kk10_edition_per_slice": "unresolved",
+      "older_bp": 11700,
+      "slice_label_bp": 11500,
+      "source_edition": "894d44d58f66bb5c273491d98c3ec23a35e6a796",
+      "source_pollen_rows": "unresolved",
+      "source_window_extension": "unresolved",
+      "spatial_support": "source_grid_declared_1_degree_crs_unqualified",
+      "study_covariate": "standard_kk10_family_paper_described",
+      "younger_bp": 11200
+    }
+  ],
+  "result_boundary": "the retained pollen and land-use comparison consumes these source-ancestry decisions; unmatched or unresolved inputs remain unavailable and do not support independent validation",
+  "rights": "public account metadata only; OpenLand members remain private-source-review only",
+  "schema_version": "swedish-land-use-lineage-review.v1",
+  "source_sha256": {
+    "data/landclim/raw/landclim_sources.json": "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e",
+    "docs/report/countries/sweden/pollen-model-lineage/report.json": "59060984df4a798cdadeeb74ceeb8da7e807118175d547c52a4e18ee43a1edd0",
+    "docs/report/source-relations/openland-intake/doi-lineage.json": "52421cacb6bf4f0ec580e7f2d0f2665ab0e87a1184efff6b887247513e3afa27",
+    "docs/report/source-relations/openland-intake/members.csv": "9bd4f430895d3b0c76522e2f44e7e9d5a4613ece4cafbf5d632c3feafc42c9df",
+    "docs/report/source-relations/openland-intake/report.json": "dbe01c0f556eca264e5523a895e19dfe15719ad99adc01f537c27082b6fa6243",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/account.py": "1fe711d6fa35263754ed4894e704b6eedd84ef87cfa1d968b8265959369402f1",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/controls.py": "167f4e1203f68cb4202de05ee7f504ad729f613af1b581bf5f5fd8b9c07cf389",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/graph.py": "91d41eed8ddbff1e66a83a60769bad2c6c11761586f15c3549deccb14098c209",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py": "850cd2d4401ad5d5cc5988e7ee85f37db816d6155a323c40bb2fc029c9e2d41e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_model_lineage.py": "3b0228e9c8f18674d0a8a8dcf0e86892d2325b8f95c71c1d5cf7adab5dc629fb",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/open_land/authority.py": "6134dc7b9a1a9dafe4c1b87c39d330914e06530cf9d189214e9462951b98ce7b",
+    "reports/science/hyde-cropland-source-account.md": "ef480abd4bc8440770bbc1f265d12e18a658c4084f89db0ee28005a39806e637",
+    "reports/science/swedish-landscape-history/kk10-native/native-receipt.json": "19d9e885233422b7908f8ccbeab73775f5ccdb69badad9fd8491098c24185b68",
+    "reports/science/uppakra-landscape-source.md": "8b00c5bb781864bb50152f09fdbc3bc1c705bd4679439efde891211482f226e5"
+  },
+  "synthetic_controls": {
+    "exposed_design": {
+      "design_status": "exploratory",
+      "scope": "caller-supplied exposure record; not independent review or source authentication",
+      "untouched_case_ids": []
+    },
+    "pollen_edition_rows": {
+      "predecessor_only": [],
+      "shared_verified_identities": [
+        "source-1"
+      ],
+      "successor_only": [],
+      "unresolved_predecessor": [
+        "obsolete-unknown"
+      ],
+      "unresolved_successor": [
+        "successor-only-in-supplied-rows"
+      ]
+    },
+    "scope": "constructed identities and values only; none are empirical source rows or scientific validation",
+    "shared_elevation_driver": {
+      "causality": "not_established",
+      "inferential_claim": "withheld_too_few_independent_blocks",
+      "left_residuals": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "raw_covariance": "15/2",
+      "residual_association": "undefined_when_both_residual_vectors_are_constant",
+      "right_residuals": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "scope": "synthetic shared driver only; no modeled or observed Swedish source values",
+      "spatial_blocks": 2
+    },
+    "source_reuse": {
+      "archaeological_reuse": {
+        "independent_validation": "withheld_shared_input",
+        "lineage_decision": "dependent",
+        "shared_nodes": [
+          "archaeological-onset"
+        ]
+      },
+      "shared_population": {
+        "independent_validation": "withheld_shared_input",
+        "lineage_decision": "dependent",
+        "shared_nodes": [
+          "population"
+        ]
+      }
+    }
+  }
+}
