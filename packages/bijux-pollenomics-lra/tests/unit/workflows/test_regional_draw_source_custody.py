@@ -136,3 +136,23 @@ def test_caller_mutation_after_capture_does_not_change_consumed_draws(
     result = _run(local, params, rings, caller_copy, config, ownership)
     np.testing.assert_array_equal(result.samples["cover"], expected.samples["cover"])
     assert result.manifest.parameters["regional_draw_source"] == source.as_provenance()
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["duplicate_draw", "reordered_draw", "reordered_taxa", "parameter_revision"],
+)
+def test_same_shape_source_identity_changes_refuse_before_pairing(change: str) -> None:
+    local, params, rings, source, config = _inputs()
+    changed = deepcopy(source)
+    if change == "duplicate_draw":
+        object.__setattr__(changed, "draw_ids", (0, 0, *source.draw_ids[2:]))
+    elif change == "reordered_draw":
+        object.__setattr__(changed, "draw_ids", tuple(reversed(source.draw_ids)))
+    elif change == "reordered_taxa":
+        object.__setattr__(changed, "taxon_ids", tuple(reversed(source.taxon_ids)))
+    else:
+        object.__setattr__(changed, "regional_parameter_sha256", "c" * 64)
+    assert changed.values.shape == source.values.shape
+    with pytest.raises(ValidationError):
+        _run(local, params, rings, changed, config, "borrowed")
