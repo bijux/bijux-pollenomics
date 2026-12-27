@@ -16,6 +16,7 @@ def build_dossiers(
     historical: dict[str, Any],
     age_access: dict[str, Any],
     comparison_profiles: list[dict[str, Any]],
+    lineage_sites: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Preserve every registered parent and source-qualified child disposition."""
     account = coverage(table)
@@ -34,22 +35,33 @@ def build_dossiers(
     ):
         raise ValueError("Dossier sample owner differs from the validated register")
     sites = {row["site_id"]: row for row in profile["sites"]}
-    if len(sites) != len(profile["sites"]) or not set(sites) <= {
-        r["site_id"] for r in by_kind["site"]
-    }:
+    if (
+        len(sites) != len(profile["sites"])
+        or not {row["site_id"] for row in samples.values()} <= set(sites)
+        or not set(sites) <= {r["site_id"] for r in by_kind["site"]}
+    ):
         raise ValueError("Dossier profile sites differ from the validated register")
     witnesses: dict[str, list[dict[str, Any]]] = defaultdict(list)
     age_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in historical["source_age_rows"]:
         owner = samples.get(row["sample_id"])
-        if owner is None or any(row[key] != owner[key] for key in owners):
+        if owner is None or any(
+            key in row and row[key] != owner[key] for key in owners
+        ):
             raise ValueError("Dossier age claim differs from its sample owner")
+        if (
+            any(key not in row for key in owners)
+            and row.get("status") != "unresolved_native_chronology_identity"
+        ):
+            raise ValueError("Dossier age claim lacks its source owner")
         if (
             owner["dataset_id"] in age_access["refusals"]
             and row.get("source_age") is not None
         ):
             raise ValueError("Refused chronology cannot supply an age value")
-        age_rows[row["site_id"]].append(row)
+        age_rows[owner["site_id"]].append(
+            {**row, **{key: owner[key] for key in owners}}
+        )
     for row in historical["window_witnesses"]:
         owner = samples.get(row["sample_id"])
         if owner is None or any(row[key] != owner[key] for key in owners):
@@ -73,6 +85,11 @@ def build_dossiers(
             }
         )
     source_sites = {row["site_id"]: row for row in historical["sites"]}
+    context_ids = [row["source_profile_key"] for row in comparison_profiles]
+    if any(not isinstance(key, str) or not key for key in context_ids) or len(
+        set(context_ids)
+    ) != len(context_ids):
+        raise ValueError("Published source profile identity is missing or repeated")
     result = []
     for site in sorted(by_kind["site"], key=lambda item: item["source_site_id"]):
         identity = site["site_id"]
@@ -116,7 +133,7 @@ def build_dossiers(
                     )
                     if allowed
                     else None,
-                    "count_only_samples": sum(
+                    "retained_screen_count_only_samples": sum(
                         row["reader_count_candidate_rows"] > 0
                         and not registered[row["sample_id"]][
                             "owned_comparable_age_claim_ids"
@@ -125,7 +142,7 @@ def build_dossiers(
                     )
                     if allowed and age_allowed
                     else None,
-                    "age_screened_samples": sum(
+                    "retained_screen_age_claim_samples": sum(
                         bool(
                             registered[row["sample_id"]][
                                 "owned_comparable_age_claim_ids"
@@ -139,6 +156,7 @@ def build_dossiers(
                     if age_allowed
                     else ("refused" if age_refusal is not None else "unavailable"),
                     "chronology_source_reason": age_refusal,
+                    "screen_basis": "historical_register_screen_not_current_chronology_selection",
                     "historical_screen_candidates": screen.get("necessary_candidate", 0)
                     if allowed
                     else None,
@@ -174,8 +192,11 @@ def build_dossiers(
                 {
                     "dataset_id": dataset_id,
                     "collection_unit_id": f"neotoma:collection-unit:{row['native_collection_unit_id']}",
+                    "source_profile_key": row["source_profile_key"],
                     "chronology_id": row["native_chronology_id"],
                     "declared_grid_ids": row["declared_grid_ids"],
+                    "literal_panel": row["literal_panel"],
+                    "static_radius_m": row["static_radius_m"],
                     "candidate_radius_associations": row[
                         "all_matching_workbook_radius_associations"
                     ],
@@ -186,12 +207,32 @@ def build_dossiers(
                 }
             )
         site_profile = sites.get(identity)
+        names = site_profile.get("source_site_names", []) if site_profile else []
+        lineage = []
+        for row in lineage_sites or []:
+            if row["neotoma_site_id"] != site["source_site_id"]:
+                continue
+            if f"neotoma:dataset:{row['neotoma_dataset_id']}" not in dataset_ids:
+                raise ValueError("Published lineage has a foreign dataset owner")
+            lineage.append(
+                {
+                    "dataset_id": f"neotoma:dataset:{row['neotoma_dataset_id']}",
+                    "landclim_record_id": row["landclim_record_id"],
+                    "landclim_grid_record_id": row["landclim_grid_record_id"],
+                    "source_record_coordinate_distance_km": row[
+                        "coordinate_distance_km"
+                    ],
+                    "conclusion": row["conclusion"],
+                    "distance_scope": "between_metadata_site_records_not_site_to_grid_center",
+                }
+            )
         result.append(
             {
                 "schema_version": "swedish-site-dossier.v1",
                 "site_id": identity,
                 "native_site_id": site["source_site_id"],
-                "name": site["source_name"],
+                "name": names[0] if names else None,
+                "source_aliases": names,
                 "country_code": site["country_code"],
                 "country_status": site["country_decision_status"],
                 "country_reason": site["country_ambiguity_reason"],
@@ -208,6 +249,7 @@ def build_dossiers(
                 "source_age_claims": age_rows[identity],
                 "historical_source_witnesses": witnesses[identity],
                 "published_model_contexts": contexts,
+                "published_source_lineage": lineage,
                 "cross_scale": {
                     "distance": None,
                     "overlap": None,

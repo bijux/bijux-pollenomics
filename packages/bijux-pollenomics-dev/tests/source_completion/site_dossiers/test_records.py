@@ -96,10 +96,13 @@ def inputs() -> tuple[
     comparisons = [
         {
             "native_dataset_id": 1,
+            "source_profile_key": "example:1",
             "native_site_id": 1,
             "native_collection_unit_id": 1,
             "native_chronology_id": 7,
             "declared_grid_ids": ["830"],
+            "literal_panel": ["literal"],
+            "static_radius_m": 10,
             "all_matching_workbook_radius_associations": [
                 {"metadata_site_name": "example"}
             ],
@@ -138,3 +141,35 @@ def test_foreign_sample_or_model_owner_is_refused() -> None:
     comparisons[0]["native_collection_unit_id"] = 3
     with pytest.raises(ValueError, match="foreign unit"):
         build_dossiers(table, profile, historical, access, comparisons)
+
+
+def test_repeated_published_context_is_refused() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    comparisons.append(deepcopy(comparisons[0]))
+    with pytest.raises(ValueError, match="missing or repeated"):
+        build_dossiers(table, profile, historical, access, comparisons)
+
+
+def test_sampled_site_cannot_lose_its_profile_summary() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    profile["sites"] = profile["sites"][1:]
+    with pytest.raises(ValueError, match="profile sites"):
+        build_dossiers(table, profile, historical, access, comparisons)
+
+
+def test_unresolved_native_chronology_retains_registered_owner() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    historical["source_age_rows"].append(
+        {
+            "sample_id": "neotoma:sample:1",
+            "native_age_ordinal": 0,
+            "status": "unresolved_native_chronology_identity",
+            "source_age": {"chronologyid": None},
+        }
+    )
+    age = build_dossiers(table, profile, historical, access, comparisons)[0][
+        "source_age_claims"
+    ][0]
+    assert age["status"] == "unresolved_native_chronology_identity"
+    assert age["dataset_id"] == "neotoma:dataset:1"
+    assert age["site_id"] == "neotoma:site:1"
