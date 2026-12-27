@@ -63,7 +63,7 @@ def test_atomic_report_receipt_and_deterministic_membership(tmp_path: Path) -> N
     assert second.manifest_sha256 == first.manifest_sha256
 
 
-def test_legacy_child_policy_is_bound_to_verified_contract(tmp_path: Path) -> None:
+def test_explicit_child_policy_is_bound_to_verified_contract(tmp_path: Path) -> None:
     product, checksum = joint_fixture(tmp_path / "fixture")
     report = render_joint_lra_report(
         product, expected_manifest_sha256=checksum, destination=tmp_path / "report"
@@ -74,7 +74,9 @@ def test_legacy_child_policy_is_bound_to_verified_contract(tmp_path: Path) -> No
     for item in band["local_cover_policy_evidence"]:
         source = report.directory / "product" / item["source_member"]
         assert item["source_member_sha256"] == digest(source.read_bytes())
-        assert "analytical_cover_policy" not in json.loads(source.read_bytes())
+        assert (
+            json.loads(source.read_bytes())["analytical_cover_policy"] == "source-raw"
+        )
     with (report.directory / "means.csv").open(newline="") as stream:
         means = list(csv.DictReader(stream))
     assert {r["estimand"] for r in means if r["role"] == "local"} == {"love:source-raw"}
@@ -313,3 +315,18 @@ def test_native_two_bin_product_preserves_complete_and_incomplete_accounting(
         covariance = list(csv.DictReader(stream))
     assert len(covariance) == 16
     assert {row["bin_id"] for row in covariance} == {"target"}
+
+
+def test_joint_estimand_refuses_missing_child_cover_policy() -> None:
+    from bijux_pollenomics.analysis.lra.uncertainty.contracts import canonical
+    from bijux_pollenomics.reporting.lra_products.joint.estimands import bind_estimands
+
+    path = "child/numerical/local_love/result_contract.json"
+    raw = canonical({"method": "analytical", "schema_version": "1.0.0"})
+    projection = {"bins": [{"bin_id": "bin"}], "means": [], "covariance": []}
+    manifest = {
+        "rows": [{"bin_id": "bin", "status": "success", "child": "child"}],
+        "files": {path: digest(raw)},
+    }
+    with pytest.raises(ValueError, match="cover policy"):
+        bind_estimands(projection, manifest, {path: raw})

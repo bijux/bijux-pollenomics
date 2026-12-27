@@ -26,7 +26,7 @@ def bind_estimands(
                     "LOVE contract differs from its retained product identity"
                 )
             contract = json.loads(raw)
-            policy = contract.get("analytical_cover_policy", "source-raw")
+            policy = contract.get("analytical_cover_policy")
             if policy not in {"source-raw", "clip-and-renormalize"}:
                 raise ValueError("Unsupported LOVE cover policy")
             evidence.append(
