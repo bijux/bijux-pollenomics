@@ -10,7 +10,10 @@ import numpy as np
 from bijux_pollenomics_lra.models.configuration import ForwardConfig
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.forward_buffers import capture_forward_array
-from bijux_pollenomics_lra.models.validation import _validate_draw_taxa, finite_number
+from bijux_pollenomics_lra.models.validation import (
+    _validate_draw_taxa,
+    finite_number,
+)
 
 if TYPE_CHECKING:
     from bijux_pollenomics_lra.models.results import PreparedForwardInputs
@@ -50,6 +53,8 @@ def seal_prepared_forward_inputs(self: PreparedForwardInputs) -> None:
             name,
             dimensions=2 if name in {"local_k", "full_k", "ring_bounds_m"} else 1,
             positive=name == "ppe",
+            allow_top_level_labels=name
+            in {"local_k", "full_k", "ppe", "regional_deposition", "regional_cover"},
         )
         for name in names
     ]
@@ -83,7 +88,7 @@ def seal_prepared_forward_inputs(self: PreparedForwardInputs) -> None:
         or self.deposition_units != "relative-kernel-mass"
         or isinstance(wind, (bool, np.bool_))
         or not isinstance(wind, Real)
-        or finite_number(wind, "wind_speed_m_s") != 3.0
+        or wind != 3.0
     ):
         raise ValidationError("Unsupported prepared forward source profile")
     cutoff_input: object = self.regional_cutoff_m
@@ -92,6 +97,8 @@ def seal_prepared_forward_inputs(self: PreparedForwardInputs) -> None:
     cutoff = finite_number(
         cutoff_input, "regional_cutoff_m", minimum=0, strict_minimum=True
     )
+    if cutoff_input != cutoff:
+        raise ValidationError("regional_cutoff_m must be exactly representable")
     if (
         bounds[0, 0] != config.local_basin_diameter_m / 2
         or np.any(bounds[:, 1] <= bounds[:, 0])

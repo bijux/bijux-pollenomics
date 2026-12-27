@@ -6,6 +6,7 @@ from dataclasses import replace
 import pickle
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from bijux_pollenomics_lra.api import ForwardResult, ValidationError, forward_deposition
@@ -177,3 +178,13 @@ def test_checked_profile_accepts_exact_nearest_even_tie() -> None:
     )
     assert result.local_deposition[0] == result.total_deposition[0]
     assert result.pollen_fraction.sum() == pytest.approx(1.0)
+
+
+def test_result_refuses_unbound_taxon_labels() -> None:
+    with pytest.raises(ValidationError, match="unbound"):
+        ForwardResult(
+            pd.Series([0.25, 0.75], index=["first", "second"]),
+            np.array([0.5, 1.0]),
+            np.array([0.5, 2.0]),
+            np.array([1.0, 3.0]),
+        )

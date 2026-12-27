@@ -431,10 +431,12 @@ def test_direct_prepared_inputs_detach_buffers_and_preserve_metadata() -> None:
         ("ring_bounds_m", np.array([[10.0, 30.0], [30.0, 100.0]])),
         ("regional_cutoff_m", 90000.0),
         ("regional_cutoff_m", "100000"),
+        ("regional_cutoff_m", Fraction(100000) + Fraction(1, 2**100)),
         ("distance_weighting", "unsupported"),
         ("geometry_profile", "unsupported"),
         ("kernel_basin_type", "lake"),
         ("wind_speed_m_s", 4.0),
+        ("wind_speed_m_s", Fraction(30000000000000001, 10000000000000000)),
     ],
 )
 def test_direct_prepared_inputs_refuse_incoherent_fields(
@@ -479,3 +481,30 @@ def test_prepared_copy_and_pickle_preserve_immutable_views() -> None:
         view.shape = (view.size,)
         assert result.local_k.shape == (2, 3)
         np.testing.assert_array_equal(result.local_k, prepared.local_k)
+
+
+@pytest.mark.parametrize("field", ["local_k", "full_k"])
+def test_direct_prepared_kernel_refuses_nested_unbound_taxon_labels(field: str) -> None:
+    from dataclasses import replace
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    rows = [
+        pd.Series(row, index=["Pinus", "Betula", "Alnus"])
+        for row in getattr(prepared, field)
+    ]
+    with pytest.raises(ValidationError, match="nested"):
+        replace(prepared, **{field: rows})
+
+
+def test_direct_prepared_accepts_aligned_top_level_taxon_labels() -> None:
+    from dataclasses import replace
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    actual = replace(
+        prepared,
+        local_k=pd.DataFrame(prepared.local_k, columns=prepared.taxa),
+        full_k=pd.DataFrame(prepared.full_k, columns=prepared.taxa),
+        ppe=pd.Series(prepared.ppe, index=prepared.taxa),
+    )
+    np.testing.assert_array_equal(actual.full_k, prepared.full_k)
+    np.testing.assert_array_equal(actual.ppe, prepared.ppe)

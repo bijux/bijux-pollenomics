@@ -12,7 +12,11 @@ from typing import Any, ClassVar, cast
 import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
-from bijux_pollenomics_lra.models.validation import matrix, vector
+from bijux_pollenomics_lra.models.validation import (
+    _reject_nested_taxon_labels,
+    matrix,
+    vector,
+)
 
 
 class ImmutableBufferViews:
@@ -59,9 +63,15 @@ def immutable_float_storage(values: np.ndarray) -> tuple[bytes, tuple[int, ...]]
 
 
 def capture_forward_array(
-    value: object, name: str, *, dimensions: int, positive: bool = False
+    value: object,
+    name: str,
+    *,
+    dimensions: int,
+    positive: bool = False,
+    allow_top_level_labels: bool = False,
 ) -> tuple[np.ndarray, tuple[bytes, tuple[int, ...]]]:
     """Validate and snapshot numeric inputs before cross-component comparison."""
+    _reject_nested_taxon_labels(value, name, allow_top_level=allow_top_level_labels)
     try:
         raw = np.asarray(value)
         if not isinstance(value, np.ndarray) or raw.dtype.kind not in "iuf":
