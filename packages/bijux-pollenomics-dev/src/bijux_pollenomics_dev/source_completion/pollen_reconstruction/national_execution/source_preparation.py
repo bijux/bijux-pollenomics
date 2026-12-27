@@ -183,6 +183,8 @@ def prepare_observations(
     reassesses the named observed-profile purpose in one frozen decision
     context. These permissions do not authorize public release or model fits.
     """
+    records = tuple(reviewer_records)
+    context = dict(reviewer_context or {})
     code_pins = source_owner_pins(repository)
     capture = read_regular_file(settings.capture_receipt, max_bytes=128 * 1024 * 1024)
     frame = read_registered_frame(
@@ -210,9 +212,10 @@ def prepare_observations(
         trusted_capture_sha256=settings.trusted_capture_sha256,
         public_responses=settings.public_responses,
         historical_records=settings.historical_records,
-        reviewer_records=tuple(reviewer_records),
-        reviewer_context=dict(reviewer_context or {}),
+        reviewer_records=records,
+        reviewer_context=context,
         verify_reviewer=verify_reviewer,
+        include_model_rosters=True,
     )
     result = PreparedObservations(
         frame,
