@@ -15,6 +15,7 @@ from ..release_evidence.repository import (
 )
 from .artifacts import artifact_record, derive_artifact_inputs
 from .blockers import blocker_record
+from .comparison import matches_derived_value
 from .gates import derive_gate_results, gate_record
 from .identity import code_commit, dirty_state
 from .reconciliation import derive_reconciliations, reconciliation_record
@@ -78,7 +79,7 @@ def validate_release_evidence_request(
 ) -> None:
     """Reject a request that is not the exact derivation for current inputs."""
     expected = derive_release_evidence_request(repository_root)
-    if dict(request) != expected:
+    if not matches_derived_value(dict(request), expected):
         raise evidence.ReleaseEvidenceError(
             "release-evidence request differs from current product derivation"
         )
