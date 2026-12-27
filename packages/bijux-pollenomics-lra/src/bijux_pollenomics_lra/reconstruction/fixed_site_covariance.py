@@ -10,6 +10,14 @@ import numpy as np
 from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    propagate_block,
+    sum_blocks,
+    validate_block,
+)
 
 PROFILE = "reveals-fixed-site-delta-covariance-v1"
 
@@ -137,7 +145,7 @@ def fixed_site_cover_covariance(
             closure_jacobian[axis, axis] = math.fsum(
                 float(cover[other]) for other in range(len(p)) if other != axis
             )
-    counting = np.zeros_like(cp)
+    counting_block = None
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
         for site_counts, site_factors in zip(n, factors, strict=True):
             site_total = site_counts.sum()
@@ -158,14 +166,24 @@ def fixed_site_cover_covariance(
                 jacobian[vanished] = retried[vanished]
             if not np.isfinite(jacobian).all():
                 raise ValidationError("Fixed-site count derivatives are not finite")
-            counting += jacobian @ count_covariance @ jacobian.T
-        ppe_jacobian = -closure_jacobian * (cover / p)[None, :]
-        if not np.isfinite(ppe_jacobian).all():
-            raise ValidationError("Fixed-site PPE derivatives are not finite")
-        ppe_part = ppe_jacobian @ cp @ ppe_jacobian.T
-        combined = counting + ppe_part
-    if not np.isfinite(combined).all() or np.linalg.eigvalsh(combined).min() < -1e-12:
-        raise ValidationError("Fixed-site propagated covariance is invalid")
+            block = propagate_block(jacobian, count_covariance)
+            counting_block = (
+                sum_blocks((block,))
+                if counting_block is None
+                else sum_blocks((counting_block, block))
+            )
+    if counting_block is None:
+        raise ValidationError("Fixed-site count covariance is unavailable")
+    ppe_jacobian = checked_ppe_jacobian(closure_jacobian, cover, p)
+    ppe_block = propagate_block(ppe_jacobian, cp)
+    combined_block = sum_blocks((counting_block, ppe_block))
+    for block in (counting_block, ppe_block, combined_block):
+        validate_block(block)
+    counting, ppe_part, combined = (
+        counting_block.value,
+        ppe_block.value,
+        combined_block.value,
+    )
     standard_error = np.sqrt(np.maximum(np.diag(combined), 0))
     for value in (cover, counting, ppe_part, combined, standard_error):
         value.setflags(write=False)

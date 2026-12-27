@@ -80,7 +80,9 @@ def test_joint_fixed_refuses_cross_scale_covariance_asymmetry() -> None:
     assert -1e-131 < expected < -1e-132
     from bijux_pollenomics_lra.api import joint_fixed_site_covariance as public_owner
 
-    with pytest.raises(ValidationError, match="covariance is not finite symmetric"):
+    with pytest.raises(
+        ValidationError, match="precision|covariance is not finite symmetric"
+    ):
         public_owner(
             (row,),
             parameter_ids=axis,
@@ -402,14 +404,17 @@ def test_invalid_global_ppe_covariance_refuses(
 
 
 def test_pair_symmetry_check_refuses_underflowing_ratio_under_strict_caller() -> None:
-    from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import (
-        _require_symmetric_covariance,
+    from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+        PropagatedBlock,
+        validate_block,
     )
 
     smallest = np.nextafter(0.0, 1.0)
     matrix = np.array([[1.0, smallest], [1e308, 1.0]])
     with (
         np.errstate(under="raise"),
-        pytest.raises(ValidationError, match="covariance is not finite symmetric"),
+        pytest.raises(ValidationError, match="symmetric"),
     ):
-        _require_symmetric_covariance(matrix)
+        validate_block(
+            PropagatedBlock(matrix, np.zeros_like(matrix), np.zeros_like(matrix))
+        )
