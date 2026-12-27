@@ -14,6 +14,11 @@ def test_constant_state_agrees_despite_different_count_effort() -> None:
     result = compare_synthetic(changing=False)
     assert sum(result["older_counts"]) == 4 * sum(result["younger_counts"])
     assert result["duration_weights"] == [0.5, 0.5]
+    assert result["love_input_age_label"] == 1.0
+    assert (
+        result["window_label_scope"]
+        == "synthetic_external_duration_weights_not_love_input_ages"
+    )
     assert result["count_effort_weights"] == pytest.approx([0.8, 0.2])
     for row in result["rows"]:
         assert row["pooled_taxa"] == pytest.approx(row["averaged_taxa"], abs=1e-12)

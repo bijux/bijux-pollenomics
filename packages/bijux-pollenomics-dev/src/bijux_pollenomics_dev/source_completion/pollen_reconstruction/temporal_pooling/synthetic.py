@@ -114,6 +114,9 @@ def compare_synthetic(
         "status": "computed",
         "synthetic_minimum_counts": minimum_counts,
         "windows_cal_bp_older_first": [[225, 350], [100, 225]],
+        "love_input_age_label": float(local.iloc[0]["age"]),
+        "regional_input_age_label": float(regional.iloc[0]["age"]),
+        "window_label_scope": "synthetic_external_duration_weights_not_love_input_ages",
         "duration_weights": [0.5, 0.5],
         "count_effort_weights": [
             sum(first) / (sum(first) + sum(second)),
