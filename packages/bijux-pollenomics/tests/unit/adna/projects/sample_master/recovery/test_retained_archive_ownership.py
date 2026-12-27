@@ -69,12 +69,23 @@ def test_retained_horse_archive_and_public_roster_are_order_invariant(
 
     with (source / "sample_master.csv").open(encoding="utf-8", newline="") as stream:
         retained = Counter(
-            (row["preferred_sample_label"], row["archive_native_sample_id"])
+            (
+                row["preferred_sample_label"],
+                row["archive_native_sample_id"],
+                row["repo_stable_sample_id"],
+                row["sample_identity_resolution"],
+            )
             for row in csv.DictReader(stream)
         )
     rebuilt = build_project_sample_master_rows(data, project)
     actual = Counter(
-        (row.preferred_sample_label, row.archive_native_sample_id) for row in rebuilt
+        (
+            row.preferred_sample_label,
+            row.archive_native_sample_id,
+            row.repo_stable_sample_id,
+            row.sample_identity_resolution,
+        )
+        for row in rebuilt
     )
     assert len(rebuilt) == sum(retained.values()) == 264
     assert actual == retained
