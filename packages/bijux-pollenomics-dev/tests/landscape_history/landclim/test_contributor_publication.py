@@ -84,3 +84,43 @@ def test_encoder_route_refuses_unavailable_zero_and_nonfinite():
                     seq,
                 )
             )
+
+
+def test_encoder_retains_columns_missing_from_first_row():
+    first = {
+        "grid_id": "1",
+        "younger_bp": 0,
+        "older_bp": 100,
+        "workbook_roster": [],
+        "candidate": [],
+        "unknown": [],
+    }
+    second = {**first, "grid_id": "2", "source_OL_change_pp": 3.0}
+    encoded = _encode_products([first, second])
+    rows = pq.read_table(
+        pa.BufferReader(encoded["contributor-turnover.parquet"])
+    ).to_pylist()
+    assert rows[0]["source_OL_change_pp"] is None
+    assert rows[1]["source_OL_change_pp"] == 3.0
+
+
+def test_source_change_before_receipt_refuses(tmp_path, monkeypatch):
+    import bijux_pollenomics.core.filesystem as filesystem
+
+    original = filesystem.read_regular_file
+    calls = 0
+
+    def changing_read(path, **kwargs):
+        nonlocal calls
+        result = original(path, **kwargs)
+        if path.name == "landclim_ii_site_metadata.xlsx":
+            calls += 1
+            if calls >= 3:
+                return result + b"changed"
+        return result
+
+    monkeypatch.setattr(filesystem, "read_regular_file", changing_read)
+    destination = tmp_path / "changed-source"
+    with pytest.raises(ValueError, match="before receipt"):
+        publish(Path.cwd(), destination)
+    assert not (destination / "receipt.json").exists()

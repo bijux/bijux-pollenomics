@@ -184,12 +184,13 @@ def _encode_products(rows: list[dict[str, Any]]) -> dict[str, bytes]:
     import pyarrow as pa  # type: ignore[import-untyped]
     import pyarrow.parquet as pq  # type: ignore[import-untyped]
 
+    fields = sorted({key for row in rows for key in row})
     serial = [
         {
-            key: json.dumps(value, sort_keys=True, ensure_ascii=False)
-            if isinstance(value, list)
-            else value
-            for key, value in row.items()
+            key: json.dumps(row[key], sort_keys=True, ensure_ascii=False)
+            if isinstance(row.get(key), list)
+            else row.get(key)
+            for key in fields
         }
         for row in rows
     ]
@@ -204,6 +205,7 @@ def _encode_products(rows: list[dict[str, Any]]) -> dict[str, bytes]:
 def publish(repository: Path, destination: Path) -> None:
     """Create a fresh release from captured and rechecked published inputs."""
     from bijux_pollenomics.collection.sources.landclim import publication_rows
+    from bijux_pollenomics.core.filesystem import read_regular_file
     from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 
     from . import records
@@ -244,12 +246,18 @@ def publish(repository: Path, destination: Path) -> None:
         or records.native_sheet is not publication_rows.native_sheet
     ):
         raise ValueError("Runtime source callable differs from its owner")
-    captured = {name: (repository / name).read_bytes() for name in INPUTS}
+    captured = {
+        name: read_regular_file(repository / name, max_bytes=100_000_000)
+        for name in INPUTS
+    }
     sequences = workbook_sequences(captured[WORKBOOK])
     rows = build_rows(captured[GRID], sequences)
     comparisons = validate_sources(captured, rows)
     peers = _encode_products(rows)
-    if any((repository / name).read_bytes() != data for name, data in captured.items()):
+    if any(
+        read_regular_file(repository / name, max_bytes=100_000_000) != data
+        for name, data in captured.items()
+    ):
         raise ValueError("Published source changed during generation")
     if any(
         path.read_bytes() != owners[key] or expected.read_bytes() != owners[key]
@@ -281,12 +289,28 @@ def publish(repository: Path, destination: Path) -> None:
         "participation": "unknown unless independently attested; workbook L/B are availability marks, not model input evidence",
         "outside_workbook_roster": "unknown",
     }
-    peers["receipt.json"] = (
-        json.dumps(receipt, indent=2, sort_keys=True) + "\n"
-    ).encode()
+    receipt_bytes = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode()
     with OwnedTreeWriter(destination, max_bytes=16_000_000, max_files=3) as writer:
         for name, data in peers.items():
             writer.write_bytes(name, data)
+        if any(
+            read_regular_file(repository / name, max_bytes=100_000_000) != data
+            for name, data in captured.items()
+        ):
+            raise ValueError("Published source changed before receipt")
+        if any(
+            path.read_bytes() != owners[key] or expected.read_bytes() != owners[key]
+            for key, (path, expected) in owner_paths.items()
+        ):
+            raise ValueError("Source owner changed before receipt")
+        if (
+            subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=repository, text=True
+            ).strip()
+            != revision
+        ):
+            raise ValueError("Repository revision changed before receipt")
+        writer.write_bytes("receipt.json", receipt_bytes)
 
 
 def main() -> None:
