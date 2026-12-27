@@ -133,7 +133,9 @@ def age_depth_svg(
     return ("\n".join(svg) + "\n").encode("utf-8")
 
 
-def index_html(records: Mapping[str, Any]) -> bytes:
+def index_html(
+    records: Mapping[str, Any], period_rows: Sequence[Mapping[str, Any]] = ()
+) -> bytes:
     """Render a private, navigable source-review index with explicit limits."""
     sites = records["sites"]
     partition = records["screen_partition"]
@@ -147,7 +149,7 @@ def index_html(records: Mapping[str, Any]) -> bytes:
         "<p>Private source evidence only. No scientific chronology has been selected; source ages, varves and radiocarbon-scale values are not automatically calibrated dates. Missing labels are not measured zeros and no original pollen denominator is asserted.</p>",
         f"<p>Historical screen: {summary['sites_before']} sites and {summary['samples_before']} samples before the screen; {summary['candidate_sites']} sites and {len(partition['candidates'])} candidate samples after it. The {len(partition['whole_site_exclusions'])} wholly excluded samples belong to {summary['whole_loss_sites']} sites; {len(partition['partial_site_exclusions'])} further exclusions belong to {summary['partial_loss_sites']} partially retained sites. These are not selected dates.</p>",
         f"<p>No new chronology decision was supplied: zero newly dated samples, zero ambiguous admissible calendar assignments, and {len(partition['whole_site_exclusions'])} source-review samples unresolved. This does not mean source evidence is unambiguous. The historical screen remains unchanged; source-use refusals and unresolved external evidence remain explicit.</p>",
-        '<p><a href="whole-site-recovery.csv">Site recovery table</a> · <a href="sample-evidence.csv">Sample evidence</a> · <a href="source-label-observations.csv">Literal source-label matches</a> · <a href="review.json">Source review data</a> · <a href="manifest.json">Manifest</a></p>',
+        '<p><a href="whole-site-recovery.csv">Site recovery table</a> · <a href="period-gains.csv">Period gains</a> · <a href="sample-evidence.csv">Sample evidence</a> · <a href="source-label-observations.csv">Literal source-label matches</a> · <a href="review.json">Source review data</a> · <a href="manifest.json">Manifest</a></p>',
         '<div class="scroll"><table><thead><tr><th>Source site</th><th>Samples</th><th>Literal label matches</th><th>Source review</th><th>Age-depth panel</th></tr></thead><tbody>',
     ]
     for site in sites:
@@ -198,5 +200,18 @@ def index_html(records: Mapping[str, Any]) -> bytes:
         parts.append(
             f'<tr><td>{escape(names)}<br><small>{escape(identity)}</small></td><td>{site["sample_count"]}</td><td>{label}</td><td>{"<br>".join(notes)}</td><td><a href="sites/{escape(suffix, quote=True)}/age-depth.svg">Source age-depth</a></td></tr>'
         )
-    parts.append("</tbody></table></div></body></html>")
+    parts.append("</tbody></table></div>")
+    if period_rows:
+        parts.append(
+            "<h2>Demonstrated gains by source period</h2><p>Zero newly moved sites and levels describe this review only, not historical absence or an upper bound on future recovery. All listed source sites remain calendar-unresolved. A site with any chronology refusal is counted once in the refusal group; all other sites are in the no-refusal group.</p>"
+        )
+        parts.append(
+            '<div class="scroll"><table><thead><tr><th>Source period</th><th>New sites</th><th>New levels</th><th>Unresolved sites</th><th>Sites with any chronology refusal</th><th>Sites without chronology refusal</th><th>Unresolved levels</th></tr></thead><tbody>'
+        )
+        for row in period_rows:
+            parts.append(
+                f"<tr><td>{escape(str(row['period']))}</td><td>{row['newly_moved_sites']}</td><td>{row['newly_dated_levels']}</td><td>{row['unresolved_sites']}</td><td>{row['sites_with_any_chronology_refusal']}</td><td>{row['sites_without_chronology_refusal']}</td><td>{row['unresolved_levels']}</td></tr>"
+            )
+        parts.append("</tbody></table></div>")
+    parts.append("</body></html>")
     return ("\n".join(parts) + "\n").encode("utf-8")

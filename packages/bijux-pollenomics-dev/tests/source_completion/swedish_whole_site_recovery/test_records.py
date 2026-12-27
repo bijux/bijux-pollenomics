@@ -209,6 +209,28 @@ def test_actual_product_renderer_exposes_private_limits_and_readable_tables() ->
         csv.DictReader(StringIO(peers["source-label-observations.csv"].decode()))
     )
     assert len(site_rows) == 1 and len(sample_rows) == 2 and len(labels) == 1
+    periods = list(csv.DictReader(StringIO(peers["period-gains.csv"].decode())))
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.planning import (
+        source_windows,
+    )
+
+    assert [row["period"] for row in periods] == list(source_windows())
+    assert all(
+        row["unit"] == "years BP"
+        and row["newly_moved_sites"] == "0"
+        and row["newly_dated_levels"] == "0"
+        for row in periods
+    )
+    assert all(
+        row["unresolved_sites"] == "1"
+        and row["sites_with_any_chronology_refusal"] == "1"
+        and row["sites_without_chronology_refusal"] == "0"
+        and row["unresolved_levels"] == "2"
+        and row["levels_with_chronology_refusal"] == "1"
+        and row["levels_without_chronology_refusal"] == "1"
+        for row in periods
+    )
+    assert b"not historical absence or an upper bound" in peers["index.html"]
     assert site_rows[0]["source_label_match_count"] == ""
     assert site_rows[0]["screen_candidates_before"] == "0"
     assert site_rows[0]["screen_candidates_after"] == "0"
@@ -370,6 +392,35 @@ def test_private_publisher_readback_and_corruption(
         read_review(output)
     review_path.write_bytes(original_review)
     manifest_path.write_bytes(original_manifest)
+    import csv
+    from io import StringIO
+
+    period_path = output / "period-gains.csv"
+    original_periods = period_path.read_bytes()
+    parsed = list(csv.DictReader(StringIO(original_periods.decode())))
+    for mutation in ("missing", "duplicate", "bound"):
+        rows = deepcopy(parsed)
+        if mutation == "missing":
+            rows.pop()
+        elif mutation == "duplicate":
+            rows[-1] = dict(rows[0])
+        else:
+            rows[0]["older_bp"] = str(int(rows[0]["older_bp"]) + 1)
+        text = StringIO(newline="")
+        writer = csv.DictWriter(text, fieldnames=list(parsed[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        changed = text.getvalue().encode()
+        period_path.write_bytes(changed)
+        manifest = json.loads(original_manifest)
+        manifest["product_sha256"]["period-gains.csv"] = hashlib.sha256(
+            changed
+        ).hexdigest()
+        manifest_path.write_text(json.dumps(manifest))
+        with pytest.raises(ValueError, match="differ from their retained review"):
+            read_review(output)
+        period_path.write_bytes(original_periods)
+        manifest_path.write_bytes(original_manifest)
     for filename, old, new in (
         ("sample-evidence.csv", b"not_supplied", b"approved"),
         ("whole-site-recovery.csv", b"not_supplied", b"approved"),
@@ -491,3 +542,30 @@ def test_reviewed_scope_and_priority_are_bound_to_search_owner() -> None:
         result["samples"][1]["reviewed_depth_scope"]
         == "source_note_unavailable_or_changed"
     )
+
+
+def test_period_design_refuses_missing_duplicate_changed_bounds_and_refused_raw(
+    monkeypatch: Any,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution import (
+        planning,
+    )
+    from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery import (
+        periods,
+    )
+
+    review, searches = _fixture()
+    records = build_records(review, searches)
+    labels = planning.source_windows()
+    for changed in (
+        labels[:-1],
+        labels[:-1] + (labels[0],),
+        ("1-100 BP",) + labels[1:],
+    ):
+        with monkeypatch.context() as context:
+            context.setattr(planning, "source_windows", lambda changed=changed: changed)
+            with pytest.raises(ValueError, match="design differs"):
+                periods.period_gains(records)
+    records["samples"][0]["source_age_claims"] = [{"source_age_value": 1}]
+    with pytest.raises(ValueError, match="Refused chronology exposes source fields"):
+        periods.period_gains(records)

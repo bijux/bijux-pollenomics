@@ -52,6 +52,14 @@ selected chronologies. The review records each site's finite public-metadata
 search and unresolved core linkage. Missing search results are not proof that
 no other evidence exists, and a source lead is not a permission grant.
 
+The private `period-gains.csv` and index enumerate the maintained published
+source-window design with its literal bounds and units. Each reports the
+new sites and levels demonstrated by this review, alongside unresolved support
+and separate chronology-refusal counts. A site with any refused chronology is
+counted once in that refusal category. Zero demonstrated gain does not assert
+historical absence or bound future recovery, and the period labels do not
+assign an unresolved sample to a calendar window.
+
 The private tables and age-depth panels retain authorized native values and
 units, source-model notes and unassessed depth support. A position inside a
 source-noted range is not an approved chronology. Repeated reported depths

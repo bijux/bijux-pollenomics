@@ -20,6 +20,7 @@ from ...ci.report_rebuild.artifact_paths import require_absent_artifact_output
 from ...ci.report_rebuild.contracts import ReportRebuildError
 from ..swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
 from .chronology import require_independent_radiocarbon_control, varve_anchor_scenario
+from .periods import period_design_digest, period_gains
 from .records import build_records
 from .render import age_depth_svg, index_html
 from .source import SourceReview, capture_source_review
@@ -214,14 +215,32 @@ def build_products(records: dict[str, Any]) -> dict[str, bytes]:
         "source_variable_id",
         "numeric_status",
     )
+    period_rows = period_gains(records)
+    period_fields = (
+        "period",
+        "younger_bp",
+        "older_bp",
+        "unit",
+        "boundary_convention",
+        "newly_moved_sites",
+        "newly_dated_levels",
+        "unresolved_sites",
+        "sites_with_any_chronology_refusal",
+        "sites_without_chronology_refusal",
+        "unresolved_levels",
+        "levels_with_chronology_refusal",
+        "levels_without_chronology_refusal",
+        "interpretation",
+    )
     peers = {
+        "period-gains.csv": _csv(period_rows, period_fields),
         "whole-site-recovery.csv": _csv(site_rows, site_fields),
         "sample-evidence.csv": _csv(sample_rows, sample_fields),
         "source-label-observations.csv": _csv(label_rows, label_fields),
         "screen-partition.json": _json(records["screen_partition"]),
         "review.json": _json(records),
         "scenario-controls.json": _json(_scenario_controls()),
-        "index.html": index_html(records),
+        "index.html": index_html(records, period_rows),
     }
     for site in sites:
         identity = site["site_id"].removeprefix("neotoma:site:")
@@ -244,11 +263,13 @@ def _owner_snapshot(repository: Path) -> dict[str, str]:
                 "render",
                 "publication",
                 "reader",
+                "periods",
             )
         ),
         *(
             own + name
             for name in (
+                "pollen_reconstruction/national_execution/planning.py",
                 "pollen_count_balance/source.py",
                 "pollen_count_balance/access.py",
                 "pollen_count_balance/licensed_native.py",
@@ -261,6 +282,8 @@ def _owner_snapshot(repository: Path) -> dict[str, str]:
                 "swedish_source_use/purposes.py",
             )
         ),
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/catalog.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/published_inventory/reading.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/source_evidence.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/chronology.py",
     ]
@@ -339,6 +362,8 @@ def _publish_captured(
             for key, value in review.chronologies.items()
         },
         "screen_summary": records["screen_summary"],
+        "period_design_sha256": period_design_digest(),
+        "period_design_scope": "Maintained source-window labels and parsed bounds; not a chronology selection or source authentication.",
         "rights": "Private scoped source review only; external candidate contents and public redistribution are not authorized by this receipt.",
         "scientific_admission": "not established; no chronology selection supplied",
         "product_sha256": {name: _digest(value) for name, value in peers.items()},

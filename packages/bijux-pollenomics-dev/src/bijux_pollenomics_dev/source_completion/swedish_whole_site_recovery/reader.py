@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ..swedish_source_use.neotoma_json import decode_neotoma_source
+from .periods import period_design_digest
 
 
 def _private_file(path: Path, *, maximum: int = 128 * 1024 * 1024) -> bytes:
@@ -42,6 +43,8 @@ def read_review(root: Path) -> dict[str, Any]:
     manifest = decode_neotoma_source(_private_file(root / "manifest.json"))
     if manifest.get("schema_version") != "swedish-whole-site-recovery.v1":
         raise ValueError("Recovery manifest schema is unavailable")
+    if manifest.get("period_design_sha256") != period_design_digest():
+        raise ValueError("Recovery period design differs from its maintained source")
     expected = manifest.get("product_sha256")
     if not isinstance(expected, dict):
         raise ValueError("Recovery manifest peer inventory is unavailable")
@@ -74,6 +77,7 @@ def read_review(root: Path) -> dict[str, Any]:
         raise ValueError("Recovery directory differs from its peer inventory")
     fixed = {
         "whole-site-recovery.csv",
+        "period-gains.csv",
         "sample-evidence.csv",
         "source-label-observations.csv",
         "screen-partition.json",
@@ -322,6 +326,7 @@ def read_review(root: Path) -> dict[str, Any]:
             raise ValueError("Recovery source depth-scope partition differs")
     expected_peers = {
         "whole-site-recovery.csv",
+        "period-gains.csv",
         "sample-evidence.csv",
         "source-label-observations.csv",
         "screen-partition.json",
