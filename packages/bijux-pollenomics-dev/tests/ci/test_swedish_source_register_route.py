@@ -206,6 +206,8 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py",
         "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py",
         "reports/science/swedish-landscape-results/README.md",
+        "docs/report/pollen-reconstruction/README.md",
+        "docs/report/pollen-reconstruction/swedish-depositional-context/README.md",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py",
     ):
         assert any(fnmatchcase(path, pattern) for pattern in paths)
