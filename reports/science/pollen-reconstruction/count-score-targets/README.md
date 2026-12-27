@@ -35,6 +35,7 @@ python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.count_sc
 cmp artifacts/pollen-count-score-targets.json reports/science/pollen-reconstruction/count-score-targets/report.json
 ```
 
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

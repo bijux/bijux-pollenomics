@@ -19,6 +19,7 @@ PYTHONPATH=packages/bijux-pollenomics-dev/src python -m \
 
 Set `CHECKER` to the executable's absolute path. The producer refuses an existing output directory and verifies the proposed witnesses before writing. Floating-point proposal choices can vary by numerical environment; the integer validation and scientific conclusions apply to the checked witnesses, not necessarily byte-identical regenerated certificates.
 
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

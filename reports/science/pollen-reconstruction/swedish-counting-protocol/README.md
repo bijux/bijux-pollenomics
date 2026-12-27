@@ -22,6 +22,7 @@ The new output directory must not exist. `dataset-protocols.csv` and `sample-pro
 
 The original counting sheets, supplementary scan scopes and compatible matched cereal endpoint cohort remain necessary for an empirical comparison. Unknown or unreported cereal observations are not measured zeroes. The source-accounting denominator constraints are owned by the [pollen count balance](../../../../docs/report/source-relations/neotoma/swedish-count-balance/README.md); candidate count totals are not an authenticated investigator pollen sum.
 
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

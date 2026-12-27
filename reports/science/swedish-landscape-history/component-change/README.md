@@ -130,6 +130,7 @@ That refusal is explicit in the machine record. The eight-cell strict rounding
 record and the 44-row physical-feasibility inventory retain their different
 stated domains; neither substitutes for these missing scientific quantities.
 
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

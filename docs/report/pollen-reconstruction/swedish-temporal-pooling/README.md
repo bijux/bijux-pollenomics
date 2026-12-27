@@ -59,3 +59,31 @@ reviewer-decision input and is suitable only when no applicable reviewer
 decisions exist. Where decisions exist, use the programmatic source-use boundary
 with its verifier before calculation. Source identity and a clean checkout do
 not establish original acquisition or scientific admission.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** Under the declared synthetic inputs, pooling counts before LOVE and averaging separate results agree for constant composition and differ in the stated changing-composition control.
+
+**Unsupported claim.** The synthetic example does not establish a real Swedish open-land definition, a qualified chronology, a pooled observation or field validation.
+
+**Actual verification performed.** The private producer records scoped source-use decisions and identities and evaluates the declared synthetic pooling comparison and source-window dispositions.
+
+**Remaining input or review.** Approved chronology, compatible pooled counts, denominator, regional input and shared LOVE parameters are not supplied. Resolver: chronology, source and model reviewers. Reopen when: those inputs are qualified for a common target and temporal support.
+
+**Cause category.** data|model assumptions|comparability
+
+**Consequence.** Source points and permissions cannot be converted into selected ages, zero observations or approved reconstruction inputs.
+
+**Precise next acceptance route.** Qualify the shared physical target, source taxonomy, chronology, count support and common regional and local model parameters before comparing real pooled estimates.
+
+**Negative or refused result.** Supplied site-windows remain not assessed for pooled reconstruction; unsupported chronology and insufficient synthetic counts refuse calculation.
+
+**Matched denominator.** The retained frame contains 98 assigned Swedish sites and 5,764 samples, with 162 country-unassigned samples separate; the roster uses 25 declared windows.
+
+Retained evidence: [private producer](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/publication.py), [observed source profiles](../swedish-observed-site-profiles/README.md), [count balance](../../source-relations/neotoma/swedish-count-balance/README.md).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

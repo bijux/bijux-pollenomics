@@ -32,6 +32,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src \
 
 The producer verifies the pinned product manifest and the request, factor and result identities before comparing exact represented fractions. It refuses negative, noninteger, excessive or total-panel removals. To strengthen the scientific interpretation, identify the physical BUS core and its basin and dated inflow history, establish age support and quantify taxon-specific waterborne contributions on the same support. Until then this is a conditional sensitivity analysis, not a source-qualified water-transport attribution.
 
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
