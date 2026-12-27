@@ -1,0 +1,13 @@
+{
+  "font_family": "DejaVu Sans",
+  "source_distribution": "matplotlib",
+  "source_distribution_version": "3.11.2",
+  "distribution_member": "matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf",
+  "font_modified": false,
+  "font_sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+  "license_member": "LICENSE_DEJAVU",
+  "license_sha256": "a6ed0d41ebee3ca53d22f4d55be20d64291a4f5fa8e303468839993343a830eb",
+  "scope": "Unmodified permissively licensed font resource only; no Matplotlib or Pillow runtime dependency.",
+  "license_source_sha256": "d75938dec098f06f0ac3c00853065d94f020be1c3c62ef1dc2975ba15b4d9b0e",
+  "license_whitespace_normalized": true
+}

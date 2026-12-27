@@ -31,6 +31,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_public.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/observed_profiles/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/site_dossiers/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/site_plates/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/national_execution/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/**'
       - 'packages/bijux-pollenomics/tests/unit/analysis/lra/completeness/**'
@@ -73,8 +74,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --no-default-groups --python 3.11
+          uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --extra site-plates --no-default-groups --python 3.11
           uv run --no-sync python -c 'import pyarrow'
+          uv run --no-sync python -c 'import pypdf'
+          export SITE_PLATE_BROWSER="$(command -v google-chrome || command -v chromium)"
+          test -x "$SITE_PLATE_BROWSER"
+          "$SITE_PLATE_BROWSER" --version
           uv run --no-sync python -m bijux_pollenomics_dev.docs.report_portal_check --repository "$PWD"
           uv run --no-sync python -m bijux_pollenomics_dev.landscape_history.landclim.precision_catalog --repository "$PWD" --output reports/science/swedish-landscape-results/precision-inventory.json --verify
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/test_report_portal_check.py --basetemp=artifacts/report-portal-tests
@@ -88,6 +93,7 @@ jobs:
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_recent_ages packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_chronology.py packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_public.py --basetemp=artifacts/swedish-recent-age-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/observed_profiles --basetemp=artifacts/observed-profile-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/site_dossiers --basetemp=artifacts/site-dossier-tests
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/site_plates --basetemp=artifacts/site-plate-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/national_execution packages/bijux-pollenomics/tests/unit/analysis/lra/completeness --basetemp=artifacts/national-execution-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_dating_control_*.py --basetemp=artifacts/dating-control-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/neotoma/cereal_laboratory --basetemp=artifacts/cereal-laboratory-tests

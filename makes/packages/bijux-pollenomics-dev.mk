@@ -22,8 +22,10 @@ CODESPELL = $(VENV_PYTHON) -m codespell_lib --ignore-words-list=ists,dokument,co
 SKIP_MYPY := 0
 PACKAGE_ALL_TARGETS := clean install test lint quality security build sbom
 
+# Preserve the distribution-owned notices for bundled presentation resources.
 sync-license-assets-package:
-	@for file_name in LICENSE NOTICE; do \
+	@test -f "$(PROJECT_DIR)/NOTICE" && test ! -L "$(PROJECT_DIR)/NOTICE"
+	@for file_name in LICENSE; do \
 	  target_path="$(PROJECT_DIR)/$$file_name"; \
 	  source_path="$(MONOREPO_ROOT)/$$file_name"; \
 	  if [ -f "$$target_path" ] && [ ! -L "$$target_path" ] && cmp -s "$$source_path" "$$target_path"; then \

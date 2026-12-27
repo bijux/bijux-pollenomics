@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2367](https://github.com/bijux/bijux-pollenomics/pull/2367) — private source observation plates
+
+- Advance [#2163](https://github.com/bijux/bijux-pollenomics/issues/2163) with row-linked vector PDF/SVG plates, companion CSV and accessible tables for the frozen 101-site source frame (98 Sweden-assigned, three unassigned).
+- Preserve private source-use boundaries and unavailable scientific panels; complete measured/modelled-site and human review criteria remain open.
+
 ### [#2366](https://github.com/bijux/bijux-pollenomics/pull/2366) — immutable forward results and validated preparation
 
 - Address [#1929](https://github.com/bijux/bijux-pollenomics/issues/1929) with immutable numerical backing, fresh array views and direct-constructor checks for source axes, geometry, profiles and component coherence.

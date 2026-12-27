@@ -32,6 +32,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Swedish temporal-pooling comparison](../../../docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md), with synthetic controls and unassessed source windows.
 - [Swedish native-depth observations](../../../docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md), retaining missing and unresolved source distinctions.
 - [Swedish registered-source execution](../../../docs/report/pollen-reconstruction/swedish-national-execution/README.md), with complete source-owner/request accounting, private native-depth products and explicit unavailable scientific requests.
+- [Early Swedish source observation plates](../../../docs/report/pollen-reconstruction/swedish-site-plates/README.md), a private presentation account with unavailable reconstruction panels, not an additional numerical result class.
 - [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
 
 The [precision review inventory](precision-inventory.json) accounts for every

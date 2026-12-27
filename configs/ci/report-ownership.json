@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2293,
-  "paths_sha256": "09642ef5a781eedfb408570d507ee25c4f6d56b1e6f32adb5c94fa32cb13060a",
+  "path_count": 2294,
+  "paths_sha256": "621a560aeed9fe3abbb999dfaba6672b56e8283bb81913321601af51442d619b",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53577,6 +53577,34 @@
       ],
       "producer_inputs": [],
       "verification": "Maintain the registered-source execution account against the independently reconciled native/register owners, fresh per-source decisions, native-depth products and exact request conservation. Checkpoints, source chronology occurrences and engineering completion do not establish scientific admission, a national fitted model, physical-core independence, a second source edition or public-release authority."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-site-plates/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-site-plates/README.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/publication.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/render.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/__init__.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/accessibility.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/custody.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/font.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/layout.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/printing.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/products.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/records.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/runtime_files.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/svg.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_json.py"
+      ],
+      "producer_inputs": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/DejaVuSans.ttf",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/LICENSE_DEJAVU",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/source.json"
+      ],
+      "verification": "Maintain the early private observation-plate account against fresh scoped source authorities and independently checked PDF/SVG/CSV/table peers. Native depth and source-age claims do not establish selected chronology, fitted models, a fully measured site, public data permission or human comprehension/accessibility certification."
     }
   ]
 }

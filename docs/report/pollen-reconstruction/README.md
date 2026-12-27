@@ -42,6 +42,8 @@ The [Swedish site dossiers and native-depth profile route](swedish-observed-site
 
 The [Swedish registered-source execution account](swedish-national-execution/README.md) documents the full registered native-depth run, independent request accounting and source-qualified resume, with unavailable model requests retained.
 
+[Early Swedish observation plates](swedish-site-plates/README.md) add private row-linked vector PDF/SVG and accessible source tables. They retain native depth and conditional source ages, with approved chronology and reconstruction panels unavailable.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
