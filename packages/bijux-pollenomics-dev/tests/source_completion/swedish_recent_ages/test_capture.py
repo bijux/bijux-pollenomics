@@ -1,7 +1,9 @@
 """Capture refuses missing authority and source/screen owner mutations."""
 
 from copy import deepcopy
+import csv
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,12 +19,20 @@ from bijux_pollenomics_dev.source_completion.swedish_recent_ages import capture
 from bijux_pollenomics_dev.source_completion.swedish_recent_ages.authorized_claims import (
     reconcile_authorized_claims,
 )
+from bijux_pollenomics_dev.source_completion.swedish_recent_ages.products import (
+    recent_extension_csv,
+)
 
 
+@pytest.mark.parametrize("point_kind", ["signed", "null", "omitted"])
 def test_capture_requires_all_scoped_sources_before_review(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, point_kind: str
 ) -> None:
-    age = {"age": -7.4, "agetype": "Calibrated radiocarbon years BP"}
+    age: dict[str, Any] = {"age": -7.4, "agetype": "Calibrated radiocarbon years BP"}
+    if point_kind != "signed":
+        age.update(age=None, ageyounger=-20, ageolder=40)
+        if point_kind == "omitted":
+            age.pop("age")
     owner = {
         "site_id": "neotoma:site:1",
         "collection_unit_id": "neotoma:collection-unit:2",
@@ -119,7 +129,50 @@ def test_capture_requires_all_scoped_sources_before_review(
     account = capture.capture_signed_frame(
         tmp_path, tmp_path, path, sha256(screen_bytes).hexdigest(), **args
     )
-    assert account["review"]["sample_routes"] == {"refused:negative_source_point": 1}
+    expected_route = (
+        "negative_source_point"
+        if point_kind == "signed"
+        else "unresolved_source_interval"
+    )
+    assert account["review"]["sample_routes"] == {f"refused:{expected_route}": 1}
+    record = account["review"]["samples"][0]["claims"][0]
+    if point_kind != "signed":
+        assert record["point_bp"] is None
+        assert record["point_window"]["point_window"] == "unresolved"
+        assert (
+            record["collection_year_relation"]["relation"] == "source_point_unavailable"
+        )
+        assert (
+            record["collection_year_relation"]["source_calendar_year_approximate"]
+            is None
+        )
+    if point_kind != "signed":
+        rendered = list(
+            csv.DictReader(StringIO(recent_extension_csv(account["review"]).decode()))
+        )
+        assert len(rendered) == 1
+        assert rendered[0]["point_bp"] == ""
+        assert rendered[0]["chronology_id"] == ""
+        assert rendered[0]["scientific_admission"] == "not_admitted"
+        assert (rendered[0]["younger_bp"], rendered[0]["older_bp"]) == ("-20", "40")
+        assert rendered[0]["route"] == "unresolved_source_interval"
+        assert rendered[0]["point_window"] == "unresolved"
+        assert rendered[0]["collection_year_relation"] == "source_point_unavailable"
+        for change in ("classification", "bounds", "point_window", "calendar_year"):
+            tampered = deepcopy(account["review"])
+            changed = tampered["samples"][0]["claims"][0]
+            if change == "classification":
+                changed["classification"] = "negative_source_point"
+            elif change == "bounds":
+                changed["younger_bp"] = 0
+            elif change == "point_window":
+                changed["point_window"]["point_window"] = "0_to_100_bp"
+            else:
+                changed["collection_year_relation"][
+                    "source_calendar_year_approximate"
+                ] = "1950"
+            with pytest.raises(ValueError, match="source point"):
+                recent_extension_csv(tampered)
     assert "native_age_presence" not in account
     with_presence = capture.capture_signed_frame(
         tmp_path,
