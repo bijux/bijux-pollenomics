@@ -785,7 +785,7 @@
       "precision_sources": [
         {
           "path": "reports/science/swedish-landscape-history/atlas/README.md",
-          "sha256": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146"
+          "sha256": "a6a1c9d905332b896328741befbc407cd3b686943dfc2b7dce9d4b523c7a0a23"
         }
       ],
       "result_class": "modeled grid and site atlas",
@@ -1046,7 +1046,7 @@
       "precision_sources": [
         {
           "path": "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md",
-          "sha256": "e2284f3027fd5e87ce72d22c79851c59f5eed7fa399859282ed2c810a8cc0ed7"
+          "sha256": "c9370ab91cfc53654014edf0d95d9b0ec324ac0b6fe120c13f2135afac49b1e1"
         }
       ],
       "result_class": "native-depth observed pollen and conditional historical endpoint accounting",
@@ -1132,7 +1132,7 @@
   "schema": "swedish-result-precision-catalog.v1",
   "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
   "source_sha256": {
-    "docs/report/pollen-reconstruction/README.md": "825fdd95450c087db7c450330d7b316e230167d5bbbcb3471c526e969f16488b",
+    "docs/report/pollen-reconstruction/README.md": "4ddc87d9b36b5c49e8366bf27c47ce18383956baf6db27721080d466b2e1a7d8",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
     "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
     "docs/report/pollen-reconstruction/swedish-conditional-love/report.json": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60",
@@ -1156,7 +1156,7 @@
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/physical-factor-qualification.json": "dfc8c695279e1887cb532aec677198dd479934853c8a7dce6f6a5b92a30a51c1",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/published-model-comparison.json": "9fd22af053f8bca83ca4a39e435a8603f303a6b0372301c42d6348e921137aed",
     "docs/report/pollen-reconstruction/swedish-observed-lake-panels/report.json": "a68d112c80202cb2b97245434a2cfe01af8f8f71733141f54768c711388ff7c2",
-    "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md": "e2284f3027fd5e87ce72d22c79851c59f5eed7fa399859282ed2c810a8cc0ed7",
+    "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md": "c9370ab91cfc53654014edf0d95d9b0ec324ac0b6fe120c13f2135afac49b1e1",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/README.md": "3aac88bc07e29bac5d29e902d5593c6ee75cfb356776a57d2dab91ebd85571fc",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-physical-response-review.json": "123de5038343c22bcf02c25a3b69160755d0c3c563cc4705e10db9630323147e",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-source-mask-review.json": "19b4cf2bd6bc11de2835680a61d0d35200adc4cdd81e11d21f36f2fc73be9389",
@@ -1190,7 +1190,7 @@
     "reports/science/swedish-landscape-history/agricultural-indicators/independent-check.json": "d60ce53fdbc446e42d542ec0a556f7e33e6eefe17ac38832f20ffbb20f6beedb",
     "reports/science/swedish-landscape-history/agricultural-indicators/protocol.json": "f7d9d922db099e448ddbf4b811574de1001624e94fe2acf24c88872b668e72d1",
     "reports/science/swedish-landscape-history/agricultural-indicators/result.json": "f82587070911fba2fd70e896d4a9b484da406e25e1063841f63577acd6956543",
-    "reports/science/swedish-landscape-history/atlas/README.md": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146",
+    "reports/science/swedish-landscape-history/atlas/README.md": "a6a1c9d905332b896328741befbc407cd3b686943dfc2b7dce9d4b523c7a0a23",
     "reports/science/swedish-landscape-history/cell-histories/README.md": "8233998a8a4450512a2616f3738e7425fbacc71d6fc25516b5d81212f4dc1f2e",
     "reports/science/swedish-landscape-history/component-change/README.md": "fc8bd4e925087e88ddd3fddf679762855d451edcd5bab46e966c3bf28ed3d48b",
     "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
