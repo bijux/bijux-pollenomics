@@ -168,3 +168,30 @@ def test_local_operator_route_runs_source_and_reference_controls() -> None:
     ]
     assert len(controls) == 1
     assert "--basetemp=artifacts/local-operator-comparison-tests" in controls[0]
+
+
+def test_temporal_pooling_route_executes_scientific_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    tests = "packages/bijux-pollenomics-dev/tests/source_completion/temporal_pooling"
+    for name in (
+        "test_synthetic.py",
+        "test_support.py",
+        "test_eligibility.py",
+        "test_publication.py",
+    ):
+        assert any(fnmatchcase(f"{tests}/{name}", pattern) for pattern in paths)
+    assert any(
+        fnmatchcase(
+            "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py", pattern
+        )
+        for pattern in paths
+    )
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and tests in line
+    ]
+    assert len(controls) == 1
+    assert "--basetemp=artifacts/temporal-pooling-tests" in controls[0]
