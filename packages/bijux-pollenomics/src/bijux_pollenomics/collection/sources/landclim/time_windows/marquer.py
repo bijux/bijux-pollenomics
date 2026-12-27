@@ -23,7 +23,12 @@ def _marquer_numeric_values(headers: list[str], row: list[str]) -> dict[str, flo
         token = clean_optional_text(row[index])
         if not variable or token in {"", "No data"}:
             continue
-        value = parse_float(token)
+        try:
+            value = parse_float(token)
+        except ValueError as error:
+            raise ValueError(
+                f"Marquer workbook invalid numeric token for {row[0]}: {variable}"
+            ) from error
         if value is None or not math.isfinite(value):
             raise ValueError(
                 f"Marquer workbook invalid numeric token for {row[0]}: {variable}"

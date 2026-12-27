@@ -291,6 +291,7 @@ def test_source_reports_actual_native_row_for_gapped_sheet(tmp_path: Path) -> No
             content = source.read(member)
             if member.filename == "xl/worksheets/sheet1.xml":
                 content = content.replace(b'<row r="3">', b'<row r="7">')
+                content = re.sub(rb'(<c r="[A-Z]+)3(")', rb"\g<1>7\2", content)
             output.writestr(member, content)
     with pytest.raises(ValueError, match=r"meanLC.*row 7.*fixture-a"):
         capture_landclim_i_workbook(path)

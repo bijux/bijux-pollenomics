@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2354](https://github.com/bijux/bijux-pollenomics/pull/2354) — LandClim coordinate and source-value qualification
+
+- Address [#2326](https://github.com/bijux/bijux-pollenomics/issues/2326) by preserving signed coordinate conventions, supporting fractional seconds and refusing malformed or nonfinite source values with contextual diagnostics.
+- Preserve unknown review counts and genuine references, and exercise actual site, grid and review consumers alongside the unchanged retained-workbook coordinates.
+
 ### [#2353](https://github.com/bijux/bijux-pollenomics/pull/2353) — exact finite Neotoma source numbers
 
 - Address [#2321](https://github.com/bijux/bijux-pollenomics/issues/2321) with a shared exact finite JSON codec across retained/public correspondence, preserving original source bytes and permissions.
