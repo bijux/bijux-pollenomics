@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2374](https://github.com/bijux/bijux-pollenomics/pull/2374) — optimization-safe scientific replay acceptance
+
+- Address [#2342](https://github.com/bijux/bijux-pollenomics/issues/2342) with explicit counting and Swedish transfer acceptance gates at the original tolerances, preserving numerical refusals and output nonreplacement.
+- Verify exact historical source members and run disjoint counting/transfer CI lanes with five-minute limits, preserving algorithms, source-use policy and historical evidence.
+
 ### [#2373](https://github.com/bijux/bijux-pollenomics/pull/2373) — finite typed LRA auxiliary values
 
 - Address [#2340](https://github.com/bijux/bijux-pollenomics/issues/2340) with finite supported JSON values, raw optimizer-vector admission and one captured multisite diagnostic byte sequence.
