@@ -10,6 +10,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.forward_buffers import (
+    ImmutableBufferViews,
+    immutable_float_storage,
+)
+from bijux_pollenomics_lra.models.validation import vector
 from bijux_pollenomics_lra.optimization.solver import OptimizationResult
 from bijux_pollenomics_lra.provenance.manifest import RunManifest
 
@@ -129,14 +135,59 @@ class LRASeriesResult:
 
 
 @dataclass(frozen=True, slots=True)
-class ForwardResult:
+class ForwardResult(ImmutableBufferViews):
     """Pollen prediction and inspectable unnormalized deposition contributions."""
+
+    _buffer_fields = frozenset(
+        (
+            "pollen_fraction",
+            "local_deposition",
+            "regional_deposition",
+            "total_deposition",
+        )
+    )
 
     pollen_fraction: np.ndarray
     local_deposition: np.ndarray
     regional_deposition: np.ndarray
     total_deposition: np.ndarray
     method_profile: str = "disqover-0.9.14-homogeneous-local-forward"
+
+    def __post_init__(self) -> None:
+        """Bind immutable components and refuse incompatible numerical evidence."""
+        names = (
+            "pollen_fraction",
+            "local_deposition",
+            "regional_deposition",
+            "total_deposition",
+        )
+        arrays = [vector(getattr(self, name), name, nonnegative=True) for name in names]
+        pollen, local, regional, total = arrays
+        if any(array.shape != pollen.shape for array in arrays):
+            raise ValidationError("Forward result taxon dimensions must match")
+        if not isinstance(self.method_profile, str) or not self.method_profile.strip():
+            raise ValidationError("Forward result requires a method profile")
+        # The exact two-taxon owner rounds each component independently. A few
+        # binary64 ulps accommodate this without accepting different predictions.
+        tolerance = 8 * np.finfo(float).eps
+        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+            expected_total = local + regional
+            if not np.isfinite(expected_total).all() or not np.allclose(
+                total, expected_total, rtol=tolerance, atol=0
+            ):
+                raise ValidationError("Forward result deposition components disagree")
+            maximum = float(total.max())
+            if maximum <= 0:
+                raise ValidationError(
+                    "Forward result requires positive deposition mass"
+                )
+            scaled = total / maximum
+            expected_pollen = scaled / scaled.sum()
+            if not np.allclose(pollen, expected_pollen, rtol=tolerance, atol=0):
+                raise ValidationError("Forward result pollen fractions disagree")
+        for name, array in zip(names, arrays, strict=True):
+            object.__setattr__(self, name, immutable_float_storage(array))
+        object.__setattr__(self, "_buffers_sealed", True)
 
 
 @dataclass(slots=True)
