@@ -10,8 +10,11 @@ centre-selected frame and Bökesjön in grid 779, and a separate Neotoma
 Bökesjön record with its own native site, collection and dataset IDs. The
 cross-provider relationship between the similarly named Bökesjön records is
 unresolved; coordinates and names alone do not establish dataset identity. The site metadata layer is not a national site register and does not
-turn the grid result into a local lake estimate. No lake polygon, local fit or
-site dossier is asserted where no source-qualified record is admitted.
+turn the grid result into a local lake estimate. No lake polygon or local fit is
+asserted where no source-qualified record is admitted. The separate [private
+Swedish site-dossier route](../../../../docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md)
+retains source-qualified owner identities and explicitly unresolved candidates;
+it does not turn a name match into a cross-provider identity.
 
 OL is modeled total open vegetation cover and AL is modeled agricultural/cereal
 cover, both in percentage of the whole source cell. Change is younger minus
