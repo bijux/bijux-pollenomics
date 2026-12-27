@@ -205,6 +205,8 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/surfaces.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py",
         "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py",
+        "reports/science/swedish-landscape-results/README.md",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py",
     ):
         assert any(fnmatchcase(path, pattern) for pattern in paths)
     command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
@@ -213,4 +215,12 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         in command
     )
     assert "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py" in command
+    assert (
+        "python -m bijux_pollenomics_dev.landscape_history.landclim.precision_catalog"
+        in command
+    )
+    assert (
+        "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_precision_catalog.py"
+        in command
+    )
     assert "set -euo pipefail" in command
