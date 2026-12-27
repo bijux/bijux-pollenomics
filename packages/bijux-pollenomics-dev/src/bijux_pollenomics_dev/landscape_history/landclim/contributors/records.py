@@ -5,9 +5,13 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 from io import StringIO
+import math
 from typing import Any
 
 from bijux_pollenomics.collection.sources.landclim.publication_rows import native_sheet
+from bijux_pollenomics.reporting.modeled_context.contracts import (
+    PANGAEA_WINDOWS_PRESENT_TO_OLDEST,
+)
 
 
 @dataclass(frozen=True)
@@ -22,6 +26,14 @@ class Sequence:
     flags: dict[str, str]
 
 
+@dataclass(frozen=True)
+class Membership:
+    """Separately supported member identities and their asserted completeness."""
+
+    members: frozenset[str]
+    exhaustive: bool
+
+
 def workbook_sequences(payload: bytes) -> tuple[Sequence, ...]:
     """Read source row identities and the native 25-window flag columns."""
     sheet = native_sheet(payload, "LANDCLIMII metadata file")
@@ -30,6 +42,8 @@ def workbook_sequences(payload: bytes) -> tuple[Sequence, ...]:
         header.get("A") != "SiteName"
         or header.get("B") != "csvfilename"
         or header.get("H") != "LCGRID_ID"
+        or header.get("I") != "Country"
+        or header.get("M") != "nTWs"
     ):
         raise ValueError("Unexpected workbook identity columns")
     columns = {
@@ -37,7 +51,9 @@ def workbook_sequences(payload: bytes) -> tuple[Sequence, ...]:
         for col, name in header.items()
         if name and name[0].isdigit() and "-" in name
     }
-    if len(columns) != 25 or len(set(columns.values())) != 25:
+    if tuple(columns.values()) != tuple(
+        f"{younger}-{older}" for _, younger, older in PANGAEA_WINDOWS_PRESENT_TO_OLDEST
+    ):
         raise ValueError("The source window roster is incomplete or duplicated")
     rows = []
     for number, cells, _ in sheet[1:]:
@@ -60,12 +76,12 @@ def workbook_sequences(payload: bytes) -> tuple[Sequence, ...]:
 def build_rows(
     dispositions: bytes,
     sequences: tuple[Sequence, ...],
-    known: dict[tuple[str, str], frozenset[str]] | None = None,
+    known: dict[tuple[str, str], Membership] | None = None,
 ) -> list[dict[str, Any]]:
     """Create source-qualified memberships; known memberships require separate evidence.
 
-    The optional membership map is for separately attested inputs. Production does
-    not supply one: availability flags alone never establish an actual fit input.
+    The optional membership map distinguishes partial attestations from exhaustive
+    membership. Production supplies none: flags alone never establish fit input.
     """
     data = list(csv.DictReader(StringIO(dispositions.decode("utf-8"))))
     known = known or {}
@@ -83,13 +99,36 @@ def build_rows(
         grid = cell["grid_id"]
         window = f"{cell['younger_bp']}-{cell['older_bp']}"
         key = (grid, window)
+        status = cell["status"]
+        if status not in {"eligible", "no_data", "invalid"}:
+            raise ValueError("Unsupported grid disposition")
+        values: list[float | None] = []
+        for field in ("source_OL", "source_AL"):
+            raw = cell[field]
+            if status != "eligible":
+                if raw:
+                    raise ValueError("Unavailable grid value must remain blank")
+                values.append(None)
+            else:
+                try:
+                    value = float(raw)
+                except ValueError:
+                    raise ValueError("Eligible grid value must be finite") from None
+                if not math.isfinite(value) or not 0 <= value <= 100:
+                    raise ValueError(
+                        "Eligible grid value must be finite and in percent range"
+                    )
+                values.append(value)
         if key in seen:
             raise ValueError("Duplicate published grid window")
         seen.add(key)
         roster = [s for s in sequences if s.grid == grid]
         if any(window not in s.flags for s in roster):
             raise ValueError("Grid window absent from workbook header")
-        membership = known.get(key, frozenset())
+        record = known.get(key, Membership(frozenset(), False))
+        if type(record.exhaustive) is not bool:
+            raise ValueError("Membership completeness must be boolean")
+        membership = record.members
         identities = {s.source_id for s in roster}
         if not membership <= identities:
             raise ValueError("Confirmed contributor is outside the grid roster")
@@ -109,9 +148,29 @@ def build_rows(
             for s in roster
             if other is not None and s.flags[window] != s.flags[other]
         ]
+        marking_changes = [
+            s.source_id
+            for s in roster
+            if other is not None
+            and ((s.flags[window] in {"L", "B"}) != (s.flags[other] in {"L", "B"}))
+        ]
+        label_conflicts = [
+            s.source_id
+            for s in roster
+            if other is not None
+            and s.flags[window] in {"L", "B"}
+            and s.flags[other] in {"L", "B"}
+            and s.flags[window] != s.flags[other]
+        ]
         changed = None
-        if other is not None and key in known and (grid, other) in known:
-            changed = membership != known[(grid, other)]
+        if (
+            other is not None
+            and key in known
+            and (grid, other) in known
+            and record.exhaustive
+            and known[(grid, other)].exhaustive
+        ):
+            changed = membership != known[(grid, other)].members
         output.append(
             {
                 "grid_id": grid,
@@ -119,12 +178,8 @@ def build_rows(
                 "older_bp": int(cell["older_bp"]),
                 "quality": cell["quality"],
                 "grid_status": cell["status"],
-                "source_OL_percent": float(cell["source_OL"])
-                if cell["source_OL"]
-                else None,
-                "source_AL_percent": float(cell["source_AL"])
-                if cell["source_AL"]
-                else None,
+                "source_OL_percent": values[0],
+                "source_AL_percent": values[1],
                 "workbook_roster": [
                     {
                         "source_id": s.source_id,
@@ -142,12 +197,17 @@ def build_rows(
                 "candidate": candidates,
                 "unknown": unknown,
                 "conditional_minimum": len(membership),
-                "conditional_maximum": len(roster),
+                "conditional_maximum": len(membership)
+                if record.exhaustive
+                else len(roster),
+                "membership_exhaustive": record.exhaustive,
                 "outside_roster": "unknown",
                 "comparison_window": other,
-                "changed_source_availability": flag_changes,
+                "source_flag_changes": flag_changes,
+                "source_flag_marking_changes": marking_changes,
+                "source_label_conflicts": label_conflicts,
                 "confirmed_membership_changed": changed,
-                "warning": "source_availability_changed_historical_participation_unknown"
+                "warning": "source_flags_differ_historical_participation_unknown"
                 if flag_changes and changed is None
                 else "confirmed_membership_changed"
                 if changed
@@ -156,8 +216,8 @@ def build_rows(
                 else "no_confirmed_membership_change",
             }
         )
-    for (grid, window), members in known.items():
-        if (grid, window) not in seen or not members <= {
+    for (grid, window), entry in known.items():
+        if (grid, window) not in seen or not entry.members <= {
             s.source_id for s in sequences if s.grid == grid
         }:
             raise ValueError("Foreign or unrepresented membership")
