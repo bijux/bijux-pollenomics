@@ -134,6 +134,7 @@ def recent_extension_csv(
                 relation = claim["collection_year_relation"]
                 if (
                     "point_bp" not in claim
+                    or "chronology_id" not in claim
                     or claim.get("classification") != "unresolved_source_interval"
                     or younger is None
                     or older is None

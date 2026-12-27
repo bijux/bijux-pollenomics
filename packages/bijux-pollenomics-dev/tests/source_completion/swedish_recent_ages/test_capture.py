@@ -158,7 +158,13 @@ def test_capture_requires_all_scoped_sources_before_review(
         assert rendered[0]["route"] == "unresolved_source_interval"
         assert rendered[0]["point_window"] == "unresolved"
         assert rendered[0]["collection_year_relation"] == "source_point_unavailable"
-        for change in ("classification", "bounds", "point_window", "calendar_year"):
+        for change in (
+            "classification",
+            "bounds",
+            "point_window",
+            "calendar_year",
+            "model_key",
+        ):
             tampered = deepcopy(account["review"])
             changed = tampered["samples"][0]["claims"][0]
             if change == "classification":
@@ -167,10 +173,12 @@ def test_capture_requires_all_scoped_sources_before_review(
                 changed["younger_bp"] = 0
             elif change == "point_window":
                 changed["point_window"]["point_window"] = "0_to_100_bp"
-            else:
+            elif change == "calendar_year":
                 changed["collection_year_relation"][
                     "source_calendar_year_approximate"
                 ] = "1950"
+            else:
+                changed.pop("chronology_id")
             with pytest.raises(ValueError, match="source point"):
                 recent_extension_csv(tampered)
     assert "native_age_presence" not in account
