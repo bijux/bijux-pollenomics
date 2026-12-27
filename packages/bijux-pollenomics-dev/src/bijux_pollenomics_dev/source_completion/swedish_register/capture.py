@@ -122,9 +122,10 @@ def capture(
         or screen["normalized_build_id"] != manifest["build_id"]
     ):
         raise ValueError("Query, relational source and screen identities differ")
-    query_ids = {entry["site"]["siteid"] for entry in query_document["data"]}
-    if any(type(value) is not int or value <= 0 for value in query_ids):
+    query_occurrences = [entry["site"]["siteid"] for entry in query_document["data"]]
+    if any(type(value) is not int or value <= 0 for value in query_occurrences):
         raise ValueError("Invalid query site identifier")
+    query_ids = set(query_occurrences)
     membership_sha = _digest(("\n".join(map(str, sorted(query_ids))) + "\n").encode())
     availability, availability_raw = _read_object(root / AVAILABILITY)
     inventory = availability["neotoma_inventory"]

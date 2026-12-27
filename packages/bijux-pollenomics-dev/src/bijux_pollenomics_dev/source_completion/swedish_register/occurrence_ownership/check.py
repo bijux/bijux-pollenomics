@@ -115,6 +115,9 @@ def expected_occurrences(
                     ),
                     "disposition": disposition,
                     "expected_register_member": row["site_id"] in selected,
+                    "output_source_key": identity
+                    if row["site_id"] in selected
+                    else None,
                 }
             )
     return sorted(result, key=lambda x: (x["entity_kind"], x["source_key"]))
