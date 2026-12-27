@@ -13,11 +13,20 @@ from .contracts import bound_bytes, canonical, digest
 
 
 def capture_product(
-    directory: Path, expected: str
+    directory: Path,
+    expected: str,
+    *,
+    require_verified_regional_parameters: bool = False,
+    native_source_input_root: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, bytes]]:
     """Bind every copied member to the verified inventory, then check it again."""
     bound_bytes(directory / "manifest.json", expected)
-    verified = read_lra_product(directory, expected_manifest_sha256=expected)
+    verified = read_lra_product(
+        directory,
+        expected_manifest_sha256=expected,
+        require_verified_regional_parameters=require_verified_regional_parameters,
+        native_source_input_root=native_source_input_root,
+    )
     manifest = verified.manifest()
     inventory = {**manifest["files"], "manifest.json": expected}
     contents = {}
@@ -26,7 +35,12 @@ def capture_product(
         if relative.is_absolute() or ".." in relative.parts or "\\" in member:
             raise ValueError("Unsafe product member")
         contents[member] = bound_bytes(directory / member, sha256)
-    read_lra_product(directory, expected_manifest_sha256=expected)
+    read_lra_product(
+        directory,
+        expected_manifest_sha256=expected,
+        require_verified_regional_parameters=require_verified_regional_parameters,
+        native_source_input_root=native_source_input_root,
+    )
     return manifest, contents
 
 

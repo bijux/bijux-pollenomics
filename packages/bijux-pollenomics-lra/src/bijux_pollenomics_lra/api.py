@@ -47,6 +47,9 @@ from bijux_pollenomics_lra.models.spatial_support import RadialSupportContract
 from bijux_pollenomics_lra.models.validation import (
     LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE,
 )
+from bijux_pollenomics_lra.provenance.typed_identity import (
+    typed_sha256_object as typed_scientific_input_sha256,
+)
 from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     FixedSiteCovariance,
     fixed_site_cover_covariance,
@@ -155,6 +158,7 @@ def extension_descriptor() -> dict[str, Any]:
 
 
 __all__ = [
+    "typed_scientific_input_sha256",
     "AliquotCountInput",
     "AliquotResultInput",
     "JointAliquotCovariance",

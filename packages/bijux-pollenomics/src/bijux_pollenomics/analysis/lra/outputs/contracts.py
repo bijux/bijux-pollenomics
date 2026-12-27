@@ -9,9 +9,12 @@ import math
 from pathlib import Path
 from typing import Any, cast
 
+from ..engine.configuration_scalars import reveals_cutoff
 from ..engine.labels import normalized_engine_enum
+from ..inputs.numeric_identity import finite_binary64
 from .love_draws import LoveDrawMeanAssessment, assess_love_draw_means
 from .love_execution_contract import validate_love_execution
+from .reveals_execution_contract import validate_reveals_child
 
 
 def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
@@ -119,10 +122,7 @@ def _table(path: Path) -> tuple[list[str], list[list[str]]]:
 def _number(value: str, *, nullable: bool = False) -> float | None:
     if nullable and value == "":
         return None
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError("Nonfinite numerical table value")
-    return number
+    return finite_binary64(value)
 
 
 def _json(path: Path) -> Any:
@@ -161,9 +161,25 @@ def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> 
             raise ValueError("Regional table distance weighting differs from request")
         if row[1] != payload["regional"]["basin"]["site_type"]:
             raise ValueError("Regional table basin differs from request")
+        values: dict[str, float | None] = {}
         for column, value in zip(header[3:], row[3:], strict=True):
-            # One draw has an undefined sample SD in the source method.
-            _number(value, nullable=column.endswith(".sd"))
+            # Preserve unavailable source statistics without inventing a value.
+            number = _number(value, nullable=True)
+            values[column] = number
+            if number is not None and (
+                number < 0 or (not column.endswith(".sd") and number > 100)
+            ):
+                raise ValueError("Regional percentage or standard deviation is invalid")
+        for taxon in taxa:
+            q10, median, q90 = (
+                values[f"{taxon}.{stat}"] for stat in ("q10", "median", "q90")
+            )
+            if q10 is not None and median is not None and q10 > median:
+                raise ValueError("Regional quantiles are not ordered")
+            if median is not None and q90 is not None and median > q90:
+                raise ValueError("Regional quantiles are not ordered")
+            if q10 is not None and q90 is not None and q10 > q90:
+                raise ValueError("Regional quantiles are not ordered")
     header, rows = _table(root / "deposition_factors.csv")
     if header != ["index", "K"] or [row[0] for row in rows] != taxa:
         raise ValueError("Deposition table differs from retained taxa")
@@ -389,7 +405,7 @@ def _declared_radial_support(root: Path, payload: dict[str, Any]) -> None:
     rings = payload["rings"]
     count = int(float(payload["configuration"]["love"]["max_ring"]))
     start = payload["local"]["basin"]["diameter_m"] / 2
-    end = float(
+    end = reveals_cutoff(
         payload["configuration"].get("reveals", {}).get("region_cutoff_m", 100_000)
     )
     cursor = start
@@ -627,6 +643,8 @@ def validate_numerical_tables(
         ):
             raise ValueError("Unsupported saved numerical result contract")
         if kind == "reveals":
+            if operation in {"lra", "series"}:
+                validate_reveals_child(root, payload, _json)
             _regional(root, payload, stage_coordinates)
         else:
             if payload["configuration"]["love"].get(

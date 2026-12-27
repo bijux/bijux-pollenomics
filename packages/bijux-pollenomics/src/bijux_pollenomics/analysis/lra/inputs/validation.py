@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator
 from ....core.filesystem import BoundedInputTree, read_regular_file
 from ..engine.errors import LRARefusal
 from ..engine.labels import normalized_engine_enum
+from .point_age_contract import validate_point_age_contract
 from .point_age_schema import POINT_REVEALS_SCHEMA
 from .point_age_source import validate_point_source
 from .schema import REQUEST_SCHEMA
@@ -386,6 +387,10 @@ def validate_request(
     _temporal_and_denominators(copy, roles)
     if schema is POINT_REVEALS_SCHEMA:
         validate_point_source(copy, input_root.resolve())
+        try:
+            validate_point_age_contract(copy)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise LRARefusal("invalid_point_age_contract", str(exc)) from exc
     parameters = [row["taxon"] for row in copy["parameters"]]
     if len(parameters) != len(set(parameters)) or set(parameters) != set(copy["taxa"]):
         _refuse(

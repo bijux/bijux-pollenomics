@@ -18,6 +18,7 @@ from ..engine.discovery import (
 )
 from ..engine.errors import LRARefusal
 from ..inputs.validation import ValidatedRequest
+from .parameter_frames import parameter_frame
 
 
 def _configuration(
@@ -235,17 +236,7 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
         for role in ("regional", "local")
         if role in payload
     }
-    parameters = pd.DataFrame(
-        [
-            {
-                "species": row["taxon"],
-                "fallspeed": row["fallspeed_m_s"],
-                "ppe": row["ppe"],
-                "ppe.error": row["ppe_sd"],
-            }
-            for row in payload["parameters"]
-        ]
-    )
+    parameters = parameter_frame(payload)
     try:
         if payload["operation"] == "reveals":
             return binding.api.run_reveals(tables["regional"], parameters, reveals)
