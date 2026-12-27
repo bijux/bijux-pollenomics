@@ -414,8 +414,15 @@ def foreign_graph_inputs() -> tuple[
     return publication, crosses[:1], roots[:1], bridge
 
 
-def test_foreign_only_edge_preserves_swedish_and_rootsi_populations() -> None:
-    rows, summary = claim_graph(*foreign_graph_inputs(), {}, {})
+@pytest.mark.parametrize("country", ["Norway", ""])
+def test_external_only_edge_preserves_swedish_and_rootsi_populations(
+    country: str,
+) -> None:
+    publication, crosses, roots, bridge = foreign_graph_inputs()
+    publication[1]["publication_country_raw"] = country
+    bridge[1]["reported_country_raw"] = country
+    bridge[1]["reported_country"] = country
+    rows, summary = claim_graph(publication, crosses, roots, bridge, {}, {})
     assert {row["publication_row"] for row in rows} == {1, None}
     assert {row["rootsi_row"] for row in rows} == {2, None}
     assert summary["publication_rows"] == summary["publication_only_rows"] == 1
