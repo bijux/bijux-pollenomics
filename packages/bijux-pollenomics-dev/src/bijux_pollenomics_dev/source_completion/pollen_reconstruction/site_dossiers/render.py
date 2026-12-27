@@ -6,123 +6,217 @@ import html
 from typing import Any
 
 
+def _text(value: Any) -> str:
+    return html.escape("Unavailable" if value is None else str(value), quote=True)
+
+
+def _status(value: Any) -> str:
+    return _text(value).replace("_", " ")
+
+
+def _items(values: list[Any]) -> str:
+    if not values:
+        return "Unavailable"
+    return "<ul>" + "".join(f"<li>{_text(value)}</li>" for value in values) + "</ul>"
+
+
+def _table(headings: tuple[str, ...], rows: list[list[str]]) -> str:
+    if not rows:
+        return "<p>No source records are available for this section.</p>"
+    head = "".join(f'<th scope="col">{_text(value)}</th>' for value in headings)
+    body = "".join(
+        "<tr>" + "".join(f"<td>{value}</td>" for value in row) + "</tr>" for row in rows
+    )
+    return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
 def dossier_html(dossier: dict[str, Any]) -> bytes:
     """Expose support and explicit next evidence alongside owned source peers."""
-
-    def esc(value: Any) -> str:
-        return html.escape(str(value), quote=True)
-
     timeline = []
     for row in dossier["dataset_timeline"]:
+        support = (
+            f"Registered: {_text(row['registered_samples'])}<br>"
+            f"Count candidates: {_text(row['count_candidate_samples'])}<br>"
+            f"Count only under retained age screen: {_text(row['retained_screen_count_only_samples'])}<br>"
+            f"Retained age-screen claims: {_text(row['retained_screen_age_claim_samples'])}<br>"
+            f"Historical candidates / exclusions: {_text(row['historical_screen_candidates'])} / {_text(row['historical_screen_excluded'])}"
+        )
+        rights = (
+            f"Counts: {_status(row['count_source_status'])}<br>"
+            f"Chronology: {_status(row['chronology_source_status'])}"
+        )
+        if row["count_source_reasons"]:
+            rights += _items(row["count_source_reasons"])
+        if row["chronology_source_reason"]:
+            rights += f"<br>{_status(row['chronology_source_reason'])}"
         timeline.append(
-            "<tr>"
-            + "".join(
-                f"<td>{esc(row[key] if row[key] is not None else 'unavailable')}</td>"
-                for key in (
-                    "dataset_id",
-                    "collection_unit_id",
-                    "registered_samples",
-                    "count_source_status",
-                    "retained_screen_count_only_samples",
-                    "retained_screen_age_claim_samples",
-                    "historical_screen_candidates",
-                    "historical_screen_excluded",
-                    "comparison_eligibility",
-                    "next_evidence",
-                )
-            )
-            + "</tr>"
+            [
+                f"{_text(row['dataset_id'])}<br>{_text(row['collection_unit_id'])}",
+                support,
+                rights,
+                _status(row["comparison_eligibility"]),
+                _items(row["next_evidence"]),
+            ]
         )
-    context = []
-    for row in dossier["published_model_contexts"]:
-        context.append(
-            "<li>"
-            + esc(row["dataset_id"])
-            + "; native chronology "
-            + esc(row["chronology_id"])
-            + "; declared published grids "
-            + esc(row["declared_grid_ids"])
-            + "; geometry candidates "
-            + esc(row["original_geometry_candidates"])
-            + "; conditional source association, not independent validation.</li>"
+    witnesses = []
+    for row in dossier["historical_source_witnesses"]:
+        if row.get("window") not in (0, 1):
+            continue
+        witnesses.append(
+            [
+                _text(row.get("sample_id")),
+                f"{_text(row.get('dataset_id'))}<br>{_text(row.get('collection_unit_id'))}",
+                _text(row.get("chronology_id")),
+                "Younger (0)" if row["window"] == 0 else "Older (1)",
+                _text(row.get("observation_id")),
+                f"{_text(row.get('historical_lookup'))}<br>Count: {_text(row.get('historical_count'))}",
+                _status(row.get("historical_status")),
+            ]
         )
-    endpoint = dossier.get("historical_endpoint")
-    endpoint_witnesses = [
+    older_positive = [
         row
         for row in dossier["historical_source_witnesses"]
-        if row.get("window") in (0, 1)
+        if row.get("window") == 1 and row.get("positive_direct_witness") is True
     ]
-    product_rows = [
-        "<tr>"
-        + "".join(
-            f"<td>{esc(row.get(key) if row.get(key) is not None else 'unavailable')}</td>"
-            for key in ("role", "status", "support_samples", "link", "next_action")
+    if older_positive:
+        example = older_positive[0]
+        older_summary = (
+            f"<p>Older-window source-positive occurrence: {_text(example['sample_id'])}, "
+            f"{_text(example['dataset_id'])}, {_text(example['chronology_id'])}; "
+            f"historical label {_text(example['historical_lookup'])}, count {_text(example['historical_count'])}. "
+            "This is a source witness, not an approved taxon or a young observation.</p>"
         )
-        + "</tr>"
-        for row in dossier["planned_products"]
-    ]
-    witness_rows = [
-        "<tr>"
-        + "".join(
-            f"<td>{esc(row.get(key) if row.get(key) is not None else 'unavailable')}</td>"
-            for key in (
-                "sample_id",
-                "dataset_id",
-                "collection_unit_id",
-                "chronology_id",
-                "window",
-                "observation_id",
-                "historical_lookup",
-                "historical_count",
-                "historical_status",
-            )
+    else:
+        older_summary = "<p>No older-window positive occurrence is shown in this source account; unavailable evidence is not a zero.</p>"
+    products = []
+    for row in dossier["planned_products"]:
+        link = (
+            '<a href="observed.svg">Depth profile</a>'
+            if row["link"] == "observed.svg"
+            else "Unavailable"
         )
-        + "</tr>"
-        for row in endpoint_witnesses
+        products.append(
+            [
+                _text(row["role"]),
+                _status(row["status"]),
+                _text(row["support_samples"]),
+                link,
+                _text(row["next_action"]),
+            ]
+        )
+    contexts = []
+    for row in dossier["published_model_contexts"]:
+        candidates = [
+            f"{item.get('metadata_site_name') or 'Unnamed'}: radius {item.get('metadata_radius_m') if item.get('metadata_radius_m') is not None else 'unavailable'} m; identity not authenticated"
+            for item in row["original_geometry_candidates"]
+        ]
+        contexts.append(
+            [
+                f"{_text(row['dataset_id'])}<br>{_text(row['collection_unit_id'])}",
+                _text(row["chronology_id"]),
+                _text(", ".join(map(str, row["declared_grid_ids"])) or None),
+                _text(", ".join(map(str, row["literal_panel"])) or None),
+                _items(candidates),
+            ]
+        )
+    lineage = [
+        [
+            _text(row["landclim_record_id"]),
+            _text(row["landclim_grid_record_id"]),
+            _text(row["source_record_coordinate_distance_km"]),
+            _status(row["conclusion"]),
+        ]
+        for row in dossier["published_source_lineage"]
     ]
+    atlas = [
+        [
+            _text(row["source_record_id"]),
+            _text(row["source_name"]),
+            _text(row["source_grid_label"]),
+            _status(row["identity_status"]),
+            _status(row["cross_provider_link"]),
+        ]
+        for row in dossier["published_atlas_candidates"]
+    ]
+    endpoint = dossier.get("historical_endpoint")
+    endpoint_summary = (
+        f"Source endpoint pattern: {_status(endpoint['pattern'])}; same-profile pairs: {_text(endpoint['profile_pair_count'])}."
+        if endpoint
+        else "No historical endpoint account is available for this site."
+    )
     source_links = (
-        '<p><a href="observations.csv">Source observations</a>; <a href="observed.svg">native-depth profile</a>; <a href="event-strips.svg">source-window support</a>.</p>'
+        '<p><a href="observations.csv">Source observations</a> · <a href="observed.svg">Native-depth profile</a> · <a href="event-strips.svg">Source-window support</a></p>'
         if dossier["observed_profile"] is not None
         else "<p>No source profile is available for this registered parent.</p>"
     )
     return (
-        '<!doctype html><html lang="en"><meta charset="utf-8">'
-        f"<title>Source dossier {esc(dossier['site_id'])}</title>"
-        f"<h1>{esc(dossier['name'] or dossier['site_id'])}</h1>"
-        f"<p>Native identity {esc(dossier['site_id'])}; country {esc(dossier['country_code'])} "
-        f"({esc(dossier['country_status'])}); physical grouping {esc(dossier['physical_identity'])}.</p>"
-        f"<p>Registered samples: {dossier['registered_samples']}; native collection units: "
-        f'{esc(dossier["collection_unit_ids"])}. <a href="dossier.json">Complete source record</a>.</p>'
-        "<h2>Source and chronology timeline</h2><p>Historical screen candidates and source age claims are not approved chronologies or comparison eligibility. "
-        "Unavailable values are not zero observations. Scientific refusal, denied source use and pending review remain separate.</p>"
-        "<table><thead><tr><th>Dataset</th><th>Unit</th><th>Samples</th><th>Count use</th><th>Count only under retained age screen</th><th>Retained age-screen claim</th><th>Historical candidates</th><th>Historical exclusions</th><th>Comparison status</th><th>Next evidence</th></tr></thead><tbody>"
-        + "".join(timeline)
-        + "</tbody></table><h2>Source observations and endpoints</h2>"
-        + (
-            f"<p>Historical source endpoint account: {esc(endpoint)}</p>"
-            if endpoint
-            else "<p>Historical endpoint account unavailable for this registered site.</p>"
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<title>Source dossier {_text(dossier['site_id'])}</title>"
+        "<style>body{font:16px/1.5 system-ui,sans-serif;color:#17243b;max-width:88rem;margin:auto;padding:1rem 1.5rem}h1,h2{line-height:1.2}section{margin:2rem 0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:52rem}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d7dfe5;padding:.6rem;overflow-wrap:anywhere}th{background:#eef3f7}td ul{margin:.1rem 0;padding-left:1.2rem}.notice{background:#eef3f7;padding:1rem;border-left:4px solid #52677e}a{color:#005a8d}</style></head><body>"
+        f"<h1>{_text(dossier['name'] or dossier['site_id'])}</h1>"
+        f"<p>Native identity: {_text(dossier['site_id'])} · Country: {_text(dossier['country_code'])} ({_status(dossier['country_status'])}) · Physical grouping: {_status(dossier['physical_identity'])}.</p>"
+        f'<p>Registered samples: {_text(dossier["registered_samples"])} · Collection units: {_text(", ".join(dossier["collection_unit_ids"]) or None)} · <a href="dossier.json">Complete source record (JSON)</a></p>'
+        '<p class="notice">Private source account. A source age or historical screen is not an approved chronology, and an unavailable value is not a zero observation.</p>'
+        "<section><h2>Source and chronology timeline</h2>"
+        + _table(
+            (
+                "Dataset and unit",
+                "Sample support",
+                "Source use",
+                "Comparison status",
+                "Next evidence",
+            ),
+            timeline,
         )
-        + "<p>These source-model witnesses use an unreviewed historical lookup; they do not establish approved taxonomy or chronology. Window 0 is the younger and window 1 the older source endpoint.</p>"
-        + "<table><thead><tr><th>Sample</th><th>Dataset</th><th>Unit</th><th>Source chronology</th><th>Window</th><th>Native observation</th><th>Historical lookup</th><th>Source count</th><th>Status</th></tr></thead><tbody>"
-        + "".join(witness_rows)
-        + "</tbody></table>"
+        + "</section><section><h2>Source observations and endpoints</h2>"
+        + f"<p>{endpoint_summary}</p>"
+        + "<p>These witnesses use an unreviewed historical lookup; they do not establish approved taxonomy or chronology.</p>"
+        + older_summary
+        + f"<details><summary>View all {len(witnesses)} endpoint witness rows</summary>"
+        + _table(
+            (
+                "Sample",
+                "Dataset and unit",
+                "Source chronology",
+                "Window",
+                "Native observation",
+                "Historical lookup",
+                "Status",
+            ),
+            witnesses,
+        )
+        + "</details>"
         + source_links
-        + "<h2>Planned products</h2><table><thead><tr><th>Role</th><th>Status</th><th>Sample support</th><th>Peer</th><th>Next action</th></tr></thead><tbody>"
-        + "".join(product_rows)
-        + "</tbody></table>"
-        + "<h2>Published model context</h2><ul>"
-        + (
-            "".join(context)
-            if context
-            else "<li>No source-matched published model context established.</li>"
+        + "</section><section><h2>Planned products</h2>"
+        + _table(("Role", "Status", "Sample support", "Peer", "Next action"), products)
+        + "</section><section><h2>Published model context</h2>"
+        + "<p>These are conditional source associations, not independent validation.</p>"
+        + _table(
+            (
+                "Dataset and unit",
+                "Source chronology",
+                "Declared grids",
+                "Literal panel",
+                "Geometry candidates",
+            ),
+            contexts,
         )
-        + "</ul><p>Published source-record lineage: "
-        + esc(dossier["published_source_lineage"] or "unavailable")
-        + ". Source-record coordinate distance is not a distance to the grid centre. Spatial overlap, shared period, data ancestry and eligibility require source-matched evidence. Numerical subtraction is refused while definitions are not shown comparable.</p>"
-        + "<p>Source atlas candidates: "
-        + esc(dossier["published_atlas_candidates"] or "none matched")
-        + f'. Name-only candidates do not establish identity. <a href="https://github.com/bijux/bijux-pollenomics/blob/{esc(dossier["repository_revision"])}/reports/science/swedish-landscape-history/atlas/README.md">Open the separate published source atlas</a>.</p>'
-        + "<p>Regional, local and change reconstructions remain pending or explicitly unavailable; a source record is not a fitted result. All pages are private and require the source-use conditions in the manifest.</p>"
-        + '<p><a href="../../index.html">All registered sites</a></p></html>\n'
+        + "<h3>Published source-record lineage</h3><p>The distance below is between source metadata records, not from the site to a grid centre.</p>"
+        + _table(
+            (
+                "Source record",
+                "Published grid",
+                "Metadata distance (km)",
+                "Identity qualification",
+            ),
+            lineage,
+        )
+        + "<h3>Source atlas candidates</h3><p>Name-only candidates do not establish identity.</p>"
+        + _table(
+            ("Source record", "Name", "Source grid", "Identity", "Cross-provider link"),
+            atlas,
+        )
+        + f'<p><a href="https://github.com/bijux/bijux-pollenomics/blob/{_text(dossier["repository_revision"])}/reports/science/swedish-landscape-history/atlas/README.md">Open the separate published source atlas</a>.</p>'
+        + "<p>Spatial overlap, shared period, data ancestry and eligibility require source-matched evidence. Numerical subtraction is refused while comparability is unestablished. Regional, local and change analyses remain pending or explicitly unavailable.</p></section>"
+        + '<p><a href="../../index.html">All registered sites</a></p></body></html>\n'
     ).encode("utf-8")

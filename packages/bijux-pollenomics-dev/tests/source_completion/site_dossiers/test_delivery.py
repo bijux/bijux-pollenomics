@@ -30,6 +30,7 @@ def test_private_dossier_routes_include_zero_sample_parent(
         subprocess, "check_output", lambda *args, **kwargs: "b" * 40 + "\n"
     )
     table, profile, historical, access, comparisons = inputs()
+    historical["window_witnesses"][0]["window"] = 1
     dossiers = build_dossiers(table, profile, historical, access, comparisons)
     output = tmp_path / "artifacts/profiles"
     product = build_profiles(counts())
@@ -47,7 +48,20 @@ def test_private_dossier_routes_include_zero_sample_parent(
     ]["native_decimal"] == Decimal("0.1234567890123456789")
     assert (output / "sites/1/index.html").is_file()
     assert "neotoma:sample:1" in (output / "sites/1/index.html").read_text()
+    assert (
+        "Older-window source-positive occurrence"
+        in (output / "sites/1/index.html").read_text()
+    )
+    assert (
+        "View all 1 endpoint witness rows"
+        in (output / "sites/1/index.html").read_text()
+    )
     assert "unreviewed historical lookup" in (output / "sites/1/index.html").read_text()
+    assert "<li>" in (output / "sites/1/index.html").read_text()
+    assert (
+        "unavailable_no_approved_chronology"
+        not in (output / "sites/1/index.html").read_text()
+    )
     assert (output / "sites/3/index.html").is_file()
     assert "sites/3/index.html" in (output / "index.html").read_text()
     parent = json.loads((output / "sites/3/dossier.json").read_bytes())
