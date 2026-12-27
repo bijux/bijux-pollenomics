@@ -4,6 +4,7 @@ OBSERVED_PROFILES = "swedish-observed-site-profiles"
 DATING_CONTROL_LINEAGE = "swedish-dating-control-lineage"
 LABORATORY_EVIDENCE = "swedish-cereal-laboratory-review"
 LOCAL_OPERATOR_COMPARISON = "swedish-local-operator-comparison"
+TEMPORAL_POOLING = "swedish-temporal-pooling-review"
 NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
     {
         "swedish-count-balance",
@@ -11,6 +12,7 @@ NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
         "swedish-counting-protocol-review",
         LABORATORY_EVIDENCE,
         OBSERVED_PROFILES,
+        TEMPORAL_POOLING,
     }
 )
 PRIVATE_COUNT_PURPOSES = NATIVE_COUNT_DETAIL_PURPOSES | {
@@ -25,6 +27,7 @@ HISTORICAL_CHRONOLOGY_PURPOSES = frozenset(
         DATING_CONTROL_LINEAGE,
         LABORATORY_EVIDENCE,
         OBSERVED_PROFILES,
+        TEMPORAL_POOLING,
     }
 )
 CURRENT_CHRONOLOGY_PURPOSES = HISTORICAL_CHRONOLOGY_PURPOSES | {
