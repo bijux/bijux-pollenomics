@@ -19,6 +19,11 @@ on:
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_repeat_identity.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_nested_draw_labels.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_owned_inputs.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_result_ownership.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_underflow.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_checked_two_taxon_forward.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/normalization/test_forward_normalization.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward_taxon_identity.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/workflows/test_joint_ppe_draws.py'
@@ -95,6 +100,11 @@ jobs:
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_repeat_identity.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_nested_draw_labels.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_owned_inputs.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_result_ownership.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_forward_underflow.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_checked_two_taxon_forward.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/normalization/test_forward_normalization.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_forward_taxon_identity.py \
             packages/bijux-pollenomics-lra/tests/unit/workflows/test_joint_ppe_draws.py \
