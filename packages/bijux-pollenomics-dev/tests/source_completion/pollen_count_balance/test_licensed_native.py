@@ -43,6 +43,7 @@ def fixture(
     public_depth: object = None,
     retained_geometry: object = None,
     public_geometry: object = None,
+    public_note: object = "Original sum not reported",
 ) -> tuple[NeotomaEvidence, CountAccess, bytes]:
     def encode(value: Any) -> bytes:
         return json.dumps(value, sort_keys=True).encode()
@@ -62,7 +63,9 @@ def fixture(
                     "datasetid": identity,
                     "database": "European Pollen Database",
                     "doi": [f"10.21233/{identity}-old", f"10.21233/{identity}-current"],
-                    "datasetnotes": "Original sum not reported",
+                    "datasetnotes": public_note
+                    if public
+                    else "Original sum not reported",
                     "datasetpi": [
                         {"contactname": "Named source author", "email": "excluded"}
                     ],
@@ -553,3 +556,77 @@ def test_opted_in_name_difference_refuses_current_metadata(
     assert 1 in result.permitted
     assert 1 not in result.metadata
     assert result.qualifications[1]["metadata_status"] == "current_metadata_differs"
+
+
+@pytest.mark.parametrize("invalid_note", [False, True])
+@pytest.mark.parametrize("deny_coordinates", [False, True])
+def test_metadata_failure_keeps_independent_coordinate_assessment(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    invalid_note: bool,
+    deny_coordinates: bool,
+) -> None:
+    geometry = {
+        "type": "Point",
+        "crs": {"properties": {"name": "EPSG:4326"}},
+        "coordinates": [10, 60],
+    }
+    evidence, access, part = fixture(
+        tmp_path,
+        monkeypatch,
+        purpose="swedish-observed-site-profiles",
+        retained_depth=10,
+        public_depth=20,
+        retained_geometry=geometry,
+        public_note={"invalid": "not source text"}
+        if invalid_note
+        else "Original sum not reported",
+    )
+    current = (tmp_path / "1.json").read_bytes()
+    source = SourceIdentity("neotoma:dataset:1", "a" * 64, sha256(current).hexdigest())
+    denial = DecisionRecord(
+        "deny-coordinate-use",
+        UseRequest(source, "coordinates", "analysis", access.purpose),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "evidence",
+    )
+    result = materialize_count_details(
+        evidence,
+        access,
+        historical_records=tmp_path,
+        reviewer_records=(denial,) if deny_coordinates else (),
+    )
+    assert 1 in result.permitted and 1 not in result.metadata
+    qualification = result.qualifications[1]
+    assert qualification["metadata_status"] == (
+        "source_metadata_invalid" if invalid_note else "current_metadata_differs"
+    )
+    if deny_coordinates:
+        assert qualification["latitude_band"] == {
+            "band": "unresolved",
+            "reason": "coordinate_use_refused",
+        }
+        assert "coordinate_authorities" not in qualification
+    else:
+        assert qualification["latitude_band"] == {
+            "band": "[58,61) degrees north",
+            "reason": "whole_source_geometry",
+        }
+        authorities = qualification["coordinate_authorities"]
+        assert {
+            item["request"]["source"]["evidence_sha256"] for item in authorities
+        } == {sha256(current).hexdigest()}
+        assert {
+            (item["request"]["data_class"], item["request"]["use"])
+            for item in authorities
+        } == {
+            ("coordinates", "analysis"),
+            ("coordinates", "internal"),
+            ("coordinates", "derivative"),
+            ("exports", "internal"),
+        }
+    assert (tmp_path / "part-001.json").read_bytes() == part
+    assert (tmp_path / "1.json").read_bytes() == current
