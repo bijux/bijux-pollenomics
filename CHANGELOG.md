@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2352](https://github.com/bijux/bijux-pollenomics/pull/2352) — finite-law unit-mass qualification
+
+- Address [#2288](https://github.com/bijux/bijux-pollenomics/issues/2288) with one exact mass gate for maintained and historical summaries, refusing empty, deficient and excess probability laws before calculating moments.
+- Preserve failure mass for valid unit laws, keep empty unweighted designs incomplete, and retain covariance-precision behavior and caller/reader checks.
+
 ### [#2351](https://github.com/bijux/bijux-pollenomics/pull/2351) — precision catalogue reader contracts
 
 - Address [#2313](https://github.com/bijux/bijux-pollenomics/issues/2313) with separate maintained-CLI controls for new links, target-only edits and removed links, rejecting stale inventories until regeneration.
