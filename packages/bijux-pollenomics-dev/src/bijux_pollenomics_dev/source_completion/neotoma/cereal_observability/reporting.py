@@ -134,6 +134,7 @@ def reporting_state(
             else result("not_measured", "source_convention_excludes_this_channel")
         )
     if reported_below_limit:
+        number = None
         if convention is None or convention.reported_limit is None:
             return result("unavailable", "source_limit_not_qualified")
         # The qualified limit belongs to this exact channel and source unit.
@@ -148,7 +149,7 @@ def reporting_state(
                 return result(
                     "ambiguous", "reported_cell_conflicts_with_source_limit", number
                 )
-        return result("below_limit", "explicit_source_reporting_limit")
+        return result("below_limit", "explicit_source_reporting_limit", number)
     if not present:
         if (
             convention is not None

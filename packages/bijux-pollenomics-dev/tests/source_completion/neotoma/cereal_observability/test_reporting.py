@@ -229,3 +229,15 @@ def test_below_limit_cannot_hide_a_contradictory_exact_channel_cell(
         )["status"]
         == "below_limit"
     )
+
+
+@pytest.mark.parametrize("value", [0, "0.5", None])
+def test_valid_below_limit_retains_the_supplied_numeric_value(value: object) -> None:
+    convention = ReportingConvention(
+        "same-channel source limit", "laboratory", reported_limit="1"
+    )
+    row = reporting_state(
+        present=True, value=value, convention=convention, reported_below_limit=True
+    )
+    assert row["status"] == "below_limit"
+    assert row["reported_value"] == (str(value) if value is not None else None)

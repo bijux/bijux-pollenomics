@@ -287,9 +287,20 @@ def build_inventory(
                     )
                     if ages[sid]
                     else None,
-                    "age_use_status": "separately_assessed_conditional_source_models"
-                    if ages[sid]
-                    else "unavailable_source_age_use_not_assessed",
+                    "age_use_status": (
+                        "separately_assessed_conditional_source_models"
+                        if any(
+                            age.get("chronology_id") is not None for age in ages[sid]
+                        )
+                        else "unavailable_native_chronology_identity"
+                        if any(
+                            age.get("status") == "unresolved_native_chronology_identity"
+                            for age in ages[sid]
+                        )
+                        else "unavailable_assessed_source_age_unreported_or_refused"
+                        if ages[sid]
+                        else "unavailable_source_age_use_not_assessed"
+                    ),
                     "observed_panel_sums_json": sample[
                         "pollen_candidate_sums_by_exact_unit"
                     ]
