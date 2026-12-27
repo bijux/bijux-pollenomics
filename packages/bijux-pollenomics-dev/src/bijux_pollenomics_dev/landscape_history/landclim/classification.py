@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from decimal import Decimal
 from math import fsum, isfinite
 from numbers import Real
 
@@ -65,12 +64,12 @@ DEFINITIONS = {
 
 
 def classify_means(estimates: Mapping[str, float]) -> dict[str, float | None]:
-    """Refuse unsupported compositions and sum a disjoint operational partition."""
+    """Sum finite real means on a disjoint partition; Decimal arithmetic is not mixed."""
     check_partition(GROUPS)
     if not set(TAXA).issubset(estimates) or not {"OL", "AL"}.issubset(estimates):
         raise ValueError("missing_mean")
     if any(
-        isinstance(v, bool) or not isinstance(v, (Real, Decimal))
+        isinstance(v, bool) or not isinstance(v, (int, float, Real))
         for v in estimates.values()
     ):
         raise ValueError("invalid_mean_scalar")

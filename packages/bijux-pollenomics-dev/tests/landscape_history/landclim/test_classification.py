@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import cast
 
 import numpy as np
@@ -77,7 +78,9 @@ def test_zero_non_tree_has_no_cereal_ratio() -> None:
 
 
 @pytest.mark.parametrize("key", ["Betula", "OL", "AL", "LSE", "GL"])
-@pytest.mark.parametrize("value", [False, True, np.bool_(False), "0", None, 0j])
+@pytest.mark.parametrize(
+    "value", [False, True, np.bool_(False), Decimal(0), "0", None, 0j]
+)
 def test_nonnumeric_and_boolean_mean_scalars_refuse(key: str, value: object) -> None:
     from bijux_pollenomics_dev.landscape_history.landclim.classification import (
         classify_means,
