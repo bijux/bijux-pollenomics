@@ -21,6 +21,8 @@ def _binding() -> EngineBinding:
     api = ModuleType("configuration_stub")
 
     def configuration(**values: object) -> SimpleNamespace:
+        # Match the engine's existing default while keeping this host test standalone.
+        values.setdefault("fall_speed_profile", "disqover-0.9.14-wrapper-v1")
         return SimpleNamespace(**values)
 
     for name in ("RevealsConfig", "LoveConfig"):
