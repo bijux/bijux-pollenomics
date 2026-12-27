@@ -53483,6 +53483,7 @@
         "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md"
       ],
       "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_count_balance/products.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/chronology_access.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/endpoints.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/eligibility.py",
@@ -53490,7 +53491,12 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/publication.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/support.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/synthetic.py",
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/purposes.py"
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_recent_ages/delivery.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/purposes.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/configuration.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/examples.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/workflows/local.py"
       ],
       "producer_inputs": [
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexampleParams.json",
