@@ -1,5 +1,6 @@
 """Conditional computed-covariance precision and support controls."""
 
+from fractions import Fraction
 from itertools import permutations
 
 import numpy as np
@@ -8,10 +9,27 @@ import pytest
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
     PropagatedBlock,
+    _lower_scale,
     midpoint_for_psd,
     propagate_block,
     validate_block,
 )
+
+
+def test_psd_scale_lower_bound_accounts_for_each_rounded_operation() -> None:
+    variances = np.array([1.4081921795057448e20, 1.8136918697292e103])
+    bound = _lower_scale(variances)[0, 1]
+    exact = Fraction.from_float(float(variances[0])) * Fraction.from_float(
+        float(variances[1])
+    )
+    assert Fraction.from_float(float(bound)) ** 2 <= exact
+
+
+def test_final_stage_underflow_is_covered_without_later_amplification() -> None:
+    block = propagate_block(np.array([[1e-310]]), np.array([[1.0]]))
+    assert block.value[0, 0] == 0.0
+    assert block.arithmetic[0, 0] > 0.0
+    validate_block(block)
 
 
 def test_rank_one_cancellation_and_input_asymmetry_are_supported() -> None:

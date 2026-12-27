@@ -46,6 +46,14 @@ def _up(value: FloatArray) -> FloatArray:
         return np.nextafter(value, np.inf)
 
 
+def _lower_scale(variance: FloatArray) -> FloatArray:
+    """Lower-bound pairwise square-root scales under the stated rounding model."""
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        roots = np.nextafter(np.sqrt(variance), 0.0)
+        result: FloatArray = np.nextafter(roots[:, None] * roots[None, :], 0.0)
+        return result
+
+
 def _upper_dot(left: FloatArray, right: FloatArray) -> FloatArray:
     """Conditional outward upper estimate for a nonnegative matrix product."""
     count = left.shape[1]
@@ -102,7 +110,6 @@ def propagate_block(jacobian: FloatArray, covariance: FloatArray) -> PropagatedB
         intermediate = j @ c
     if not np.isfinite(intermediate).all():
         raise ValidationError("Covariance intermediate is not finite")
-    _supported_products(intermediate[:, active], j[:, active].T)
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
         value = intermediate @ j.T
         skew = np.abs(c - c.T)
@@ -205,15 +212,28 @@ def validate_block(block: PropagatedBlock) -> None:
             sd = np.sqrt(variance[active])
             denominator = sd[:, None] * sd[None, :]
             correlation = matrix / denominator
-            denominator_lower = np.nextafter(denominator, 0.0)
-            relative_error = np.where(
+            denominator_lower = _lower_scale(variance[active])
+            roots_upper = _up(sd)
+            denominator_upper = _up(roots_upper[:, None] * roots_upper[None, :])
+            source_error = np.where(
                 error_matrix > 0, _up(error_matrix / denominator_lower), 0.0
+            )
+            scale_width = _up(denominator_upper - denominator_lower)
+            scale_error = np.where(
+                correlation != 0,
+                _up(np.abs(correlation) * _up(scale_width / denominator_lower)),
+                0.0,
+            )
+            relative_error = np.where(
+                (source_error > 0) | (scale_error > 0),
+                _up(source_error + scale_error),
+                0.0,
             )
         if (
             not np.isfinite(correlation).all()
             or not np.isfinite(relative_error).all()
             or np.any(denominator == 0)
-            or np.any((error_matrix > 0) & (denominator_lower == 0))
+            or np.any(denominator_lower == 0)
         ):
             raise ValidationError("Covariance PSD scale is unsupported")
         row_norm = max(math.fsum(abs(float(v)) for v in row) for row in correlation)
