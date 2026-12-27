@@ -93,8 +93,12 @@ def overlap(
             site_id = positive_native_id(site_id)
         if unit_id is not None:
             unit_id = positive_native_id(unit_id)
+        if (site_id is None) != (unit_id is None):
+            raise ValueError(
+                "Retained archive site and unit IDs must be supplied together"
+            )
         if site_id is not None:
-            if site_id not in sites or unit_id is None:
+            if site_id not in sites:
                 raise ValueError(
                     "Claimed retained archive owner is absent from the register"
                 )

@@ -1,5 +1,6 @@
 """Unqualified archive leads cannot become quantified fresh observations."""
 
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ from bijux_pollenomics_dev.source_completion.swedish_register.parquet import (
 )
 
 
-def source_register(root: Path) -> Any:
+def source_register(root: Path, *, availability_sha256: str = "c" * 64) -> Any:
     (root / "artifacts").mkdir()
     site = {"site_id": "neotoma:site:1", "source_site_id": 1, "country_code": "SE"}
     unit = {
@@ -42,7 +43,7 @@ def source_register(root: Path) -> Any:
         query_sha256="b" * 64,
         query_captured_at="2026-10-01T00:00:00Z",
         query_membership_sha256="d" * 64,
-        availability_sha256="c" * 64,
+        availability_sha256=availability_sha256,
     )
     return path
 
@@ -129,3 +130,72 @@ def test_present_archive_owner_ids_refuse_numeric_aliases(
     lead[field] = coercion(lead[field])
     with pytest.raises(ValueError):
         overlap(pq.read_table(source), value, "c" * 64, "d" * 64)
+
+
+@pytest.mark.parametrize("unit_id", [2, 99])
+@pytest.mark.parametrize("nested", [False, True])
+def test_orphan_unit_is_refused_against_validated_register(
+    tmp_path: Path, unit_id: int, nested: bool
+) -> None:
+    source = source_register(tmp_path)
+    value = report()
+    lead = value["cross_archive_leads"][0]
+    owner = {"neotoma_site_id": None, "neotoma_core_id": unit_id}
+    if nested:
+        lead["retained_neotoma_identity"] = owner
+    else:
+        lead.update(owner)
+    with pytest.raises(ValueError, match="site and unit"):
+        overlap(pq.read_table(source), value, "c" * 64, "d" * 64)
+
+
+def test_retained_site_without_unit_is_refused(tmp_path: Path) -> None:
+    source = source_register(tmp_path)
+    value = report()
+    value["cross_archive_leads"][0]["neotoma_core_id"] = None
+    with pytest.raises(ValueError):
+        overlap(pq.read_table(source), value, "c" * 64, "d" * 64)
+
+
+@pytest.mark.parametrize("output_format", ["csv", "svg"])
+def test_bound_archive_output_preserves_unresolved_and_valid_pairs(
+    tmp_path: Path, output_format: str
+) -> None:
+    value = report()
+    value["epd_metadata_screen"]["named_leads"][0]["retained_neotoma_identity"] = {
+        "neotoma_site_id": None,
+        "neotoma_core_id": None,
+    }
+    raw = json.dumps(value).encode()
+    report_sha = hashlib.sha256(raw).hexdigest()
+    source = source_register(tmp_path, availability_sha256=report_sha)
+    source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
+    report_file = tmp_path / "artifacts/report.json"
+    report_file.write_bytes(raw)
+    output = tmp_path / "artifacts" / f"overlap.{output_format}"
+    assert (
+        write_overlap(
+            tmp_path, source, source_sha, report_file, report_sha, output, output_format
+        )
+        == 2
+    )
+    if output_format == "csv":
+        with output.open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        assert rows[0]["retained_site_id"] == rows[0]["retained_unit_id"] == ""
+        assert rows[1]["retained_site_id"] == "1"
+        assert rows[1]["retained_unit_id"] == "2"
+        assert all(row["additional_counts_upper"] == "unknown" for row in rows)
+        assert all(
+            row["fresh_cores_admitted_by_checked_metadata"] == "0" for row in rows
+        )
+        assert all(row["register_sha256"] == source_sha for row in rows)
+        assert all(row["archive_report_sha256"] == report_sha for row in rows)
+    else:
+        image = ET.fromstring(output.read_bytes())
+        text = " ".join(node.text or "" for node in image.iter())
+        assert "1 retained site/unit matches" in text
+        assert "1 unresolved identities" in text
+        assert "gains: unknown" in text
+    assert report_file.read_bytes() == raw
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == source_sha
