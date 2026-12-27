@@ -164,14 +164,19 @@
   "ecological_accuracy_claimed": false,
   "source_files": [
     {
+      "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
+      "bytes": 16732,
+      "sha256": "9454132f31689778edab9702c10a9faf4819cc421b6400257873047343021644"
+    },
+    {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
-      "bytes": 5910,
-      "sha256": "f6ce2915691850055f8d4192249bcc97737b2759747f58da32bbf6ad3f1219d4"
+      "bytes": 8495,
+      "sha256": "05869865d56165140d47a8607fc9b14dec0d251e8eca3a524f6b36728beaa3df"
     },
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",
-      "bytes": 1645,
-      "sha256": "707eefbed4f6e3231fb49de255dafbe3f26691206f90026b58caa6f2fb1f0a89"
+      "bytes": 2654,
+      "sha256": "e9ee171854d2932b432d2c1102fd04d7b7699eeada782e752e7a5809593cf0d3"
     }
   ]
 }
