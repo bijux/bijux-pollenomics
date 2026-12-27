@@ -20,6 +20,17 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Swedish repeat-dataset source review](../../../docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md), including source identities and unresolved physical overlap.
 - [Swedish pollen counting protocols and controlled detection](../pollen-reconstruction/swedish-counting-protocol/README.md), with private source dispositions and explicit stopping-rule assumptions.
 - [Swedish chronology evidence recovery](../../../docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md), with the private sample-loss waterfall, source-age routes and conditional recovery bounds; preliminary screening is distinct from LRA admission.
+- [Swedish source-register account](../../../docs/report/source-relations/neotoma/swedish-source-register/README.md), with a bounded registered frame and unresolved physical identities.
+- [Swedish source-use decisions](../../../docs/report/source-relations/neotoma/swedish-source-use/README.md), separating private source authority from public-release permission and scientific admission.
+- [Swedish publication-grid bridge](../../../docs/report/source-relations/landclim/swedish-publication-bridge/README.md), retaining source and grid membership distinctions.
+- [Swedish depositional context](../../../docs/report/pollen-reconstruction/swedish-depositional-context/README.md), preserving source labels without assigning a receptor model.
+- [Swedish pollen count balance](../../../docs/report/source-relations/neotoma/swedish-count-balance/README.md), separating observed source values from an admitted terrestrial denominator.
+- [Swedish recent-age support](../../../docs/report/source-relations/neotoma/swedish-recent-age-support/README.md), retaining source-age and collection-date limits.
+- [Swedish cereal laboratory evidence](../../../docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md), distinguishing source notes and conditional witnesses from laboratory verification.
+- [Swedish dating-control lineage](../../../docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md), without treating reused determinations as independent.
+- [Conditional Swedish local-operator comparison](../../../docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md), with internal numerical scope and no field-validation claim.
+- [Swedish temporal-pooling comparison](../../../docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md), with synthetic controls and unassessed source windows.
+- [Swedish native-depth observations](../../../docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md), retaining missing and unresolved source distinctions.
 - [Modeled cover turnover](../swedish-landscape-history/turnover/README.md).
 
 The [precision review inventory](precision-inventory.json) accounts for every

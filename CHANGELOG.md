@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2348](https://github.com/bijux/bijux-pollenomics/pull/2348) — report registry and Swedish index coverage
+
+- Address [#2329](https://github.com/bijux/bijux-pollenomics/issues/2329) by regenerating the complete report surface registry and linking current Swedish evidence readers.
+- Preserve numerical classifications and add actual registry and precision-inventory checks to the report CI route.
+
 ### [#2347](https://github.com/bijux/bijux-pollenomics/pull/2347) — complete scientific-limit census
 
 - Address [#2312](https://github.com/bijux/bijux-pollenomics/issues/2312) with complete account-error collection and source-specific verification and limits for the affected scientific readers.

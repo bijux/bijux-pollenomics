@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 import json
 from pathlib import Path
+import re
 
 import pytest
 
@@ -23,8 +24,12 @@ def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
         )
         == 1
     )
-    assert result["coverage"]["results_index_targets"] == 19
-    assert result["coverage"]["indexed_source_evidence_accounts"] == 4
+    assert result["coverage"]["results_index_targets"] == len(
+        precision_catalog.CLASSES
+    ) + len(precision_catalog.EVIDENCE_INDEX)
+    assert result["coverage"]["indexed_source_evidence_accounts"] == len(
+        precision_catalog.EVIDENCE_INDEX
+    )
     assert not result["coverage"]["uncovered_pollen_parent_targets"]
     for row in result["additional_candidates"] + result["indexed_evidence_accounts"]:
         assert all(field in row for field in precision_catalog.COMPONENT_FIELDS)
@@ -136,7 +141,7 @@ def test_every_declared_class_has_source_qualified_units_and_components() -> Non
     assert (
         result["coverage"]["indexed_numerical_result_classes"]
         == len(result["indexed_results"])
-        == 15
+        == 16
     )
     for row in declared:
         assert row["units"]
@@ -170,3 +175,22 @@ def test_cross_source_comparison_retains_distinct_units_and_refusal() -> None:
     assert "LandClim modeled cover percent" in comparison["units"]
     assert "KK10 unit land-use fractions" in comparison["units"]
     assert "HYDE numerical comparison unavailable" in comparison["units"]
+
+
+def test_current_swedish_pollen_readers_are_linked_from_results_index() -> None:
+    root = Path(__file__).resolve().parents[5]
+    parent = root / precision_catalog.POLLEN_INDEX
+    body = parent.read_text().split("<!-- scientific-account-route:begin -->", 1)[0]
+    targets = {
+        relative
+        for target in re.findall(r"\[[^]]+\]\(([^)]+)\)", body)
+        if "swedish-" in target
+        and (relative := precision_catalog._reader_target(root, parent.parent, target))
+        is not None
+    }
+    result = precision_catalog.build(root)
+    indexed = {
+        row["entrypoint"]
+        for row in result["indexed_results"] + result["indexed_evidence_accounts"]
+    }
+    assert targets <= indexed
