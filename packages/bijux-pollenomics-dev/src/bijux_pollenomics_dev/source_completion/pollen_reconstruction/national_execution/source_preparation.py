@@ -18,7 +18,7 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 from ...swedish_source_use.neotoma_json import native_json_text
 from ..observed_profiles.chronology_access import collect_profile_inputs
 from .native_reference import NativeReference, read_native_reference
-from .observed_workers import ObservedJob, prepare_observed_jobs
+from .observed_workers import ObservedJob, prepare_observed_jobs, producer_inventory
 from .planning import (
     RegisteredFrame,
     read_registered_frame,
@@ -148,6 +148,15 @@ class PreparedObservations:
             content = read_regular_file(Path(name), max_bytes=512 * 1024 * 1024)
             if sha256(content).hexdigest() != expected:
                 raise ValueError("National source or effective authority changed")
+        owner = import_module(__package__ + ".observed_workers")
+        if producer_inventory is not owner.producer_inventory:
+            raise ValueError("National observed inventory has a foreign callable owner")
+        inventories = {
+            repository: producer_inventory(Path(repository))
+            for repository in {job.repository for job in self.jobs}
+        }
+        if any(job.producer_pins != inventories[job.repository] for job in self.jobs):
+            raise ValueError("National observed producer changed after preparation")
 
 
 def _input_pins(
@@ -217,13 +226,28 @@ def prepare_observations(
         verify_reviewer=verify_reviewer,
         include_model_rosters=True,
     )
+    jobs = prepare_observed_jobs(counts, frame, repository)
+    producer_files = {
+        str(repository.resolve(strict=True) / name): digest
+        for job in jobs
+        for name, digest in job.producer_pins
+        if not name.startswith("runtime:")
+    }
     result = PreparedObservations(
         frame,
         native,
-        prepare_observed_jobs(counts, frame, repository),
+        jobs,
         native_json_text(chronology).encode(),
         native_json_text(counts["source_use"]).encode(),
-        tuple(sorted(dict((*_input_pins(settings, counts), *code_pins)).items())),
+        tuple(
+            sorted(
+                {
+                    **dict(_input_pins(settings, counts)),
+                    **dict(code_pins),
+                    **producer_files,
+                }.items()
+            )
+        ),
     )
     result.assert_unchanged()
     if source_owner_pins(repository) != code_pins:
