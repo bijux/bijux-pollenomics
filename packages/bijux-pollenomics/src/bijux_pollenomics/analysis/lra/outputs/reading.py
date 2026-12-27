@@ -9,7 +9,11 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from jsonschema import Draft202012Validator
+
 from ..engine.errors import LRARefusal
+from ..inputs.point_age_contract import validate_point_age_contract
+from ..inputs.point_age_schema import POINT_REVEALS_SCHEMA
 from .contracts import request_metadata, validate_numerical_tables
 from .love_draws import LoveDrawMeanAssessment
 from .publication import LRAProduct
@@ -121,6 +125,13 @@ def read_lra_product(
         )
         if _hash(canonical_request.encode()) != manifest["request_sha256"]:
             raise ValueError("Request identity differs from recorded content")
+        if request.get("schema_version") == "lra-point-reveals-request.v1":
+            errors = list(
+                Draft202012Validator(POINT_REVEALS_SCHEMA).iter_errors(request)
+            )
+            if errors:
+                raise ValueError("Invalid point-age request schema")
+        validate_point_age_contract(request)
         if any(
             manifest.get(key) != value
             for key, value in request_metadata(request).items()
