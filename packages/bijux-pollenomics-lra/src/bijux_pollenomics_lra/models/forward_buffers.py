@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import dataclass, fields
 from fractions import Fraction
+import struct
 from typing import Any, ClassVar, cast
 
 import numpy as np
@@ -45,15 +46,20 @@ def immutable_float_storage(values: np.ndarray) -> tuple[bytes, tuple[int, ...]]
     return array.tobytes(order="C"), array.shape
 
 
-def _rounding_bounds(value: float) -> tuple[Fraction, Fraction]:
-    """Enclose nonnegative exact values that round to the represented value.
+@dataclass(frozen=True, slots=True)
+class _Interval:
+    lower: Fraction
+    upper: Fraction
+    lower_closed: bool
+    upper_closed: bool
 
-    The checked forward owner refuses positive values that round to zero.
-    Closed endpoints conservatively include binary64 midpoint ties.
-    """
+
+def _rounding_interval(value: float) -> _Interval:
+    """Enclose exact nonnegative inputs rounding to value under nearest-even."""
     exact = Fraction.from_float(value)
     if value == 0:
-        return exact, exact
+        # The checked producer refuses positive values that round to zero.
+        return _Interval(exact, exact, True, True)
     previous = Fraction.from_float(float(np.nextafter(value, -np.inf)))
     with np.errstate(over="ignore"):
         next_value = float(np.nextafter(value, np.inf))
@@ -62,7 +68,37 @@ def _rounding_bounds(value: float) -> tuple[Fraction, Fraction]:
         if np.isfinite(next_value)
         else exact + (exact - previous)
     )
-    return (previous + exact) / 2, (exact + following) / 2
+    even = struct.unpack(">Q", struct.pack(">d", value))[0] & 1 == 0
+    return _Interval((previous + exact) / 2, (exact + following) / 2, even, even)
+
+
+def _intersect(*intervals: _Interval) -> _Interval | None:
+    lower = max(item.lower for item in intervals)
+    upper = min(item.upper for item in intervals)
+    lower_closed = all(item.lower_closed for item in intervals if item.lower == lower)
+    upper_closed = all(item.upper_closed for item in intervals if item.upper == upper)
+    if lower > upper or (lower == upper and not (lower_closed and upper_closed)):
+        return None
+    return _Interval(lower, upper, lower_closed, upper_closed)
+
+
+def _ratio_interval(first: _Interval, second: _Interval) -> _Interval:
+    """Range of x/(x+y) for nonnegative intervals with positive mass."""
+    if second.upper == 0:
+        lower, lower_closed = Fraction(1), True
+    elif first.lower == 0:
+        lower, lower_closed = Fraction(0), first.lower_closed
+    else:
+        lower = first.lower / (first.lower + second.upper)
+        lower_closed = first.lower_closed and second.upper_closed
+    if first.upper == 0:
+        upper, upper_closed = Fraction(0), True
+    elif second.lower == 0:
+        upper, upper_closed = Fraction(1), second.lower_closed
+    else:
+        upper = first.upper / (first.upper + second.lower)
+        upper_closed = first.upper_closed and second.lower_closed
+    return _Interval(lower, upper, lower_closed, upper_closed)
 
 
 def checked_two_taxon_coherent(
@@ -73,23 +109,25 @@ def checked_two_taxon_coherent(
         return False
     bounds = []
     for index in range(2):
-        low_local, high_local = _rounding_bounds(float(local[index]))
-        low_total, high_total = _rounding_bounds(float(total[index]))
+        local_interval = _rounding_interval(float(local[index]))
         exact_regional = Fraction.from_float(float(regional[index]))
-        low = max(low_total, low_local + exact_regional)
-        high = min(high_total, high_local + exact_regional)
-        if low > high:
+        total_from_local = _Interval(
+            local_interval.lower + exact_regional,
+            local_interval.upper + exact_regional,
+            local_interval.lower_closed,
+            local_interval.upper_closed,
+        )
+        interval = _intersect(_rounding_interval(float(total[index])), total_from_local)
+        if interval is None:
             return False
-        bounds.append((low, high))
-    if sum(item[1] for item in bounds) <= 0:
+        bounds.append(interval)
+    if bounds[0].upper + bounds[1].upper <= 0:
         return False
-    low, high = bounds[0]
-    other_low, other_high = bounds[1]
-    lower = low / (low + other_high) if low + other_high else Fraction(0)
-    upper = high / (high + other_low) if high + other_low else Fraction(1)
-    first_low, first_high = _rounding_bounds(float(pollen[0]))
-    second_low, second_high = _rounding_bounds(float(pollen[1]))
-    # Both rounded percentages must correspond to the same exact fraction.
-    return max(lower, first_low, 1 - second_high) <= min(
-        upper, first_high, 1 - second_low
+    first = _rounding_interval(float(pollen[0]))
+    second = _rounding_interval(float(pollen[1]))
+    complement = _Interval(
+        1 - second.upper, 1 - second.lower, second.upper_closed, second.lower_closed
+    )
+    return (
+        _intersect(_ratio_interval(bounds[0], bounds[1]), first, complement) is not None
     )

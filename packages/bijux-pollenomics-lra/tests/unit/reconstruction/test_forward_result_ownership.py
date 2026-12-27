@@ -153,3 +153,27 @@ def test_checked_profile_allows_separately_rounded_components_but_refuses_other_
         replace(result, total_deposition=np.array([0.7, 0.9]))
     with pytest.raises(ValidationError):
         replace(result, pollen_fraction=np.array([0.1, 0.9]))
+
+
+def test_checked_profile_refuses_neighbor_with_only_excluded_midpoint() -> None:
+    odd_neighbor = np.nextafter(1.0, np.inf)
+    with pytest.raises(ValidationError):
+        ForwardResult(
+            np.array([0.5, 0.5]),
+            np.array([1.0, 1.0]),
+            np.array([0.0, 0.0]),
+            np.array([odd_neighbor, odd_neighbor]),
+            method_profile="exact-binary64-one-ring-two-taxon-forward.v1",
+        )
+
+
+def test_checked_profile_accepts_exact_nearest_even_tie() -> None:
+    result = checked_two_taxon_forward(
+        [1.0, 0.0],
+        [0.0, 1.0],
+        [[float(np.nextafter(1.0, np.inf)), 1.0]],
+        [1.0],
+        [1.5, 1.0],
+    )
+    assert result.local_deposition[0] == result.total_deposition[0]
+    assert result.pollen_fraction.sum() == pytest.approx(1.0)
