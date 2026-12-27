@@ -41,6 +41,7 @@ def verify_reveals_parameter_identity(
         raise ValueError("Typed parameter identity witness is unavailable")
     try:
         from bijux_pollenomics_lra.provenance.typed_identity import typed_sha256_object
+
         from ..execution.parameter_frames import parameter_frame
 
         computed = typed_sha256_object(parameter_frame(request))

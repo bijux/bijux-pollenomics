@@ -53,6 +53,7 @@ def test_typed_report_refuses_resealed_point_disagreements(
 
 def test_typed_report_can_require_actual_parameter_witness(tmp_path: Path) -> None:
     from bijux_pollenomics.reporting.lra_products.api import render_lra_report
+
     from .support import encoded, sha
 
     source = (
