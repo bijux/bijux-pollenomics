@@ -390,7 +390,7 @@ class OwnedTreeWriter:
         try:
             descriptor = os.open(
                 parts[-1],
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
                 self._file_mode,
                 dir_fd=directory,
             )
@@ -418,6 +418,31 @@ class OwnedTreeWriter:
                 if sync:
                     os.fsync(descriptor)
                 written = os.fstat(descriptor)
+                reread = hashlib.sha256()
+                offset = 0
+                while offset < total:
+                    block = os.pread(
+                        descriptor, min(1024 * 1024, total - offset), offset
+                    )
+                    if not block:
+                        raise ValueError("Owned file changed during streamed readback")
+                    reread.update(block)
+                    offset += len(block)
+                after_read = os.fstat(descriptor)
+                if reread.digest() != digest.digest() or (
+                    written.st_dev,
+                    written.st_ino,
+                    written.st_size,
+                    written.st_mtime_ns,
+                    written.st_ctime_ns,
+                ) != (
+                    after_read.st_dev,
+                    after_read.st_ino,
+                    after_read.st_size,
+                    after_read.st_mtime_ns,
+                    after_read.st_ctime_ns,
+                ):
+                    raise ValueError("Owned file changed during streamed readback")
                 canonical = os.stat(parts[-1], dir_fd=directory, follow_symlinks=False)
                 if (
                     not stat.S_ISREG(canonical.st_mode)

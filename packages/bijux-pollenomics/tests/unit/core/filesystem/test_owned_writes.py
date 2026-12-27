@@ -529,3 +529,35 @@ def test_stream_write_error_retains_unsealable_stage(
         assert (writer.root / "incomplete").is_file()
         with pytest.raises(ValueError, match="incomplete"):
             writer.validate_publication_attachment(writer.root)
+
+
+def test_stream_rejects_same_inode_same_size_mutation_from_generator(
+    tmp_path: Path,
+) -> None:
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+
+        def altered() -> Any:
+            yield b"a"
+            (writer.root / "data").write_bytes(b"b")
+            yield b""
+
+        with pytest.raises(ValueError, match="streamed readback"):
+            writer.write_chunks("data", altered())
+        assert (writer.root / "data").read_bytes() == b"b"
+        with pytest.raises(ValueError, match="incomplete"):
+            writer.validate_publication_attachment(writer.root)
+
+
+def test_stream_readback_handles_short_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_pread = os.pread
+
+    def short_read(descriptor: int, size: int, offset: int) -> bytes:
+        return original_pread(descriptor, min(size, 1), offset)
+
+    monkeypatch.setattr(os, "pread", short_read)
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        _, size = writer.write_chunks("data", (b"ab", b"cd"))
+        assert size == 4
+        writer.validate_publication_attachment(writer.root)
