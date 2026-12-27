@@ -60,16 +60,18 @@ def test_recognized_coordinate_must_match_its_axis(
         parse_coordinate(token, axis=axis)
 
 
-def test_retained_source_conventions_and_missing_values_stay_unchanged() -> None:
+def test_source_conventions_fractional_seconds_and_missing_values() -> None:
     assert parse_coordinate("9. 50.60E", axis="longitude") == pytest.approx(9.85)
-    assert parse_coordinate("-17.30.00W", axis="longitude") == 17.5
+    assert parse_coordinate("-17.30.00W", axis="longitude") == -17.5
     assert parse_coordinate("", axis="latitude") is None
-    assert parse_coordinate("56.20.56.17N", axis="latitude") is None
+    assert parse_coordinate("56.20.56.17N", axis="latitude") == pytest.approx(
+        56 + 20 / 60 + 56.17 / 3600
+    )
 
 
 @pytest.mark.parametrize(
     "invalid",
-    ["10.30.00X", "10.30.0.1E", "10..30.00E", "13.99.59E", "13.45.61E", "13.-1.59E"],
+    ["10.30.00X", "10.30.0..1E", "10..30.00E", "13.99.59E", "13.45.61E", "13.-1.59E"],
 )
 def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> None:
     from bijux_pollenomics.collection.sources.landclim import sites, time_windows
@@ -82,15 +84,40 @@ def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> N
         ["Grid 1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
         ["", "site 2", "", "59.30.00N", invalid, "", "", "L"],
     ]
+    with (
+        patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows),
+        pytest.raises(ValueError, match="coordinate"),
+    ):
+        _marquer_cell_geometries(Path("synthetic.xlsx"))
+    with (
+        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
+        patch.object(sites, "classify_country", return_value="Denmark"),
+        pytest.raises(ValueError, match="coordinate"),
+    ):
+        sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {})
+
+
+def test_fractional_seconds_reach_marquer_site_and_grid() -> None:
+    from bijux_pollenomics.collection.sources.landclim import sites, time_windows
+    from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
+        _marquer_cell_geometries,
+    )
+
+    rows = [
+        ["header"],
+        ["Grid 1", "site", "", "59.30.00.5N", "10.30.00.5E", "", "", "L"],
+    ]
     with patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows):
-        with pytest.raises(ValueError, match="coordinate"):
-            _marquer_cell_geometries(Path("synthetic.xlsx"))
+        assert set(_marquer_cell_geometries(Path("synthetic.xlsx"))) == {"1"}
     with (
         patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
         patch.object(sites, "classify_country", return_value="Denmark"),
     ):
-        with pytest.raises(ValueError, match="coordinate"):
-            sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {})
+        record = sites.marquer_site_records(
+            Path("synthetic.xlsx"), (0, 50, 20, 70), {}
+        )[0]
+    assert record.latitude == pytest.approx(59.5 + 0.5 / 3600)
+    assert record.longitude == pytest.approx(10.5 + 0.5 / 3600)
 
 
 def test_retained_marquer_longitude_refuses_mutated_minutes() -> None:
@@ -150,9 +177,9 @@ def test_missing_marquer_coordinate_retains_existing_omission(missing: str) -> N
         ("-10.20.59E", -Fraction(10 * 3600 + 20 * 60 + 59, 3600)),
         ("-9.24.57E", -Fraction(9 * 3600 + 24 * 60 + 57, 3600)),
         ("-0.30.00E", -Fraction(1, 2)),
-        ("-17.30.00W", Fraction(35, 2)),
+        ("-17.30.00W", -Fraction(35, 2)),
         ("-59.30.00N", -Fraction(119, 2)),
-        ("-59.30.00S", Fraction(119, 2)),
+        ("-59.30.00S", -Fraction(119, 2)),
     ],
 )
 def test_signed_source_degrees_apply_to_the_entire_dms_magnitude(
