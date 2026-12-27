@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from collections.abc import Callable
+from contextlib import ExitStack
 from hashlib import sha256
 import html
 import json
 from pathlib import Path
 import subprocess
 import sys
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
@@ -29,6 +30,11 @@ from .historical_reference import compare_reference, read_reference
 from .profiles import build_profiles
 from .render import svg_bytes, unavailable_events_svg
 from .sequence_support import sequence_support
+
+if TYPE_CHECKING:
+    from ..site_plates.printing import Printer
+    from ..site_plates.products import PlateOwners
+
 
 OBSERVATION_FIELDS = (
     "observation_id",
@@ -86,9 +92,17 @@ def publish(
     expected_parent: tuple[int, int] | None = None,
     dossiers: list[dict[str, Any]] | None = None,
     source_check: Callable[[], None] | None = None,
+    plates: tuple[Printer, PlateOwners] | None = None,
 ) -> dict[str, Any]:
     """Pin prepared private peers to the validated parent inode before writing."""
     root = repository.resolve(strict=True)
+    if plates is not None and (dossiers is None or source_check is None):
+        raise ValueError("Site plates require guarded source dossiers")
+    if plates is not None:
+        plates[1].assert_unchanged()
+        plates[0].browser.assert_unchanged()
+        assert source_check is not None
+        source_check()
     destination = _destination(root, output)
     parent = destination.parent.stat(follow_symlinks=False)
     current_parent = (parent.st_dev, parent.st_ino)
@@ -150,6 +164,34 @@ def publish(
             }
             peers[prefix + "/dossier.json"] = (native_json_text(record) + "\n").encode()
             peers[prefix + "/index.html"] = dossier_html(record)
+            if plates is not None:
+                from ..site_plates.products import site_peers
+
+                rendered, protocol = site_peers(
+                    record,
+                    by_site[dossier["site_id"]],
+                    samples_by_site[dossier["site_id"]],
+                    plates[0],
+                    plates[1],
+                    root,
+                )
+                peers.update(
+                    {prefix + "/" + name: data for name, data in rendered.items()}
+                )
+                metadata.setdefault("site_plate_accounts", []).append(
+                    {
+                        "site_id": record["site_id"],
+                        "row_count": protocol["row_count"],
+                        "pages": protocol["pages"],
+                        "protocol_sha256": sha256(
+                            rendered["plate-protocol.json"]
+                        ).hexdigest(),
+                    }
+                )
+                peers[prefix + "/index.html"] = peers[prefix + "/index.html"].replace(
+                    b"</body>",
+                    b'<p><a href="plate.html">Early observation plates and accessible source tables</a></p></body>',
+                )
         if len({item["site_id"] for item in dossiers}) != len(dossiers):
             raise ValueError("Duplicate site dossier route")
         metadata["dossier_site_count"] = len(dossiers)
@@ -282,6 +324,8 @@ def publish(
             if dossiers is not None
             else ""
         )
+        if plates is not None:
+            dossier_link += f' <a href="{prefix}/plate.html">Early plates</a>'
         links.append(
             f'<tr><td>{html.escape(identity)} {html.escape(" | ".join(site.get("source_site_names", [])))}{dossier_link}</td><td>{site["sample_count"]}</td><td>{html.escape(site["latitude_band"])}</td><td><a href="{prefix}/observed.svg">Depth figure</a></td><td><a href="{prefix}/observations.csv">Observation table</a></td><td><a href="{prefix}/status.json">Support and blockers</a></td></tr>'
         )
@@ -312,6 +356,12 @@ def publish(
     metadata["product_sha256"] = {
         name: sha256(data).hexdigest() for name, data in sorted(peers.items())
     }
+    if plates is not None:
+        plates[1].assert_unchanged()
+        plates[0].browser.assert_unchanged()
+        metadata["site_plate_scope"] = (
+            "private_early_observations_not_complete_measured_or_modelled_site"
+        )
     encoded_metadata = (
         native_json_text(metadata)
         if dossiers is not None
@@ -332,6 +382,9 @@ def publish(
                 writer.write_bytes(name, data)
         if source_check is not None:
             source_check()
+        if plates is not None:
+            plates[1].assert_unchanged()
+            plates[0].browser.assert_unchanged()
         writer.write_bytes("manifest.json", peers["manifest.json"])
         writer.validate_publication_attachment(destination)
     if any((destination / name).stat().st_mode & 0o077 for name in peers):
@@ -362,7 +415,49 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--historical-reference", type=Path)
     parser.add_argument("--historical-reference-sha256")
     parser.add_argument("--site-dossiers", action="store_true")
+    parser.add_argument("--site-plates", action="store_true")
+    parser.add_argument("--plate-browser", type=Path)
+    parser.add_argument("--plate-cache", type=Path)
     args = parser.parse_args(argv)
+    command = [
+        "python",
+        "-m",
+        __spec__.name if __spec__ else __name__,
+        *(sys.argv[1:] if argv is None else argv),
+    ]
+    with ExitStack() as stack:
+        plates = None
+        if args.site_plates:
+            if (
+                not args.site_dossiers
+                or args.plate_browser is None
+                or args.plate_cache is None
+            ):
+                raise ValueError(
+                    "Site plates require dossiers, a browser and a new private artifact cache"
+                )
+            from ..site_plates.printing import Printer, capture_browser
+            from ..site_plates.products import capture_owners
+
+            owners = capture_owners(args.repository)
+            printer = stack.enter_context(
+                Printer(
+                    args.repository,
+                    args.plate_cache,
+                    capture_browser(args.plate_browser),
+                )
+            )
+            plates = (printer, owners)
+        elif args.plate_browser is not None or args.plate_cache is not None:
+            raise ValueError("Plate browser/cache requires --site-plates")
+        return _run(args, command, plates)
+
+
+def _run(
+    args: argparse.Namespace,
+    command: list[str],
+    plates: tuple[Printer, PlateOwners] | None,
+) -> int:
     root = args.repository.resolve(strict=True)
     destination = _destination(root, args.output)
     parent = destination.parent.stat(follow_symlinks=False)
@@ -477,12 +572,6 @@ def main(argv: list[str] | None = None) -> int:
             != archive_bytes
         ):
             raise ValueError("Historical witness input changed during review")
-    command = [
-        "python",
-        "-m",
-        __spec__.name if __spec__ else __name__,
-        *(sys.argv[1:] if argv is None else argv),
-    ]
     metadata = publish(
         root,
         destination,
@@ -491,6 +580,7 @@ def main(argv: list[str] | None = None) -> int:
         expected_parent=expected_parent,
         dossiers=dossiers,
         source_check=source_check,
+        plates=plates,
     )
     print(
         json.dumps(
