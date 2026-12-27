@@ -63,18 +63,15 @@ def printed(tmp_path_factory: pytest.TempPathFactory) -> tuple[bytes, set[str], 
 def test_actual_pdf_is_deterministic_tagged_a4_and_contains_swedish_text(
     printed: tuple[bytes, set[str], str],
 ) -> None:
-    from pypdf import PdfReader  # type: ignore[import-not-found,unused-ignore]
-    from pypdf.generic import (
-        DictionaryObject,  # type: ignore[import-not-found,unused-ignore]
-    )
+    pdf = pytest.importorskip("pypdf")
 
     data, _, _ = printed
-    reader = PdfReader(BytesIO(data))
+    reader = pdf.PdfReader(BytesIO(data))
     assert len(reader.pages) == 1
     assert abs(float(reader.pages[0].mediabox.width) - 595.276) < 1
     assert "Ångermanälvens" in reader.pages[0].extract_text()
     root = reader.trailer["/Root"].get_object()
-    assert isinstance(root, DictionaryObject) and "/StructTreeRoot" in root
+    assert isinstance(root, pdf.generic.DictionaryObject) and "/StructTreeRoot" in root
     metadata = reader.metadata
     assert metadata is not None and metadata.get("/CreationDate") is None
 
