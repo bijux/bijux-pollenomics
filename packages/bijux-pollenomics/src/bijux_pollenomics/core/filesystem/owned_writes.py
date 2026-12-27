@@ -261,9 +261,7 @@ class OwnedTreeWriter:
             set(self._files),
             max_files=self._max_files,
             max_bytes=self._max_bytes,
-            owned_directories={
-                "/".join(parts) for parts in self._directories if parts
-            },
+            owned_directories={"/".join(parts) for parts in self._directories if parts},
         )
         self.validate_publication_attachment(root)
 

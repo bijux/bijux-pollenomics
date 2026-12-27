@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
 
 import pytest
 
@@ -110,12 +111,71 @@ def test_current_and_legacy_producer_rosters_are_readable() -> None:
     assert isinstance(files, dict)
     assert "ownership.py" in files
     _producer_identity(current)
+    previous_files = {
+        key: value
+        for key, value in files.items()
+        if not key.startswith("core/filesystem/")
+    }
+    previous = {"host_version": current["host_version"], "files": previous_files}
+    _producer_identity(previous)
     legacy = {
         "host_version": current["host_version"],
         "files": {
-            key: value
-            for key, value in files.items()
-            if key != "ownership.py"
+            key: value for key, value in previous_files.items() if key != "ownership.py"
         },
     }
     _producer_identity(legacy)
+    incomplete_files = dict(files)
+    del incomplete_files["core/filesystem/anchors.py"]
+    incomplete = {"host_version": current["host_version"], "files": incomplete_files}
+    with pytest.raises(ValueError):
+        _producer_identity(incomplete)
+
+
+@pytest.mark.parametrize(
+    "name", ["anchors.py", "namespaces.py", "owned_writes.py", "regular_inputs.py"]
+)
+def test_publication_refuses_changed_custody_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    from bijux_pollenomics.analysis.lra.regional_components import publication
+    from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
+
+    input_root, items, batch, plan = component_fixture(tmp_path)
+    before = {
+        path: path.read_bytes() for path in input_root.rglob("*") if path.is_file()
+    }
+    original = Path(publication.__file__).parent
+    mirror = tmp_path / "identity-source" / "bijux_pollenomics"
+    regional = mirror / "analysis" / "lra" / "regional_components"
+    regional.mkdir(parents=True)
+    for path in original.glob("*.py"):
+        shutil.copy2(path, regional / path.name)
+    for filename in ("api.py", "ownership.py"):
+        shutil.copy2(original.parent / filename, regional.parent / filename)
+    source_filesystem = original.parent.parent.parent / "core" / "filesystem"
+    filesystem = mirror / "core" / "filesystem"
+    filesystem.mkdir(parents=True)
+    for filename in (
+        "anchors.py",
+        "namespaces.py",
+        "owned_writes.py",
+        "regular_inputs.py",
+    ):
+        shutil.copy2(source_filesystem / filename, filesystem / filename)
+    monkeypatch.setattr(publication, "__file__", str(regional / "publication.py"))
+    write = OwnedTreeWriter.write_bytes
+
+    def mutate_owner(writer: OwnedTreeWriter, relative: str, content: bytes) -> None:
+        write(writer, relative, content)
+        if relative == "plan.json":
+            path = filesystem / name
+            path.write_bytes(path.read_bytes() + b"\n# changed source\n")
+
+    monkeypatch.setattr(OwnedTreeWriter, "write_bytes", mutate_owner)
+    with pytest.raises(ValueError, match="producer changed"):
+        bind_regional_component_set(
+            items, batch, plan, input_root=input_root, destination=tmp_path / "bundle"
+        )
+    assert not (tmp_path / "bundle").exists()
+    assert {path: path.read_bytes() for path in before} == before

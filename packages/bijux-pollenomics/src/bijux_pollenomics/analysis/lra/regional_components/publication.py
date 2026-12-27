@@ -44,7 +44,7 @@ def _sha256(value: bytes) -> str:
 
 
 def bundle_producer_identity() -> dict[str, object]:
-    """Bind the component producer/facade bytes and installed host version."""
+    """Bind the component producer and its selected filesystem custody owners."""
     package = Path(__file__).parent
     paths = [
         package / name
@@ -58,13 +58,14 @@ def bundle_producer_identity() -> dict[str, object]:
     ]
     paths.append(package.parent / "api.py")
     paths.append(package.parent / "ownership.py")
-    return {
-        "host_version": metadata.version("bijux-pollenomics"),
-        "files": {
-            path.relative_to(package.parent).as_posix(): _sha256(path.read_bytes())
-            for path in paths
-        },
+    files = {
+        path.relative_to(package.parent).as_posix(): _sha256(path.read_bytes())
+        for path in paths
     }
+    filesystem = package.parent.parent.parent / "core" / "filesystem"
+    for name in ("anchors.py", "namespaces.py", "owned_writes.py", "regular_inputs.py"):
+        files[f"core/filesystem/{name}"] = _sha256((filesystem / name).read_bytes())
+    return {"host_version": metadata.version("bijux-pollenomics"), "files": files}
 
 
 def _execution_status(records: tuple[RegionalComponentRecord, ...]) -> ExecutionStatus:
