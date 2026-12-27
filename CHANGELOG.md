@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2378](https://github.com/bijux/bijux-pollenomics/pull/2378) — analytical LOVE executed-resource custody
+
+- Address [#1704](https://github.com/bijux/bijux-pollenomics/issues/1704) by binding analytical report calculations to consumed resources and source-declared helper implementations in repository and installed modes.
+- Add isolated wheel, reader, mutation and atomic-publication controls; preserve raw signed diagnostics, issued reports and historical capture identities.
+
 ### [#2377](https://github.com/bijux/bijux-pollenomics/pull/2377) — Swedish whole-site chronology review
 
 - Address [#2129](https://github.com/bijux/bijux-pollenomics/issues/2129) with private source-qualified age/depth review, site evidence panels and demonstrated gains for every declared source period.
