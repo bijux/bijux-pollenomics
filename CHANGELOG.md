@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2307](https://github.com/bijux/bijux-pollenomics/pull/2307) — temporal context evidence snapshots
+
+- Address [#1898](https://github.com/bijux/bijux-pollenomics/issues/1898) by capturing nested temporal and occurrence evidence independently across records, replacements and GeoJSON projections.
+- Preserve mutable record-owned data and require stable inputs during construction; snapshots do not validate source claims.
+
 ### [#2306](https://github.com/bijux/bijux-pollenomics/pull/2306) — human source layout availability
 
 - Address [#1895](https://github.com/bijux/bijux-pollenomics/issues/1895) by separating portable uninspected layout plans from source availability observed at a supplied data root.

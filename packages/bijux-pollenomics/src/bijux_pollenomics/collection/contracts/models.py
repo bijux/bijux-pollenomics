@@ -69,7 +69,15 @@ class SourceTraceabilityRecord:
 
 @dataclass(frozen=True)
 class ContextPointRecord:
-    """Serialized point-layer row used by reporting and atlas bundles."""
+    """Point-layer capture with record-owned copies of nested evidence.
+
+    Construction and dataclass replacement snapshot caller mappings and source
+    components. Frozen attributes do not make those owned mappings immutable;
+    editing one record must not edit its input, sibling or returned projection.
+    Inputs must remain stable during construction; this is not an atomic
+    snapshot of concurrently mutated objects.
+    This ownership contract does not validate the underlying source claims.
+    """
 
     source: str
     layer_key: str
@@ -118,12 +126,17 @@ class ContextPointRecord:
             raise ValueError(
                 "Context occurrence_supports contains duplicate source identifiers"
             )
-        if self.source_record is not None:
-            if not isinstance(self.source_record, dict):
-                raise ValueError(
-                    "Context source_record must preserve an object or absence"
-                )
-            object.__setattr__(self, "source_record", deepcopy(self.source_record))
+        for name in ("temporal_semantics", "source_record"):
+            value = getattr(self, name)
+            if value is None:
+                continue
+            if not isinstance(value, dict):
+                raise ValueError(f"Context {name} must preserve an object or absence")
+            object.__setattr__(self, name, deepcopy(value))
+        if self.occurrence_supports is not None:
+            object.__setattr__(
+                self, "occurrence_supports", deepcopy(self.occurrence_supports)
+            )
 
 
 @dataclass(frozen=True)

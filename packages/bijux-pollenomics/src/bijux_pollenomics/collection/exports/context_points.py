@@ -132,7 +132,7 @@ def write_context_points_csv(
 def context_points_geojson(
     records: Iterable[ContextPointRecord],
 ) -> dict[str, object]:
-    """Project context points to the same GeoJSON used by persisted exports."""
+    """Return an independently editable GeoJSON view used by persisted exports."""
     features = []
     for record in records:
         features.append(
@@ -159,7 +159,9 @@ def context_points_geojson(
                     "time_end_bp": record.time_end_bp,
                     "time_mean_bp": record.time_mean_bp,
                     "time_label": record.time_label,
-                    "temporal_semantics": record.temporal_semantics or {},
+                    "temporal_semantics": deepcopy(record.temporal_semantics)
+                    if record.temporal_semantics is not None
+                    else {},
                     "popup_rows": [
                         {"label": label, "value": value}
                         for label, value in record.popup_rows
