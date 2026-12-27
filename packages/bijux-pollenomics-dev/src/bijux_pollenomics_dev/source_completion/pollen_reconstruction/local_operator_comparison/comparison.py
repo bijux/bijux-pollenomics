@@ -14,6 +14,7 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma import native_elements
 from bijux_pollenomics.collection.sources.neotoma import (
     source_evidence as evidence_owner,
 )
@@ -22,6 +23,7 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
+from bijux_pollenomics.evidence.source_use import materialization as use_materialization
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     DecisionVerifier,
@@ -30,11 +32,38 @@ from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefus
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles import (
+    endpoints,
+)
+from bijux_pollenomics_dev.source_completion.swedish_source_use import (
+    neotoma_chronology,
+    neotoma_public,
+)
 from bijux_pollenomics_lra.reconstruction import analytical, composition
 
 from . import consumer, contract, r_reference, reference, source
 
 OWNERS = {
+    "source_count_authority": (
+        neotoma_public,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_public.py",
+    ),
+    "source_chronology_authority": (
+        neotoma_chronology,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_chronology.py",
+    ),
+    "joint_use_materialization": (
+        use_materialization,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_use/materialization.py",
+    ),
+    "native_pollen_vocabulary": (
+        native_elements,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/native_elements.py",
+    ),
+    "source_window_policy": (
+        endpoints,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/endpoints.py",
+    ),
     "source_evidence": (
         evidence_owner,
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/source_evidence.py",
@@ -71,6 +100,21 @@ OWNERS = {
 
 
 def _owner_pins(root: Path) -> dict[str, str]:
+    if (
+        vars(source)["materialize_public_observations"]
+        is not neotoma_public.materialize_public_observations
+        or vars(source)["materialize_public_chronology"]
+        is not neotoma_chronology.materialize_public_chronology
+        or vars(source)["materialize_internal"]
+        is not use_materialization.materialize_internal
+        or vars(source)["is_native_pollen"] is not native_elements.is_native_pollen
+        or vars(source)["source_window"] is not endpoints.source_window
+        or vars(consumer)["analytical"] is not analytical
+        or vars(consumer)["composition"] is not composition
+        or vars(consumer)["validate_axes"] is not contract.validate_axes
+        or vars(r_reference)["validate_axes"] is not contract.validate_axes
+    ):
+        raise ValueError("Loaded comparison dependency owner differs")
     if any(
         inspect.getmodule(function) is not module
         for function, module in (

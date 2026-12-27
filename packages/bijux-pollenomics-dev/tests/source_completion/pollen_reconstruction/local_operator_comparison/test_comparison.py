@@ -113,6 +113,16 @@ def test_substituted_callable_is_refused(monkeypatch: pytest.MonkeyPatch) -> Non
         comparison._owner_pins(ROOT)
 
 
+def test_substituted_source_authority_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        vars(comparison)["source"], "materialize_public_observations", lambda *_: None
+    )
+    with pytest.raises(ValueError, match="dependency owner"):
+        comparison._owner_pins(ROOT)
+
+
 def test_private_publisher_refuses_replaced_output(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
