@@ -24,6 +24,8 @@ from bijux_pollenomics_dev.landscape_history.landclim.joint_directions_publicati
     verify_publication,
 )
 
+from .classification_receipt import assert_current_classification_receipt
+
 
 def _row(
     key: str, longitude: float, latitude: float, ol: float, al: float, weight: float = 1
@@ -90,11 +92,15 @@ def test_concordant_clusters_exclude_ties_and_discordance() -> None:
     assert list(clusters(rows, corners=False, concordant=True).values()) == [["a", "b"]]
 
 
-def test_retained_paired_results_and_missing_support() -> None:
+def test_retained_paired_results_and_missing_support(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[5]
     result = calculate(root)
     output = root / "reports/science/swedish-landscape-history/joint-directions"
-    assert json.loads((output / "receipt.json").read_text()) == result
+    current_receipt = tmp_path / "current-receipt.json"
+    current_receipt.write_text(json.dumps(result))
+    assert_current_classification_receipt(
+        current_receipt, output / "receipt.json", root
+    )
     with (output / "joint-directions.csv").open(newline="", encoding="utf-8") as stream:
         exported = list(csv.DictReader(stream))
     assert len(exported) == len(result["rows"])
@@ -190,6 +196,18 @@ def test_generated_members_are_byte_bound_to_publication() -> None:
     ) as directory:
         generated = Path(directory) / "generated"
         publish(root, generated)
+        retained = root / "reports/science/swedish-landscape-history/joint-directions"
+        assert_current_classification_receipt(
+            generated / "receipt.json", retained / "receipt.json", root
+        )
+        for name in ("joint-directions.csv", "quadrant-map.svg"):
+            assert (generated / name).read_bytes() == (retained / name).read_bytes()
+        # The exact historical-member reader must not relabel current producer bytes.
+        with pytest.raises(ValueError, match="receipt.json"):
+            verify_publication(root, generated)
+        (generated / "receipt.json").write_bytes(
+            (retained / "receipt.json").read_bytes()
+        )
         verify_publication(root, generated)
         for name in ("joint-directions.csv", "quadrant-map.svg", "receipt.json"):
             path = generated / name

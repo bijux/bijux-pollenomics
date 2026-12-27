@@ -12,6 +12,8 @@ import pytest
 from bijux_pollenomics_dev.landscape_history.landclim import contrast_publication
 from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE
 
+from .classification_receipt import assert_current_classification_receipt
+
 
 def test_retained_publication_replays_from_source() -> None:
     pytest.importorskip("pygal")
@@ -61,7 +63,15 @@ def test_retained_publication_replays_from_source() -> None:
                 / "reports/science/swedish-landscape-history/contrast-calendar"
                 / name
             )
-            assert (destination / name).read_bytes() == expected.read_bytes()
+            if name == "receipt.json":
+                assert_current_classification_receipt(
+                    destination / name,
+                    expected,
+                    root,
+                    owner_fields=("represented_owner_sha256", "history_owner_sha256"),
+                )
+            else:
+                assert (destination / name).read_bytes() == expected.read_bytes()
         with (destination / "contrast-calendar.csv").open("ab") as stream:
             stream.write(b"\n")
         with pytest.raises(ValueError, match="differs from receipt"):

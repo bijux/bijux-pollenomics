@@ -11,6 +11,8 @@ import pytest
 from bijux_pollenomics_dev.landscape_history.landclim import component_publication
 from bijux_pollenomics_dev.landscape_history.landclim.inputs import SOURCE
 
+from .classification_receipt import assert_current_classification_receipt
+
 
 def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
     pytest.importorskip("pygal")
@@ -50,7 +52,26 @@ def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
         published = (
             root / "reports/science/swedish-landscape-history/component-change" / name
         )
-        assert (destination / name).read_bytes() == published.read_bytes()
+        if name == "receipt.json":
+            assert_current_classification_receipt(destination / name, published, root)
+        else:
+            assert (destination / name).read_bytes() == published.read_bytes()
+    current_receipt = destination / "receipt.json"
+    retained_receipt = (
+        root / "reports/science/swedish-landscape-history/component-change/receipt.json"
+    )
+    original = current_receipt.read_bytes()
+    for owner in ("classification", "aggregation"):
+        altered = json.loads(original)
+        altered["represented_owner_sha256"][owner] = "0" * 64
+        try:
+            current_receipt.write_text(json.dumps(altered))
+            with pytest.raises(AssertionError):
+                assert_current_classification_receipt(
+                    current_receipt, retained_receipt, root
+                )
+        finally:
+            current_receipt.write_bytes(original)
     with (destination / "component-change.csv").open("ab") as stream:
         stream.write(b"\n")
     with pytest.raises(ValueError, match="differs from its receipt"):

@@ -14,6 +14,8 @@ from bijux_pollenomics_dev.landscape_history.landclim.represented_publication im
     verify_publication,
 )
 
+from .classification_receipt import assert_current_classification_receipt
+
 
 @pytest.fixture
 def output_root() -> Iterator[Path]:
@@ -33,6 +35,17 @@ def test_publication_reopens_exact_results(output_root: Path) -> None:
     destination = output_root / "publication"
     publish(root, destination)
     assert not (destination / "INCOMPLETE").exists()
+    retained = root / "reports/science/swedish-landscape-history/represented-cells"
+    assert_current_classification_receipt(
+        destination / "receipt.json",
+        retained / "receipt.json",
+        root,
+        owner_fields=("direct_owner_sha256",),
+    )
+    with pytest.raises(ValueError, match="receipt.json"):
+        verify_publication(root, destination)
+    # Exercise the issued-byte reader with issued provenance, not fresh owner claims.
+    (destination / "receipt.json").write_bytes((retained / "receipt.json").read_bytes())
     verify_publication(root, destination)
     receipt = json.loads((destination / "receipt.json").read_text())
     with (destination / "represented-change.csv").open(

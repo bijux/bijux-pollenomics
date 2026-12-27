@@ -17,6 +17,8 @@ from bijux_pollenomics_dev.landscape_history.landclim.published_cell_history_rel
     verify_release,
 )
 
+from .classification_receipt import assert_current_classification_receipt
+
 
 @pytest.fixture
 def output_root() -> Iterator[Path]:
@@ -65,6 +67,17 @@ def test_actual_cell_outputs_retain_every_window(output_root: Path) -> None:
             row = next(row for row in rows if row["younger_bp"] == "350")
             assert row["status"] == "invalid" and row["source_OL"] == ""
     assert statuses == receipt["counts"]
+    retained = root / "reports/science/swedish-landscape-history/cell-histories"
+    assert_current_classification_receipt(
+        destination / "receipt.json",
+        retained / "receipt.json",
+        root,
+        owner_fields=("direct_owner_sha256",),
+    )
+    with pytest.raises(ValueError, match="receipt.json"):
+        verify_release(root, destination)
+    # Keep historical provenance exact while exercising every issued member check.
+    (destination / "receipt.json").write_bytes((retained / "receipt.json").read_bytes())
     verify_release(root, destination)
     with (
         root / "reports/science/swedish-landscape-history/cell-dispositions.csv"
