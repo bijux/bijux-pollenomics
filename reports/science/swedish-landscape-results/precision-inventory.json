@@ -582,11 +582,11 @@
     }
   },
   "coverage": {
-    "declared_numerical_result_classes": 25,
-    "indexed_numerical_result_classes": 14,
+    "declared_numerical_result_classes": 26,
+    "indexed_numerical_result_classes": 15,
     "indexed_source_evidence_accounts": 3,
     "pollen_parent_targets": 10,
-    "results_index_targets": 17,
+    "results_index_targets": 18,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -875,6 +875,37 @@
       "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/swedish-landscape-history/land-use-openness/README.md",
+      "index_label": "Conditional land-use openness",
+      "model_scenarios": "the used-area paths and management classes are conditional unweighted assumptions, not probabilities or measured land-use histories",
+      "numerical_approximation": "exact rational common-area witnesses use retained source decimals; the published source's upstream numerical error is unquantified",
+      "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/land-use-openness/README.md",
+          "sha256": "42c2e8ce49c0e108fd5011cb6c5ae45300fd0291b52c5f714d3ef481a3f40a98"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/land-use-openness/account.json",
+          "sha256": "10cb1c14898aa1aeb17d2d59146191197b3c3475e8fb60fbce50752b6a36eadb"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/land-use-openness/receipt.json",
+          "sha256": "5796238a6e4685829f3eb16552e52fa70f453e0e38a0aa0b5a6449a4b58fbcfd"
+        }
+      ],
+      "result_class": "conditional common-area openness allocations",
+      "rounding": "the reader displays six-decimal source cover; source measurement rounding is not quantified",
+      "sampling_uncertainty": "not supplied for the conditional allocation or its physical bounds",
+      "scientific_uncertainty": "ecological openness ranges, chronology support and independent matched use evidence remain unqualified",
+      "total_scientific_error_interval": null,
+      "units": "LandClim source cover percent; exact conditional used/open-area fractions on one whole-cell denominator; BP source-window labels in years"
+    },
+    {
+      "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
       "entrypoint": "reports/science/swedish-landscape-history/contrast-calendar/README.md",
       "index_label": "Published-window contrast calendar",
       "model_scenarios": "fixed and endpoint rosters and the illustrative 1750 CE boundary are declared alternatives",
@@ -1056,7 +1087,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "259a0c3f4478ffbd7fa32736518efca63b56c631799b2cbc0f68339a36c7b5cc",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "30b4b175d7fae49c0ce44096d1142d21442e83ab7b91bba3cdd97944eb7442ca",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -1077,10 +1108,13 @@
     "reports/science/swedish-landscape-history/joint-directions/README.md": "774fe9bd1df62601d89ea1302a33756d51e25b3eaaee1756caa2ed1f30c57f1a",
     "reports/science/swedish-landscape-history/kk10-native/README.md": "146643874518fe6f7e617d11ebae465c05fb4ada33f92e578710595f2ac2ae0e",
     "reports/science/swedish-landscape-history/land-use-comparison/README.md": "3a24af2c027635088bc8ccbb4ac4c4b769dc641388a336020c031a2e015eb725",
+    "reports/science/swedish-landscape-history/land-use-openness/README.md": "42c2e8ce49c0e108fd5011cb6c5ae45300fd0291b52c5f714d3ef481a3f40a98",
+    "reports/science/swedish-landscape-history/land-use-openness/account.json": "10cb1c14898aa1aeb17d2d59146191197b3c3475e8fb60fbce50752b6a36eadb",
+    "reports/science/swedish-landscape-history/land-use-openness/receipt.json": "5796238a6e4685829f3eb16552e52fa70f453e0e38a0aa0b5a6449a4b58fbcfd",
     "reports/science/swedish-landscape-history/represented-cells/README.md": "a6969c45bbfb71f9564b4a273a0ea5720c3e004c0ec594e0751f3c84fd925620",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "f8f127c8b2b37334ab7414df76387f810f9b5a8ca1f0c7bc3fc01fb460897a43"
+    "reports/science/swedish-landscape-results/README.md": "bdcae5fe7ca2976495c2e4b1ae0495efae2f4dbb6091f19ae3b8b800d9e23cdb"
   }
 }

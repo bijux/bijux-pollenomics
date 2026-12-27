@@ -23,7 +23,7 @@ def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
         )
         == 1
     )
-    assert result["coverage"]["results_index_targets"] == 17
+    assert result["coverage"]["results_index_targets"] == 18
     assert result["coverage"]["indexed_source_evidence_accounts"] == 3
     assert not result["coverage"]["uncovered_pollen_parent_targets"]
     for row in result["additional_candidates"] + result["indexed_evidence_accounts"]:
@@ -131,12 +131,12 @@ def test_every_declared_class_has_source_qualified_units_and_components() -> Non
         for row in result["additional_candidates"]
         if row["result_class"] is not None
     ]
-    assert len(declared) == 25
+    assert len(declared) == 26
     assert result["coverage"]["declared_numerical_result_classes"] == len(declared)
     assert (
         result["coverage"]["indexed_numerical_result_classes"]
         == len(result["indexed_results"])
-        == 14
+        == 15
     )
     for row in declared:
         assert row["units"]

@@ -1,0 +1,19 @@
+{
+  "outputs_sha256": {
+    "account.json": "10cb1c14898aa1aeb17d2d59146191197b3c3475e8fb60fbce50752b6a36eadb",
+    "hypothetical-allocations.csv": "3bb254a5c148bd5ea0927b95f1dd0587a0df0c99f4f30e1ffce5571b72418cb0",
+    "hypothetical-use.svg": "5b0dfd383ca41a5c5f5c4a7890b60164919a469779ca10aec3d2e6ba82c83e8f"
+  },
+  "publication_owner_sha256": "fa1dc727c70e5b57f2d874c92808ac925a7f514089e2c4af130dfad8b6ac96f7",
+  "pygal_version": "3.1.3",
+  "scope": "exact conditional feasibility for modeled endpoint means; not a probability, confidence interval, national estimate or causal finding",
+  "source_sha256": {
+    "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson": "2c04cff11aee3ea191540ef00084854402f90ebe8c3b09e0605d22827d29b15e",
+    "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx": "6b805ee27f07d3d047bb785ae5315388b1d3a4b123d510a27f77a86915bc7488",
+    "data/landclim/raw/landclim_ii_reveals_results.zip": "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/openness_case.py": "de9089797e0d12789415d35277f264fb7b9633ddea6f14d534b29eff023f6e78",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/openness_partition.py": "4d239ee9d82f4a97ed55b07a00554bb52bd392361f8e9a1e1352871109a9d45c",
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py": "8406d8e04a0abe5b3f2505d97b986c34699c2a69f415b9e406aa58f645db0e85",
+    "reports/science/swedish-landscape-history/paired-source-cells.csv": "d460bd6a17dc55b21e6e1c6f213db51ac0cc60b8ac09e95fabb80bdc8c60c03e"
+  }
+}
