@@ -23,6 +23,7 @@ TESTS = (
     "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_reveals_content_identity.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_effective_options.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_point_request_contract.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_point_source_readback.py",
     "packages/bijux-pollenomics/tests/unit/reporting/lra_products/test_point_contract_projection.py",
     "packages/bijux-pollenomics/tests/unit/reporting/lra_products/test_workflow.py",
     "packages/bijux-pollenomics/tests/unit/reporting/lra_products/joint/test_workflow.py",
