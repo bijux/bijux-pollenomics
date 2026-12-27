@@ -1,5 +1,6 @@
 """Neotoma review populations and missing counts have explicit dispositions."""
 
+from dataclasses import replace
 from typing import Any, cast
 
 import pytest
@@ -30,6 +31,36 @@ def _point(identifier: str) -> ContextPointRecord:
         record_count=1,
         popup_rows=(),
     )
+
+
+def test_review_null_temporal_text_is_not_a_literal_category_or_unit() -> None:
+    record = replace(
+        _point("1"),
+        temporal_semantics={
+            "comparability_posture": None,
+            "temporal_window_label": None,
+            "summary_label": None,
+            "comparison_note": None,
+        },
+    )
+    source = {
+        "siteid": 1,
+        "sitename": None,
+        "age_ranges": [{"units": None}, {"units": "calibrated years BP"}],
+    }
+    review = cast(dict[str, Any], build_neotoma_temporal_review([source], [record]))
+    assert review["comparability_posture_counts"] == {"unresolved": 1}
+    row = review["rows"][0]
+    assert (
+        row["site_name"]
+        == row["temporal_window_label"]
+        == row["summary_label"]
+        == row["comparison_note"]
+        == ""
+    )
+    assert row["all_age_range_count"] == 2
+    assert row["all_age_range_units"] == ["calibrated years BP"]
+    assert row["source_bp_labelled_age_range_units"] == ["calibrated years BP"]
 
 
 def test_review_population_is_exhaustive_and_counts_distinguish_unavailable() -> None:
