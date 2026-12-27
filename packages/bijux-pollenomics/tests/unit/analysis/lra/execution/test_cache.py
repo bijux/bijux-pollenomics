@@ -96,10 +96,12 @@ def test_verified_warm_hit_does_not_create_a_cache_lock(tmp_path: Path) -> None:
         patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
     ):
         first = cache.run_lra_cached(payload, input_root=source, cache_root=root)
+        # Model an existing product created before persistent reservations.
+        (root / f".{first.cache_key}.cache.lock").unlink()
         original_open = os.open
 
         def refuse_lock(path: Any, *args: Any, **kwargs: Any) -> int:
-            if os.fsdecode(path).endswith(".cache.lock"):
+            if os.fsdecode(path).endswith(".cache.lock") and args[0] & os.O_CREAT:
                 raise AssertionError("A warm hit attempted to create a cache lock")
             return original_open(path, *args, **kwargs)
 
@@ -123,6 +125,7 @@ def test_warm_hit_refuses_lock_appearing_during_verification(tmp_path: Path) -> 
     ):
         first = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         lock = root / f".{first.cache_key}.cache.lock"
+        lock.unlink()
         original_read = read_lra_product
 
         def acquire_after_read(path: Path) -> Any:
@@ -201,9 +204,12 @@ def test_failed_calculation_leaves_no_hit_and_can_retry(tmp_path: Path) -> None:
     ):
         with pytest.raises(LRARefusal, match="failed"):
             cache.run_lra_cached(payload, input_root=source, cache_root=root)
-        assert list(root.iterdir()) == []
+        markers = list(root.glob(".*.cache.lock"))
+        assert len(markers) == 1
+        marker_identity = markers[0].stat().st_ino
         recovered = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         assert not recovered.cache_hit
+        assert markers[0].stat().st_ino == marker_identity
 
 
 def test_source_mutation_during_serialization_cannot_create_cache_hit(

@@ -365,11 +365,15 @@ engine code/resources, Python/platform and dependency versions, and declared
 numerical thread environment. Parameter, source-identity or implementation
 changes select a different entry. A cache hit verifies the saved product before
 returning it. Corrupt entries refuse without replacement; simultaneous writers
-receive `lra_cache_busy` without polling. Interrupted writers may leave a lock
-and staging directory for explicit recovery after checking that its owner has
-stopped. The cache does not automatically infer that a lock is stale. This is a
-local product cache; no distributed scheduling or measured batch throughput is
-implied by this interface.
+receive `lra_cache_busy` without polling. A versioned lock marker remains in the
+cache after its advisory lock is released; it is not itself evidence of an active
+writer. Cooperating processes on the same host require a local filesystem with
+reliable advisory locking. A stopped process releases its held lock, while any
+staging evidence remains for review. Unknown or legacy lock files are refused and
+never automatically removed. Older implementations see even an idle persistent
+marker as busy; use aligned versions or separate cache roots when mixing versions.
+No coordination with processes that ignore advisory locks, or on network
+filesystems with unsupported semantics, is claimed.
 
 Directory publication requires an atomic no-replace operation on the destination
 filesystem. The Linux and macOS paths use their native exclusive-rename
