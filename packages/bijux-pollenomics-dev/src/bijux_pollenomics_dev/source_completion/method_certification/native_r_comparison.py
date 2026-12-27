@@ -23,6 +23,7 @@ _POLICY = "configs/ci/report-ownership.json"
 _LAYOUT_CODE_INPUTS = frozenset(
     [
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/source_layout_adoption.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_site_draws.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_aliquot_covariance.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/two_taxon_counting.py",
@@ -110,7 +111,7 @@ def _consumer_inputs(
         or not isinstance(code, list)
         or not isinstance(data, list)
         or any(not isinstance(name, str) for name in code + data)
-        or len(code) != 116
+        or len(code) != 123
         or not set(code) >= _LAYOUT_CODE_INPUTS
         or len(set(code)) != len(code)
         or len(data) != 290

@@ -31,12 +31,13 @@ def _consumer_declaration(profile: str = "annulus") -> dict[str, Any]:
         {
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/source_layout_adoption.py",
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/capture.py",
+            "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_site_draws.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_aliquot_covariance.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/two_taxon_counting.py",
             "packages/bijux-pollenomics-lra/tests/reference/lra_oracle/r_support.R",
             "packages/bijux-pollenomics-lra/tests/reference/lra_oracle/source_domains.R",
-            *[f"packages/constructed/input_{index:03d}.py" for index in range(109)],
+            *[f"packages/constructed/input_{index:03d}.py" for index in range(115)],
         }
     )
     data = sorted(
@@ -62,7 +63,7 @@ def _consumer_declaration(profile: str = "annulus") -> dict[str, Any]:
             ],
         }
     )
-    assert (len(code), len(data)) == (116, 290)
+    assert (len(code), len(data)) == (123, 290)
     return {
         "owner_id": "method-certification/current-r-oracle/report-products",
         "role": "generated_owner",
