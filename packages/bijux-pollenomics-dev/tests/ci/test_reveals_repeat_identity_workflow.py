@@ -149,6 +149,8 @@ def test_repeat_identity_route_and_consumers() -> None:
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
     owned_job = document["jobs"]["owned-roots"]
     assert 0 < int(owned_job["timeout-minutes"]) <= 5
+    assert "unverified dependency / " in owned_job["name"]
+    assert owned_job["if"] == job["if"]
     owned = next(
         step
         for step in owned_job["steps"]

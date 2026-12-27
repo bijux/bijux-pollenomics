@@ -174,7 +174,7 @@ jobs:
             packages/bijux-pollenomics/tests/unit/reporting/lra_products/joint/test_workflow.py \
             packages/bijux-pollenomics-dev/tests/ci/test_reveals_repeat_identity_workflow.py
   owned-roots:
-    name: LRA owned roots and filesystem custody
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}LRA owned roots and filesystem custody"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
