@@ -264,3 +264,32 @@ def test_national_execution_route_checks_native_and_request_conservation() -> No
     assert len(controls) == 1
     assert core in controls[0]
     assert "--basetemp=artifacts/national-execution-tests" in controls[0]
+
+
+def test_site_plate_route_requires_vector_runtime_and_browser_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    tests = "packages/bijux-pollenomics-dev/tests/source_completion/site_plates"
+    source = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates"
+    for changed in (
+        f"{tests}/test_products.py",
+        f"{tests}/test_printing.py",
+        f"{source}/products.py",
+        f"{source}/fonts/DejaVuSans.ttf",
+        "uv.lock",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    assert "--extra site-plates" in command
+    assert (
+        'export SITE_PLATE_BROWSER="$(command -v google-chrome || command -v chromium)"'
+        in command
+    )
+    assert 'test -x "$SITE_PLATE_BROWSER"' in command
+    assert f"{tests} --basetemp=artifacts/site-plate-tests" in command
+    config = tomllib.loads(
+        (ROOT / "packages/bijux-pollenomics-dev/pyproject.toml").read_text()
+    )
+    assert config["project"]["optional-dependencies"]["site-plates"] == [
+        "pypdf>=7.2,<8"
+    ]
