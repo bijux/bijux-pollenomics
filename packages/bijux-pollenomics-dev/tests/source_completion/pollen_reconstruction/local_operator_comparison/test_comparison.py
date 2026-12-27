@@ -59,6 +59,20 @@ def test_no_source_authority_refuses_before_reading_case(
         comparison.build(ROOT)
 
 
+def test_public_builder_does_not_accept_a_fabricated_evidence_object() -> None:
+    arguments: dict[str, Any] = {"evidence": object()}
+    with pytest.raises(TypeError, match="evidence"):
+        comparison.build(ROOT, **arguments)
+
+
+def test_substituted_canonical_reader_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(comparison, "read_neotoma_evidence", lambda *_args: object())
+    with pytest.raises(ValueError, match="Canonical source reader differs"):
+        comparison._validated_evidence(ROOT, ROOT, ROOT)
+
+
 def test_denied_source_refuses_before_reading_case(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -71,10 +85,13 @@ def test_denied_source_refuses_before_reading_case(
     monkeypatch.setattr(vars(comparison)["source"], "capture_case", deny)
     monkeypatch.setattr(vars(comparison)["contract"], "read_contract", unexpected)
     monkeypatch.setattr(comparison, "_owner_pins", lambda _root: {})
+    monkeypatch.setattr(comparison, "_authority_inputs", lambda *_args: {})
+    monkeypatch.setattr(comparison, "_validated_evidence", lambda *_args: object())
     with pytest.raises(SourceUseRefusal, match="source denied"):
         comparison.build(
             ROOT,
-            evidence=cast(Any, object()),
+            raw_root=ROOT,
+            normalized_root=ROOT,
             policy=ROOT,
             capture_receipt=ROOT,
             trusted_capture_sha256="0" * 64,
@@ -108,16 +125,21 @@ def test_private_publisher_refuses_replaced_output(
     )
     monkeypatch.setattr(
         comparison,
-        "build",
-        lambda *_args, **_kw: {"owner_sha256": {}, "repository_head": "fixture"},
+        "_build",
+        lambda *_args, **_kw: {
+            "owner_sha256": {},
+            "repository_head": "fixture",
+            "source_authority": {"input_sha256": {}},
+        },
     )
     monkeypatch.setattr(comparison, "_owner_pins", lambda _root: {})
     monkeypatch.setattr(comparison, "_repository_head", lambda _root: "fixture")
     monkeypatch.setattr(
         comparison,
-        "read_neotoma_evidence",
+        "_validated_evidence",
         lambda *_args: SimpleNamespace(assert_unchanged=lambda: None),
     )
+    monkeypatch.setattr(comparison, "_authority_inputs", lambda *_args: {})
     monkeypatch.setattr(
         "sys.argv",
         [

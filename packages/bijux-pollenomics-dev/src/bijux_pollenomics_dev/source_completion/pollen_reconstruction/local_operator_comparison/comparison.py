@@ -14,11 +14,14 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma import (
+    source_evidence as evidence_owner,
+)
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     NeotomaEvidence,
     read_neotoma_evidence,
 )
-from bijux_pollenomics.core.filesystem import OwnedTreeWriter
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     DecisionVerifier,
@@ -32,6 +35,10 @@ from bijux_pollenomics_lra.reconstruction import analytical, composition
 from . import consumer, contract, r_reference, reference, source
 
 OWNERS = {
+    "source_evidence": (
+        evidence_owner,
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/source_evidence.py",
+    ),
     "contract": (
         contract,
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/contract.py",
@@ -72,6 +79,7 @@ def _owner_pins(root: Path) -> dict[str, str]:
             (consumer.execute, consumer),
             (reference.solve, reference),
             (r_reference.execute, r_reference),
+            (read_neotoma_evidence, evidence_owner),
         )
     ):
         raise ValueError("Loaded comparison callable owner differs")
@@ -81,7 +89,11 @@ def _owner_pins(root: Path) -> dict[str, str]:
     )
     if own.is_symlink() or Path(__file__).resolve() != own.resolve():
         raise ValueError("Loaded comparison owner differs from the requested checkout")
-    pins = {"comparison": hashlib.sha256(own.read_bytes()).hexdigest()}
+    pins = {
+        "comparison": hashlib.sha256(
+            read_regular_file(own, max_bytes=4 * 1024 * 1024)
+        ).hexdigest()
+    }
     for name, (module, relative) in OWNERS.items():
         expected = root / relative
         origin = module.__file__
@@ -94,8 +106,26 @@ def _owner_pins(root: Path) -> dict[str, str]:
             raise ValueError(
                 "Loaded comparison owner differs from the requested checkout"
             )
-        pins[name] = hashlib.sha256(expected.read_bytes()).hexdigest()
+        pins[name] = hashlib.sha256(
+            read_regular_file(expected, max_bytes=4 * 1024 * 1024)
+        ).hexdigest()
     return pins
+
+
+def _validated_evidence(
+    root: Path, raw_root: Path, normalized_root: Path
+) -> NeotomaEvidence:
+    """Use the selected checkout's canonical reader before accepting evidence."""
+    expected = root / OWNERS["source_evidence"][1]
+    if (
+        read_neotoma_evidence is not evidence_owner.read_neotoma_evidence
+        or inspect.getmodule(read_neotoma_evidence) is not evidence_owner
+        or evidence_owner.__file__ is None
+        or Path(evidence_owner.__file__).resolve() != expected.resolve()
+    ):
+        raise ValueError("Canonical source reader differs from the selected checkout")
+    read_regular_file(expected, max_bytes=4 * 1024 * 1024)
+    return read_neotoma_evidence(raw_root, normalized_root)
 
 
 def _repository_head(root: Path) -> str:
@@ -105,6 +135,20 @@ def _repository_head(root: Path) -> str:
         capture_output=True,
         text=True,
     ).stdout.strip()
+
+
+def _authority_inputs(policy: Path, receipt: Path, responses: Path) -> dict[str, bytes]:
+    paths = {"policy": policy, "capture_receipt": receipt}
+    paths.update(
+        {
+            f"dataset_{identity}": responses / f"{identity}.json"
+            for identity in source.DATASETS
+        }
+    )
+    return {
+        name: read_regular_file(path, max_bytes=128 * 1024 * 1024)
+        for name, path in paths.items()
+    }
 
 
 def compare_case(data: dict[str, Any], ratio: str) -> dict[str, object]:
@@ -164,7 +208,8 @@ def compare_case(data: dict[str, Any], ratio: str) -> dict[str, object]:
 def build(
     repository: Path,
     *,
-    evidence: NeotomaEvidence | None = None,
+    raw_root: Path | None = None,
+    normalized_root: Path | None = None,
     policy: Path | None = None,
     capture_receipt: Path | None = None,
     trusted_capture_sha256: str | None = None,
@@ -175,7 +220,8 @@ def build(
 ) -> dict[str, Any]:
     """Build the conditional comparison only after source-use authorization."""
     if (
-        evidence is None
+        raw_root is None
+        or normalized_root is None
         or policy is None
         or capture_receipt is None
         or trusted_capture_sha256 is None
@@ -184,9 +230,39 @@ def build(
         raise SourceUseRefusal(
             "Local comparison requires source-qualified count and chronology authority"
         )
+    evidence = _validated_evidence(
+        repository.resolve(strict=True), raw_root, normalized_root
+    )
+    return _build(
+        repository,
+        evidence,
+        policy=policy,
+        capture_receipt=capture_receipt,
+        trusted_capture_sha256=trusted_capture_sha256,
+        public_responses=public_responses,
+        reviewer_records=reviewer_records,
+        reviewer_context=reviewer_context,
+        verify_reviewer=verify_reviewer,
+    )
+
+
+def _build(
+    repository: Path,
+    evidence: NeotomaEvidence,
+    *,
+    policy: Path,
+    capture_receipt: Path,
+    trusted_capture_sha256: str,
+    public_responses: Path,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
+) -> dict[str, Any]:
+    """Compare using source evidence already validated in the current call."""
     root = repository.resolve()
     revision = _repository_head(root)
     before = _owner_pins(root)
+    inputs = _authority_inputs(policy, capture_receipt, public_responses)
     authority = source.capture_case(
         evidence,
         policy=policy,
@@ -231,8 +307,10 @@ def build(
         _repository_head(root) != revision
         or _owner_pins(root) != before
         or contract.read_contract(root) != data
+        or _authority_inputs(policy, capture_receipt, public_responses) != inputs
     ):
         raise ValueError("Comparison source changed during execution")
+    evidence.assert_unchanged()
     return {
         "schema": "swedish-conditional-local-operator-comparison.v1",
         "repository_head": revision,
@@ -251,6 +329,9 @@ def build(
             "scope": "Private count and chronology derivative; attribution required, no public release or scientific admission.",
             "reviewer_decisions_supplied": len(reviewer_records),
             "reviewer_verifier_supplied": verify_reviewer is not None,
+            "input_sha256": {
+                name: hashlib.sha256(raw).hexdigest() for name, raw in inputs.items()
+            },
         },
         "disqover_assessment": "The retained upstream R lov equation is compared on fixed effective weights and source-authorized inputs when Rscript is available. This is shared source ancestry, not a full LOVEr or LOVEoptim workflow; matched GPM versus LSM transport is not established.",
         "limitations": [
@@ -283,10 +364,10 @@ def main() -> None:
     root = args.repository.resolve(strict=True)
     output = require_absent_artifact_output(root, args.output)
     parent = output.parent.stat(follow_symlinks=False)
-    evidence = read_neotoma_evidence(args.raw_root, args.normalized_root)
-    data = build(
+    evidence = _validated_evidence(root, args.raw_root, args.normalized_root)
+    data = _build(
         root,
-        evidence=evidence,
+        evidence,
         policy=args.policy,
         capture_receipt=args.capture_receipt,
         trusted_capture_sha256=args.trusted_capture_sha256,
@@ -304,6 +385,13 @@ def main() -> None:
         if (
             _repository_head(root) != data["repository_head"]
             or _owner_pins(root) != data["owner_sha256"]
+            or {
+                name: hashlib.sha256(value).hexdigest()
+                for name, value in _authority_inputs(
+                    args.policy, args.capture_receipt, args.public_responses
+                ).items()
+            }
+            != data["source_authority"]["input_sha256"]
         ):
             raise ValueError("Comparison source changed during publication")
         evidence.assert_unchanged()

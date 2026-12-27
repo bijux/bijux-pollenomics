@@ -219,6 +219,8 @@ def capture_case(
 ) -> InternalResult:
     """Authorize all source classes and bind the joint roster to public bytes.
 
+    The caller must supply evidence returned by the canonical validated source
+    reader; a constructed value is not an authentication of source custody.
     Source correspondence reads custody inputs before the analytical callback.
     The result is private, attribution is required, and no scientific age or
     vegetation-cover admission follows from the use grant.
