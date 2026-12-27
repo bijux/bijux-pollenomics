@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -22,6 +23,13 @@ from bijux_pollenomics_dev.source_completion.neotoma.cereal_observability.summar
 )
 
 from .test_inventory import fixture
+
+
+@pytest.fixture(autouse=True)
+def plot_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cache = tmp_path / "artifacts/plot-cache"
+    cache.mkdir(parents=True)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
 
 
 def test_zero_and_unknown_have_different_actual_svg_marks() -> None:
@@ -58,8 +66,15 @@ def test_effort_controls_are_separate_from_actual_unavailable_denominators() -> 
     assert p1[0]["detection_probability"] == pytest.approx(1 - 0.99**100)
     assert p1[1]["detection_probability"] > p1[0]["detection_probability"]
     assert p1[1]["common_effort_probability"] == p1[0]["common_effort_probability"]
-    root = ET.fromstring(effort_curves({"scope": "synthetic"}))
-    assert len(root.findall("{http://www.w3.org/2000/svg}polyline")) == 3
+    pytest.importorskip("altair")
+    first = effort_curves({"scope": "synthetic"})
+    assert first == effort_curves({"scope": "synthetic"})
+    root = ET.fromstring(first)
+    encoded = root.findtext("{http://www.w3.org/2000/svg}metadata")
+    assert encoded is not None
+    values = json.loads(encoded)["synthetic_vegalite_spec"]["data"]["values"]
+    assert len(values) == 3000
+    assert {row["assumed_proportion"] for row in values} == {"0.001", "0.01", "0.05"}
     assert all(row["scope"].startswith("synthetic") for row in control)
 
 

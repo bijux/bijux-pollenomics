@@ -176,58 +176,63 @@ def effort_controls() -> list[dict[str, Any]]:
 
 
 def effort_curves(metadata: dict[str, Any]) -> bytes:
-    """Plot a declared hypothetical sampling law with no source-limit claim."""
-    svg = _svg(
-        "Synthetic independent-trial detection sensitivity",
-        1000,
-        600,
-        "Assumed fixed proportions under independent binomial sampling; not source detection limits or cultivated area. Source effort is unavailable. Unmeasured and sparse unqualified records do not enter an effort denominator.",
-    )
-    ET.SubElement(svg, "metadata").text = json.dumps(metadata, sort_keys=True)
-    _text(svg, 20, 30, "Synthetic controls only: probability = 1 − (1 − p)^N", 20)
-    _text(
-        svg,
-        20,
-        55,
-        "No original independent N or complete cereal-reporting protocol is inferred from reported row sums.",
-    )
-    for index, (p, color) in enumerate(
-        ((0.001, "#155e75"), (0.01, "#92400e"), (0.05, "#6b21a8"))
-    ):
-        points = " ".join(
-            f"{80 + n * 0.8:.4f},{480 - 380 * binomial_detection(p, n):.4f}"
-            for n in range(1, 1001, 10)
+    """Export inline synthetic data through Altair's offline SVG renderer."""
+    import altair as alt  # type: ignore[import-not-found,import-untyped,unused-ignore]
+    import vl_convert as vlc  # type: ignore[import-not-found,import-untyped,unused-ignore]
+
+    values = [
+        {
+            "independent_trials": n,
+            "probability": binomial_detection(p, n),
+            "assumed_proportion": str(p),
+        }
+        for p in (0.001, 0.01, 0.05)
+        for n in range(1, 1001)
+    ]
+    chart = (
+        alt.Chart(alt.InlineData(values=values))
+        .mark_line()
+        .encode(
+            x=alt.X(
+                "independent_trials:Q",
+                title="Independent trials N (assumed, not source effort)",
+                scale=alt.Scale(domain=[1, 1000]),
+            ),
+            y=alt.Y(
+                "probability:Q",
+                title="Probability of at least one detection",
+                scale=alt.Scale(domain=[0, 1]),
+            ),
+            color=alt.Color("assumed_proportion:N", title="Assumed p"),
         )
-        ET.SubElement(
-            svg,
-            "polyline",
-            {
-                "points": points,
-                "fill": "none",
-                "stroke": color,
-                "stroke-width": "2",
-                "data-assumed-proportion": str(p),
-            },
+        .properties(
+            width=800,
+            height=380,
+            title=alt.Title(
+                "Synthetic independent-binomial controls only",
+                subtitle=[
+                    "No original independent N or complete source-reporting protocol is inferred.",
+                    "Common effort fixes N=100; these are not source limits or cultivated area.",
+                ],
+            ),
+            usermeta=metadata,
         )
-        _text(svg, 880, 100 + 25 * index, f"p={p}", 13)
-    ET.SubElement(
-        svg, "path", {"d": "M80,100 V480 H880", "fill": "none", "stroke": "black"}
     )
-    for x, y, text in (
-        (20, 100, "1.0"),
-        (20, 480, "0.0"),
-        (80, 505, "1"),
-        (835, 505, "1,000"),
-        (250, 535, "Independent trials N (assumed, not source effort)"),
-    ):
-        _text(svg, x, y, text)
-    _text(
-        svg,
-        20,
-        570,
-        "Equal p: compare N=100 and N=1000. Common-effort sensitivity fixes N=100.",
+    spec = chart.to_dict()
+    spec.pop("$schema", None)
+    # Flatten Altair's named local values; no remote dataset is admitted.
+    if "name" in spec["data"]:
+        name = spec["data"]["name"]
+        spec["data"] = {"values": spec.pop("datasets")[name]}
+    rendered = vlc.vegalite_to_svg(spec, allowed_base_urls=[])
+    if not isinstance(rendered, str):
+        raise ValueError("Offline SVG exporter returned no SVG text")
+    root = ET.fromstring(rendered)
+    root.set("role", "img")
+    ET.SubElement(root, "{http://www.w3.org/2000/svg}metadata").text = json.dumps(
+        {"source": metadata, "synthetic_vegalite_spec": spec}, sort_keys=True
     )
-    return cast(bytes, ET.tostring(svg, encoding="utf-8", xml_declaration=True))
+    return cast(bytes, ET.tostring(root, encoding="utf-8", xml_declaration=True))
 
 
 def parquet_bytes(rows: list[dict[str, Any]], metadata: dict[str, Any]) -> bytes:
