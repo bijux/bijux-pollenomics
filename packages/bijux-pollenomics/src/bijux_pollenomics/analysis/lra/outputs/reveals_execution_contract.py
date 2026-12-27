@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ..engine.configuration_scalars import reveals_cutoff, reveals_iterations
 from ..engine.labels import normalized_engine_enum
 
 
@@ -42,9 +43,18 @@ def validate_reveals_execution(
     }
     for key in ("region_cutoff_m", "iterations", "stochastic", "fall_speed_profile"):
         if key in config:
-            expected[key] = config[key]
+            value = config[key]
+            if key == "region_cutoff_m":
+                value = reveals_cutoff(value)
+            elif key == "iterations":
+                value = reveals_iterations(value)
+            expected[key] = value
     for key, value in expected.items():
         found = actual.get(key)
+        if key == "region_cutoff_m" and type(found) not in (int, float):
+            raise ValueError("REVEALS execution region_cutoff_m is not numeric")
+        if key == "iterations" and type(found) is not int:
+            raise ValueError("REVEALS execution iterations is not an integer")
         if key == "distance_weighting":
             found = normalized_engine_enum(found)
         if found != value or isinstance(found, bool) != isinstance(value, bool):

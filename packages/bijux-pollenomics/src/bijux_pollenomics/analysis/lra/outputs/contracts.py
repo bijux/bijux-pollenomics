@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 from typing import Any, cast
 
+from ..engine.configuration_scalars import reveals_cutoff
 from ..engine.labels import normalized_engine_enum
 from ..inputs.numeric_identity import finite_binary64
 from .love_draws import LoveDrawMeanAssessment, assess_love_draw_means
@@ -404,7 +405,7 @@ def _declared_radial_support(root: Path, payload: dict[str, Any]) -> None:
     rings = payload["rings"]
     count = int(float(payload["configuration"]["love"]["max_ring"]))
     start = payload["local"]["basin"]["diameter_m"] / 2
-    end = float(
+    end = reveals_cutoff(
         payload["configuration"].get("reveals", {}).get("region_cutoff_m", 100_000)
     )
     cursor = start

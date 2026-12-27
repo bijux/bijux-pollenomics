@@ -269,9 +269,17 @@ def test_false_capability_advertisement_is_refused(tmp_path: Path) -> None:
     assert error.value.reason_code == "lra_extension_capability_invalid"
 
 
-def test_numeric_text_configuration_retains_host_compatibility(tmp_path: Path) -> None:
-    payload = _request(tmp_path)
-    payload["configuration"]["reveals"]["region_cutoff_m"] = "1000.0"
+@pytest.mark.parametrize("operation", ["lra", "series"])
+@pytest.mark.parametrize(
+    ("cutoff", "iterations"), [("1000.0", "1.0"), (" 1e3 ", "1e0"), (["1000"], ["1"])]
+)
+def test_numeric_text_configuration_retains_host_compatibility(
+    tmp_path: Path, operation: str, cutoff: object, iterations: object
+) -> None:
+    payload = _request(tmp_path, operation)
+    payload["configuration"]["reveals"].update(
+        region_cutoff_m=cutoff, iterations=iterations
+    )
     binding = EngineBinding("bijux-pollenomics-lra", "0", "python-numpy-scipy", api)
     with patch.object(service, "load_engine", return_value=binding):
         product = service.run_lra_request(
