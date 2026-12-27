@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2361](https://github.com/bijux/bijux-pollenomics/pull/2361) — source-qualified Swedish site dossiers
+
+- Address [#2140](https://github.com/bijux/bijux-pollenomics/issues/2140) with private dossiers for all registered sites, source-owner trees, permissions, sample support and explicit unavailable outcomes.
+- Link source observations, conditional endpoint witnesses and atlas candidates with checked provenance and private publication; retain unresolved chronology, taxonomy and cross-scale limits.
+
 ### [#2360](https://github.com/bijux/bijux-pollenomics/pull/2360) — saved LOVE execution and draw-mean contracts
 
 - Address [#1551](https://github.com/bijux/bijux-pollenomics/issues/1551) by binding saved method, ring, kernel and cover/precision policies to execution; refuse ambiguous policies in readers and joint reports.
