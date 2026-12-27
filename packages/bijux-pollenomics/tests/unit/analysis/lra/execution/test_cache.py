@@ -25,7 +25,9 @@ from ..support import request_fixture
 
 def test_revised_cache_request_selects_optional_engine(tmp_path: Path) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path, "love")
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source, "love")
     payload["method_profile"] = "ring-taxon-preserving"
     payload["configuration"]["love"].update(
         method="optimized", optimized_profile="ring-taxon-preserving"
@@ -49,7 +51,7 @@ def test_revised_cache_request_selects_optional_engine(tmp_path: Path) -> None:
         ),
     ):
         cache.run_lra_cached(
-            payload, input_root=tmp_path, cache_root=tmp_path / "cache"
+            payload, input_root=source, cache_root=tmp_path / "cache"
         )
     loader.assert_called_once_with(required_capability=OPTIMIZED_RING_TAXON_CAPABILITY)
 
@@ -58,17 +60,19 @@ def test_warm_cache_skips_computation_and_parameter_changes_do_not(
     tmp_path: Path,
 ) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
     with (
         patch.object(cache, "load_engine", return_value=engine),
         patch.object(cache, "validate_engine_configuration"),
         patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
     ):
         first = cache.run_lra_cached(
-            payload, input_root=tmp_path, cache_root=tmp_path / "cache"
+            payload, input_root=source, cache_root=tmp_path / "cache"
         )
         warm = cache.run_lra_cached(
-            payload, input_root=tmp_path, cache_root=tmp_path / "cache"
+            payload, input_root=source, cache_root=tmp_path / "cache"
         )
         assert not first.cache_hit and warm.cache_hit
         assert first.product == warm.product
@@ -76,7 +80,7 @@ def test_warm_cache_skips_computation_and_parameter_changes_do_not(
         changed = copy.deepcopy(payload)
         changed["parameters"][0]["ppe"] = 5
         other = cache.run_lra_cached(
-            changed, input_root=tmp_path, cache_root=tmp_path / "cache"
+            changed, input_root=source, cache_root=tmp_path / "cache"
         )
         assert other.cache_key != first.cache_key and not other.cache_hit
         assert reconstruct.call_count == 2
@@ -84,14 +88,16 @@ def test_warm_cache_skips_computation_and_parameter_changes_do_not(
 
 def test_verified_warm_hit_does_not_create_a_cache_lock(tmp_path: Path) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
     root = tmp_path / "cache"
     with (
         patch.object(cache, "load_engine", return_value=engine),
         patch.object(cache, "validate_engine_configuration"),
         patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
     ):
-        first = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        first = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         original_open = os.open
 
         def refuse_lock(path: Any, *args: Any, **kwargs: Any) -> int:
@@ -100,7 +106,7 @@ def test_verified_warm_hit_does_not_create_a_cache_lock(tmp_path: Path) -> None:
             return original_open(path, *args, **kwargs)
 
         with patch.object(os, "open", side_effect=refuse_lock):
-            warm = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+            warm = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         assert warm.cache_hit
         assert warm.product == first.product
         assert reconstruct.call_count == 1
@@ -108,14 +114,16 @@ def test_verified_warm_hit_does_not_create_a_cache_lock(tmp_path: Path) -> None:
 
 def test_warm_hit_refuses_lock_appearing_during_verification(tmp_path: Path) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
     root = tmp_path / "cache"
     with (
         patch.object(cache, "load_engine", return_value=engine),
         patch.object(cache, "validate_engine_configuration"),
         patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
     ):
-        first = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        first = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         lock = root / f".{first.cache_key}.cache.lock"
         original_read = read_lra_product
 
@@ -128,7 +136,7 @@ def test_warm_hit_refuses_lock_appearing_during_verification(tmp_path: Path) -> 
             patch.object(cache, "read_lra_product", side_effect=acquire_after_read),
             pytest.raises(LRARefusal) as error,
         ):
-            cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+            cache.run_lra_cached(payload, input_root=source, cache_root=root)
         assert error.value.reason_code == "lra_cache_busy"
         assert lock.read_text() == "another owner"
         assert reconstruct.call_count == 1
@@ -137,7 +145,9 @@ def test_warm_hit_refuses_lock_appearing_during_verification(tmp_path: Path) -> 
 @pytest.mark.parametrize("change", ["source", "code", "runtime", "corrupt", "busy"])
 def test_cache_invalidation_and_refusals(tmp_path: Path, change: str) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
     root = tmp_path / "cache"
     with (
         patch.object(cache, "load_engine", return_value=engine),
@@ -145,9 +155,9 @@ def test_cache_invalidation_and_refusals(tmp_path: Path, change: str) -> None:
         patch.object(cache, "reconstruct", return_value=Result()) as reconstruct,
         ExitStack() as stack,
     ):
-        first = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        first = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         if change == "source":
-            (tmp_path / "raw_snapshot.txt").write_text("changed source")
+            (source / "raw_snapshot.txt").write_text("changed source")
         elif change == "code":
             (tmp_path / "installed/api.py").write_text("changed code")
         elif change == "runtime":
@@ -159,12 +169,12 @@ def test_cache_invalidation_and_refusals(tmp_path: Path, change: str) -> None:
         else:
             (root / f".{first.cache_key}.cache.lock").write_text("active owner")
         if change in {"code", "runtime"}:
-            second = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+            second = cache.run_lra_cached(payload, input_root=source, cache_root=root)
             assert second.cache_key != first.cache_key and not second.cache_hit
             assert reconstruct.call_count == 2
         else:
             with pytest.raises(LRARefusal) as error:
-                cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+                cache.run_lra_cached(payload, input_root=source, cache_root=root)
             assert (
                 error.value.reason_code
                 == {
@@ -178,7 +188,9 @@ def test_cache_invalidation_and_refusals(tmp_path: Path, change: str) -> None:
 
 def test_failed_calculation_leaves_no_hit_and_can_retry(tmp_path: Path) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
     root = tmp_path / "cache"
     with (
         patch.object(cache, "load_engine", return_value=engine),
@@ -190,9 +202,9 @@ def test_failed_calculation_leaves_no_hit_and_can_retry(tmp_path: Path) -> None:
         ),
     ):
         with pytest.raises(LRARefusal, match="failed"):
-            cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+            cache.run_lra_cached(payload, input_root=source, cache_root=root)
         assert list(root.iterdir()) == []
-        recovered = cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        recovered = cache.run_lra_cached(payload, input_root=source, cache_root=root)
         assert not recovered.cache_hit
 
 
@@ -200,11 +212,13 @@ def test_source_mutation_during_serialization_cannot_create_cache_hit(
     tmp_path: Path,
 ) -> None:
     engine = binding(tmp_path)
-    payload = request_fixture(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
     root = tmp_path / "cache"
 
     def mutate() -> None:
-        (tmp_path / "raw_snapshot.txt").write_text("changed while serializing")
+        (source / "raw_snapshot.txt").write_text("changed while serializing")
 
     with (
         patch.object(cache, "load_engine", return_value=engine),
@@ -212,7 +226,7 @@ def test_source_mutation_during_serialization_cannot_create_cache_hit(
         patch.object(cache, "reconstruct", return_value=Result(mutate)),
         pytest.raises(LRARefusal) as error,
     ):
-        cache.run_lra_cached(payload, input_root=tmp_path, cache_root=root)
+        cache.run_lra_cached(payload, input_root=source, cache_root=root)
     assert error.value.reason_code == "evidence_digest_mismatch"
     assert not [path for path in root.iterdir() if not path.name.startswith(".")]
     assert list(root.glob(".*.pending-*"))
