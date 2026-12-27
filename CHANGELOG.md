@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2350](https://github.com/bijux/bijux-pollenomics/pull/2350) — unresolved signed-age interval evidence
+
+- Address [#2318](https://github.com/bijux/bijux-pollenomics/issues/2318) by preserving bound-only negative-age claims through review, collection-date annotation and private CSV export.
+- Retain unresolved intervals, explicit source ownership and conservative mixed-claim routes without inventing a point, calendar date or selected chronology.
+
 ### [#2349](https://github.com/bijux/bijux-pollenomics/pull/2349) — bound-only Neotoma age support
 
 - Address [#2317](https://github.com/bijux/bijux-pollenomics/issues/2317) by retaining comparable intervals without assigning a point window when the source point is null or omitted.
