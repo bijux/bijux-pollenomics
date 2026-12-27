@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2310](https://github.com/bijux/bijux-pollenomics/pull/2310) — Swedish dating-control dependence
+
+- Address [#2171](https://github.com/bijux/bijux-pollenomics/issues/2171) with a source-authorized private graph of chronology control occurrences, shared determinations and conditional endpoint consequences.
+- Preserve conflicting and unresolved identities and withhold paired cereal extrema where physical-core and joint-choice evidence is insufficient.
+
 ### [#2309](https://github.com/bijux/bijux-pollenomics/pull/2309) — Swedish comparison source ancestry
 
 - Address [#2187](https://github.com/bijux/bijux-pollenomics/issues/2187) with source-qualified ancestry and comparison-specific independent-validation dispositions across the retained Swedish comparison.
