@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2308](https://github.com/bijux/bijux-pollenomics/pull/2308) — conditional Swedish land-use and openness interpretation
+
+- Address [#2191](https://github.com/bijux/bijux-pollenomics/issues/2191) with source-qualified modeled-grid scenarios, exact common-area allocation witnesses and controls for openness, canopy and overlapping classes.
+- Retain unmatched source comparisons and unsupported ecological, causal and national conclusions as explicit limitations.
+
 ### [#2307](https://github.com/bijux/bijux-pollenomics/pull/2307) — temporal context evidence snapshots
 
 - Address [#1898](https://github.com/bijux/bijux-pollenomics/issues/1898) by capturing nested temporal and occurrence evidence independently across records, replacements and GeoJSON projections.
