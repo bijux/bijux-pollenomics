@@ -241,3 +241,26 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         in command
     )
     assert "set -euo pipefail" in command
+
+
+def test_national_execution_route_checks_native_and_request_conservation() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    tests = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/national_execution"
+    core = "packages/bijux-pollenomics/tests/unit/analysis/lra/completeness"
+    for changed in (
+        f"{tests}/test_run.py",
+        f"{tests}/test_native_reference.py",
+        f"{core}/test_audit.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/requests.py",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and tests in line
+    ]
+    assert len(controls) == 1
+    assert core in controls[0]
+    assert "--basetemp=artifacts/national-execution-tests" in controls[0]
