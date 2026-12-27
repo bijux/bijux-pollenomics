@@ -119,6 +119,8 @@ def source_owner_pins(repository: Path) -> tuple[tuple[str, str], ...]:
 
 @dataclass(frozen=True, slots=True)
 class SourceSettings:
+    """Captured source locations and trusted register and capture identities."""
+
     raw_root: Path
     normalized_root: Path
     register: Path

@@ -483,6 +483,7 @@ def build_run(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Execute a source-qualified run or record an honest interruption."""
     parser = argparse.ArgumentParser(description=__doc__)
     for name in (
         "repository",

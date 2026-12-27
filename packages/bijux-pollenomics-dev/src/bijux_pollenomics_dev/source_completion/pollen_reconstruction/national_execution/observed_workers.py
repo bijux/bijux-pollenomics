@@ -82,6 +82,8 @@ class ObservedJob:
 
 @dataclass(frozen=True, slots=True)
 class ObservedProduct:
+    """Private deterministic site peers without scheduling metadata."""
+
     site_id: int
     native_owner_sha256: str
     summary_bytes: bytes

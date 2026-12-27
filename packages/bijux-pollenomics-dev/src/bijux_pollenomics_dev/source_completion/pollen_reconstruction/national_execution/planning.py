@@ -28,11 +28,15 @@ STAGES = ("observations", "regional_applicability", "local_applicability")
 
 
 class OwnerDifference(TypedDict):
+    """Missing and extra owner tuples for one declared native entity class."""
+
     missing: list[str]
     extra: list[str]
 
 
 class FrameAudit(TypedDict):
+    """Exact registered/native owner differences without physical admission."""
+
     equal: bool
     differences: dict[str, OwnerDifference]
     countries: dict[str, int]
@@ -53,6 +57,7 @@ class RegisteredFrame:
     samples: tuple[tuple[int, int, int, int], ...]
 
     def owner_digest(self, site: int) -> str:
+        """Bind a site to its native dataset, unit and sample owners."""
         if site not in {identity for identity, _country in self.sites}:
             raise ValueError("Unknown planned native site")
         return native_owner_digest(site, self.units, self.datasets, self.samples)

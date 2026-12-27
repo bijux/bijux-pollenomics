@@ -469,6 +469,7 @@ def read_release(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Verify an issued private release against its trusted manifest digest."""
     import argparse
 
     parser = argparse.ArgumentParser(

@@ -16,6 +16,8 @@ from .observed_workers import ObservedJob, ObservedProduct
 
 @dataclass(frozen=True, slots=True)
 class Checkpoint:
+    """A private site directory bound to an externally retained receipt digest."""
+
     directory: str
     receipt_sha256: str
 

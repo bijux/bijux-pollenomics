@@ -13,6 +13,8 @@ from .observed_workers import ObservedJob, ObservedProduct, compute_observed_sit
 
 @dataclass(frozen=True, slots=True)
 class WorkerFailure:
+    """A failed site diagnostic without a successful product."""
+
     site_id: int
     exception_type: str
     message: str
@@ -20,6 +22,8 @@ class WorkerFailure:
 
 @dataclass(frozen=True, slots=True)
 class ObservationBatch:
+    """Supported products, failed sites and unfinished source-site identities."""
+
     products: tuple[ObservedProduct, ...]
     failures: tuple[WorkerFailure, ...]
     not_attempted: tuple[int, ...]
