@@ -330,3 +330,20 @@ def test_current_swedish_pollen_readers_are_linked_from_results_index() -> None:
         for row in result["indexed_results"] + result["indexed_evidence_accounts"]
     }
     assert targets <= indexed
+
+
+def test_early_site_plates_remain_indexed_evidence_without_numerical_class() -> None:
+    root = Path(__file__).resolve().parents[5]
+    result = precision_catalog.build(root)
+    path = "docs/report/pollen-reconstruction/swedish-site-plates/README.md"
+    matches = [
+        row for row in result["indexed_evidence_accounts"] if row["entrypoint"] == path
+    ]
+    assert len(matches) == 1
+    assert matches[0]["result_class"] is None
+    assert (
+        matches[0]["precision_review"]
+        == "evidence_reader_not_a_new_modeled_result_class"
+    )
+    assert "no approved chronology" in matches[0]["evidence_scope"]
+    assert all(row["entrypoint"] != path for row in result["indexed_results"])
