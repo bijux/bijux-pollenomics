@@ -22,124 +22,250 @@ HISTORICAL = {
     },
 }
 SOURCES = frozenset(HISTORICAL)
-CAPTURES = {
+CAPTURES: dict[str, tuple[str, dict[str, tuple[str, ...]]]] = {
     "data/adna/current-default-export-capture": (
         "c3c4c2f14ebd7f3f5109a97c9fc8b3d6564d40139f8dd198f73a43ccce64cbe1",
-        (
-            "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/method-certification/author-native-comparison-source-capture": (
         "b5c8e7cb4a1f7a12b99b8d79c9230d0d2b1ba1f7e52cda6ab2afe31622cb95d0",
-        ("executions/native-comparison/first-party-inputs/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "executions/native-comparison/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "executions/native-comparison/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/method-certification/author-optimizer-diagnostic-source-capture": (
         "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
-        ("executions/optimizer-diagnostics/first-party-inputs/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "executions/optimizer-diagnostics/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "executions/optimizer-diagnostics/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/method-certification/author-radius-source-capture": (
         "e7d813c70f4a15befd4d99cd5ca02aa062075cad5e28081aed9aa28ec56b7e41",
-        (
-            "executions/paired-comparison/first-party-inputs/",
-            "executions/radius-forward/first-party-inputs/",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "executions/paired-comparison/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+                "executions/radius-forward/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "executions/paired-comparison/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+                "executions/radius-forward/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/method-certification/author-site-evaluation-source-capture": (
         "76617093d6c0802273453bd9c4cdc68d2486e04baa146c4893ae7e441a090f7b",
-        ("executions/holdout/first-party-inputs/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "executions/holdout/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "executions/holdout/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/method-certification/constrained-author-source-capture": (
         "fa46f5757af2acfb647f82162314b11c5e9401fbd7ecdbff585b70a687b9080c",
-        ("executions/complete-constrained/first-party-inputs/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "executions/complete-constrained/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "executions/complete-constrained/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/method-certification/controlled-lra-numerical-source-capture": (
         "ca9663b47d791a1f56f77b27067c99ed9c6004ad93349055074ce491a8a82c40",
-        ("source-code/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/method-certification/love-objective-parity-source-capture": (
         "3296ca7d44a2a96ea70f984f411296534f57d474117d523d15cfcc63930d6504",
-        (
-            "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/numerical-performance/representative-public-call-capture": (
         "4dba752c15d06a4d41b12ca3f4505adec102dd7da0a62d865ee4a8a09526e075",
-        ("source-code/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/publication-replay/landclim-author-example-capture": (
         "9d6c4821ea1ba2a1216272d9691017e88ad96a66cf5820271b76442e617e3eec",
-        (
-            "first-party-source-blobs/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "first-party-source-blobs/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "first-party-source-blobs/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "first-party-source-blobs/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/source-custody/adna/animal-current-exports": (
         "1d03f47b264366da0acdc544e991bac38fdd7d1d403d3fd522f2c4e4ea37fd64",
-        (
-            "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/source-custody/country-reports/sweden/packet": (
         "db9b8c79c3be74c567344bfb5002430dd408067ec2ccdfe6bd68b8d44afcd05d",
-        (
-            "members/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "members/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "members/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "members/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/source-custody/landclim/amsoldingersee": (
         "3c1d102fb62d1ff91229104e313795da733deb81901f5b74402232c01d1c4415",
-        (
-            "members/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "members/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "members/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "members/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/source-custody/neotoma/lakeparameters": (
         "25442e43479b87f7cf53a3476f9a825992616e15ab2587f43bfdaffa5ed37305",
-        ("source/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/source-custody/neotoma/publication-attribution": (
         "6a647a0962bf75e924b84f5c785980df8726e66dc664baaf7601bf38ce0b1c7d",
-        ("source/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/source-custody/neotoma/selected-counts": (
         "22f2c291682ce9b7f7d502f6ce8e98b06e79d62e8627e545faf38c21fafd3a75",
-        (
-            "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/source-custody/source-reconciliation/current-audit": (
         "c7f755751a4da3e2e3eefbe83bb6d0e72be73461f4dc8faba659367c1bb60c68",
-        (
-            "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/surface-reference/hyde-grid-source-capture": (
         "e7d56cec6aa162cccc06e79655047094e76bcf5ed88e75e72969645f6ab71c45",
-        (
-            "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
-            "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
-        ),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "payloads/a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "payloads/d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+            ),
+        },
     ),
     "data/surface-reference/openland-member-source-capture": (
         "43d2ddca92c24ea37204c4f584ec5382db2af9c968fdbf0e8bdc64f69da57106",
-        ("source-code/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/surface-reference/swedish-direct-pollen-source-capture": (
         "fed646a3620b7266f8ab87dd44cdbfac72461179d74df29410460deb81672449",
-        ("original-source/source/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "original-source/source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "original-source/source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/validation/empd2-nfi-pairing-source-capture": (
         "00212dc7d9438617081a51c68fd3755df1234c5c27ec59ac1d40bf31eff61bb5",
-        ("source/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
     "data/validation/nfi-measurement-metadata-capture": (
         "bcff46b3478f3ad80d2253c96773b63b054f8cce81d9d84c5917b9ae731ba41a",
-        ("source-code/",),
+        {
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+            ),
+            "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py": (
+                "source-code/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+            ),
+        },
     ),
 }
 # Exact reviewed spans also retain the earlier source-bound parameter-reader extraction.
@@ -570,10 +696,10 @@ def validated_replay_acceptance(
         or repository != repository.resolve()
         or source_buffer.repository != repository
         or source_buffer.descriptor.capture.get("sha256") != capture[0]
-        or logical not in {lead + name for lead in capture[1]}
+        or logical not in capture[1].get(name, ())
     ):
         raise ReportRebuildError("Replay acceptance capture binding differs")
-    aliases = [lead + name for lead in capture[1]]
+    aliases = list(capture[1][name])
     expected = HISTORICAL[name]
     for alias in aliases:
         if (

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 from types import SimpleNamespace
@@ -17,6 +18,39 @@ from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_correspo
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles import (
     replay_acceptance as subject,
 )
+
+ROOT = Path(__file__).resolve().parents[7]
+
+
+@pytest.mark.parametrize("prefix", sorted(subject.CAPTURES))
+def test_exact_source_members_match_independent_tracked_transport(prefix: str) -> None:
+    """Hash-addressed members are full identities, never path prefixes."""
+    descriptor = json.loads((ROOT / prefix / "source-transport.json").read_bytes())
+    assert subject.CAPTURES[prefix][0] == descriptor["capture"]["sha256"]
+    for name in subject.SOURCES:
+        actual = tuple(
+            sorted(
+                member
+                for group in descriptor["git_groups"]
+                for member, owner in group["paths"]
+                if owner == name
+            )
+        )
+        assert actual
+        assert subject.CAPTURES[prefix][1][name] == actual
+
+
+def test_capture_population_matches_independent_transport_inventory() -> None:
+    found = set()
+    for path in (ROOT / "data").rglob("source-transport.json"):
+        descriptor = json.loads(path.read_bytes())
+        if any(
+            owner in subject.SOURCES
+            for group in descriptor.get("git_groups", [])
+            for _member, owner in group.get("paths", [])
+        ):
+            found.add(path.parent.relative_to(ROOT).as_posix())
+    assert found == set(subject.CAPTURES)
 
 
 def _sources(name: str) -> tuple[bytes, bytes]:
@@ -43,8 +77,8 @@ def _capsule(
     fresh: Callable[[], None] = lambda: None,
 ) -> Any:
     """Model authenticated transport metadata for bounded adverse controls."""
-    capture, leads = subject.CAPTURES[prefix]
-    aliases = [lead + name for lead in leads]
+    capture, members = subject.CAPTURES[prefix]
+    aliases = members[name]
     return SimpleNamespace(
         repository=root,
         prefix=prefix,
@@ -91,9 +125,9 @@ def test_dispatch_qualifies_only_bounded_current_checks_and_prior_reader_extract
     old, current = _sources(name)
     path = _write(tmp_path, name, current)
     capsule = _capsule(tmp_path, name, prefix, old)
-    for lead in subject.CAPTURES[prefix][1]:
+    for logical in subject.CAPTURES[prefix][1][name]:
         result = validated_current_scientific_source(
-            tmp_path, {"path": name, **subject.HISTORICAL[name]}, lead + name, capsule
+            tmp_path, {"path": name, **subject.HISTORICAL[name]}, logical, capsule
         )
         assert result is not None
         assert result["whole_old_module_reconstructed"] is True
@@ -104,7 +138,7 @@ def test_dispatch_qualifies_only_bounded_current_checks_and_prior_reader_extract
         validated_current_scientific_source(
             tmp_path,
             {"path": name, **subject.HISTORICAL[name]},
-            subject.CAPTURES[prefix][1][0] + name,
+            subject.CAPTURES[prefix][1][name][0],
             capsule,
         )
         is None
@@ -120,7 +154,7 @@ def test_foreign_or_mutated_capture_cannot_qualify_current_checks(
     _write(tmp_path, name, current)
     prefix = next(iter(subject.CAPTURES))
     capsule = _capsule(tmp_path, name, prefix, old)
-    logical = subject.CAPTURES[prefix][1][0] + name
+    logical = subject.CAPTURES[prefix][1][name][0]
     if mutation == "capture":
         capsule.descriptor.capture["sha256"] = "0" * 64
     elif mutation == "member":
@@ -153,6 +187,6 @@ def test_current_source_mutation_during_capture_recheck_refuses(
         subject.validated_replay_acceptance(
             tmp_path,
             {"path": name, **subject.HISTORICAL[name]},
-            subject.CAPTURES[prefix][1][0] + name,
+            subject.CAPTURES[prefix][1][name][0],
             capsule,
         )
