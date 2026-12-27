@@ -90,8 +90,46 @@ def endpoint_sensitivity(
                     "interpretation": "conditional_source_witness_not_ecological_absence_or_proof_of_error",
                 }
             )
+    paired_keys = {
+        (pair["dataset_id"], pair["chronology_id"], pair[label]["window"], observation)
+        for pair in endpoints["pairs"]
+        for label in ("younger", "older")
+        for observation in pair[label]["positive_observation_ids"]
+    }
+    sensitivity_ids = {row["observation_id"] for row in results}
+    lead_dispositions = []
+    for observation_id, source in sorted(leads.items()):
+        matches = [row for key, row in witnesses.items() if key[3] == observation_id]
+        paired = any(
+            (row["dataset_id"], row["chronology_id"], row["window"], observation_id)
+            in paired_keys
+            for row in matches
+        )
+        if source["historical_lookup"] == "unmatched":
+            status = "unmapped_lookup_not_a_direct_endpoint"
+        elif observation_id in sensitivity_ids:
+            status = "single_record_endpoint_sensitivity"
+        elif paired:
+            status = "paired_endpoint_has_additional_direct_records"
+        elif matches:
+            status = "no_paired_endpoint_for_source_model_window"
+        else:
+            status = "no_eligible_source_model_window_witness"
+        lead_dispositions.append(
+            {
+                "observation_id": observation_id,
+                "sample_id": source["sample_id"],
+                "dataset_id": source["dataset_id"],
+                "site_id": source["site_id"],
+                "source_lookup": source["historical_lookup"],
+                "source_model_window_witnesses": len(matches),
+                "endpoint_disposition": status,
+                "scope": "source_witness_only_not_ecological_absence_or_chronology_selection",
+            }
+        )
     return {
         "schema_version": "swedish-cereal-laboratory-endpoint-sensitivity.v1",
         "witnesses": results,
+        "lead_dispositions": lead_dispositions,
         "scope": "private_historical_lookup_same_dataset_model_source_point_no_chronology_selection_or_vegetation_admission",
     }

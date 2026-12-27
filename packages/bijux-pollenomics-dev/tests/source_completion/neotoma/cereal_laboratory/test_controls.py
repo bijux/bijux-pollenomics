@@ -45,6 +45,9 @@ def test_synthetic_analyst_schema_switch_is_not_a_proven_ecological_onset() -> N
     assert result["coarse_cereal"] == [1, 1]
     assert result["separate_rye"] == [None, 1]
     assert result["preservation"].startswith("unestablished")
+    collapse = synthetic_protocol_transition(second, first)
+    assert collapse["assessment"] == "measurement_break_warning"
+    assert collapse["separate_rye"] == [1, None]
     second["documented_vocabulary"] = None
     assert (
         synthetic_protocol_transition(first, second)["assessment"]

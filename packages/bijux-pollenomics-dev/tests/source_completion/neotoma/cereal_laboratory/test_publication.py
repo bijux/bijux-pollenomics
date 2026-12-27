@@ -81,5 +81,5 @@ def test_empty_tables_and_synthetic_control_retain_explicit_states() -> None:
     )
     control = publication._synthetic_control()
     assert control["assessment"] == "measurement_break_warning"
-    assert control["separate_rye"] == [None, 1]
+    assert control["separate_rye"] == [1, None]
     assert control["scope"].startswith("synthetic_control_")

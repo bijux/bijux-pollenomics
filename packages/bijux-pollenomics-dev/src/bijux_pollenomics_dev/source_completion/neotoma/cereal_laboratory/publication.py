@@ -121,17 +121,17 @@ def _synthetic_control() -> dict[str, Any]:
         **owner,
         "sample_id": "before",
         "analyst": "analyst-a",
-        "documented_vocabulary": "broad_cereal_only",
+        "documented_vocabulary": "broad_cereal_and_separate_rye",
         "coarse_cereal": 1,
-        "separate_rye": None,
+        "separate_rye": 1,
     }
     second = {
         **owner,
         "sample_id": "after",
         "analyst": "analyst-b",
-        "documented_vocabulary": "broad_cereal_and_separate_rye",
+        "documented_vocabulary": "broad_cereal_only",
         "coarse_cereal": 1,
-        "separate_rye": 1,
+        "separate_rye": None,
     }
     return controls.synthetic_protocol_transition(first, second)
 
@@ -213,6 +213,10 @@ def deliver(
                 "window",
             ),
         ),
+        "single-grain-endpoint-dispositions.csv": _table(
+            decisions["lead_dispositions"],
+            ("dataset_id", "sample_id", "observation_id", "endpoint_disposition"),
+        ),
         "synthetic-protocol-control.json": _json(synthetic),
     }
     note = (
@@ -252,6 +256,14 @@ def deliver(
             {row["sample_id"] for row in source_inventory["single_grain_source_leads"]}
         ),
         "single_record_endpoint_cases": len(decisions["witnesses"]),
+        "single_grain_endpoint_dispositions": dict(
+            sorted(
+                Counter(
+                    row["endpoint_disposition"]
+                    for row in decisions["lead_dispositions"]
+                ).items()
+            )
+        ),
         "scope": "private_source_qualified_conditional_no_scientific_or_public_release_admission",
         "outputs_sha256": {
             name: sha256(body).hexdigest() for name, body in peers.items()

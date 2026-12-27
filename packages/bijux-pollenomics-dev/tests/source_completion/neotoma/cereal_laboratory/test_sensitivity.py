@@ -48,7 +48,8 @@ def fixture() -> tuple[dict[str, Any], dict[str, Any]]:
 
 def test_single_source_witness_has_conditional_not_ecological_outcome() -> None:
     inventory, endpoints = fixture()
-    rows = endpoint_sensitivity(inventory, endpoints)["witnesses"]
+    result = endpoint_sensitivity(inventory, endpoints)
+    rows = result["witnesses"]
     assert len(rows) == 1
     assert (
         rows[0]["chronology_claim_id"] == "claim" and rows[0]["observation_id"] == "o"
@@ -58,6 +59,42 @@ def test_single_source_witness_has_conditional_not_ecological_outcome() -> None:
     )
     assert rows[0]["interpretation"].endswith(
         "not_ecological_absence_or_proof_of_error"
+    )
+    assert (
+        result["lead_dispositions"][0]["endpoint_disposition"]
+        == "single_record_endpoint_sensitivity"
+    )
+
+
+def test_other_leads_retain_explicit_nonzero_dispositions() -> None:
+    inventory, endpoints = fixture()
+    endpoints["pairs"][0]["younger"]["positive_observation_ids"].append("another")
+    result = endpoint_sensitivity(inventory, endpoints)
+    assert not result["witnesses"]
+    assert (
+        result["lead_dispositions"][0]["endpoint_disposition"]
+        == "paired_endpoint_has_additional_direct_records"
+    )
+    endpoints["pairs"] = []
+    assert (
+        endpoint_sensitivity(inventory, endpoints)["lead_dispositions"][0][
+            "endpoint_disposition"
+        ]
+        == "no_paired_endpoint_for_source_model_window"
+    )
+    endpoints["window_witnesses"] = []
+    assert (
+        endpoint_sensitivity(inventory, endpoints)["lead_dispositions"][0][
+            "endpoint_disposition"
+        ]
+        == "no_eligible_source_model_window_witness"
+    )
+    inventory["single_grain_source_leads"][0]["historical_lookup"] = "unmatched"
+    assert (
+        endpoint_sensitivity(inventory, endpoints)["lead_dispositions"][0][
+            "endpoint_disposition"
+        ]
+        == "unmapped_lookup_not_a_direct_endpoint"
     )
 
 
