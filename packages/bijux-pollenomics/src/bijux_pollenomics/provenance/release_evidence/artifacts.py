@@ -294,41 +294,55 @@ def _validate_artifact_graph(
     if unused_producers:
         raise ReleaseEvidenceError(f"unused producer artifacts: {unused_producers}")
 
-    _reject_cycles(by_identity)
+    parent_first = _reject_cycles(by_identity)
     _validate_embedded_producer_identities(root, by_identity, policy)
     _validate_manifest_bundle_closures(root, by_identity, policy)
     if policy.mode == "product":
         _validate_propagation_contract_binding(root, by_identity, policy)
+    source_lineage = _source_ancestor_flags(by_identity, parent_first)
     for item in artifacts:
-        if item.role == "generated_output" and not _has_source_ancestor(
-            item.identity, by_identity
-        ):
+        if item.role == "generated_output" and not source_lineage[item.identity]:
             raise ReleaseEvidenceError(f"output lacks source lineage: {item.identity}")
 
 
-def _reject_cycles(artifacts: Mapping[str, ArtifactInput]) -> None:
+def _reject_cycles(artifacts: Mapping[str, ArtifactInput]) -> tuple[str, ...]:
     visited: set[str] = set()
     active: set[str] = set()
-
-    def visit(identity: str) -> None:
-        if identity in active:
-            raise ReleaseEvidenceError(f"artifact lineage cycle at {identity}")
-        if identity in visited:
-            return
-        active.add(identity)
-        for parent in artifacts[identity].parents:
-            visit(parent.identity)
-        active.remove(identity)
-        visited.add(identity)
+    parent_first: list[str] = []
 
     for identity in sorted(artifacts):
-        visit(identity)
+        if identity in visited:
+            continue
+        active.add(identity)
+        stack = [(identity, iter(artifacts[identity].parents))]
+        while stack:
+            current, parents = stack[-1]
+            parent = next(parents, None)
+            if parent is None:
+                stack.pop()
+                active.remove(current)
+                visited.add(current)
+                parent_first.append(current)
+            elif parent.identity in active:
+                raise ReleaseEvidenceError(
+                    f"artifact lineage cycle at {parent.identity}"
+                )
+            elif parent.identity not in visited:
+                active.add(parent.identity)
+                stack.append(
+                    (parent.identity, iter(artifacts[parent.identity].parents))
+                )
+    return tuple(parent_first)
 
 
-def _has_source_ancestor(identity: str, artifacts: Mapping[str, ArtifactInput]) -> bool:
-    item = artifacts[identity]
-    if item.role in {"source_receipt", "source_snapshot"}:
-        return True
-    return any(
-        _has_source_ancestor(parent.identity, artifacts) for parent in item.parents
-    )
+def _source_ancestor_flags(
+    artifacts: Mapping[str, ArtifactInput], parent_first: Sequence[str]
+) -> dict[str, bool]:
+    """Compute source reachability once per node in validated parent-first order."""
+    flags: dict[str, bool] = {}
+    for identity in parent_first:
+        item = artifacts[identity]
+        flags[identity] = item.role in {"source_receipt", "source_snapshot"} or any(
+            flags[parent.identity] for parent in item.parents
+        )
+    return flags
