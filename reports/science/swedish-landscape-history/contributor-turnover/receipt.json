@@ -3,19 +3,19 @@
   "grid_windows": 650,
   "output_sha256": {
     "contributor-turnover.parquet": "1c7156300d276412752a232c390c2f5c4cb12a9a61ec56d90a425711e7921549",
-    "source-strips.svg": "620c3f080fc9dd6b70c6d7affb02d7e0d8c3f2cb294d1551067618b60f6bc74c"
+    "source-strips.svg": "141551c434afdb0d1092b8dc75a5670611aedd69ecd342d354badf12d055ce4c"
   },
   "outside_workbook_roster": "unknown",
   "owner_sha256": {
     "grid_correspondence": "0bbf16bcbb9f27febd682cfe713bdd93869aec83d83268880e2efbd812dad085",
     "grid_input": "ff4b9533bb18d9199a7b2d9cba86164e7b01b01c9aa5b6beb23a281aa6f8a559",
     "native_workbook": "7324531ac6e77ca8e6a1920fd93dee57e1f0172e78de236c558b07e363db62ef",
-    "publication": "5bdc55772c6b6647f4b898a064cda227561da566e06d1a7d15c21fe22979f166",
+    "publication": "931649f70ca24724969022407cca45df012d43346ed5f5e73329f42978c04d2d",
     "records": "7d663ca75ae42688a6a915b2fb6bf7248e5137c26d56f5b34a71dae4a10f6771"
   },
   "participation": "unknown unless independently attested; workbook L/B are availability marks, not model input evidence",
   "source": "Fyfe et al. (2021), A full Holocene record of transient gridded vegetation cover in Europe, PANGAEA 937075, CC BY 4.0",
-  "source_revision": "9a06e1cb0db9ca63b26709bf308834eb0f30bd3d",
+  "source_revision": "9849239af1116134c297ec08872988b3826a1435",
   "source_revision_qualification": "observed checkout revision; owner and input bytes rechecked, not an atomic snapshot",
   "source_sha256": {
     "data/boundaries/normalized/nordic_country_boundaries.geojson": "8c011078f381380e0384edcf2b056ac5fbf5ae33d8f497e0e48b6347663c9394",
