@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2351](https://github.com/bijux/bijux-pollenomics/pull/2351) — precision catalogue reader contracts
+
+- Address [#2313](https://github.com/bijux/bijux-pollenomics/issues/2313) with separate maintained-CLI controls for new links, target-only edits and removed links, rejecting stale inventories until regeneration.
+- Independently verify current source pins, both parent readers and CI routing while preserving the accepted catalogue and its scientific classifications.
+
 ### [#2350](https://github.com/bijux/bijux-pollenomics/pull/2350) — unresolved signed-age interval evidence
 
 - Address [#2318](https://github.com/bijux/bijux-pollenomics/issues/2318) by preserving bound-only negative-age claims through review, collection-date annotation and private CSV export.
