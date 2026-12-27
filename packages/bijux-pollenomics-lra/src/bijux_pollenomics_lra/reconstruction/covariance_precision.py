@@ -1,0 +1,225 @@
+"""Conditional component-scale diagnostics for propagated covariance.
+
+The budget assumes binary64 round-to-nearest matrix products with gradual
+underflow and at most a multiply and add per term. It is an explicit numeric
+support policy, not an unconditional BLAS proof or a source-accuracy claim.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+import math
+import sys
+
+import numpy as np
+from numpy.typing import NDArray
+
+from bijux_pollenomics_lra.models.errors import ValidationError
+
+FloatArray = NDArray[np.float64]
+_ETA = float.fromhex("0x0.0000000000001p-1022")
+_UNIT = 2.0**-53
+# A supported nonzero intermediate product must retain at least 1e-10
+# relative precision under the worst binary64 half-subnormal rounding error.
+_MIN_PRODUCT = Fraction.from_float(_ETA) / (2 * Fraction(1, 10**10))
+
+
+@dataclass(frozen=True)
+class PropagatedBlock:
+    """A computed block and separately qualified arithmetic/source budgets."""
+
+    value: FloatArray
+    arithmetic: FloatArray
+    input_asymmetry: FloatArray
+
+
+def _gamma(operations: int) -> float:
+    product = operations * _UNIT
+    if product >= 1:
+        raise ValidationError("Covariance operation budget is unsupported")
+    return float(np.nextafter(product / (1 - product), np.inf))
+
+
+def _up(value: FloatArray) -> FloatArray:
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        return np.nextafter(value, np.inf)
+
+
+def _upper_dot(left: FloatArray, right: FloatArray) -> FloatArray:
+    """Conditional outward upper estimate for a nonnegative matrix product."""
+    count = left.shape[1]
+    if count == 0:
+        return np.zeros((left.shape[0], right.shape[1]), dtype=np.float64)
+    gamma = _gamma(2 * count)
+    support = np.any(left > 0, axis=1)[:, None] & np.any(right > 0, axis=0)[None, :]
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        measured = left @ right
+        denominator = np.nextafter(1.0 - gamma, 0.0)
+        result = np.where(
+            support, _up(_up(measured + 2 * count * _ETA) / denominator), 0.0
+        )
+    if not np.isfinite(result).all():
+        raise ValidationError("Covariance roundoff budget is not representable")
+    return result
+
+
+def _supported_products(left: FloatArray, right: FloatArray) -> None:
+    """Refuse participating products without the declared intermediate precision."""
+    for axis in range(left.shape[1]):
+        a = np.abs(left[:, axis])
+        b = np.abs(right[axis, :])
+        a = a[a != 0]
+        b = b[b != 0]
+        if not a.size or not b.size:
+            continue
+        smallest = Fraction.from_float(float(a.min())) * Fraction.from_float(
+            float(b.min())
+        )
+        if smallest < _MIN_PRODUCT:
+            raise ValidationError(
+                "Covariance intermediate product precision is unsupported"
+            )
+
+
+def propagate_block(jacobian: FloatArray, covariance: FloatArray) -> PropagatedBlock:
+    """Compute one unchanged ordered block and its conditional error model."""
+    j = np.asarray(jacobian, dtype=np.float64)
+    c = np.asarray(covariance, dtype=np.float64)
+    if (
+        j.ndim != 2
+        or c.shape != (j.shape[1], j.shape[1])
+        or not np.isfinite(j).all()
+        or not np.isfinite(c).all()
+    ):
+        raise ValidationError("Covariance propagation operands are invalid")
+    if sys.float_info.radix != 2 or sys.float_info.rounds != 1:
+        raise ValidationError("Covariance floating-point runtime is unsupported")
+    n = j.shape[1]
+    active = np.any(j != 0, axis=0)
+    _supported_products(j, c[:, active])
+    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+        intermediate = j @ c
+    if not np.isfinite(intermediate).all():
+        raise ValidationError("Covariance intermediate is not finite")
+    _supported_products(intermediate[:, active], j[:, active].T)
+    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+        value = intermediate @ j.T
+        skew = np.abs(c - c.T)
+    if not np.isfinite(value).all() or not np.isfinite(skew).all():
+        raise ValidationError("Covariance result is not finite")
+    absolute_j = np.abs(j)
+    gamma = _gamma(2 * n)
+    first = _upper_dot(absolute_j, np.abs(c))
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        first_error = np.where(
+            first > 0, _up(gamma * first + 2 * n * _ETA / (1 - gamma)), 0.0
+        )
+    propagated = _upper_dot(first_error, absolute_j.T)
+    second = _upper_dot(np.abs(intermediate), absolute_j.T)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        second_error = np.where(
+            second > 0, _up(gamma * second + 2 * n * _ETA / (1 - gamma)), 0.0
+        )
+        error = np.where(
+            (propagated + second_error) > 0, _up(propagated + second_error), 0.0
+        )
+    source_asymmetry = _upper_dot(_upper_dot(absolute_j, skew), absolute_j.T)
+    if not np.isfinite(error).all() or not np.isfinite(source_asymmetry).all():
+        raise ValidationError("Covariance precision budget is not finite")
+    return PropagatedBlock(value, error, source_asymmetry)
+
+
+def midpoint_for_psd(matrix: FloatArray) -> FloatArray:
+    """Construct a symmetric diagnostic without changing the returned matrix."""
+    a = np.asarray(matrix, dtype=np.float64)
+    if a.ndim != 2 or a.shape[0] != a.shape[1] or not np.isfinite(a).all():
+        raise ValidationError("Covariance diagnostic matrix is invalid")
+    b = a.T
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        midpoint = a / 2 + b / 2
+    same = a == b
+    midpoint[same] = a[same]
+    small = (a != b) & (
+        ((np.abs(a) < 2 * sys.float_info.min) & (np.abs(b) < 4 * sys.float_info.min))
+        | ((np.abs(b) < 2 * sys.float_info.min) & (np.abs(a) < 4 * sys.float_info.min))
+    )
+    for i, k in np.argwhere(small):
+        exact = (
+            Fraction.from_float(float(a[i, k])) + Fraction.from_float(float(b[i, k]))
+        ) / 2
+        rounded = float(exact)
+        if exact and rounded == 0:
+            raise ValidationError("Covariance PSD midpoint is not representable")
+        midpoint[i, k] = rounded
+    if not np.isfinite(midpoint).all() or not np.array_equal(midpoint, midpoint.T):
+        raise ValidationError("Covariance PSD midpoint is unsupported")
+    return midpoint
+
+
+def validate_block(block: PropagatedBlock) -> None:
+    """Check local modeled symmetry and a conditional midpoint PSD diagnostic."""
+    value, error, source = block.value, block.arithmetic, block.input_asymmetry
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        total = source + error + error.T
+        allowance = np.where(total > 0, _up(total), 0.0)
+        difference = np.abs(value - value.T)
+    if (
+        not np.isfinite(allowance).all()
+        or not np.isfinite(difference).all()
+        or np.any(difference > allowance)
+    ):
+        raise ValidationError("Propagated covariance is not supported symmetric")
+    diagnostic = midpoint_for_psd(value)
+    symmetric_error = midpoint_for_psd(error)
+    if not np.isfinite(symmetric_error).all():
+        raise ValidationError("Covariance PSD error budget is not finite")
+    variance = np.diag(diagnostic).copy()
+    # A numerically unresolved zero row can be omitted from the diagnostic
+    # only when every removed entry lies inside its component error budget.
+    uncertain = np.abs(variance) <= np.diag(symmetric_error)
+    removable = np.array(
+        [
+            uncertain[i] and np.all(np.abs(diagnostic[i]) <= symmetric_error[i])
+            for i in range(len(variance))
+        ],
+        dtype=bool,
+    )
+    diagnostic[removable, :] = 0.0
+    diagnostic[:, removable] = 0.0
+    variance[removable] = 0.0
+    if np.any(variance < 0) or np.any(
+        (variance == 0) & np.any(diagnostic != 0, axis=1)
+    ):
+        raise ValidationError("Propagated covariance midpoint is not supported PSD")
+    active = variance > 0
+    if np.any(active):
+        matrix = diagnostic[np.ix_(active, active)]
+        error_matrix = symmetric_error[np.ix_(active, active)]
+        with np.errstate(
+            over="ignore", under="ignore", divide="ignore", invalid="ignore"
+        ):
+            sd = np.sqrt(variance[active])
+            denominator = sd[:, None] * sd[None, :]
+            correlation = matrix / denominator
+            relative_error = error_matrix / denominator
+        if (
+            not np.isfinite(correlation).all()
+            or not np.isfinite(relative_error).all()
+            or np.any(denominator == 0)
+        ):
+            raise ValidationError("Covariance PSD scale is unsupported")
+        row_norm = max(math.fsum(abs(float(v)) for v in row) for row in correlation)
+        error_norm = max(math.fsum(float(v) for v in row) for row in relative_error)
+        if error_norm >= 1:
+            raise ValidationError("Covariance PSD precision is unresolved")
+        margin = 32 * correlation.shape[0] * _UNIT * row_norm
+        tolerance = 1e-12 + error_norm
+        try:
+            minimum = float(np.linalg.eigvalsh(correlation).min())
+        except np.linalg.LinAlgError as exc:
+            raise ValidationError("Covariance PSD diagnostic failed") from exc
+        if minimum < -tolerance - margin:
+            raise ValidationError("Propagated covariance midpoint is not supported PSD")
+        if minimum <= -tolerance + margin:
+            raise ValidationError("Covariance PSD precision is unresolved")

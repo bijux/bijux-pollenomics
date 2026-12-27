@@ -1,0 +1,101 @@
+"""Conditional computed-covariance precision and support controls."""
+
+from itertools import permutations
+
+import numpy as np
+import pytest
+
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    PropagatedBlock,
+    midpoint_for_psd,
+    propagate_block,
+    validate_block,
+)
+
+
+def test_rank_one_cancellation_and_input_asymmetry_are_supported() -> None:
+    q = np.ones(3) / 3
+    j = -(np.eye(3) - q[:, None]) * q[None, :]
+    v = np.array([1.0, 2.0, 3.0])
+    c = np.outer(v, v)
+    for axis in permutations(range(3)):
+        order = list(axis)
+        block = propagate_block(j[np.ix_(order, order)], c[np.ix_(order, order)])
+        validate_block(block)
+        np.testing.assert_array_equal(
+            block.value,
+            (j[np.ix_(order, order)] @ c[np.ix_(order, order)])
+            @ j[np.ix_(order, order)].T,
+        )
+    c = np.diag([0.02, 0.03, 0.04])
+    c[0, 1] = 0.005
+    c[1, 0] = 0.00500000000001
+    for axis in permutations(range(3)):
+        order = list(axis)
+        block = propagate_block(j[np.ix_(order, order)], c[np.ix_(order, order)])
+        validate_block(block)
+        assert np.any(block.input_asymmetry > 0)
+
+
+def test_subnormal_amplification_refused_and_supported_tiny_retained() -> None:
+    eta = float.fromhex("0x0.0000000000001p-1022")
+    j = np.diag([1.49, float(2**52)])
+    c = eta * np.array([[20.0, 1.0], [1.0, 20.0]])
+    with pytest.raises(ValidationError, match="intermediate product precision"):
+        propagate_block(j, c)
+    j = np.array([[0.03, 0.02], [0.02, -0.04]])
+    c = np.diag([0.0, 1e-310])
+    validate_block(propagate_block(j, c))
+
+
+def test_inactive_axes_and_structural_zero_are_preserved() -> None:
+    eta = float.fromhex("0x0.0000000000001p-1022")
+    j = np.array([[1.0, 0.0]])
+    c = np.array([[1.0, eta], [eta, 20 * eta]])
+    block = propagate_block(j, c)
+    validate_block(block)
+    np.testing.assert_array_equal(block.value, [[1.0]])
+    empty = propagate_block(np.ones((2, 2)), np.zeros((2, 2)))
+    validate_block(empty)
+    np.testing.assert_array_equal(empty.arithmetic, np.zeros((2, 2)))
+    np.testing.assert_array_equal(empty.input_asymmetry, np.zeros((2, 2)))
+
+
+def test_midpoint_handles_overflow_subnormal_and_nonrepresentability() -> None:
+    eta = float.fromhex("0x0.0000000000001p-1022")
+    large = np.finfo(float).max
+    m = np.array([[large, eta], [2 * eta, large]])
+    result = midpoint_for_psd(m)
+    assert result[0, 0] == large
+    assert result[0, 1] == result[1, 0] == 2 * eta
+    with pytest.raises(ValidationError, match="midpoint is not representable"):
+        midpoint_for_psd(np.array([[1.0, eta], [0.0, 1.0]]))
+
+
+def test_psd_midpoint_and_near_threshold_refusal_across_axis_orders() -> None:
+    d = 4e-12
+    m = np.array(
+        [[1.0, -0.5 + d, -0.5 - d], [-0.5 - d, 1.0, -0.5], [-0.5 + d, -0.5, 1.0]]
+    )
+    for axis in permutations(range(3)):
+        ordered = m[np.ix_(axis, axis)]
+        validate_block(PropagatedBlock(ordered, np.zeros((3, 3)), np.ones((3, 3))))
+    borderline = np.array([[1.0, 1.0 + 9.99e-13], [1.0 + 9.99e-13, 1.0]])
+    with pytest.raises(ValidationError, match="PSD precision is unresolved"):
+        validate_block(PropagatedBlock(borderline, np.zeros((2, 2)), np.zeros((2, 2))))
+
+
+def test_material_asymmetry_and_indefinite_matrix_refuse() -> None:
+    with pytest.raises(ValidationError, match="symmetric"):
+        validate_block(
+            PropagatedBlock(
+                np.array([[1.0, 1e-15], [0.0, 1.0]]), np.zeros((2, 2)), np.zeros((2, 2))
+            )
+        )
+    with pytest.raises(ValidationError, match="PSD"):
+        validate_block(
+            PropagatedBlock(
+                np.array([[1.0, 2.0], [2.0, 1.0]]), np.zeros((2, 2)), np.zeros((2, 2))
+            )
+        )
