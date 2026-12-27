@@ -203,8 +203,10 @@ def _figure(rows: list[dict[str, Any]]) -> bytes:
 
 def _encode_products(rows: list[dict[str, Any]]) -> dict[str, bytes]:
     """Encode the same evidence rows used by the production publisher."""
-    import pyarrow as pa  # type: ignore[import-untyped]
-    import pyarrow.parquet as pq  # type: ignore[import-untyped]
+    import importlib
+
+    pa = importlib.import_module("pyarrow")
+    pq = importlib.import_module("pyarrow.parquet")
 
     fields = sorted({key for row in rows for key in row})
     serial = [

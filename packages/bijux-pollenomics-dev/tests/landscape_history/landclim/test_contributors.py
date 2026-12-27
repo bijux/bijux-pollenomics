@@ -61,7 +61,7 @@ def fixture_sequences() -> tuple[Sequence, ...]:
     )
 
 
-def test_flags_do_not_authenticate_membership_and_two_pairs_are_retained():
+def test_flags_do_not_authenticate_membership_and_two_pairs_are_retained() -> None:
     rows = build_rows(input_rows(), fixture_sequences())
     assert len(rows) == 4
     assert all(
@@ -77,7 +77,7 @@ def test_flags_do_not_authenticate_membership_and_two_pairs_are_retained():
     assert rows[0]["workbook_roster"][1]["country"] == "Norway"
 
 
-def test_attested_changed_and_unchanged_memberships():
+def test_attested_changed_and_unchanged_memberships() -> None:
     known = {
         ("1", "0-100"): Membership(frozenset({"a"}), True),
         ("1", "100-350"): Membership(frozenset({"b"}), True),
@@ -94,7 +94,7 @@ def test_attested_changed_and_unchanged_memberships():
     assert rows[0]["warning"] == "confirmed_membership_changed"
 
 
-def test_foreign_or_duplicate_identities_refuse():
+def test_foreign_or_duplicate_identities_refuse() -> None:
     with pytest.raises(ValueError, match="outside"):
         build_rows(
             input_rows(),
@@ -105,7 +105,7 @@ def test_foreign_or_duplicate_identities_refuse():
         build_rows(input_rows(), fixture_sequences() * 2)
 
 
-def test_bog_lake_label_conflict_is_not_availability_marking_change():
+def test_bog_lake_label_conflict_is_not_availability_marking_change() -> None:
     s = Sequence(
         "c",
         "third",
@@ -128,12 +128,12 @@ def test_bog_lake_label_conflict_is_not_availability_marking_change():
         (b"eligible,12,3", b"eligible,,3"),
     ],
 )
-def test_inconsistent_grid_values_refuse(old, new):
+def test_inconsistent_grid_values_refuse(old: bytes, new: bytes) -> None:
     with pytest.raises(ValueError):
         build_rows(input_rows().replace(old, new, 1), fixture_sequences())
 
 
-def test_partial_membership_does_not_establish_change():
+def test_partial_membership_does_not_establish_change() -> None:
     known = {
         ("1", "0-100"): Membership(frozenset({"a"}), False),
         ("1", "100-350"): Membership(frozenset({"b"}), False),
@@ -145,7 +145,9 @@ def test_partial_membership_does_not_establish_change():
 
 
 @pytest.mark.parametrize("column", ["I", "M", "T"])
-def test_workbook_header_schema_refuses_mislabelled_fields(monkeypatch, column):
+def test_workbook_header_schema_refuses_mislabelled_fields(
+    monkeypatch: pytest.MonkeyPatch, column: str
+) -> None:
     from bijux_pollenomics.reporting.modeled_context.contracts import (
         PANGAEA_WINDOWS_PRESENT_TO_OLDEST,
     )
@@ -175,7 +177,7 @@ def test_workbook_header_schema_refuses_mislabelled_fields(monkeypatch, column):
         records.workbook_sequences(b"unused")
 
 
-def test_retained_workbook_bog_lake_conflict_stays_unresolved():
+def test_retained_workbook_bog_lake_conflict_stays_unresolved() -> None:
     from pathlib import Path
 
     from bijux_pollenomics_dev.landscape_history.landclim.contributors.records import (
@@ -194,7 +196,7 @@ def test_retained_workbook_bog_lake_conflict_stays_unresolved():
     assert row["confirmed_membership_changed"] is None
 
 
-def test_retained_window_totals_do_not_override_flags():
+def test_retained_window_totals_do_not_override_flags() -> None:
     from pathlib import Path
 
     from bijux_pollenomics_dev.landscape_history.landclim.contributors.records import (

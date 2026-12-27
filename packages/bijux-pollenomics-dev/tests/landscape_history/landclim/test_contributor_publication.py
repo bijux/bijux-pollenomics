@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -19,7 +20,7 @@ pa = pytest.importorskip("pyarrow")
 pq = pytest.importorskip("pyarrow.parquet")
 
 
-def test_real_source_publication_and_both_pair_readback(tmp_path):
+def test_real_source_publication_and_both_pair_readback(tmp_path: Path) -> None:
     repository = Path.cwd()
     destination = tmp_path / "release"
     publish(repository, destination)
@@ -47,7 +48,7 @@ def test_real_source_publication_and_both_pair_readback(tmp_path):
         publish(repository, destination)
 
 
-def test_real_encoder_keeps_exhaustive_change_and_partial_unknown():
+def test_real_encoder_keeps_exhaustive_change_and_partial_unknown() -> None:
     headers = b"grid_id,younger_bp,older_bp,quality,status,source_OL,source_AL\n"
     cells = headers + b"1,0,100,high,eligible,0,0\n1,100,350,high,eligible,2,1\n"
     seq = (
@@ -75,7 +76,7 @@ def test_real_encoder_keeps_exhaustive_change_and_partial_unknown():
     )
 
 
-def test_encoder_route_refuses_unavailable_zero_and_nonfinite():
+def test_encoder_route_refuses_unavailable_zero_and_nonfinite() -> None:
     seq = (Sequence("a", "A", "Sweden", "1", "1", {"0-100": "L", "100-350": "-"}),)
     for row in (b"1,0,100,high,no_data,0,0\n", b"1,0,100,high,eligible,NaN,3\n"):
         with pytest.raises(ValueError):
@@ -88,7 +89,7 @@ def test_encoder_route_refuses_unavailable_zero_and_nonfinite():
             )
 
 
-def test_encoder_retains_columns_missing_from_first_row():
+def test_encoder_retains_columns_missing_from_first_row() -> None:
     first = {
         "grid_id": "1",
         "younger_bp": 0,
@@ -106,13 +107,15 @@ def test_encoder_retains_columns_missing_from_first_row():
     assert rows[1]["source_OL_change_pp"] == 3.0
 
 
-def test_source_change_before_receipt_refuses(tmp_path, monkeypatch):
+def test_source_change_before_receipt_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import bijux_pollenomics.core.filesystem as filesystem
 
     original = filesystem.read_regular_file
     calls = 0
 
-    def changing_read(path, **kwargs):
+    def changing_read(path: Path, **kwargs: Any) -> bytes:
         nonlocal calls
         result = original(path, **kwargs)
         if path.name == "landclim_ii_site_metadata.xlsx":
@@ -128,7 +131,7 @@ def test_source_change_before_receipt_refuses(tmp_path, monkeypatch):
     assert not (destination / "receipt.json").exists()
 
 
-def test_resealed_derived_receipt_cannot_replace_raw_grid_source():
+def test_resealed_derived_receipt_cannot_replace_raw_grid_source() -> None:
     import csv
     import hashlib
     from io import StringIO
@@ -169,12 +172,14 @@ def test_resealed_derived_receipt_cannot_replace_raw_grid_source():
         validate_native_cells(root, rows)
 
 
-def test_publisher_refuses_peer_modified_before_receipt(tmp_path, monkeypatch):
+def test_publisher_refuses_peer_modified_before_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 
     original = OwnedTreeWriter.write_bytes
 
-    def substitute(writer, name, data):
+    def substitute(writer: Any, name: str, data: bytes) -> None:
         if name == "receipt.json":
             (writer.root / "source-strips.svg").write_bytes(b"modified")
         return original(writer, name, data)
@@ -184,7 +189,9 @@ def test_publisher_refuses_peer_modified_before_receipt(tmp_path, monkeypatch):
         publish(Path.cwd(), tmp_path / "modified-peer")
 
 
-def test_foreign_callable_replacing_both_aliases_refuses(tmp_path, monkeypatch):
+def test_foreign_callable_replacing_both_aliases_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from bijux_pollenomics_dev.landscape_history.landclim.contributors import (
         publication,
         records,
@@ -192,7 +199,7 @@ def test_foreign_callable_replacing_both_aliases_refuses(tmp_path, monkeypatch):
 
     original = records.workbook_sequences
 
-    def substituted(payload):
+    def substituted(payload: bytes) -> Any:
         return original(payload)
 
     monkeypatch.setattr(records, "workbook_sequences", substituted)
@@ -201,17 +208,19 @@ def test_foreign_callable_replacing_both_aliases_refuses(tmp_path, monkeypatch):
         publish(Path.cwd(), tmp_path / "foreign-owner")
 
 
-def test_replaced_callable_code_before_receipt_refuses(tmp_path, monkeypatch):
+def test_replaced_callable_code_before_receipt_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
     from bijux_pollenomics_dev.landscape_history.landclim.contributors import records
 
     original_writer = OwnedTreeWriter.write_bytes
     original_code = records.workbook_sequences.__code__
 
-    def replacement(payload):
+    def replacement(payload: bytes) -> tuple[()]:
         return ()
 
-    def substitute(writer, name, data):
+    def substitute(writer: Any, name: str, data: bytes) -> None:
         if name == "source-strips.svg":
             records.workbook_sequences.__code__ = replacement.__code__
         return original_writer(writer, name, data)
@@ -224,7 +233,9 @@ def test_replaced_callable_code_before_receipt_refuses(tmp_path, monkeypatch):
         records.workbook_sequences.__code__ = original_code
 
 
-def test_replaced_own_helper_code_with_same_filename_refuses(tmp_path, monkeypatch):
+def test_replaced_own_helper_code_with_same_filename_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
     from bijux_pollenomics_dev.landscape_history.landclim.contributors import (
         publication,
@@ -232,7 +243,7 @@ def test_replaced_own_helper_code_with_same_filename_refuses(tmp_path, monkeypat
 
     original_writer = OwnedTreeWriter.write_bytes
     original_code = publication._figure.__code__
-    namespace = {}
+    namespace: dict[str, Any] = {}
     exec(
         compile(
             "def replacement(rows):\n    return b'changed'\n",
@@ -242,7 +253,7 @@ def test_replaced_own_helper_code_with_same_filename_refuses(tmp_path, monkeypat
         namespace,
     )
 
-    def substitute(writer, name, data):
+    def substitute(writer: Any, name: str, data: bytes) -> None:
         if name == "source-strips.svg":
             publication._figure.__code__ = namespace["replacement"].__code__
         return original_writer(writer, name, data)
