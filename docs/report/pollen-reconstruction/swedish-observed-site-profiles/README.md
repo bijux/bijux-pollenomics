@@ -7,6 +7,15 @@ and [source-use boundary](../../source-relations/neotoma/swedish-source-use/READ
 Missing chronology, basin radii, productivity parameters and reconstruction
 readiness do not suppress permitted measured pollen values.
 
+The optional private site dossiers retain every registered site, including a
+parent without sampled children and a source record with unresolved country.
+Each dossier lists its own collection units and datasets, source-use status,
+retained screen outcomes and sample-owned source-age witnesses. Published grid
+and geometry candidates remain conditional source associations; a named source
+age is not an approved chronology. Where matched distance, overlap, period or
+data ancestry has not been established, comparison and numerical subtraction
+remain unavailable rather than being filled with a zero or a neighbouring site.
+
 The display retains the **literal native pollen channels**, with each dataset,
 collection unit and source unit separate. A native `Secale cereale` label can be
 inspected directly; it is not promoted into an approved multi-source rye or
@@ -47,6 +56,7 @@ uv run --no-sync python -m \
   --historical-reference "$HISTORICAL_WITNESS_ARCHIVE" \
   --historical-reference-sha256 \
     4f8859a78454b11ed808c7b43d326c97727515dfadc54f0354b9f067e1760bb3 \
+  --site-dossiers \
   --output artifacts/swedish-depth-profiles
 ```
 
@@ -57,6 +67,10 @@ are mode `0600`. The isolated Arrow environment keeps Parquet dependencies out
 of the general developer environment.
 
 Open `artifacts/swedish-depth-profiles/index.html` locally. Each source site has:
+
+- `index.html` and `dossier.json`: the private registered-site route, source
+  owner tree, current source-use outcomes, retained screen timeline, source-age
+  and endpoint witnesses, conditional published context and explicit blockers;
 
 - `observations.csv`: actual observation identities, literal units and decimal
   tokens, native depths, reader decisions, denominator status and explicit

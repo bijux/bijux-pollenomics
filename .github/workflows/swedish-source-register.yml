@@ -30,6 +30,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_chronology.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_public.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/observed_profiles/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/site_dossiers/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_dating_control_*.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/neotoma/cereal_laboratory/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py'
@@ -83,6 +84,7 @@ jobs:
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/repeat_datasets --basetemp=artifacts/swedish-repeat-dataset-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_recent_ages packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_chronology.py packages/bijux-pollenomics-dev/tests/source_completion/swedish_source_use/test_neotoma_public.py --basetemp=artifacts/swedish-recent-age-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/observed_profiles --basetemp=artifacts/observed-profile-tests
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/site_dossiers --basetemp=artifacts/site-dossier-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_dating_control_*.py --basetemp=artifacts/dating-control-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/neotoma/cereal_laboratory --basetemp=artifacts/cereal-laboratory-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_age_recovery packages/bijux-pollenomics/tests/unit/analysis/lra/materialization/neotoma/test_pollen_screen.py --basetemp=artifacts/swedish-age-recovery-tests
