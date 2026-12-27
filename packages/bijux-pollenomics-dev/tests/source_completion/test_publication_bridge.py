@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import csv
 from decimal import Decimal
 import io
 import json
@@ -33,6 +34,7 @@ from bijux_pollenomics_dev.source_completion.publication_bridge.precision import
 from bijux_pollenomics_dev.source_completion.publication_bridge.publication import (
     csv_bytes,
     publish,
+    unresolved_html,
 )
 from bijux_pollenomics_dev.source_completion.publication_bridge.roster import (
     bridge_rows,
@@ -393,3 +395,79 @@ def test_receipt_replacement_cannot_relabel_used_source(
     with pytest.raises(ValueError, match="declared identity"):
         capture_review_receipt(path, digest(original))
     assert digest(captured) == digest(original)
+
+
+def foreign_graph_inputs() -> tuple[
+    list[dict[str, Any]],
+    list[dict[str, str]],
+    tuple[RootsiSiteMetadataClaim, ...],
+    list[dict[str, Any]],
+]:
+    """Keep one Swedish row unlinked beside a foreign reciprocal candidate."""
+    publication, crosses, roots, bridge = graph_inputs()
+    publication[0]["metadata_candidates"] = []
+    publication[1]["metadata_candidates"] = [{"rootsi_source_row": 2}]
+    publication[1]["publication_country_raw"] = "Norway"
+    bridge[1]["reported_country_raw"] = "Norway"
+    bridge[1]["reported_country"] = "Norway"
+    crosses[0]["publication_candidate_rows_json"] = "[2]"
+    return publication, crosses[:1], roots[:1], bridge
+
+
+def test_foreign_only_edge_preserves_swedish_and_rootsi_populations() -> None:
+    rows, summary = claim_graph(*foreign_graph_inputs(), {}, {})
+    assert {row["publication_row"] for row in rows} == {1, None}
+    assert {row["rootsi_row"] for row in rows} == {2, None}
+    assert summary["publication_rows"] == summary["publication_only_rows"] == 1
+    assert summary["rootsi_rows"] == summary["rootsi_only_rows"] == 1
+    assert summary["candidate_edges"] == 0
+    assert summary["external_candidate_edges"] == 1
+    linked = next(row for row in rows if row["rootsi_row"] == 2)
+    assert linked["candidate_publication_rows"] == []
+    assert linked["external_publication_candidate_rows"] == [2]
+    assert linked["publication_sample_claim"] is None
+    assert linked["rootsi_sample_claim"] == 0
+    assert linked["claim_difference"] is None
+    assert linked["physical_core_equivalence_admitted"] is False
+    csv_rows = list(csv.DictReader(io.StringIO(csv_bytes(rows).decode())))
+    assert json.loads(csv_rows[-1]["external_publication_candidate_rows"]) == [2]
+    html = unresolved_html({"claims": rows, "counts": summary, "source_sha256": {}})
+    assert b"external_publication_candidate_rows" in html and b"[2]" in html
+
+
+def test_foreign_competitor_does_not_make_a_swedish_candidate_unique() -> None:
+    publication, crosses, roots, bridge = foreign_graph_inputs()
+    publication[0]["metadata_candidates"] = [{"rootsi_source_row": 2}]
+    crosses[0]["publication_candidate_rows_json"] = "[1,2]"
+    rows, summary = claim_graph(publication, crosses, roots, bridge, {}, {})
+    assert len(rows) == 1
+    assert rows[0]["candidate_publication_rows"] == [1]
+    assert rows[0]["external_publication_candidate_rows"] == [2]
+    assert rows[0]["candidate_relation"] == "ambiguous_metadata_candidates"
+    assert summary["candidate_edges"] == summary["external_candidate_edges"] == 1
+    assert summary["rootsi_only_rows"] == 0
+    assert rows[0]["claim_difference"] is None
+    assert rows[0]["physical_core_equivalence_admitted"] is False
+
+
+def test_foreign_only_edition_keeps_all_rootsi_rows() -> None:
+    publication, crosses, roots, bridge = foreign_graph_inputs()
+    publication[0]["publication_country_raw"] = "Norway"
+    bridge[0]["reported_country_raw"] = "Norway"
+    bridge[0]["reported_country"] = "Norway"
+    rows, summary = claim_graph(publication, crosses, roots, bridge, {}, {})
+    assert len(rows) == 1 and rows[0]["publication_row"] is None
+    assert rows[0]["external_publication_candidate_rows"] == [2]
+    assert summary["publication_rows"] == summary["candidate_edges"] == 0
+    assert summary["rootsi_rows"] == summary["rootsi_only_rows"] == 1
+
+
+def test_foreign_edges_still_require_native_ownership_and_reciprocity() -> None:
+    publication, crosses, roots, bridge = foreign_graph_inputs()
+    crosses[0]["publication_candidate_rows_json"] = "[]"
+    with pytest.raises(ValueError, match="directions disagree"):
+        claim_graph(publication, crosses, roots, bridge, {}, {})
+    crosses[0]["publication_candidate_rows_json"] = "[2]"
+    publication[1]["publication_sample_count_raw"] = "8"
+    with pytest.raises(ValueError, match="native owner"):
+        claim_graph(publication, crosses, roots, bridge, {}, {})
