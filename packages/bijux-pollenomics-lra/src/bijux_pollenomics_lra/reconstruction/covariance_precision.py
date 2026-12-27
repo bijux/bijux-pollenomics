@@ -232,3 +232,67 @@ def validate_block(block: PropagatedBlock) -> None:
             raise ValidationError("Propagated covariance midpoint is not supported PSD")
         if minimum <= -tolerance + margin:
             raise ValidationError("Covariance PSD precision is unresolved")
+
+
+def ppe_jacobian(closure: FloatArray, cover: FloatArray, ppe: FloatArray) -> FloatArray:
+    """Preserve PPE derivatives while refusing unsupported lost intermediates."""
+    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+        ratio = cover / ppe
+        result = -closure * ratio[None, :]
+    if not np.isfinite(ratio).all() or not np.isfinite(result).all():
+        raise ValidationError("PPE covariance derivative is not finite")
+    threshold = float(_MIN_PRODUCT)
+    for column in np.flatnonzero((cover != 0) & (np.abs(ratio) <= 2 * threshold)):
+        exact = Fraction.from_float(float(cover[column])) / Fraction.from_float(
+            float(ppe[column])
+        )
+        if abs(exact) < _MIN_PRODUCT:
+            raise ValidationError("PPE covariance derivative precision is unsupported")
+    possible = (
+        (closure != 0) & (ratio[None, :] != 0) & (np.abs(result) <= 2 * threshold)
+    )
+    for row, column in np.argwhere(possible):
+        exact = Fraction.from_float(float(closure[row, column])) * Fraction.from_float(
+            float(ratio[column])
+        )
+        if abs(exact) < _MIN_PRODUCT:
+            raise ValidationError("PPE covariance derivative precision is unsupported")
+    return result
+
+
+def sum_blocks(blocks: tuple[PropagatedBlock, ...]) -> PropagatedBlock:
+    """Accumulate unchanged blocks and their conditional error allowances."""
+    if not blocks:
+        raise ValidationError("Covariance accumulation requires blocks")
+    shape = blocks[0].value.shape
+    value = np.zeros(shape, dtype=np.float64)
+    error = np.zeros(shape, dtype=np.float64)
+    source = np.zeros(shape, dtype=np.float64)
+    for block in blocks:
+        if (
+            block.value.shape != shape
+            or block.arithmetic.shape != shape
+            or block.input_asymmetry.shape != shape
+        ):
+            raise ValidationError("Covariance accumulation axes differ")
+        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+            rounded = value + block.value
+            active = (value != 0) & (block.value != 0)
+            term = np.where(
+                active,
+                _up(_UNIT * _up(np.abs(value) + np.abs(block.value)) + _ETA),
+                0.0,
+            )
+            addition = error + block.arithmetic
+            addition = np.where(addition > 0, _up(addition), 0.0)
+            error = np.where((addition + term) > 0, _up(addition + term), 0.0)
+            source = source + block.input_asymmetry
+            source = np.where(source > 0, _up(source), 0.0)
+        if (
+            not np.isfinite(rounded).all()
+            or not np.isfinite(error).all()
+            or not np.isfinite(source).all()
+        ):
+            raise ValidationError("Covariance accumulation precision is unsupported")
+        value = rounded
+    return PropagatedBlock(value, error, source)

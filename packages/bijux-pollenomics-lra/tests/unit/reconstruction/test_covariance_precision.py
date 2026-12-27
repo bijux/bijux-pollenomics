@@ -107,3 +107,26 @@ def test_strict_numpy_error_state_is_preserved() -> None:
     with np.errstate(all="raise"):
         validate_block(propagate_block(j, c))
         assert np.geterr()["under"] == "raise"
+
+
+def test_accumulation_preserves_values_and_component_error() -> None:
+    from bijux_pollenomics_lra.reconstruction.covariance_precision import sum_blocks
+
+    a = propagate_block(np.eye(2), np.diag([0.2, 0.3]))
+    b = propagate_block(np.eye(2), np.diag([0.4, 0.5]))
+    total = sum_blocks((a, b))
+    np.testing.assert_array_equal(total.value, a.value + b.value)
+    assert np.all(total.arithmetic >= a.arithmetic + b.arithmetic)
+    validate_block(total)
+    with pytest.raises(ValidationError, match="requires blocks"):
+        sum_blocks(())
+
+
+def test_ppe_derivative_refuses_lost_nonzero_but_preserves_zero() -> None:
+    from bijux_pollenomics_lra.reconstruction.covariance_precision import ppe_jacobian
+
+    closure = np.eye(2)
+    result = ppe_jacobian(closure, np.array([0.5, 0.0]), np.ones(2))
+    np.testing.assert_array_equal(result, [[-0.5, 0.0], [0.0, 0.0]])
+    with pytest.raises(ValidationError, match="derivative precision"):
+        ppe_jacobian(closure, np.array([1e-320, 0.0]), np.ones(2))
