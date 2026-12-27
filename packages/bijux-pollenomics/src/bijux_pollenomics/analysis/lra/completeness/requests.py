@@ -52,3 +52,23 @@ def partition_requests(
     for key in sorted(keys):
         shards[int(key.identity, 16) % shard_count].append(key)
     return tuple(tuple(shard) for shard in shards)
+
+
+def native_owner_digest(
+    site: int,
+    units: Sequence[tuple[int, int]],
+    datasets: Sequence[tuple[int, int, int]],
+    samples: Sequence[tuple[int, int, int, int]],
+) -> str:
+    """Hash native ownership only; source extraction and permissions remain external."""
+    if type(site) is not int or site < 1:
+        raise ValueError("A positive native site identity is required")
+    payload = {
+        "site": site,
+        "units": sorted(row for row in units if row[0] == site),
+        "datasets": sorted(row for row in datasets if row[0] == site),
+        "samples": sorted(row for row in samples if row[0] == site),
+    }
+    return sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()

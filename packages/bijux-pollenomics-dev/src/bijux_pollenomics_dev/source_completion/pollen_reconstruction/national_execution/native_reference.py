@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from hashlib import sha256
-import json
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.analysis.lra.completeness.requests import native_owner_digest
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
@@ -31,18 +31,10 @@ class NativeReference:
     source_parts: tuple[tuple[str, str], ...]
 
     def owner_digest(self, site: int) -> str:
-        """Bind empty parents and every native child, rather than just row totals."""
+        """Bind scoped dataset parents and every sample, rather than just totals."""
         if type(site) is not int or site not in self.sites:
             raise ValueError("Reference site is not a declared native owner")
-        payload = {
-            "site": site,
-            "units": [row for row in self.units if row[0] == site],
-            "datasets": [row for row in self.datasets if row[0] == site],
-            "samples": [row for row in self.samples if row[0] == site],
-        }
-        return sha256(
-            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
+        return native_owner_digest(site, self.units, self.datasets, self.samples)
 
 
 def _native_id(value: object) -> int:
@@ -156,7 +148,9 @@ def read_native_reference(
 ) -> NativeReference:
     """Use the canonical source validator and a separately pinned scope roster.
 
-    This technical reference audits membership in the declared source frame.
+    This technical reference audits the declared dataset-derived frame. A site
+    or unit without a scoped dataset requires a separate native-parent source;
+    no such parent inventory is inferred from the planner or invented here.
     Count, chronology, metadata and disclosure permissions must still be checked
     by the actual analytical materializers before any value computation.
     """
