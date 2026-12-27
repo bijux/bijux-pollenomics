@@ -8,6 +8,9 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.native_elements import (
+    is_native_pollen,
+)
 from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     age_temporal_posture,
 )
@@ -42,6 +45,7 @@ from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import 
 DATASETS = (23013, 53999, 54001)
 MODELS = {23013: 13366, 53999: 38421, 54001: 38422}
 OWNERS = {23013: (3204, 16622), 53999: (28871, 39240), 54001: (28872, 39241)}
+TAXON_IDS = {"Betula": 29, "Poaceae": 417}
 EXPECTED = {
     23013: (9, 434, 957),
     53999: (15, 673, 4625),
@@ -59,7 +63,9 @@ def _source_window(claim: Mapping[str, Any]) -> int | None:
                 raise ValueError("Non-finite source age")
             converted = float(value)
             if Decimal(str(converted)) != value:
-                raise ValueError("Source age conversion is not decimal-round-trip-preserving")
+                raise ValueError(
+                    "Source age conversion is not decimal-round-trip-preserving"
+                )
             normalized[name] = converted
     return source_window(normalized)
 
@@ -167,7 +173,11 @@ def summarize_rosters(
                         continue
                     value = observation.get("value")
                     if (
-                        observation.get("element") != "pollen"
+                        not is_native_pollen(
+                            observation.get("element"), observation.get("elementtype")
+                        )
+                        or type(observation.get("taxonid")) is not int
+                        or observation["taxonid"] != TAXON_IDS[label]
                         or observation.get("units") != "NISP"
                         or isinstance(value, bool)
                         or not isinstance(value, (int, Decimal))

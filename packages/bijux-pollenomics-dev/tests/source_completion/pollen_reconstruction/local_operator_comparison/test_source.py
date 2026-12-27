@@ -23,12 +23,16 @@ def _fixture() -> tuple[dict[int, dict[int, list[Any]]], dict[int, dict[str, Any
             1: [
                 {
                     "variablename": "Betula",
+                    "taxonid": 29,
+                    "elementtype": "pollen",
                     "element": "pollen",
                     "units": "NISP",
                     "value": 2,
                 },
                 {
                     "variablename": "Poaceae",
+                    "taxonid": 417,
+                    "elementtype": "pollen",
                     "element": "pollen",
                     "units": "NISP",
                     "value": 3,
@@ -37,6 +41,8 @@ def _fixture() -> tuple[dict[int, dict[int, list[Any]]], dict[int, dict[str, Any
             2: [
                 {
                     "variablename": "Betula",
+                    "taxonid": 29,
+                    "elementtype": "pollen",
                     "element": "pollen",
                     "units": "NISP",
                     "value": 5,
@@ -178,3 +184,16 @@ def test_denied_source_cannot_reach_chronology_or_joint_computation(
             trusted_capture_sha256="0" * 64,
             public_responses=tmp_path,
         )
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [("taxonid", 30), ("taxonid", 29.0), ("taxonid", True), ("elementtype", "spore")],
+)
+def test_same_label_with_foreign_native_concept_is_refused(
+    field: str, bad: object
+) -> None:
+    counts, chronology = _fixture()
+    counts[23013][1][0][field] = bad
+    with pytest.raises(ValueError, match="unsupported units or value"):
+        summarize_rosters(counts, chronology)
