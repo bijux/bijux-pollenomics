@@ -50,9 +50,7 @@ def test_revised_cache_request_selects_optional_engine(tmp_path: Path) -> None:
             return_value=LRAProduct(tmp_path / "selected", "0" * 64, "1" * 64),
         ),
     ):
-        cache.run_lra_cached(
-            payload, input_root=source, cache_root=tmp_path / "cache"
-        )
+        cache.run_lra_cached(payload, input_root=source, cache_root=tmp_path / "cache")
     loader.assert_called_once_with(required_capability=OPTIMIZED_RING_TAXON_CAPABILITY)
 
 
@@ -230,3 +228,32 @@ def test_source_mutation_during_serialization_cannot_create_cache_hit(
     assert error.value.reason_code == "evidence_digest_mismatch"
     assert not [path for path in root.iterdir() if not path.name.startswith(".")]
     assert list(root.glob(".*.pending-*"))
+
+
+def test_replaced_reservation_preserves_other_owner(tmp_path: Path) -> None:
+    engine = binding(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
+    root = tmp_path / "cache"
+
+    def replace_lock(*args: object) -> Result:
+        del args
+        locks = list(root.glob(".*.cache.lock"))
+        assert len(locks) == 1
+        locks[0].unlink()
+        locks[0].write_text("other owner")
+        return Result()
+
+    with (
+        patch.object(cache, "load_engine", return_value=engine),
+        patch.object(cache, "validate_engine_configuration"),
+        patch.object(cache, "reconstruct", side_effect=replace_lock),
+        pytest.raises(LRARefusal) as error,
+    ):
+        cache.run_lra_cached(payload, input_root=source, cache_root=root)
+    assert error.value.reason_code == "lra_cache_lock_changed"
+    locks = list(root.glob(".*.cache.lock"))
+    assert len(locks) == 1
+    assert locks[0].read_text() == "other owner"
+    assert not [path for path in root.iterdir() if not path.name.startswith(".")]

@@ -8,7 +8,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 
+from ....core.filesystem import DirectoryAnchor
 from ..engine.discovery import load_engine, required_capability_for_profile
 from ..engine.errors import LRARefusal
 from ..inputs.validation import validate_request
@@ -40,6 +42,20 @@ def _verified_product(
     ):
         raise LRARefusal("lra_cache_identity_mismatch", key)
     return verified.product
+
+
+def _assert_reservation(
+    anchor: DirectoryAnchor, name: str, expected: tuple[int, int], key: str
+) -> None:
+    try:
+        current = os.stat(name, dir_fd=anchor.fd, follow_symlinks=False)
+    except FileNotFoundError as exc:
+        raise LRARefusal("lra_cache_lock_changed", key) from exc
+    if (
+        not stat.S_ISREG(current.st_mode)
+        or (current.st_dev, current.st_ino) != expected
+    ):
+        raise LRARefusal("lra_cache_lock_changed", key)
 
 
 def run_lra_cached(
@@ -78,42 +94,80 @@ def run_lra_cached(
     key = hashlib.sha256(
         json.dumps(lookup, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
-    cache_root = cache_root.absolute()
-    destination = cache_root / key
-    reservation = cache_root / f".{key}.cache.lock"
-    if destination.exists() or destination.is_symlink():
-        if reservation.exists() or reservation.is_symlink():
-            raise LRARefusal("lra_cache_busy", key)
-        product = _verified_product(destination, lookup, key)
-        validate_request(request.payload(), input_root=input_root)
-        verify_code_identity(binding, identity)
-        if reservation.exists() or reservation.is_symlink():
-            raise LRARefusal("lra_cache_busy", key)
-        return CachedLRAProduct(product, key, True)
-    cache_root.mkdir(parents=True, exist_ok=True)
-    try:
-        descriptor = os.open(reservation, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    except FileExistsError as exc:
-        raise LRARefusal("lra_cache_busy", key) from exc
-    os.close(descriptor)
-    try:
-        hit = destination.exists() or destination.is_symlink()
-        if hit:
-            product = _verified_product(destination, lookup, key)
-        else:
-            result = reconstruct(binding, request)
-            validate_request(request.payload(), input_root=input_root)
-            verify_code_identity(binding, identity)
-            product = publish_result(
-                result,
-                binding,
-                request,
-                destination=destination,
-                input_root=input_root,
-                code_identity=identity,
-            )
-        validate_request(request.payload(), input_root=input_root)
-        verify_code_identity(binding, identity)
-        return CachedLRAProduct(product, key, hit)
-    finally:
-        reservation.unlink()
+    # Keep source and cache directory attachments open while reserving and
+    # publishing. Descriptor-relative lock operations do not follow a moved
+    # cache path into another tree.
+    with DirectoryAnchor(input_root) as source_anchor:
+        source_anchor.check()
+        with DirectoryAnchor(cache_root, create=True) as cache_anchor:
+            source_anchor.check()
+            cache_anchor.check()
+            destination = cache_root / key
+            reservation = cache_root / f".{key}.cache.lock"
+            if destination.exists() or destination.is_symlink():
+                if reservation.exists() or reservation.is_symlink():
+                    raise LRARefusal("lra_cache_busy", key)
+                product = _verified_product(destination, lookup, key)
+                validate_request(request.payload(), input_root=input_root)
+                verify_code_identity(binding, identity)
+                if reservation.exists() or reservation.is_symlink():
+                    raise LRARefusal("lra_cache_busy", key)
+                source_anchor.check()
+                cache_anchor.check()
+                return CachedLRAProduct(product, key, True)
+            try:
+                descriptor = os.open(
+                    reservation.name,
+                    os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+                    0o600,
+                    dir_fd=cache_anchor.fd,
+                )
+            except FileExistsError as exc:
+                raise LRARefusal("lra_cache_busy", key) from exc
+            opened = os.fstat(descriptor)
+            lock_identity = (opened.st_dev, opened.st_ino)
+            try:
+                hit = destination.exists() or destination.is_symlink()
+                if hit:
+                    product = _verified_product(destination, lookup, key)
+                else:
+                    result = reconstruct(binding, request)
+                    validate_request(request.payload(), input_root=input_root)
+                    verify_code_identity(binding, identity)
+                    source_anchor.check()
+                    cache_anchor.check()
+                    _assert_reservation(
+                        cache_anchor, reservation.name, lock_identity, key
+                    )
+                    product = publish_result(
+                        result,
+                        binding,
+                        request,
+                        destination=destination,
+                        input_root=input_root,
+                        code_identity=identity,
+                    )
+                validate_request(request.payload(), input_root=input_root)
+                verify_code_identity(binding, identity)
+                source_anchor.check()
+                cache_anchor.check()
+                _assert_reservation(cache_anchor, reservation.name, lock_identity, key)
+                return CachedLRAProduct(product, key, hit)
+            finally:
+                try:
+                    try:
+                        current = os.stat(
+                            reservation.name,
+                            dir_fd=cache_anchor.fd,
+                            follow_symlinks=False,
+                        )
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if (
+                            stat.S_ISREG(current.st_mode)
+                            and (current.st_dev, current.st_ino) == lock_identity
+                        ):
+                            os.unlink(reservation.name, dir_fd=cache_anchor.fd)
+                finally:
+                    os.close(descriptor)
