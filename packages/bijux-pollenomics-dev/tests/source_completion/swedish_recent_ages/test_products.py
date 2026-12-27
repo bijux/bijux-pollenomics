@@ -26,6 +26,7 @@ from bijux_pollenomics_dev.source_completion.swedish_recent_ages.windows import 
     recent_window,
 )
 
+from .test_claims import claim
 from .test_review import fixture
 from .test_scenarios import ROSTER, _entries, _model
 
@@ -77,6 +78,51 @@ def test_csv_keeps_signed_points_missing_bounds_and_no_grant_claim() -> None:
     changed["lra_admitted_samples"] = False
     with pytest.raises(ValueError, match="unadmitted"):
         recent_extension_csv(changed)
+
+
+def test_csv_retains_each_mixed_claim_without_turning_bounds_into_a_point() -> None:
+    samples, decisions, claims = fixture()
+    bounded = {
+        **claim(None, -20, 40),
+        **{
+            key: samples[0][key]
+            for key in ("site_id", "collection_unit_id", "dataset_id", "country_code")
+        },
+        "subject_type": "sample",
+        "subject_id": "one",
+        "chronology_claim_id": "c3",
+        "chronology_id": "m",
+    }
+    claims.append(bounded)
+    review = review_signed_claims(samples, decisions, claims)
+    by_id = {item["chronology_claim_id"]: item for item in claims}
+    for sample in review["samples"]:
+        for row in sample["claims"]:
+            source = by_id[row["claim_id"]]
+            row["point_window"] = recent_window(source)
+            row["collection_year_relation"] = (
+                {
+                    "source_calendar_year_approximate": None,
+                    "collection_date": "1997-02-01",
+                    "relation": "source_point_unavailable",
+                    "chronology_selected": False,
+                    "scientific_admission": False,
+                }
+                if source["source_age_value"] is None
+                else collection_year_relation(source["source_age_value"], "1997-02-01")
+            )
+    rows = {
+        row["claim_id"]: row
+        for row in csv.DictReader(StringIO(recent_extension_csv(review).decode()))
+    }
+    assert rows["c1"]["point_bp"] == "-7.4"
+    assert rows["c3"]["point_bp"] == ""
+    assert rows["c3"]["younger_bp"] == "-20"
+    assert rows["c3"]["older_bp"] == "40"
+    assert rows["c1"]["route"] == rows["c3"]["route"] == "unresolved_source_interval"
+    assert rows["c3"]["point_window"] == "unresolved"
+    assert rows["c3"]["collection_year_relation"] == "source_point_unavailable"
+    assert all(row["scientific_admission"] == "not_admitted" for row in rows.values())
 
 
 def test_svg_labels_unselected_uniform_shift_and_rejects_mutation() -> None:

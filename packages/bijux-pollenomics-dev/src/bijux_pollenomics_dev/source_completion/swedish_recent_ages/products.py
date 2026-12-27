@@ -9,6 +9,10 @@ import math
 from typing import Any, cast
 from xml.etree import ElementTree as ET
 
+from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
+    finite_number,
+)
+
 _FIELDS = (
     "site_id",
     "collection_unit_id",
@@ -124,6 +128,33 @@ def recent_extension_csv(
                 raise ValueError("Recent window boundary inventory is invalid")
             if not isinstance(reasons, list):
                 raise ValueError("Screen reason codes are unavailable")
+            if claim.get("point_bp") is None:
+                younger = finite_number(claim.get("younger_bp"))
+                older = finite_number(claim.get("older_bp"))
+                relation = claim["collection_year_relation"]
+                if (
+                    "point_bp" not in claim
+                    or "chronology_id" not in claim
+                    or claim.get("classification") != "unresolved_source_interval"
+                    or younger is None
+                    or older is None
+                    or younger > older
+                    or younger >= 0
+                    or window.get("point_window") != "unresolved"
+                    or window.get("interval_support") != "unresolved"
+                    or window.get("chronology_selected") is not False
+                    or boundaries
+                    or relation.get("relation") != "source_point_unavailable"
+                    or "source_calendar_year_approximate" not in relation
+                    or relation["source_calendar_year_approximate"] is not None
+                    or relation.get("chronology_selected") is not False
+                    or relation.get("scientific_admission") is not False
+                ):
+                    raise ValueError(
+                        "A source point is required for this negative-BP claim"
+                    )
+            elif claim.get("classification") == "unresolved_source_interval":
+                raise ValueError("An unresolved source interval cannot supply a point")
             values = [
                 _text(sample.get("site_id")),
                 _text(sample.get("collection_unit_id")),
@@ -136,7 +167,10 @@ def recent_extension_csv(
                 if identity in transfer_claims
                 else "other_source_claim",
                 identity,
-                _text(claim.get("chronology_id")),
+                ""
+                if claim.get("chronology_id") is None
+                and claim.get("classification") == "unresolved_source_interval"
+                else _text(claim.get("chronology_id")),
                 _text(sample.get("route")),
                 _number(claim.get("point_bp")),
                 _number(claim.get("younger_bp")),
@@ -150,8 +184,6 @@ def recent_extension_csv(
                 "caller_must_verify_scoped_use",
                 "not_admitted",
             ]
-            if claim.get("point_bp") is None:
-                raise ValueError("A source point is required for a negative-BP claim")
             writer.writerow(values)
     if len(claim_ids) != review.get("negative_claim_rows"):
         raise ValueError("Recent review claim count differs")

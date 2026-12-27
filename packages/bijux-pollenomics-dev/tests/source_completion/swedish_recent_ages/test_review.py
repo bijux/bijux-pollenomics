@@ -81,6 +81,48 @@ def test_refused_and_candidate_alternatives_remain_separate() -> None:
     assert result == review_signed_claims(samples[::-1], decisions[::-1], claims[::-1])
 
 
+@pytest.mark.parametrize("point_present", [True, False])
+def test_bound_only_negative_claim_stays_unresolved_alongside_valid_points(
+    point_present: bool,
+) -> None:
+    samples, decisions, claims = fixture()
+    bound = {
+        **claim(None, -20, 40),
+        **{
+            key: samples[0][key]
+            for key in ("site_id", "collection_unit_id", "dataset_id", "country_code")
+        },
+        "subject_type": "sample",
+        "subject_id": "one",
+        "chronology_claim_id": "c3",
+        "chronology_id": "m",
+    }
+    if not point_present:
+        bound["source_payload"].pop("age")
+    original = deepcopy(bound)
+    claims.append(bound)
+    result = review_signed_claims(samples, decisions, claims)
+    assert result == review_signed_claims(samples[::-1], decisions[::-1], claims[::-1])
+    one = next(row for row in result["samples"] if row["sample_id"] == "one")
+    assert one["route"] == "unresolved_source_interval"
+    assert {row["claim_id"]: row["classification"] for row in one["claims"]} == {
+        "c1": "negative_source_point",
+        "c3": "unresolved_source_interval",
+    }
+    unresolved = next(row for row in one["claims"] if row["claim_id"] == "c3")
+    assert (
+        unresolved["point_bp"],
+        unresolved["younger_bp"],
+        unresolved["older_bp"],
+    ) == (None, -20, 40)
+    assert (
+        result["point_lead_accounting"]["additional_refused_negative_point_leads"] == 0
+    )
+    assert result["chronology_selected"] is False
+    assert result["lra_admitted_samples"] == 0
+    assert bound == original
+
+
 def test_roster_and_claim_owner_mutations_are_refused() -> None:
     samples, decisions, claims = fixture()
     changed = deepcopy(decisions)

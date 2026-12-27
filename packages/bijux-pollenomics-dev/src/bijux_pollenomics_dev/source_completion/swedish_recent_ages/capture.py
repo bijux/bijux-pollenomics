@@ -315,9 +315,22 @@ def capture_signed_frame(
         for row in sample["claims"]:
             claim = by_claim[row["claim_id"]]
             row["point_window"] = recent_window(claim)
-            row["collection_year_relation"] = collection_year_relation(
-                claim["source_age_value"], unit["source_payload"].get("colldate")
-            )
+            collection_date = unit["source_payload"].get("colldate")
+            if (
+                row["classification"] == "unresolved_source_interval"
+                and claim["source_age_value"] is None
+            ):
+                row["collection_year_relation"] = {
+                    "source_calendar_year_approximate": None,
+                    "collection_date": collection_date,
+                    "relation": "source_point_unavailable",
+                    "chronology_selected": False,
+                    "scientific_admission": False,
+                }
+            else:
+                row["collection_year_relation"] = collection_year_relation(
+                    claim["source_age_value"], collection_date
+                )
     evidence.assert_unchanged()
     if read_regular_file(screen_path, max_bytes=128 * 1024 * 1024) != screen_bytes:
         raise ValueError("Retained screen changed during capture")

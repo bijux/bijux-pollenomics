@@ -90,7 +90,11 @@ def review_signed_claims(
         category = classify_claim(claim)
         if claim.get("refusal_reason") != "negative_bp":
             continue
-        if category not in {"negative_source_point", "nonnegative_point_crossing_zero"}:
+        if category not in {
+            "negative_source_point",
+            "nonnegative_point_crossing_zero",
+            "unresolved_source_interval",
+        }:
             raise ValueError(
                 "Negative refusal does not identify a signed point or bound"
             )
@@ -110,7 +114,9 @@ def review_signed_claims(
         sample = swedish[identity]
         categories = {claim["classification"] for claim in sample_claims}
         route = (
-            "negative_source_point"
+            "unresolved_source_interval"
+            if "unresolved_source_interval" in categories
+            else "negative_source_point"
             if "negative_source_point" in categories
             else "nonnegative_point_crossing_zero"
         )
