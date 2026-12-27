@@ -78,6 +78,7 @@ def _base_and_plan(source: Path, bin_id: str) -> dict[str, Any]:
         parameter.update(ppe=1, fallspeed_m_s=0.05)
     base["configuration"]["reveals"].update(iterations=1)
     base["configuration"]["love"].update(repeats=1)
+    base["configuration"]["love"]["analytical_cover_policy"] = "source-raw"
     (source / "base.json").write_bytes(canonical(base))
     (source / "law.txt").write_text(
         "Explicit synthetic finite law; scientific authenticity unverified.\n",
@@ -164,7 +165,7 @@ def _write_child(
         + ",".join(
             str(value)
             for value in [
-                1,
+                "lsm unstable",
                 request["regional"]["basin"]["site_type"],
                 request["regional"]["samples"][0]["coordinate"],
                 *values,
@@ -204,16 +205,35 @@ def _write_child(
                     "pollen_percentages": "percent",
                 },
                 "method": "analytical",
+                "analytical_cover_policy": "source-raw",
             }
         )
     )
     (directory / "request.json").write_bytes(canonical(request))
-    scientific = {"fixture": "retained joint presentation boundary"}
+    local_scientific = {
+        "parameters": {
+            "method": "analytical",
+            "max_ring": 1,
+            "distance_weighting": "lsm unstable",
+            "analytical_cover_policy": "source-raw",
+        }
+    }
+    local.joinpath("run_manifest.json").write_bytes(canonical(local_scientific))
+    scientific = {
+        "parameters": {
+            "local_child_manifest_sha256": digest(
+                canonical(local_scientific).rstrip(b"\n")
+            )
+        }
+    }
+    (directory / "numerical/run_manifest.json").write_bytes(canonical(scientific))
     (directory / "scientific_manifest.json").write_bytes(canonical(scientific))
     numerical = {
         path.relative_to(directory / "numerical").as_posix(): digest(path.read_bytes())
         for path in sorted((directory / "numerical").rglob("*"))
         if path.is_file()
+        and path.name
+        not in {"run_manifest.json", "checksums.json", "sha256_manifest.json"}
     }
     request_sha = digest(canonical(request).rstrip(b"\n"))
     engine = {"package": "synthetic-report-fixture"}

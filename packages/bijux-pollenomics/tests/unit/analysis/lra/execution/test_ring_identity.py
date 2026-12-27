@@ -25,7 +25,7 @@ def test_paired_product_reopens_with_ring_identity(tmp_path: Path) -> None:
     )
     local = product.directory / "numerical/local_love"
     contract = json.loads((local / "result_contract.json").read_text())
-    assert contract["schema_version"] == "1.1.0"
+    assert contract["schema_version"] == "1.2.0"
     with (local / "cover_mean.csv").open(newline="") as stream:
         assert list(csv.DictReader(stream))[0]["ring_id"] == "ring_1"
     with (local / "aux_ring_geometry.csv").open(newline="") as stream:

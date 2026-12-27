@@ -20,6 +20,8 @@ TESTS = (
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_typed_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/outputs/test_result_bundle_custody.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_paired_pollen_contracts.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_effective_options.py",
+    "packages/bijux-pollenomics/tests/unit/reporting/lra_products/joint/test_workflow.py",
     "packages/bijux-pollenomics-dev/tests/ci/test_reveals_repeat_identity_workflow.py",
 )
 
@@ -46,6 +48,8 @@ def test_repeat_identity_route_and_consumers() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/__init__.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/errors/__init__.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/execution/adapter.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/lra_products/joint/estimands.py",
+        "packages/bijux-pollenomics/tests/unit/reporting/lra_products/joint/support.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py",
         "packages/bijux-pollenomics/tests/unit/analysis/lra/support.py",
         "packages/bijux-pollenomics/pyproject.toml",

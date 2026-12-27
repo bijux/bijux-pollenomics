@@ -224,10 +224,38 @@ def _build_love_result(
         json.dumps(
             {
                 "schema_version": (
-                    "1.1.0"
+                    "1.2.0"
+                    if result.manifest.parameters.get("effective_options_contract")
+                    == "love-effective-options.v1"
+                    else "1.1.0"
                     if result.manifest.parameters.get("ring_identity_profile")
                     == "ordered-ring-id-v1"
                     else "1.0.0"
+                ),
+                **(
+                    {
+                        "effective_options": {
+                            "schema_version": "love-effective-options.v1",
+                            "method": result.manifest.parameters["method"],
+                            "max_ring": result.manifest.parameters["max_ring"],
+                            "distance_weighting": result.manifest.parameters[
+                                "distance_weighting"
+                            ],
+                            "analytical_cover_policy": (
+                                result.manifest.parameters["analytical_cover_policy"]
+                                if result.method == "analytical"
+                                else None
+                            ),
+                            "optimized_output_policy": (
+                                result.manifest.parameters["optimized_output_policy"]
+                                if result.method == "optimized"
+                                else None
+                            ),
+                        }
+                    }
+                    if result.manifest.parameters.get("effective_options_contract")
+                    == "love-effective-options.v1"
+                    else {}
                 ),
                 **(
                     {

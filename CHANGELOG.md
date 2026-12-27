@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2360](https://github.com/bijux/bijux-pollenomics/pull/2360) — saved LOVE execution and draw-mean contracts
+
+- Address [#1551](https://github.com/bijux/bijux-pollenomics/issues/1551) by binding saved method, ring, kernel and cover/precision policies to execution; refuse ambiguous policies in readers and joint reports.
+- Expose bounded retained-draw mean and population checks with explicit unavailable states and optional strict refusal; preserve draw-retention defaults and scientific limitations.
+
 ### [#2359](https://github.com/bijux/bijux-pollenomics/pull/2359) — paired retained archive identities
 
 - Address [#2325](https://github.com/bijux/bijux-pollenomics/issues/2325) by rejecting retained collection-unit claims without their site owner and requiring complete registered site/unit pairs.

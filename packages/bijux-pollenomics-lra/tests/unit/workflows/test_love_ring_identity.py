@@ -93,7 +93,7 @@ def test_duplicate_display_radii_have_distinct_aligned_ring_ids(
     assert result.samples["cover"].shape[1] == 2
     output = result.write(tmp_path / method)
     contract = json.loads((output / "result_contract.json").read_text())
-    assert contract["schema_version"] == "1.1.0"
+    assert contract["schema_version"] == "1.2.0"
     assert pd.read_csv(output / "cover_mean.csv")["ring_id"].tolist() == [
         "ring_1",
         "ring_2",

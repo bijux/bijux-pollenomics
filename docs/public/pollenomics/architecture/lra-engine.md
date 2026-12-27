@@ -1196,7 +1196,9 @@ spatial fitting and source/calibration authenticity remain outside this profile.
 The joint report identifies local LOVE cover policy separately from the regional
 REVEALS estimand in its means, covariance axes and downloads. Its v2 summary
 projection binds each local policy to the retained child result-contract bytes;
-an older contract without a policy field denotes source-raw cover. A bin without
+an older contract without a policy field is refused rather than assigned a
+policy. Explicitly recorded source-raw historical contracts remain distinct
+from adjusted cover. A bin without
 successful children has no observed local policy, and mixed successful child
 policies are refused. This presentation does not change retained v1 joint products
 or establish ecological accuracy.

@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, cast
 
 from ..engine.labels import normalized_engine_enum
+from .love_draws import LoveDrawMeanAssessment, assess_love_draw_means
+from .love_execution_contract import validate_love_execution
 
 
 def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
@@ -139,6 +141,11 @@ def _json(path: Path) -> Any:
 
 def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> None:
     taxa = payload["taxa"]
+    weighting = normalized_engine_enum(
+        payload["configuration"]
+        .get("reveals", {})
+        .get("distance_weighting", "lsm unstable")
+    )
     header, rows = _table(root / "reconstruction.csv")
     expected = ["Distance.weighting", "Basin.type", "coordinate"] + [
         f"{taxon}.{stat}"
@@ -150,6 +157,8 @@ def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> 
             "Regional table taxa/statistics/coordinates differ from request"
         )
     for row in rows:
+        if row[0] != weighting:
+            raise ValueError("Regional table distance weighting differs from request")
         if row[1] != payload["regional"]["basin"]["site_type"]:
             raise ValueError("Regional table basin differs from request")
         for column, value in zip(header[3:], row[3:], strict=True):
@@ -168,7 +177,15 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
         == "ordered-ring-id-v1"
     )
     rings = payload["rings"]
-    maximum = payload["configuration"]["love"]["max_ring"]
+    declared_maximum = payload["configuration"]["love"]["max_ring"]
+    if (
+        type(declared_maximum) not in (int, float)
+        or not math.isfinite(declared_maximum)
+        or declared_maximum < 1
+        or int(declared_maximum) != declared_maximum
+    ):
+        raise ValueError("Saved LOVE ring limit is invalid")
+    maximum = int(declared_maximum)
     expected = (
         [f"ring_{i + 1}" for i in range(maximum)]
         if identified
@@ -497,7 +514,9 @@ def _declared_paired_pollen(root: Path, payload: dict[str, Any]) -> None:
             )
 
 
-def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
+def validate_numerical_tables(
+    directory: Path, payload: dict[str, Any]
+) -> tuple[LoveDrawMeanAssessment, ...]:
     """Check primary table axes/types while preserving source-declared missingness.
 
     This verifies saved CSV shape, not ecological accuracy or a recomputation of
@@ -505,6 +524,8 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
     """
     numerical = directory / "numerical"
     operation = payload["operation"]
+    love_assessments: list[LoveDrawMeanAssessment] = []
+    series_keys: dict[Path, str] = {}
     if operation == "reveals":
         coordinates = [
             sample["coordinate"] for sample in payload["regional"]["samples"]
@@ -558,6 +579,7 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
                 raise ValueError("Invalid or duplicate series stage path")
             seen.add(relative.as_posix())
             coordinate = float(row["coordinate"])
+            series_keys[numerical / relative] = str(row["coordinate"])
             _declared_radial_support(numerical / relative, payload)
             stages.extend(
                 [
@@ -573,6 +595,13 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
         raise ValueError("Unsupported saved numerical operation")
     for root, kind, stage_coordinates in stages:
         contract = _json(root / "result_contract.json")
+        witnessed = (
+            validate_love_execution(
+                directory, root, contract, payload, series_keys, _json
+            )
+            if kind == "love" and isinstance(contract, dict)
+            else False
+        )
         primary = "reconstruction.csv" if kind == "reveals" else "cover_mean.csv"
         units = {
             "cover": "percent" if kind == "reveals" else "fraction",
@@ -584,7 +613,9 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
             not isinstance(contract, dict)
             or contract.get("schema_version")
             != (
-                "1.1.0"
+                "1.2.0"
+                if kind == "love" and witnessed
+                else "1.1.0"
                 if kind == "love"
                 and payload["configuration"]["love"].get("ring_identity_profile")
                 == "ordered-ring-id-v1"
@@ -628,11 +659,16 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
             ):
                 raise ValueError("Saved LOVE method differs from request")
             if contract.get("method") == "optimized" and contract.get(
-                "optimized_output_policy", "source-compatible-v1"
+                "optimized_output_policy"
             ) != payload["configuration"]["love"].get(
                 "optimized_output_policy", "source-compatible-v1"
             ):
                 raise ValueError("Saved optimized output policy differs from request")
+            if (
+                contract.get("method") == "analytical"
+                and "analytical_cover_policy" not in contract
+            ):
+                raise ValueError("Saved LOVE cover policy is unavailable")
             policy = contract.get("analytical_cover_policy", "source-raw")
             if policy not in {"source-raw", "clip-and-renormalize"}:
                 raise ValueError("Unsupported saved LOVE cover policy")
@@ -641,3 +677,10 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
             ]["love"].get("analytical_cover_policy", "clip-and-renormalize"):
                 raise ValueError("Saved LOVE cover policy differs from request")
             _local(root, payload, cover_policy=policy)
+            status, populations = assess_love_draw_means(root, payload, contract)
+            love_assessments.append(
+                LoveDrawMeanAssessment(
+                    root.relative_to(directory).as_posix(), status, populations
+                )
+            )
+    return tuple(love_assessments)
