@@ -1,6 +1,7 @@
-"""Reviewed private count purposes; none authorizes public release or cover."""
+"""Reviewed private source uses; none authorizes public release or cover."""
 
 OBSERVED_PROFILES = "swedish-observed-site-profiles"
+DATING_CONTROL_LINEAGE = "swedish-dating-control-lineage"
 NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
     {
         "swedish-count-balance",
@@ -17,6 +18,7 @@ HISTORICAL_CHRONOLOGY_PURPOSES = frozenset(
     {
         "swedish-chronology-review",
         "swedish-repeat-dataset-review",
+        DATING_CONTROL_LINEAGE,
         OBSERVED_PROFILES,
     }
 )

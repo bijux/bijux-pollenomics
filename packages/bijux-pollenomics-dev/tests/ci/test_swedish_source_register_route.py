@@ -81,6 +81,22 @@ def test_recent_age_route_runs_source_and_authority_controls() -> None:
     assert "--basetemp=artifacts/" in controls[0]
 
 
+def test_dating_control_route_exercises_source_and_provenance() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    prefix = "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_dating_control_"
+    for name in ("graph", "capture", "consequences", "publication"):
+        assert any(fnmatchcase(f"{prefix}{name}.py", pattern) for pattern in paths)
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and f"{prefix}*.py" in line
+    ]
+    assert len(controls) == 1
+    assert "--basetemp=artifacts/dating-control-tests" in controls[0]
+
+
 def test_repeat_dataset_route_triggers_and_runs_behavioral_controls() -> None:
     workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
     paths = workflow["on"]["pull_request"]["paths"]
