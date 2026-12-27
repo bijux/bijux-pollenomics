@@ -25,6 +25,9 @@ UNASSESSED_CLASSES = (
     "blanks",
     "repeat_readings",
 )
+PREPARATION_NOTES = {
+    "neotoma:dataset:4403": "e62b3642c513af439724ec6299cca6262855977b7e618c55b2bc807ac934c3fd",
+}
 
 
 def _unique(rows: list[dict[str, Any]], field: str) -> dict[str, dict[str, Any]]:
@@ -106,27 +109,62 @@ def build_inventory(
             row[key] != sample_owner[key] for key in OWNER_FIELDS
         ):
             raise ValueError("Observation differs from its sample owner")
+        if row["source_use_status"] != sample_owner["source_use_status"]:
+            raise ValueError("Observation source use differs from its sample")
     dataset_rows = []
     for owner in sorted(datasets.values(), key=lambda x: x["dataset_id"]):
+        if owner["metadata_use_status"] not in {"permitted", "unresolved"}:
+            raise ValueError("Invalid dataset metadata-use disposition")
         permitted = owner["metadata_use_status"] == "permitted"
         notes = owner.get("source_notes")
         if not permitted and notes is not None:
             raise ValueError("Method note lacks metadata authority")
         if notes is not None and not isinstance(notes, str):
             raise ValueError("Method note is not source text")
+        note_digest = sha256(notes.encode()).hexdigest() if notes is not None else None
+        reported_preparation = (
+            permitted
+            and note_digest is not None
+            and note_digest == PREPARATION_NOTES.get(owner["dataset_id"])
+        )
+        laboratory = dict.fromkeys(
+            UNASSESSED_CLASSES, "unestablished_in_assessed_projection"
+        )
+        if reported_preparation:
+            laboratory["preparation"] = "source_reported_unverified"
         dataset_rows.append(
             {
                 **{key: owner[key] for key in OWNER_FIELDS},
                 "metadata_use_status": owner["metadata_use_status"],
-                "source_method_note": notes if permitted else None,
-                "method_note_review": "unreviewed_source_text"
+                "source_dataset_note": notes if permitted else None,
+                "dataset_note_review": "unreviewed_source_text"
                 if notes
                 else "no_text_exposed_in_assessed_projection"
                 if permitted
                 else "source_use_unresolved",
-                "laboratory_evidence": dict.fromkeys(
-                    UNASSESSED_CLASSES, "unestablished_in_assessed_projection"
-                ),
+                "source_backcalculation_sum": owner.get("source_backcalculation_sum")
+                if permitted
+                else None,
+                "source_backcalculation_scope": owner.get(
+                    "source_backcalculation_scope"
+                )
+                if permitted
+                else None,
+                "source_digitized_status": owner.get("digitized_status")
+                if permitted
+                else None,
+                "source_note_review_status": owner.get("note_review_status")
+                if permitted
+                else None,
+                "original_counting_effort": None,
+                "laboratory_evidence": laboratory,
+                "source_preparation": {
+                    "method": "acetolysis",
+                    "source_note_sha256": note_digest,
+                    "scope": "source_reported_not_independent_validation",
+                }
+                if reported_preparation
+                else None,
             }
         )
     sample_rows = []
@@ -179,7 +217,7 @@ def build_inventory(
                 "historical_lookup": item["historical_lookup"],
                 "reported_count": 1,
                 "interpretation": "one_source_row_not_total_cereal_count_or_identification_validation",
-                "identification_comparison": "withheld_no_qualified_identification_protocol_or_reference_material",
+                "identification_comparison": "withheld_identification_and_reference_material_unestablished_in_assessed_projection",
                 "preservation_comparison": "withheld_preservation_metadata_not_assessed",
                 "chronology_comparison": "withheld_no_chronology_authority_in_this_transaction",
             }

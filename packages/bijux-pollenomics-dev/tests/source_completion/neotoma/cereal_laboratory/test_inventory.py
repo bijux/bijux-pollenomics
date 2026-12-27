@@ -1,10 +1,14 @@
 """Preserve actual source ownership and unassessed laboratory evidence."""
 
+from hashlib import sha256
 import json
 from typing import Any
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.neotoma.cereal_laboratory import (
+    inventory as inventory_owner,
+)
 from bijux_pollenomics_dev.source_completion.neotoma.cereal_laboratory.inventory import (
     build_inventory,
 )
@@ -107,6 +111,10 @@ def test_absence_denial_and_foreign_owner_are_not_invented() -> None:
     with pytest.raises(ValueError, match="sample owner"):
         build_inventory(value, TARGETS)
     value = product()
+    value["samples"][0]["source_use_status"] = "blocked"
+    with pytest.raises(ValueError, match="source use differs"):
+        build_inventory(value, TARGETS)
+    value = product()
     value["source_use"]["purpose"] = "swedish-counting-protocol-review"
     with pytest.raises(ValueError, match="own source-use purpose"):
         build_inventory(value, TARGETS)
@@ -122,3 +130,33 @@ def test_one_row_never_promotes_mixed_spore_or_unmapped_label() -> None:
     value = product()
     value["observations"][0]["exact_integer"] = "0"
     assert not build_inventory(value, TARGETS)["single_grain_source_leads"]
+
+
+def test_preparation_is_bound_to_exact_owner_and_note(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    value = product()
+    note = value["denominator_constraints"][0]["source_notes"]
+    monkeypatch.setattr(
+        inventory_owner,
+        "PREPARATION_NOTES",
+        {"neotoma:dataset:1": sha256(note.encode()).hexdigest()},
+    )
+    row = build_inventory(value, TARGETS)["datasets"][0]
+    assert row["laboratory_evidence"]["preparation"] == "source_reported_unverified"
+    assert (
+        row["source_preparation"]["scope"]
+        == "source_reported_not_independent_validation"
+    )
+    value["denominator_constraints"][0]["source_notes"] += " changed"
+    assert build_inventory(value, TARGETS)["datasets"][0]["source_preparation"] is None
+    value = product()
+    for row in (
+        value["denominator_constraints"][0],
+        value["samples"][0],
+        value["observations"][0],
+    ):
+        row["dataset_id"] = "neotoma:dataset:2"
+    assert build_inventory(value, TARGETS)["datasets"][0]["source_preparation"] is None
+    value["denominator_constraints"][0]["source_notes"] = None
+    assert build_inventory(value, TARGETS)["datasets"][0]["source_preparation"] is None
