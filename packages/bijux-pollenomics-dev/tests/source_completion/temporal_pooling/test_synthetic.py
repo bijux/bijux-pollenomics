@@ -2,6 +2,9 @@
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling import (
+    synthetic,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.synthetic import (
     compare_synthetic,
 )
@@ -37,3 +40,20 @@ def test_insufficient_or_undated_subwindow_produces_no_result() -> None:
         "reason": "chronology_not_supported",
         "rows": [],
     }
+
+
+def test_changed_example_resource_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = synthetic._example_resources
+    calls = 0
+
+    def changed() -> dict[str, bytes]:
+        nonlocal calls
+        calls += 1
+        result = original()
+        if calls > 1:
+            result["LOVEexampleParams"] += b" "
+        return result
+
+    monkeypatch.setattr(synthetic, "_example_resources", changed)
+    with pytest.raises(ValueError, match="resources changed"):
+        compare_synthetic(changing=False)

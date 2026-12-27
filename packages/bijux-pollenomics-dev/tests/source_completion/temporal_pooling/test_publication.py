@@ -36,3 +36,11 @@ def test_replaced_love_callable_is_refused(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(synthetic, "run_love", lambda *args, **kwargs: None)
     with pytest.raises(ValueError, match="callable differs"):
         publication._validate_owners(root)
+
+
+def test_changed_checked_owner_bytes_are_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(publication, "_owner_hashes", lambda root: {"owner": "changed"})
+    with pytest.raises(ValueError, match="changed during review"):
+        publication._require_unchanged_owners(Path("."), {"owner": "original"})

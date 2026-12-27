@@ -27,6 +27,15 @@ BASE = (50, 400, 50, 80, 10, 300, 10, 10, 50, 40)
 CHANGE = (50, 450, 50, 80, 10, 260, 10, 10, 40, 40)
 
 
+def _example_resources() -> dict[str, bytes]:
+    return {
+        name: files("bijux_pollenomics_lra")
+        .joinpath("resources", "data", f"{name}.json")
+        .read_bytes()
+        for name in ("LOVEexamplePollen", "LOVEexampleParams", "LOVEexampleRings")
+    }
+
+
 def compare_synthetic(
     *, changing: bool, chronology_supported: bool = True, minimum_counts: int = 100
 ) -> dict[str, Any]:
@@ -43,6 +52,7 @@ def compare_synthetic(
         return {"status": "refused", "reason": "chronology_not_supported", "rows": []}
     if min(sum(first), sum(second)) < minimum_counts:
         return {"status": "refused", "reason": "insufficient_counts", "rows": []}
+    source_resources = _example_resources()
     local, regional, parameters, rings = load_love_example()
     if tuple(local.columns[1:]) != TAXA or tuple(regional.columns[1:]) != TAXA:
         raise ValueError("LOVE example taxon order changed")
@@ -96,6 +106,8 @@ def compare_synthetic(
                 "averaged_negative_taxa": sum(v < 0 for v in average_values),
             }
         )
+    if _example_resources() != source_resources:
+        raise ValueError("LOVE example resources changed during calculation")
     return {
         "kind": "synthetic_not_field_validation",
         "status": "computed",
@@ -116,12 +128,7 @@ def compare_synthetic(
             "synthetic:regional-counts",
         ],
         "example_resource_sha256": {
-            name: sha256(
-                files("bijux_pollenomics_lra")
-                .joinpath("resources", "data", f"{name}.json")
-                .read_bytes()
-            ).hexdigest()
-            for name in ("LOVEexamplePollen", "LOVEexampleParams", "LOVEexampleRings")
+            name: sha256(raw).hexdigest() for name, raw in source_resources.items()
         },
         "example_parameters": parameters["ppes"].to_dict(orient="records"),
         "example_rings": rings.iloc[20:22].to_dict(orient="records"),

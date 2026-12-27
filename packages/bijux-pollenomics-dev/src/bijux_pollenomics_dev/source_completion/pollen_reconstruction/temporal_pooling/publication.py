@@ -25,6 +25,22 @@ from ..observed_profiles import chronology_access
 from . import eligibility, products, synthetic
 
 _MAX = 128 * 1024 * 1024
+_OWNER_PATHS = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/chronology_access.py",
+    *(
+        f"packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/{name}.py"
+        for name in ("eligibility", "products", "publication", "synthetic")
+    ),
+    *(
+        f"packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/{name}"
+        for name in (
+            "api.py",
+            "models/configuration.py",
+            "resources/examples.py",
+            "workflows/local.py",
+        )
+    ),
+)
 
 
 def _json(value: object) -> bytes:
@@ -88,6 +104,18 @@ def _validate_owners(root: Path) -> None:
         raise ValueError("Imported LOVE callable differs from its owner")
 
 
+def _owner_hashes(root: Path) -> dict[str, str]:
+    return {
+        name: sha256(read_regular_file(root / name, max_bytes=_MAX)).hexdigest()
+        for name in _OWNER_PATHS
+    }
+
+
+def _require_unchanged_owners(root: Path, expected: dict[str, str]) -> None:
+    if _owner_hashes(root) != expected:
+        raise ValueError("Temporal pooling source owners changed during review")
+
+
 def deliver(
     repository: Path,
     output: Path,
@@ -114,6 +142,7 @@ def deliver(
     ):
         raise ValueError("Producer checkout has uncommitted tracked changes")
     _validate_owners(root)
+    owner_hashes = _owner_hashes(root)
     counts, ages = chronology_access.collect_profile_inputs(
         raw,
         relational,
@@ -150,8 +179,11 @@ def deliver(
             or sha256(read_regular_file(path, max_bytes=_MAX)).hexdigest() != expected
         ):
             raise ValueError("Source authority changed during temporal pooling review")
+    _validate_owners(root)
+    _require_unchanged_owners(root, owner_hashes)
     manifest = {
         "producer_revision": revision,
+        "checked_owner_sha256": owner_hashes,
         "source_snapshot_id": counts["source_snapshot_id"],
         "register_sha256": counts["register_sha256"],
         "screen_sha256": counts["retained_screen_sha256"],
