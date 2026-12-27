@@ -10,18 +10,24 @@ from bijux_pollenomics.core.repository import repository_data_root
 from bijux_pollenomics.reporting.adna.animal_localities.features import (
     _build_point_feature,
 )
+from bijux_pollenomics.reporting.adna.atlas_evidence_rows import (
+    build_tracked_animal_atlas_evidence_rows,
+)
 from bijux_pollenomics.reporting.adna.country_outputs import service
+from bijux_pollenomics.reporting.adna.country_outputs.projection.assignment import (
+    assign_evidence_row_to_country,
+)
 
 
 def test_country_and_point_outputs_do_not_admit_refused_source_bounds(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     data_root = repository_data_root(__file__)
-    rows = service.build_tracked_animal_atlas_evidence_rows(data_root)
+    rows = build_tracked_animal_atlas_evidence_rows(data_root)
     original = next(
         row
         for row in rows
-        if service.assign_evidence_row_to_country(row, "Sweden") is not None
+        if assign_evidence_row_to_country(row, "Sweden") is not None
     )
     chronology = AdnaChronology(
         "controlled source 1200-2000 BP",
