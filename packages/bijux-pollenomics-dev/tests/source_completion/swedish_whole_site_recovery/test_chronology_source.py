@@ -163,6 +163,7 @@ def test_independent_chronology_grant_and_refusal(
 def test_new_authority_file_cannot_appear_after_capture(tmp_path: Path) -> None:
     from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.source import (
         SourceReview,
+        _projection_digest,
     )
 
     class StableEvidence:
@@ -198,12 +199,17 @@ def test_new_authority_file_cannot_appear_after_capture(tmp_path: Path) -> None:
         cast(NeotomaEvidence, StableEvidence()),
         ((authority, b"policy"),),
         (absent,),
+        _projection_digest({}, {}),
         register,
         hashlib.sha256(b"register").hexdigest(),
         screen,
         hashlib.sha256(b"screen").hexdigest(),
     )
     captured.assert_unchanged()
+    captured.counts["changed"] = True
+    with pytest.raises(ValueError, match="projection changed"):
+        captured.assert_unchanged()
+    del captured.counts["changed"]
     absent.write_bytes(b"late authority")
     with pytest.raises(ValueError, match="appeared"):
         captured.assert_unchanged()

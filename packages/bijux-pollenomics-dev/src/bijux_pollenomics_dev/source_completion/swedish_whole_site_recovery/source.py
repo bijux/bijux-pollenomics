@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
+import pickle
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
@@ -25,6 +26,13 @@ from .chronology_source import CHRONOLOGY_PURPOSE, bind_chronology, target_roste
 from .roster import WholeSiteRoster, whole_site_roster
 
 
+def _projection_digest(
+    counts: dict[str, Any], chronologies: dict[str, dict[str, Any]]
+) -> str:
+    # The digest is an in-process mutation guard, not authentication of code or inputs.
+    return sha256(pickle.dumps((counts, chronologies), protocol=5)).hexdigest()
+
+
 @dataclass(frozen=True)
 class SourceReview:
     """Separately assessed private source inputs; no selected chronology."""
@@ -35,6 +43,7 @@ class SourceReview:
     source_evidence: NeotomaEvidence
     authority_files: tuple[tuple[Path, bytes], ...]
     absent_authority_files: tuple[Path, ...]
+    projection_sha256: str
     register: Path
     register_sha256: str
     screen: Path
@@ -43,6 +52,8 @@ class SourceReview:
     def assert_unchanged(self) -> None:
         """Refuse changed source, register, screen or authority before publication."""
         self.source_evidence.assert_unchanged()
+        if _projection_digest(self.counts, self.chronologies) != self.projection_sha256:
+            raise ValueError("Source review projection changed during publication")
         for path, raw in self.authority_files:
             if read_regular_file(path, max_bytes=128 * 1024 * 1024) != raw:
                 raise ValueError("Source-use authority changed during review")
@@ -155,13 +166,15 @@ def capture_source_review(
             raise ValueError(
                 "Count and chronology authority identify different sources"
             )
+    chronologies = bind_chronology(evidence, roster, granted, refused)
     output = SourceReview(
         counts,
         roster,
-        bind_chronology(evidence, roster, granted, refused),
+        chronologies,
         evidence,
         authority_files,
         absent_authority_files,
+        _projection_digest(counts, chronologies),
         register,
         register_sha256,
         screen,
