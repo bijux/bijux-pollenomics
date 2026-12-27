@@ -205,6 +205,11 @@ numerical package and require that comparison. A missing witness, incompatible
 dtype environment, absent package, or unsupported paired profile is refused
 when this check is requested. Matching a typed digest does not authenticate the
 source, recompute estimates, or approve parameters.
+For a native point-REVEALS request, `native_source_input_root=...` reruns the
+maintained source evidence and owner, taxon, point-age and pollen-count checks.
+The `native_source_identity` status records whether that separate comparison
+ran; it does not establish permission, source acquisition or scientific approval.
+The report facade accepts the same option and checks it before and after projection.
 `run_lra_cached(payload,
 input_root=..., cache_root=...)` returns `CachedLRAProduct` with the product,
 lookup key and explicit `cache_hit` flag. Every reuse verifies source evidence,

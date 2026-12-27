@@ -15,6 +15,7 @@ from ..engine.errors import LRARefusal
 from ..inputs.numeric_identity import finite_binary64
 from ..inputs.point_age_contract import validate_point_age_contract
 from ..inputs.point_age_schema import POINT_REVEALS_SCHEMA
+from ..inputs.validation import validate_request
 from .contracts import request_metadata, validate_numerical_tables
 from .love_draws import LoveDrawMeanAssessment
 from .publication import LRAProduct
@@ -68,6 +69,7 @@ class VerifiedLRAProduct:
     canonical_manifest: str
     love_draw_mean_assessments: tuple[LoveDrawMeanAssessment, ...] = ()
     regional_parameter_identity: str = "not_applicable"
+    native_source_identity: str = "not_verified"
 
     def manifest(self) -> dict[str, Any]:
         """Return a fresh manifest copy; callers cannot mutate verified state."""
@@ -80,6 +82,7 @@ def read_lra_product(
     expected_manifest_sha256: str | None = None,
     require_consistent_love_draw_means: bool = False,
     require_verified_regional_parameters: bool = False,
+    native_source_input_root: Path | None = None,
     normalization_certificate: Path | None = None,
     normalization_source_root: Path | None = None,
     normalization_checker: Path | None = None,
@@ -103,6 +106,8 @@ def read_lra_product(
     that check explicitly to refuse unavailable evidence or unsupported
     profiles. The optional regional-parameter check lazily uses the installed
     engine typed-identity implementation, without source or scientific approval.
+    Supplying `native_source_input_root` also reruns the maintained point-source
+    evidence and owner checks; this is not a source-use authorization.
     The returned product has no scientific approval status.
     """
     directory = directory.absolute()
@@ -191,6 +196,20 @@ def read_lra_product(
             from .reveals_parameters import verify_reveals_parameter_identity
 
             verify_reveals_parameter_identity(scientific, request)
+        if native_source_input_root is not None:
+            if (
+                not isinstance(native_source_input_root, Path)
+                or request.get("schema_version") != "lra-point-reveals-request.v1"
+                or request.get("data_kind") != "source_observations"
+            ):
+                raise ValueError(
+                    "Native source verification is unavailable for this profile"
+                )
+            verified_request = validate_request(
+                request, input_root=native_source_input_root
+            )
+            if verified_request.sha256 != manifest["request_sha256"]:
+                raise ValueError("Verified native request identity differs")
         love_assessments = validate_numerical_tables(directory, request)
         if require_consistent_love_draw_means and (
             not love_assessments
@@ -274,6 +293,12 @@ def read_lra_product(
                 or (directory / "manifest.json").read_bytes() != encoded
             ):
                 raise ValueError("Product changed during three-taxon verification")
+        if (
+            native_source_input_root is not None
+            and validate_request(request, input_root=native_source_input_root).sha256
+            != manifest["request_sha256"]
+        ):
+            raise ValueError("Native source evidence changed during verification")
         return VerifiedLRAProduct(
             LRAProduct(directory, digest, manifest["scientific_content_sha256"]),
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),
@@ -285,6 +310,9 @@ def read_lra_product(
                 if request["operation"] in {"reveals", "lra", "series"}
                 else "not_applicable"
             ),
+            "verified_retained_native_correspondence"
+            if native_source_input_root is not None
+            else "not_verified",
         )
     except (
         OSError,

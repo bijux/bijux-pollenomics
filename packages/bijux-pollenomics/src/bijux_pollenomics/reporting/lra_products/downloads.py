@@ -17,6 +17,7 @@ def capture_product(
     expected: str,
     *,
     require_verified_regional_parameters: bool = False,
+    native_source_input_root: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, bytes]]:
     """Bind every copied member to the verified inventory, then check it again."""
     bound_bytes(directory / "manifest.json", expected)
@@ -24,6 +25,7 @@ def capture_product(
         directory,
         expected_manifest_sha256=expected,
         require_verified_regional_parameters=require_verified_regional_parameters,
+        native_source_input_root=native_source_input_root,
     )
     manifest = verified.manifest()
     inventory = {**manifest["files"], "manifest.json": expected}
@@ -37,6 +39,7 @@ def capture_product(
         directory,
         expected_manifest_sha256=expected,
         require_verified_regional_parameters=require_verified_regional_parameters,
+        native_source_input_root=native_source_input_root,
     )
     return manifest, contents
 

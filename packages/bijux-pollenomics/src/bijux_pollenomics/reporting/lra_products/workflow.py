@@ -50,6 +50,7 @@ def _report(
     *,
     map_available: bool,
     regional_parameters_verified: bool,
+    native_source_verified: bool,
 ) -> str:
     def text(value: object) -> str:
         return escape(str(value), quote=True)
@@ -81,6 +82,18 @@ def _report(
             else "<p>Recorded regional parameters have not been independently compared "
             "with the engine's typed input digest. Direct execution-field checks "
             "do not authenticate source data or validate the estimator.</p>"
+        )
+    if (
+        request.get("schema_version") == "lra-point-reveals-request.v1"
+        and request.get("data_kind") == "source_observations"
+    ):
+        estimate_scope += (
+            "<p>The point-source owners, ages and counts were checked against the "
+            "retained evidence bytes. This is not source-use authorization or "
+            "scientific approval.</p>"
+            if native_source_verified
+            else "<p>The point-source owners, ages and counts have not been "
+            "independently checked against retained evidence bytes.</p>"
         )
     if compatibility == "analytical-love-clip-and-renormalize":
         estimate_scope += (
@@ -234,6 +247,7 @@ def render_lra_report(
     destination: Path,
     temporal_profile: TemporalProfile | None = None,
     require_verified_regional_parameters: bool = False,
+    native_source_input_root: Path | None = None,
 ) -> LRAPresentation:
     """Render verified saved bytes; optional typed checks load the identity implementation.
 
@@ -266,6 +280,7 @@ def render_lra_report(
             product_directory,
             expected_manifest_sha256,
             require_verified_regional_parameters=require_verified_regional_parameters,
+            native_source_input_root=native_source_input_root,
         )
         geometry_bytes = bound_bytes(geometry_path, expected_geometry_sha256)
         request = json_object(product["request.json"])
@@ -337,6 +352,11 @@ def render_lra_report(
                 "versions": request["versions"],
             },
             "scientific_acceptance": "not_evaluated",
+            "native_source_identity": (
+                "verified_retained_native_correspondence"
+                if native_source_input_root is not None
+                else "not_verified"
+            ),
             "regional_parameter_identity": (
                 "verified_typed_parameter_identity"
                 if require_verified_regional_parameters
@@ -392,18 +412,25 @@ def render_lra_report(
                 sites,
                 map_available=bool(layers),
                 regional_parameters_verified=require_verified_regional_parameters,
+                native_source_verified=native_source_input_root is not None,
             )
         )
         read_lra_product(
             stage / "product",
             expected_manifest_sha256=expected_manifest_sha256,
             require_verified_regional_parameters=require_verified_regional_parameters,
+            native_source_input_root=native_source_input_root,
         )
         mapped = sum(site["map_status"] == "synthetic_anchor" for site in sites)
         payload = {
             "schema_version": "lra-presentation.v1",
             "status": "generated_exploratory",
             "scientific_acceptance": "not_evaluated",
+            "native_source_identity": (
+                "verified_retained_native_correspondence"
+                if native_source_input_root is not None
+                else "not_verified"
+            ),
             "regional_parameter_identity": (
                 "verified_typed_parameter_identity"
                 if require_verified_regional_parameters
@@ -474,6 +501,7 @@ def render_lra_report(
             product_directory,
             expected_manifest_sha256,
             require_verified_regional_parameters=require_verified_regional_parameters,
+            native_source_input_root=native_source_input_root,
         )
         bound_bytes(geometry_path, expected_geometry_sha256)
         for path in stage.rglob("*"):

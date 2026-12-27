@@ -96,3 +96,53 @@ def test_typed_report_can_require_actual_parameter_witness(tmp_path: Path) -> No
             require_verified_regional_parameters=True,
         )
     assert not (tmp_path / "refused-report").exists()
+
+
+def test_report_can_require_native_source_correspondence(tmp_path: Path) -> None:
+    from bijux_pollenomics.analysis.lra.api import run_lra_request
+    from bijux_pollenomics.reporting.lra_products.api import render_lra_report
+    from tests.unit.analysis.lra.inputs.test_point_age_request import source_request
+
+    from .support import encoded, sha
+
+    source = tmp_path / "source"
+    source.mkdir()
+    request = source_request(source)
+    product = run_lra_request(
+        request, input_root=source, destination=tmp_path / "product"
+    )
+    geometry = geometry_fixture(product.directory, request)
+    geometry["sites"] = []
+    path = tmp_path / "geometry.json"
+    path.write_bytes(encoded(geometry))
+    result = render_lra_report(
+        product.directory,
+        expected_manifest_sha256=product.manifest_sha256,
+        geometry_path=path,
+        expected_geometry_sha256=sha(path.read_bytes()),
+        destination=tmp_path / "verified-source-report",
+        native_source_input_root=source,
+    )
+    account = json.loads((result.directory / "manifest.json").read_bytes())
+    assert (
+        account["native_source_identity"] == "verified_retained_native_correspondence"
+    )
+    assert account["scientific_acceptance"] == "not_evaluated"
+    assert (
+        "not source-use authorization" in (result.directory / "index.html").read_text()
+    )
+    request["regional"]["samples"][0]["native_source"]["taxon_ids"].reverse()
+    digest = _reseal(product.directory, request)
+    geometry = geometry_fixture(product.directory, request)
+    geometry["sites"] = []
+    path.write_bytes(encoded(geometry))
+    with pytest.raises(LRAPresentationRefusal):
+        render_lra_report(
+            product.directory,
+            expected_manifest_sha256=digest,
+            geometry_path=path,
+            expected_geometry_sha256=sha(path.read_bytes()),
+            destination=tmp_path / "refused-source-report",
+            native_source_input_root=source,
+        )
+    assert not (tmp_path / "refused-source-report").exists()
