@@ -75,16 +75,30 @@ def reconstruct(
         ]
         metadata = basins[code]
         radius = float(metadata["fields"]["siteradius"])
-        assert metadata["fields"]["siteType"] == "lake"
+        if metadata["fields"]["siteType"] != "lake":
+            raise ValueError(
+                f"Transfer receptor is not lake: core={code}, dataset={did}"
+            )
         names = {name for sample in samples for name in sample["counts"]}
         expected = scenario["native_source_population"][str(did)]
-        assert (
+        if not (
             sum(s["reported_pollen_NISP_sum"] for s in samples)
             == expected["all_native_pollen_NISP_sum"]
-        )
-        assert len(samples) == expected["native_samples"] and len(
-            {s["native_sample_id"] for s in samples}
-        ) == len(samples)
+        ):
+            raise ValueError(
+                f"Transfer native pollen total differs: core={code}, dataset={did}, "
+                f"expected={expected['all_native_pollen_NISP_sum']}, "
+                f"actual={sum(s['reported_pollen_NISP_sum'] for s in samples)}"
+            )
+        if not (
+            len(samples) == expected["native_samples"]
+            and len({s["native_sample_id"] for s in samples}) == len(samples)
+        ):
+            raise ValueError(
+                f"Transfer native sample population differs: core={code}, dataset={did}, "
+                f"expected={expected['native_samples']}, actual={len(samples)}, "
+                f"unique={len({s['native_sample_id'] for s in samples})}"
+            )
         # Cache only immutable physical responses shared by explicitly declared alternatives.
         cache = {}
         for transfer in scenario["profiles"]:
@@ -95,7 +109,10 @@ def reconstruct(
             ]
             mapping = source_to_parameter_map(names, set(parameters), rules)
             taxa = sorted(set(mapping.values()))
-            assert taxa
+            if not taxa:
+                raise ValueError(
+                    f"Transfer parameter axis is empty: core={code}, scenario={transfer['id']}"
+                )
             ppe, deviation, fall_values = parameter_vectors(parameter_capture, taxa)
             sd = deviation.tolist()
             fall = fall_values.tolist()
@@ -184,7 +201,12 @@ def reconstruct(
                 residual = sum(
                     pred["unparameterized_reported_pollen_NISP"] for _, _, pred in group
                 )
-                assert int(counts.sum()) + residual == full
+                if int(counts.sum()) + residual != full:
+                    raise ValueError(
+                        f"Transfer count conservation differs: core={code}, "
+                        f"scenario={transfer['id']}, window={index}, "
+                        f"panel={int(counts.sum())}, residual={residual}, full={full}"
+                    )
                 support = {
                     "source_sample_ids": [s["native_sample_id"] for s, _, _ in group],
                     "selected_source_name_axis": group[0][2][
@@ -272,20 +294,35 @@ def reconstruct(
                     )
                     independent = counts[0] / (k[0] * ppe)
                     independent /= independent.sum()
-                    assert np.allclose(
+                    if not np.allclose(
                         result.cover, independent, atol=1e-14, rtol=1e-12
-                    )
-                    assert np.allclose(
+                    ):
+                        raise ValueError(
+                            f"Transfer independent cover differs: core={code}, "
+                            f"scenario={transfer['id']}, window={index}, "
+                            f"transport={transport['id']}, atol=1e-14, rtol=1e-12"
+                        )
+                    if not np.allclose(
                         result.total_covariance,
                         result.counting_covariance + result.ppe_covariance,
                         atol=1e-14,
                         rtol=1e-12,
-                    )
-                    assert (
+                    ):
+                        raise ValueError(
+                            f"Transfer covariance components differ: core={code}, "
+                            f"scenario={transfer['id']}, window={index}, "
+                            f"transport={transport['id']}, atol=1e-14, rtol=1e-12"
+                        )
+                    if not (
                         np.isfinite(result.total_covariance).all()
                         and np.all(result.cover >= 0)
                         and abs(result.cover.sum() - 1) < 1e-12
-                    )
+                    ):
+                        raise ValueError(
+                            f"Transfer finite covariance or cover closure differs: core={code}, "
+                            f"scenario={transfer['id']}, window={index}, "
+                            f"transport={transport['id']}, strict_closure_tolerance=1e-12"
+                        )
                     windows.append(
                         {
                             **metadata_window,
@@ -299,7 +336,11 @@ def reconstruct(
                     )
                     if transport["id"] == "metadata_radius_wind_3":
                         baseline = result
-                assert baseline is not None
+                if baseline is None:
+                    raise ValueError(
+                        f"Transfer baseline reference is missing: core={code}, "
+                        f"scenario={transfer['id']}, window={index}"
+                    )
                 zero = fixed_site_cover_covariance(
                     counts,
                     deposition["metadata_radius_wind_3"],
@@ -307,12 +348,17 @@ def reconstruct(
                     np.zeros_like(cov),
                     taxon_measured=assumed_mask,
                 )
-                assert np.allclose(
+                if not np.allclose(
                     zero.counting_covariance,
                     baseline.counting_covariance,
                     atol=1e-14,
                     rtol=1e-12,
-                )
+                ):
+                    raise ValueError(
+                        f"Transfer zero-PPE counting reference differs: core={code}, "
+                        f"scenario={transfer['id']}, window={index}, "
+                        "atol=1e-14, rtol=1e-12"
+                    )
                 windows.append(
                     {
                         **metadata_window,
@@ -321,8 +367,17 @@ def reconstruct(
                         "conditional_standard_error": zero.standard_error.tolist(),
                     }
                 )
-            assert accepted_samples + sum(exclusions.values()) == len(samples)
-            assert len(windows) == (len(physical["profiles"]) + 1) * accepted_windows
+            if accepted_samples + sum(exclusions.values()) != len(samples):
+                raise ValueError(
+                    f"Transfer sample accounting differs: core={code}, scenario={transfer['id']}, "
+                    f"included={accepted_samples}, excluded={sum(exclusions.values())}, "
+                    f"source={len(samples)}"
+                )
+            if len(windows) != (len(physical["profiles"]) + 1) * accepted_windows:
+                raise ValueError(
+                    f"Transfer window accounting differs: core={code}, scenario={transfer['id']}, "
+                    f"actual={len(windows)}, expected={(len(physical['profiles']) + 1) * accepted_windows}"
+                )
             case = {
                 "refused_zero_panel_window_count": refused_zero_windows,
                 "core": code,

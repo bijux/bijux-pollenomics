@@ -19,6 +19,11 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contrast_publication.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_joint_directions.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_parameter_transfer.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/replay_gate_process.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_optimized_replay_gates.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/replay_acceptance.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_replay_acceptance.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/fixtures/parameter_transfer/**'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_represented_publication.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_published_cell_history_release.py'
@@ -119,3 +124,40 @@ jobs:
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/neotoma/cereal_laboratory --basetemp=artifacts/cereal-laboratory-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_age_recovery packages/bijux-pollenomics/tests/unit/analysis/lra/materialization/neotoma/test_pollen_screen.py --basetemp=artifacts/swedish-age-recovery-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/ci/test_swedish_source_register_route.py packages/bijux-pollenomics-dev/tests/ci/test_depositional_context_route.py --basetemp=artifacts/swedish-register-route-tests
+  optimized-replay:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}${{ matrix.replay }} scientific replay gates"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - replay: counting
+            selector: '(counting or numerical_refusal) and not transfer'
+          - replay: transfer
+            selector: 'transfer'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Check normal and optimized scientific acceptance
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src:${{ github.workspace }}/packages/bijux-pollenomics/src:${{ github.workspace }}/packages/bijux-pollenomics-lra/src
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/optimized-replay-${{ matrix.replay }}-python
+          UV_CACHE_DIR: ${{ github.workspace }}/artifacts/optimized-replay-${{ matrix.replay }}-cache
+          REPLAY_FAMILY: ${{ matrix.replay }}
+          REPLAY_SELECTOR: ${{ matrix.selector }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/lra_validation/test_optimized_replay_gates.py -k "$REPLAY_SELECTOR" "--basetemp=artifacts/optimized-replay-$REPLAY_FAMILY-tests"
+          if [ "$REPLAY_FAMILY" = counting ]; then
+            uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_replay_acceptance.py --basetemp=artifacts/replay-source-role-tests
+          fi
