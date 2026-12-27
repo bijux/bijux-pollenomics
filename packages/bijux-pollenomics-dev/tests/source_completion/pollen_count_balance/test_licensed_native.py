@@ -162,6 +162,238 @@ def fixture(
     return evidence, access, part
 
 
+def _recapture_second_source(
+    tmp_path: Path,
+    evidence: NeotomaEvidence,
+    part: bytes,
+    *,
+    variant: str,
+    reviewer_records: tuple[DecisionRecord, ...] = (),
+) -> CountAccess:
+    """Exercise current correspondence before historical source assessment."""
+    site = json.loads(part)["rows"][1]["site"]
+    if variant == "changed":
+        site["collectionunit"]["dataset"]["samples"][0]["datum"][0]["value"] = 99
+    elif variant == "dataset_identity":
+        site["collectionunit"]["dataset"]["datasetid"] = 999
+    elif variant == "site_owner":
+        site["siteid"] = 999
+    elif variant == "unit_owner":
+        site["collectionunit"]["collectionunitid"] = 999
+    current = json.dumps(
+        {"status": "success", "data": [{"site": site}]}, sort_keys=True
+    ).encode()
+    if variant == "malformed":
+        current = b"[]"
+    (tmp_path / "2.json").write_bytes(current)
+    receipt = json.loads((tmp_path / "capture.json").read_bytes())
+    receipt["results"][1] = {
+        "dataset_id": 2,
+        "url": "https://api.neotomadb.org/v2.0/data/downloads/999"
+        if variant == "identity"
+        else "https://api.neotomadb.org/v2.0/data/downloads/2",
+        "http_status": 200,
+        "response_sha256": sha256(current).hexdigest(),
+    }
+    encoded = json.dumps(receipt, sort_keys=True).encode()
+    (tmp_path / "capture.json").write_bytes(encoded)
+    return capture_access(
+        evidence,
+        (1, 2),
+        policy=tmp_path / "policy.html",
+        capture_receipt=tmp_path / "capture.json",
+        trusted_capture_sha256=sha256(encoded).hexdigest(),
+        public_responses=tmp_path,
+        reviewer_records=reviewer_records,
+        verify_reviewer=lambda _: True,
+    )
+
+
+@pytest.mark.parametrize(
+    ("variant", "expected", "category"),
+    [
+        ("changed", "source_observations_changed", "source_content_differs"),
+        ("identity", "public_capture_identity_differs", "capture_identity_mismatch"),
+        (
+            "dataset_identity",
+            "public_dataset_identity_differs",
+            "native_identity_mismatch",
+        ),
+        ("site_owner", "public_native_owner_differs", "native_owner_mismatch"),
+        ("unit_owner", "public_native_owner_differs", "native_owner_mismatch"),
+        ("malformed", "public_or_retained_source_invalid", "malformed_source_evidence"),
+    ],
+)
+def test_historical_counts_keep_distinct_current_refusals(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    variant: str,
+    expected: str,
+    category: str,
+) -> None:
+    evidence, _access, part = fixture(tmp_path, monkeypatch)
+    current = _recapture_second_source(tmp_path, evidence, part, variant=variant)
+    assert current.refusals[2] == expected
+    result = materialize_count_details(evidence, current, historical_records=tmp_path)
+    assert result.qualifications[2]["current_public_status"] == expected
+    assert result.qualifications[2]["current_public_refusal_category"] == category
+    assert (
+        result.qualifications[2]["license_basis"]
+        == "reviewed_dated_historical_doi_licence"
+    )
+    assert result.permitted[2].plan.sources[0] == SourceIdentity(
+        "neotoma:dataset:2", "a" * 64, sha256(part).hexdigest()
+    )
+    assert result.metadata[2].value["site_id"] == 2
+    assert result.metadata[2].value["collection_unit_id"] == 2
+    qualification = result.qualifications[2]
+    assert qualification["retained_source_snapshot"] == "sha256:" + "a" * 64
+    assert qualification["retained_source_part_sha256"] == sha256(part).hexdigest()
+    assert qualification["retained_native_owner"] == {
+        "site_id": 2,
+        "collection_unit_id": 2,
+        "dataset_id": 2,
+    }
+    assert (
+        qualification["current_response_sha256"]
+        == sha256((tmp_path / "2.json").read_bytes()).hexdigest()
+    )
+    assert qualification["current_capture_sha256"] == current.capture_sha256
+    assert result.permitted[2].value == {
+        20: [{"value": Decimal("2.125"), "units": "NISP"}]
+    }
+
+
+def test_actual_current_denial_is_not_bypassed_by_historical_license(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, _access, part = fixture(tmp_path, monkeypatch)
+    current = _recapture_second_source(tmp_path, evidence, part, variant="matching")
+    current_raw = (tmp_path / "2.json").read_bytes()
+    source = SourceIdentity(
+        "neotoma:dataset:2", "a" * 64, sha256(current_raw).hexdigest()
+    )
+    denial = DecisionRecord(
+        "controlled-current-denial",
+        UseRequest(source, "counts", "derivative", current.purpose),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "controlled reviewer evidence",
+    )
+    current = _recapture_second_source(
+        tmp_path, evidence, part, variant="matching", reviewer_records=(denial,)
+    )
+    assert current.refusals[2] == "review_decision_or_condition_refused"
+    result = materialize_count_details(
+        evidence,
+        current,
+        historical_records=tmp_path,
+        reviewer_records=(denial,),
+        verify_reviewer=lambda _: True,
+    )
+    assert 2 not in result.permitted and 2 not in result.metadata
+    assert result.refusals[2] == "review_decision_or_condition_refused"
+    assert (
+        result.qualifications[2]["current_public_status"]
+        == "review_decision_or_condition_refused"
+    )
+    assert result.qualifications[2]["license_basis"] == "unresolved"
+    assert (
+        result.qualifications[2]["current_public_refusal_category"]
+        == "use_denied_or_unverified"
+    )
+
+
+def test_unrecognized_current_refusal_does_not_trigger_historical_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, access, _part = fixture(tmp_path, monkeypatch)
+    access = replace(access, refusals={2: "unrecognized_source_use_refusal"})
+    result = materialize_count_details(evidence, access, historical_records=tmp_path)
+    assert 2 not in result.permitted and 2 not in result.metadata
+    assert result.refusals[2] == "unrecognized_source_use_refusal"
+    assert (
+        result.qualifications[2]["current_public_refusal_category"]
+        == "unrecognized_refusal"
+    )
+
+
+@pytest.mark.parametrize("owner", [True, 2.0, None])
+@pytest.mark.parametrize("owner_kind", ["site", "collection_unit"])
+def test_invalid_historical_native_owner_refuses_before_count_materialization(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: object, owner_kind: str
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_count_balance import (
+        licensed_native,
+    )
+
+    _evidence, access, part = fixture(tmp_path, monkeypatch)
+    body = json.loads(part)
+    site = body["rows"][1]["site"]
+    if owner_kind == "site":
+        site["siteid"] = owner
+    else:
+        site["collectionunit"]["collectionunitid"] = owner
+    changed = json.dumps(body, sort_keys=True).encode()
+    (tmp_path / "part-001.json").write_bytes(changed)
+
+    class Evidence:
+        raw_root = tmp_path
+        raw_files = (("part-001.json", sha256(changed).hexdigest()),)
+
+        def manifest(self) -> dict[str, str]:
+            return {"source_snapshot_id": "sha256:" + "a" * 64}
+
+        def assert_unchanged(self) -> None:
+            assert (self.raw_root / "part-001.json").read_bytes() == changed
+
+    original = licensed_native._materialize
+    attempted: list[tuple[int, str]] = []
+
+    def observe(*args: Any, **kwargs: Any) -> Any:
+        attempted.append((args[2], kwargs["data_class"]))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(licensed_native, "_materialize", observe)
+    with pytest.raises(ValueError, match="owner"):
+        materialize_count_details(
+            cast(NeotomaEvidence, Evidence()), access, historical_records=tmp_path
+        )
+    assert (2, "counts") not in attempted
+
+
+@pytest.mark.parametrize("verified", [False, True])
+def test_controlled_historical_reviewer_authority_is_verified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verified: bool
+) -> None:
+    evidence, access, part = fixture(tmp_path, monkeypatch)
+    source = SourceIdentity("neotoma:dataset:2", "a" * 64, sha256(part).hexdigest())
+    allow = DecisionRecord(
+        "controlled-historical-allow",
+        UseRequest(source, "counts", "derivative", access.purpose),
+        "allow",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "controlled reviewer evidence",
+    )
+    result = materialize_count_details(
+        evidence,
+        access,
+        historical_records=tmp_path,
+        reviewer_records=(allow,),
+        verify_reviewer=lambda record: verified and record == allow,
+    )
+    if verified:
+        assert 2 in result.permitted
+        assert allow in result.permitted[2].authorities
+    else:
+        assert 2 not in result.permitted
+        assert result.refusals[2] == "review_decision_or_condition_refused"
+
+
 def test_equivalent_native_depth_tokens_keep_public_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -261,6 +493,10 @@ def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
     assert (
         result.qualifications[2]["current_public_status"]
         == "current_public_download_unavailable"
+    )
+    assert (
+        result.qualifications[2]["current_public_refusal_category"]
+        == "capture_unavailable"
     )
     assert result.qualifications[2]["original_http_acquisition"] == "not_authenticated"
     assert (

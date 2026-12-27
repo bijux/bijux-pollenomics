@@ -36,7 +36,13 @@ def test_count_access_retains_each_grant_and_refuses_missing_and_denied_sources(
         }
 
     def site(identity: int) -> dict[str, Any]:
-        return {"collectionunit": {"dataset": dataset(identity)}}
+        return {
+            "siteid": identity,
+            "collectionunit": {
+                "collectionunitid": identity,
+                "dataset": dataset(identity),
+            },
+        }
 
     policy = b"synthetic publisher policy"
     policy_hash = sha256(policy).hexdigest()
