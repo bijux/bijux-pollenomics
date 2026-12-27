@@ -193,3 +193,206 @@ def test_witness_and_engine_manifest_cannot_be_downgraded_or_changed(
     _reseal(root)
     with pytest.raises(LRARefusal, match="run identity"):
         read_lra_product(root)
+
+
+def test_retained_conditioned_draws_bind_reported_mean(tmp_path: Path) -> None:
+    payload = request_fixture(tmp_path, "love")
+    payload["configuration"]["love"]["retain_samples"] = True
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    result = read_lra_product(
+        product.directory,
+        expected_manifest_sha256=product.manifest_sha256,
+        require_consistent_love_draw_means=True,
+    )
+    assert result.love_draw_mean_assessments == (
+        ("numerical", "consistent_retained_draw_means", (("ring_1", 2, 2, 0),)),
+    )
+    path = product.directory / "numerical/cover_mean.csv"
+    with path.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    rows[1][1:] = ["0.123", "0.877"]
+    with path.open("w", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    _reseal(product.directory)
+    with pytest.raises(LRARefusal, match="mean"):
+        read_lra_product(product.directory)
+
+
+def test_no_retained_draws_is_explicitly_unverified_and_strictly_refused(
+    tmp_path: Path,
+) -> None:
+    payload = request_fixture(tmp_path, "love")
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    result = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    assert result.love_draw_mean_assessments == (
+        ("numerical", "unverified_draws_unavailable", ()),
+    )
+    with pytest.raises(LRARefusal, match="unavailable"):
+        read_lra_product(product.directory, require_consistent_love_draw_means=True)
+    path = product.directory / "numerical/cover_mean.csv"
+    path.write_text("index,Alnus,Betula\n100.0,0.123,0.877\n")
+    _reseal(product.directory)
+    changed = read_lra_product(product.directory)
+    assert changed.love_draw_mean_assessments == (
+        ("numerical", "unverified_draws_unavailable", ()),
+    )
+    with pytest.raises(LRARefusal, match="unavailable"):
+        read_lra_product(product.directory, require_consistent_love_draw_means=True)
+
+
+def test_consumer_conditions_each_draw_before_mean(tmp_path: Path) -> None:
+    import numpy as np
+
+    payload = request_fixture(tmp_path, "love")
+    payload["configuration"]["love"]["retain_samples"] = True
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    root = product.directory
+    archive = root / "numerical/monte_carlo_samples.npz"
+    with np.load(archive, allow_pickle=False) as saved:
+        entries = {name: saved[name].copy() for name in saved.files}
+    entries["raw_cover"] = np.array([[[2.0, 0.0]], [[0.0, 1.0]]])
+    entries["cover"] = np.array([[[1.0, 0.0]], [[0.0, 1.0]]])
+    np.savez_compressed(archive, **entries)
+    mean = root / "numerical/cover_mean.csv"
+    mean.write_text("index,Alnus,Betula\n100.0,0.5,0.5\n")
+    _reseal(root)
+    result = read_lra_product(root, require_consistent_love_draw_means=True)
+    assert result.love_draw_mean_assessments[0].populations == (("ring_1", 2, 2, 0),)
+    mean.write_text("index,Alnus,Betula\n100.0,0.6666666666666666,0.3333333333333333\n")
+    _reseal(root)
+    with pytest.raises(LRARefusal, match="mean"):
+        read_lra_product(root)
+
+
+def test_no_surviving_positive_draw_is_refused(tmp_path: Path) -> None:
+    import numpy as np
+
+    payload = request_fixture(tmp_path, "love")
+    payload["configuration"]["love"]["retain_samples"] = True
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    root = product.directory
+    archive = root / "numerical/monte_carlo_samples.npz"
+    with np.load(archive, allow_pickle=False) as saved:
+        entries = {name: saved[name].copy() for name in saved.files}
+    entries["raw_cover"] = np.array([[[-1.0, 0.0]], [[-2.0, 0.0]]])
+    entries["cover"] = np.full((2, 1, 2), np.nan)
+    np.savez_compressed(archive, **entries)
+    (root / "numerical/aux_cover_draw_status.csv").write_text(
+        "draw,ring_1\n0,zero_positive_mass\n1,zero_positive_mass\n"
+    )
+    (root / "numerical/aux_cover_draw_accounting.csv").write_text(
+        "index,ring,radius_m,supported,attempted,valid,zero_positive_mass,nonfinite,failed\n0,ring_1,100.0,True,2,0,2,0,2\n"
+    )
+    _reseal(root)
+    with pytest.raises(LRARefusal, match="no surviving positive"):
+        read_lra_product(root)
+    (root / "numerical/cover_mean.csv").write_text("index,Alnus,Betula\n100.0,,\n")
+    _reseal(root)
+    result = read_lra_product(root)
+    assert result.love_draw_mean_assessments == (
+        ("numerical", "unverified_no_surviving_draws", (("ring_1", 2, 0, 2),)),
+    )
+    with pytest.raises(LRARefusal, match="unavailable"):
+        read_lra_product(root, require_consistent_love_draw_means=True)
+
+
+def test_signed_raw_legacy_output_is_readable_but_not_draw_verified(
+    tmp_path: Path,
+) -> None:
+    payload = request_fixture(tmp_path, "love")
+    payload["local"]["samples"][0]["counts"] = [0, 100]
+    payload["configuration"]["love"].update(
+        analytical_cover_policy="source-raw", retain_samples=True
+    )
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    root = product.directory
+    run_path = root / "numerical/run_manifest.json"
+    run = json.loads(run_path.read_bytes())
+    del run["parameters"]["effective_options_contract"]
+    run_path.write_text(json.dumps(run) + "\n")
+    scientific = dict(run)
+    del scientific["generated_at_utc"]
+    (root / "scientific_manifest.json").write_text(json.dumps(scientific) + "\n")
+    contract_path = root / "numerical/result_contract.json"
+    contract = json.loads(contract_path.read_bytes())
+    contract["schema_version"] = "1.0.0"
+    del contract["effective_options"]
+    contract_path.write_text(json.dumps(contract) + "\n")
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["scientific_identity"]["engine_scientific_manifest"] = scientific
+    manifest_path.write_text(json.dumps(manifest) + "\n")
+    _reseal(root)
+    result = read_lra_product(root)
+    assert result.love_draw_mean_assessments == (
+        ("numerical", "unverified_profile_not_supported", ()),
+    )
+    with pytest.raises(LRARefusal, match="unavailable"):
+        read_lra_product(product.directory, require_consistent_love_draw_means=True)
+
+
+def test_mixed_survivor_population_retains_failed_draw_accounting(
+    tmp_path: Path,
+) -> None:
+    import numpy as np
+
+    payload = request_fixture(tmp_path, "love")
+    payload["configuration"]["love"]["retain_samples"] = True
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    root = product.directory
+    archive = root / "numerical/monte_carlo_samples.npz"
+    with np.load(archive, allow_pickle=False) as saved:
+        entries = {name: saved[name].copy() for name in saved.files}
+    entries["raw_cover"] = np.array([[[2.0, -1.0]], [[-2.0, 0.0]]])
+    entries["cover"] = np.array([[[1.0, 0.0]], [[np.nan, np.nan]]])
+    np.savez_compressed(archive, **entries)
+    (root / "numerical/cover_mean.csv").write_text(
+        "index,Alnus,Betula\n100.0,1.0,0.0\n"
+    )
+    (root / "numerical/aux_cover_draw_status.csv").write_text(
+        "draw,ring_1\n0,valid\n1,zero_positive_mass\n"
+    )
+    account = root / "numerical/aux_cover_draw_accounting.csv"
+    account.write_text(
+        "index,ring,radius_m,supported,attempted,valid,zero_positive_mass,nonfinite,failed\n0,ring_1,100.0,True,2,1,1,0,1\n"
+    )
+    _reseal(root)
+    result = read_lra_product(root, require_consistent_love_draw_means=True)
+    assert result.love_draw_mean_assessments[0].populations == (("ring_1", 2, 1, 1),)
+    account.write_text(account.read_text().replace(",2,1,1,0,1", ",2,2,0,0,0"))
+    _reseal(root)
+    with pytest.raises(LRARefusal, match="accounting"):
+        read_lra_product(root)
+
+
+def test_draw_resource_limit_is_explicit_and_strictly_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.lra.outputs import love_draws
+
+    payload = request_fixture(tmp_path, "love")
+    payload["configuration"]["love"]["retain_samples"] = True
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    monkeypatch.setattr(love_draws, "_MAX_DRAW_BYTES", 1)
+    result = read_lra_product(product.directory)
+    assert result.love_draw_mean_assessments == (
+        ("numerical", "unverified_draw_resource_limit", ()),
+    )
+    with pytest.raises(LRARefusal, match="unavailable"):
+        read_lra_product(product.directory, require_consistent_love_draw_means=True)

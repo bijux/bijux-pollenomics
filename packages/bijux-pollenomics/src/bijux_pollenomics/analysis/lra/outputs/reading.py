@@ -11,6 +11,7 @@ from typing import Any
 
 from ..engine.errors import LRARefusal
 from .contracts import request_metadata, validate_numerical_tables
+from .love_draws import LoveDrawMeanAssessment
 from .publication import LRAProduct
 
 
@@ -51,10 +52,15 @@ def _inventory(directory: Path) -> dict[str, str]:
 
 @dataclass(frozen=True)
 class VerifiedLRAProduct:
-    """A byte-verified bundle, without scientific approval or source authentication."""
+    """Byte-verified bundle and scoped LOVE mean-consistency assessments.
+
+    Each LOVE stage records its assessment status and checked ring populations.
+    This does not authenticate sources, validate quantiles or approve science.
+    """
 
     product: LRAProduct
     canonical_manifest: str
+    love_draw_mean_assessments: tuple[LoveDrawMeanAssessment, ...] = ()
 
     def manifest(self) -> dict[str, Any]:
         """Return a fresh manifest copy; callers cannot mutate verified state."""
@@ -65,6 +71,7 @@ def read_lra_product(
     directory: Path,
     *,
     expected_manifest_sha256: str | None = None,
+    require_consistent_love_draw_means: bool = False,
     normalization_certificate: Path | None = None,
     normalization_source_root: Path | None = None,
     normalization_checker: Path | None = None,
@@ -82,11 +89,15 @@ def read_lra_product(
     root and checker; checker identity and execution remain caller trust. The
     optional three-taxon checker instead derives its input directly from the
     source and reopened product and also requires the retained digest and source
-    root. The returned product has no additional scientific or proof-verified
-    status.
+    root. LOVE value assessments distinguish byte custody from an independent
+    retained-draw mean consistency check (absolute tolerance 1e-12). Require
+    that check explicitly to refuse unavailable evidence or unsupported
+    profiles. The returned product has no scientific approval status.
     """
     directory = directory.absolute()
     try:
+        if type(require_consistent_love_draw_means) is not bool:
+            raise ValueError("LOVE value verification requirement must be Boolean")
         if directory.is_symlink() or not directory.is_dir():
             raise ValueError("Product must be a real directory")
         encoded = (directory / "manifest.json").read_bytes()
@@ -137,7 +148,15 @@ def read_lra_product(
         }
         if numerical != identity["numerical_files"] or not numerical:
             raise ValueError("Numerical outputs differ from scientific identity")
-        validate_numerical_tables(directory, request)
+        love_assessments = validate_numerical_tables(directory, request)
+        if require_consistent_love_draw_means and (
+            not love_assessments
+            or any(
+                item.status != "consistent_retained_draw_means"
+                for item in love_assessments
+            )
+        ):
+            raise ValueError("Independent LOVE draw-value verification is unavailable")
         if _inventory(directory) != inventory:
             raise ValueError("Product entries changed during verification")
         if (directory / "manifest.json").read_bytes() != encoded:
@@ -215,6 +234,7 @@ def read_lra_product(
         return VerifiedLRAProduct(
             LRAProduct(directory, digest, manifest["scientific_content_sha256"]),
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),
+            love_assessments,
         )
     except (
         OSError,

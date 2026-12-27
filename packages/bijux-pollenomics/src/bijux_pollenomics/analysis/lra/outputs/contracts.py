@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from ..engine.labels import normalized_engine_enum
+from .love_draws import LoveDrawMeanAssessment, assess_love_draw_means
 from .love_execution_contract import validate_love_execution
 
 
@@ -513,7 +514,9 @@ def _declared_paired_pollen(root: Path, payload: dict[str, Any]) -> None:
             )
 
 
-def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
+def validate_numerical_tables(
+    directory: Path, payload: dict[str, Any]
+) -> tuple[LoveDrawMeanAssessment, ...]:
     """Check primary table axes/types while preserving source-declared missingness.
 
     This verifies saved CSV shape, not ecological accuracy or a recomputation of
@@ -521,6 +524,7 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
     """
     numerical = directory / "numerical"
     operation = payload["operation"]
+    love_assessments: list[LoveDrawMeanAssessment] = []
     series_keys: dict[Path, str] = {}
     if operation == "reveals":
         coordinates = [
@@ -673,3 +677,10 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
             ]["love"].get("analytical_cover_policy", "clip-and-renormalize"):
                 raise ValueError("Saved LOVE cover policy differs from request")
             _local(root, payload, cover_policy=policy)
+            status, populations = assess_love_draw_means(root, payload, contract)
+            love_assessments.append(
+                LoveDrawMeanAssessment(
+                    root.relative_to(directory).as_posix(), status, populations
+                )
+            )
+    return tuple(love_assessments)
