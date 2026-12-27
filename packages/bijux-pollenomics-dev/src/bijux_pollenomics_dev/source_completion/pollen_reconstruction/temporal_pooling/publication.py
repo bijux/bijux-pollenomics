@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 from hashlib import sha256
+from importlib.metadata import version
 import json
 from pathlib import Path
+import platform
 import subprocess
 from typing import Any
 
@@ -184,6 +186,10 @@ def deliver(
     manifest = {
         "producer_revision": revision,
         "checked_owner_sha256": owner_hashes,
+        "runtime_versions": {
+            "python": platform.python_version(),
+            **{name: version(name) for name in ("numpy", "pandas", "scipy", "pyarrow")},
+        },
         "source_snapshot_id": counts["source_snapshot_id"],
         "register_sha256": counts["register_sha256"],
         "screen_sha256": counts["retained_screen_sha256"],
