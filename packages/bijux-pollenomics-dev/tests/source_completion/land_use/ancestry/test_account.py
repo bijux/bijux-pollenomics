@@ -42,6 +42,10 @@ def test_actual_source_windows_and_comparisons() -> None:
             review["synthetic_controls"]["source_reuse"][name]["independent_validation"]
             == "withheld_shared_input"
         )
+    ablation = review["conditional_kk10_ablation"]
+    assert ablation["status"] == "withheld"
+    assert ablation["with_and_without_covariate_run"] == "not_performed"
+    assert len(ablation["missing"]) == 4
     assert windows[0]["younger_bp"] == 0 and windows[0]["older_bp"] == 100
     assert all(row["native_kk10_edition_per_slice"] == "unresolved" for row in windows)
     assert all(row["member_use"] == "private_source_review_only" for row in windows)

@@ -366,6 +366,17 @@ def review(root: Path) -> dict[str, Any]:
             "consequence": "do not count unqualified reused historical records as independent observations",
             "next_evidence": "obtain the version-specific underlying source accessions, calibration inputs and documented alias mappings before claiming disjoint ancestry",
         },
+        "conditional_kk10_ablation": {
+            "status": "withheld",
+            "with_and_without_covariate_run": "not_performed",
+            "missing": [
+                "source-bound KK10 covariate and temporal extension for each OpenLand slice",
+                "complete covariate transformations and caches with verified removal",
+                "permitted original fitting inputs and executable model configuration",
+                "a source-qualified prespecified held-out regional design",
+            ],
+            "consequence": "no source-attributed KK10 influence or predictive improvement is inferred",
+        },
         "limitations": [
             "DOI succession does not establish shared source rows",
             "Paper-described KK10 is not identified with the retained native file",

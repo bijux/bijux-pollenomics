@@ -133,6 +133,17 @@
       ]
     }
   ],
+  "conditional_kk10_ablation": {
+    "consequence": "no source-attributed KK10 influence or predictive improvement is inferred",
+    "missing": [
+      "source-bound KK10 covariate and temporal extension for each OpenLand slice",
+      "complete covariate transformations and caches with verified removal",
+      "permitted original fitting inputs and executable model configuration",
+      "a source-qualified prespecified held-out regional design"
+    ],
+    "status": "withheld",
+    "with_and_without_covariate_run": "not_performed"
+  },
   "existing_pollen_model_boundary": "separate maintained Neotoma-versus-LandClim report; not an OpenLand or HYDE validation decision",
   "human_historical_source_families": {
     "consequence": "do not count unqualified reused historical records as independent observations",
@@ -546,7 +557,7 @@
     "docs/report/source-relations/openland-intake/doi-lineage.json": "52421cacb6bf4f0ec580e7f2d0f2665ab0e87a1184efff6b887247513e3afa27",
     "docs/report/source-relations/openland-intake/members.csv": "9bd4f430895d3b0c76522e2f44e7e9d5a4613ece4cafbf5d632c3feafc42c9df",
     "docs/report/source-relations/openland-intake/report.json": "dbe01c0f556eca264e5523a895e19dfe15719ad99adc01f537c27082b6fa6243",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/account.py": "2866117959829df7e4bee992da37499fcd75eec5de5782c37efde1aadeba707e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/account.py": "1fe711d6fa35263754ed4894e704b6eedd84ef87cfa1d968b8265959369402f1",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/controls.py": "167f4e1203f68cb4202de05ee7f504ad729f613af1b581bf5f5fd8b9c07cf389",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/graph.py": "91d41eed8ddbff1e66a83a60769bad2c6c11761586f15c3549deccb14098c209",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py": "850cd2d4401ad5d5cc5988e7ee85f37db816d6155a323c40bb2fc029c9e2d41e",

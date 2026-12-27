@@ -64,6 +64,8 @@ The maintained [pollen and land-use comparison](../../swedish-landscape-history/
 
 The account also retains explicitly synthetic controls for unmatched successor and unknown predecessor pollen identities, shared population and archaeological aliases, a post-exposure threshold change, and a common elevation-like driver. These establish only the behavior of the declared controls. The real source rows, matched demographic and archaeological accessions, independent spatial blocks and unexposed reference remain unresolved. No raw agreement, residual or fitted model is presented as causal evidence.
 
+The conditional KK10-ablation experiment has not been run. Reproduction requires the source-bound covariate and any extension for each OpenLand slice, verified removal through its transformations and caches, permitted fitting inputs and executable configuration, and a prespecified held-out regional design. The current account therefore estimates neither KK10 influence nor predictive improvement.
+
 Regenerate the account from a complete checkout and locked development
 installation:
 
