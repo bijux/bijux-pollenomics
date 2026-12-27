@@ -30,7 +30,19 @@ def distinct_documented_measurements(graph: Mapping[str, Any]) -> list[dict[str,
     groups: dict[str, list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]] = (
         defaultdict(list)
     )
+    unresolved = {
+        occurrence
+        for link in graph["assay_links"]
+        if link["status"] == "unresolved_source_identity"
+        for occurrence in link["control_occurrences"]
+    }
     for row in graph["controls"]:
+        if (
+            row["model_identity_status"] != "reported"
+            or row["control_identity_status"] != "reported"
+            or row["control_occurrence"] in unresolved
+        ):
+            continue
         source = row["source_control"]
         if not isinstance(source, dict) or source.get("kind") != "object":
             continue

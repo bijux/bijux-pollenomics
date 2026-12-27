@@ -133,3 +133,7 @@ def test_documented_measurements_require_more_than_distinct_ids() -> None:
     assert witness[0]["material_or_calibration_independence"] == "not_established"
     second["geochron"]["labnumber"] = "LAB-1"
     assert distinct_documented_measurements(graph([first, second])) == []
+    second["geochron"]["labnumber"] = "LAB-2"
+    repeated = control(3, "LAB-1", 100, 11)
+    repeated["geochron"]["geochronid"] = 1
+    assert distinct_documented_measurements(graph([first, second, repeated])) == []
