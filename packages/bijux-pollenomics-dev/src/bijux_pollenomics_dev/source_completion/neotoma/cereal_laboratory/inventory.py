@@ -8,7 +8,7 @@ import json
 from typing import Any
 
 from ...pollen_reconstruction.observed_profiles.historical_policy import (
-    classify_occurrences,
+    classify_occurrences as classify_occurrences,
 )
 from ...swedish_source_use.purposes import LABORATORY_EVIDENCE
 
