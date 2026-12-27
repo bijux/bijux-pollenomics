@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 from pathlib import Path
 import runpy
@@ -14,6 +15,23 @@ NAMES = (
     "method_certification.fixed_site_covariance",
     "method_certification.joint_site_draws",
 )
+
+
+def test_fixed_site_replay_records_precision_dependency() -> None:
+    repository = Path(__file__).resolve().parents[5]
+    source = (
+        repository / "docs/report/method-certification/fixed-site-covariance/replay.py"
+    )
+    producer = runpy.run_path(str(source))
+    report = producer["replay"](repository)
+    precision = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py"
+    row = next(entry for entry in report["source_files"] if entry["path"] == precision)
+    body = (repository / precision).read_bytes()
+    assert row == {
+        "path": precision,
+        "bytes": len(body),
+        "sha256": hashlib.sha256(body).hexdigest(),
+    }
 
 
 def _module(name: str) -> ModuleType:
