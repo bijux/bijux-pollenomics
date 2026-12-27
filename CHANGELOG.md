@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2363](https://github.com/bijux/bijux-pollenomics/pull/2363) — saved REVEALS product semantics
+
+- Address [#1814](https://github.com/bijux/bijux-pollenomics/issues/1814) with shared point-source contracts, regional execution and paired-child checks, bounded summaries and explicit decimal-underflow refusal.
+- Add separate optional native-source and typed-parameter correspondence checks in readers and reports; preserve unsupported historical cases, missing statistics and signed raw LOVE without claiming scientific approval.
+
 ### [#2362](https://github.com/bijux/bijux-pollenomics/pull/2362) — registered Swedish run accounting and resume
 
 - Address [#2142](https://github.com/bijux/bijux-pollenomics/issues/2142) with independent native-owner and request audits, bounded source execution, verified checkpoints and four private run artifacts.
