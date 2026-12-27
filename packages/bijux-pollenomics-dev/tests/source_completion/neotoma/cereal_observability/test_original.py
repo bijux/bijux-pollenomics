@@ -333,3 +333,52 @@ def test_midrun_metadata_mutation_refuses(
         original.capture_original_reporting(
             path, metadata, pin, context=dict(original.CONDITIONS)
         )
+
+
+@pytest.mark.parametrize(
+    "field", ["depthunits", "depthunit", "depth_unit", "depth_units"]
+)
+@pytest.mark.parametrize("value", ["m", "mm", False, 100])
+def test_explicit_incompatible_depth_unit_is_not_hidden_by_numeric_join(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str, value: object
+) -> None:
+    path, metadata, pin, product = fixture(tmp_path, monkeypatch)
+    source = original.capture_original_reporting(
+        path, metadata, pin, context=dict(original.CONDITIONS)
+    )
+    support = json.loads(product["samples"][0]["source_sample_support"])
+    support[field] = {"present": True, "value": value}
+    product["samples"][0]["source_sample_support"] = json.dumps(support)
+    with pytest.raises(ValueError, match="unit contradicts"):
+        compare_original_cereal(source, product)
+
+
+@pytest.mark.parametrize(
+    "field", ["depthunits", "depthunit", "depth_unit", "depth_units"]
+)
+@pytest.mark.parametrize("value", ["cm", " Centimetres ", None])
+def test_compatible_or_unreported_native_unit_preserves_correspondence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str, value: object
+) -> None:
+    path, metadata, pin, product = fixture(tmp_path, monkeypatch)
+    source = original.capture_original_reporting(
+        path, metadata, pin, context=dict(original.CONDITIONS)
+    )
+    support = json.loads(product["samples"][0]["source_sample_support"])
+    support[field] = {"present": True, "value": value}
+    product["samples"][0]["source_sample_support"] = json.dumps(support)
+    assert compare_original_cereal(source, product)["resolved_original_zeros"] == 106
+
+
+def test_inconsistent_unit_presence_is_not_unreported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path, metadata, pin, product = fixture(tmp_path, monkeypatch)
+    source = original.capture_original_reporting(
+        path, metadata, pin, context=dict(original.CONDITIONS)
+    )
+    support = json.loads(product["samples"][0]["source_sample_support"])
+    support["depthunit"] = {"present": False, "value": "m"}
+    product["samples"][0]["source_sample_support"] = json.dumps(support)
+    with pytest.raises(ValueError, match="presence envelope"):
+        compare_original_cereal(source, product)

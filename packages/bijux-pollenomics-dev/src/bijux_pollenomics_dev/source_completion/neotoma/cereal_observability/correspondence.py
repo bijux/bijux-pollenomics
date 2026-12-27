@@ -6,6 +6,10 @@ from collections import Counter
 from decimal import Decimal
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.chronology.source_support import (
+    _unit_contradiction,
+)
+
 from ...pollen_reconstruction.abborrtjarnen_source_counts.comparison import (
     compare_tables,
     depth_key,
@@ -78,6 +82,24 @@ def compare_original_cereal(
         ):
             raise ValueError("Native source owner or depth-use authority differs")
         support = decode_neotoma_source(row["source_sample_support"].encode())
+        units = {}
+        for field in ("depthunits", "depthunit", "depth_unit", "depth_units"):
+            envelope = support.get(field)
+            if envelope is None:
+                continue
+            if (
+                not isinstance(envelope, dict)
+                or type(envelope.get("present")) is not bool
+                or "value" not in envelope
+                or (envelope["present"] is False and envelope["value"] is not None)
+            ):
+                raise ValueError("Native depth-unit presence envelope differs")
+            if envelope["present"]:
+                units[field] = envelope["value"]
+        if _unit_contradiction({"source_payload": units}):
+            raise ValueError(
+                "Explicit native depth unit contradicts the factor100 comparison"
+            )
         depth = support["depth"]
         value = depth["value"]
         if depth["present"] is not True or type(value) not in (int, Decimal):
