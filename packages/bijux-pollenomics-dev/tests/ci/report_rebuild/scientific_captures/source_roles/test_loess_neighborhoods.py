@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.ci.report_rebuild.ownership import ReportOwnershipError
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_correspondence import (
@@ -22,20 +23,51 @@ from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles im
 )
 
 
+def _historical_source(path: Path) -> bytes:
+    old = read_regular_file(path, max_bytes=5972)
+    if (
+        len(old) != subject.HISTORICAL["bytes"]
+        or hashlib.sha256(old).hexdigest() != subject.HISTORICAL["sha256"]
+    ):
+        raise ValueError("Historical LOESS fixture identity differs")
+    return old
+
+
 def _sources() -> tuple[bytes, bytes]:
     root = Path(__file__).resolve().parents[7]
-    old = subprocess.check_output(
-        [
-            "git",
-            "--no-replace-objects",
-            "show",
-            "668ea6f15a4622ffbbe80cde41389fe24da3c589:" + subject.SOURCE,
-        ],
-        cwd=root,
+    old = _historical_source(
+        Path(__file__).with_name("fixtures") / "loess_historical.py.txt"
     )
-    assert len(old) == subject.HISTORICAL["bytes"]
-    assert hashlib.sha256(old).hexdigest() == subject.HISTORICAL["sha256"]
     return old, (root / subject.SOURCE).read_bytes()
+
+
+def test_historical_fixture_has_no_git_history_dependency(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def unavailable(*args: object, **kwargs: object) -> bytes:
+        raise AssertionError("Historical fixture must not request Git objects")
+
+    monkeypatch.setattr(subprocess, "check_output", unavailable)
+    old, current = _sources()
+    assert subject.loess_neighborhoods_match(old, current)
+
+
+@pytest.mark.parametrize("mutation", ["changed", "truncated", "oversized"])
+def test_historical_fixture_rejects_different_literal_bytes(
+    tmp_path: Path, mutation: str
+) -> None:
+    old, _ = _sources()
+    raw = (
+        old.replace(b"degree: int = 2", b"degree: int = 1", 1)
+        if mutation == "changed"
+        else old[:-1]
+        if mutation == "truncated"
+        else old + b"\n"
+    )
+    path = tmp_path / "historical-source.txt"
+    path.write_bytes(raw)
+    with pytest.raises(ValueError):
+        _historical_source(path)
 
 
 def _capsule(root: Path, old: bytes, fresh: Callable[[], None] = lambda: None) -> Any:
