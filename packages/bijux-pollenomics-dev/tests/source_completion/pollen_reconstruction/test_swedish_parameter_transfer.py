@@ -10,8 +10,10 @@ import shutil
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_parameter_transfer import (
     producer,
+    sources,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_parameter_transfer.sources import (
     DECLARATION,
@@ -33,6 +35,13 @@ def _array(value: object) -> list[object]:
 
 
 ROOT = Path(__file__).resolve().parents[5]
+_NUMERICAL_PREFIX = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/"
+_FROZEN_NUMERICAL_INPUTS = {
+    _NUMERICAL_PREFIX + "dispersal/kernels.py": "kernels.py.txt",
+    _NUMERICAL_PREFIX + "dispersal/receiver_annulus.py": "receiver_annulus.py.txt",
+    _NUMERICAL_PREFIX
+    + "reconstruction/fixed_site_covariance.py": "fixed_site_covariance.py.txt",
+}
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +53,19 @@ def repository(tmp_path_factory: pytest.TempPathFactory) -> Path:
     for relative in [str(DECLARATION), *descriptor["source_files"]]:
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source / relative, destination)
+        if relative in _FROZEN_NUMERICAL_INPUTS:
+            witness = (
+                Path(__file__).with_name("fixtures")
+                / "parameter_transfer"
+                / _FROZEN_NUMERICAL_INPUTS[relative]
+            )
+            body = read_regular_file(witness, max_bytes=10000)
+            expected = descriptor["source_files"][relative]
+            assert len(body) == expected["bytes"]
+            assert hashlib.sha256(body).hexdigest() == expected["sha256"]
+            destination.write_bytes(body)
+        else:
+            shutil.copy2(source / relative, destination)
     shutil.copy2(source / "pyproject.toml", target / "pyproject.toml")
     (target / "artifacts").mkdir()
     return target
@@ -93,6 +114,86 @@ def test_actual_raw_population_authority(repository: Path) -> None:
             sum(s["reported_all_pollen_NISP_sum"] for s in dataset["samples"])
             == expected["all_native_pollen_NISP_sum"]
         )
+
+
+@pytest.mark.parametrize("edge", [False, True, "0", None, float("nan"), float("inf")])
+def test_actual_loader_refuses_invalid_edge_before_calculation_conversion(
+    repository: Path, edge: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Challenge the parsed physical protocol without reauthorizing source bytes."""
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_static_basin.sources import (
+        load_inputs,
+    )
+
+    physical, datasets, metadata, upstream = load_inputs(repository)
+    physical = {**physical, "age_window_edges_cal_bp": [edge, 100]}
+    monkeypatch.setattr(
+        sources, "load_inputs", lambda _root: (physical, datasets, metadata, upstream)
+    )
+    candidate = json.loads((repository / DECLARATION).read_bytes())[
+        "producer_source_candidate"
+    ]
+    with pytest.raises(ValueError, match="calendar BP windows"):
+        sources.load_scope(repository, candidate)
+
+
+def test_default_source_root_reaches_actual_bound_loader(
+    repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise the CLI's default source selection without deriving new model outputs."""
+    observed: list[set[int]] = []
+
+    def validated_selection(
+        selected: Path, source_root: Path, output: Path, candidate: str
+    ) -> None:
+        assert selected == source_root == repository
+        assert output == repository / "artifacts/conditional-comparison"
+        _, _, datasets, _, _ = sources.load_scope(source_root, candidate)
+        observed.append(set(datasets))
+
+    monkeypatch.setattr(producer, "publish", validated_selection)
+    assert (
+        producer.main(
+            [
+                "--repository",
+                str(repository),
+                "--output",
+                str(repository / "artifacts/conditional-comparison"),
+            ]
+        )
+        == 0
+    )
+    assert observed == [{19913, 54001, 53995, 53980}]
+
+
+def test_changed_upstream_reconstruction_still_refuses(repository: Path) -> None:
+    relative = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_static_basin/reconstruction.py"
+    path = repository / relative
+    old = path.read_bytes()
+    try:
+        path.write_bytes(old + b"\n")
+        candidate = json.loads((repository / DECLARATION).read_bytes())[
+            "producer_source_candidate"
+        ]
+        with pytest.raises(ValueError, match="identity mismatch"):
+            sources.load_scope(repository, candidate)
+    finally:
+        path.write_bytes(old)
+
+
+def test_current_numeric_checkout_is_not_the_frozen_source_authority() -> None:
+    """Keep the existing current-root refusal distinct from valid frozen inputs."""
+    descriptor = json.loads((ROOT / DECLARATION).read_bytes())
+    changed = {
+        name
+        for name in _FROZEN_NUMERICAL_INPUTS
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        != descriptor["source_files"][name]["sha256"]
+    }
+    assert changed
+    with pytest.raises(ValueError, match="source identity mismatch") as error:
+        load_scope(ROOT, descriptor["producer_source_candidate"])
+    assert any(name in str(error.value) for name in changed)
 
 
 @pytest.mark.parametrize(

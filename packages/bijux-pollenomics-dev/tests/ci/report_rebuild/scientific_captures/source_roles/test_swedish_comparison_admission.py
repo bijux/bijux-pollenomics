@@ -23,7 +23,7 @@ def _sources(name: str) -> tuple[bytes, bytes]:
     filename = (
         "swedish_parameter_comparison_historical.py.txt"
         if name.endswith("swedish_parameter_transfer/comparison.py")
-        else "swedish_static_basin_historical.py.txt"
+        else "swedish_parameter_sources_historical.py.txt"
     )
     old = read_regular_file(
         Path(__file__).with_name("fixtures") / filename, max_bytes=14455

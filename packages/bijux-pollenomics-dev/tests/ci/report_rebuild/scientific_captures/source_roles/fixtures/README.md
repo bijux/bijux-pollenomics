@@ -23,18 +23,18 @@ Repository/package source notices continue to apply.
 ## Swedish comparison admission
 
 `swedish_parameter_comparison_historical.py.txt` and
-`swedish_static_basin_historical.py.txt` are inert source witnesses read from the
+`swedish_parameter_sources_historical.py.txt` are inert source witnesses read from the
 maintained `author-optimizer-diagnostic-source-capture` SourceCapsule, not produced
 by reversing current guards. Both resolve to source revision
 `06e37682fbc84315d02512adc0dc3f50e8fbfe52`. Their original paths are respectively
 `packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/comparison.py`
 and
-`packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_static_basin/reconstruction.py`.
+`packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/sources.py`.
 
 | Fixture | Bytes | SHA-256 |
 | --- | ---: | --- |
 | `swedish_parameter_comparison_historical.py.txt` | 4532 | `aa9f76f1803c2caa33e6fd4876a4ee8579cb3aa55ef93f6e28978ce985c8b04e` |
-| `swedish_static_basin_historical.py.txt` | 14455 | `166089639ed7dda4646ba4f202316f0485d00e5d0c5a7e17ef6eea8fb84bd43c` |
+| `swedish_parameter_sources_historical.py.txt` | 2716 | `3fa49872686f9bd13445cf99d0ccc34572eeee957e7bd61ca554a7fe20ce7e16` |
 
 These literal fixtures make focused custody controls independent of Git history
 depth. They are never imported as executable modules. An exact inverse of the

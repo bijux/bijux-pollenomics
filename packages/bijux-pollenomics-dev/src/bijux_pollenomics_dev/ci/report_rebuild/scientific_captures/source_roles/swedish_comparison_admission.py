@@ -17,9 +17,9 @@ HISTORICAL = {
         "bytes": 4532,
         "sha256": "aa9f76f1803c2caa33e6fd4876a4ee8579cb3aa55ef93f6e28978ce985c8b04e",
     },
-    _PREFIX + "swedish_static_basin/reconstruction.py": {
-        "bytes": 14455,
-        "sha256": "166089639ed7dda4646ba4f202316f0485d00e5d0c5a7e17ef6eea8fb84bd43c",
+    _PREFIX + "swedish_parameter_transfer/sources.py": {
+        "bytes": 2716,
+        "sha256": "3fa49872686f9bd13445cf99d0ccc34572eeee957e7bd61ca554a7fe20ce7e16",
     },
 }
 SOURCES = frozenset(HISTORICAL)
@@ -39,12 +39,17 @@ CAPTURES = {
 }
 _SPANS = {
     _PREFIX + "swedish_parameter_transfer/comparison.py": (
-        b'        if not isinstance(lower, (int, float)) or not isinstance(upper, (int, float)):\n            raise ValueError("Conditional window boundaries must be numeric")\n',
-        b'        if (\n            any(\n                isinstance(value, bool)\n                or not isinstance(value, (int, float))\n                or not math.isfinite(value)\n                for value in (lower, upper)\n            )\n            or lower >= upper\n        ):\n            raise ValueError(\n                "Conditional window boundaries must be finite, numeric and ordered"\n            )\n',
+        (
+            b'        if not isinstance(lower, (int, float)) or not isinstance(upper, (int, float)):\n            raise ValueError("Conditional window boundaries must be numeric")\n',
+            b'        if (\n            any(\n                isinstance(value, bool)\n                or not isinstance(value, (int, float))\n                or not math.isfinite(value)\n                for value in (lower, upper)\n            )\n            or lower >= upper\n        ):\n            raise ValueError(\n                "Conditional window boundaries must be finite, numeric and ordered"\n            )\n',
+        ),
     ),
-    _PREFIX + "swedish_static_basin/reconstruction.py": (
-        b'    edges = np.asarray(protocol["age_window_edges_cal_bp"], dtype=float)\n',
-        b'    declared_edges = protocol["age_window_edges_cal_bp"]\n    if not isinstance(declared_edges, list) or any(\n        isinstance(edge, bool)\n        or not isinstance(edge, (int, float))\n        or not math.isfinite(edge)\n        for edge in declared_edges\n    ):\n        raise ValueError(\n            "declared calendar BP windows must contain finite numeric edges"\n        )\n    edges = np.asarray(declared_edges, dtype=float)\n',
+    _PREFIX + "swedish_parameter_transfer/sources.py": (
+        (b"", b"import math\n"),
+        (
+            b"",
+            b'    declared_edges = physical["age_window_edges_cal_bp"]\n    if not isinstance(declared_edges, list) or any(\n        isinstance(edge, bool)\n        or not isinstance(edge, (int, float))\n        or not math.isfinite(edge)\n        for edge in declared_edges\n    ):\n        raise ValueError(\n            "declared calendar BP windows must contain finite numeric edges"\n        )\n',
+        ),
     ),
 }
 
@@ -63,10 +68,11 @@ def swedish_comparison_admission_matches(
         or not 0 < len(current) <= 32768
     ):
         return False
-    old, inserted = span
-    return (
-        current.count(inserted) == 1 and current.replace(inserted, old, 1) == historical
-    )
+    for old, inserted in span:
+        if current.count(inserted) != 1:
+            return False
+        current = current.replace(inserted, old, 1)
+    return current == historical
 
 
 def validated_swedish_comparison_admission(
