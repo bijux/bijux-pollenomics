@@ -376,6 +376,7 @@ def run_love(
                     ),
                     {
                         **config.as_dict(),
+                        "effective_options_contract": "love-effective-options.v1",
                         **entropy_receipt(),
                         **(
                             {"input_ownership": "snapshot"}
@@ -588,6 +589,8 @@ def run_love(
                 ),
                 {
                     **config.as_dict(),
+                    "effective_options_contract": "love-effective-options.v1",
+                    "optimized_output_policy": config.optimized_output_policy,
                     **entropy_receipt(),
                     **(
                         {"input_ownership": "snapshot"}

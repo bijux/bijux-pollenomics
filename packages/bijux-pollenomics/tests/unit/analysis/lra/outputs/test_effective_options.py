@@ -103,3 +103,93 @@ def test_padded_method_is_normalized_before_output_contract(tmp_path: Path) -> N
     read_lra_product(
         product.directory, expected_manifest_sha256=product.manifest_sha256
     )
+
+
+@pytest.mark.parametrize("profile", ["source-compatible-v1", "unrounded-v1"])
+def test_optimized_profiles_keep_executed_options_in_saved_witness(
+    tmp_path: Path, profile: str
+) -> None:
+    from unittest.mock import patch
+
+    from bijux_pollenomics.analysis.lra.engine.discovery import EngineBinding
+    from bijux_pollenomics.analysis.lra.execution import service
+    from bijux_pollenomics_lra import api
+
+    from ..execution.test_optimized_output_precision import _request
+
+    payload = _request(tmp_path)
+    payload["configuration"]["love"]["optimized_output_policy"] = profile
+    binding = EngineBinding("bijux-pollenomics-lra", "0", "python-numpy-scipy", api)
+    with patch.object(service, "load_engine", return_value=binding):
+        product = run_lra_request(
+            payload, input_root=tmp_path, destination=tmp_path / "product"
+        )
+    verified = read_lra_product(
+        product.directory, expected_manifest_sha256=product.manifest_sha256
+    )
+    contract_path = product.directory / "numerical/result_contract.json"
+    contract = json.loads(contract_path.read_bytes())
+    assert contract["effective_options"] == {
+        "schema_version": "love-effective-options.v1",
+        "method": "optimized",
+        "max_ring": 1,
+        "distance_weighting": "lsm unstable",
+        "analytical_cover_policy": None,
+        "optimized_output_policy": profile,
+    }
+    assert (
+        verified.manifest()["scientific_identity"]["engine_scientific_manifest"][
+            "parameters"
+        ]["optimized_output_policy"]
+        == profile
+    )
+    del contract["optimized_output_policy"]
+    contract_path.write_text(json.dumps(contract) + "\n")
+    _reseal(product.directory)
+    with pytest.raises(LRARefusal, match="policy"):
+        read_lra_product(product.directory)
+
+
+def test_witness_and_engine_manifest_cannot_be_downgraded_or_changed(
+    tmp_path: Path,
+) -> None:
+    payload = request_fixture(tmp_path, "love")
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    root = product.directory
+    contract_path = root / "numerical/result_contract.json"
+    original = json.loads(contract_path.read_bytes())
+    witness = original["effective_options"]
+    assert witness == {
+        "schema_version": "love-effective-options.v1",
+        "method": "analytical",
+        "max_ring": 1,
+        "distance_weighting": "lsm unstable",
+        "analytical_cover_policy": "clip-and-renormalize",
+        "optimized_output_policy": None,
+    }
+    for key, value in (
+        ("method", "optimized"),
+        ("max_ring", True),
+        ("distance_weighting", "gpm neutral"),
+        ("analytical_cover_policy", "source-raw"),
+    ):
+        changed = json.loads(json.dumps(original))
+        changed["effective_options"][key] = value
+        contract_path.write_text(json.dumps(changed) + "\n")
+        _reseal(root)
+        with pytest.raises(LRARefusal, match="effective options"):
+            read_lra_product(root)
+    contract_path.write_text(json.dumps(original) + "\n")
+    run_path = root / "numerical/run_manifest.json"
+    run = json.loads(run_path.read_bytes())
+    del run["parameters"]["effective_options_contract"]
+    run_path.write_text(json.dumps(run) + "\n")
+    downgraded = json.loads(json.dumps(original))
+    downgraded["schema_version"] = "1.0.0"
+    del downgraded["effective_options"]
+    contract_path.write_text(json.dumps(downgraded) + "\n")
+    _reseal(root)
+    with pytest.raises(LRARefusal, match="run identity"):
+        read_lra_product(root)
