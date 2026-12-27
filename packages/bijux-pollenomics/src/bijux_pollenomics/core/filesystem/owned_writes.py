@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import ctypes
 import errno
+import hashlib
 import os
 from pathlib import Path, PurePosixPath
 import secrets
@@ -350,19 +352,41 @@ class OwnedTreeWriter:
             finally:
                 self._writing = False
 
+    def write_chunks(self, relative: str, chunks: Iterable[bytes]) -> tuple[str, int]:
+        """Stream immutable chunks into an owned file and return its digest and size.
+
+        Each chunk is charged against the finite total budget before it is
+        written. A refused stream retains incomplete private evidence, and the
+        writer cannot seal it as a complete publication.
+        """
+        with self._write_lock:
+            if self._writing:
+                raise ValueError("Owned writes cannot be reentrant")
+            self._writing = True
+            try:
+                return self._write_chunks(relative, chunks, sync=True)
+            finally:
+                self._writing = False
+
     def _write_bytes(self, relative: str, content: bytes) -> None:
         """Perform one write while holding this instance's admission lock."""
-        parts = self._parts(relative)
         if type(content) is not bytes:
             raise ValueError("Owned writes require an immutable byte buffer")
+        if self._bytes + len(content) > self._max_bytes:
+            raise ValueError("Owned staging writes exceed their finite budget")
+        self._write_chunks(relative, (content,), sync=False)
+
+    def _write_chunks(
+        self, relative: str, chunks: Iterable[bytes], *, sync: bool
+    ) -> tuple[str, int]:
+        parts = self._parts(relative)
         if relative in self._files:
             raise FileExistsError(relative)
-        if (
-            self._bytes + len(content) > self._max_bytes
-            or len(self._files) >= self._max_files
-        ):
+        if len(self._files) >= self._max_files:
             raise ValueError("Owned staging writes exceed their finite budget")
         directory = self._directory(parts[:-1], create=True)
+        digest = hashlib.sha256()
+        total = 0
         try:
             descriptor = os.open(
                 parts[-1],
@@ -374,14 +398,25 @@ class OwnedTreeWriter:
                 node = os.fstat(descriptor)
                 if not stat.S_ISREG(node.st_mode) or node.st_nlink != 1:
                     raise ValueError("Owned output is not an exclusive regular file")
-                self._bytes += len(content)
                 self._files.add(relative)
-                remaining = memoryview(content)
-                while remaining:
-                    count = os.write(descriptor, remaining)
-                    if count <= 0:
-                        raise OSError("Owned file write made no progress")
-                    remaining = remaining[count:]
+                for content in chunks:
+                    if type(content) is not bytes:
+                        raise ValueError("Owned writes require immutable byte chunks")
+                    if self._bytes + len(content) > self._max_bytes:
+                        raise ValueError(
+                            "Owned staging writes exceed their finite budget"
+                        )
+                    self._bytes += len(content)
+                    total += len(content)
+                    digest.update(content)
+                    remaining = memoryview(content)
+                    while remaining:
+                        count = os.write(descriptor, remaining)
+                        if count <= 0:
+                            raise OSError("Owned file write made no progress")
+                        remaining = remaining[count:]
+                if sync:
+                    os.fsync(descriptor)
                 written = os.fstat(descriptor)
                 canonical = os.stat(parts[-1], dir_fd=directory, follow_symlinks=False)
                 if (
@@ -390,8 +425,8 @@ class OwnedTreeWriter:
                     or written.st_nlink != 1
                     or (canonical.st_dev, canonical.st_ino)
                     != (written.st_dev, written.st_ino)
-                    or canonical.st_size != len(content)
-                    or written.st_size != len(content)
+                    or canonical.st_size != total
+                    or written.st_size != total
                 ):
                     raise ValueError(
                         "Owned canonical file leaf identity or size changed"
@@ -410,6 +445,7 @@ class OwnedTreeWriter:
         attached = self._directory(parts[:-1], create=False)
         os.close(attached)
         self.validate_attachment()
+        return digest.hexdigest(), total
 
     def close(self) -> None:
         """Release the anchor even after a refusal; never remove another writer's data."""
