@@ -366,6 +366,8 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/surfaces.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py",
         "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/fixtures/fixed_site_covariance/issued-report.json",
         "reports/science/swedish-landscape-results/README.md",
         "docs/report/pollen-reconstruction/README.md",
         "docs/report/pollen-reconstruction/swedish-depositional-context/README.md",
@@ -378,6 +380,10 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         in command
     )
     assert "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py" in command
+    assert (
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py"
+        in command
+    )
     assert (
         "python -m bijux_pollenomics_dev.landscape_history.landclim.precision_catalog"
         in command

@@ -10,6 +10,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/**'
       - 'packages/bijux-pollenomics-dev/tests/test_report_portal_check.py'
+      - 'packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py'
+      - 'packages/bijux-pollenomics-dev/tests/reader_reports/fixtures/fixed_site_covariance/**'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_precision_catalog.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contributor*.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cereal_share.py'
@@ -107,6 +109,7 @@ jobs:
           uv run --no-sync python -m bijux_pollenomics_dev.docs.report_portal_check --repository "$PWD"
           uv run --no-sync python -m bijux_pollenomics_dev.landscape_history.landclim.precision_catalog --repository "$PWD" --output reports/science/swedish-landscape-results/precision-inventory.json --verify
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/test_report_portal_check.py --basetemp=artifacts/report-portal-tests
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py --basetemp=artifacts/fixed-site-qualification-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_precision_catalog.py --basetemp=artifacts/precision-catalog-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contributor*.py --basetemp=artifacts/grid-contributor-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_register --basetemp=artifacts/swedish-register-tests
