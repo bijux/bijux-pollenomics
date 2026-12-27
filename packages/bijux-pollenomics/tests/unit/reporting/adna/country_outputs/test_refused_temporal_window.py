@@ -25,9 +25,7 @@ def test_country_and_point_outputs_do_not_admit_refused_source_bounds(
     data_root = repository_data_root(__file__)
     rows = build_tracked_animal_atlas_evidence_rows(data_root)
     original = next(
-        row
-        for row in rows
-        if assign_evidence_row_to_country(row, "Sweden") is not None
+        row for row in rows if assign_evidence_row_to_country(row, "Sweden") is not None
     )
     chronology = AdnaChronology(
         "controlled source 1200-2000 BP",
