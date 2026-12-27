@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -11,9 +12,9 @@ import pytest
 
 from bijux_pollenomics.analysis.lra.materialization import (
     audit_neotoma_lra_source,
-    workflow,
+    output,
 )
-from bijux_pollenomics.core.owned_tree import publish_new_output_tree
+from bijux_pollenomics.core.filesystem.owned_writes import _rename_noreplace
 
 from .support import authorities
 
@@ -106,15 +107,12 @@ def test_competing_final_directory_is_never_overwritten(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     raw, normalized = authorities(tmp_path)
-    publish = publish_new_output_tree
 
-    def compete(*, final_output_root: Path, staging_output_root: Path) -> None:
-        final_output_root.mkdir()
-        publish(
-            final_output_root=final_output_root, staging_output_root=staging_output_root
-        )
+    def compete(descriptor: int, stage: str, target: str) -> None:
+        os.mkdir(target, dir_fd=descriptor)
+        _rename_noreplace(descriptor, stage, target)
 
-    monkeypatch.setattr(workflow, "publish_new_output_tree", compete)
+    monkeypatch.setattr(output, "_rename_noreplace", compete)
     destination = tmp_path / "competing"
     with pytest.raises(FileExistsError):
         audit_neotoma_lra_source(
@@ -122,3 +120,33 @@ def test_competing_final_directory_is_never_overwritten(
         )
     assert destination.is_dir() and not list(destination.iterdir())
     assert len(list(tmp_path.glob(".competing.pending-*"))) == 1
+
+
+@pytest.mark.parametrize("which", ["raw", "normalized"])
+def test_moved_source_cannot_become_admission_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    from bijux_pollenomics.analysis.lra.materialization import output as output_stage
+    from bijux_pollenomics.core.filesystem import DirectoryAnchor
+
+    raw, normalized = authorities(tmp_path)
+    source = raw if which == "raw" else normalized
+    before = {
+        p.relative_to(source): p.read_bytes() for p in source.rglob("*") if p.is_file()
+    }
+    moved = tmp_path / "moved-authority"
+
+    def anchor(path: Path, **kwargs: Any) -> DirectoryAnchor:
+        if path == moved:
+            source.rename(moved)
+        return DirectoryAnchor(path, **kwargs)
+
+    monkeypatch.setattr(output_stage, "DirectoryAnchor", anchor)
+    with pytest.raises((ValueError, OSError)):
+        audit_neotoma_lra_source(
+            raw_root=raw, normalized_root=normalized, output_directory=moved / "audit"
+        )
+    assert {
+        p.relative_to(moved): p.read_bytes() for p in moved.rglob("*") if p.is_file()
+    } == before
+    assert not (moved / "audit").exists()

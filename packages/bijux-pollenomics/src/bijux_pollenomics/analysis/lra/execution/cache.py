@@ -85,7 +85,7 @@ def run_lra_cached(
     with DirectoryAnchor(input_root) as source_anchor:
         source_anchor.check()
         with DirectoryAnchor(
-            cache_root, create=True, excluded=source_anchor
+            cache_root, create=True, excluded=(source_anchor,)
         ) as cache_anchor:
             source_anchor.check()
             cache_anchor.check()

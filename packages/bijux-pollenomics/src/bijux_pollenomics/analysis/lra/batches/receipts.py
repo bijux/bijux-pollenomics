@@ -22,7 +22,7 @@ from .models import (
 def _publish(path: Path, payload: object, source: DirectoryAnchor) -> None:
     data = (canonical_json(payload) + "\n").encode("utf-8")
     source.check()
-    with DirectoryAnchor(path.parent, create=True, excluded=source) as parent:
+    with DirectoryAnchor(path.parent, create=True, excluded=(source,)) as parent:
         stage = parent.path / f".{path.name}.pending-{secrets.token_hex(16)}"
         with OwnedTreeWriter(
             stage,
