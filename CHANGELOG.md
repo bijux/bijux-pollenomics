@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2316](https://github.com/bijux/bijux-pollenomics/pull/2316) — Swedish local-operator comparison
+
+- Address [#2184](https://github.com/bijux/bijux-pollenomics/issues/2184) with a private source-authorized local inversion, independently coded rational controls and a pinned upstream R equation replay.
+- Distinguish historical and comparable-age source rosters, signed and conditioned residuals, shared implementation ancestry and unblinded evidence limits.
+
 ### [#2311](https://github.com/bijux/bijux-pollenomics/pull/2311) — Swedish cereal laboratory evidence
 
 - Address [#2181](https://github.com/bijux/bijux-pollenomics/issues/2181) with a private source-qualified laboratory-evidence inventory and same-model sensitivity witnesses for cereal records.
