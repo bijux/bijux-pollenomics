@@ -15,6 +15,7 @@ from ..inputs.validation import validate_request
 from ..outputs.identity import capture_code_identity, verify_code_identity
 from ..outputs.publication import LRAProduct, publish_result
 from ..outputs.reading import read_lra_product
+from ..ownership import canonical_root, roots_overlap
 from .adapter import reconstruct, validate_engine_configuration
 
 
@@ -52,6 +53,14 @@ def run_lra_cached(
     evidence. Concurrent writers receive a reasoned busy refusal and may retry
     after the active owner finishes; this call does not poll or wait.
     """
+    try:
+        input_root, cache_root = canonical_root(input_root), canonical_root(cache_root)
+    except ValueError as exc:
+        raise LRARefusal("invalid_lra_cache_path", str(exc)) from exc
+    if roots_overlap(input_root, cache_root):
+        raise LRARefusal(
+            "invalid_lra_cache_path", "Cache must not overlap source input"
+        )
     request = validate_request(payload, input_root=input_root)
     binding = load_engine(
         required_capability=required_capability_for_profile(

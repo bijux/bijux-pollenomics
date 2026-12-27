@@ -12,6 +12,7 @@ from pathlib import Path
 import signal
 
 from ..engine.errors import LRARefusal
+from ..ownership import canonical_root, roots_overlap
 from .models import (
     LRABatchItem,
     LRABatchItemResult,
@@ -145,11 +146,19 @@ def run_lra_batch(
     """
     limits = limits if limits is not None else LRABatchLimits()
     declared = _admit(items, limits)
-    input_root, cache_root, report_root = (
-        input_root.absolute(),
-        cache_root.absolute(),
-        report_root.absolute(),
-    )
+    try:
+        input_root, cache_root, report_root = (
+            canonical_root(input_root),
+            canonical_root(cache_root),
+            canonical_root(report_root),
+        )
+    except ValueError as exc:
+        raise LRARefusal("invalid_lra_batch_report_path", str(exc)) from exc
+    if roots_overlap(input_root, cache_root) or roots_overlap(input_root, report_root):
+        raise LRARefusal(
+            "invalid_lra_batch_report_path",
+            "Cache and attempt reports must not overlap source input",
+        )
     if report_root == cache_root:
         raise LRARefusal(
             "invalid_lra_batch_report_path",

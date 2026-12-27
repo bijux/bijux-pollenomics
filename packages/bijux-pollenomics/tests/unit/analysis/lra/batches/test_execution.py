@@ -87,7 +87,7 @@ def test_completion_order_does_not_change_input_order_and_submission_is_bounded(
     monkeypatch.setattr(execution, "_calculate_item", calculate)
     result = execution.run_lra_batch(
         _items(),
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
         limits=LRABatchLimits(max_workers=2),
@@ -139,7 +139,7 @@ def test_duplicate_requests_do_not_compete_for_the_same_cache_entry(
     ]
     result = execution.run_lra_batch(
         items,
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
         limits=LRABatchLimits(max_workers=2),
@@ -204,7 +204,7 @@ def test_batch_admission_refuses_before_submitting(
     ):
         execution.run_lra_batch(
             items,
-            input_root=tmp_path,
+            input_root=tmp_path / "input",
             cache_root=tmp_path / "cache",
             report_root=tmp_path / "attempt",
             limits=limits,
@@ -242,7 +242,7 @@ def test_remote_base_exception_is_accounted_once_and_batch_continues(
     monkeypatch.setattr(execution, "wait", bounded_wait)
     result = execution.run_lra_batch(
         _items(2),
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
     )
@@ -288,7 +288,7 @@ def test_parent_keyboard_interrupt_drains_pending_and_stops_submission(
     monkeypatch.setattr(execution, "wait", parent_interrupt)
     result = execution.run_lra_batch(
         _items(3),
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
     )
