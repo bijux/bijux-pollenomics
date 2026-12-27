@@ -223,48 +223,22 @@ def test_capture_refuses_conflicting_query_vintage(tmp_path: Path) -> None:
         )
 
 
-def test_occurrence_audit_binds_source_and_emitted_register(
+def test_occurrence_audit_refuses_without_reading_inputs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefusal
     from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
         audit as module,
     )
 
-    query = prepared(tmp_path)
-    output = tmp_path / "artifacts/register.parquet"
-    screen_sha = hashlib.sha256((tmp_path / SCREEN).read_bytes()).hexdigest()
-    availability_sha = hashlib.sha256(
-        (tmp_path / AVAILABILITY).read_bytes()
-    ).hexdigest()
-    capture(tmp_path, query, output, screen_sha, availability_sha)
-    manifest_bytes = (tmp_path / RELATIONAL / "manifest.json").read_bytes()
-    evidence = SimpleNamespace(
-        manifest=lambda: json.loads(manifest_bytes),
-        manifest_bytes=manifest_bytes,
-        raw_files=(("manifest.json", "0" * 64),),
-        owner_files=(),
-        selected_owner_statuses=(("d", "accepted"),),
-        owner_evidence_status="synthetic_fixture",
-        assert_unchanged=lambda: None,
-    )
-    monkeypatch.setattr(module, "read_neotoma_evidence", lambda *_: evidence)
-    register_sha = hashlib.sha256(output.read_bytes()).hexdigest()
-    result = module.audit(tmp_path, query, output, register_sha)
-    assert result["summary"]["source_occurrences"] == 5
-    assert result["summary"]["register_occurrences"] == 5
-    assert {row["disposition"] for row in result["occurrences"]} == {
-        "country_assigned_sweden",
-        "geography_unresolved",
-    }
-    evidence.selected_owner_statuses = (("d", "quarantined"),)
-    with pytest.raises(ValueError, match="source-owner disposition"):
-        module.audit(tmp_path, query, output, register_sha)
-    evidence.selected_owner_statuses = (("d", "accepted"),)
-    with pytest.raises(ValueError, match="declared identity"):
-        module.audit(tmp_path, query, output, "0" * 64)
-    query.write_bytes(b"{}")
-    with pytest.raises(ValueError, match="declared source"):
-        module.audit(tmp_path, query, output, register_sha)
+    def unexpected_read(*_args: object, **_kwargs: object) -> bytes:
+        raise AssertionError("refused audit opened a source")
+
+    monkeypatch.setattr(module, "read_regular_file", unexpected_read)
+    with pytest.raises(
+        SourceUseRefusal, match="verified metadata and geometry-derived"
+    ):
+        module.audit(tmp_path, tmp_path, tmp_path, "0" * 64)
 
 
 def test_query_rejects_boolean_site_identity_before_deduplication(
