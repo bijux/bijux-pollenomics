@@ -76,21 +76,21 @@
       "bytes": 179156,
       "canonical_source": "presentation/big-picture.tex",
       "path": "presentation/big-picture.pdf",
-      "sha256": "b47662268ed0a81d145bdb28fe61d9d4be0dcff518b8a0a989cf86322c033fe2",
+      "sha256": "4b7fa8698de0f4624b5cd23bac09c34e4df6f1b1ff7713b45f21346733ae96c6",
       "site_uri": "assets/science/presentations/big-picture.pdf"
     },
     {
       "bytes": 161943,
       "canonical_source": "presentation/developer.tex",
       "path": "presentation/developer.pdf",
-      "sha256": "8e599731ba8f5f6613d4e9698ec9f92f89bf30fee9a7f54919978c71eedd74ea",
+      "sha256": "7efa2b8ce6191ca8eacc4bc013e02fb96b3d9b760387fdda4ca15b7852989abe",
       "site_uri": "assets/science/presentations/developer.pdf"
     },
     {
       "bytes": 325256,
       "canonical_source": "presentation/scientific-evidence.tex",
       "path": "presentation/scientific-evidence.pdf",
-      "sha256": "1263a772d5f2e688dba5dde02ad155d0f82d749f71414c7cdc11bc6fbc98eaf9",
+      "sha256": "275d35806efe34208495749977f0d6ab0624b3603011bf99efecc73b09b80611",
       "site_uri": "assets/science/presentations/scientific-evidence.pdf"
     }
   ],
@@ -103,8 +103,8 @@
   "scope": "Nine canonical paper PDFs and three reviewed audience decks; local site delivery, no publication or independent human endorsement.",
   "deck_build": {
     "schema_version": "git-compiled-deck-inputs.v2",
-    "source_revision": "2060acdb46604d34f1e43b2bf24e70693c14f85e",
-    "source_date_epoch": 1797075879,
+    "source_revision": "23a9b434ce5f5cdbeb7306162c18cfda7e8059ff",
+    "source_date_epoch": 1798403723,
     "inputs": [
       "presentation/big-picture.tex",
       "presentation/developer.tex",
@@ -161,8 +161,8 @@
     ],
     "claim_checks": {
       "schema_version": "southern-sweden-claim.v1",
-      "source_revision": "2060acdb46604d34f1e43b2bf24e70693c14f85e",
-      "scientific_pdf_sha256": "1263a772d5f2e688dba5dde02ad155d0f82d749f71414c7cdc11bc6fbc98eaf9",
+      "source_revision": "23a9b434ce5f5cdbeb7306162c18cfda7e8059ff",
+      "scientific_pdf_sha256": "275d35806efe34208495749977f0d6ab0624b3603011bf99efecc73b09b80611",
       "unit": "percentage points",
       "denominator": 9,
       "scope": "rounded printed region/taxon labels",
@@ -170,7 +170,7 @@
       "input_sha256": {
         "labels": "e7e6f04e4711690421ca4c84af9e1237cbdb3b95554d63a6d81e2a61ff2a3f54",
         "result": "7205071dc7bd4b7bdf99c77788583bfbb1ab8699546c9f5acd3e6566da4e7e57",
-        "checker": "466c9a9dc4c080935c913110bb6fea60245f630f3549e60fbccfda0642898d8f",
+        "checker": "a06814eb2cac1220fa52b39f06db04f64990d30bd35833fc3b924c2be2a0577d",
         "report": "ba12fdb887f0fe231e33ca61bf5b4ef77b3d74462da684006b41efb392a087b1",
         "deck": "d6d24dbe0bb462d57d12e3ddbf897aa2071a0151ab0f969a6bd833f88736c474"
       }
