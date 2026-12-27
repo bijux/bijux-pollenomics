@@ -6,6 +6,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Repair the live deck regression from [#2372](https://github.com/bijux/bijux-pollenomics/pull/2372) for [#2335](https://github.com/bijux/bijux-pollenomics/issues/2335) through current claim qualification and a maintained three-deck rebuild.
 - Preserve the nine-label results and historical evidence; bind actual compiler, source, claim and PDF receipts and add stale-claim and receipt refusal controls.
+- Separate reference and covariance replay controls into bounded CI lanes while preserving the complete acceptance population and five-minute limits.
 
 ### [#2375](https://github.com/bijux/bijux-pollenomics/pull/2375) — current fixed-site report qualification
 

@@ -49,8 +49,12 @@ def test_replay_acceptance_route_exercises_actual_optimized_producers() -> None:
             "selector": "(counting or numerical_refusal) and not transfer",
         },
         {
-            "replay": "transfer-math",
-            "selector": "transfer and (unchanged or reference or components or finite or closure)",
+            "replay": "transfer-reference",
+            "selector": "transfer and (unchanged or reference)",
+        },
+        {
+            "replay": "transfer-covariance",
+            "selector": "transfer and (components or finite or closure)",
         },
         {
             "replay": "transfer-domain",
