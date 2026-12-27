@@ -163,8 +163,6 @@ def age_temporal_posture(age: Mapping[str, object]) -> dict[str, object]:
         return temporal_result(
             calibration_status, "refused", None, None, "partial_interval"
         )
-    if younger < 0 or older < 0:
-        return temporal_result(calibration_status, "refused", None, None, "negative_bp")
     if younger > older:
         return temporal_result(
             calibration_status, "refused", None, None, "reversed_interval"
@@ -172,12 +170,18 @@ def age_temporal_posture(age: Mapping[str, object]) -> dict[str, object]:
     if age.get("age") is not None:
         try:
             require_neotoma_point_age(
-                age["age"], younger_bp=younger, older_bp=older, require_bounds=True
+                age["age"],
+                younger_bp=younger,
+                older_bp=older,
+                require_bounds=True,
+                allow_negative_bp=True,
             )
         except ValueError as error:
             return temporal_result(
                 calibration_status, "refused", None, None, str(error)
             )
+    if younger < 0 or older < 0:
+        return temporal_result(calibration_status, "refused", None, None, "negative_bp")
     return temporal_result(calibration_status, "comparable", younger, older, None)
 
 
@@ -206,17 +210,17 @@ def require_neotoma_point_age(
         raise ValueError("partial_interval")
     if require_bounds and younger is None:
         raise ValueError("missing_comparable_interval")
+    if younger is not None and older is not None:
+        if younger > older:
+            raise ValueError("reversed_interval")
+        if not younger <= point <= older:
+            raise ValueError("point_outside_interval")
     if not allow_negative_bp and (
         point < 0
         or (younger is not None and younger < 0)
         or (older is not None and older < 0)
     ):
         raise ValueError("negative_bp")
-    if younger is not None and older is not None:
-        if younger > older:
-            raise ValueError("reversed_interval")
-        if not younger <= point <= older:
-            raise ValueError("point_outside_interval")
     return point
 
 
