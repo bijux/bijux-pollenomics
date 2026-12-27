@@ -13,7 +13,9 @@ The private control uses invented pollen counts and the bundled LOVE example's
 parameters and rings. Constant composition agrees even with unequal count effort;
 a changing composition gives a different result. Count effort is approximately
 4:1 while the duration weights are 1:1, so this difference combines weighting
-and the inversion response. It is not a field validation. The synthetic open
+and the inversion response. It is not a field validation. The synthetic time
+windows are external duration labels; the bundled LOVE input uses a dummy age
+label of 1.0 for each inversion, not an observed or fitted sample age. The open
 component is only synthetic non-Secale Gras plus Secale, not an admitted Swedish
 open-land definition. Excluding Secale from the synthetic Gras category and using
 the bundled Gras PPE as its response are assumptions, not verified properties
