@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pytest
 
 from .support import TAXA, means
@@ -71,6 +73,19 @@ def test_zero_non_tree_has_no_cereal_ratio() -> None:
     )
 
     assert classify_means(means(Pinus=100))["cereal_share_non_tree"] is None
+
+
+@pytest.mark.parametrize("key", ["Betula", "OL", "AL", "LSE", "GL"])
+@pytest.mark.parametrize("value", [False, True, "0", None, 0j])
+def test_nonnumeric_and_boolean_mean_scalars_refuse(key: str, value: object) -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.classification import (
+        classify_means,
+    )
+
+    values = means(Pinus=100)
+    values[key] = cast(float, value)
+    with pytest.raises(ValueError, match="invalid_mean_scalar"):
+        classify_means(values)
 
 
 def test_low_heath_and_tall_heath_do_not_share_source_open_definition() -> None:

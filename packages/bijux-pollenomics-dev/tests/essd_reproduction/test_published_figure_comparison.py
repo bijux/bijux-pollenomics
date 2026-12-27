@@ -5,6 +5,7 @@ import csv
 from fractions import Fraction
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -61,4 +62,44 @@ def test_mismatched_or_changed_inputs_are_refused(mutation: str) -> None:
     else:
         report["matched_named_taxa"] = 10
     with pytest.raises(ValueError):
+        check(rows, report)
+
+
+def _zero_one_errors() -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """Use an explicitly controlled panel, distinct from actual printed values."""
+    rows, source = _data()
+    report = cast(dict[str, Any], deepcopy(source))
+    for row in rows:
+        row.update(
+            observed_vegetation_percent="0",
+            pollen_percent="1",
+            reveals_percent="0",
+            pollen_absolute_error_pp="1",
+            reveals_absolute_error_pp="0",
+        )
+    report["pooled_named_subset_pollen_mae_pp"] = 1
+    report["pooled_named_subset_reveals_mae_pp"] = 0
+    for subset in report["regional_subsets"]:
+        subset["pollen_mean_absolute_error_pp"] = 1
+        subset["reveals_mean_absolute_error_pp"] = 0
+    return rows, report
+
+
+def test_controlled_numeric_zero_and_one_errors_remain_valid() -> None:
+    rows, report = _zero_one_errors()
+    assert check(rows, report)["means"] == {"pollen": 1, "reveals": 0}
+
+
+@pytest.mark.parametrize("method,value", [("pollen", True), ("reveals", False)])
+@pytest.mark.parametrize("scope", ["pooled", "Skåne", "Småland"])
+def test_boolean_saved_error_refuses_even_when_arithmetically_equal(
+    method: str, value: bool, scope: str
+) -> None:
+    rows, report = _zero_one_errors()
+    if scope == "pooled":
+        report[f"pooled_named_subset_{method}_mae_pp"] = value
+    else:
+        subset = next(s for s in report["regional_subsets"] if s["region"] == scope)
+        subset[f"{method}_mean_absolute_error_pp"] = value
+    with pytest.raises(ValueError, match="mean differs"):
         check(rows, report)

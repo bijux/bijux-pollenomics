@@ -83,6 +83,22 @@ def test_invalid_cover_or_weight_is_refused(row: tuple[float, float, float]) -> 
         summarize([row])
 
 
+@pytest.mark.parametrize("index", range(3))
+@pytest.mark.parametrize("value", [True, False, np.bool_(True), "1", None, 1j])
+def test_nonnumeric_and_boolean_cover_scalars_refuse(index: int, value: object) -> None:
+    row: list[object] = [1.0, 1.0, 1.0]
+    row[index] = value
+    with pytest.raises(ValueError, match="Invalid area or nested modeled cover"):
+        summarize([cast(tuple[float, float, float], tuple(row))])
+
+
+@pytest.mark.parametrize("scalar", [int, float, Decimal, Fraction])
+def test_real_scalar_zero_remains_observed_not_missing(scalar: Any) -> None:
+    result = summarize([(scalar(1), scalar(1), scalar(0))])
+    assert result["ratio_of_weighted_covers_percent"] == 0.0
+    assert result["weighted_mean_cell_ratio_percent"] == 0.0
+
+
 def test_public_source_fixed_band_controls() -> None:
     import os
     from pathlib import Path

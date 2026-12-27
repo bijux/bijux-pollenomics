@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal
 from math import fsum, isfinite
+from numbers import Real
 
 from bijux_pollenomics.analysis.fieldwork.land_use.vegetation import (
     BROADLEAVED_TREE_TAXA,
@@ -67,6 +69,11 @@ def classify_means(estimates: Mapping[str, float]) -> dict[str, float | None]:
     check_partition(GROUPS)
     if not set(TAXA).issubset(estimates) or not {"OL", "AL"}.issubset(estimates):
         raise ValueError("missing_mean")
+    if any(
+        isinstance(v, bool) or not isinstance(v, (Real, Decimal))
+        for v in estimates.values()
+    ):
+        raise ValueError("invalid_mean_scalar")
     if any(not isfinite(v) for v in estimates.values()):
         raise ValueError("nonfinite_mean")
     if any(v < 0 for v in estimates.values()):

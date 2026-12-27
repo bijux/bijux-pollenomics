@@ -49,8 +49,18 @@ def baseline_rows(
                 "Conditional cover must be a finite flat vector on its parameter axis"
             )
         lower, upper = row["younger_cal_bp"], row["older_cal_bp_exclusive"]
-        if not isinstance(lower, (int, float)) or not isinstance(upper, (int, float)):
-            raise ValueError("Conditional window boundaries must be numeric")
+        if (
+            any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                for value in (lower, upper)
+            )
+            or lower >= upper
+        ):
+            raise ValueError(
+                "Conditional window boundaries must be finite, numeric and ordered"
+            )
         key = (lower, upper)
         if key in rows:
             raise ValueError("Duplicate baseline age window")
