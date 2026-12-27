@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from collections.abc import Callable
 from hashlib import sha256
 import html
 import json
@@ -18,6 +19,8 @@ from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 from ....ci.report_rebuild.artifact_paths import require_absent_artifact_output
 from ....ci.report_rebuild.contracts import ReportRebuildError
 from ...pollen_count_balance.products import csv_bytes as csv_bytes
+from ...swedish_source_use.neotoma_json import native_json_text
+from ..site_dossiers.render import dossier_html
 from .chronology_access import collect_profile_inputs
 from .endpoint_products import endpoint_support_svg, event_strips_svg
 from .endpoints import review_endpoints
@@ -81,6 +84,8 @@ def publish(
     command: list[str],
     *,
     expected_parent: tuple[int, int] | None = None,
+    dossiers: list[dict[str, Any]] | None = None,
+    source_check: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     """Pin prepared private peers to the validated parent inode before writing."""
     root = repository.resolve(strict=True)
@@ -119,6 +124,35 @@ def publish(
         "site-inventory.csv": csv_bytes(product["sites"]),
         "sample-depth-inventory.csv": csv_bytes(product["samples"]),
     }
+    if dossiers is not None:
+        for dossier in dossiers:
+            native_id = dossier["native_site_id"]
+            if (
+                type(native_id) is not int
+                or native_id <= 0
+                or dossier["site_id"] != f"neotoma:site:{native_id}"
+            ):
+                raise ValueError("A canonical site dossier identity is required")
+            prefix = f"sites/{native_id}"
+            record = {
+                **dossier,
+                "generating_command": command,
+                "repository_revision": revision,
+                "register_sha256": metadata["source_count_account"]["register_sha256"],
+                "source_snapshot_id": metadata["source_count_account"][
+                    "source_snapshot_id"
+                ],
+                "published_context_sha256": metadata.get("dossier_context_sha256"),
+                "published_lineage_sha256": metadata.get("dossier_lineage_sha256"),
+                "published_atlas_sha256": metadata.get("dossier_atlas_sha256"),
+                "units": "native pollen units and BP1950 source-age claims; no admitted cover",
+                "rights": "private source-use authorities in the parent manifest",
+            }
+            peers[prefix + "/dossier.json"] = (native_json_text(record) + "\n").encode()
+            peers[prefix + "/index.html"] = dossier_html(record)
+        if len({item["site_id"] for item in dossiers}) != len(dossiers):
+            raise ValueError("Duplicate site dossier route")
+        metadata["dossier_site_count"] = len(dossiers)
     historical = product.get("historical_endpoint_review")
     if historical is not None:
         metadata["historical_endpoint_review"] = {
@@ -243,9 +277,22 @@ def publish(
                     }
                 ]
             )
-        links.append(
-            f'<tr><td>{html.escape(identity)} {html.escape(" | ".join(site.get("source_site_names", [])))}</td><td>{site["sample_count"]}</td><td>{html.escape(site["latitude_band"])}</td><td><a href="{prefix}/observed.svg">Depth figure</a></td><td><a href="{prefix}/observations.csv">Observation table</a></td><td><a href="{prefix}/status.json">Support and blockers</a></td></tr>'
+        dossier_link = (
+            f' <a href="{prefix}/index.html">Dossier</a>'
+            if dossiers is not None
+            else ""
         )
+        links.append(
+            f'<tr><td>{html.escape(identity)} {html.escape(" | ".join(site.get("source_site_names", [])))}{dossier_link}</td><td>{site["sample_count"]}</td><td>{html.escape(site["latitude_band"])}</td><td><a href="{prefix}/observed.svg">Depth figure</a></td><td><a href="{prefix}/observations.csv">Observation table</a></td><td><a href="{prefix}/status.json">Support and blockers</a></td></tr>'
+        )
+    if dossiers is not None:
+        profiled_ids = {site["site_id"] for site in product["sites"]}
+        for dossier in dossiers:
+            if dossier["site_id"] not in profiled_ids:
+                prefix = f"sites/{dossier['native_site_id']}"
+                links.append(
+                    f'<tr><td>{html.escape(dossier["site_id"])} <a href="{prefix}/index.html">Dossier</a></td><td>0</td><td>unavailable</td><td>unavailable</td><td>unavailable</td><td>No registered samples</td></tr>'
+                )
     historical_links = (
         '<p>Historical unreviewed endpoint witnesses and source runs are conditional record accounting, not approved cereal classes. <a href="historical-site-endpoints.csv">Site endpoint table</a>; <a href="historical-endpoint-support.svg">Paired source profiles</a>; <a href="source-sample-persistence.csv">Sample support</a>; <a href="source-window-persistence.csv">Window support</a>.</p>'
         if historical is not None
@@ -265,9 +312,14 @@ def publish(
     metadata["product_sha256"] = {
         name: sha256(data).hexdigest() for name, data in sorted(peers.items())
     }
-    peers["manifest.json"] = (
-        json.dumps(metadata, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
-    ).encode()
+    encoded_metadata = (
+        native_json_text(metadata)
+        if dossiers is not None
+        else json.dumps(metadata, sort_keys=True, indent=2, ensure_ascii=False)
+    )
+    peers["manifest.json"] = (encoded_metadata + "\n").encode()
+    if source_check is not None:
+        source_check()
     with OwnedTreeWriter(
         destination,
         max_bytes=sum(map(len, peers.values())),
@@ -276,7 +328,11 @@ def publish(
         expected_parent=expected_parent,
     ) as writer:
         for name, data in sorted(peers.items()):
-            writer.write_bytes(name, data)
+            if name != "manifest.json":
+                writer.write_bytes(name, data)
+        if source_check is not None:
+            source_check()
+        writer.write_bytes("manifest.json", peers["manifest.json"])
         writer.validate_publication_attachment(destination)
     if any((destination / name).stat().st_mode & 0o077 for name in peers):
         raise ValueError("Private observed-profile output modes differ")
@@ -305,6 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--historical-lookup-sha256", required=True)
     parser.add_argument("--historical-reference", type=Path)
     parser.add_argument("--historical-reference-sha256")
+    parser.add_argument("--site-dossiers", action="store_true")
     args = parser.parse_args(argv)
     root = args.repository.resolve(strict=True)
     destination = _destination(root, args.output)
@@ -385,6 +442,31 @@ def main(argv: list[str] | None = None) -> int:
                 "archive_sha256": sha256(archive_bytes).hexdigest(),
             }
     product["historical_endpoint_review"] = historical
+    dossiers = None
+    source_check: Callable[[], None] | None = None
+    if args.site_dossiers:
+        from ..site_dossiers.source import DossierInputs, prepare_dossiers
+
+        prepared = prepare_dossiers(
+            DossierInputs(
+                repository=root,
+                register=args.register,
+                register_sha256=args.register_sha256,
+                raw_root=args.raw_root,
+                normalized_root=args.normalized_root,
+                lookup_path=lookup_path,
+                lookup_bytes=lookup_bytes,
+                archive_path=args.historical_reference,
+                archive_bytes=archive_bytes,
+            ),
+            counts,
+            product,
+            historical,
+            age_access,
+        )
+        dossiers = prepared.dossiers
+        product.update(prepared.input_hashes)
+        source_check = prepared.assert_unchanged
     if read_regular_file(lookup_path, max_bytes=16 * 1024 * 1024) != lookup_bytes:
         raise ValueError("Historical lookup changed during review")
     if archive_bytes is not None:
@@ -402,7 +484,13 @@ def main(argv: list[str] | None = None) -> int:
         *(sys.argv[1:] if argv is None else argv),
     ]
     metadata = publish(
-        root, destination, product, command, expected_parent=expected_parent
+        root,
+        destination,
+        product,
+        command,
+        expected_parent=expected_parent,
+        dossiers=dossiers,
+        source_check=source_check,
     )
     print(
         json.dumps(

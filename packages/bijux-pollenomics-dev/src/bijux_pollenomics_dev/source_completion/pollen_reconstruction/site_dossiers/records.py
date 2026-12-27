@@ -17,6 +17,7 @@ def build_dossiers(
     age_access: dict[str, Any],
     comparison_profiles: list[dict[str, Any]],
     lineage_sites: list[dict[str, Any]] | None = None,
+    atlas_features: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Preserve every registered parent and source-qualified child disposition."""
     account = coverage(table)
@@ -128,6 +129,13 @@ def build_dossiers(
                     "count_source_status": source_statuses[0]
                     if source_statuses
                     else "unavailable_no_registered_samples",
+                    "count_source_reasons": sorted(
+                        {
+                            str(row["source_use_reason"])
+                            for row in members
+                            if row.get("source_use_reason") is not None
+                        }
+                    ),
                     "count_candidate_samples": sum(
                         row["reader_count_candidate_rows"] > 0 for row in members
                     )
@@ -163,10 +171,28 @@ def build_dossiers(
                     "historical_screen_excluded": screen.get("refused", 0)
                     if allowed
                     else None,
+                    "retained_screen_reason_counts": dict(
+                        sorted(
+                            Counter(
+                                reason
+                                for row in members
+                                for reason in registered[row["sample_id"]][
+                                    "reason_codes"
+                                ]
+                            ).items()
+                        )
+                    )
+                    if allowed and age_allowed
+                    else None,
                     "comparison_eligible_samples": None,
                     "comparison_eligibility": "unavailable_no_approved_chronology_taxonomy_or_comparison_decision",
                     "next_evidence": [
-                        "source-specific chronology selection",
+                        "count-use authority"
+                        if not allowed
+                        else "source-specific chronology selection",
+                        "chronology-use authority"
+                        if not age_allowed
+                        else "chronology and age selection review",
                         "approved taxon and denominator",
                         "qualified comparison support",
                     ],
@@ -208,6 +234,44 @@ def build_dossiers(
             )
         site_profile = sites.get(identity)
         names = site_profile.get("source_site_names", []) if site_profile else []
+        atlas_candidates = []
+        for feature in atlas_features or []:
+            feature_id = feature["id"]
+            properties = feature["properties"]
+            native_matches = [
+                row
+                for row in site_datasets
+                if feature_id
+                == ":".join(
+                    (
+                        "neotoma",
+                        str(site["source_site_id"]),
+                        row["collection_unit_id"].rsplit(":", 1)[1],
+                        row["dataset_id"].rsplit(":", 1)[1],
+                    )
+                )
+            ]
+            name_match = any(
+                name.casefold() == str(properties.get("name", "")).casefold()
+                for name in names
+            )
+            if not native_matches and not name_match:
+                continue
+            atlas_candidates.append(
+                {
+                    "source_record_id": feature_id,
+                    "source_name": properties.get("name"),
+                    "source_grid_label": properties.get("source_grid_label"),
+                    "source_window_count": properties.get("source_window_count"),
+                    "identity_status": "exact_native_owner_chain"
+                    if native_matches
+                    else "name_only_candidate_identity_unresolved",
+                    "cross_provider_link": properties.get(
+                        "cross_provider_link", "unresolved"
+                    ),
+                    "coordinates": "not_copied_view_separately_published_source_atlas",
+                }
+            )
         lineage = []
         for row in lineage_sites or []:
             if row["neotoma_site_id"] != site["source_site_id"]:
@@ -250,6 +314,7 @@ def build_dossiers(
                 "historical_source_witnesses": witnesses[identity],
                 "published_model_contexts": contexts,
                 "published_source_lineage": lineage,
+                "published_atlas_candidates": atlas_candidates,
                 "cross_scale": {
                     "distance": None,
                     "overlap": None,

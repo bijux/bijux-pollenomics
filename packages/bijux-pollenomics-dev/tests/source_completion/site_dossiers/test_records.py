@@ -150,6 +150,41 @@ def test_repeated_published_context_is_refused() -> None:
         build_dossiers(table, profile, historical, access, comparisons)
 
 
+def test_published_grid_name_match_remains_unresolved() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    profile["sites"][0]["source_site_names"] = ["Kassjön"]
+    features = [
+        {
+            "id": "937075:KAS",
+            "properties": {
+                "name": "Kassjön",
+                "source_grid_label": "1186",
+                "source_window_count": 15,
+            },
+        },
+        {
+            "id": "neotoma:1:1:1",
+            "properties": {
+                "name": "different label",
+                "cross_provider_link": "unresolved",
+            },
+        },
+    ]
+    dossier = build_dossiers(
+        table, profile, historical, access, comparisons, atlas_features=features
+    )[0]
+    assert dossier["published_atlas_candidates"][0]["source_grid_label"] == "1186"
+    assert (
+        dossier["published_atlas_candidates"][0]["identity_status"]
+        == "name_only_candidate_identity_unresolved"
+    )
+    assert (
+        dossier["published_atlas_candidates"][1]["identity_status"]
+        == "exact_native_owner_chain"
+    )
+    assert dossier["cross_scale"]["subtraction"] == "refused_incomparable_definitions"
+
+
 def test_sampled_site_cannot_lose_its_profile_summary() -> None:
     table, profile, historical, access, comparisons = inputs()
     profile["sites"] = profile["sites"][1:]
