@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2311](https://github.com/bijux/bijux-pollenomics/pull/2311) — Swedish cereal laboratory evidence
+
+- Address [#2181](https://github.com/bijux/bijux-pollenomics/issues/2181) with a private source-qualified laboratory-evidence inventory and same-model sensitivity witnesses for cereal records.
+- Preserve unavailable laboratory and preservation evidence and distinguish synthetic identification controls from historical determinations.
+
 ### [#2310](https://github.com/bijux/bijux-pollenomics/pull/2310) — Swedish dating-control dependence
 
 - Address [#2171](https://github.com/bijux/bijux-pollenomics/issues/2171) with a source-authorized private graph of chronology control occurrences, shared determinations and conditional endpoint consequences.
