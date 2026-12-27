@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import threading
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -24,7 +25,8 @@ from bijux_pollenomics.analysis.lra.outputs.publication import LRAProduct
 
 
 @pytest.fixture(autouse=True)
-def worker_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+def worker_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "input").mkdir(exist_ok=True)
     for name in execution._THREAD_CONTROLS:
         monkeypatch.setenv(name, "1")
     monkeypatch.setattr(os, "cpu_count", lambda: 4)
@@ -310,7 +312,6 @@ def test_report_parent_swap_does_not_write_into_link_target(
     from bijux_pollenomics.analysis.lra.batches import receipts
 
     source = tmp_path / "input"
-    source.mkdir()
     sentinel = source / "source.txt"
     sentinel.write_bytes(b"source evidence")
     parent = tmp_path / "reports"
@@ -341,3 +342,31 @@ def test_report_parent_swap_does_not_write_into_link_target(
     assert foreign.read_bytes() == b"foreign evidence"
     assert sorted(p.name for p in outside.iterdir()) == ["foreign.txt"]
     assert (displaced / "attempt" / "receipt.json").is_file()
+
+
+def test_moved_source_is_not_used_as_report_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.lra.batches.receipts import begin_attempt
+
+    source = tmp_path / "input"
+    evidence = source / "evidence"
+    evidence.write_bytes(b"original source")
+    report_parent = tmp_path / "reports"
+
+    def move_before_attempt(*args: Any) -> None:
+        source.rename(report_parent)
+        begin_attempt(*args)
+
+    monkeypatch.setattr(execution, "begin_attempt", move_before_attempt)
+    with pytest.raises((ValueError, OSError)):
+        execution.run_lra_batch(
+            _items(1),
+            input_root=source,
+            cache_root=tmp_path / "cache",
+            report_root=report_parent / "attempt",
+            limits=LRABatchLimits(max_workers=1),
+            cancel_requested=lambda: True,
+        )
+    assert (report_parent / "evidence").read_bytes() == b"original source"
+    assert not (report_parent / "attempt").exists()

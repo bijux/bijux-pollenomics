@@ -263,3 +263,32 @@ def test_replaced_reservation_preserves_other_owner(tmp_path: Path) -> None:
     assert len(locks) == 1
     assert locks[0].read_text() == "other owner"
     assert not [path for path in root.iterdir() if not path.name.startswith(".")]
+
+
+def test_moved_source_is_not_used_as_cache_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.core.filesystem import DirectoryAnchor
+
+    engine = binding(tmp_path)
+    source = tmp_path / "input"
+    source.mkdir()
+    payload = request_fixture(source)
+    original_bytes = (source / "raw_snapshot.txt").read_bytes()
+    moved = tmp_path / "moved-input"
+    target = moved / "cache"
+
+    def anchor(path: Path, **kwargs: Any) -> DirectoryAnchor:
+        if path == target:
+            source.rename(moved)
+        return DirectoryAnchor(path, **kwargs)
+
+    with (
+        patch.object(cache, "load_engine", return_value=engine),
+        patch.object(cache, "validate_engine_configuration"),
+        patch.object(cache, "DirectoryAnchor", side_effect=anchor),
+        pytest.raises((ValueError, OSError)),
+    ):
+        cache.run_lra_cached(payload, input_root=source, cache_root=target)
+    assert (moved / "raw_snapshot.txt").read_bytes() == original_bytes
+    assert not target.exists()

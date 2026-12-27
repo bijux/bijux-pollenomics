@@ -21,8 +21,15 @@ def identity(node: os.stat_result) -> tuple[int, int, int]:
 class DirectoryAnchor:
     """Hold an ordinary directory and every ancestor without resolving aliases."""
 
+    identity: tuple[int, int, int]
+
     def __init__(
-        self, path: Path, *, create: bool = False, creation_mode: int = 0o700
+        self,
+        path: Path,
+        *,
+        create: bool = False,
+        creation_mode: int = 0o700,
+        excluded: DirectoryAnchor | None = None,
     ) -> None:
         """Open each literal component through its held parent descriptor."""
         if type(creation_mode) is not int or not 0 <= creation_mode <= 0o777:
@@ -41,6 +48,10 @@ class DirectoryAnchor:
             descriptor = os.open(self.path.anchor, DIRECTORY_FLAGS)
             self._stack.callback(os.close, descriptor)
             for component in self.path.parts[1:]:
+                if excluded is not None:
+                    excluded.check()
+                    if identity(os.fstat(descriptor)) == excluded.identity:
+                        raise ValueError("Physical directory overlaps excluded root")
                 if create:
                     with suppress(FileExistsError):
                         os.mkdir(component, creation_mode, dir_fd=descriptor)
@@ -53,10 +64,16 @@ class DirectoryAnchor:
                     raise ValueError(
                         "Physical directory identity changed while opening"
                     )
+                if excluded is not None and identity(before) == excluded.identity:
+                    raise ValueError("Physical directory overlaps excluded root")
                 self._links.append((descriptor, component, identity(before)))
                 descriptor = child
             self.fd = descriptor
             self.identity = identity(os.fstat(descriptor))
+            if excluded is not None:
+                excluded.check()
+                if self.identity == excluded.identity:
+                    raise ValueError("Physical directory overlaps excluded root")
             self.check()
         except OSError as error:
             self.close()

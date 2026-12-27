@@ -19,9 +19,10 @@ from .models import (
 )
 
 
-def _publish(path: Path, payload: object) -> None:
+def _publish(path: Path, payload: object, source: DirectoryAnchor) -> None:
     data = (canonical_json(payload) + "\n").encode("utf-8")
-    with DirectoryAnchor(path.parent, create=True) as parent:
+    source.check()
+    with DirectoryAnchor(path.parent, create=True, excluded=source) as parent:
         stage = parent.path / f".{path.name}.pending-{secrets.token_hex(16)}"
         with OwnedTreeWriter(
             stage,
@@ -31,6 +32,7 @@ def _publish(path: Path, payload: object) -> None:
         ) as writer:
             writer.write_bytes("receipt.json", data)
             writer.validate_attachment()
+            source.check()
             parent.check()
             try:
                 _rename_directory(parent.fd, stage.name, path.name)
@@ -43,6 +45,7 @@ def _publish(path: Path, payload: object) -> None:
                     ) from exc
                 raise
             parent.check()
+            source.check()
             writer.validate_publication_attachment(path)
 
 
@@ -53,6 +56,7 @@ def begin_attempt(
     limits: LRABatchLimits,
     input_root: Path,
     cache_root: Path,
+    source: DirectoryAnchor,
 ) -> None:
     """Claim a fresh attempt without replacing an older attempt's evidence."""
     _publish(
@@ -76,10 +80,13 @@ def begin_attempt(
             ],
             "resume_authority": "verified_cache_products_only_not_attempt_receipts",
         },
+        source,
     )
 
 
-def record_item(report_root: Path, result: LRABatchItemResult) -> None:
+def record_item(
+    report_root: Path, result: LRABatchItemResult, source: DirectoryAnchor
+) -> None:
     path = report_root / "items" / f"{result.index:06d}"
     expected = canonical_json(result.as_dict()) + "\n"
     # A KeyboardInterrupt may arrive just after an atomic rename. Re-observing
@@ -92,8 +99,8 @@ def record_item(report_root: Path, result: LRABatchItemResult) -> None:
         ):
             raise LRARefusal("lra_batch_receipt_conflict", str(path))
         return
-    _publish(path, result.as_dict())
+    _publish(path, result.as_dict(), source)
 
 
-def finish_attempt(result: LRABatchResult) -> None:
-    _publish(result.report_root / "summary", result.as_dict())
+def finish_attempt(result: LRABatchResult, source: DirectoryAnchor) -> None:
+    _publish(result.report_root / "summary", result.as_dict(), source)
