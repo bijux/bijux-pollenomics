@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
 from fractions import Fraction
 import hashlib
@@ -9,7 +10,9 @@ import io
 import json
 from pathlib import Path
 import runpy
-from typing import Any
+from typing import Any, cast
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
 CHECKER = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py"
@@ -60,3 +63,41 @@ def test_current_and_issued_checkers_preserve_exact_retained_facts() -> None:
             for pair in actual["bounds"].values()
             for value in pair
         )
+
+
+def _actual_claim_receipt(manifest: dict[str, Any]) -> dict[str, Any]:
+    """Call the download authority's current-byte stage without faking Git."""
+    owner = runpy.run_path(str(ROOT / "configs/docs/publication/deck_build.py"))
+    downloads = runpy.run_path(str(ROOT / "configs/docs/science_downloads.py"))
+    return cast(
+        dict[str, Any],
+        owner["validate_current_claim"](ROOT, manifest, downloads["_read"]),
+    )
+
+
+def test_actual_committed_receipt_matches_current_claim_bytes() -> None:
+    manifest = json.loads((ROOT / "reports/exports/site-downloads.json").read_bytes())
+    receipt = _actual_claim_receipt(manifest)
+    builder = runpy.run_path(str(ROOT / "presentation/build.py"))
+    assert receipt["input_sha256"] == builder["check_southern_claim"]()
+    assert type(receipt["denominator"]) is int and receipt["denominator"] == 9
+
+
+@pytest.mark.parametrize("damage", ("stale_checker", "pdf", "denominator", "revision"))
+def test_actual_receipt_refuses_stale_or_changed_authority(damage: str) -> None:
+    manifest = json.loads((ROOT / "reports/exports/site-downloads.json").read_bytes())
+    changed = deepcopy(manifest)
+    receipt = changed["deck_build"]["claim_checks"]
+    if damage == "stale_checker":
+        receipt["input_sha256"]["checker"] = ISSUED_SHA256
+        error = "Southern claim input identity differs: checker"
+    else:
+        key, value = {
+            "pdf": ("scientific_pdf_sha256", "0" * 64),
+            "denominator": ("denominator", 9.0),
+            "revision": ("source_revision", "0" * 40),
+        }[damage]
+        receipt[key] = value
+        error = "Southern claim receipt differs"
+    with pytest.raises(ValueError, match=error):
+        _actual_claim_receipt(changed)
