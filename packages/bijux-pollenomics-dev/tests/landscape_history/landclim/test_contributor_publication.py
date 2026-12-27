@@ -40,6 +40,7 @@ def test_real_source_publication_and_both_pair_readback(tmp_path: Path) -> None:
         item["source_id"] for row in rows for item in json.loads(row["workbook_roster"])
     }
     assert len(source_ids) == 78
+    assert "grid-window (years BP)" in (destination / "source-strips.svg").read_text()
     assert (
         "Historical fit participation remains unknown"
         in (destination / "source-strips.svg").read_text()

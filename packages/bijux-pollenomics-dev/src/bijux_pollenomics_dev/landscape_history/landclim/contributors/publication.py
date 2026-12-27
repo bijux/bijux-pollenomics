@@ -148,7 +148,9 @@ def _figure(rows: list[dict[str, Any]]) -> bytes:
     ).text = "Numbers count workbook rows marked L or B. A dash is unmarked, not a known absence. Historical fit participation remains unknown."
     ET.SubElement(
         svg, "text", {"x": "10", "y": "20"}
-    ).text = "Workbook L/B marks per grid-window; not verified fit contributors"
+    ).text = (
+        "Workbook L/B marks per grid-window (years BP); not verified fit contributors"
+    )
     for j, (younger, older) in enumerate(windows):
         ET.SubElement(
             svg,
