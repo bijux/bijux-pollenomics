@@ -7,7 +7,7 @@ from math import fsum, isfinite
 from pathlib import Path
 from typing import Any
 
-from .contracts import mass
+from .contracts import complete_probability_support, mass
 from .csv_tables import read_child_rows
 
 
@@ -59,6 +59,12 @@ def summaries(rows: list[dict[str, Any]], bin_ids: list[str]) -> dict[str, Any]:
         selected = [row for row in rows if row["bin_id"] == bin_id]
         success = [row for row in selected if row["status"] == "success"]
         available = sum((mass(row["mass"]) for row in success), Fraction())
+        complete = complete_probability_support(
+            selected_count=len(selected),
+            successful_count=len(success),
+            selected_mass=sum((mass(row["mass"]) for row in selected), Fraction()),
+            successful_mass=available,
+        )
         base: dict[str, Any] = {
             "requested_mass": {"numerator": 1, "denominator": 1},
             "successful_mass": {
@@ -69,7 +75,7 @@ def summaries(rows: list[dict[str, Any]], bin_ids: list[str]) -> dict[str, Any]:
                 "numerator": (1 - available).numerator,
                 "denominator": (1 - available).denominator,
             },
-            "complete": len(success) == len(selected),
+            "complete": complete,
             "coordinates": None,
             "mean": None,
             "population_covariance": None,
@@ -79,7 +85,7 @@ def summaries(rows: list[dict[str, Any]], bin_ids: list[str]) -> dict[str, Any]:
             "monte_carlo_standard_error_claimed": False,
             "automatic_renormalization": False,
         }
-        if len(success) == len(selected) and success:
+        if complete:
             coordinates = success[0]["coordinates"]
             if any(row["coordinates"] != coordinates for row in success):
                 raise ValueError(

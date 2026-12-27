@@ -6,10 +6,10 @@ from importlib import import_module
 import pytest
 
 
-def summary(rows, weighted=True):
+def summary(rows, weighted=True, *, legacy=False):
     return import_module(
         "bijux_pollenomics.analysis.lra.source_cases.results"
-    ).design_summaries(rows, weighted=weighted)
+    ).design_summaries(rows, weighted=weighted, legacy=legacy)
 
 
 def rows():
@@ -72,5 +72,29 @@ def test_unweighted_sensitivity_does_not_invent_a_probability_law():
         row["mass"] = None
     result = summary(data, False)
     for estimand in result.values():
+        assert estimand["complete"] is True
         assert estimand["mean"] is None and estimand["requested_mass"] is None
         assert estimand["population_covariance"] is None
+
+
+@pytest.mark.parametrize("weighted", [False, True])
+@pytest.mark.parametrize("legacy", [False, True])
+def test_empty_source_case_design_is_never_complete(weighted, legacy):
+    if weighted:
+        with pytest.raises(ValueError, match="mass must equal one"):
+            summary([], weighted, legacy=legacy)
+        return
+    for estimand in summary([], weighted, legacy=legacy).values():
+        assert estimand["complete"] is False
+        assert estimand["mean"] is None and estimand["population_covariance"] is None
+        assert estimand["empirical_uncertainty_claimed"] is False
+        assert estimand["requested_mass"] is None
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_partial_source_case_mass_does_not_supply_moments(legacy):
+    data = rows()
+    for row, values in zip(data, ([0.4, 0.6], [0.8, 0.2]), strict=True):
+        row.update(mass="1/4", raw_values=values, adjusted_values=values)
+    with pytest.raises(ValueError, match="mass must equal one"):
+        summary(data, legacy=legacy)
