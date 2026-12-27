@@ -30,6 +30,8 @@ The [Swedish count-balance account](../source-relations/neotoma/swedish-count-ba
 
 The [Swedish recent-age account](../source-relations/neotoma/swedish-recent-age-support/README.md) separates negative source points, crossing intervals and collection-date conflicts, with a private source-qualified reproduction route.
 
+The [Swedish dating-control provenance account](../source-relations/neotoma/swedish-dating-control-lineage/README.md) traces shared determinations without treating reused controls as independent confirmations.
+
 The [complete Swedish native-depth profile route](swedish-observed-site-profiles/README.md) provides per-source-site figures and observation tables, preserving missingness, literal units and unresolved cereal/open-vegetation, chronology and denominator decisions.
 
 
