@@ -471,3 +471,29 @@ def test_grid_contributor_route_executes_source_and_publication_controls() -> No
     ]
     assert len(controls) == 1
     assert "--basetemp=artifacts/grid-contributor-tests" in controls[0]
+
+
+def test_checked_claim_route_covers_current_builder_and_download_authority() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    for changed in (
+        "presentation/build.py",
+        "presentation/scientific-evidence.tex",
+        "reports/exports/site-downloads.json",
+        "configs/docs/publication/deck_build.py",
+        "configs/docs/science_downloads.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_presentation_build.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_checked_claim_custody.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/deck_exports/test_current_build.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/fixtures/southern_claim/issued-checker.py.txt",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    for tests in (
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_presentation_build.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_checked_claim_custody.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/deck_exports/test_current_build.py",
+    ):
+        assert tests in command
+    assert "--basetemp=artifacts/checked-claim-tests" in command

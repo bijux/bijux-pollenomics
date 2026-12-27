@@ -4,6 +4,15 @@ on:
     paths:
       - 'docs/report/**'
       - 'reports/science/**'
+      - 'presentation/build.py'
+      - 'presentation/*.tex'
+      - 'reports/exports/site-downloads.json'
+      - 'configs/docs/publication/deck_build.py'
+      - 'configs/docs/science_downloads.py'
+      - 'packages/bijux-pollenomics-dev/tests/reader_reports/test_presentation_build.py'
+      - 'packages/bijux-pollenomics-dev/tests/reader_reports/test_checked_claim_custody.py'
+      - 'packages/bijux-pollenomics-dev/tests/reader_reports/deck_exports/**'
+      - 'packages/bijux-pollenomics-dev/tests/reader_reports/fixtures/southern_claim/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/**'
       - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/**'
@@ -111,6 +120,7 @@ jobs:
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/test_report_portal_check.py --basetemp=artifacts/report-portal-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py --basetemp=artifacts/fixed-site-qualification-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_precision_catalog.py --basetemp=artifacts/precision-catalog-tests
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/reader_reports/test_presentation_build.py packages/bijux-pollenomics-dev/tests/reader_reports/test_checked_claim_custody.py packages/bijux-pollenomics-dev/tests/reader_reports/deck_exports/test_current_build.py --basetemp=artifacts/checked-claim-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contributor*.py --basetemp=artifacts/grid-contributor-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_register --basetemp=artifacts/swedish-register-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/local_operator_comparison --basetemp=artifacts/local-operator-comparison-tests

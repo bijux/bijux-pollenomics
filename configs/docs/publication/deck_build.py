@@ -31,6 +31,70 @@ CLAIM_INPUTS = {
 }
 
 
+def validate_current_claim(
+    root: Path,
+    manifest: dict[str, Any],
+    read: Callable[[Path, str], bytes],
+) -> dict[str, Any]:
+    """Verify current claim bytes separately from compiled Git source custody.
+
+    The full download admission also verifies compiler completion, source
+    ancestry and all PDF bytes. This callable retains its exact claim checks
+    so current-byte drift can be checked in a shallow checkout without
+    pretending that missing historical Git objects were authenticated.
+    """
+    build = manifest.get("deck_build")
+    if (
+        not isinstance(build, dict)
+        or build.get("schema_version") != "git-compiled-deck-inputs.v2"
+        or not isinstance(build.get("source_revision"), str)
+        or re.fullmatch(r"[0-9a-f]{40}", build["source_revision"]) is None
+    ):
+        raise ValueError("Current claim receipt requires the checked build schema")
+    revision = build["source_revision"]
+    receipt = build["claim_checks"]
+    scientific = [
+        row
+        for row in manifest["files"]
+        if row["path"] == "presentation/scientific-evidence.pdf"
+    ]
+    if (
+        not isinstance(receipt, dict)
+        or set(receipt)
+        != {
+            "schema_version",
+            "source_revision",
+            "scientific_pdf_sha256",
+            "unit",
+            "denominator",
+            "scope",
+            "rounding",
+            "input_sha256",
+        }
+        or receipt["schema_version"] != "southern-sweden-claim.v1"
+        or receipt["source_revision"] != revision
+        or len(scientific) != 1
+        or receipt["scientific_pdf_sha256"] != scientific[0].get("sha256")
+        or receipt["unit"] != "percentage points"
+        or type(receipt["denominator"]) is not int
+        or receipt["denominator"] != 9
+        or receipt["scope"] != "rounded printed region/taxon labels"
+        or receipt["rounding"] != "nearest hundredth, ties to even"
+        or not isinstance(receipt["input_sha256"], dict)
+        or set(receipt["input_sha256"]) != set(CLAIM_INPUTS)
+    ):
+        raise ValueError("Southern claim receipt differs")
+    for key, path in CLAIM_INPUTS.items():
+        digest = receipt["input_sha256"][key]
+        if (
+            not isinstance(digest, str)
+            or re.fullmatch("[0-9a-f]{64}", digest) is None
+            or hashlib.sha256(read(root, path)).hexdigest() != digest
+        ):
+            raise ValueError("Southern claim input identity differs: " + key)
+    return receipt
+
+
 def admitted_sources(
     root: Path,
     manifest: dict[str, Any],
@@ -127,46 +191,7 @@ def admitted_sources(
         if b"SOUTHERN_CLAIM" in original["presentation/build.py"]:
             raise ValueError("Claim-gated build requires its receipt")
     else:
-        receipt = build["claim_checks"]
-        scientific = [
-            row
-            for row in decks
-            if row["path"] == "presentation/scientific-evidence.pdf"
-        ]
-        if (
-            not isinstance(receipt, dict)
-            or set(receipt)
-            != {
-                "schema_version",
-                "source_revision",
-                "scientific_pdf_sha256",
-                "unit",
-                "denominator",
-                "scope",
-                "rounding",
-                "input_sha256",
-            }
-            or receipt["schema_version"] != "southern-sweden-claim.v1"
-            or receipt["source_revision"] != revision
-            or len(scientific) != 1
-            or receipt["scientific_pdf_sha256"] != scientific[0].get("sha256")
-            or receipt["unit"] != "percentage points"
-            or type(receipt["denominator"]) is not int
-            or receipt["denominator"] != 9
-            or receipt["scope"] != "rounded printed region/taxon labels"
-            or receipt["rounding"] != "nearest hundredth, ties to even"
-            or not isinstance(receipt["input_sha256"], dict)
-            or set(receipt["input_sha256"]) != set(CLAIM_INPUTS)
-        ):
-            raise ValueError("Southern claim receipt differs")
-        for key, path in CLAIM_INPUTS.items():
-            digest = receipt["input_sha256"][key]
-            if (
-                not isinstance(digest, str)
-                or re.fullmatch("[0-9a-f]{64}", digest) is None
-                or hashlib.sha256(read(root, path)).hexdigest() != digest
-            ):
-                raise ValueError("Southern claim input identity differs: " + key)
+        receipt = validate_current_claim(root, manifest, read)
     final_revision = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     final = committed(root, final_revision, paths)
     git(root, "merge-base", "--is-ancestor", revision, "HEAD")

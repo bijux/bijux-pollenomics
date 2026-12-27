@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
 import csv
 from fractions import Fraction
+import hashlib
 import io
 import json
 import os
@@ -39,7 +39,7 @@ FLAGS = (
 SOUTHERN_CLAIM = {
     "labels_sha256": "e7e6f04e4711690421ca4c84af9e1237cbdb3b95554d63a6d81e2a61ff2a3f54",
     "result_sha256": "7205071dc7bd4b7bdf99c77788583bfbb1ab8699546c9f5acd3e6566da4e7e57",
-    "checker_sha256": "466c9a9dc4c080935c913110bb6fea60245f630f3549e60fbccfda0642898d8f",
+    "checker_sha256": "a06814eb2cac1220fa52b39f06db04f64990d30bd35833fc3b924c2be2a0577d",
     "unit": "percentage points",
     "denominator": 9,
     "scope": "rounded printed region/taxon labels",
