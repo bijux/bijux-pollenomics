@@ -172,7 +172,9 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
     if "temporal_semantics" in properties and (
         not isinstance(raw_semantics, dict)
         or any(
-            key in raw_semantics and not isinstance(raw_semantics[key], str)
+            key in raw_semantics
+            and not isinstance(raw_semantics[key], str)
+            and not (key == "refusal_reason_code" and raw_semantics[key] is None)
             for key in (
                 "schema_version",
                 "comparability_posture",
@@ -301,7 +303,9 @@ def _public_export_time_payload(properties: JsonObject) -> dict[str, object]:
     if "temporal_semantics" in properties:
         normalized = normalize_temporal_semantics_payload(supplied)
         if not isinstance(supplied, dict) or any(
-            key in supplied and not isinstance(supplied[key], str)
+            key in supplied
+            and not isinstance(supplied[key], str)
+            and not (key == "refusal_reason_code" and supplied[key] is None)
             for key in (
                 "schema_version",
                 "comparability_posture",

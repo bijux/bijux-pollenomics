@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2356](https://github.com/bijux/bijux-pollenomics/pull/2356) — refused temporal support and missing-text semantics
+
+- Address [#2287](https://github.com/bijux/bijux-pollenomics/issues/2287) by clearing refused analytical windows and dates while retaining explicitly noncomparable source bounds and contextual labels.
+- Align null-text handling and real Neotoma, public serializer, aDNA, navigation and archaeology-sensitivity consumers; retain the documented unchanged-base fixture failures.
+
 ### [#2355](https://github.com/bijux/bijux-pollenomics/pull/2355) — independent latitude-band authority
 
 - Address [#2322](https://github.com/bijux/bijux-pollenomics/issues/2322) by assessing independently qualified coordinates when metadata correspondence fails, while withholding rejected metadata.

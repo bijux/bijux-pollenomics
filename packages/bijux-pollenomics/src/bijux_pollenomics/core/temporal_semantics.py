@@ -217,6 +217,7 @@ class TemporalSemantics:
     normalized_labels: tuple[str, ...] = ()
     uncertainty_notes: tuple[str, ...] = ()
     source_metadata: Mapping[str, object] | None = None
+    noncomparable_source_bounds: Mapping[str, object] | None = None
 
     def as_dict(self) -> dict[str, object]:
         payload: dict[str, object] = {
@@ -241,7 +242,16 @@ class TemporalSemantics:
             "normalized_labels": list(self.normalized_labels),
             "uncertainty_notes": list(self.uncertainty_notes),
         }
-        payload.update(_source_metadata_copy(self.source_metadata, reserved=payload))
+        payload.update(
+            _source_metadata_copy(
+                self.source_metadata,
+                reserved={**payload, "noncomparable_source_bounds": None},
+            )
+        )
+        if self.noncomparable_source_bounds:
+            payload["noncomparable_source_bounds"] = _json_metadata_copy(
+                dict(self.noncomparable_source_bounds), seen=set()
+            )
         return payload
 
 
@@ -270,6 +280,7 @@ def build_temporal_semantics(
     interval = admission.as_tuple()
     resolved_refusal = refusal_reason_code.strip() or admission.refusal_reason_code
     resolved_posture = "refused" if resolved_refusal else comparability_posture
+    source_bounds = _noncomparable_bounds(time_start_bp, time_end_bp, time_mean_bp)
     resolved_mean = None
     resolved_notes = uncertainty_notes
     if (
@@ -298,6 +309,9 @@ def build_temporal_semantics(
                     resolved_mean = None
                     if "mean_outside_interval" not in resolved_notes:
                         resolved_notes = (*resolved_notes, "mean_outside_interval")
+    if resolved_posture == "refused":
+        interval = None
+        resolved_mean = None
     duration_years = None
     if interval is not None:
         duration_years = max(0, interval[1] - interval[0])
@@ -338,6 +352,9 @@ def build_temporal_semantics(
         normalized_labels=_normalize_string_tuple(normalized_labels),
         uncertainty_notes=_normalize_string_tuple(resolved_notes),
         source_metadata=source_metadata,
+        noncomparable_source_bounds=source_bounds
+        if resolved_posture == "refused"
+        else None,
     )
 
 
@@ -404,29 +421,43 @@ def normalize_temporal_semantics_payload(value: object) -> dict[str, object]:
         return {}
     payload: dict[str, object] = {
         "schema_version": "temporal-semantics.v1",
-        "source_family": str(value.get("source_family", "")).strip(),
-        "evidence_class": str(value.get("evidence_class", "")).strip(),
-        "precision_posture": str(value.get("precision_posture", "")).strip(),
-        "comparability_posture": str(value.get("comparability_posture", "")).strip(),
-        "summary_label": str(value.get("summary_label", "")).strip(),
-        "temporal_window_key": str(value.get("temporal_window_key", "")).strip(),
-        "temporal_window_label": str(value.get("temporal_window_label", "")).strip(),
+        "source_family": _optional_text(value.get("source_family")),
+        "evidence_class": _optional_text(value.get("evidence_class")),
+        "precision_posture": _optional_text(value.get("precision_posture")),
+        "comparability_posture": _optional_text(value.get("comparability_posture"))
+        or "unresolved",
+        "summary_label": _optional_text(value.get("summary_label")),
+        "temporal_window_key": _optional_text(value.get("temporal_window_key")),
+        "temporal_window_label": _optional_text(value.get("temporal_window_label")),
         "time_start_bp": value.get("time_start_bp"),
         "time_end_bp": value.get("time_end_bp"),
         "time_mean_bp": value.get("time_mean_bp"),
         "duration_years": value.get("duration_years"),
-        "comparison_note": str(value.get("comparison_note", "")).strip(),
-        "refusal_reason_code": str(value.get("refusal_reason_code", "")).strip(),
-        "provenance_path": str(value.get("provenance_path", "")).strip(),
-        "provenance_locator": str(value.get("provenance_locator", "")).strip(),
-        "provenance_excerpt": str(value.get("provenance_excerpt", "")).strip(),
+        "comparison_note": _optional_text(value.get("comparison_note")),
+        "refusal_reason_code": _optional_text(value.get("refusal_reason_code")),
+        "provenance_path": _optional_text(value.get("provenance_path")),
+        "provenance_locator": _optional_text(value.get("provenance_locator")),
+        "provenance_excerpt": _optional_text(value.get("provenance_excerpt")),
         "original_labels": _normalize_string_list(value.get("original_labels")),
         "normalized_labels": _normalize_string_list(value.get("normalized_labels")),
         "uncertainty_notes": _normalize_string_list(value.get("uncertainty_notes")),
     }
     extensions = {key: item for key, item in value.items() if key not in payload}
     payload.update(_source_metadata_copy(extensions, reserved=payload))
+    if any(
+        value.get(key) is not None and not isinstance(value.get(key), str)
+        for key in ("comparability_posture", "refusal_reason_code")
+    ):
+        payload["comparability_posture"] = "refused"
+        payload["refusal_reason_code"] = "malformed_temporal_semantics"
     if value.get("schema_version", "temporal-semantics.v1") != "temporal-semantics.v1":
+        source_bounds = _noncomparable_bounds(
+            value.get("time_start_bp"),
+            value.get("time_end_bp"),
+            value.get("time_mean_bp"),
+        )
+        if source_bounds and "noncomparable_source_bounds" not in payload:
+            payload["noncomparable_source_bounds"] = source_bounds
         payload["schema_version"] = _json_metadata_copy(
             value["schema_version"], seen=set()
         )
@@ -468,12 +499,19 @@ def normalize_temporal_semantics_payload(value: object) -> dict[str, object]:
             mean = mean_bp_year_from_interval(interval)
     if source_refusal:
         payload["comparability_posture"] = "refused"
-        mean = None
     elif inferred_refusal:
         payload["comparability_posture"] = "refused"
         payload["refusal_reason_code"] = inferred_refusal
         if inferred_refusal not in notes:
             notes.append(inferred_refusal)
+    if payload["comparability_posture"] == "refused":
+        source_bounds = _noncomparable_bounds(
+            value.get("time_start_bp"),
+            value.get("time_end_bp"),
+            value.get("time_mean_bp"),
+        )
+        if source_bounds and "noncomparable_source_bounds" not in payload:
+            payload["noncomparable_source_bounds"] = source_bounds
         interval = None
         mean = None
     normalized_start = interval[0] if interval is not None else None
@@ -503,10 +541,31 @@ def _normalize_string_list(values: object) -> list[str]:
         return []
     normalized: list[str] = []
     for value in values:
-        text = str(value).strip()
+        text = _optional_text(value)
         if text and text not in normalized:
             normalized.append(text)
     return normalized
+
+
+def _optional_text(value: object) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _noncomparable_bounds(
+    start: object, end: object, mean: object
+) -> dict[str, object]:
+    """Retain representable source assertions separately from admitted time."""
+    result: dict[str, object] = {}
+    for key, value in (
+        ("time_start_bp", start),
+        ("time_end_bp", end),
+        ("time_mean_bp", mean),
+    ):
+        if isinstance(value, (str, int, float)) and not (
+            isinstance(value, float) and not isfinite(value)
+        ):
+            result[key] = value
+    return result
 
 
 def _as_optional_int(value: object) -> int | None:

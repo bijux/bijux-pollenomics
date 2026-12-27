@@ -44,6 +44,21 @@ from ...rendering.test_sample_chronology_exports import _source_sample
 from .support import _browser, _collection, _record
 
 
+def test_public_serializer_allows_null_optional_refusal_text() -> None:
+    record = _record()
+    semantics = {
+        "comparability_posture": "numeric_interval",
+        "time_start_bp": 0,
+        "time_end_bp": 0,
+        "time_mean_bp": 0,
+        "refusal_reason_code": None,
+    }
+    record["temporal_semantics"] = semantics
+    result = feature_time_payload(record)
+    assert result["temporal_window_key"] == "recent_historical"
+    assert result["temporal_comparability_posture"] == "numeric_interval"
+
+
 @pytest.mark.parametrize("where", ["collection", "feature", "properties"])
 def test_geojson_wrapper_version_conflict_is_refused_before_mapping(where: str) -> None:
     sample = _source_sample(0, 0)

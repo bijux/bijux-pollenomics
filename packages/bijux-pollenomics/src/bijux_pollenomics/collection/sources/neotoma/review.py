@@ -51,7 +51,7 @@ def build_neotoma_temporal_review(
         if record is not None and isinstance(record.temporal_semantics, dict):
             semantics = record.temporal_semantics
         projected = record is not None
-        posture = str(semantics.get("comparability_posture", "")).strip()
+        posture = _review_text(semantics.get("comparability_posture"))
         if projected:
             posture = posture or "unresolved"
             posture_counts[posture] = posture_counts.get(posture, 0) + 1
@@ -65,7 +65,7 @@ def build_neotoma_temporal_review(
         review_rows.append(
             {
                 "site_id": site_id,
-                "site_name": str(row.get("sitename", "")).strip(),
+                "site_name": _review_text(row.get("sitename")),
                 "country": str(
                     record.country if record is not None else "UNASSIGNED"
                 ).strip(),
@@ -78,10 +78,10 @@ def build_neotoma_temporal_review(
                     "" if projected else "country_assignment_not_accepted"
                 ),
                 "comparability_posture": posture,
-                "temporal_window_label": str(
-                    semantics.get("temporal_window_label", "")
-                ).strip(),
-                "summary_label": str(semantics.get("summary_label", "")).strip(),
+                "temporal_window_label": _review_text(
+                    semantics.get("temporal_window_label")
+                ),
+                "summary_label": _review_text(semantics.get("summary_label")),
                 "dataset_count": _review_count(
                     row.get("dataset_count"), field="dataset_count"
                 ),
@@ -101,21 +101,21 @@ def build_neotoma_temporal_review(
                 ),
                 "all_age_range_count": len(age_ranges),
                 "source_bp_labelled_age_range_units": [
-                    str(age_range.get("units", "")).strip()
+                    _review_text(age_range.get("units"))
                     for age_range in source_bp_ranges
-                    if str(age_range.get("units", "")).strip()
+                    if _review_text(age_range.get("units"))
                 ],
                 "calendar_comparable_bp_system_age_range_units": [
-                    str(age_range.get("units", "")).strip()
+                    _review_text(age_range.get("units"))
                     for age_range in calendar_comparable_ranges
-                    if str(age_range.get("units", "")).strip()
+                    if _review_text(age_range.get("units"))
                 ],
                 "all_age_range_units": [
-                    str(age_range.get("units", "")).strip()
+                    _review_text(age_range.get("units"))
                     for age_range in age_ranges
-                    if str(age_range.get("units", "")).strip()
+                    if _review_text(age_range.get("units"))
                 ],
-                "comparison_note": str(semantics.get("comparison_note", "")).strip(),
+                "comparison_note": _review_text(semantics.get("comparison_note")),
             }
         )
     review_rows.sort(
@@ -429,6 +429,10 @@ def _coverage_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
     }
 
 
+def _review_text(value: object) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
 def _age_ranges(row: dict[str, object]) -> list[dict[str, object]]:
     age_ranges = row.get("age_ranges")
     if not isinstance(age_ranges, list):
@@ -442,7 +446,7 @@ def _source_bp_labelled_age_ranges(
     return [
         age_range
         for age_range in _age_ranges(row)
-        if "bp" in str(age_range.get("units", "")).strip().casefold()
+        if "bp" in _review_text(age_range.get("units")).casefold()
     ]
 
 
@@ -452,7 +456,7 @@ def _calendar_comparable_bp_system_age_ranges(
     return [
         age_range
         for age_range in _age_ranges(row)
-        if neotoma_age_range_units_supported(str(age_range.get("units", "")).strip())
+        if neotoma_age_range_units_supported(_review_text(age_range.get("units")))
     ]
 
 

@@ -158,10 +158,18 @@ def _build_point_feature(
         "popup_rows": [item for item in popup_rows if item["value"]],
         "source_url": row.paper_url,
         "media_links": [],
-        "time_start_bp": row.chronology.time_start_bp,
-        "time_end_bp": row.chronology.time_end_bp,
-        "time_mean_bp": row.chronology.time_mean_bp,
-        "time_year_bp": row.chronology.time_mean_bp,
+        "time_start_bp": None
+        if temporal_semantics["comparability_posture"] == "refused"
+        else row.chronology.time_start_bp,
+        "time_end_bp": None
+        if temporal_semantics["comparability_posture"] == "refused"
+        else row.chronology.time_end_bp,
+        "time_mean_bp": None
+        if temporal_semantics["comparability_posture"] == "refused"
+        else row.chronology.time_mean_bp,
+        "time_year_bp": None
+        if temporal_semantics["comparability_posture"] == "refused"
+        else row.chronology.time_mean_bp,
         "time_label": row.chronology.original_text,
     }
 
