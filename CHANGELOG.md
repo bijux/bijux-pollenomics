@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2359](https://github.com/bijux/bijux-pollenomics/pull/2359) — paired retained archive identities
+
+- Address [#2325](https://github.com/bijux/bijux-pollenomics/issues/2325) by rejecting retained collection-unit claims without their site owner and requiring complete registered site/unit pairs.
+- Preserve both-missing identities, unknown gains and source-bound CSV/SVG output; the retained eight-lead report remains unchanged.
+
 ### [#2358](https://github.com/bijux/bijux-pollenomics/pull/2358) — source-specific historical count authority
 
 - Address [#2320](https://github.com/bijux/bijux-pollenomics/issues/2320) by separating current correspondence from independently qualified historical counts and retaining exact source and native-owner identities.
