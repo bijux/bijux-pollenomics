@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2290,
-  "paths_sha256": "841f93bbc1ffa29bb74eeca9666bf59cb518e55f48e609d56745adcc306759d9",
+  "path_count": 2291,
+  "paths_sha256": "2d698e3267428283cfce766e5bc78f9bbf252b5f338407e2bf49d03aecdbb7f5",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53475,6 +53475,28 @@
       "producer_paths": [],
       "producer_inputs": [],
       "verification": "Maintain the source-qualified laboratory evidence account against separately assessed private source use. Distinguish source notes and conditional model witnesses from independent laboratory verification, taxonomy admission and public-release permission."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-local-operator-comparison/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/comparison.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/consumer.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/contract.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/r_reference.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/reference.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/source.py"
+      ],
+      "producer_inputs": [
+        "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json",
+        "docs/report/pollen-reconstruction/swedish-conditional-love/report.json",
+        "packages/bijux-pollenomics-lra/vendor/disqover_0.9.14.tar.gz",
+        "reports/science/pollen-reconstruction/swedish-local-operator-comparison/protocol.json"
+      ],
+      "verification": "Maintain the source-authorized private comparison and its upstream R equation replay with source-point versus comparable-age, shared-ancestry, attribution, clipping and field-validation limits explicit."
     }
   ]
 }

@@ -122,6 +122,17 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
     assert {a.request.purpose for a in joint[1].authorities} == {
         "swedish-recent-age-cereal-review"
     }
+    local, local_refusals = module.materialize_public_chronology(
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        **args,
+        purpose="swedish-local-operator-comparison",
+    )
+    assert not local_refusals
+    assert {a.request.purpose for a in local[1].authorities} == {
+        "swedish-local-operator-comparison"
+    }
+    assert "excluded-coordinates" not in str(local[1].value)
     assert ("chronology", "derivative") in {
         (a.request.data_class, a.request.use) for a in joint[1].authorities
     }
