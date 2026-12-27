@@ -3,16 +3,32 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from fractions import Fraction
 import hashlib
+import inspect
 import json
 import math
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
+    NeotomaEvidence,
+    read_neotoma_evidence,
+)
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    DecisionVerifier,
+)
+from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefusal
+from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
+    require_absent_artifact_output,
+)
 from bijux_pollenomics_lra.reconstruction import analytical, composition
 
-from . import consumer, contract, reference
+from . import consumer, contract, reference, source
 
 OWNERS = {
     "contract": (
@@ -22,6 +38,10 @@ OWNERS = {
     "reference": (
         reference,
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/reference.py",
+    ),
+    "source": (
+        source,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/source.py",
     ),
     "consumer": (
         consumer,
@@ -39,6 +59,16 @@ OWNERS = {
 
 
 def _owner_pins(root: Path) -> dict[str, str]:
+    if any(
+        inspect.getmodule(function) is not module
+        for function, module in (
+            (source.capture_case, source),
+            (contract.read_contract, contract),
+            (consumer.execute, consumer),
+            (reference.solve, reference),
+        )
+    ):
+        raise ValueError("Loaded comparison callable owner differs")
     own = (
         root
         / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/comparison.py"
@@ -109,10 +139,41 @@ def compare_case(data: dict[str, Any], ratio: str) -> dict[str, object]:
     }
 
 
-def build(repository: Path) -> dict[str, Any]:
-    """Build one deterministic result under exact source and code identities."""
+def build(
+    repository: Path,
+    *,
+    evidence: NeotomaEvidence | None = None,
+    policy: Path | None = None,
+    capture_receipt: Path | None = None,
+    trusted_capture_sha256: str | None = None,
+    public_responses: Path | None = None,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    reviewer_context: Mapping[str, str] | None = None,
+    verify_reviewer: DecisionVerifier | None = None,
+) -> dict[str, Any]:
+    """Build the conditional comparison only after source-use authorization."""
+    if (
+        evidence is None
+        or policy is None
+        or capture_receipt is None
+        or trusted_capture_sha256 is None
+        or public_responses is None
+    ):
+        raise SourceUseRefusal(
+            "Local comparison requires source-qualified count and chronology authority"
+        )
     root = repository.resolve()
     before = _owner_pins(root)
+    authority = source.capture_case(
+        evidence,
+        policy=policy,
+        capture_receipt=capture_receipt,
+        trusted_capture_sha256=trusted_capture_sha256,
+        public_responses=public_responses,
+        reviewer_records=reviewer_records,
+        reviewer_context=reviewer_context,
+        verify_reviewer=verify_reviewer,
+    )
     data = contract.read_contract(root)
     cases = {row["name"]: compare_case(data, row["ratio"]) for row in data["cases"]}
     if _owner_pins(root) != before or contract.read_contract(root) != data:
@@ -126,11 +187,20 @@ def build(repository: Path) -> dict[str, Any]:
         "comparison_contract": data["comparison"],
         "owner_sha256": before,
         "cases": cases,
+        "source_rosters": authority.value,
+        "source_authority": {
+            "plan": asdict(authority.plan),
+            "authorities": [asdict(item) for item in authority.authorities],
+            "scope": "Private count and chronology derivative; attribution required, no public release or scientific admission.",
+            "reviewer_decisions_supplied": len(reviewer_records),
+            "reviewer_verifier_supplied": verify_reviewer is not None,
+        },
         "disqover_assessment": "The source-compatible LOVEoptim and LOVEr wrappers can select GPM or LSM, but their matched ring and input transport for this affine source case is not established; no direct R comparison is claimed.",
         "limitations": [
             "Prior source outcomes were already exposed; no independent human or field blinding is claimed",
             "The exact solver independently implements an affine equation already published in the source account; both paths share response factors and conditioning policy, so this is not independent transport or vegetation evidence",
-            "Permission for reuse of historical source-copy material has not been established by the source account",
+            "The three source editions have current-public correspondence and a scoped internal licence; this does not authenticate historical acquisition or permit public release",
+            "The frozen 23013 point-only roster contains two points refused by the current negative-bound policy; the comparable roster is a separate unevaluated scenario",
             "Projected cover is an algorithmic clip-and-renormalize result, not proof of a feasible signed solution",
             "Betula and Poaceae are a conditional incomplete panel, not an open-land or cereal reconstruction",
             "Source chronology bounds, basin geometry, terrestrial mask and regional representativeness remain unqualified",
@@ -142,16 +212,42 @@ def main() -> None:
     """Write a reproducible comparison into a new repository path."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    for name in (
+        "output",
+        "raw-root",
+        "normalized-root",
+        "policy",
+        "capture-receipt",
+        "public-responses",
+    ):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--trusted-capture-sha256", required=True)
     args = parser.parse_args()
-    root, output = args.repository.resolve(), args.output.resolve()
-    if not output.is_relative_to(root) or output.exists():
-        raise ValueError("Output must be a new path within the repository")
-    data = build(root)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("x", encoding="utf-8") as stream:
-        json.dump(data, stream, indent=2, sort_keys=True, allow_nan=False)
-        stream.write("\n")
+    root = args.repository.resolve(strict=True)
+    output = require_absent_artifact_output(root, args.output)
+    parent = output.parent.stat(follow_symlinks=False)
+    evidence = read_neotoma_evidence(args.raw_root, args.normalized_root)
+    data = build(
+        root,
+        evidence=evidence,
+        policy=args.policy,
+        capture_receipt=args.capture_receipt,
+        trusted_capture_sha256=args.trusted_capture_sha256,
+        public_responses=args.public_responses,
+    )
+    raw = (json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+    with OwnedTreeWriter(
+        output,
+        max_bytes=len(raw),
+        max_files=1,
+        private=True,
+        expected_parent=(parent.st_dev, parent.st_ino),
+    ) as writer:
+        writer.write_bytes("comparison.json", raw)
+        if _owner_pins(root) != data["owner_sha256"]:
+            raise ValueError("Comparison source changed during publication")
+        evidence.assert_unchanged()
+        writer.validate_publication_attachment(output)
 
 
 if __name__ == "__main__":

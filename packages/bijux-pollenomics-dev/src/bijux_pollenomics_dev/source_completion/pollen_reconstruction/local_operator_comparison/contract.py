@@ -5,13 +5,16 @@ from __future__ import annotations
 from fractions import Fraction
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
+
+from bijux_pollenomics.core.filesystem import read_regular_file
 
 PROTOCOL = Path(
     "reports/science/pollen-reconstruction/swedish-local-operator-comparison/protocol.json"
 )
-PROTOCOL_SHA256 = "da7c487a345e78b3d634f3d20b43d0b4b779067a1d4394ed3cfb282dc0a85e4c"
+PROTOCOL_SHA256 = "e151c18a6f8b2826a5bad880cc2737ede338bc780222e37edb6aa217f4342bdc"
 
 
 def read_contract(root: Path) -> dict[str, Any]:
@@ -19,20 +22,18 @@ def read_contract(root: Path) -> dict[str, Any]:
     path = root / PROTOCOL
     if path.is_symlink() or not path.is_file():
         raise ValueError("The comparison protocol is unavailable")
-    payload = path.read_bytes()
+    payload = read_regular_file(path, max_bytes=4 * 1024 * 1024)
     if hashlib.sha256(payload).hexdigest() != PROTOCOL_SHA256:
         raise ValueError("The frozen comparison protocol differs")
     data: dict[str, Any] = json.loads(payload)
+    sources = {}
     for name in ("identifiability", "source_report"):
         source = root / data["source"][name + "_path"]
-        if (
-            source.is_symlink()
-            or not source.is_file()
-            or hashlib.sha256(source.read_bytes()).hexdigest()
-            != data["source"][name + "_sha256"]
-        ):
+        raw = read_regular_file(source, max_bytes=16 * 1024 * 1024)
+        if hashlib.sha256(raw).hexdigest() != data["source"][name + "_sha256"]:
             raise ValueError("The retained source identity differs")
-    captured = json.loads((root / data["source"]["identifiability_path"]).read_bytes())
+        sources[name] = raw
+    captured = json.loads(sources["identifiability"])
     support, family, physical = (
         captured["support"],
         captured["conditional_family"],
@@ -68,6 +69,28 @@ def read_contract(root: Path) -> dict[str, Any]:
         data["response"]["local_response"],
         data["response"]["unit_background"],
     )
+    counts = data["target"]["raw_local_panel_counts"]
+    fractions = data["response"]["pollen_fraction"]
+    if (
+        not isinstance(fractions, list)
+        or len(fractions) != len(counts)
+        or any(
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or abs(value - count / sum(counts)) > 1e-15
+            for value, count in zip(fractions, counts, strict=True)
+        )
+    ):
+        raise ValueError("Recorded pollen fractions differ from the source denominator")
+    if read_regular_file(path, max_bytes=4 * 1024 * 1024) != payload or any(
+        read_regular_file(
+            root / data["source"][name + "_path"], max_bytes=16 * 1024 * 1024
+        )
+        != raw
+        for name, raw in sources.items()
+    ):
+        raise ValueError("Comparison inputs changed during qualification")
     return data
 
 

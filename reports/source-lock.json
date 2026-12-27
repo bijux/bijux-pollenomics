@@ -1518,7 +1518,7 @@
     "reports/science/swedish-landscape-history/component-change/precision.json": "a1744f57aaae21812c09c4f7b8d1073d5d9eadc4ea029be52acaf2dac8efaa87",
     "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
     "reports/science/swedish-landscape-results/precision-inventory.json": "d5872f060387e433fbb18e15bb920e0f9aa2d7b88d4d5dd8b1c07390a7d25b55",
-    "reports/science/pollen-reconstruction/swedish-local-operator-comparison/protocol.json": "da7c487a345e78b3d634f3d20b43d0b4b779067a1d4394ed3cfb282dc0a85e4c"
+    "reports/science/pollen-reconstruction/swedish-local-operator-comparison/protocol.json": "e151c18a6f8b2826a5bad880cc2737ede338bc780222e37edb6aa217f4342bdc"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",

@@ -15,6 +15,7 @@
     "reference_protocol": "inputs and both implementations frozen before executing the comparison; source scenario and earlier outcomes already exposed; this is not independent human blinding",
     "relative_tolerance": 1e-12,
     "signed_cover": "unclipped analytical vector; feasibility assessed separately",
+    "source_roster": "previously exposed point-only case; not a currently comparable-age or admitted cohort",
     "transport": "source-compatible GPM only; no LSM equivalence asserted"
   },
   "response": {
@@ -49,7 +50,7 @@
     "source_report_sha256": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60"
   },
   "target": {
-    "age_bounds": "not_reported",
+    "age_bounds": "point-only historical roster includes two dataset 23013 samples with negative younger bounds; current comparable-age policy refuses those two",
     "chronology": 38422,
     "collection": 39241,
     "dataset": 54001,

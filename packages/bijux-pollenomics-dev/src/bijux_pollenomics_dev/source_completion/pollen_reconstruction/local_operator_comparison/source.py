@@ -46,6 +46,9 @@ DATASETS = (23013, 53999, 54001)
 MODELS = {23013: 13366, 53999: 38421, 54001: 38422}
 OWNERS = {23013: (3204, 16622), 53999: (28871, 39240), 54001: (28872, 39241)}
 TAXON_IDS = {"Betula": 29, "Poaceae": 417}
+SOURCE_SNAPSHOT = (
+    "sha256:b2bcb99157e10b0c9f13c228acc12eabcb39d96a1f39c86ec25e34aacd78c791"
+)
 EXPECTED = {
     23013: (9, 434, 957),
     53999: (15, 673, 4625),
@@ -220,6 +223,8 @@ def capture_case(
     The result is private, attribution is required, and no scientific age or
     vegetation-cover admission follows from the use grant.
     """
+    if evidence.manifest().get("source_snapshot_id") != SOURCE_SNAPSHOT:
+        raise ValueError("The frozen conditional source snapshot differs")
     paths = (
         policy,
         capture_receipt,

@@ -153,6 +153,7 @@ def test_foreign_model_owner_and_age_type_refused() -> None:
 def test_denied_source_cannot_reach_chronology_or_joint_computation(
     tmp_path: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from types import SimpleNamespace
     from typing import cast
 
     from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
@@ -178,7 +179,12 @@ def test_denied_source_cannot_reach_chronology_or_joint_computation(
     monkeypatch.setattr(source, "materialize_public_chronology", unexpected)
     with pytest.raises(SourceUseRefusal, match="counts were refused"):
         source.capture_case(
-            cast(NeotomaEvidence, object()),
+            cast(
+                NeotomaEvidence,
+                SimpleNamespace(
+                    manifest=lambda: {"source_snapshot_id": source.SOURCE_SNAPSHOT}
+                ),
+            ),
             policy=tmp_path / "policy",
             capture_receipt=tmp_path / "receipt",
             trusted_capture_sha256="0" * 64,
@@ -197,3 +203,35 @@ def test_same_label_with_foreign_native_concept_is_refused(
     counts[23013][1][0][field] = bad
     with pytest.raises(ValueError, match="unsupported units or value"):
         summarize_rosters(counts, chronology)
+
+
+def test_foreign_source_snapshot_refused_before_authority_reads(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+    from typing import cast
+
+    from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
+        NeotomaEvidence,
+    )
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.local_operator_comparison import (
+        source,
+    )
+
+    def unexpected(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("foreign snapshot opened authority inputs")
+
+    monkeypatch.setattr(source, "read_regular_file", unexpected)
+    with pytest.raises(ValueError, match="source snapshot differs"):
+        source.capture_case(
+            cast(
+                NeotomaEvidence,
+                SimpleNamespace(
+                    manifest=lambda: {"source_snapshot_id": "sha256:" + "0" * 64}
+                ),
+            ),
+            policy=tmp_path / "policy",
+            capture_receipt=tmp_path / "receipt",
+            trusted_capture_sha256="0" * 64,
+            public_responses=tmp_path,
+        )
