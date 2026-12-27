@@ -26,7 +26,7 @@ Set `CHECKER` to the executable's absolute path. The producer refuses an existin
 
 **Unsupported claim.** This correspondence does not recover the historical transformation, authenticate its script or establish ecological group meanings.
 
-**Actual verification performed.** Integer witnesses and the Lean checker establish the represented finite grouping claim; printed squared errors are compared with grouped values under the stated tolerance.
+**Actual verification performed.** Integer witnesses and the Lean checker establish the represented finite grouping claim; squared printed standard errors are compared with grouped values under the stated tolerance.
 
 **Remaining input or review.** Historical transformation and source scientific definitions remain unverified. Resolver: source and domain reviewers. Reopen when: original methods or independently qualified evidence are available.
 
