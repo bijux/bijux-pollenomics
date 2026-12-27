@@ -11,6 +11,7 @@ import pytest
 from bijux_pollenomics.provenance import (
     ReleaseEvidenceError,
     derive_release_evidence_request,
+    validate_release_evidence_manifest,
     write_release_evidence_request,
 )
 from bijux_pollenomics.provenance import request as request_module
@@ -160,3 +161,36 @@ def test_exact_request_validation_rejects_hand_authored_change(tmp_path: Path) -
 
     with pytest.raises(ReleaseEvidenceError, match="differs from current"):
         request_module.validate_release_evidence_request(tmp_path, request)
+
+
+@pytest.mark.parametrize("field", ["dirty_integer", "dirty_float", "required"])
+def test_derived_request_validation_preserves_primitive_kinds(
+    tmp_path: Path, field: str
+) -> None:
+    _inputs(tmp_path)
+    request = derive_release_evidence_request(tmp_path)
+    if field.startswith("dirty_"):
+        original = cast(bool, request["dirty"])
+        request["dirty"] = (
+            int(original) if field.endswith("integer") else float(original)
+        )
+    else:
+        gates = cast(list[dict[str, object]], request["gates"])
+        gates[0][field] = int(cast(bool, gates[0][field]))
+    with pytest.raises(ReleaseEvidenceError):
+        _write_request_document(tmp_path, request)
+    assert not (tmp_path / "artifacts/release/generated.json").exists()
+    with pytest.raises(ReleaseEvidenceError, match="differs from current"):
+        request_module.validate_release_evidence_request(tmp_path, request)
+
+
+def test_exact_derived_request_passes_writer_and_independent_manifest_readback(
+    tmp_path: Path,
+) -> None:
+    _inputs(tmp_path)
+    request = derive_release_evidence_request(tmp_path)
+    request_module.validate_release_evidence_request(tmp_path, request)
+    written = _write_request_document(tmp_path, request)
+    reopened = json.loads((tmp_path / "artifacts/release/generated.json").read_bytes())
+    validate_release_evidence_manifest(tmp_path, reopened)
+    assert reopened == written

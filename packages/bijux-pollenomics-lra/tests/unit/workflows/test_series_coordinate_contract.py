@@ -180,9 +180,9 @@ def test_written_series_binds_declared_contract_to_content_identity(
         manifest["parameters"]["series_coordinate_contract"]["decision_id"]
         == "decision-1"
     )
-    result.manifest.parameters["series_coordinate_contract"]["decision_id"] = (
-        "different"
-    )
+    parameters = result.manifest.as_dict()["parameters"]
+    parameters["series_coordinate_contract"]["decision_id"] = "different"
+    result.manifest = replace(result.manifest, parameters=parameters)
     refused = tmp_path / "changed"
     with pytest.raises(ValueError, match="series computation content"):
         result.write(refused)

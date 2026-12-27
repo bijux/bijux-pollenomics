@@ -13,6 +13,8 @@ import platform
 from typing import Any
 
 from bijux_pollenomics_lra.provenance.identity import _canonical, sha256_object
+from bijux_pollenomics_lra.provenance.parameter_contract import capture_parameters
+from bijux_pollenomics_lra.provenance.snapshot import snapshot_mapping
 from bijux_pollenomics_lra.provenance.typed_identity import (
     TYPED_IDENTITY_VERSION,
     TypedIdentityError,
@@ -28,6 +30,7 @@ from bijux_pollenomics_lra.version import (
 )
 
 SEED_CONTRACT = "numpy-entropy-snapshot-v1"
+ManifestSeed = int | list[int | str] | tuple[int | str, ...] | None
 
 
 @lru_cache(maxsize=3)
@@ -47,7 +50,7 @@ class RunManifest:
     parameters: Mapping[str, Any]
     inputs: Mapping[str, str]
     stochastic: bool
-    seed: int | None
+    seed: ManifestSeed
     compatibility_mode: str = COMPATIBILITY_MODE
     package: str = "bijux-pollenomics-lra"
     package_version: str = __version__
@@ -66,6 +69,25 @@ class RunManifest:
             "platform": platform.platform(),
         }
     )
+
+    def __post_init__(self) -> None:
+        """Capture metadata independently of caller and returned containers."""
+        object.__setattr__(self, "parameters", capture_parameters(self.parameters))
+        if type(self.stochastic) is not bool:
+            raise TypeError("Manifest stochastic declaration must be Boolean")
+        seed = _canonical(self.seed)
+        # Existing configurations admit scalar and sequence entropy. Retain
+        # their legacy JSON value while detaching a sequence from its caller.
+        object.__setattr__(
+            self, "seed", tuple(seed) if isinstance(seed, list) else seed
+        )
+        for name in ("parameters", "inputs", "runtime"):
+            value = getattr(self, name)
+            if not isinstance(value, Mapping) or any(
+                type(key) is not str for key in value
+            ):
+                raise TypeError(f"Manifest {name} requires string mapping keys")
+            object.__setattr__(self, name, snapshot_mapping(_canonical(value)))
 
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible manifest."""
@@ -98,14 +120,23 @@ def build_manifest(
     inputs: Mapping[str, Any],
     *,
     stochastic: bool,
-    seed: int | None,
+    seed: ManifestSeed,
     seed_contract: str | None = None,
 ) -> RunManifest:
-    """Build a manifest with canonical hashes for each named input."""
-    manifest_parameters = _canonical(parameters)
+    """Build immutable provenance with finite, string-keyed parameters.
+
+    Legacy input identities retain their existing encoding. Generated metadata
+    names are reserved even when their corresponding optional input is absent.
+    """
+    manifest_parameters = capture_parameters(parameters)
+    if type(stochastic) is not bool:
+        raise TypeError("Manifest stochastic declaration must be Boolean")
+    for reserved in ("typed_input_identity", "seed_contract"):
+        if reserved in manifest_parameters:
+            raise ValueError(f"{reserved} is reserved for manifest generation")
+    if any(type(name) is not str for name in inputs):
+        raise TypeError("Manifest input names must be strings")
     if inputs:
-        if "typed_input_identity" in manifest_parameters:
-            raise ValueError("typed_input_identity is reserved for manifest generation")
         digests: dict[str, str] = {}
         refusals: dict[str, str] = {}
         for name, value in inputs.items():
@@ -119,13 +150,13 @@ def build_manifest(
             "refusals": refusals,
         }
     if seed_contract is not None:
-        if "seed_contract" in manifest_parameters:
-            raise ValueError("seed_contract must be supplied only once")
+        if type(seed_contract) is not str:
+            raise TypeError("Manifest seed contract must be a string")
         manifest_parameters["seed_contract"] = seed_contract
     return RunManifest(
         algorithm=algorithm,
         parameters=manifest_parameters,
         inputs={name: sha256_object(value) for name, value in inputs.items()},
-        stochastic=bool(stochastic),
+        stochastic=stochastic,
         seed=_canonical(seed),
     )

@@ -89,7 +89,8 @@ def test_snapshot_is_used_for_calculation_and_manifest_after_caller_mutation(
     )
     pd.testing.assert_frame_equal(actual.table, expected_table)
     assert actual.manifest.inputs == prior_hashes
-    assert cast(Any, actual.manifest.seed) == [42]
+    assert cast(Any, actual.manifest.seed) == (42,)
+    assert actual.manifest.as_dict()["seed"] == [42]
 
 
 def test_snapshot_refuses_mutable_custom_label_but_default_keeps_support() -> None:
@@ -122,7 +123,8 @@ def test_snapshot_preserves_stochastic_result_and_legacy_input_hashes() -> None:
     assert first.manifest.inputs == second.manifest.inputs
     assert "input_ownership" not in first.manifest.parameters
     assert second.manifest.parameters["input_ownership"] == "snapshot"
-    assert cast(Any, first.manifest.seed) == cast(Any, second.manifest.seed) == [42]
+    assert cast(Any, first.manifest.seed) == cast(Any, second.manifest.seed) == (42,)
+    assert first.manifest.as_dict()["seed"] == second.manifest.as_dict()["seed"] == [42]
 
 
 @pytest.mark.parametrize(

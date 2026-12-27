@@ -68,7 +68,9 @@ def test_changed_result_content_refuses_before_writing(
     elif field == "diagnostics":
         result.diagnostics.append({"status": "changed"})
     else:
-        result.manifest.parameters["mutated"] = True
+        result.manifest = replace(
+            result.manifest, parameters={**result.manifest.parameters, "mutated": True}
+        )
     destination = tmp_path / field
     with pytest.raises(ValueError):
         result.write(destination)

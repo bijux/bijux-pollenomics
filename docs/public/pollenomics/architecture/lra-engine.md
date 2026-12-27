@@ -1260,6 +1260,32 @@ is an empirical accuracy claim.
 
 ## Computation-content identity
 
+Run manifests capture parameters, input identities and runtime metadata as
+immutable snapshots. Nested values returned through a manifest mapping are
+independent copies; `as_dict()` and `scientific_identity()` also return fresh
+ordinary containers. Sequence seed entropy is retained as an immutable tuple
+and exported in its historical JSON array form. To deliberately change a
+manifest, construct a replacement; a replacement does not inherit a result's
+valid computation seal.
+
+The manifest builder's parameter domain is `finite-string-keyed-json-v1`:
+recursively string-keyed mappings, lists or tuples, finite Python numbers,
+Booleans, UTF-8 strings and null. Supported NumPy scalars use their Python values;
+scientific arrays belong to the separately typed input inventory. Non-string
+keys, nonfinite parameter numbers, cyclic containers and object-representation
+fallbacks are refused before legacy conversion. Lists and tuples retain the
+same declared sequence meaning. The builder captures the validated mapping
+view once; hidden dataclass fields and later changes to a caller's mapping
+cannot replace that declaration during serialization. It always reserves
+`typed_input_identity` and `seed_contract`, including when their optional
+generation inputs are absent, and requires a Boolean stochastic declaration.
+
+These admission and snapshot rules preserve the existing encoding of supported
+manifest values and the separate typed scientific-input version. Historical
+saved receipts keep their recorded identities. The legacy canonical serializer
+is not a general type-preserving representation or a source-authentication
+mechanism; it remains available for compatibility.
+
 When their content is supported, results from `run_reveals`, `run_love`,
 `run_lra` and `run_lra_series` carry a versioned identity captured from their
 computed content and scientific manifests before the result is returned.

@@ -1,6 +1,5 @@
 """Paired serialization binds retained regional draws to the LOVE handoff."""
 
-from copy import deepcopy
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -157,7 +156,7 @@ def test_writer_uses_verified_snapshot_if_source_changes_during_save(
 
 def test_typed_handoff_identity_is_also_required(tmp_path: Path) -> None:
     result = _result()
-    params = deepcopy(result.local.manifest.parameters)
+    params = result.local.manifest.as_dict()["parameters"]
     params["typed_input_identity"]["digests"]["regional_cover_draws"] = "0" * 64
     result.local.manifest = replace(result.local.manifest, parameters=params)
     result.manifest = replace(
