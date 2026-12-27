@@ -82,6 +82,11 @@ def _value(value: Any, active: set[int]) -> Any:
         active.remove(identity)
 
 
+def capture_json(value: object) -> Any:
+    """Own the supported JSON-value projection without coercing unknown types."""
+    return _value(value, set())
+
+
 def encode_json(value: object) -> str:
     """Capture supported values once and serialize as finite JSON text."""
-    return json.dumps(_value(value, set()), indent=2, allow_nan=False) + "\n"
+    return json.dumps(capture_json(value), indent=2, allow_nan=False) + "\n"

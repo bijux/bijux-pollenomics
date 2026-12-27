@@ -164,6 +164,40 @@ def test_optimizer_diagnostic_reopens_finite_numpy_scalar(tmp_path: Path) -> Non
     _validate_checksum_tree(destination)
 
 
+@pytest.mark.parametrize("allow_unverified", [False, True])
+@pytest.mark.parametrize(
+    "vector",
+    [
+        np.ma.array([1.0], mask=[True]),
+        np.array([1.0], dtype=object),
+        np.empty((0, 2)),
+    ],
+    ids=["masked", "object", "empty-shape"],
+)
+def test_unsupported_optimizer_vector_refuses_before_publication(
+    tmp_path: Path, allow_unverified: bool, vector: np.ndarray
+) -> None:
+    result = _love(None)
+    result.diagnostics = [
+        OptimizationResult(
+            x=vector,
+            fun=1.5,
+            nit=1,
+            nfev=1,
+            success=True,
+            message="synthetic",
+            algorithm="synthetic",
+        )
+    ]
+    if not allow_unverified:
+        seal_love_result(result)
+    destination = tmp_path / "love"
+    with pytest.raises((TypeError, ValueError)):
+        result.write(destination, allow_unverified=allow_unverified)
+    assert not destination.exists()
+    assert len(list(tmp_path.glob(".love.staging-*"))) == 1
+
+
 def _multisite(publication_inputs: MultisiteRevealsInput) -> Any:
     draws = {"recent": np.tile([[0, 0], [0, 1], [1, 0], [1, 1]], (250, 1))}
     return run_reveals_multisite(
