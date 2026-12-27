@@ -31,3 +31,30 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src \
 ```
 
 The producer verifies the pinned product manifest and the request, factor and result identities before comparing exact represented fractions. It refuses negative, noninteger, excessive or total-panel removals. To strengthen the scientific interpretation, identify the physical BUS core and its basin and dated inflow history, establish age support and quantify taxon-specific waterborne contributions on the same support. Until then this is a conditional sensitivity analysis, not a source-qualified water-transport attribution.
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** Under the fixed-response two-taxon scenario, the stated count removals yield the reported conditional shares.
+
+**Unsupported claim.** The calculation does not establish waterborne pollen, physical core identity, a drainage effect or broader vegetation cover.
+
+**Actual verification performed.** The source-bound producer checks the retained request and response identities and the represented removal calculations.
+
+**Remaining input or review.** The physical core-to-basin link, age support and waterborne contributions remain unresolved. Resolver: source and basin evidence owners. Reopen when: matched physical and dated transport evidence is qualified.
+
+**Cause category.** data|identity|comparability
+
+**Consequence.** Hypothetical removed counts cannot be interpreted as measured water transport or a causal before-and-after effect.
+
+**Precise next acceptance route.** Establish the core, basin and chronology correspondence, then measure taxon-specific transport on the same support.
+
+**Negative or refused result.** The source-basin review does not admit the physical link, and the stated points precede the reported diversion.
+
+**Matched denominator.** Two source samples; a modeled 60-grain Betula–Ulmus panel within 1,838 reported pollen grains.
+
+Retained evidence: [point-REVEALS account](../bussjosjon-point-reveals/README.md), [basin review](../../../../docs/report/source-relations/neotoma/bussjosjon-basin/README.md).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

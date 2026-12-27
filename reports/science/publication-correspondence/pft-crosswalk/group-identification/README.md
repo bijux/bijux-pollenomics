@@ -18,3 +18,30 @@ PYTHONPATH=packages/bijux-pollenomics-dev/src python -m \
 ```
 
 Set `CHECKER` to the executable's absolute path. The producer refuses an existing output directory and verifies the proposed witnesses before writing. Floating-point proposal choices can vary by numerical environment; the integer validation and scientific conclusions apply to the checked witnesses, not necessarily byte-identical regenerated certificates.
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The represented printed values admit the stated unique binary grouping under the declared tolerance and checked witnesses.
+
+**Unsupported claim.** This correspondence does not recover the historical transformation, authenticate its script or establish ecological group meanings.
+
+**Actual verification performed.** Integer witnesses and the Lean checker establish the represented finite grouping claim; printed squared errors are compared with grouped values under the stated tolerance.
+
+**Remaining input or review.** Historical transformation and source scientific definitions remain unverified. Resolver: source and domain reviewers. Reopen when: original methods or independently qualified evidence are available.
+
+**Cause category.** source provenance|model assumptions|interpretation
+
+**Consequence.** A unique numerical grouping cannot be presented as proof of the original data-generating process or ecological classification.
+
+**Precise next acceptance route.** Compare the checked groupings with authenticated historical methods and qualified scientific definitions.
+
+**Negative or refused result.** The common-correlation calculation remains a hypothetical equicorrelation model, not an estimate of historical covariance.
+
+**Matched denominator.** Sixteen groups and 31 printed taxa over 25 windows; 420 rows per window and 168,000 printed-error comparisons.
+
+Retained evidence: [source-bound summary](report.json), [group certificates](certificates.json).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->
