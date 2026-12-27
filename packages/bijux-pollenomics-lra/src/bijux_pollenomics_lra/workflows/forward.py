@@ -126,7 +126,7 @@ def prepare_forward_inputs(
     if len(set(taxa)) != len(taxa):
         raise ValidationError("Taxa must be unique")
     _numeric(parameters[required[1:]].to_numpy(), "params")
-    parameters = normalise_parameters(parameters[required], taxa)
+    parameters = normalise_parameters(parameters, taxa)
     geometry, fractions = _geometry(rings, config)
     _validate_draw_taxa(regional_cover, list(taxa), "regional_cover")
     _reject_nested_taxon_labels(regional_cover, "regional_cover", allow_top_level=True)

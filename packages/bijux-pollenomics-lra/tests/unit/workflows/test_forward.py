@@ -372,3 +372,10 @@ def test_forward_refuses_shore_offset_rounded_to_boundary() -> None:
     rings.iloc[0, 0] = cast(Any, Fraction(10) + Fraction(1, 2**52))
     with pytest.raises(ValidationError, match="shore"):
         prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+
+
+def test_forward_refuses_conflicting_taxon_alias_before_reduction() -> None:
+    params, rings = _inputs()
+    params["species"] = ["Pinus", "Betula", "Alnus"]
+    with pytest.raises(ValidationError, match="multiple taxon identity"):
+        prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))

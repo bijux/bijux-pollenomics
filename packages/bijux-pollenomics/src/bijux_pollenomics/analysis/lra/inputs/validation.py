@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator
 from ....core.filesystem import BoundedInputTree, read_regular_file
 from ..engine.errors import LRARefusal
 from ..engine.labels import normalized_engine_enum
+from .coordinate_identity import validate_pairing_coordinates
 from .point_age_contract import validate_point_age_contract
 from .point_age_schema import POINT_REVEALS_SCHEMA
 from .point_age_source import validate_point_source
@@ -344,6 +345,7 @@ def validate_request(
     Referenced review files are content-bound; authenticity and scientific approval
     remain the release evidence gate's responsibility.
     """
+    validate_pairing_coordinates(dict(payload))
     try:
         canonical = json.dumps(
             dict(payload), sort_keys=True, separators=(",", ":"), allow_nan=False

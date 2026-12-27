@@ -208,6 +208,41 @@ def _configuration(
                     else {}
                 ),
             )
+        if (
+            love is not None
+            and love.method == "analytical"
+            and love.fall_speed_profile == "landclimii-2016-gpm-neutral-analytical-v1"
+        ):
+            check_profile = getattr(
+                binding.api, "validate_analytical_regional_draw_requirement", None
+            )
+            if not callable(check_profile):
+                raise LRARefusal(
+                    "lra_extension_capability_unavailable",
+                    "Regional draw prerequisite checker is unavailable",
+                )
+            check_profile(
+                love.fall_speed_profile,
+                paired is not None and paired.couple_regional_draws,
+            )
+        if "joint_ppe_draws" in supplied:
+            check_context = getattr(binding.api, "validate_joint_ppe_context", None)
+            check_values = getattr(binding.api, "validate_joint_ppe_values", None)
+            if (
+                not callable(check_context)
+                or not callable(check_values)
+                or paired is None
+            ):
+                raise LRARefusal(
+                    "lra_extension_capability_unavailable",
+                    "Joint PPE prerequisite checker is unavailable",
+                )
+            check_context(paired, len(payload["regional"]["samples"]))
+            check_values(
+                supplied["joint_ppe_draws"],
+                iterations=reveals.iterations,
+                taxon_count=len(payload["taxa"]),
+            )
     except LRARefusal:
         raise
     except (TypeError, ValueError) as exc:
@@ -285,11 +320,6 @@ def reconstruct(binding: EngineBinding, request: ValidatedRequest) -> Any:
             extra["series_seed_profile"] = series_profile
         if "joint_ppe_draws" in payload["configuration"]:
             rows = payload["configuration"]["joint_ppe_draws"]
-            if any(len(row) != len(payload["taxa"]) for row in rows):
-                raise LRARefusal(
-                    "invalid_joint_ppe_shape",
-                    "Joint PPE rows must match the taxon count",
-                )
             extra["joint_ppe_draws"] = pd.DataFrame(rows, columns=payload["taxa"])
         return operation(
             tables["local"], tables["regional"], parameters, rings, paired, **extra

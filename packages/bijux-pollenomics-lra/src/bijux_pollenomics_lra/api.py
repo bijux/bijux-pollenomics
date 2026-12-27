@@ -22,9 +22,16 @@ from bijux_pollenomics_lra.models.errors import (
     ValidationError,
 )
 from bijux_pollenomics_lra.models.observation import PollenObservationDraws
+from bijux_pollenomics_lra.models.pairing_requirements import (
+    validate_joint_ppe_context,
+    validate_joint_ppe_values,
+)
 from bijux_pollenomics_lra.models.publication import (
     MultisiteRevealsInput,
     PublicationRevealsConfig,
+)
+from bijux_pollenomics_lra.models.regional_draw_requirements import (
+    validate_analytical_regional_draw_requirement,
 )
 from bijux_pollenomics_lra.models.regional_draw_source import (
     RegionalCoverDrawSource,
@@ -159,6 +166,9 @@ def extension_descriptor() -> dict[str, Any]:
 
 __all__ = [
     "typed_scientific_input_sha256",
+    "validate_joint_ppe_context",
+    "validate_joint_ppe_values",
+    "validate_analytical_regional_draw_requirement",
     "AliquotCountInput",
     "AliquotResultInput",
     "JointAliquotCovariance",

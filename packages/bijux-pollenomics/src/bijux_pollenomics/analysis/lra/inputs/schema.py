@@ -18,7 +18,7 @@ def _object(
     }
 
 
-IDENTITY = {"type": "string", "minLength": 1, "pattern": r"^\S(?:.*\S)?$"}
+IDENTITY = {"type": "string", "minLength": 1, "pattern": r"^\S(?:.*\S)?$(?![\s\S])"}
 NUMBER = {"type": "number"}
 NONNEGATIVE = {"type": "number", "minimum": 0}
 POLLEN_VECTOR = {"type": "array", "minItems": 1, "items": NONNEGATIVE}

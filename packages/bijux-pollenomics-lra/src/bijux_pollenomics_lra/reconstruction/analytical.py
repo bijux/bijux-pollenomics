@@ -19,6 +19,9 @@ from bijux_pollenomics_lra.models.configuration import (
     SOURCE_LOCAL_DRAW_PROFILE,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.regional_draw_requirements import (
+    validate_analytical_regional_draw_requirement,
+)
 from bijux_pollenomics_lra.models.regional_draw_source import RegionalCoverDrawSource
 from bijux_pollenomics_lra.models.validation import (
     DEFAULT_FALL_SPEED_PROFILE,
@@ -399,13 +402,9 @@ def LOVEr(
     fall_speed_profile = str(
         parameter_value(lParams, "fall_speed_profile", DEFAULT_FALL_SPEED_PROFILE)
     )
-    if (
-        fall_speed_profile == LANDCLIM_II_GPM_ANALYTICAL_FALL_SPEED_PROFILE
-        and regional_cover_draws is None
-    ):
-        raise ValidationError(
-            "The LandClim II analytical profile requires supplied regional_cover_draws"
-        )
+    validate_analytical_regional_draw_requirement(
+        fall_speed_profile, regional_cover_draws is not None
+    )
     if pollenReg is None and (
         not isinstance(draw_source, RegionalCoverDrawSource)
         or regional_cover_draws is None
