@@ -2,10 +2,12 @@
 
 import argparse
 from collections.abc import Iterable
+from decimal import Decimal
 from fractions import Fraction
 import hashlib
 import json
 from math import isfinite
+from numbers import Real
 from pathlib import Path
 import sys
 from typing import Any, TypedDict
@@ -20,11 +22,20 @@ class Shares(TypedDict):
     weighted_mean_cell_ratio_percent: float | None
 
 
+def _finite_scalar(value: object) -> bool:
+    """Admit real/Decimal cover inputs without treating truth values as measures."""
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (Real, Decimal))
+        and isfinite(value)
+    )
+
+
 def summarize(rows: Iterable[tuple[float, float, float]]) -> Shares:
     """Summarize (full-cell area, modeled OL, modeled AL) on positive OL."""
     data = list(rows)
     if any(
-        not all(isfinite(v) for v in row)
+        not all(_finite_scalar(v) for v in row)
         or row[0] <= 0
         or not 0 <= row[2] <= row[1] <= 100
         for row in data

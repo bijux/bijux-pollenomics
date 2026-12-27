@@ -29,6 +29,29 @@ def test_zero_denominator_is_excluded_and_never_imputed() -> None:
     assert summarize([(1.0, 0.0, 0.0)])["ratio_of_weighted_covers_percent"] is None
 
 
+def test_no_source_rows_preserve_missing_estimands_and_zero_accounted_area() -> None:
+    assert summarize([]) == {
+        "positive_denominator_area_km2": 0.0,
+        "zero_denominator_area_km2": 0.0,
+        "ratio_of_weighted_covers_percent": None,
+        "weighted_mean_cell_ratio_percent": None,
+    }
+
+
+def test_actual_public_mean_ingress_refuses_boolean_before_float_conversion() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+        _numbers,
+        load_cells,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    cell = next(cell for cell in load_cells(root) if cell.status == "eligible")
+    current: dict[str, object] = dict(cell.estimates)
+    current["AL"] = False
+    with pytest.raises(ValueError, match="Published values must be numeric"):
+        _numbers(current)
+
+
 @pytest.mark.parametrize(
     "area,open_land,cereal,expected",
     [(1e308, 1.0, 1.0, 100.0), (5e-324, 0.5, 0.25, 50.0)],
@@ -81,6 +104,22 @@ def test_numpy_scalars_preserve_unequal_weight_estimands(scalar: Any) -> None:
 def test_invalid_cover_or_weight_is_refused(row: tuple[float, float, float]) -> None:
     with pytest.raises(ValueError):
         summarize([row])
+
+
+@pytest.mark.parametrize("index", range(3))
+@pytest.mark.parametrize("value", [True, False, np.bool_(True), "1", None, 1j])
+def test_nonnumeric_and_boolean_cover_scalars_refuse(index: int, value: object) -> None:
+    row: list[object] = [1.0, 1.0, 1.0]
+    row[index] = value
+    with pytest.raises(ValueError, match="Invalid area or nested modeled cover"):
+        summarize([cast(tuple[float, float, float], tuple(row))])
+
+
+@pytest.mark.parametrize("scalar", [int, float, Decimal, Fraction])
+def test_real_scalar_zero_remains_observed_not_missing(scalar: Any) -> None:
+    result = summarize([(scalar(1), scalar(1), scalar(0))])
+    assert result["ratio_of_weighted_covers_percent"] == 0.0
+    assert result["weighted_mean_cell_ratio_percent"] == 0.0
 
 
 def test_public_source_fixed_band_controls() -> None:

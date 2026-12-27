@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2372](https://github.com/bijux/bijux-pollenomics/pull/2372) — explicit Swedish scalar and window admission
+
+- Address [#2335](https://github.com/bijux/bijux-pollenomics/issues/2335) with non-Boolean scalar domains, ordered finite windows, raw transfer-edge validation and measured-error checks, preserving valid zero and existing cover invariants.
+- Reconcile current classification provenance and bounded guard-only source correspondence while preserving historical captures, issued receipts and retained numerical results.
+
 ### [#2371](https://github.com/bijux/bijux-pollenomics/pull/2371) — exact decimal core-horizon alignment
 
 - Address [#2324](https://github.com/bijux/bijux-pollenomics/issues/2324) with context-independent decimal addition and exact horizon comparison before numeric presentation, preserving conflicts, units and source refusals.

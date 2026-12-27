@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 import re
 
@@ -63,6 +64,16 @@ def load_scope(
     if len(ids) != 4 or len(set(ids)) != 4:
         raise ValueError("four distinct declared transfer profiles are required")
     physical, datasets, metadata, upstream = load_inputs(repository)
+    declared_edges = physical["age_window_edges_cal_bp"]
+    if not isinstance(declared_edges, list) or any(
+        isinstance(edge, bool)
+        or not isinstance(edge, (int, float))
+        or not math.isfinite(edge)
+        for edge in declared_edges
+    ):
+        raise ValueError(
+            "declared calendar BP windows must contain finite numeric edges"
+        )
     for name, identity in upstream.items():
         if identities.get(name) != identity:
             raise ValueError("upstream observation source authority differs")

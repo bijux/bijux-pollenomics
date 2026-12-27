@@ -141,6 +141,12 @@ from .source_roles.sead_join_identity import (
     SEAD_JOIN_IDENTITY_SOURCES,
     validated_declared_join_identity_source,
 )
+from .source_roles.swedish_comparison_admission import (
+    SOURCES as SWEDISH_COMPARISON_ADMISSION_SOURCES,
+)
+from .source_roles.swedish_comparison_admission import (
+    validated_swedish_comparison_admission,
+)
 from .source_roles.two_grid_descriptor_reader import (
     HISTORICAL as TWO_GRID_DESCRIPTOR_HISTORICAL,
 )
@@ -768,6 +774,10 @@ def validated_current_scientific_source(
         )
     if name == SWEDISH_REFERENCE_READER_SOURCE:
         return validated_swedish_reference_reader_source(
+            repository, historical, logical, source_buffer
+        )
+    if name in SWEDISH_COMPARISON_ADMISSION_SOURCES:
+        return validated_swedish_comparison_admission(
             repository, historical, logical, source_buffer
         )
     if (

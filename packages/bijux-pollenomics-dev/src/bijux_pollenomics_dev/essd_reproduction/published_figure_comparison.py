@@ -64,7 +64,8 @@ def check(rows: Sequence[dict[str, str]], report: dict[str, Any]) -> dict[str, A
     for method, value in means.items():
         saved = report[f"pooled_named_subset_{method}_mae_pp"]
         if (
-            not isinstance(saved, (int, float))
+            isinstance(saved, bool)
+            or not isinstance(saved, (int, float))
             or not isfinite(saved)
             or abs(float(value) - saved) > 1e-12
         ):
@@ -84,7 +85,8 @@ def check(rows: Sequence[dict[str, str]], report: dict[str, Any]) -> dict[str, A
             mean = Fraction(sum(values[index] for index in indices), len(indices))
             saved = subset[f"{method}_mean_absolute_error_pp"]
             if (
-                not isinstance(saved, (int, float))
+                isinstance(saved, bool)
+                or not isinstance(saved, (int, float))
                 or not isfinite(saved)
                 or abs(float(mean) - saved) > 1e-12
             ):

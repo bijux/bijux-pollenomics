@@ -12,6 +12,23 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/test_report_portal_check.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_precision_catalog.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contributor*.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cereal_share.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_classification.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/classification_receipt.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_component_publication.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contrast_publication.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_joint_directions.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_parameter_transfer.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/fixtures/parameter_transfer/**'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_represented_publication.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_published_cell_history_release.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py'
+      - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/test_published_figure_comparison.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_comparison_windows.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_correspondence.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/swedish_comparison_admission.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_swedish_comparison_admission.py'
+      - 'packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/fixtures/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/**'
       - 'packages/bijux-pollenomics-dev/tests/conftest.py'
       - 'packages/bijux-pollenomics-dev/tests/ci/conftest.py'
@@ -78,6 +95,7 @@ jobs:
           uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --extra site-plates --no-default-groups --python 3.11
           uv run --no-sync python -c 'import pyarrow'
           uv run --no-sync python -c 'import pypdf'
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_comparison_windows.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cereal_share.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_classification.py packages/bijux-pollenomics-dev/tests/essd_reproduction/test_published_figure_comparison.py packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_swedish_comparison_admission.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_component_publication.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contrast_publication.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_joint_directions.py packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_parameter_transfer.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_represented_publication.py packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_published_cell_history_release.py --basetemp=artifacts/swedish-comparison-tests
           export SITE_PLATE_BROWSER="$(command -v google-chrome || command -v chromium)"
           test -x "$SITE_PLATE_BROWSER"
           "$SITE_PLATE_BROWSER" --version
