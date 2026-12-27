@@ -13,6 +13,37 @@ REGISTER_TESTS = (
 )
 
 
+def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
+    """Exercise numeric admission at both producer ingress and comparison callers."""
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    prefix = "packages/bijux-pollenomics-dev/"
+    tests = (
+        prefix
+        + "tests/source_completion/pollen_reconstruction/test_swedish_comparison_windows.py",
+        prefix + "tests/landscape_history/landclim/test_cereal_share.py",
+        prefix + "tests/landscape_history/landclim/test_classification.py",
+        prefix + "tests/essd_reproduction/test_published_figure_comparison.py",
+    )
+    owners = (
+        "source_completion/pollen_reconstruction/swedish_parameter_transfer/comparison.py",
+        "source_completion/pollen_reconstruction/swedish_static_basin/reconstruction.py",
+        "landscape_history/landclim/cereal_share.py",
+        "landscape_history/landclim/classification.py",
+        "essd_reproduction/published_figure_comparison.py",
+    )
+    for changed in (
+        *tests,
+        *(prefix + "src/bijux_pollenomics_dev/" + p for p in owners),
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [line for line in command.splitlines() if tests[0] in line]
+    assert len(controls) == 1
+    assert all(path in controls[0] for path in tests)
+    assert "--basetemp=artifacts/swedish-comparison-tests" in controls[0]
+
+
 def test_register_route_installs_and_exercises_the_optional_extra() -> None:
     config = tomllib.loads(
         (ROOT / "packages/bijux-pollenomics-dev/pyproject.toml").read_text()
