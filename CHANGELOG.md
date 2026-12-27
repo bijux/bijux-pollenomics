@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2362](https://github.com/bijux/bijux-pollenomics/pull/2362) — registered Swedish run accounting and resume
+
+- Address [#2142](https://github.com/bijux/bijux-pollenomics/issues/2142) with independent native-owner and request audits, bounded source execution, verified checkpoints and four private run artifacts.
+- Preserve unavailable scientific requests and complete site/shard accounting; real source replay covers the frozen 101-site frame without claiming new regional or local fits.
+
 ### [#2361](https://github.com/bijux/bijux-pollenomics/pull/2361) — source-qualified Swedish site dossiers
 
 - Address [#2140](https://github.com/bijux/bijux-pollenomics/issues/2140) with private dossiers for all registered sites, source-owner trees, permissions, sample support and explicit unavailable outcomes.

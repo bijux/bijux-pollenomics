@@ -59,6 +59,7 @@ def collect_profile_inputs(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    include_model_rosters: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Obtain both source-class assessments in one immutable decision context.
 
@@ -100,6 +101,7 @@ def collect_profile_inputs(
         reviewer_records=records,
         reviewer_context=context,
         verify_reviewer=verify_reviewer,
+        include_model_rosters=include_model_rosters,
     )
     return counts, ages
 
@@ -118,6 +120,7 @@ def _capture_source_ages(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    include_model_rosters: bool = False,
 ) -> dict[str, Any]:
     """Verify source authority afresh; a historical CSV cannot authorize ages.
 
@@ -204,6 +207,7 @@ def _capture_source_ages(
         models[row["chronology_id"]] = row
     ages = {}
     authorities = {}
+    model_rosters = {}
     for identity, result in granted.items():
         name = f"neotoma:dataset:{identity}"
         count_plan = counts["source_use"]["permitted"][name]["plan"]
@@ -214,6 +218,16 @@ def _capture_source_ages(
                 "Count and chronology authority identify different source bytes"
             )
         fields = result.value
+        if include_model_rosters:
+            model_rosters[name] = {
+                key: fields[key]
+                for key in (
+                    "site_id",
+                    "collection_unit_id",
+                    "dataset_id",
+                    "chronologies",
+                )
+            }
         bound = reconcile_authorized_claims(fields, by_dataset[name])
         roster = [
             native_samples[row["sample_id"]]
@@ -256,4 +270,5 @@ def _capture_source_ages(
         "refusals": refusals,
         "authorities": authorities,
         "scope": "private_historical_lookup_source_points_no_chronology_selection_or_scientific_admission",
+        **({"model_rosters": model_rosters} if include_model_rosters else {}),
     }

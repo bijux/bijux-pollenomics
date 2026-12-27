@@ -40,6 +40,8 @@ The [temporal-pooling account](swedish-temporal-pooling/README.md) compares synt
 
 The [Swedish site dossiers and native-depth profile route](swedish-observed-site-profiles/README.md) provide a private page for every registered source site, with source-qualified figures and observation tables. Missingness, literal units and unresolved cereal/open-vegetation, chronology and denominator decisions remain visible.
 
+The [Swedish registered-source execution account](swedish-national-execution/README.md) documents the full registered native-depth run, independent request accounting and source-qualified resume, with unavailable model requests retained.
+
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

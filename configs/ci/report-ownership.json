@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2292,
-  "paths_sha256": "8b0154fa74c8b209f2b814b8106b1d1f133c30d0d40397aa76386d5755a52a15",
+  "path_count": 2293,
+  "paths_sha256": "09642ef5a781eedfb408570d507ee25c4f6d56b1e6f32adb5c94fa32cb13060a",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53526,6 +53526,57 @@
         "reports/science/pollen-reconstruction/swedish-local-operator-comparison/protocol.json"
       ],
       "verification": "Maintain the source-authorized private comparison and its upstream R equation replay with source-point versus comparable-age, shared-ancestry, attribution, clipping and field-validation limits explicit."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-national-execution/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-national-execution/README.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_count_balance/licensed_native.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_count_balance/products.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_count_balance/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/assessments.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/checkpoints.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/execution.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/native_reference.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/observed_workers.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/planning.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/product_requests.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/release_products.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/run.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/scenarios.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/source_preparation.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/chronology_access.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/profiles.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/publication.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/render.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_chronology.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_json.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_public.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/purposes.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/audit.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/dependencies.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/requests.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/shards.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/quality.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/chronology/source_support.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/client.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/source_evidence.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/__init__.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/anchors.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/callback_publication.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/namespaces.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/owned_writes.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/recovery_storage.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/replacement.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_use/materialization.py"
+      ],
+      "producer_inputs": [],
+      "verification": "Maintain the registered-source execution account against the independently reconciled native/register owners, fresh per-source decisions, native-depth products and exact request conservation. Checkpoints, source chronology occurrences and engineering completion do not establish scientific admission, a national fitted model, physical-core independence, a second source edition or public-release authority."
     }
   ]
 }

@@ -471,9 +471,9 @@
   "coverage": {
     "declared_numerical_result_classes": 26,
     "indexed_numerical_result_classes": 16,
-    "indexed_source_evidence_accounts": 14,
-    "pollen_parent_targets": 14,
-    "results_index_targets": 30,
+    "indexed_source_evidence_accounts": 15,
+    "pollen_parent_targets": 15,
+    "results_index_targets": 31,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -692,6 +692,22 @@
       "entrypoint": "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md",
       "evidence_scope": "synthetic pooling comparison and unassessed source windows",
       "index_label": "Swedish temporal-pooling comparison",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-national-execution/README.md",
+      "evidence_scope": "registered-source execution accounting without national model or scientific admission",
+      "index_label": "Swedish registered-source execution",
       "model_scenarios": "not_yet_assessed",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "evidence_reader_not_a_new_modeled_result_class",
@@ -1132,7 +1148,7 @@
   "schema": "swedish-result-precision-catalog.v1",
   "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
   "source_sha256": {
-    "docs/report/pollen-reconstruction/README.md": "4ddc87d9b36b5c49e8366bf27c47ce18383956baf6db27721080d466b2e1a7d8",
+    "docs/report/pollen-reconstruction/README.md": "3240d9d2e0c37464d70467bd861136e086273d6896ad894c4664b24c414f28cc",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
     "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
     "docs/report/pollen-reconstruction/swedish-conditional-love/report.json": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60",
@@ -1144,6 +1160,7 @@
     "docs/report/pollen-reconstruction/swedish-grouped-forward-development/report.json": "a87afba1ba06736efdc8d7f1d9b8212acf6aaaa634c9a56435f2889e081c6439",
     "docs/report/pollen-reconstruction/swedish-grouped-forward-development/source-proof.json": "b2ff8e0b3f8d27e8abedb644b338e6238a8534bdad220270c2808e5d7f527559",
     "docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md": "3d4016b5b00693cccbc0528b18bfd59fbacdb1302837409c5fea960d2292802e",
+    "docs/report/pollen-reconstruction/swedish-national-execution/README.md": "07450c6adb263a861bb6e5e66cadb6f48b76c7f188359f4bd810215a1c266c40",
     "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/README.md": "e4ed51531c2c43fde25388aa503ad94d09a3d8f5ba7b90467fd3e8c68f4d27fb",
     "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/paired-uncertainty-source.json": "a68a0568f8298f78d394c015ce4f951a208d81ebd327b7e12a33c6ec08559a72",
     "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/paired-uncertainty.json": "248c94af458b2f941426ef518b4a2493b772bcd3501b6208eb3106049cb8c5a4",
@@ -1177,7 +1194,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "24b907da4a92b4314551b616391a6461df04ad75f86cc1f7dc3fd5a91cbffe4f",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "70e3fdb7513c7123427d8bd257d55a1f3d512c9d83da3b853c11f8e16a99da39",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -1206,6 +1223,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "785fdd7d597389404a5469f5310444f44001ffae3df327e965d37b7b4450b477"
+    "reports/science/swedish-landscape-results/README.md": "6926c2ae1a2fbf12a863edcd98f0d0e82c5a8315ddcea12fa1761352b65f380c"
   }
 }
