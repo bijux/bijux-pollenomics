@@ -103,6 +103,9 @@ def claim_graph(
         if r["edition"] == "937075" and r["reported_country"] == "Sweden"
     ]
     swedish_ids = {r["worksheet_row"] for r in swedish}
+    swedish_edges = {(p, r) for p, r in edges if p in swedish_ids}
+    external_edges = edges - swedish_edges
+    swedish_targets = {r for _, r in swedish_edges}
     coordinate_reviews = {
         number: region_candidates(
             claim.latitude_dms_claim, claim.longitude_dms_claim, swedish
@@ -120,12 +123,11 @@ def claim_graph(
         for r in nullable_links:
             root = roots[r] if r is not None else None
             cross = crosses[r] if r is not None else None
-            reverse = (
-                sorted(source for source, target in edges if target == r)
-                if r is not None
-                else []
+            reverse = sorted(source for source, target in swedish_edges if target == r)
+            external = sorted(
+                source for source, target in external_edges if target == r
             )
-            unique = len(links) == 1 and len(reverse) == 1
+            unique = len(links) == 1 and len(reverse) == 1 and not external
             source_claim = native[p]["reported_sample_claim"]
             root_claim = root.sample_count_claim if root else None
             coordinate = coordinate_reviews[r] if r is not None else {}
@@ -166,6 +168,7 @@ def claim_graph(
                     else "no_metadata_candidate",
                     "candidate_rootsi_rows": links,
                     "candidate_publication_rows": reverse,
+                    "external_publication_candidate_rows": external,
                     "coordinate_candidate_rootsi_rows": sorted(
                         coordinate_reverse.get(native[p]["source_id"], [])
                     ),
@@ -200,7 +203,7 @@ def claim_graph(
                     "physical_core_equivalence_admitted": False,
                 }
             )
-    for r in sorted(set(roots) - {target for _, target in edges}):
+    for r in sorted(set(roots) - swedish_targets):
         root = roots[r]
         output.append(
             {
@@ -225,6 +228,9 @@ def claim_graph(
                 else "reported",
                 "candidate_rootsi_rows": [],
                 "candidate_publication_rows": [],
+                "external_publication_candidate_rows": sorted(
+                    source for source, target in external_edges if target == r
+                ),
                 "coordinate_candidate_rootsi_rows": [],
                 "candidate_match_reasons": [],
                 "candidate_relation": "rootsi_only",
@@ -252,7 +258,7 @@ def claim_graph(
     known = [
         r.sample_count_claim for r in native_rootsi if r.sample_count_claim is not None
     ]
-    matched_rows = {p for p, _ in edges if p in swedish_ids}
+    matched_rows = {p for p, _ in swedish_edges}
     summary = {
         "publication_rows": len(swedish_ids),
         "publication_sample_claim_total": sum(
@@ -270,8 +276,9 @@ def claim_graph(
         "rootsi_full_claim_total": sum(known) if len(known) == len(roots) else None,
         "publication_candidate_rows": len(matched_rows),
         "publication_only_rows": len(swedish_ids - matched_rows),
-        "rootsi_only_rows": len(set(roots) - {target for _, target in edges}),
-        "candidate_edges": len(edges),
+        "rootsi_only_rows": len(set(roots) - swedish_targets),
+        "candidate_edges": len(swedish_edges),
+        "external_candidate_edges": len(external_edges),
         "conditional_coordinate_candidate_edges": sum(
             len(v) for v in coordinate_reverse.values()
         ),

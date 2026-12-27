@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2357](https://github.com/bijux/bijux-pollenomics/pull/2357) — Swedish publication graph population scope
+
+- Address [#2323](https://github.com/bijux/bijux-pollenomics/issues/2323) by conserving Swedish publication and Rootsi rows when candidate links fall outside the Swedish population.
+- Retain explicit external and unresolved-country context in private CSV and HTML, with unchanged native-owner checks, reciprocal-link validation and physical-core refusals.
+
 ### [#2356](https://github.com/bijux/bijux-pollenomics/pull/2356) — refused temporal support and missing-text semantics
 
 - Address [#2287](https://github.com/bijux/bijux-pollenomics/issues/2287) by clearing refused analytical windows and dates while retaining explicitly noncomparable source bounds and contextual labels.
