@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2358](https://github.com/bijux/bijux-pollenomics/pull/2358) — source-specific historical count authority
+
+- Address [#2320](https://github.com/bijux/bijux-pollenomics/issues/2320) by separating current correspondence from independently qualified historical counts and retaining exact source and native-owner identities.
+- Preserve captured reviewer decisions, context and verification through materialization; withhold unknown refusal classes and false current-owner corroboration while retaining legitimate historical use.
+
 ### [#2357](https://github.com/bijux/bijux-pollenomics/pull/2357) — Swedish publication graph population scope
 
 - Address [#2323](https://github.com/bijux/bijux-pollenomics/issues/2323) by conserving Swedish publication and Rootsi rows when candidate links fall outside the Swedish population.
