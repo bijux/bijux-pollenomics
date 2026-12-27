@@ -152,3 +152,19 @@ def test_age_recovery_route_exercises_screen_and_dependency_controls() -> None:
     assert len(controls) == 1
     assert core in controls[0]
     assert "--basetemp=artifacts/" in controls[0]
+
+
+def test_local_operator_route_runs_source_and_reference_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    tests = "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/local_operator_comparison"
+    for name in ("test_source.py", "test_comparison.py", "test_r_reference.py"):
+        assert any(fnmatchcase(f"{tests}/{name}", pattern) for pattern in paths)
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and tests in line
+    ]
+    assert len(controls) == 1
+    assert "--basetemp=artifacts/local-operator-comparison-tests" in controls[0]
