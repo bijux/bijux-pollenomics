@@ -1,0 +1,140 @@
+"""Dossier records preserve source owners and separate unavailable outcomes."""
+
+from copy import deepcopy
+import json
+from typing import Any
+
+import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.site_dossiers.records import (
+    build_dossiers,
+)
+from bijux_pollenomics_dev.source_completion.swedish_register.model import (
+    reconcile_register,
+    register_records,
+)
+from bijux_pollenomics_dev.source_completion.swedish_register.parquet import SCHEMA
+
+
+def inputs() -> tuple[
+    Any, dict[str, Any], dict[str, Any], dict[str, Any], list[dict[str, Any]]
+]:
+    sites = [
+        {
+            "site_id": f"neotoma:site:{i}",
+            "source_site_id": i,
+            "country_code": "SE" if i != 2 else "UNASSIGNED",
+        }
+        for i in (1, 2, 3)
+    ]
+    units = [
+        {
+            "site_id": f"neotoma:site:{site}",
+            "collection_unit_id": f"neotoma:collection-unit:{unit}",
+            "country_code": "UNASSIGNED" if site == 2 else "SE",
+        }
+        for site, unit in ((1, 1), (1, 2), (2, 3), (3, 4))
+    ]
+    datasets = [
+        {**u, "dataset_id": f"neotoma:dataset:{i}"} for i, u in enumerate(units, 1)
+    ]
+    sample_owners = [
+        {**d, "sample_id": f"neotoma:sample:{i}"} for i, d in enumerate(datasets[:3], 1)
+    ]
+    screen = [
+        {
+            **s,
+            "screen_status": "necessary_candidate" if i == 1 else "refused",
+            "lra_admission_status": "refused",
+            "reason_codes": [],
+            "owned_comparable_age_claim_ids": ["age:1"] if i == 1 else [],
+        }
+        for i, s in enumerate(sample_owners, 1)
+    ]
+    register = reconcile_register(sites, units, datasets, sample_owners, screen, {2})
+    metadata = {
+        b"bijux.source_register": json.dumps(
+            {
+                "schema_version": "swedish-source-register.v2",
+                "source_partition": "neotoma",
+            }
+        ).encode()
+    }
+    table = pa.Table.from_pylist(
+        register_records(register), schema=SCHEMA.with_metadata(metadata)
+    )
+    samples = [
+        {
+            **s,
+            "source_use_status": "blocked" if i == 3 else "permitted",
+            "reader_count_candidate_rows": 1,
+        }
+        for i, s in enumerate(sample_owners, 1)
+    ]
+    profile = {
+        "samples": samples,
+        "sites": [{"site_id": s["site_id"]} for s in sites[:2]],
+    }
+    historical = {
+        "source_age_rows": [],
+        "window_witnesses": [
+            {
+                **sample_owners[0],
+                "chronology_id": "model:1",
+                "window": 0,
+                "historical_count": 1,
+                "positive_direct_witness": True,
+            }
+        ],
+        "sites": [],
+    }
+    access = {
+        "authorities": {"neotoma:dataset:1": {}, "neotoma:dataset:2": {}},
+        "refusals": {"neotoma:dataset:3": "count_refused"},
+    }
+    comparisons = [
+        {
+            "native_dataset_id": 1,
+            "native_site_id": 1,
+            "native_collection_unit_id": 1,
+            "native_chronology_id": 7,
+            "declared_grid_ids": ["830"],
+            "all_matching_workbook_radius_associations": [
+                {"metadata_site_name": "example"}
+            ],
+            "all_original_geometry_protocol_candidates": [],
+        }
+    ]
+    return table, profile, historical, access, comparisons
+
+
+def test_complete_register_and_distinct_refusals() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    sites = build_dossiers(table, profile, historical, access, comparisons)
+    assert len(sites) == 3
+    assert len(sites[0]["dataset_timeline"]) == 2
+    assert sites[0]["historical_source_witnesses"][0]["historical_count"] == 1
+    assert sites[0]["published_model_contexts"][0]["declared_grid_ids"] == ["830"]
+    assert sites[1]["dataset_timeline"][0]["count_candidate_samples"] is None
+    assert sites[1]["dataset_timeline"][0]["chronology_source_status"] == "refused"
+    assert sites[2]["registered_samples"] == 0
+    assert (
+        sites[2]["dataset_timeline"][0]["count_source_status"]
+        == "unavailable_no_registered_samples"
+    )
+    assert all(
+        x["cross_scale"]["subtraction"] == "refused_incomparable_definitions"
+        for x in sites
+    )
+
+
+def test_foreign_sample_or_model_owner_is_refused() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    altered = deepcopy(profile)
+    altered["samples"][0]["site_id"] = "neotoma:site:2"
+    with pytest.raises(ValueError, match="owner"):
+        build_dossiers(table, altered, historical, access, comparisons)
+    comparisons[0]["native_collection_unit_id"] = 3
+    with pytest.raises(ValueError, match="foreign unit"):
+        build_dossiers(table, profile, historical, access, comparisons)
