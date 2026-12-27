@@ -43,7 +43,7 @@ def dataset(identity: int | bool, count: Any) -> dict[str, Any]:
 
 
 def site(value: Any) -> dict[str, Any]:
-    return {"collectionunit": {"dataset": value}}
+    return {"siteid": 1, "collectionunit": {"collectionunitid": 1, "dataset": value}}
 
 
 def test_public_policy_materializes_matching_source_and_refuses_changed_and_missing(

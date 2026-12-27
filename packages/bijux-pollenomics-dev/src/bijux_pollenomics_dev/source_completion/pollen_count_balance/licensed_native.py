@@ -8,6 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
     native_dataset,
@@ -47,6 +48,19 @@ from ..swedish_source_use.purposes import (
     OBSERVED_PROFILES,
 )
 from .access import CountAccess
+
+# These are current-correspondence dispositions, not grants for historical use.
+_CURRENT_REFUSAL_CATEGORIES = {
+    "source_or_public_capture_unavailable": "capture_unavailable",
+    "current_public_download_unavailable": "capture_unavailable",
+    "public_capture_identity_differs": "capture_identity_mismatch",
+    "public_dataset_identity_differs": "native_identity_mismatch",
+    "public_native_owner_differs": "native_owner_mismatch",
+    "source_observations_changed": "source_content_differs",
+    "constituent_database_or_doi_unresolved": "source_identity_unresolved",
+    "public_or_retained_source_invalid": "malformed_source_evidence",
+    "review_decision_or_condition_refused": "use_denied_or_unverified",
+}
 
 
 def count_metadata(
@@ -249,6 +263,27 @@ def materialize_count_details(
         raise ValueError("Native count purpose is not supported")
     if access.metadata or access.qualifications:
         raise ValueError("A fresh current public count access assessment is required")
+    captured_context = dict(access._reviewer_context)
+    if any(
+        key in (reviewer_context or {}) and (reviewer_context or {})[key] != value
+        for key, value in captured_context.items()
+    ):
+        raise ValueError("Captured reviewer context changed during materialization")
+    reviewer_context = {**captured_context, **(reviewer_context or {})}
+    supplied_verifier = verify_reviewer
+    captured_verifier = access._verify_reviewer
+    captured_records = access._reviewer_records
+    reviewer_records = captured_records + tuple(
+        record for record in reviewer_records if record not in captured_records
+    )
+
+    def verify_bound_reviewer(record: DecisionRecord) -> bool:
+        verifier = (
+            captured_verifier if record in captured_records else supplied_verifier
+        )
+        return verifier is not None and verifier(record) is True
+
+    verify_reviewer = verify_bound_reviewer
     evidence.assert_unchanged()
     access.assert_unchanged()
     manifest = evidence.manifest()
@@ -280,6 +315,14 @@ def materialize_count_details(
             identity = dataset["datasetid"]
             if type(identity) is not int or identity in found:
                 raise ValueError("Native count source roster is ambiguous")
+            unit = site.get("collectionunit")
+            if not isinstance(unit, dict):
+                raise ValueError("Native count source owner is invalid")
+            try:
+                site_id = positive_native_id(site.get("siteid"))
+                unit_id = positive_native_id(unit.get("collectionunitid"))
+            except ValueError as error:
+                raise ValueError("Native count source owner is invalid") from error
             found.add(identity)
             qualification: dict[str, Any] = {
                 "current_public_status": "corroborated"
@@ -288,11 +331,28 @@ def materialize_count_details(
                 "original_http_acquisition": "not_authenticated",
                 "retained_payload_version": "not_provided_by_source",
                 "license_basis": "unresolved",
+                "retained_source_snapshot": snapshot,
+                "retained_source_part_sha256": expected,
+                "retained_native_owner": {
+                    "site_id": site_id,
+                    "collection_unit_id": unit_id,
+                    "dataset_id": identity,
+                },
+                "current_response_sha256": (
+                    sha256(public[identity]).hexdigest() if identity in public else None
+                ),
+                "current_capture_sha256": access.capture_sha256,
             }
             qualifications[identity] = qualification
-            if refusals.get(identity) == "review_decision_or_condition_refused":
-                qualification["count_status"] = "review_decision_or_condition_refused"
-                continue
+            current_refusal = refusals.get(identity)
+            if current_refusal is not None:
+                category = _CURRENT_REFUSAL_CATEGORIES.get(
+                    current_refusal, "unrecognized_refusal"
+                )
+                qualification["current_public_refusal_category"] = category
+                if category in {"use_denied_or_unverified", "unrecognized_refusal"}:
+                    qualification["count_status"] = current_refusal
+                    continue
             authority_sha = access.capture_sha256
             metadata_matches = True
             if identity in permitted:
@@ -463,6 +523,9 @@ def materialize_count_details(
         metadata,
         qualifications,
         access.purpose,
+        access._reviewer_records,
+        access._reviewer_context,
+        access._verify_reviewer,
     )
     evidence.assert_unchanged()
     result.assert_unchanged()

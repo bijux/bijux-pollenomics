@@ -47,6 +47,26 @@ Historical licence coverage does not establish a current API download, original
 HTTP authenticity or a version field missing from the retained payload. An
 applicable reviewer refusal prevents historical fallback.
 
+### Current correspondence and historical authority
+
+The private qualification retains the exact current correspondence status and
+groups it by meaning: unavailable capture or download, a mismatched capture
+identity, a different native dataset or site/collection owner, changed observations, unresolved
+database or DOI identity, malformed source evidence, and a denied or unverified
+use decision. An unrecognized refusal is withheld. A current capture difference
+or absence does not by itself revoke a separately assessed historical licence;
+the retained source must still match the specific reviewed DOI records, date,
+purpose, native dataset and source-use conditions. A reviewer or condition
+refusal is not overridden by a historical licence alone.
+
+For a historical result the qualification records its retained snapshot and
+part digest, site/collection/dataset owner IDs, current response digest when
+available, capture digest and the dated licence evidence. These are source and
+authority bindings, not proof of original HTTP acquisition or corroboration by
+the current response. Any named reviewer decision still requires its own
+verified authority and exact source/use scope. Controlled tests exercise these
+paths with synthetic reviewer records; they do not assert a real human approval.
+
 ### Licensed complete-frame regression reconciliation
 
 The full source-use-qualified replay reconciles the Swedish-assigned partition

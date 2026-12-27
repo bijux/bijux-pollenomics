@@ -8,6 +8,7 @@ from hashlib import sha256
 import math
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
     native_dataset,
@@ -37,7 +38,13 @@ _POLICY_SHA256 = "ba75c8f22491f5b5e83a835f964aedea53b62e526cf6ea36bb10b376e774b3
 _PURPOSE = "swedish-observation-review"
 
 
-def _dataset_response(raw: bytes, identity: int) -> dict[str, Any]:
+class PublicDatasetIdentityError(ValueError):
+    """A well-formed current response names a different native dataset."""
+
+
+def _dataset_response_with_site(
+    raw: bytes, identity: int
+) -> tuple[dict[str, Any], dict[str, Any]]:
     body = decode_neotoma_source(raw)
     if not isinstance(body, dict):
         raise ValueError("Public response is not an object")
@@ -48,13 +55,24 @@ def _dataset_response(raw: bytes, identity: int) -> dict[str, Any]:
     if not isinstance(item, dict) or not isinstance(item.get("site"), dict):
         raise ValueError("Public response lacks a site")
     dataset = native_dataset(item["site"])
-    if (
-        not isinstance(dataset, dict)
-        or type(dataset.get("datasetid")) is not int
-        or dataset["datasetid"] != identity
-    ):
-        raise ValueError("Public response dataset identity differs")
-    return dataset
+    if not isinstance(dataset, dict) or type(dataset.get("datasetid")) is not int:
+        raise ValueError("Public response dataset identity is invalid")
+    if dataset["datasetid"] != identity:
+        raise PublicDatasetIdentityError("Public response dataset identity differs")
+    return item["site"], dataset
+
+
+def _dataset_response(raw: bytes, identity: int) -> dict[str, Any]:
+    return _dataset_response_with_site(raw, identity)[1]
+
+
+def _native_owner(site: dict[str, Any]) -> tuple[int, int]:
+    unit = site.get("collectionunit")
+    if not isinstance(unit, dict):
+        raise ValueError("Public or retained source lacks a native collection owner")
+    return positive_native_id(site.get("siteid")), positive_native_id(
+        unit.get("collectionunitid")
+    )
 
 
 def _samples(dataset: Mapping[str, Any]) -> dict[int, list[Any]]:
@@ -165,7 +183,7 @@ def materialize_public_observations(
         or any(c not in "0123456789abcdef" for c in snapshot[7:])
     ):
         raise ValueError("Retained source snapshot is invalid")
-    retained: dict[int, dict[str, Any]] = {}
+    retained: dict[int, tuple[dict[str, Any], dict[str, Any]]] = {}
     for name, digest in evidence.raw_files:
         if not name.startswith("part-") or not name.endswith(".json"):
             continue
@@ -183,7 +201,7 @@ def materialize_public_observations(
                 identity = dataset["datasetid"]
                 if identity in retained:
                     raise ValueError("Retained source has a duplicate dataset")
-                retained[identity] = dataset
+                retained[identity] = (row["site"], dataset)
     results: dict[int, InternalResult] = {}
     refusals: dict[int, str] = {}
     for identity in dataset_ids:
@@ -211,9 +229,13 @@ def materialize_public_observations(
             refusals[identity] = "public_capture_identity_differs"
             continue
         try:
-            current = _dataset_response(public, identity)
+            current_site, current = _dataset_response_with_site(public, identity)
+            historic_site, historic_dataset = historic
+            if _native_owner(current_site) != _native_owner(historic_site):
+                refusals[identity] = "public_native_owner_differs"
+                continue
             current_samples = _samples(current)
-            if not _same_native_value(_samples(historic), current_samples):
+            if not _same_native_value(_samples(historic_dataset), current_samples):
                 refusals[identity] = "source_observations_changed"
                 continue
             dois = current.get("doi")
@@ -230,6 +252,9 @@ def materialize_public_observations(
             ):
                 refusals[identity] = "constituent_database_or_doi_unresolved"
                 continue
+        except PublicDatasetIdentityError:
+            refusals[identity] = "public_dataset_identity_differs"
+            continue
         except (ValueError, KeyError, TypeError):
             refusals[identity] = "public_or_retained_source_invalid"
             continue
