@@ -14,7 +14,10 @@ parameters and rings. Constant composition agrees even with unequal count effort
 a changing composition gives a different result. Count effort is approximately
 4:1 while the duration weights are 1:1, so this difference combines weighting
 and the inversion response. It is not a field validation. The synthetic open
-component is only Gras plus Secale, not an admitted Swedish open-land definition.
+component is only synthetic non-Secale Gras plus Secale, not an admitted Swedish
+open-land definition. Excluding Secale from the synthetic Gras category and using
+the bundled Gras PPE as its response are assumptions, not verified properties
+of the original example or any real source taxonomy.
 The table preserves source-raw signed outputs; no negative result is repaired.
 Insufficient synthetic counts and unsupported chronology refuse calculation.
 
