@@ -125,6 +125,9 @@ def test_complete_register_and_distinct_refusals() -> None:
     assert sites[1]["planned_products"][1]["status"] == "pending_analysis"
     assert sites[2]["registered_samples"] == 0
     assert (
+        sites[2]["planned_products"][0]["status"] == "unavailable_no_registered_samples"
+    )
+    assert (
         sites[2]["dataset_timeline"][0]["count_source_status"]
         == "unavailable_no_registered_samples"
     )
@@ -132,6 +135,82 @@ def test_complete_register_and_distinct_refusals() -> None:
         x["cross_scale"]["subtraction"] == "refused_missing_comparability_evidence"
         for x in sites
     )
+
+
+def test_blocked_dataset_with_empty_sibling_is_not_partly_available() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    rows = table.to_pylist()
+    site = next(
+        row
+        for row in rows
+        if row["entity_kind"] == "site" and row["site_id"] == "neotoma:site:2"
+    )
+    site_fields = (
+        "site_id",
+        "source_site_id",
+        "country_code",
+        "query_member",
+        "source_name",
+        "source_geopolitical",
+        "country_decision_method",
+        "country_decision_status",
+        "country_ambiguity_reason",
+        "boundary_version",
+        "source_label_sweden",
+    )
+    for row in rows:
+        if (
+            row["entity_kind"] in {"collection_unit", "dataset"}
+            and row["site_id"] == "neotoma:site:3"
+        ):
+            row.update({key: site[key] for key in site_fields})
+    rows = [
+        row
+        for row in rows
+        if not (row["entity_kind"] == "site" and row["site_id"] == "neotoma:site:3")
+    ]
+    result = build_dossiers(
+        pa.Table.from_pylist(rows, schema=table.schema),
+        profile,
+        historical,
+        access,
+        comparisons,
+    )
+    blocked = next(row for row in result if row["site_id"] == "neotoma:site:2")
+    assert {row["count_source_status"] for row in blocked["dataset_timeline"]} == {
+        "blocked",
+        "unavailable_no_registered_samples",
+    }
+    assert blocked["planned_products"][0]["status"] == "source_use_refused"
+
+
+def test_permitted_and_blocked_sampled_datasets_are_partly_available() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    profile["samples"][1]["source_use_status"] = "blocked"
+    del access["authorities"]["neotoma:dataset:2"]
+    access["refusals"]["neotoma:dataset:2"] = "count_refused"
+    result = build_dossiers(table, profile, historical, access, comparisons)
+    site = next(row for row in result if row["site_id"] == "neotoma:site:1")
+    assert {row["count_source_status"] for row in site["dataset_timeline"]} == {
+        "permitted",
+        "blocked",
+    }
+    assert (
+        site["planned_products"][0]["status"]
+        == "partly_available_source_use_refused_for_some_datasets"
+    )
+
+
+def test_empty_site_stays_unavailable_even_with_profile_summary() -> None:
+    table, profile, historical, access, comparisons = inputs()
+    profile["sites"].append(
+        {
+            "site_id": "neotoma:site:3",
+            "depth_panel_status": "source_labelled_observations",
+        }
+    )
+    site = build_dossiers(table, profile, historical, access, comparisons)[2]
+    assert site["planned_products"][0]["status"] == "unavailable_no_registered_samples"
 
 
 def test_foreign_sample_or_model_owner_is_refused() -> None:

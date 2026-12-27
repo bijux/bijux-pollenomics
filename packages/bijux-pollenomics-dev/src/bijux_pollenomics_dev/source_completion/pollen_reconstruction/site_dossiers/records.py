@@ -246,15 +246,19 @@ def build_dossiers(
             )
         site_profile = sites.get(identity)
         names = site_profile.get("source_site_names", []) if site_profile else []
-        site_count_statuses = {item["count_source_status"] for item in timeline}
-        if site_profile is None:
+        site_count_statuses = {
+            item["count_source_status"]
+            for item in timeline
+            if item["registered_samples"] > 0
+        }
+        if not site_count_statuses:
             observation_status = "unavailable_no_registered_samples"
-        elif site_count_statuses and site_count_statuses <= {"blocked"}:
-            observation_status = "source_use_refused"
-        elif "blocked" in site_count_statuses:
+        elif "blocked" in site_count_statuses and "permitted" in site_count_statuses:
             observation_status = "partly_available_source_use_refused_for_some_datasets"
+        elif "blocked" in site_count_statuses:
+            observation_status = "source_use_refused"
         else:
-            observation_status = site_profile.get(
+            observation_status = (site_profile or {}).get(
                 "depth_panel_status", "unavailable_profile_status"
             )
         outcomes = [
