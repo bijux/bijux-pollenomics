@@ -5,6 +5,11 @@ from io import StringIO
 import json
 from xml.etree import ElementTree
 
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling import (
+    products as module,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.products import (
     synthetic_products,
 )
@@ -25,3 +30,21 @@ def test_products_are_reproducible_and_explicitly_synthetic() -> None:
     svg = ElementTree.fromstring(products["synthetic-comparison.svg"])
     assert "Synthetic LOVE" in "".join(svg.itertext())
     assert "not Swedish OL" in "".join(svg.itertext())
+
+
+def test_scenarios_with_changed_model_resources_are_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake(*, changing: bool) -> dict[str, object]:
+        return {
+            "example_resource_sha256": {
+                "parameters": "changed" if changing else "original"
+            },
+            "love_configuration": {},
+            "taxa": [],
+            "example_rings": [],
+        }
+
+    monkeypatch.setattr(module, "compare_synthetic", fake)
+    with pytest.raises(ValueError, match="different model inputs"):
+        module.synthetic_products()

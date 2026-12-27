@@ -17,6 +17,16 @@ def synthetic_products() -> dict[str, bytes]:
         name: compare_synthetic(changing=changed)
         for name, changed in (("constant", False), ("changing", True))
     }
+    if any(
+        runs["constant"][key] != runs["changing"][key]
+        for key in (
+            "example_resource_sha256",
+            "love_configuration",
+            "taxa",
+            "example_rings",
+        )
+    ):
+        raise ValueError("Synthetic scenarios use different model inputs")
     buffer = StringIO(newline="")
     columns = ["scenario", "ring_mean_m", "component", "pooled", "duration_weighted"]
     writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
