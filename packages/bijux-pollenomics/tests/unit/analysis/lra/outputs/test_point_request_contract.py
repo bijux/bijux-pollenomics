@@ -276,23 +276,41 @@ def test_historical_missing_typed_witness_is_explicitly_unavailable(
 def test_parameter_check_is_lazy_and_missing_engine_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import builtins
+    from bijux_pollenomics.analysis.lra.engine import discovery
 
     product = (
         find_repository_root(__file__)
         / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
     )
-    original_import = builtins.__import__
 
-    def refuse_engine(name: str, *args: Any, **kwargs: Any) -> Any:
-        if name.startswith("bijux_pollenomics_lra"):
-            raise ImportError("controlled missing optional engine")
-        return original_import(name, *args, **kwargs)
+    def refuse_engine(**kwargs: Any) -> Any:
+        raise LRARefusal("lra_extension_missing", "controlled missing optional engine")
 
-    monkeypatch.setattr(builtins, "__import__", refuse_engine)
+    monkeypatch.setattr(discovery, "load_engine", refuse_engine)
+    monkeypatch.setattr(
+        "bijux_pollenomics.analysis.lra.outputs.reveals_parameters.load_engine",
+        refuse_engine,
+    )
     assert (
         read_lra_product(product).regional_parameter_identity
         == "not_verified_requires_separate_typed_input_check"
+    )
+    with pytest.raises(LRARefusal, match="unavailable in this environment"):
+        read_lra_product(product, require_verified_regional_parameters=True)
+
+
+def test_older_engine_without_typed_api_is_explicitly_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    product = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    monkeypatch.setattr(
+        "bijux_pollenomics.analysis.lra.outputs.reveals_parameters.load_engine",
+        lambda: SimpleNamespace(api=SimpleNamespace()),
     )
     with pytest.raises(LRARefusal, match="unavailable in this environment"):
         read_lra_product(product, require_verified_regional_parameters=True)

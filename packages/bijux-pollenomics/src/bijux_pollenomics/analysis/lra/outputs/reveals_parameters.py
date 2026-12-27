@@ -5,6 +5,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from ..engine.discovery import load_engine
+from ..engine.errors import LRARefusal
+
 
 def verify_reveals_parameter_identity(
     scientific: dict[str, Any], request: dict[str, Any]
@@ -40,12 +43,14 @@ def verify_reveals_parameter_identity(
     ):
         raise ValueError("Typed parameter identity witness is unavailable")
     try:
-        from bijux_pollenomics_lra.provenance.typed_identity import typed_sha256_object
-
         from ..execution.parameter_frames import parameter_frame
 
-        computed = typed_sha256_object(parameter_frame(request))
-    except (ImportError, TypeError, ValueError) as exc:
+        binding = load_engine()
+        checker = getattr(binding.api, "typed_scientific_input_sha256", None)
+        if not callable(checker):
+            raise ValueError("Installed engine does not expose typed identity")
+        computed = checker(parameter_frame(request))
+    except (ImportError, LRARefusal, TypeError, ValueError) as exc:
         raise ValueError(
             "Typed parameter comparison is unavailable in this environment"
         ) from exc
