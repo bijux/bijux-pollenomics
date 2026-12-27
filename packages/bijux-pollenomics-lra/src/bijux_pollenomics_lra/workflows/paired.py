@@ -10,18 +10,19 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import (
     PARTITIONED_ANALYTICAL_DEPOSITION,
-    SHARED_LOCAL_DRAW_PROFILE,
     LoveMethod,
     LRAConfig,
     RevealsDrawPrecision,
 )
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.pairing_requirements import (
+    validate_joint_ppe_context,
+    validate_joint_ppe_values,
+)
 from bijux_pollenomics_lra.models.results import (
     LRAResult,
 )
 from bijux_pollenomics_lra.models.validation import (
-    _float_array,
-    _refuse_inexact_integer_counts,
     _taxon_labels,
     _validate_draw_taxa,
 )
@@ -128,17 +129,7 @@ def run_lra(
     )
     joint_values = None
     if joint_ppe_draws is not None:
-        if (
-            not config.couple_regional_draws
-            or love_config.method != LoveMethod.ANALYTICAL.value
-            or love_config.local_draw_profile != SHARED_LOCAL_DRAW_PROFILE
-            or reveals_config.iterations != love_config.repeats
-            or len(regional_pollen) != 1
-        ):
-            raise ValidationError(
-                "Joint PPE requires coupled analytical LOVE with shared local draws, "
-                "one regional sample and equal iteration and repeat counts"
-            )
+        validate_joint_ppe_context(config, len(regional_pollen))
         reject_capture_metadata((joint_ppe_draws,), ())
         captured_draws = _frame(joint_ppe_draws)
         regional_taxa = _taxon_labels(regional_pollen.columns[1:])
@@ -146,22 +137,11 @@ def run_lra(
         if regional_taxa != local_taxa:
             raise ValidationError("Joint PPE taxa must match regional and local order")
         _validate_draw_taxa(captured_draws, regional_taxa, "Joint PPE")
-        try:
-            _refuse_inexact_integer_counts(
-                captured_draws.to_numpy(dtype=object).flat, "joint_ppe_draws"
-            )
-        except ValidationError as exc:
-            raise ValidationError(
-                "joint_ppe_draws integer PPE value cannot be represented exactly"
-            ) from exc
-        joint_values = _float_array(captured_draws, "joint_ppe_draws").copy()
-        if joint_values.shape != (
-            reveals_config.iterations,
-            len(captured_draws.columns),
-        ):
-            raise ValidationError("Joint PPE draws must have shape (iterations, taxa)")
-        if not np.isfinite(joint_values).all() or np.any(joint_values <= 0):
-            raise ValidationError("Joint PPE values must be finite and positive")
+        joint_values = validate_joint_ppe_values(
+            captured_draws.to_numpy(dtype=object),
+            iterations=reveals_config.iterations,
+            taxon_count=len(captured_draws.columns),
+        )
     if config.seed is not None:
         regional_sequence, local_sequence = np.random.SeedSequence(config.seed).spawn(2)
         reveals_config = replace(
