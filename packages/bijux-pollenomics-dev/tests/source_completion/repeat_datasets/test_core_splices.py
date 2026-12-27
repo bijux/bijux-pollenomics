@@ -180,6 +180,24 @@ def test_distinct_horizons_keep_exact_aligned_decimal_even_if_float_collides() -
     }
 
 
+def test_equal_decimal_horizon_has_one_numeric_presentation() -> None:
+    records, bindings = inputs()
+    records["dataset:a"].samples["dataset:a:sample"]["source_depth"] = 9007199254740993
+    records["dataset:b"].samples["dataset:b:sample"]["source_depth"] = 9007199254740992
+    result = splice_horizons(
+        records,
+        (replace(bindings[0], depth_offset=0), replace(bindings[1], depth_offset=1.0)),
+    )
+    members = result["horizons"][0]["members"]
+    assert members[0]["aligned_depth"] == members[1]["aligned_depth"]
+    assert [row["source_depth"] for row in members] == [
+        9007199254740993,
+        9007199254740992,
+    ]
+    assert [type(row["source_depth"]) for row in members] == [int, int]
+    assert result["horizons"][0]["aligned_depth_decimal"] == "9007199254740993"
+
+
 @pytest.mark.parametrize(
     "value",
     [float("nan"), float("inf"), True],

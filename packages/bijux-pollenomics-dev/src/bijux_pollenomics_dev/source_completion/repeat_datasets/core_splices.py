@@ -32,11 +32,7 @@ def _aligned_depth(depth: int | float, offset: int | float) -> tuple[int | float
     with localcontext(Context(prec=precision, Emax=MAX_EMAX, Emin=MIN_EMIN)):
         exact = left + right
     try:
-        numeric = (
-            depth + offset
-            if type(depth) is int and type(offset) is int
-            else float(exact)
-        )
+        numeric = float(exact)
         finite = math.isfinite(numeric)
     except OverflowError:
         finite = False
@@ -53,8 +49,9 @@ def splice_horizons(
     Callers must qualify the original-core mapping and offsets independently.
     This function verifies their represented consistency, leaves measurement
     disagreements unresolved and never selects a chronology or fills a hiatus.
-    Decimal tokens describe the admitted numeric values, not original JSON
-    lexemes that may already have been rounded when parsed.
+    The aligned decimal token is authoritative; its numeric presentation is a
+    float. Tokens describe admitted values, not original JSON lexemes that may
+    already have been rounded when parsed.
     """
     expected = {
         (dataset, sample)
