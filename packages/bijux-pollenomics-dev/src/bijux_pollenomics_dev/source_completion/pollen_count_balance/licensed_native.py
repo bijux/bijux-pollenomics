@@ -294,6 +294,7 @@ def materialize_count_details(
                 qualification["count_status"] = "review_decision_or_condition_refused"
                 continue
             authority_sha = access.capture_sha256
+            metadata_matches = True
             if identity in permitted:
                 try:
                     permitted[identity] = _materialize(
@@ -337,10 +338,11 @@ def materialize_count_details(
                     )
                 except (ValueError, KeyError, TypeError):
                     qualification["metadata_status"] = "source_metadata_invalid"
-                    continue
-                if not same_metadata:
-                    qualification["metadata_status"] = "current_metadata_differs"
-                    continue
+                    metadata_matches = False
+                else:
+                    if not same_metadata:
+                        qualification["metadata_status"] = "current_metadata_differs"
+                        metadata_matches = False
                 qualification["license_basis"] = "current_public_correspondence"
             elif historical_records is not None and identity in REVIEWED_DATACITE:
                 try:
@@ -391,28 +393,29 @@ def materialize_count_details(
                     )
                     continue
             qualification["count_status"] = "permitted"
-            try:
-                metadata[identity] = _materialize(
-                    public[identity] if identity in access.permitted else raw,
-                    row_index,
-                    identity,
-                    snapshot,
-                    data_class="metadata",
-                    purpose=access.purpose,
-                    authority_sha256=authority_sha,
-                    reviewer_records=reviewer_records,
-                    reviewer_context=reviewer_context or {},
-                    verify_reviewer=verify_reviewer,
-                    public_response=identity in access.permitted,
-                    include_site_name=include_site_name,
-                )
-                qualification["metadata_status"] = "permitted"
-            except SourceUseRefusal:
-                qualification["metadata_status"] = (
-                    "review_decision_or_condition_refused"
-                )
-            except (ValueError, KeyError, TypeError):
-                qualification["metadata_status"] = "source_metadata_invalid"
+            if metadata_matches:
+                try:
+                    metadata[identity] = _materialize(
+                        public[identity] if identity in access.permitted else raw,
+                        row_index,
+                        identity,
+                        snapshot,
+                        data_class="metadata",
+                        purpose=access.purpose,
+                        authority_sha256=authority_sha,
+                        reviewer_records=reviewer_records,
+                        reviewer_context=reviewer_context or {},
+                        verify_reviewer=verify_reviewer,
+                        public_response=identity in access.permitted,
+                        include_site_name=include_site_name,
+                    )
+                    qualification["metadata_status"] = "permitted"
+                except SourceUseRefusal:
+                    qualification["metadata_status"] = (
+                        "review_decision_or_condition_refused"
+                    )
+                except (ValueError, KeyError, TypeError):
+                    qualification["metadata_status"] = "source_metadata_invalid"
             if access.purpose == OBSERVED_PROFILES:
                 # Spatial permission is independent of both counts and method support.
                 # Compare the entire geometry before reducing it to a coarse band.
