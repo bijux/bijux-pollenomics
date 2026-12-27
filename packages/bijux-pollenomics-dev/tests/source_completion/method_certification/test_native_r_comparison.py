@@ -24,6 +24,7 @@ def _consumer_declaration(profile: str = "annulus") -> dict[str, Any]:
         {
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/source_layout_adoption.py",
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/capture.py",
+            "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/json_values.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_site_draws.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_aliquot_covariance.py",
@@ -56,7 +57,7 @@ def _consumer_declaration(profile: str = "annulus") -> dict[str, Any]:
             ],
         }
     )
-    assert (len(code), len(data)) == (123, 290)
+    assert (len(code), len(data)) == (124, 290)
     return {
         "owner_id": "method-certification/current-r-oracle/report-products",
         "role": "generated_owner",
@@ -154,7 +155,7 @@ def test_comparison_uses_capture_and_never_claims_new_r(
         )
         assert "consumer_source_revision" not in report
         assert "source_revision" not in report
-        assert len(report["consumer_inputs"]["code_sha256"]) == 123
+        assert len(report["consumer_inputs"]["code_sha256"]) == 124
         assert (
             report["consumer_inputs"]["capture_manifest_sha256"]
             == source.manifest_sha256
@@ -378,6 +379,7 @@ def test_protected_consumer_mutation_refuses_publication(
         "escape",
         "layout-code-role",
         "precision-code-role",
+        "json-code-role",
         "layout-data-role",
     ],
 )
@@ -409,6 +411,11 @@ def test_consumer_contract_refuses_before_comparison(
         )
     elif condition == "precision-code-role":
         source = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py"
+        row["producer_paths"][row["producer_paths"].index(source)] = (
+            "packages/unrelated.py"
+        )
+    elif condition == "json-code-role":
+        source = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/json_values.py"
         row["producer_paths"][row["producer_paths"].index(source)] = (
             "packages/unrelated.py"
         )
