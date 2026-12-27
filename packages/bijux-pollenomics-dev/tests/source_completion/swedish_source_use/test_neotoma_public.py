@@ -157,6 +157,53 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         ("exports", "internal"),
     }
 
+    local, local_refusals = module.materialize_public_observations(
+        cast(NeotomaEvidence, Evidence()),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        purpose="swedish-local-operator-comparison",
+    )
+    assert not local_refusals
+    assert {a.request.purpose for a in local[1].authorities} == {
+        "swedish-local-operator-comparison"
+    }
+    assert {(a.request.data_class, a.request.use) for a in local[1].authorities} == {
+        ("counts", "analysis"),
+        ("counts", "internal"),
+        ("counts", "derivative"),
+        ("exports", "internal"),
+    }
+    local_denial = DecisionRecord(
+        "deny-local-derivative",
+        UseRequest(
+            source_for_balance,
+            "counts",
+            "derivative",
+            "swedish-local-operator-comparison",
+        ),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied_local, local_reasons = module.materialize_public_observations(
+        cast(NeotomaEvidence, Evidence()),
+        (1,),
+        policy_bytes=policy,
+        capture_receipt_bytes=receipt,
+        trusted_capture_sha256=hashlib.sha256(receipt).hexdigest(),
+        public_responses=public,
+        purpose="swedish-local-operator-comparison",
+        reviewer_records=(local_denial,),
+    )
+    assert not denied_local and local_reasons == {
+        1: "review_decision_or_condition_refused"
+    }
+
     joint, joint_refusals = module.materialize_public_observations(
         cast(NeotomaEvidence, Evidence()),
         (1,),
