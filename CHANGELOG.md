@@ -6,6 +6,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Repair the [#1867](https://github.com/bijux/bijux-pollenomics/issues/1867) publication regression from [#2370](https://github.com/bijux/bijux-pollenomics/pull/2370) by deliberately qualifying the current constructed replay while retaining independently pinned issued evidence.
 - Bind the three current owners and add actual portal publication, current evidence-pin and changed-evidence refusal controls; numerical results and scientific limits remain unchanged.
+- Partition scientific replay controls across three disjoint CI lanes while retaining the five-minute limit and every existing acceptance check.
 
 ### [#2374](https://github.com/bijux/bijux-pollenomics/pull/2374) — optimization-safe scientific replay acceptance
 
