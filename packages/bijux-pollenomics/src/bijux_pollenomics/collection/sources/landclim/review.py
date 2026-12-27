@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import date
+import math
 from pathlib import Path
 
 from ....core.files import write_json
@@ -63,7 +64,14 @@ def build_landclim_spatiotemporal_review(
                     str(_properties(feature).get("time_label", "")).strip(),
                 )
                 for feature in dataset_features
-            }
+            },
+            key=lambda row: (
+                row[0] is None,
+                row[0] if row[0] is not None else 0,
+                row[1] is None,
+                row[1] if row[1] is not None else 0,
+                row[2],
+            ),
         )
         reference_keys = {
             str(key)
@@ -130,8 +138,8 @@ def build_landclim_spatiotemporal_review(
     numeric_grid_count = sum(
         1
         for feature in features
-        if _properties(feature).get("time_start_bp") is not None
-        and _properties(feature).get("time_end_bp") is not None
+        if _integer(_properties(feature).get("time_start_bp")) is not None
+        and _integer(_properties(feature).get("time_end_bp")) is not None
     )
     bibliography_linked_grid_count = sum(
         1
@@ -252,15 +260,17 @@ def _properties(feature: object) -> dict[str, object]:
 def _string_list(value: object) -> list[str]:
     if not isinstance(value, list):
         return []
-    return [str(item).strip() for item in value if str(item).strip()]
+    return [item.strip() for item in value if isinstance(item, str) and item.strip()]
 
 
-def _integer(value: object) -> int:
+def _integer(value: object) -> int | None:
     if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, (int, float)):
-        return int(value)
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) and value.is_integer() else None
     try:
         return int(str(value).strip())
     except (TypeError, ValueError):
-        return 0
+        return None
