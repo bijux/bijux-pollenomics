@@ -14,6 +14,7 @@ import pytest
 
 from bijux_pollenomics.analysis.lra import publication_draws
 from bijux_pollenomics.analysis.lra.engine.discovery import EngineBinding
+from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.execution import regional_draw_love
 from bijux_pollenomics.analysis.lra.outputs.contracts import request_metadata
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
@@ -201,7 +202,11 @@ def test_self_consistent_saved_request_still_requires_the_exact_supported_schema
         encoded(manifest["scientific_identity"])
     )
     (product / "manifest.json").write_bytes(encoded(manifest))
-    read_lra_product(product, expected_manifest_sha256=sha(encoded(manifest)))
+    if change == "unknown_schema":
+        with pytest.raises(LRARefusal, match="schema version"):
+            read_lra_product(product, expected_manifest_sha256=sha(encoded(manifest)))
+    else:
+        read_lra_product(product, expected_manifest_sha256=sha(encoded(manifest)))
     arguments = render_arguments(tmp_path, product, request)
     with pytest.raises(LRAPresentationRefusal, match="invalid_lra_presentation"):
         workflow.render_lra_report(

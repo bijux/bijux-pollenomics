@@ -12,11 +12,13 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from ..engine.errors import LRARefusal
+from ..inputs.numeric_identity import finite_binary64
 from ..inputs.point_age_contract import validate_point_age_contract
 from ..inputs.point_age_schema import POINT_REVEALS_SCHEMA
 from .contracts import request_metadata, validate_numerical_tables
 from .love_draws import LoveDrawMeanAssessment
 from .publication import LRAProduct
+from .reveals_execution_contract import validate_reveals_execution
 
 
 def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -29,7 +31,7 @@ def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _json(value: bytes) -> dict[str, Any]:
-    result = json.loads(value, object_pairs_hook=_object)
+    result = json.loads(value, object_pairs_hook=_object, parse_float=finite_binary64)
     if not isinstance(result, dict):
         raise ValueError("Expected a JSON object")
     # Reject nonfinite values accepted by the Python JSON decoder.
@@ -65,6 +67,7 @@ class VerifiedLRAProduct:
     product: LRAProduct
     canonical_manifest: str
     love_draw_mean_assessments: tuple[LoveDrawMeanAssessment, ...] = ()
+    regional_parameter_identity: str = "not_applicable"
 
     def manifest(self) -> dict[str, Any]:
         """Return a fresh manifest copy; callers cannot mutate verified state."""
@@ -125,6 +128,12 @@ def read_lra_product(
         )
         if _hash(canonical_request.encode()) != manifest["request_sha256"]:
             raise ValueError("Request identity differs from recorded content")
+        if request.get("schema_version") not in {
+            "lra-request.v1",
+            "lra-point-reveals-request.v1",
+            "lra-regional-draw-love-request.v1",
+        }:
+            raise ValueError("Unsupported LRA request schema version")
         if request.get("schema_version") == "lra-point-reveals-request.v1":
             errors = list(
                 Draft202012Validator(POINT_REVEALS_SCHEMA).iter_errors(request)
@@ -145,6 +154,17 @@ def read_lra_product(
         if _hash(canonical_identity) != manifest["scientific_content_sha256"]:
             raise ValueError("Scientific content identity is inconsistent")
         scientific = _json((directory / "scientific_manifest.json").read_bytes())
+        validate_reveals_execution(scientific, request)
+        if (
+            request.get("operation") == "reveals"
+            and scientific.get("algorithm") == "REVEALS"
+        ):
+            saved_run = _json((directory / "numerical/run_manifest.json").read_bytes())
+            saved_run.pop("generated_at_utc", None)
+            if saved_run != scientific:
+                raise ValueError(
+                    "REVEALS run identity differs from scientific manifest"
+                )
         if (
             identity["request_sha256"] != manifest["request_sha256"]
             or identity["engine"] != manifest["engine"]
@@ -247,6 +267,11 @@ def read_lra_product(
             LRAProduct(directory, digest, manifest["scientific_content_sha256"]),
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),
             love_assessments,
+            (
+                "not_verified_requires_separate_typed_input_check"
+                if request["operation"] in {"reveals", "lra", "series"}
+                else "not_applicable"
+            ),
         )
     except (
         OSError,

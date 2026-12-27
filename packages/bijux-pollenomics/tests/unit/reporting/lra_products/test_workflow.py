@@ -506,6 +506,10 @@ def test_retained_point_reveals_product_projects_without_source_geography(
     geometry = geometry_fixture(product, request)
     geometry["sites"] = []
     result = _render(tmp_path, product, geometry)
+    assert (
+        "have not been independently compared"
+        in (result.directory / "index.html").read_text()
+    )
     rows = json.loads((result.directory / "model-estimates.json").read_bytes())
     with (product / "numerical/reconstruction.csv").open(newline="") as stream:
         [source] = list(csv.DictReader(stream))

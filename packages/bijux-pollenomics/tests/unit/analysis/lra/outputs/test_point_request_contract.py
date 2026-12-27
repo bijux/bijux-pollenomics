@@ -31,6 +31,13 @@ def _reseal(product: Path, request: dict[str, Any]) -> str:
     manifest.update(request_metadata(request))
     manifest["request_sha256"] = identity
     manifest["scientific_identity"]["request_sha256"] = identity
+    manifest["scientific_identity"]["numerical_files"] = {
+        path.relative_to(product / "numerical").as_posix(): _digest(path.read_bytes())
+        for path in (product / "numerical").rglob("*")
+        if path.is_file()
+        and path.name
+        not in {"run_manifest.json", "checksums.json", "sha256_manifest.json"}
+    }
     manifest["scientific_content_sha256"] = _digest(
         _encoded(manifest["scientific_identity"])
     )
@@ -72,3 +79,124 @@ def test_resealed_native_point_disagreements_are_refused(
     digest = _reseal(product, request)
     with pytest.raises(LRARefusal):
         read_lra_product(product, expected_manifest_sha256=digest)
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [
+        ("Betula.mean", "-1"),
+        ("Betula.mean", "101"),
+        ("Betula.sd", "-1"),
+        ("Betula.q10", "90"),
+        ("coordinate", "1e-400"),
+    ],
+)
+def test_resealed_regional_values_and_underflow_are_refused(
+    tmp_path: Path, column: str, value: str
+) -> None:
+    import csv
+
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    table = product / "numerical/reconstruction.csv"
+    with table.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    rows[1][rows[0].index(column)] = value
+    with table.open("w", newline="") as stream:
+        csv.writer(stream, lineterminator="\n").writerows(rows)
+    digest = _reseal(product, request)
+    with pytest.raises(LRARefusal):
+        read_lra_product(product, expected_manifest_sha256=digest)
+
+
+@pytest.mark.parametrize("field", ["diameter", "cutoff", "iterations"])
+def test_resealed_execution_options_refuse_changed_request(
+    tmp_path: Path, field: str
+) -> None:
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    if field == "diameter":
+        request["regional"]["basin"]["diameter_m"] = 276
+    elif field == "cutoff":
+        request["configuration"]["reveals"]["region_cutoff_m"] = 200000
+    else:
+        request["configuration"]["reveals"]["iterations"] = 10
+    digest = _reseal(product, request)
+    with pytest.raises(LRARefusal):
+        read_lra_product(product, expected_manifest_sha256=digest)
+
+
+def test_missing_regional_statistics_remain_missing(tmp_path: Path) -> None:
+    import csv
+
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    table = product / "numerical/reconstruction.csv"
+    with table.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    for column in ("Betula.sd", "Betula.q10", "Betula.q90"):
+        rows[1][rows[0].index(column)] = ""
+    with table.open("w", newline="") as stream:
+        csv.writer(stream, lineterminator="\n").writerows(rows)
+    digest = _reseal(product, request)
+    read_lra_product(product, expected_manifest_sha256=digest)
+
+
+def test_unsupported_request_version_and_stale_pin_are_refused(tmp_path: Path) -> None:
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    old_digest = _digest((product / "manifest.json").read_bytes())
+    request = json.loads((product / "request.json").read_bytes())
+    request["schema_version"] = "lra-point-reveals-request.v99"
+    digest = _reseal(product, request)
+    with pytest.raises(LRARefusal, match="expected digest"):
+        read_lra_product(product, expected_manifest_sha256=old_digest)
+    with pytest.raises(LRARefusal, match="schema version"):
+        read_lra_product(product, expected_manifest_sha256=digest)
+
+
+def test_unsupported_result_schema_is_refused(tmp_path: Path) -> None:
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    path = product / "numerical/result_contract.json"
+    contract = json.loads(path.read_bytes())
+    contract["schema_version"] = "99.0.0"
+    path.write_bytes(_encoded(contract))
+    digest = _reseal(product, request)
+    with pytest.raises(LRARefusal, match="result contract"):
+        read_lra_product(product, expected_manifest_sha256=digest)
+
+
+def test_retained_product_marks_parameter_digest_unverified() -> None:
+    product = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    assert (
+        read_lra_product(product).regional_parameter_identity
+        == "not_verified_requires_separate_typed_input_check"
+    )

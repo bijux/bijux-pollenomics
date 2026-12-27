@@ -72,6 +72,12 @@ def _report(
         .get("engine_scientific_manifest", {})
         .get("compatibility_mode")
     )
+    if request["operation"] in {"reveals", "lra", "series"}:
+        estimate_scope += (
+            "<p>Recorded regional parameters have not been independently compared "
+            "with the engine's typed input digest. Direct execution-field checks "
+            "do not authenticate source data or validate the estimator.</p>"
+        )
     if compatibility == "analytical-love-clip-and-renormalize":
         estimate_scope += (
             "<p>Declared LOVE cover assumption: negative cover is set to zero and "

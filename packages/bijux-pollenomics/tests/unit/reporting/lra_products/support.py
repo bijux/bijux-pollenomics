@@ -25,6 +25,8 @@ def product_fixture(
     inputs = root / "inputs"
     inputs.mkdir(parents=True)
     request = request_fixture(inputs, operation)
+    if operation == "lra":
+        request["configuration"]["love"]["analytical_cover_policy"] = "source-raw"
     product = root / "product"
     product.mkdir()
     result_roots: tuple[tuple[str, str], ...]
@@ -32,7 +34,7 @@ def product_fixture(
         numerical = {
             "regional_reveals/reconstruction.csv": (
                 "Distance.weighting,Basin.type,coordinate,Alnus.mean,Betula.mean,Alnus.median,Betula.median,Alnus.q90,Betula.q90,Alnus.q10,Betula.q10,Alnus.sd,Betula.sd\n"
-                "1,lake,1,0,100,0,100,0,100,0,100,,\n"
+                "lsm unstable,lake,1,0,100,0,100,0,100,0,100,,\n"
             ),
             "regional_reveals/deposition_factors.csv": "index,K\nAlnus,1\nBetula,1\n",
             "local_love/cover_mean.csv": "index,Alnus,Betula\n100,0.25,0.75\n",
@@ -46,7 +48,7 @@ def product_fixture(
         numerical = {
             "reconstruction.csv": (
                 "Distance.weighting,Basin.type,coordinate,Alnus.mean,Betula.mean,Alnus.median,Betula.median,Alnus.q90,Betula.q90,Alnus.q10,Betula.q10,Alnus.sd,Betula.sd\n"
-                "1,lake,1,0,100,0,100,0,100,0,100,,\n"
+                "lsm unstable,lake,1,0,100,0,100,0,100,0,100,,\n"
             ),
             "deposition_factors.csv": "index,K\nAlnus,1\nBetula,1\n",
         }
@@ -71,7 +73,14 @@ def product_fixture(
                     if kind == "reveals"
                     else "cover_mean.csv",
                     "units": units,
-                    **({"method": "analytical"} if kind == "love" else {}),
+                    **(
+                        {
+                            "method": "analytical",
+                            "analytical_cover_policy": "source-raw",
+                        }
+                        if kind == "love"
+                        else {}
+                    ),
                 }
             )
         )
@@ -82,13 +91,24 @@ def product_fixture(
 def rebind(product: Path, request: dict[str, Any]) -> dict[str, Any]:
     request_sha = sha(encoded(request).rstrip(b"\n"))
     (product / "request.json").write_bytes(encoded(request))
-    scientific = {"fixture": "synthetic saved-table boundary only"}
+    scientific: dict[str, Any] = {"fixture": "synthetic saved-table boundary only"}
+    if request["operation"] == "lra":
+        local = {"parameters": {"method": "analytical"}}
+        (product / "numerical/local_love/run_manifest.json").write_bytes(encoded(local))
+        scientific = {
+            "parameters": {
+                "local_child_manifest_sha256": sha(encoded(local).rstrip(b"\n"))
+            }
+        }
+        (product / "numerical/run_manifest.json").write_bytes(encoded(scientific))
     (product / "scientific_manifest.json").write_bytes(encoded(scientific))
     engine = {"package": "synthetic-test-engine"}
     numerical = {
         p.relative_to(product / "numerical").as_posix(): sha(p.read_bytes())
         for p in (product / "numerical").rglob("*")
         if p.is_file()
+        and p.name
+        not in {"run_manifest.json", "checksums.json", "sha256_manifest.json"}
     }
     identity = {
         "request_sha256": request_sha,
