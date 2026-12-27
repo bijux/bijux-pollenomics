@@ -10,12 +10,13 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 from ..engine.errors import LRARefusal
+from ..inputs.coordinate_identity import DeclaredFloat, canonical_with_declared_decimals
 from ..outputs.publication import LRAProduct
 
 
 def canonical_json(value: object) -> str:
     """Encode finite JSON with a stable object-key order."""
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return canonical_with_declared_decimals(value)
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -43,7 +44,10 @@ class LRABatchItem:
 
     def payload(self) -> dict[str, Any]:
         """Return a fresh request for the existing host cache facade."""
-        return cast(dict[str, Any], json.loads(self.canonical_request))
+        return cast(
+            dict[str, Any],
+            json.loads(self.canonical_request, parse_float=DeclaredFloat),
+        )
 
 
 @dataclass(frozen=True, slots=True)

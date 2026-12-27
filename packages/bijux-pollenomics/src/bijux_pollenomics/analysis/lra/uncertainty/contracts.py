@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 from ..engine.errors import LRARefusal
+from ..inputs.coordinate_identity import DeclaredFloat
 
 PROFILE = "synthetic-explicit-joint-analytical-v1"
 PLAN_SCHEMA = "lra-joint-realizations.v1"
@@ -148,7 +149,7 @@ def parse_json(encoded: bytes) -> dict[str, Any]:
             result[key] = value
         return result
 
-    value = json.loads(encoded, object_pairs_hook=pairs)
+    value = json.loads(encoded, object_pairs_hook=pairs, parse_float=DeclaredFloat)
     if not isinstance(value, dict):
         refuse("Expected a JSON object")
     canonical(value)

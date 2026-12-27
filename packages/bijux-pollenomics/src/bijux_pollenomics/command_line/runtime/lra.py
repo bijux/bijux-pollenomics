@@ -17,6 +17,7 @@ from ...analysis.lra.api import (
     validate_lra_inputs,
     validate_regional_draw_love_inputs,
 )
+from ...analysis.lra.inputs.coordinate_identity import DeclaredFloat
 from .json_inputs import unique_pairs as _unique_pairs
 
 
@@ -73,7 +74,9 @@ def run_lra_command(args: argparse.Namespace) -> int:
         if args.command == "render-joint-lra-report":
             return _render_joint_report(args)
         payload = json.loads(
-            args.request.read_text(encoding="utf-8"), object_pairs_hook=_unique_pairs
+            args.request.read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_pairs,
+            parse_float=DeclaredFloat,
         )
         if not isinstance(payload, dict):
             raise LRARefusal("invalid_lra_json", "Request must be a JSON object")
