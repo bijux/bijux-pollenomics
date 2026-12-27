@@ -63,8 +63,8 @@ def printed(tmp_path_factory: pytest.TempPathFactory) -> tuple[bytes, set[str], 
 def test_actual_pdf_is_deterministic_tagged_a4_and_contains_swedish_text(
     printed: tuple[bytes, set[str], str],
 ) -> None:
-    from pypdf import PdfReader
-    from pypdf.generic import DictionaryObject
+    from pypdf import PdfReader  # type: ignore[import-not-found,unused-ignore]
+    from pypdf.generic import DictionaryObject  # type: ignore[import-not-found,unused-ignore]
 
     data, _, _ = printed
     reader = PdfReader(BytesIO(data))
@@ -104,7 +104,7 @@ def test_overscroll_or_missing_mark_refuses(
 def test_creation_metadata_cannot_change_the_deterministic_result(
     printed: tuple[bytes, set[str], str],
 ) -> None:
-    from pypdf import PdfReader, PdfWriter
+    from pypdf import PdfReader, PdfWriter  # type: ignore[import-not-found,unused-ignore]
 
     data, links, digest = printed
     results = []

@@ -70,6 +70,7 @@ class Browser:
             raise ValueError("Plate browser version changed during rendering")
 
     def identity(self) -> dict[str, Any]:
+        """Describe the bounded selected runtime without local path disclosure."""
         return {
             "version": self.version,
             "files": [{"name": p.name, "sha256": digest} for p, digest in self.pins],
@@ -151,8 +152,8 @@ def normalize_pdf(
         raise ValueError("A native bounded positive plate page count is required")
     if re.fullmatch(r"[0-9a-f]{64}", document_sha256) is None:
         raise ValueError("A canonical plate document digest is required")
-    from pypdf import PdfReader, PdfWriter
-    from pypdf.generic import (
+    from pypdf import PdfReader, PdfWriter  # type: ignore[import-not-found,unused-ignore]
+    from pypdf.generic import (  # type: ignore[import-not-found,unused-ignore]
         ArrayObject,
         ByteStringObject,
         DictionaryObject,
@@ -224,6 +225,7 @@ class Printer:
     """One exclusive private cache and headless browser profile per transaction."""
 
     def __init__(self, repository: Path, cache: Path, browser: Browser) -> None:
+        """Reserve an absent private cache beneath repository artifacts."""
         self.root = repository.resolve(strict=True)
         self.cache = require_absent_artifact_output(self.root, cache)
         self.browser = browser
@@ -232,6 +234,7 @@ class Printer:
         )
 
     def __enter__(self) -> Printer:
+        """Retain the cache writer for the complete render transaction."""
         return self
 
     def __exit__(
@@ -240,6 +243,7 @@ class Printer:
         value: BaseException | None,
         trace: TracebackType | None,
     ) -> None:
+        """Close the owned cache writer on success or failure."""
         self.writer.__exit__(kind, value, trace)
 
     def pdf(

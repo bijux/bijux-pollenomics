@@ -13,6 +13,7 @@ STYLE = "body{font:16px/1.55 system-ui,sans-serif;color:#17243b;background:white
 
 
 def text(value: Any) -> str:
+    """Retain explicit missingness and structured source tokens in prose."""
     if value is None:
         return "unavailable / not reported"
     return native_json_text(value) if isinstance(value, (dict, list)) else str(value)

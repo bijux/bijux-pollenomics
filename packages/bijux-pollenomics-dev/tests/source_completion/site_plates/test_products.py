@@ -134,3 +134,23 @@ def test_source_mutation_refuses_before_plate_or_final_output(tmp_path: Path) ->
             plates=(Runtime(), Guard()),  # type: ignore[arg-type]
         )
     assert not (tmp_path / "artifacts/release").exists()
+
+
+@pytest.mark.parametrize("before_capture", [False, True])
+def test_private_numeric_helper_substitution_refuses(
+    monkeypatch: pytest.MonkeyPatch, before_capture: bool
+) -> None:
+    owners = None if before_capture else products.capture_owners(ROOT)
+    monkeypatch.setattr(records, "_number", lambda value: "0")
+    with pytest.raises(ValueError, match="selected owner|callable changed"):
+        if owners is None:
+            products.capture_owners(ROOT)
+        else:
+            owners.assert_unchanged()
+
+
+def test_printer_method_substitution_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
+    owners = products.capture_owners(ROOT)
+    monkeypatch.setattr(Printer, "pdf", lambda *args, **kwargs: b"foreign")
+    with pytest.raises(ValueError, match="callable changed"):
+        owners.assert_unchanged()
