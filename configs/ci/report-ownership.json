@@ -19500,6 +19500,7 @@
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/optimization/solver.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/__init__.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/checksums.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/json_values.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/publication.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/outputs/serialization.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/__init__.py",

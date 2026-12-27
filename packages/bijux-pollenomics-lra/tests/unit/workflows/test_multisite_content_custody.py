@@ -16,6 +16,7 @@ from bijux_pollenomics_lra.api import (
     run_reveals_multisite,
 )
 from bijux_pollenomics_lra.outputs import publication
+from bijux_pollenomics_lra.outputs.checksums import _write_checksum_manifest
 
 
 def computed(inputs: MultisiteRevealsInput) -> Any:
@@ -124,7 +125,7 @@ def test_staged_file_mutation_even_with_rehashed_checksums_refuses(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     result = computed(publication_inputs)
-    original = publication._write_checksum_manifest
+    original = _write_checksum_manifest
 
     def mutate(destination: Path) -> Path:
         (destination / "regional-cover.csv").write_text("altered\n")
@@ -147,12 +148,14 @@ def test_mutated_staging_buffers_cannot_rebind_checksums(
     result = computed(publication_inputs)
     original = publication._write_multisite_files
 
-    def mutate(snapshot: Any, destination: Path, bins: Any, indices: Any) -> None:
+    def mutate(
+        snapshot: Any, destination: Path, bins: Any, indices: Any, diagnostics: bytes
+    ) -> None:
         if field == "draws":
             bins[0][2][0] = [0.2, 0.3, 0.5]
         else:
             indices["recent"][0, 0] = 1 - indices["recent"][0, 0]
-        original(snapshot, destination, bins, indices)
+        original(snapshot, destination, bins, indices, diagnostics)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)
     destination = tmp_path / field
@@ -172,7 +175,7 @@ def test_rehashed_staged_file_after_writer_is_still_refused(
     def mutate(snapshot: Any, destination: Path, *args: Any) -> None:
         original(snapshot, destination, *args)
         (destination / "regional-cover.csv").write_text("altered\n")
-        publication._write_checksum_manifest(destination)
+        _write_checksum_manifest(destination)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)
     destination = tmp_path / "rehash"

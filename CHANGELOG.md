@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2373](https://github.com/bijux/bijux-pollenomics/pull/2373) — finite typed LRA auxiliary values
+
+- Address [#2340](https://github.com/bijux/bijux-pollenomics/issues/2340) with finite supported JSON values, raw optimizer-vector admission and one captured multisite diagnostic byte sequence.
+- Preserve legacy manifest canonicalization, computation identities and numeric array outputs; refuse unsupported values without publishing a destination, retaining existing LOVE failure evidence.
+
 ### [#2372](https://github.com/bijux/bijux-pollenomics/pull/2372) — explicit Swedish scalar and window admission
 
 - Address [#2335](https://github.com/bijux/bijux-pollenomics/issues/2335) with non-Boolean scalar domains, ordered finite windows, raw transfer-edge validation and measured-error checks, preserving valid zero and existing cover invariants.

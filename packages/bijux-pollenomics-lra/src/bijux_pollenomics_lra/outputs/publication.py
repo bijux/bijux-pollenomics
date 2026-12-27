@@ -22,6 +22,7 @@ from bijux_pollenomics_lra.outputs.checksums import (
     _write_checksum_manifest,
 )
 from bijux_pollenomics_lra.outputs.csv_axes import validate_indexed_csv_axes
+from bijux_pollenomics_lra.outputs.json_values import encode_json
 from bijux_pollenomics_lra.provenance.content_identity import (
     CONTENT_IDENTITY_VERSION,
     UnsupportedContentIdentity,
@@ -218,7 +219,9 @@ def _validate_draw_csv(path: Path, taxa: tuple[str, ...]) -> str:
     return before
 
 
-def _expected_multisite_bytes(result: MultisiteRevealsResult) -> dict[str, bytes]:
+def _expected_multisite_bytes(
+    result: MultisiteRevealsResult, diagnostics_bytes: bytes
+) -> dict[str, bytes]:
     """Render the owned snapshot independently of mutable staging buffers."""
     expected = {
         "regional-cover.csv": result.cover.to_csv(index_label="bin_id").encode(),
@@ -237,7 +240,7 @@ def _expected_multisite_bytes(result: MultisiteRevealsResult) -> dict[str, bytes
             )
             + "\n"
         ).encode(),
-        "diagnostics.json": (json.dumps(result.diagnostics, indent=2) + "\n").encode(),
+        "diagnostics.json": diagnostics_bytes,
         "run-manifest.json": (
             json.dumps(result.manifest.as_dict(), indent=2, ensure_ascii=False) + "\n"
         ).encode(),
@@ -295,6 +298,7 @@ def _write_multisite_files(
     destination: Path,
     draw_bins: list[tuple[int, str, np.ndarray]],
     bootstrap_indices: dict[str, np.ndarray],
+    diagnostics_bytes: bytes,
 ) -> None:
     """Build a complete bundle only inside a fresh staging directory."""
     result.cover.to_csv(destination / "regional-cover.csv", index_label="bin_id")
@@ -350,9 +354,7 @@ def _write_multisite_files(
     (draw_root / "index.json").write_text(
         json.dumps(draw_index, indent=2) + "\n", encoding="utf-8"
     )
-    (destination / "diagnostics.json").write_text(
-        json.dumps(result.diagnostics, indent=2) + "\n", encoding="utf-8"
-    )
+    (destination / "diagnostics.json").write_bytes(diagnostics_bytes)
     (destination / "computation-content-identity.json").write_text(
         json.dumps(
             {"version": CONTENT_IDENTITY_VERSION, "sha256": result._content_identity},
@@ -426,7 +428,8 @@ def write_multisite_result(
     _validated_result_axes(snapshot)
     bootstrap_indices = _bootstrap_snapshot(snapshot)
     draw_bins = _validated_draw_bins(snapshot, bootstrap_indices)
-    expected_bytes = _expected_multisite_bytes(snapshot)
+    diagnostics_bytes = encode_json(snapshot.diagnostics).encode("utf-8")
+    expected_bytes = _expected_multisite_bytes(snapshot, diagnostics_bytes)
     expected_checksums = {
         name: {"sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body)}
         for name, body in expected_bytes.items()
@@ -443,7 +446,9 @@ def write_multisite_result(
     ) as staging:
         staged = Path(staging) / "bundle"
         staged.mkdir()
-        _write_multisite_files(snapshot, staged, draw_bins, bootstrap_indices)
+        _write_multisite_files(
+            snapshot, staged, draw_bins, bootstrap_indices, diagnostics_bytes
+        )
         _validate_checksum_tree(staged)
         if json.loads((staged / "checksums.json").read_bytes()) != expected_checksums:
             raise ValueError("Staged multisite files differ from computed content")
