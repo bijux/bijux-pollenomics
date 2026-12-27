@@ -189,7 +189,16 @@ Importing the host facade does not import the numerical extension.
 `read_lra_product(directory, expected_manifest_sha256=...)` reopens a complete
 bundle as `VerifiedLRAProduct`, without requiring the numerical extra. The digest
 argument is optional; without an independently retained digest the check proves
-internal byte consistency, not authorship. `run_lra_cached(payload,
+internal byte consistency, not authorship. Its `love_draw_mean_assessments`
+identify each LOVE stage, the check status and the attempted, surviving and
+zero-positive-mass draws in each checked ring. For retained analytical draws,
+the reader checks per-draw conditioning and mean consistency to an absolute
+tolerance of `1e-12`; it does not verify other statistics, fit or scientific
+approval. Unretained draws, unsupported profiles, missing optional NumPy and
+resource limits are explicitly unverified. Set
+`require_consistent_love_draw_means=True` to refuse when this mean check cannot
+be completed. The default does not change the request's sample-retention policy.
+`run_lra_cached(payload,
 input_root=..., cache_root=...)` returns `CachedLRAProduct` with the product,
 lookup key and explicit `cache_hit` flag. Every reuse verifies source evidence,
 implementation identity and saved outputs; busy or corrupt entries refuse.
