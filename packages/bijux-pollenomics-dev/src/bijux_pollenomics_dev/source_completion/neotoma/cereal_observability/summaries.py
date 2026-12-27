@@ -46,14 +46,26 @@ def summarize(inventory: dict[str, Any], review: dict[str, Any]) -> dict[str, An
     by_model: dict[tuple[str, str], dict[str, int | None]] = defaultdict(dict)
     for age in review.get("source_age_rows", []):
         sid = age["sample_id"]
-        if sid not in samples or any(
-            age[k] != samples[sid][k]
-            for k in ("site_id", "dataset_id", "collection_unit_id")
+        if sid not in samples:
+            raise ValueError("Conditional source age is not registered")
+        owner_keys = ("site_id", "dataset_id", "collection_unit_id")
+        present = [key in age for key in owner_keys]
+        if any(present) and (
+            not all(present) or any(age[key] != samples[sid][key] for key in owner_keys)
         ):
             raise ValueError("Conditional source age changes its registered owner")
-        model = age["chronology_id"]
+        model = age.get("chronology_id")
         if model is None:
+            if (
+                not all(present)
+                and age.get("status") != "unresolved_native_chronology_identity"
+            ):
+                raise ValueError(
+                    "Source age without an owner is not a recognized unresolved occurrence"
+                )
             continue
+        if not all(present):
+            raise ValueError("Identified source model has no registered owner")
         window = age["window"]
         if window is not None and (
             type(window) is not int or not 0 <= window < len(EDGES) - 1

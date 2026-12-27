@@ -147,3 +147,112 @@ def test_conditional_zero_gain_is_distinct_from_resolved_sample_states() -> None
         ]
         is None
     )
+
+
+def test_actual_endpoint_projection_keeps_unknown_model_and_one_sided_alternative() -> (
+    None
+):
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.endpoints import (
+        review_endpoints,
+    )
+
+    counts, vocabulary = fixture()
+    for row in [
+        *counts["samples"],
+        *counts["observations"],
+        *counts["denominator_constraints"],
+    ]:
+        row["dataset_id"] = "neotoma:dataset:19913"
+    claims = {}
+    for sample, model in zip(counts["samples"], (None, 10), strict=True):
+        claims[sample["sample_id"]] = [
+            {
+                **{
+                    key: sample[key]
+                    for key in (
+                        "dataset_id",
+                        "site_id",
+                        "collection_unit_id",
+                        "country_code",
+                    )
+                },
+                "subject_id": sample["sample_id"],
+                "chronology_claim_id": "claim:" + sample["sample_id"],
+                "chronology_id": "neotoma:chronology:1:10" if model else None,
+                "source_payload": {
+                    "chronologyid": model,
+                    "age": 50,
+                    "agetype": "Calendar years BP",
+                    "ageolder": None,
+                    "ageyounger": None,
+                },
+            }
+        ]
+    review = review_endpoints(counts, [], claims, {})
+    unknown = next(
+        row
+        for row in review["source_age_rows"]
+        if row["status"] == "unresolved_native_chronology_identity"
+    )
+    assert unknown["source_age"]["chronologyid"] is None
+    inventory = build_inventory(counts, vocabulary, window_review=review)
+    summary = summarize(inventory, review)
+    assert (
+        next(row for row in summary["window_totals"] if row["window"] is None)[
+            "sample_count"
+        ]
+        == 1
+    )
+    unresolved_slot = next(
+        row for row in inventory["rows"] if row["sample_id"] == unknown["sample_id"]
+    )
+    assert (
+        "unresolved_native_chronology_identity"
+        in unresolved_slot["window_memberships_json"]
+    )
+    original = {
+        "rows": [{"sample_id": sample["sample_id"]} for sample in counts["samples"]]
+    }
+    candidate = assess_recovery(inventory, review, original)["qualified_candidate"][
+        "models"
+    ][0]
+    assert candidate["chronology_id"] == "neotoma:chronology:1:10"
+    assert (
+        candidate["endpoints"][1]["recovered_decision"]
+        == "unavailable_no_dated_samples"
+    )
+    assert candidate["binary_paired_reporting_detection_gain_best"] is None
+
+
+def test_unresolved_baseline_has_bounds_not_a_singleton_gain() -> None:
+    rows = [
+        {
+            "sample_id": f"sample:{i}",
+            "dataset_id": "neotoma:dataset:19913",
+            "native_taxon_id": 3926,
+            "native_status": "unreported",
+            "reporting_status": "recorded_positive",
+        }
+        for i in (0, 1)
+    ]
+    windows = {
+        "profile_windows": [
+            {
+                "chronology_id": "model",
+                "window": i,
+                "lower_inclusive_bp": lo,
+                "upper_exclusive_bp": hi,
+                "sample_ids": [f"sample:{i}"],
+            }
+            for i, lo, hi in [(0, 0, 100), (1, 100, 350)]
+        ]
+    }
+    result = assess_recovery(
+        {"rows": rows},
+        windows,
+        {"rows": [{"sample_id": row["sample_id"]} for row in rows]},
+    )
+    model = result["qualified_candidate"]["models"][0]
+    assert model["binary_paired_reporting_detection_gain_worst"] == 0
+    assert model["binary_paired_reporting_detection_gain_best"] == 1
+    assert model["ranking_status"] == "qualified_conditional_unknown_baseline_bound"

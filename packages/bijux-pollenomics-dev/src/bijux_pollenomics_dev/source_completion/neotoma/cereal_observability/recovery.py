@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from itertools import product
 from typing import Any
 
+from ...pollen_reconstruction.observed_profiles.endpoints import EDGES
 from .reporting import endpoint_state
 
 
@@ -42,9 +44,24 @@ def assess_recovery(
                 for row in windows["profile_windows"]
                 if row["chronology_id"] == model and row["window"] == endpoint
             ]
-            if len(matches) != 1:
-                raise ValueError("Recovery model omits or repeats a declared endpoint")
-            window = matches[0]
+            if len(matches) > 1:
+                raise ValueError("Recovery model repeats a declared endpoint")
+            window: dict[str, Any] = (
+                matches[0]
+                if matches
+                else {
+                    "sample_ids": [],
+                    "lower_inclusive_bp": EDGES[endpoint],
+                    "upper_exclusive_bp": EDGES[endpoint + 1],
+                }
+            )
+            if (window["lower_inclusive_bp"], window["upper_exclusive_bp"]) != (
+                EDGES[endpoint],
+                EDGES[endpoint + 1],
+            ):
+                raise ValueError(
+                    "Recovery endpoint differs from the declared half-open policy"
+                )
             identities = window["sample_ids"]
             if len(set(identities)) != len(identities) or any(
                 sid not in rows for sid in identities
@@ -70,22 +87,39 @@ def assess_recovery(
                     ),
                 }
             )
-        before = all(row["native_decision"] == "reported_detection" for row in pair)
-        after = all(row["recovered_decision"] == "reported_detection" for row in pair)
+        before = [
+            {True}
+            if row["native_decision"] == "reported_detection"
+            else {False}
+            if row["native_decision"] == "recorded_nondetection_panel"
+            else {False, True}
+            for row in pair
+        ]
         resolved = all(
             row["recovered_decision"]
             in {"reported_detection", "recorded_nondetection_panel"}
             for row in pair
         )
-        gain = int(after) - int(before) if resolved else None
+        after = all(row["recovered_decision"] == "reported_detection" for row in pair)
+        gains = (
+            [int(after) - int(all(outcome)) for outcome in product(*before)]
+            if resolved
+            else []
+        )
         comparisons.append(
             {
                 "chronology_id": model,
                 "endpoints": pair,
-                "binary_paired_reporting_detection_gain_best": gain,
-                "binary_paired_reporting_detection_gain_worst": gain,
+                "binary_paired_reporting_detection_gain_best": max(gains)
+                if gains
+                else None,
+                "binary_paired_reporting_detection_gain_worst": min(gains)
+                if gains
+                else None,
                 "ranking_status": "qualified_conditional_singleton_bound"
-                if gain is not None
+                if len(set(gains)) == 1
+                else "qualified_conditional_unknown_baseline_bound"
+                if gains
                 else "incomparable_endpoint_reporting_unresolved",
             }
         )
