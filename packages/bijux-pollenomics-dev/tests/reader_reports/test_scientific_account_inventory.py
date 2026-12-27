@@ -129,6 +129,26 @@ def test_census_reports_every_invalid_page_in_one_pass(
     assert isinstance(caught.value.__cause__, ValueError)
 
 
+def test_census_keeps_page_failures_when_route_inventory_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_accounts,
+    )
+
+    def broken_routes() -> None:
+        raise ValueError("route inventory unavailable")
+
+    monkeypatch.setattr(scientific_accounts, "load_routes", broken_routes)
+    page = tmp_path / "reports/science/unlisted.md"
+    page.parent.mkdir(parents=True)
+    page.write_text("# Missing limits\n")
+    with pytest.raises(ValueError) as caught:
+        verifier().verify_scientific_accounts(tmp_path)
+    assert "reports/science/unlisted.md" in str(caught.value)
+    assert "route inventory unavailable" in str(caught.value)
+
+
 def test_current_source_lock_inventories_are_sorted_and_disjoint() -> None:
     import json
 

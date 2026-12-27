@@ -677,7 +677,11 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
                     failures.append((f"Scientific account {relative}: {error}", error))
                     continue
                 accounts.add(relative)
-    routes = load_routes()
+    try:
+        routes = load_routes()
+    except (OSError, ValueError, KeyError) as error:
+        failures.append((f"Scientific route inventory: {error}", error))
+        routes = {}
     for relative, route in sorted(routes.items()):
         try:
             raw = (root / relative).read_bytes()
