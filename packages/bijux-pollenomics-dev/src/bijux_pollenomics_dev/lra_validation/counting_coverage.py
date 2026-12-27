@@ -77,7 +77,6 @@ def run_counting_coverage(
     AXIS = PROTOCOL["taxon_axis"]
     TRUTHS = {t["name"]: t["vector"] for t in PROTOCOL["truths"]}
     Z = 1.959963984540054
-    assert not out.exists()
     out.mkdir(parents=True)
     all_rows: list[dict[str, Any]] = []
     cases: list[dict[str, Any]] = []
@@ -85,7 +84,11 @@ def run_counting_coverage(
     actual_draws: list[dict[str, Any]] = []
     for case in PROTOCOL["cases"]:
         truth = TRUTHS[case["truth"]]
-        assert math.isclose(math.fsum(truth), 1, abs_tol=1e-14)
+        if not math.isclose(math.fsum(truth), 1, abs_tol=1e-14):
+            raise ValueError(
+                f"Counting truth closure differs: case={case['name']}, "
+                f"sum={math.fsum(truth)!r}, abs_tol=1e-14, rel_tol=1e-9"
+            )
         probabilities: list[list[float]] = []
         for site in K:
             weights = [a * b * c for a, b, c in zip(site, P, truth, strict=True)]
@@ -100,11 +103,16 @@ def run_counting_coverage(
         refusals: list[dict[str, Any]] = []
         first: dict[str, Any] = {}
         for rep in range(PROTOCOL["replicates_per_case"]):
-            counts = []
+            counts: list[list[int]] = []
             for total, probability in zip(N, probabilities, strict=True):
                 c = Counter(rng.choices(range(len(AXIS)), weights=probability, k=total))
                 row = [c.get(i, 0) for i in range(len(AXIS))]
-                assert sum(row) == total
+                if sum(row) != total:
+                    raise ValueError(
+                        f"Counting draw total differs: case={case['name']}, "
+                        f"replicate={rep}, site_index={len(counts)}, "
+                        f"expected={total}, actual={sum(row)}"
+                    )
                 counts.append(row)
             actual_draws.append(
                 {"case": case["name"], "replicate": rep, "site_counts": counts}
@@ -126,7 +134,13 @@ def run_counting_coverage(
                     }
                 )
                 continue
-            assert abs(math.fsum(result.cover) - 1) < 1e-12
+            closure_error = abs(math.fsum(result.cover) - 1)
+            if not closure_error < 1e-12:
+                raise ValueError(
+                    f"Counting cover closure differs: case={case['name']}, "
+                    f"replicate={rep}, absolute_error={closure_error!r}, "
+                    "strict_tolerance=1e-12"
+                )
             if rep < 25:
                 factors = [
                     [1 / (k * p) for k, p in zip(s, P, strict=True)] for s in assumed
@@ -169,7 +183,12 @@ def run_counting_coverage(
                         scalar, np.diag(result.counting_covariance), strict=True
                     )
                 )
-                assert cover_error <= 2e-12 and variance_error <= 2e-12
+                if not (cover_error <= 2e-12 and variance_error <= 2e-12):
+                    raise ValueError(
+                        f"Counting independent reference differs: case={case['name']}, "
+                        f"replicate={rep}, cover_error={cover_error!r}, "
+                        f"variance_error={variance_error!r}, tolerance=2e-12"
+                    )
                 checks.append(
                     {
                         "case": case["name"],
