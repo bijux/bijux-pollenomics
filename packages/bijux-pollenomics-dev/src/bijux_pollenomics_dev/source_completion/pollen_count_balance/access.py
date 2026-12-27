@@ -30,6 +30,9 @@ class CountAccess:
     metadata: Mapping[int, InternalResult] = field(default_factory=dict)
     qualifications: Mapping[int, dict[str, Any]] = field(default_factory=dict)
     purpose: str = "swedish-count-balance"
+    _reviewer_records: tuple[DecisionRecord, ...] = field(default=(), repr=False)
+    _reviewer_context: tuple[tuple[str, str], ...] = field(default=(), repr=False)
+    _verify_reviewer: DecisionVerifier | None = field(default=None, repr=False)
 
     def assert_unchanged(self) -> None:
         """Do not label a calculation with authority files replaced during it."""
@@ -84,6 +87,8 @@ def capture_access(
     purpose: str = "swedish-count-balance",
 ) -> CountAccess:
     """Use independently pinned public correspondence; never mint an allowance."""
+    captured_records = tuple(reviewer_records)
+    captured_context = tuple(sorted((reviewer_context or {}).items()))
     responses = {
         identity: public_responses / f"{identity}.json"
         for identity in dataset_ids
@@ -103,8 +108,8 @@ def capture_access(
         public_responses={
             identity: dict(files)[path] for identity, path in responses.items()
         },
-        reviewer_records=reviewer_records,
-        reviewer_context=reviewer_context,
+        reviewer_records=captured_records,
+        reviewer_context=dict(captured_context),
         verify_reviewer=verify_reviewer,
         purpose=purpose,
     )
@@ -113,7 +118,14 @@ def capture_access(
     ):
         raise ValueError("Count-use outcomes do not partition the registered sources")
     access = CountAccess(
-        permitted, refusals, files, trusted_capture_sha256, purpose=purpose
+        permitted,
+        refusals,
+        files,
+        trusted_capture_sha256,
+        purpose=purpose,
+        _reviewer_records=captured_records,
+        _reviewer_context=captured_context,
+        _verify_reviewer=verify_reviewer,
     )
     access.assert_unchanged()
     return access

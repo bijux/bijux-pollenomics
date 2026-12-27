@@ -306,6 +306,79 @@ def test_actual_current_denial_is_not_bypassed_by_historical_license(
     )
 
 
+def test_captured_denial_survives_owner_mismatch_and_later_omission(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, _, part = fixture(tmp_path, monkeypatch)
+    current = _recapture_second_source(tmp_path, evidence, part, variant="site_owner")
+    identity = SourceIdentity(
+        "neotoma:dataset:2",
+        "a" * 64,
+        sha256((tmp_path / "2.json").read_bytes()).hexdigest(),
+    )
+    denial = DecisionRecord(
+        "captured-denial",
+        UseRequest(identity, "counts", "derivative", current.purpose),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "controlled evidence",
+    )
+    current = _recapture_second_source(
+        tmp_path, evidence, part, variant="site_owner", reviewer_records=(denial,)
+    )
+    assert current.refusals[2] == "public_native_owner_differs"
+    result = materialize_count_details(evidence, current, historical_records=tmp_path)
+    assert 2 not in result.permitted
+    assert result.refusals[2] == "review_decision_or_condition_refused"
+
+
+def test_captured_reviewer_inputs_are_detached_and_cannot_be_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, _, part = fixture(tmp_path, monkeypatch)
+    first = _recapture_second_source(tmp_path, evidence, part, variant="unit_owner")
+    identity = SourceIdentity(
+        "neotoma:dataset:2",
+        "a" * 64,
+        sha256((tmp_path / "2.json").read_bytes()).hexdigest(),
+    )
+    denial = DecisionRecord(
+        "captured-denial",
+        UseRequest(identity, "counts", "derivative", first.purpose),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "controlled evidence",
+    )
+    records = [denial]
+    context = {"review_scope": "retained"}
+    current = capture_access(
+        evidence,
+        (1, 2),
+        policy=tmp_path / "policy.html",
+        capture_receipt=tmp_path / "capture.json",
+        trusted_capture_sha256=first.capture_sha256,
+        public_responses=tmp_path,
+        reviewer_records=records,
+        reviewer_context=context,
+        verify_reviewer=lambda _: True,
+    )
+    records.clear()
+    context["review_scope"] = "changed"
+    with pytest.raises(ValueError, match="reviewer context changed"):
+        materialize_count_details(
+            evidence, current, historical_records=tmp_path, reviewer_context=context
+        )
+    result = materialize_count_details(
+        evidence, current, historical_records=tmp_path, verify_reviewer=lambda _: False
+    )
+    assert 2 not in result.permitted
+    assert result.refusals[2] == "review_decision_or_condition_refused"
+
+
 def test_unrecognized_current_refusal_does_not_trigger_historical_fallback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

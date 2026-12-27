@@ -263,6 +263,27 @@ def materialize_count_details(
         raise ValueError("Native count purpose is not supported")
     if access.metadata or access.qualifications:
         raise ValueError("A fresh current public count access assessment is required")
+    captured_context = dict(access._reviewer_context)
+    if any(
+        key in (reviewer_context or {}) and (reviewer_context or {})[key] != value
+        for key, value in captured_context.items()
+    ):
+        raise ValueError("Captured reviewer context changed during materialization")
+    reviewer_context = {**captured_context, **(reviewer_context or {})}
+    supplied_verifier = verify_reviewer
+    captured_verifier = access._verify_reviewer
+    captured_records = access._reviewer_records
+    reviewer_records = captured_records + tuple(
+        record for record in reviewer_records if record not in captured_records
+    )
+
+    def verify_bound_reviewer(record: DecisionRecord) -> bool:
+        verifier = (
+            captured_verifier if record in captured_records else supplied_verifier
+        )
+        return verifier is not None and verifier(record) is True
+
+    verify_reviewer = verify_bound_reviewer
     evidence.assert_unchanged()
     access.assert_unchanged()
     manifest = evidence.manifest()
@@ -502,6 +523,9 @@ def materialize_count_details(
         metadata,
         qualifications,
         access.purpose,
+        access._reviewer_records,
+        access._reviewer_context,
+        access._verify_reviewer,
     )
     evidence.assert_unchanged()
     result.assert_unchanged()
