@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2377](https://github.com/bijux/bijux-pollenomics/pull/2377) — Swedish whole-site chronology review
+
+- Address [#2129](https://github.com/bijux/bijux-pollenomics/issues/2129) with private source-qualified age/depth review, site evidence panels and demonstrated gains for every declared source period.
+- Preserve separate permissions, unresolved calendar support and literal source labels; verify publication and regenerated peer readback without selecting scientific chronologies.
+
 ### [#2376](https://github.com/bijux/bijux-pollenomics/pull/2376) — compiled Swedish claim custody
 
 - Repair the live deck regression from [#2372](https://github.com/bijux/bijux-pollenomics/pull/2372) for [#2335](https://github.com/bijux/bijux-pollenomics/issues/2335) through current claim qualification and a maintained three-deck rebuild.
