@@ -13,6 +13,35 @@ REGISTER_TESTS = (
 )
 
 
+def test_replay_acceptance_route_exercises_actual_optimized_producers() -> None:
+    """Run both interpreter modes rather than relying on formal input triggers."""
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    prefix = "packages/bijux-pollenomics-dev/"
+    controls = (
+        prefix + "tests/lra_validation/test_optimized_replay_gates.py",
+        prefix
+        + "tests/ci/report_rebuild/scientific_captures/source_roles/test_replay_acceptance.py",
+    )
+    for changed in (
+        *controls,
+        prefix + "tests/lra_validation/replay_gate_process.py",
+        prefix + "src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+        prefix
+        + "src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+        prefix
+        + "src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/replay_acceptance.py",
+        prefix
+        + "tests/ci/report_rebuild/scientific_captures/source_roles/fixtures/transfer_acceptance_historical.py.txt",
+    ):
+        assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    selected = [line for line in command.splitlines() if controls[0] in line]
+    assert len(selected) == 1
+    assert all(control in selected[0] for control in controls)
+    assert "--basetemp=artifacts/optimized-replay-tests" in selected[0]
+
+
 def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
     """Exercise numeric admission at both producer ingress and comparison callers."""
     workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
