@@ -2,6 +2,7 @@
   "comparisons": [
     {
       "evidence_needed": "Shared modeled input; use an independent reference for validation.",
+      "independent_validation": "withheld_shared_input",
       "left": "openland_2022",
       "lineage_decision": "dependent",
       "place_support": "European source domains; common physical support not established",
@@ -20,6 +21,7 @@
     },
     {
       "evidence_needed": "Shared study-described covariate; use an independent reference for validation.",
+      "independent_validation": "withheld_shared_input",
       "left": "openland_2022",
       "lineage_decision": "dependent",
       "place_support": "European source domains; common physical support not established",
@@ -40,6 +42,7 @@
     },
     {
       "evidence_needed": "Recover input-level version and row crosswalk; DOI succession is insufficient.",
+      "independent_validation": "withheld_unresolved_ancestry",
       "left": "openland_2022",
       "lineage_decision": "unresolved",
       "place_support": "European source domains; common physical support not established",
@@ -57,6 +60,7 @@
     },
     {
       "evidence_needed": "Bind exact native source and each slice's covariate construction.",
+      "independent_validation": "withheld_unresolved_ancestry",
       "left": "openland_2022",
       "lineage_decision": "unresolved",
       "place_support": "European source domains; common physical support not established",
@@ -74,6 +78,7 @@
     },
     {
       "evidence_needed": "Resolve input ancestry and matched physical and temporal support.",
+      "independent_validation": "withheld_unresolved_ancestry",
       "left": "landclim_937075",
       "lineage_decision": "unresolved",
       "place_support": "European source domains; common physical support not established",
@@ -87,6 +92,7 @@
     },
     {
       "evidence_needed": "Qualify HYDE release, source ancestry and matched support.",
+      "independent_validation": "withheld_unresolved_ancestry",
       "left": "landclim_937075",
       "lineage_decision": "unresolved",
       "place_support": "European source domains; common physical support not established",
@@ -100,6 +106,7 @@
     },
     {
       "evidence_needed": "Obtain release-specific demographic and historical source inventories.",
+      "independent_validation": "withheld_unresolved_ancestry",
       "left": "local_native_kk10",
       "lineage_decision": "unresolved",
       "place_support": "European source domains; common physical support not established",
@@ -113,6 +120,7 @@
     },
     {
       "evidence_needed": "Identify reference accessions and verify whether they informed HYDE calibration.",
+      "independent_validation": "withheld_unresolved_ancestry",
       "left": "hyde_retained",
       "lineage_decision": "unresolved",
       "place_support": "European source domains; common physical support not established",
@@ -126,6 +134,12 @@
     }
   ],
   "existing_pollen_model_boundary": "separate maintained Neotoma-versus-LandClim report; not an OpenLand or HYDE validation decision",
+  "human_historical_source_families": {
+    "consequence": "do not count unqualified reused historical records as independent observations",
+    "next_evidence": "obtain the version-specific underlying source accessions, calibration inputs and documented alias mappings before claiming disjoint ancestry",
+    "scope": "the source accounts do not establish the original population and archaeological record accessions reused by each retained model edition or by a purported held-out reference",
+    "status": "unresolved"
+  },
   "limitations": [
     "DOI succession does not establish shared source rows",
     "Paper-described KK10 is not identified with the retained native file",
@@ -523,7 +537,7 @@
       "younger_bp": 11200
     }
   ],
-  "result_boundary": "the temporal-support inventory withholds independent validation for unresolved LandClim versus KK10 or HYDE ancestry; common physical and temporal support is not established",
+  "result_boundary": "the retained pollen and land-use comparison consumes these source-ancestry decisions; unmatched or unresolved inputs remain unavailable and do not support independent validation",
   "rights": "public account metadata only; OpenLand members remain private-source-review only",
   "schema_version": "swedish-land-use-lineage-review.v1",
   "source_sha256": {
@@ -532,13 +546,71 @@
     "docs/report/source-relations/openland-intake/doi-lineage.json": "52421cacb6bf4f0ec580e7f2d0f2665ab0e87a1184efff6b887247513e3afa27",
     "docs/report/source-relations/openland-intake/members.csv": "9bd4f430895d3b0c76522e2f44e7e9d5a4613ece4cafbf5d632c3feafc42c9df",
     "docs/report/source-relations/openland-intake/report.json": "dbe01c0f556eca264e5523a895e19dfe15719ad99adc01f537c27082b6fa6243",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use_lineage.py": "99f970f65bd8e010484fd78795188c27a2260ff36e00fab9206ea199ddcc4d55",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use_lineage_account.py": "018943f65aff98bcda5ff9141ac2b6aee0865b0f6fb93de64d3776db53055ea1",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/account.py": "2866117959829df7e4bee992da37499fcd75eec5de5782c37efde1aadeba707e",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/controls.py": "167f4e1203f68cb4202de05ee7f504ad729f613af1b581bf5f5fd8b9c07cf389",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/graph.py": "91d41eed8ddbff1e66a83a60769bad2c6c11761586f15c3549deccb14098c209",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py": "850cd2d4401ad5d5cc5988e7ee85f37db816d6155a323c40bb2fc029c9e2d41e",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_model_lineage.py": "3b0228e9c8f18674d0a8a8dcf0e86892d2325b8f95c71c1d5cf7adab5dc629fb",
     "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/open_land/authority.py": "6134dc7b9a1a9dafe4c1b87c39d330914e06530cf9d189214e9462951b98ce7b",
     "reports/science/hyde-cropland-source-account.md": "ef480abd4bc8440770bbc1f265d12e18a658c4084f89db0ee28005a39806e637",
     "reports/science/swedish-landscape-history/kk10-native/native-receipt.json": "19d9e885233422b7908f8ccbeab73775f5ccdb69badad9fd8491098c24185b68",
     "reports/science/uppakra-landscape-source.md": "8b00c5bb781864bb50152f09fdbc3bc1c705bd4679439efde891211482f226e5"
+  },
+  "synthetic_controls": {
+    "exposed_design": {
+      "design_status": "exploratory",
+      "scope": "caller-supplied exposure record; not independent review or source authentication",
+      "untouched_case_ids": []
+    },
+    "pollen_edition_rows": {
+      "predecessor_only": [],
+      "shared_verified_identities": [
+        "source-1"
+      ],
+      "successor_only": [],
+      "unresolved_predecessor": [
+        "obsolete-unknown"
+      ],
+      "unresolved_successor": [
+        "successor-only-in-supplied-rows"
+      ]
+    },
+    "scope": "constructed identities and values only; none are empirical source rows or scientific validation",
+    "shared_elevation_driver": {
+      "causality": "not_established",
+      "inferential_claim": "withheld_too_few_independent_blocks",
+      "left_residuals": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "raw_covariance": "15/2",
+      "residual_association": "undefined_when_both_residual_vectors_are_constant",
+      "right_residuals": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "scope": "synthetic shared driver only; no modeled or observed Swedish source values",
+      "spatial_blocks": 2
+    },
+    "source_reuse": {
+      "archaeological_reuse": {
+        "independent_validation": "withheld_shared_input",
+        "lineage_decision": "dependent",
+        "shared_nodes": [
+          "archaeological-onset"
+        ]
+      },
+      "shared_population": {
+        "independent_validation": "withheld_shared_input",
+        "lineage_decision": "dependent",
+        "shared_nodes": [
+          "population"
+        ]
+      }
+    }
   }
 }

@@ -45,6 +45,7 @@ PATTERN = re.compile(r"^- \[([^]]+)\]\(([^)]+)\)")
 
 POLLEN_INDEX = Path("docs/report/pollen-reconstruction/README.md")
 EVIDENCE_INDEX = {
+    "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "source ancestry and independent-validation boundary evidence",
     "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "conditional counting-protocol evidence",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "chronology source-gap and conditional recovery evidence",

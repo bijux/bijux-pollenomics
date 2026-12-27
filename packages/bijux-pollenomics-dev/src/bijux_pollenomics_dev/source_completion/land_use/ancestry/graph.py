@@ -80,3 +80,30 @@ def require_claim(assessment: Assessment, *, independent_validation: bool) -> No
         raise ValueError("Claim intent must be explicit")
     if independent_validation and assessment.decision != "disjoint_declared_lineage":
         raise ValueError("Independent validation requires reviewed disjoint lineage")
+
+
+def validation_disposition(assessment: Assessment, *, matched_support: bool) -> str:
+    """Withhold validation claims on shared, unknown or unmatched source support.
+
+    A conditional pass only reflects the caller's declared graph and matched
+    support; it is neither source authentication nor empirical independence.
+    """
+    if type(matched_support) is not bool:
+        raise ValueError("Matched source support must be explicit")
+    if assessment.decision == "dependent":
+        if not assessment.shared:
+            raise ValueError("A dependent decision requires its shared source")
+        return "withheld_shared_input"
+    if assessment.decision == "unresolved":
+        return "withheld_unresolved_ancestry"
+    if (
+        assessment.decision != "disjoint_declared_lineage"
+        or assessment.shared
+        or assessment.unresolved
+    ):
+        raise ValueError(
+            "A disjoint decision cannot contain shared or unresolved sources"
+        )
+    if not matched_support:
+        return "withheld_unqualified_support"
+    return "conditional_on_declared_disjoint_lineage_and_matched_support"

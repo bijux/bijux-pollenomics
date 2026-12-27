@@ -2,10 +2,11 @@
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.land_use_lineage import (
+from bijux_pollenomics_dev.source_completion.land_use.ancestry.graph import (
     Source,
     assess_lineage,
     require_claim,
+    validation_disposition,
 )
 
 
@@ -69,3 +70,34 @@ def test_review_flag_is_not_coerced() -> None:
     nodes = (Source("a", "observation", (), True), Source("b", "observation", (), True))
     with pytest.raises(ValueError, match="review status"):
         assess_lineage(nodes, "a", "b", reference_reviewed=1)  # type: ignore[arg-type]
+
+
+def test_comparison_boundary_distinguishes_shared_unknown_and_qualified_support() -> (
+    None
+):
+    nodes = (
+        Source("parent", "model", (), True),
+        Source("alias", "model", ("parent",), True),
+        Source("openland", "model", ("alias",), False),
+        Source("reference", "observation", (), True),
+        Source("unknown", "observation", (), False),
+    )
+    shared = assess_lineage(nodes, "openland", "parent", reference_reviewed=True)
+    assert (
+        validation_disposition(shared, matched_support=True) == "withheld_shared_input"
+    )
+    unknown = assess_lineage(nodes, "parent", "unknown", reference_reviewed=True)
+    assert (
+        validation_disposition(unknown, matched_support=True)
+        == "withheld_unresolved_ancestry"
+    )
+    disjoint = assess_lineage(nodes, "parent", "reference", reference_reviewed=True)
+    assert (
+        validation_disposition(disjoint, matched_support=False)
+        == "withheld_unqualified_support"
+    )
+    assert (
+        validation_disposition(disjoint, matched_support=True)
+        == "conditional_on_declared_disjoint_lineage_and_matched_support"
+    )
+    require_claim(shared, independent_validation=False)

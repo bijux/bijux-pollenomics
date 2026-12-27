@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-import argparse
 import csv
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics.collection.sources.open_land import authority
 
-from . import land_use_lineage as lineage
+from . import controls
+from . import graph as lineage
 
 INTAKE = Path("docs/report/source-relations/openland-intake")
 HYDE = Path("reports/science/hyde-cropland-source-account.md")
@@ -24,7 +25,10 @@ AUTHORITY = Path(
     "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/open_land/authority.py"
 )
 LINEAGE_OWNER = Path(
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use_lineage.py"
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/graph.py"
+)
+CONTROLS_OWNER = Path(
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/controls.py"
 )
 POLLEN_MODEL_RESULT = Path(
     "docs/report/countries/sweden/pollen-model-lineage/report.json"
@@ -36,7 +40,7 @@ OPENLAND_INTAKE_OWNER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py"
 )
 ACCOUNT_OWNER = Path(
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use_lineage_account.py"
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/land_use/ancestry/account.py"
 )
 
 
@@ -124,11 +128,40 @@ NEXT_EVIDENCE = {
 }
 
 
-def _sha(path: Path) -> str:
-    """Hash a regular maintained input."""
+def _synthetic_reuse_controls() -> dict[str, object]:
+    """Exercise named shared source families without asserting empirical reuse."""
+    nodes = (
+        lineage.Source("population", "prior", (), True),
+        lineage.Source("archaeological-onset", "observation", (), True),
+        lineage.Source("kk10-like", "model", ("population",), True),
+        lineage.Source("onset-alias", "model", ("archaeological-onset",), True),
+        lineage.Source("hyde-like", "model", ("population", "onset-alias"), True),
+    )
+    records: dict[str, object] = {}
+    for name, left, right in (
+        ("shared_population", "kk10-like", "hyde-like"),
+        ("archaeological_reuse", "archaeological-onset", "hyde-like"),
+    ):
+        decision = lineage.assess_lineage(nodes, left, right, reference_reviewed=True)
+        records[name] = {
+            "shared_nodes": list(decision.shared),
+            "lineage_decision": decision.decision,
+            "independent_validation": lineage.validation_disposition(
+                decision, matched_support=True
+            ),
+        }
+    return records
+
+
+def _read(path: Path) -> bytes:
+    """Capture a regular maintained input once for hashing and parsing."""
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"Missing regular source: {path}")
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return path.read_bytes()
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(_read(path)).hexdigest()
 
 
 def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
@@ -146,10 +179,18 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
         OPENLAND_INTAKE_OWNER,
         AUTHORITY,
         LINEAGE_OWNER,
+        CONTROLS_OWNER,
         ACCOUNT_OWNER,
     )
-    pins = {str(path): _sha(root / path) for path in paths}
-    for module, path in ((authority, AUTHORITY), (lineage, LINEAGE_OWNER)):
+    captured = {path: _read(root / path) for path in paths}
+    pins = {
+        str(path): hashlib.sha256(raw).hexdigest() for path, raw in captured.items()
+    }
+    for module, path in (
+        (authority, AUTHORITY),
+        (lineage, LINEAGE_OWNER),
+        (controls, CONTROLS_OWNER),
+    ):
         module_file = module.__file__
         if (
             module_file is None
@@ -158,8 +199,8 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
             raise ValueError("Loaded source owner differs from selected checkout")
     if Path(__file__).resolve() != (root / ACCOUNT_OWNER).resolve():
         raise ValueError("Loaded account owner differs from selected checkout")
-    report = json.loads((root / INTAKE / "report.json").read_bytes())
-    native = json.loads((root / NATIVE_KK10).read_bytes())
+    report = json.loads(captured[INTAKE / "report.json"])
+    native = json.loads(captured[NATIVE_KK10])
     if (
         native["source"]["sha256"]
         != "88f1fc02479286df18cc5eb9273bcd335120ebe4714a8f6ce77aa22665ee6bef"
@@ -174,11 +215,13 @@ def _source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
         raise ValueError("OpenLand source disposition changed")
     if report["source_overlap"]["exact_row_or_input_identity"] != "unresolved":
         raise ValueError("OpenLand row ancestry disposition changed")
-    records = json.loads((root / INTAKE / "doi-lineage.json").read_bytes())["records"]
+    records = json.loads(captured[INTAKE / "doi-lineage.json"])["records"]
     old = [record for record in records if record["doi"] == "10.1594/pangaea.931856"]
     if len(old) != 1 or old[0].get("successor_doi") != "10.1594/pangaea.937075":
         raise ValueError("DOI succession identity changed")
-    with (root / INTAKE / "members.csv").open(newline="", encoding="utf-8") as stream:
+    with StringIO(
+        captured[INTAKE / "members.csv"].decode("utf-8"), newline=""
+    ) as stream:
         rows = [
             row
             for row in csv.DictReader(stream)
@@ -262,6 +305,9 @@ def review(root: Path) -> dict[str, Any]:
                 "left": left,
                 "right": right,
                 "lineage_decision": decision.decision,
+                "independent_validation": lineage.validation_disposition(
+                    decision, matched_support=False
+                ),
                 "shared_nodes": list(decision.shared),
                 "unresolved_nodes": list(decision.unresolved),
                 "evidence_needed": NEXT_EVIDENCE[(left, right)],
@@ -287,8 +333,39 @@ def review(root: Path) -> dict[str, Any]:
         "comparisons": comparisons,
         "openland_windows": windows,
         "rights": "public account metadata only; OpenLand members remain private-source-review only",
-        "result_boundary": "the temporal-support inventory withholds independent validation for unresolved LandClim versus KK10 or HYDE ancestry; common physical and temporal support is not established",
+        "result_boundary": "the retained pollen and land-use comparison consumes these source-ancestry decisions; unmatched or unresolved inputs remain unavailable and do not support independent validation",
         "existing_pollen_model_boundary": "separate maintained Neotoma-versus-LandClim report; not an OpenLand or HYDE validation decision",
+        "synthetic_controls": {
+            "scope": "constructed identities and values only; none are empirical source rows or scientific validation",
+            "pollen_edition_rows": controls.pollen_correspondence(
+                (
+                    controls.PollenRow("predecessor-shared", "source-1", True),
+                    controls.PollenRow("obsolete-unknown", None, False),
+                ),
+                (
+                    controls.PollenRow("successor-shared", "source-1", True),
+                    controls.PollenRow(
+                        "successor-only-in-supplied-rows", "source-2", True
+                    ),
+                ),
+                predecessor_complete=True,
+                successor_complete=True,
+            ),
+            "shared_elevation_driver": controls.common_driver_control(),
+            "source_reuse": _synthetic_reuse_controls(),
+            "exposed_design": controls.exposure_design(
+                ("case-a", "case-b"),
+                ("case-a", "case-b"),
+                threshold_predeclared=True,
+                threshold_changed_after_view=True,
+            ),
+        },
+        "human_historical_source_families": {
+            "status": "unresolved",
+            "scope": "the source accounts do not establish the original population and archaeological record accessions reused by each retained model edition or by a purported held-out reference",
+            "consequence": "do not count unqualified reused historical records as independent observations",
+            "next_evidence": "obtain the version-specific underlying source accessions, calibration inputs and documented alias mappings before claiming disjoint ancestry",
+        },
         "limitations": [
             "DOI succession does not establish shared source rows",
             "Paper-described KK10 is not identified with the retained native file",
@@ -296,23 +373,3 @@ def review(root: Path) -> dict[str, Any]:
             "No source slice, observation or model was accessed or recomputed",
         ],
     }
-
-
-def main() -> None:
-    """Write the reproducible metadata-only ancestry account."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repository", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    root, out = args.repository.resolve(), args.output.resolve()
-    if not out.is_relative_to(root):
-        raise ValueError("Output must remain inside the repository")
-    data = review(root)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("x", encoding="utf-8") as stream:
-        json.dump(data, stream, indent=2, sort_keys=True)
-        stream.write("\n")
-
-
-if __name__ == "__main__":
-    main()

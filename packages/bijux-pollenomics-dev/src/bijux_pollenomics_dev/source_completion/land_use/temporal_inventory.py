@@ -11,8 +11,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .. import land_use_lineage as lineage
-from .. import land_use_lineage_account
 from . import temporal
 
 OWNER = Path(
@@ -126,7 +124,7 @@ def _histories(
     return rows
 
 
-def build(root: Path, *, independent_validation: bool = False) -> dict[str, Any]:
+def build(root: Path) -> dict[str, Any]:
     """Keep all published grid-window keys and explicit temporal refusals."""
     root = root.resolve()
     if (
@@ -139,28 +137,6 @@ def build(root: Path, *, independent_validation: bool = False) -> dict[str, Any]
     }
     if any(hashes[str(path)] != pin for path, pin in PINS.items()):
         raise ValueError("Published source identity differs from its frozen receipt")
-    ancestry = land_use_lineage_account.review(root)
-    source_graph = tuple(
-        lineage.Source(
-            node["id"],
-            node["kind"],
-            tuple(node["documented_parents"]),
-            node["ancestry_complete"],
-        )
-        for node in ancestry["nodes"]
-    )
-    decisions = {
-        right: lineage.assess_lineage(
-            source_graph, "landclim_937075", right, reference_reviewed=False
-        )
-        for right in ("local_native_kk10", "hyde_retained")
-    }
-    for decision in decisions.values():
-        lineage.require_claim(decision, independent_validation=independent_validation)
-    if independent_validation:
-        raise ValueError(
-            "Independent validation also requires matched physical and temporal support"
-        )
     receipt = json.loads(_read(root, HISTORY_RECEIPT), parse_float=Decimal)
     native = json.loads(_read(root, NATIVE_RECEIPT))
     if (
@@ -225,8 +201,6 @@ def build(root: Path, *, independent_validation: bool = False) -> dict[str, Any]
                 "native_label_status": coverage.status,
                 "kk10_window_mean": kk10_reason,
                 "hyde_window_mean": "unavailable: release, calendar correspondence and reuse remain unqualified",
-                "kk10_ancestry": decisions["local_native_kk10"].decision,
-                "hyde_ancestry": decisions["hyde_retained"].decision,
             }
         )
     if len(records) != 650:
@@ -243,12 +217,6 @@ def build(root: Path, *, independent_validation: bool = False) -> dict[str, Any]
             "Published pollen reconstructions are modeled source windows, not raw lake observations.",
         ],
         "native_point_examples": point_examples,
-        "lineage_source_sha256": ancestry["source_sha256"],
-        "validation_design": {
-            "requested_grid_windows": len(records),
-            "verified_untouched_validation_rows": 0,
-            "reason": "No preregistered untouched comparison or matched model support is established for this published frame; actual prior exposure is not inferred.",
-        },
         "rows": records,
     }
 
@@ -257,15 +225,8 @@ def main() -> None:
     """Print the source-bound inventory for a selected checkout."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
-    parser.add_argument("--independent-validation", action="store_true")
     args = parser.parse_args()
-    print(
-        json.dumps(
-            build(args.repository, independent_validation=args.independent_validation),
-            indent=2,
-            sort_keys=True,
-        )
-    )
+    print(json.dumps(build(args.repository), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

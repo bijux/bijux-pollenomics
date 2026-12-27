@@ -10,8 +10,6 @@ Two numerical companions reproduce the retained real-reader source receipts: at 
 
 HYDE is refused for every row: the current account does not resolve exact release identity, rights, calendar correspondence, endpoint and zero-AD ambiguity. A 365-day calendar decoder does not settle those questions. Linear interpolation, a maximum gap and extrapolation refusal are exercised only as explicit synthetic assumptions; they are not applied to an unqualified HYDE source. Missing unit-fraction exposure bounds likewise require justified year durations and weights and are not asserted for the native KK10 point labels.
 
-The [source-ancestry account](../../pollen-reconstruction/swedish-land-use-lineage/README.md) records the still-unresolved relationships between LandClim and both native KK10 and HYDE. Each numerical row carries these decisions; an independent-validation request is refused unless lineage and matched spatial and temporal support are established. The 650-request frame contains zero verified untouched validation rows: this does not imply that each row was used in training.
-
 The temporal controls exercise the 1850 boundary and adjacent historical years, a 250-year synthetic step averaging 0.12, missing annual values, a linearly interpolated ramp averaging 0.5, interpolation gap and extrapolation refusal, and the conditional [0.20, 0.40] bound for 80% exposure at 0.25. These controls validate the stated arithmetic, not the applicability of those assumptions to a real source.
 
 To replay the source-bound table from the repository root:

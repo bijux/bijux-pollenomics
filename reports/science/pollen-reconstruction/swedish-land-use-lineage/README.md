@@ -60,15 +60,17 @@ A restricted source or unqualified derivative is not released by a successful
 lineage check. Each comparison records its common place and time support as
 unestablished; the source-level window labels are not matched-area evidence.
 
-The [temporal-support inventory](../../swedish-landscape-history/temporal-support/README.md) consumes this graph for the 650 published LandClim grid-window requests. Each row retains its source location, window and pollen availability, alongside unresolved LandClim-to-KK10 and LandClim-to-HYDE ancestry. Its independent-validation mode refuses these unresolved relationships, and also requires matched physical and temporal support; no model comparison is admitted merely by this lineage check. The inventory has zero verified untouched validation rows within this 650-request frame, because neither preregistered untouched selection nor matched model support has been established. That is not an assertion that every row was used to train a model. The existing [Swedish pollen-model lineage](../../../../docs/report/countries/sweden/pollen-model-lineage/README.md) addresses Neotoma versus LandClim reuse separately. No OpenLand member or HYDE source is released or incorporated into a numerical comparison here.
+The maintained [pollen and land-use comparison](../../swedish-landscape-history/land-use-comparison/README.md) consumes these ancestry dispositions for its 650 published LandClim grid-window requests. Each row retains its source location, window, pollen availability and separately withheld LandClim-to-KK10 and LandClim-to-HYDE validation statuses. No model comparison is admitted merely by a lineage check; physical and temporal support must also be qualified. The comparison has zero verified untouched validation rows within this frame because neither preregistered untouched selection nor a matched model panel has been established. Actual prior exposure is unknown; this does not assert that every row was used to train a model. The existing [Swedish pollen-model lineage](../../../../docs/report/countries/sweden/pollen-model-lineage/README.md) addresses Neotoma versus LandClim reuse separately. No OpenLand member or HYDE source is released or incorporated into a numerical comparison here.
+
+The account also retains explicitly synthetic controls for unmatched successor and unknown predecessor pollen identities, shared population and archaeological aliases, a post-exposure threshold change, and a common elevation-like driver. These establish only the behavior of the declared controls. The real source rows, matched demographic and archaeological accessions, independent spatial blocks and unexposed reference remain unresolved. No raw agreement, residual or fitted model is presented as causal evidence.
 
 Regenerate the account from a complete checkout and locked development
 installation:
 
 ```sh
 uv sync --locked --group dev
-uv run python -m bijux_pollenomics_dev.source_completion.land_use_lineage_account \
-  --repository . --output artifacts/swedish-land-use-lineage/account.json
+uv run python -m bijux_pollenomics_dev.source_completion.land_use.ancestry.publication \
+  --repository . --destination artifacts/swedish-land-use-lineage
 ```
 
 The command reads the maintained source metadata and does not open OpenLand
