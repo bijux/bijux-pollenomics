@@ -195,3 +195,37 @@ def test_reporting_convention_requires_its_declared_domain(
 ) -> None:
     with pytest.raises(ValueError):
         ReportingConvention("synthetic", "one", **fields)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "value,status",
+    [
+        (8, "ambiguous"),
+        (1, "ambiguous"),
+        (-1, "unavailable"),
+        (True, "unavailable"),
+        ("bad", "unavailable"),
+        ("NaN", "unavailable"),
+        (0, "below_limit"),
+        ("0.5", "below_limit"),
+        (None, "below_limit"),
+    ],
+)
+def test_below_limit_cannot_hide_a_contradictory_exact_channel_cell(
+    value: object, status: str
+) -> None:
+    convention = ReportingConvention(
+        "synthetic same-channel same-unit limit", "laboratory", reported_limit="1"
+    )
+    assert (
+        reporting_state(
+            present=True, value=value, convention=convention, reported_below_limit=True
+        )["status"]
+        == status
+    )
+    assert (
+        reporting_state(
+            present=False, value=None, convention=convention, reported_below_limit=True
+        )["status"]
+        == "below_limit"
+    )

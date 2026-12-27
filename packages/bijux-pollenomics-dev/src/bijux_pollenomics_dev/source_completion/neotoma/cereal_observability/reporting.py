@@ -134,11 +134,21 @@ def reporting_state(
             else result("not_measured", "source_convention_excludes_this_channel")
         )
     if reported_below_limit:
-        return (
-            result("below_limit", "explicit_source_reporting_limit")
-            if convention is not None and convention.reported_limit is not None
-            else result("unavailable", "source_limit_not_qualified")
-        )
+        if convention is None or convention.reported_limit is None:
+            return result("unavailable", "source_limit_not_qualified")
+        # The qualified limit belongs to this exact channel and source unit.
+        # A categorical below-limit report may omit a numeric value, but it
+        # cannot override a contradictory or malformed explicitly supplied cell.
+        if present and value is not None:
+            number = _number(value)
+            if number is None or number < 0:
+                return result("unavailable", "reported_value_invalid_or_negative")
+            limit = _number(convention.reported_limit)
+            if limit is None or number >= limit:
+                return result(
+                    "ambiguous", "reported_cell_conflicts_with_source_limit", number
+                )
+        return result("below_limit", "explicit_source_reporting_limit")
     if not present:
         if (
             convention is not None
