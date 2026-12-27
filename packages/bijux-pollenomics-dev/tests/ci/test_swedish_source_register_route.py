@@ -281,6 +281,7 @@ def test_site_plate_route_requires_vector_runtime_and_browser_controls() -> None
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
     command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
     assert "--extra site-plates" in command
+    assert "python -c 'import pypdf'" in command
     assert (
         'export SITE_PLATE_BROWSER="$(command -v google-chrome || command -v chromium)"'
         in command

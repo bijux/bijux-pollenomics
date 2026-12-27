@@ -76,6 +76,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --extra site-plates --no-default-groups --python 3.11
           uv run --no-sync python -c 'import pyarrow'
+          uv run --no-sync python -c 'import pypdf'
           export SITE_PLATE_BROWSER="$(command -v google-chrome || command -v chromium)"
           test -x "$SITE_PLATE_BROWSER"
           "$SITE_PLATE_BROWSER" --version

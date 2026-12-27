@@ -24,6 +24,13 @@ from .test_records import fixture
 ROOT = Path(__file__).resolve().parents[5]
 
 
+@pytest.fixture(scope="module", autouse=True)
+def pdf_runtime() -> None:
+    pytest.importorskip(
+        "pypdf", reason="The declared site-plates extra owns PDF runtime custody"
+    )
+
+
 def test_real_private_peers_link_pdf_csv_and_accessible_rows(tmp_path: Path) -> None:
     binary = os.environ.get("SITE_PLATE_BROWSER")
     if binary is None:

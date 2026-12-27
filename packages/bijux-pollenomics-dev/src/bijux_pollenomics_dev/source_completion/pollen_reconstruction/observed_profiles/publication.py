@@ -33,7 +33,7 @@ from .sequence_support import sequence_support
 
 if TYPE_CHECKING:
     from ..site_plates.printing import Printer
-    from ..site_plates.products import PlateOwners
+    from ..site_plates.custody import PlateOwners
 
 
 OBSERVATION_FIELDS = (
