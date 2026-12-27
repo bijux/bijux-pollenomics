@@ -1013,7 +1013,7 @@
       "precision_sources": [
         {
           "path": "reports/science/swedish-landscape-history/component-change/README.md",
-          "sha256": "ad7a54e882efb0f65515f690d504b91bc114737a2d04650510a9f5a78a9f74af"
+          "sha256": "fc8bd4e925087e88ddd3fddf679762855d451edcd5bab46e966c3bf28ed3d48b"
         }
       ],
       "result_class": "modeled component changes",
@@ -1154,7 +1154,7 @@
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/execution/independent-math-review.json": "bbe0fa0fb324ff7eaa4b2a295d6624c31ab58cdc364720887e5d2064f3e3fc8a",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json": "8ccd776179ab48e1cd5258086046ed0cf58281482aecd83595800c83275790dd",
-    "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "5cbfe69ca4706e59db5c7defbad7ce4e89e35bc166a43b7d0a1c1e1c11d937c2",
+    "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "4ec3bc186b0686965e6e190b8780880f98526e87b302787510c6e11dd451ac28",
     "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "6f281f7c9aff258a3bbf3f3fb19d58213adaf74c968d4978743cf06c08698bda",
     "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "0ecbfb22f4a6e46ae43dc677016db7e60a616046ffecf514a6e3a648921e652b",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "02f5319e6b963a44ac6d1c1753281670fc14ed664acc96a0857bff6949892ebd",
@@ -1172,7 +1172,7 @@
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
     "reports/science/nordic-pollen-study.md": "a94b1ffdcc939c531a2731618b7b414494a059812df3807483d40ebc2df5ceaf",
-    "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "2e886265d4215dc0a79fd7210e751544e7fd989164819139e5b1a03da8b8e875",
+    "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "59c0ba58076ac399b96738ffae4bcc6befb4cb6514e24a096225b25195e3e597",
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "64387a01b3f490e4417be0d5f286ccd58d7389e35ee6f0fb58c6c5ede8c359a7",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
@@ -1182,7 +1182,7 @@
     "reports/science/swedish-landscape-history/agricultural-indicators/result.json": "f82587070911fba2fd70e896d4a9b484da406e25e1063841f63577acd6956543",
     "reports/science/swedish-landscape-history/atlas/README.md": "78f6f8c3acff9ed566a7dc7012eb2e7065b75614f128ea84f84cf8d488ece146",
     "reports/science/swedish-landscape-history/cell-histories/README.md": "8233998a8a4450512a2616f3738e7425fbacc71d6fc25516b5d81212f4dc1f2e",
-    "reports/science/swedish-landscape-history/component-change/README.md": "ad7a54e882efb0f65515f690d504b91bc114737a2d04650510a9f5a78a9f74af",
+    "reports/science/swedish-landscape-history/component-change/README.md": "fc8bd4e925087e88ddd3fddf679762855d451edcd5bab46e966c3bf28ed3d48b",
     "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
     "reports/science/swedish-landscape-history/contrast-calendar/README.md": "e9cebcd268cfdd1866f75109a5fdbf3d6891173b78836413d353b2b389342c58",
     "reports/science/swedish-landscape-history/country-allocation/README.md": "87b4baf0e94e14d0dcc678f8d5615ed05b73e9da6890c010de05a2f9d09710c6",
