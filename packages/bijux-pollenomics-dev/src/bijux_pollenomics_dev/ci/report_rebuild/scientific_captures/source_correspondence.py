@@ -67,6 +67,9 @@ from .source_roles.import_facades import (
     PUBLIC_IMPORT_FACADE_SOURCES,
     validated_import_facade_source,
 )
+from .source_roles.loess_neighborhoods import HISTORICAL as LOESS_HISTORICAL
+from .source_roles.loess_neighborhoods import SOURCE as LOESS_SOURCE
+from .source_roles.loess_neighborhoods import validated_loess_neighborhoods
 from .source_roles.lra_cache_read_hit import (
     HISTORICAL as LRA_CACHE_HISTORICAL,
 )
@@ -677,6 +680,10 @@ def validated_current_scientific_source(
         )
     if is_historical_executable_reader(historical):
         return validated_development_executable_reader(
+            repository, historical, logical, source_buffer
+        )
+    if name == LOESS_SOURCE and historical == {"path": name, **LOESS_HISTORICAL}:
+        return validated_loess_neighborhoods(
             repository, historical, logical, source_buffer
         )
     if name == LRA_CACHE_SOURCE and historical == {
