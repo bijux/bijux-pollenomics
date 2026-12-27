@@ -18,7 +18,8 @@ from .test_workflow import _render
 
 
 @pytest.mark.parametrize(
-    "mutation", ["point", "denominator", "diameter", "negative_sd", "underflow", "missing_native"]
+    "mutation",
+    ["point", "denominator", "diameter", "negative_sd", "underflow", "missing_native"],
 )
 def test_typed_report_refuses_resealed_point_disagreements(
     tmp_path: Path, mutation: str
