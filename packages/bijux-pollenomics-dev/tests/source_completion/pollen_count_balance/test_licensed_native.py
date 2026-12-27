@@ -152,6 +152,7 @@ def fixture(
         "swedish-count-balance",
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
+        "swedish-cereal-laboratory-review",
     ],
 )
 def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
@@ -198,7 +199,12 @@ def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
 
 
 @pytest.mark.parametrize(
-    "purpose", ["swedish-count-balance", "swedish-counting-protocol-review"]
+    "purpose",
+    [
+        "swedish-count-balance",
+        "swedish-counting-protocol-review",
+        "swedish-cereal-laboratory-review",
+    ],
 )
 def test_historical_reviewer_denial_precedes_count_extraction(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
@@ -248,7 +254,12 @@ def test_whitelist_preserves_missing_null_and_exact_owner(
 
 
 @pytest.mark.parametrize(
-    "purpose", ["swedish-count-balance", "swedish-observed-site-profiles"]
+    "purpose",
+    [
+        "swedish-count-balance",
+        "swedish-observed-site-profiles",
+        "swedish-cereal-laboratory-review",
+    ],
 )
 @pytest.mark.parametrize("use", ["analysis", "derivative"])
 def test_new_current_count_denial_replaces_cached_allowance(
@@ -284,10 +295,13 @@ def test_historical_route_never_overrides_an_existing_decision_refusal(
     assert result.refusals[2] == "review_decision_or_condition_refused"
 
 
+@pytest.mark.parametrize(
+    "purpose", ["swedish-count-balance", "swedish-cereal-laboratory-review"]
+)
 def test_metadata_denial_preserves_independently_permitted_observed_counts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
 ) -> None:
-    evidence, access, _part = fixture(tmp_path, monkeypatch)
+    evidence, access, _part = fixture(tmp_path, monkeypatch, purpose=purpose)
     identity = SourceIdentity(
         "neotoma:dataset:1",
         "a" * 64,
@@ -295,7 +309,7 @@ def test_metadata_denial_preserves_independently_permitted_observed_counts(
     )
     denied = DecisionRecord(
         "deny-method-fields",
-        UseRequest(identity, "metadata", "analysis", "swedish-count-balance"),
+        UseRequest(identity, "metadata", "analysis", purpose),
         "deny",
         "preparer",
         "reviewer",

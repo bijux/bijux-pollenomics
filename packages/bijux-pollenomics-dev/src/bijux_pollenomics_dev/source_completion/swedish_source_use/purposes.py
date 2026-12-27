@@ -2,11 +2,13 @@
 
 OBSERVED_PROFILES = "swedish-observed-site-profiles"
 DATING_CONTROL_LINEAGE = "swedish-dating-control-lineage"
+LABORATORY_EVIDENCE = "swedish-cereal-laboratory-review"
 NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
     {
         "swedish-count-balance",
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
+        LABORATORY_EVIDENCE,
         OBSERVED_PROFILES,
     }
 )
