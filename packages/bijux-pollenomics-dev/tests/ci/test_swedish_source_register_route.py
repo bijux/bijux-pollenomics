@@ -1,7 +1,10 @@
 """Keep optional Parquet support isolated and its source tests exercised."""
 
 from fnmatch import fnmatchcase
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tomllib
 
 import yaml
@@ -35,11 +38,76 @@ def test_replay_acceptance_route_exercises_actual_optimized_producers() -> None:
         + "tests/ci/report_rebuild/scientific_captures/source_roles/fixtures/transfer_acceptance_historical.py.txt",
     ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
-    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    job = workflow["jobs"]["optimized-replay"]
+    assert job["timeout-minutes"] == "5"
+    assert job["steps"][-1]["env"]["UV_CACHE_DIR"].startswith(
+        "${{ github.workspace }}/artifacts/"
+    )
+    assert job["strategy"]["matrix"]["include"] == [
+        {
+            "replay": "counting",
+            "selector": "(counting or numerical_refusal) and not transfer",
+        },
+        {"replay": "transfer", "selector": "transfer"},
+    ]
+    command = job["steps"][-1]["run"]
     selected = [line for line in command.splitlines() if controls[0] in line]
     assert len(selected) == 1
-    assert all(control in selected[0] for control in controls)
-    assert "--basetemp=artifacts/optimized-replay-tests" in selected[0]
+    assert '-k "$REPLAY_SELECTOR"' in selected[0]
+    assert "--basetemp=artifacts/optimized-replay-$REPLAY_FAMILY-tests" in selected[0]
+    assert controls[1] in command
+    assert 'if [ "$REPLAY_FAMILY" = counting ]' in command
+    assert controls[0] not in workflow["jobs"]["source-register"]["steps"][-1]["run"]
+
+
+def test_replay_matrix_is_a_disjoint_complete_actual_collection() -> None:
+    """Keep family selectors from duplicating or omitting parameterized controls."""
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    matrix = workflow["jobs"]["optimized-replay"]["strategy"]["matrix"]["include"]
+    environment = os.environ.copy()
+    environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    environment["PYTHONPATH"] = os.pathsep.join(
+        str(ROOT / "packages" / package / "src")
+        for package in (
+            "bijux-pollenomics-dev",
+            "bijux-pollenomics",
+            "bijux-pollenomics-lra",
+        )
+    )
+
+    def collect(selector: str | None) -> set[str]:
+        command = [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-c",
+            "configs/pytest.ini",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--collect-only",
+            "packages/bijux-pollenomics-dev/tests/lra_validation/test_optimized_replay_gates.py",
+        ]
+        if selector is not None:
+            command.extend(["-k", selector])
+        result = subprocess.run(
+            command,
+            cwd=ROOT,
+            env=environment,
+            text=True,
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
+        return {
+            line.strip() for line in result.stdout.splitlines() if "::test_" in line
+        }
+
+    complete = collect(None)
+    counting, transfer = (collect(row["selector"]) for row in matrix)
+    assert complete and counting and transfer
+    assert not counting & transfer
+    assert counting | transfer == complete
 
 
 def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
