@@ -112,7 +112,13 @@ def test_source_default_preserves_historical_rounding() -> None:
     np.testing.assert_array_equal(
         result.samples["pollen_percentages"][0, 0], [43.71, 14.58, 41.71]
     )
-    assert "optimized_output_policy" not in result.manifest.parameters
+    assert (
+        result.manifest.parameters["optimized_output_policy"] == "source-compatible-v1"
+    )
+    assert (
+        result.manifest.parameters["effective_options_contract"]
+        == "love-effective-options.v1"
+    )
 
 
 def test_simplex_backend_keeps_unrounded_pollen_predictions() -> None:

@@ -19,6 +19,7 @@ TESTS = (
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_reveals_owned_inputs.py",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_typed_identity.py",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_manifest_parameters.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_optimized_output_precision.py",
     "packages/bijux-pollenomics-lra/tests/unit/provenance/test_provenance.py",
     "packages/bijux-pollenomics-lra/tests/unit/models/test_seed_contract.py",
     "packages/bijux-pollenomics-lra/tests/unit/workflows/test_multisite.py",
