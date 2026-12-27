@@ -42,3 +42,34 @@ def test_review_retains_unknown_counts_and_real_zero() -> None:
     assert review["bibliography_linked_temporal_grid_feature_count"] == 0
     rows = cast(list[dict[str, object]], review["rows"])
     assert rows[0]["temporal_window_count"] == 3
+
+
+def test_review_preserves_zero_count_and_real_reference_text() -> None:
+    feature = {
+        "properties": {
+            "dataset_id": "a",
+            "time_start_bp": 0,
+            "time_end_bp": 100,
+            "time_label": "0-100 BP",
+            "bibliography_reference_keys": [None, "  source-reference  "],
+        }
+    }
+    review = build_landclim_spatiotemporal_review(
+        [],
+        {"features": [feature]},
+        {
+            "reference_count": 0,
+            "datasets": [
+                {
+                    "dataset_id": "a",
+                    "related_reference_keys": [None, "source-reference"],
+                }
+            ],
+        },
+    )
+    assert review["reference_count"] == 0
+    assert review["numeric_temporal_grid_feature_count"] == 1
+    assert review["bibliography_linked_temporal_grid_feature_count"] == 1
+    rows = cast(list[dict[str, object]], review["rows"])
+    assert rows[0]["temporal_grid_reference_keys"] == ["source-reference"]
+    assert rows[0]["bibliography_reference_keys"] == ["source-reference"]
