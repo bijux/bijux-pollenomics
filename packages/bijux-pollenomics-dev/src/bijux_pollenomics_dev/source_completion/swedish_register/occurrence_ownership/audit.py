@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import io
 import json
 from pathlib import Path
@@ -19,8 +20,11 @@ from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
-from bijux_pollenomics_dev.source_completion.swedish_register import capture
+from bijux_pollenomics_dev.source_completion.swedish_register import capture, model
 from bijux_pollenomics_dev.source_completion.swedish_register.coverage import coverage
+from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+    check,
+)
 from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership.check import (
     expected_occurrences,
     verify_register,
@@ -29,6 +33,38 @@ from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownersh
 
 def _sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def _runtime_sources(root: Path) -> dict[str, bytes]:
+    prefix = Path(
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_register"
+    )
+    modules = (
+        (Path(__file__), prefix / "occurrence_ownership/audit.py"),
+        (Path(check.__file__), prefix / "occurrence_ownership/check.py"),
+        (Path(capture.__file__), prefix / "capture.py"),
+        (Path(model.__file__), prefix / "model.py"),
+    )
+    if (
+        expected_occurrences is not check.expected_occurrences
+        or verify_register is not check.verify_register
+        or inspect.getmodule(expected_occurrences) is not check
+        or inspect.getmodule(verify_register) is not check
+        or inspect.getmodule(capture._surface) is not capture
+        or inspect.getmodule(capture.capture) is not capture
+        or vars(capture)["expected_occurrences"] is not expected_occurrences
+        or vars(capture)["verify_register"] is not verify_register
+        or vars(capture)["reconcile_register"] is not model.reconcile_register
+        or vars(capture)["register_records"] is not model.register_records
+    ):
+        raise ValueError("Imported checker or producer callable owner differs")
+    result: dict[str, bytes] = {}
+    for loaded, relative in modules:
+        expected = root / relative
+        if loaded.resolve(strict=True) != expected.resolve(strict=True):
+            raise ValueError("Loaded source owner differs from selected checkout")
+        result[str(relative)] = read_regular_file(expected, max_bytes=4 * 1024 * 1024)
+    return result
 
 
 def audit(
@@ -153,6 +189,7 @@ def publish(
     root = repository.resolve(strict=True)
     destination = require_absent_artifact_output(root, output)
     parent = destination.parent.stat(follow_symlinks=False)
+    runtime_sources = _runtime_sources(root)
     result = audit(source_root, query, register, register_sha256)
     result["repository_head"] = subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD"],
@@ -160,16 +197,11 @@ def publish(
         capture_output=True,
         text=True,
     ).stdout.strip()
-    code_paths = [
-        Path(capture.__file__),
-        Path(__file__),
-        Path(__file__).with_name("check.py"),
-        Path(capture.__file__).with_name("model.py"),
-    ]
     result["executing_source_sha256"] = {
-        path.name: _sha(read_regular_file(path, max_bytes=4 * 1024 * 1024))
-        for path in code_paths
+        path: _sha(raw) for path, raw in runtime_sources.items()
     }
+    if _runtime_sources(root) != runtime_sources:
+        raise ValueError("Runtime source owners changed during the audit")
     raw = (json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n").encode()
     with OwnedTreeWriter(
         destination,
@@ -179,7 +211,9 @@ def publish(
         expected_parent=(parent.st_dev, parent.st_ino),
     ) as writer:
         writer.write_bytes("occurrences.json", raw)
-        writer.validate_attachment()
+        if _runtime_sources(root) != runtime_sources:
+            raise ValueError("Runtime source owners changed during publication")
+        writer.validate_publication_attachment(destination)
 
 
 def main() -> None:

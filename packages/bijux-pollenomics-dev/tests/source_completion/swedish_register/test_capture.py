@@ -289,3 +289,52 @@ def test_query_rejects_boolean_site_identity_before_deduplication(
             hashlib.sha256((tmp_path / SCREEN).read_bytes()).hexdigest(),
             hashlib.sha256((tmp_path / AVAILABILITY).read_bytes()).hexdigest(),
         )
+
+
+def test_occurrence_audit_rejects_foreign_or_replaced_callable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    module._runtime_sources(root)
+    replacement = tmp_path / "check.py"
+    replacement.write_text("# foreign owner\n")
+    with monkeypatch.context() as changed:
+        changed.setattr(vars(module)["check"], "__file__", str(replacement))
+        with pytest.raises(ValueError, match="selected checkout"):
+            module._runtime_sources(root)
+    monkeypatch.setattr(module, "expected_occurrences", lambda *_: [])
+    with pytest.raises(ValueError, match="callable owner"):
+        module._runtime_sources(root)
+
+
+def test_occurrence_audit_refuses_replaced_published_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    (tmp_path / "artifacts").mkdir()
+    destination = tmp_path / "artifacts/receipt"
+    monkeypatch.setattr(module, "_runtime_sources", lambda _: {"owner": b"same"})
+    monkeypatch.setattr(module, "audit", lambda *_: {"summary": {}})
+    monkeypatch.setattr(
+        vars(module)["subprocess"],
+        "run",
+        lambda *_args, **_kw: SimpleNamespace(stdout="a" * 40),
+    )
+    original = vars(module)["OwnedTreeWriter"].write_bytes
+
+    def replace(writer: Any, name: str, data: bytes) -> None:
+        original(writer, name, data)
+        target = destination / name
+        target.unlink()
+        target.write_bytes(b"replacement")
+
+    monkeypatch.setattr(vars(module)["OwnedTreeWriter"], "write_bytes", replace)
+    with pytest.raises(ValueError, match="identity"):
+        module.publish(tmp_path, tmp_path, tmp_path, tmp_path, "0" * 64, destination)
