@@ -139,6 +139,11 @@ def _json(path: Path) -> Any:
 
 def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> None:
     taxa = payload["taxa"]
+    weighting = normalized_engine_enum(
+        payload["configuration"]
+        .get("reveals", {})
+        .get("distance_weighting", "lsm unstable")
+    )
     header, rows = _table(root / "reconstruction.csv")
     expected = ["Distance.weighting", "Basin.type", "coordinate"] + [
         f"{taxon}.{stat}"
@@ -150,6 +155,8 @@ def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> 
             "Regional table taxa/statistics/coordinates differ from request"
         )
     for row in rows:
+        if row[0] != weighting:
+            raise ValueError("Regional table distance weighting differs from request")
         if row[1] != payload["regional"]["basin"]["site_type"]:
             raise ValueError("Regional table basin differs from request")
         for column, value in zip(header[3:], row[3:], strict=True):
@@ -168,7 +175,15 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
         == "ordered-ring-id-v1"
     )
     rings = payload["rings"]
-    maximum = payload["configuration"]["love"]["max_ring"]
+    declared_maximum = payload["configuration"]["love"]["max_ring"]
+    if (
+        type(declared_maximum) not in (int, float)
+        or not math.isfinite(declared_maximum)
+        or declared_maximum < 1
+        or int(declared_maximum) != declared_maximum
+    ):
+        raise ValueError("Saved LOVE ring limit is invalid")
+    maximum = int(declared_maximum)
     expected = (
         [f"ring_{i + 1}" for i in range(maximum)]
         if identified
@@ -633,6 +648,11 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
                 "optimized_output_policy", "source-compatible-v1"
             ):
                 raise ValueError("Saved optimized output policy differs from request")
+            if (
+                contract.get("method") == "analytical"
+                and "analytical_cover_policy" not in contract
+            ):
+                raise ValueError("Saved LOVE cover policy is unavailable")
             policy = contract.get("analytical_cover_policy", "source-raw")
             if policy not in {"source-raw", "clip-and-renormalize"}:
                 raise ValueError("Unsupported saved LOVE cover policy")
