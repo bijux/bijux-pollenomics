@@ -126,8 +126,8 @@ def forward_deposition(
     Cover is a closed taxon fraction vector, never percentages. Regional input
     is already PPE-weighted pollen deposition, in the same arbitrary deposition
     units as the local kernel. Every ring uses the same local cover vector.
-    Inputs are not mutated; result arrays own their data. The host retains the
-    taxon order, time support and parameter/geometry source identities.
+    Inputs are not mutated; result arrays have independent immutable backing.
+    The host retains the taxon order, time support and source identities.
     """
     cover = vector(local_cover, "local_cover", nonnegative=True)
     regional = vector(regional_deposition, "regional_deposition", nonnegative=True)
@@ -160,8 +160,8 @@ def forward_deposition(
         # change preserves composition and the inspectable original masses.
         pollen_fraction = _normalize_overflowing_positive(total)
     return ForwardResult(
-        pollen_fraction=np.array(pollen_fraction, copy=True),
-        local_deposition=np.array(local, copy=True),
-        regional_deposition=np.array(regional, copy=True),
-        total_deposition=np.array(total, copy=True),
+        pollen_fraction=pollen_fraction,
+        local_deposition=local,
+        regional_deposition=regional,
+        total_deposition=total,
     )

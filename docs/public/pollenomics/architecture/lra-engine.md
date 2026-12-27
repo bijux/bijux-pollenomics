@@ -73,6 +73,16 @@ total. Its corrected-matrix preparation profile is recorded separately from the
 forward observation profile. The host retains the parameter, geometry, time and
 training-source lineage; it never substitutes a training basin for target geometry.
 
+Prepared forward inputs and returned forward results are immutable numerical
+evidence. Their array attributes provide read-only views with independent
+metadata; use an explicit `.copy()` for a mutable workspace. Direct preparation
+requires matching taxon axes, contiguous ring bounds, compatible support and
+deposition, and a supported declared profile. Direct result construction also
+checks component and pollen-fraction consistency under the selected numerical
+profile. The exact two-taxon profile admits separately rounded components only
+when their binary64 rounding intervals are jointly consistent. These checks do
+not authenticate the supplied source, kernel or scientific assumptions.
+
 Hatch/VCS, the workspace lock, Make/tox, test discovery and CI govern the package.
 Its GPL license and source attribution are package-owned. Repository license
 synchronization must not replace them with the host's Apache license. The

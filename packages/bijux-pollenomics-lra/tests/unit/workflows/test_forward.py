@@ -379,3 +379,132 @@ def test_forward_refuses_conflicting_taxon_alias_before_reduction() -> None:
     params["species"] = ["Pinus", "Betula", "Alnus"]
     with pytest.raises(ValidationError, match="multiple taxon identity"):
         prepare_forward_inputs(params, rings, [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+
+
+def test_direct_prepared_inputs_detach_buffers_and_preserve_metadata() -> None:
+    from dataclasses import replace
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    ppe = prepared.ppe.copy()
+    direct = replace(prepared, ppe=ppe)
+    ppe[0] = 99
+    assert direct.ppe[0] == pytest.approx(0.7)
+    full_k = prepared.full_k.copy()
+    direct_kernel = replace(prepared, full_k=full_k)
+    original = direct_kernel.full_k[-1, 0]
+    full_k[-1, 0] = 99
+    assert direct_kernel.full_k[-1, 0] == original
+    for name in (
+        "local_k",
+        "terrestrial_fraction",
+        "ppe",
+        "regional_deposition",
+        "regional_cover",
+        "full_k",
+        "full_terrestrial_fraction",
+        "ring_bounds_m",
+    ):
+        view = getattr(direct, name)
+        expected_shape = view.shape
+        with pytest.raises(ValueError):
+            view.setflags(write=True)
+        view.shape = (view.size,)
+        assert getattr(direct, name).shape == expected_shape
+        view.dtype = np.uint8
+        assert getattr(direct, name).dtype == np.dtype(float)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("taxa", ("Alnus", "Alnus", "Pinus")),
+        ("taxa", ("Alnus", "Betula")),
+        ("ppe", np.array([np.nan, 1.0, 1.0])),
+        ("ppe", np.array([True, False, True])),
+        ("ppe", np.array(["0.7", "2.2", "5.5"])),
+        ("ppe", pd.Series([0.7, 2.2, 5.5], index=["Betula", "Alnus", "Pinus"])),
+        ("regional_cover", np.array([0.3, 0.1, 0.3])),
+        ("regional_deposition", np.array([0.0, 0.0, 0.0])),
+        ("local_k", np.zeros((1, 3))),
+        ("full_k", np.zeros((4, 2))),
+        ("terrestrial_fraction", np.array([0.9, 0.7])),
+        ("ring_bounds_m", np.array([[10.0, 30.0], [30.0, 100.0]])),
+        ("regional_cutoff_m", 90000.0),
+        ("regional_cutoff_m", "100000"),
+        ("regional_cutoff_m", Fraction(100000) + Fraction(1, 2**100)),
+        ("distance_weighting", "unsupported"),
+        ("geometry_profile", "unsupported"),
+        ("kernel_basin_type", "lake"),
+        ("wind_speed_m_s", 4.0),
+        ("wind_speed_m_s", Fraction(30000000000000001, 10000000000000000)),
+    ],
+)
+def test_direct_prepared_inputs_refuse_incoherent_fields(
+    field: str, value: object
+) -> None:
+    from dataclasses import replace
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    with pytest.raises(ValidationError):
+        replace(prepared, **{field: value})
+
+
+def test_prepared_local_ring_views_share_immutable_full_support() -> None:
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+
+    def backing(value: np.ndarray) -> object:
+        owner: object = value
+        while isinstance(owner, np.ndarray) and owner.base is not None:
+            owner = owner.base
+        return owner
+
+    assert isinstance(backing(prepared.full_k), bytes)
+    assert backing(prepared.local_k) is backing(prepared.full_k)
+    assert backing(prepared.terrestrial_fraction) is backing(
+        prepared.full_terrestrial_fraction
+    )
+
+
+def test_prepared_copy_and_pickle_preserve_immutable_views() -> None:
+    import copy
+    import pickle
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    for result in (
+        copy.copy(prepared),
+        copy.deepcopy(prepared),
+        pickle.loads(pickle.dumps(prepared)),
+    ):
+        view = result.local_k
+        with pytest.raises(ValueError):
+            view.setflags(write=True)
+        view.shape = (view.size,)
+        assert result.local_k.shape == (2, 3)
+        np.testing.assert_array_equal(result.local_k, prepared.local_k)
+
+
+@pytest.mark.parametrize("field", ["local_k", "full_k"])
+def test_direct_prepared_kernel_refuses_nested_unbound_taxon_labels(field: str) -> None:
+    from dataclasses import replace
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    rows = [
+        pd.Series(row, index=["Pinus", "Betula", "Alnus"])
+        for row in getattr(prepared, field)
+    ]
+    with pytest.raises(ValidationError, match="nested"):
+        replace(prepared, **{field: rows})
+
+
+def test_direct_prepared_accepts_aligned_top_level_taxon_labels() -> None:
+    from dataclasses import replace
+
+    prepared = prepare_forward_inputs(*_inputs(), [0.6, 0.1, 0.3], ForwardConfig(2, 20))
+    actual = replace(
+        prepared,
+        local_k=pd.DataFrame(prepared.local_k, columns=prepared.taxa),
+        full_k=pd.DataFrame(prepared.full_k, columns=prepared.taxa),
+        ppe=pd.Series(prepared.ppe, index=prepared.taxa),
+    )
+    np.testing.assert_array_equal(actual.full_k, prepared.full_k)
+    np.testing.assert_array_equal(actual.ppe, prepared.ppe)

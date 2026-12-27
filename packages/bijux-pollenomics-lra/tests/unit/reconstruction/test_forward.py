@@ -16,8 +16,10 @@ def test_unequal_ppe_local_and_regional_mass_remain_separate() -> None:
     np.testing.assert_allclose(result.local_deposition, [2.0, 3.0])
     np.testing.assert_allclose(result.total_deposition, [2.5, 4.0])
     np.testing.assert_allclose(result.pollen_fraction, [2.5 / 6.5, 4.0 / 6.5])
-    result.regional_deposition[0] = 20.0
-    assert regional[0] == 0.5
+    regional[0] = 20.0
+    assert result.regional_deposition[0] == 0.5
+    with pytest.raises(ValueError):
+        result.regional_deposition[0] = 20.0
     assert result.method_profile == "disqover-0.9.14-homogeneous-local-forward"
 
 
