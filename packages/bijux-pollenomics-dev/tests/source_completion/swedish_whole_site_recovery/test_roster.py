@@ -35,6 +35,12 @@ def test_whole_site_excludes_partial_loss_and_keeps_distinct_units() -> None:
         "neotoma:sample:1",
         "neotoma:sample:2",
     ]
+    assert [row["sample_id"] for row in result.partial_loss_samples] == [
+        "neotoma:sample:3"
+    ]
+    assert [row["sample_id"] for row in result.candidate_samples] == [
+        "neotoma:sample:4"
+    ]
     assert (result.sites_before, result.samples_before) == (2, 4)
     assert (
         result.sites_with_screen_candidates,

@@ -15,6 +15,8 @@ class WholeSiteRoster:
     """Historical screen support, not a scientific or source-use decision."""
 
     samples: tuple[Mapping[str, Any], ...]
+    partial_loss_samples: tuple[Mapping[str, Any], ...]
+    candidate_samples: tuple[Mapping[str, Any], ...]
     sites_before: int
     samples_before: int
     sites_with_screen_candidates: int
@@ -73,6 +75,18 @@ def whole_site_roster(samples: Sequence[Mapping[str, Any]]) -> WholeSiteRoster:
             for site in sorted(sites)
             if site not in eligible
             for row in sorted(sites[site], key=lambda item: item["sample_id"])
+        ),
+        partial_loss_samples=tuple(
+            row
+            for site in sorted(eligible)
+            for row in sorted(sites[site], key=lambda item: item["sample_id"])
+            if row["retained_screen_status"] == "refused"
+        ),
+        candidate_samples=tuple(
+            row
+            for site in sorted(eligible)
+            for row in sorted(sites[site], key=lambda item: item["sample_id"])
+            if row["retained_screen_status"] == "necessary_candidate"
         ),
         sites_before=len(sites),
         samples_before=len(seen),
