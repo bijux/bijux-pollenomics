@@ -167,3 +167,58 @@ def test_resealed_derived_receipt_cannot_replace_raw_grid_source():
     assert validate_sources(captured, rows) == 104
     with pytest.raises(ValueError, match="raw-source owner"):
         validate_native_cells(root, rows)
+
+
+def test_publisher_refuses_peer_modified_before_receipt(tmp_path, monkeypatch):
+    from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
+
+    original = OwnedTreeWriter.write_bytes
+
+    def substitute(writer, name, data):
+        if name == "receipt.json":
+            (writer.root / "source-strips.svg").write_bytes(b"modified")
+        return original(writer, name, data)
+
+    monkeypatch.setattr(OwnedTreeWriter, "write_bytes", substitute)
+    with pytest.raises(ValueError, match="identity changed|authored bytes"):
+        publish(Path.cwd(), tmp_path / "modified-peer")
+
+
+def test_foreign_callable_replacing_both_aliases_refuses(tmp_path, monkeypatch):
+    from bijux_pollenomics_dev.landscape_history.landclim.contributors import (
+        publication,
+        records,
+    )
+
+    original = records.workbook_sequences
+
+    def substituted(payload):
+        return original(payload)
+
+    monkeypatch.setattr(records, "workbook_sequences", substituted)
+    monkeypatch.setattr(publication, "workbook_sequences", substituted)
+    with pytest.raises(ValueError, match="foreign owner"):
+        publish(Path.cwd(), tmp_path / "foreign-owner")
+
+
+def test_replaced_callable_code_before_receipt_refuses(tmp_path, monkeypatch):
+    from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
+    from bijux_pollenomics_dev.landscape_history.landclim.contributors import records
+
+    original_writer = OwnedTreeWriter.write_bytes
+    original_code = records.workbook_sequences.__code__
+
+    def replacement(payload):
+        return ()
+
+    def substitute(writer, name, data):
+        if name == "source-strips.svg":
+            records.workbook_sequences.__code__ = replacement.__code__
+        return original_writer(writer, name, data)
+
+    monkeypatch.setattr(OwnedTreeWriter, "write_bytes", substitute)
+    try:
+        with pytest.raises(ValueError, match="foreign owner"):
+            publish(Path.cwd(), tmp_path / "changed-code")
+    finally:
+        records.workbook_sequences.__code__ = original_code

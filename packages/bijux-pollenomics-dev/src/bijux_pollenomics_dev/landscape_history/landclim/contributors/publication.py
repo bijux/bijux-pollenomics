@@ -299,6 +299,69 @@ def publish(repository: Path, destination: Path) -> None:
         raise ValueError("Unsafe raw source filename")
     source_paths = set(INPUTS) | set(SOURCE_PATHS) | {str(PREDECESSOR_RECEIPT)}
     source_paths.update("data/landclim/raw/" + name for name in filenames)
+    callable_contract = (
+        ("workbook_sequences", workbook_sequences, records, owner_paths["records"][0]),
+        ("build_rows", build_rows, records, owner_paths["records"][0]),
+        (
+            "native_sheet",
+            records.native_sheet,
+            publication_rows,
+            owner_paths["native_workbook"][0],
+        ),
+        ("load_cells", load_cells, inputs, owner_paths["grid_input"][0]),
+        (
+            "reconcile_published_cells",
+            reconcile_published_cells,
+            source_correspondence,
+            owner_paths["grid_correspondence"][0],
+        ),
+    )
+    own_callables = {
+        name: globals()[name]
+        for name in (
+            "validate_sources",
+            "validate_native_cells",
+            "_encode_products",
+            "_figure",
+            "_digest",
+        )
+    }
+
+    code_objects = {
+        id(function): function.__code__ for _, function, _, _ in callable_contract
+    }
+    code_objects.update(
+        {id(function): function.__code__ for function in own_callables.values()}
+    )
+
+    def check_callables() -> None:
+        for name, function, owner, path in callable_contract:
+            if (
+                getattr(owner, name, None) is not function
+                or getattr(function, "__module__", None) != owner.__name__
+                or Path(function.__code__.co_filename).resolve() != path.resolve()
+                or function.__code__ is not code_objects[id(function)]
+            ):
+                raise ValueError("Source callable has a foreign owner")
+        for name, function in own_callables.items():
+            if (
+                globals()[name] is not function
+                or getattr(function, "__module__", None) != __name__
+                or Path(function.__code__.co_filename).resolve()
+                != Path(__file__).resolve()
+            ):
+                raise ValueError("Publication callable has a foreign owner")
+        if (
+            workbook_sequences is not records.workbook_sequences
+            or build_rows is not records.build_rows
+            or load_cells is not inputs.load_cells
+            or reconcile_published_cells
+            is not source_correspondence.reconcile_published_cells
+            or records.native_sheet is not publication_rows.native_sheet
+        ):
+            raise ValueError("Source callable alias changed")
+
+    check_callables()
     captured = {
         name: read_regular_file(repository / name, max_bytes=100_000_000)
         for name in sorted(source_paths)
@@ -366,7 +429,14 @@ def publish(repository: Path, destination: Path) -> None:
             != revision
         ):
             raise ValueError("Repository revision changed before receipt")
+        check_callables()
         writer.write_bytes("receipt.json", receipt_bytes)
+        writer.validate_publication_attachment(destination)
+        for name, data in {**peers, "receipt.json": receipt_bytes}.items():
+            if read_regular_file(destination / name, max_bytes=16_000_000) != data:
+                raise ValueError("Published peer differs from the authored bytes")
+        writer.validate_publication_attachment(destination)
+        check_callables()
 
 
 def main() -> None:
