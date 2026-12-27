@@ -50,6 +50,8 @@ def inventory_unassessed_windows(
     point_samples: dict[tuple[str, int], set[str]] = defaultdict(set)
     point_models: dict[tuple[str, int], set[tuple[str, str, str]]] = defaultdict(set)
     points_without_model: dict[tuple[str, int], set[str]] = defaultdict(set)
+    point_occurrences: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    seen_claims: set[str] = set()
     by_id: dict[str, dict[str, Any]] = {}
     unassigned = 0
     for sample in samples:
@@ -74,6 +76,16 @@ def inventory_unassessed_windows(
                     for key in ("site_id", "dataset_id", "collection_unit_id")
                 ):
                     raise ValueError("Source age claim differs from its sample owner")
+                identity = claim.get("chronology_claim_id")
+                if (
+                    not isinstance(identity, str)
+                    or not identity
+                    or identity in seen_claims
+                ):
+                    raise ValueError(
+                        "Source age claim occurrence identity is invalid or duplicated"
+                    )
+                seen_claims.add(identity)
                 payload = claim.get("source_payload")
                 if not isinstance(payload, dict):
                     raise ValueError("Source age claim has no native payload")
@@ -84,6 +96,17 @@ def inventory_unassessed_windows(
                     key = (sample["site_id"], index)
                     point_samples[key].add(sid)
                     model = claim.get("chronology_id")
+                    point_occurrences[key].append(
+                        {
+                            "sample_id": sid,
+                            "dataset_id": sample["dataset_id"],
+                            "collection_unit_id": sample["collection_unit_id"],
+                            "chronology_id": model,
+                            "chronology_claim_id": identity,
+                            "source_age_type": payload.get("agetype"),
+                            "source_point_year_bp": str(payload["age"]),
+                        }
+                    )
                     if isinstance(model, str) and model:
                         point_models[key].add(
                             (sample["dataset_id"], sample["collection_unit_id"], model)
@@ -109,6 +132,10 @@ def inventory_unassessed_windows(
                     "conditional_source_point_sample_ids": source_ids,
                     "conditional_source_point_model_owners": sorted(
                         point_models[(site, index)]
+                    ),
+                    "conditional_source_point_occurrences": sorted(
+                        point_occurrences[(site, index)],
+                        key=lambda row: row["chronology_claim_id"],
                     ),
                     "source_point_samples_with_unbound_model": sorted(
                         points_without_model[(site, index)]

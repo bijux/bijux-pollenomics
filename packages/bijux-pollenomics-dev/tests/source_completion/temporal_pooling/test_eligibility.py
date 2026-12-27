@@ -126,6 +126,7 @@ def test_native_point_owners_are_counted_without_selecting_a_model() -> None:
         "site_id": "site",
         "collection_unit_id": "u1",
         "chronology_id": "m1",
+        "chronology_claim_id": "claim1",
         "source_payload": {"agetype": "Calendar years BP", "age": 200},
     }
     counts = {
@@ -146,7 +147,12 @@ def test_native_point_owners_are_counted_without_selecting_a_model() -> None:
     ages: dict[str, Any] = {
         "authorities": {"d1": {"purpose": TEMPORAL_POOLING}},
         "refusals": {},
-        "ages": {"s1": [claim, {**claim, "chronology_id": "m2"}]},
+        "ages": {
+            "s1": [
+                claim,
+                {**claim, "chronology_id": "m2", "chronology_claim_id": "claim2"},
+            ]
+        },
     }
     window = inventory_unassessed_windows(counts, ages)["windows"][1]
     assert window["conditional_source_point_samples"] == 1
