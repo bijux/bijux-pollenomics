@@ -94,3 +94,92 @@ def test_symlink_lock_is_not_followed(tmp_path: Path) -> None:
     assert error.value.reason_code == "lra_cache_busy"
     assert marker.is_symlink()
     assert target.read_bytes() == b"foreign"
+
+
+def _paused_initializer(root: Path) -> subprocess.Popen[str]:
+    program = """
+import sys
+from pathlib import Path
+from bijux_pollenomics.core.filesystem import DirectoryAnchor
+from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
+from bijux_pollenomics.analysis.lra.execution import reservation as r
+original = r._rename_noreplace
+def pause(*args, **kwargs):
+    print('private-ready', flush=True)
+    sys.stdin.readline()
+    return original(*args, **kwargs)
+r._rename_noreplace = pause
+try:
+    with DirectoryAnchor(Path(sys.argv[1])) as a:
+        with r.cache_reservation(a, '.key.cache.lock', 'key', create=True):
+            print('acquired', flush=True)
+except LRARefusal as exc:
+    print(exc.reason_code, flush=True)
+"""
+    return subprocess.Popen(
+        [sys.executable, "-u", "-c", program, str(root)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+
+def test_crash_before_marker_attachment_allows_fresh_initializer(
+    tmp_path: Path,
+) -> None:
+    process = _paused_initializer(tmp_path)
+    try:
+        assert process.stdout is not None
+        assert process.stdout.readline().strip() == "private-ready"
+        assert not (tmp_path / ".key.cache.lock").exists()
+        assert len(list(tmp_path.glob(".key.cache.pending-*"))) == 1
+        process.kill()
+        process.wait(timeout=10)
+        with (
+            DirectoryAnchor(tmp_path) as anchor,
+            cache_reservation(anchor, ".key.cache.lock", "key", create=True),
+        ):
+            assert (tmp_path / ".key.cache.lock").is_file()
+        assert len(list(tmp_path.glob(".key.cache.pending-*"))) == 1
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=10)
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+
+def test_competing_initializers_never_replace_shared_marker(tmp_path: Path) -> None:
+    process = _paused_initializer(tmp_path)
+    try:
+        assert process.stdout is not None and process.stdin is not None
+        assert process.stdout.readline().strip() == "private-ready"
+        marker = tmp_path / ".key.cache.lock"
+        assert not marker.exists()
+        with (
+            DirectoryAnchor(tmp_path) as anchor,
+            cache_reservation(anchor, marker.name, "key", create=True),
+        ):
+            original = marker.read_bytes()
+            original_inode = marker.stat().st_ino
+            process.stdin.write("continue\n")
+            process.stdin.flush()
+            assert process.stdout.readline().strip() == "lra_cache_busy"
+            assert process.wait(timeout=10) == 0
+            assert marker.read_bytes() == original
+            assert marker.stat().st_ino == original_inode
+        with (
+            DirectoryAnchor(tmp_path) as anchor,
+            cache_reservation(anchor, marker.name, "key", create=True),
+        ):
+            assert marker.stat().st_ino == original_inode
+        assert len(list(tmp_path.glob(".key.cache.pending-*"))) == 1
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=10)
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()

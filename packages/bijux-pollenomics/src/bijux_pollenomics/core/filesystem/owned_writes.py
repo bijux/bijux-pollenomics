@@ -15,14 +15,14 @@ from types import TracebackType
 from .namespaces import validate_regular_namespace
 
 
-def _rename_directory(
+def _rename_noreplace(
     descriptor: int,
     source: str,
     target: str,
     *,
     destination_descriptor: int | None = None,
 ) -> None:
-    """Attach an owned private directory without replacing a competing entry."""
+    """Attach one private entry without replacing a competing entry."""
     if any(len(OwnedTreeWriter._parts(name)) != 1 for name in (source, target)):
         raise ValueError("Exclusive attachment requires literal child components")
     destination = (
@@ -52,6 +52,19 @@ def _rename_directory(
         if error in {errno.ENOSYS, errno.EINVAL, errno.ENOTSUP}:
             error = errno.ENOTSUP
         raise OSError(error, os.strerror(error), target)
+
+
+def _rename_directory(
+    descriptor: int,
+    source: str,
+    target: str,
+    *,
+    destination_descriptor: int | None = None,
+) -> None:
+    """Attach an owned private directory through the shared rename primitive."""
+    _rename_noreplace(
+        descriptor, source, target, destination_descriptor=destination_descriptor
+    )
 
 
 class OwnedTreeWriter:
