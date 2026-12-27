@@ -13,7 +13,8 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
 )
 
 from .chronology_ownership import verify_age_claims
-from .model import reconcile_register
+from .model import reconcile_register, register_records
+from .occurrence_ownership.check import expected_occurrences, verify_register
 from .parquet import write_register
 
 RELATIONAL = Path("data/neotoma/relational")
@@ -139,15 +140,23 @@ def capture(
         raise ValueError(
             "Query membership disagrees with its retained availability review"
         )
+    surfaces = {
+        "site": _surface(root, manifest, "sites"),
+        "collection_unit": _surface(root, manifest, "collection_units"),
+        "dataset": _surface(root, manifest, "datasets"),
+        "sample": _surface(root, manifest, "samples"),
+    }
+    expected = expected_occurrences(surfaces, query_ids)
     register = reconcile_register(
-        _surface(root, manifest, "sites"),
-        _surface(root, manifest, "collection_units"),
-        _surface(root, manifest, "datasets"),
-        _surface(root, manifest, "samples"),
+        surfaces["site"],
+        surfaces["collection_unit"],
+        surfaces["dataset"],
+        surfaces["sample"],
         screen["sample_decisions"],
         query_ids,
         owner_statuses=dict(evidence.selected_owner_statuses),
     )
+    verify_register(expected, register_records(register))
     verify_age_claims(register, _surface(root, manifest, "age_claims"))
     evidence.assert_unchanged()
     write_register(
