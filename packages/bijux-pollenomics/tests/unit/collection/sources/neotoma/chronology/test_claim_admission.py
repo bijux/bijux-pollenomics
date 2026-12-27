@@ -142,7 +142,7 @@ def test_legitimate_point_and_interval_age_sources_keep_their_original_posture(
     [
         (True, "invalid_point_age"),
         (5000, "point_outside_interval"),
-        (-5, "negative_bp"),
+        (-5, "point_outside_interval"),
     ],
 )
 def test_present_invalid_point_cannot_acquire_comparable_bounds(
@@ -167,6 +167,39 @@ def test_present_invalid_point_cannot_acquire_comparable_bounds(
     assert claim["source_age_value"] == point
     assert type(claim["source_age_value"]) is type(point)
     assert claim["source_payload"] == raw
+
+
+@pytest.mark.parametrize(
+    ("point", "younger", "older", "reason"),
+    [
+        ("invalid", -30, 50, "invalid_point_age"),
+        (80, -30, 50, "point_outside_interval"),
+        (-10, -5, -50, "reversed_interval"),
+        (-10, -50, 10, "negative_bp"),
+        (10, -50, 50, "negative_bp"),
+        (None, -50, 50, "negative_bp"),
+    ],
+)
+def test_signed_interval_refusals_require_valid_source_evidence(
+    point: object, younger: int, older: int, reason: str
+) -> None:
+    row = download_row()
+    sample = rows(nested(row, "site", "collectionunit", "dataset")["samples"])[0]
+    age = mapping(rows(sample["ages"])[0])
+    age.update(age=point, ageyounger=younger, ageolder=older)
+    original = copy.deepcopy(age)
+    payload = build_neotoma_relational_snapshot(
+        [row], source_snapshot_id="sha256:fixture", build_id="fixture-build"
+    )
+    claim = next(
+        claim
+        for claim in rows(payload["age_claims"])
+        if claim["source_age_type"] == "Calibrated radiocarbon years BP"
+    )
+    assert claim["comparability_status"] == "refused"
+    assert claim["admission_reason"] == claim["refusal_reason"] == reason
+    assert claim["younger_bp"] is claim["older_bp"] is None
+    assert claim["source_payload"] == original
 
 
 @pytest.mark.parametrize("point_present", [True, False])

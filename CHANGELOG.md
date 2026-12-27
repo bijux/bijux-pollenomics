@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2346](https://github.com/bijux/bijux-pollenomics/pull/2346) — Neotoma age-claim validation order
+
+- Address [#2319](https://github.com/bijux/bijux-pollenomics/issues/2319) by validating interval order, point validity and containment before assigning the negative-age refusal.
+- Preserve legitimate negative, bound-only and missing states; the retained source replay keeps its existing dispositions.
+
 ### [#2345](https://github.com/bijux/bijux-pollenomics/pull/2345) — Swedish temporal-pooling comparison
 
 - Address [#2173](https://github.com/bijux/bijux-pollenomics/issues/2173) with maintained LOVE pooling controls, explicit estimands and a private source-qualified site-window support audit.
