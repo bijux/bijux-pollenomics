@@ -173,6 +173,23 @@ jobs:
             packages/bijux-pollenomics/tests/unit/reporting/lra_products/test_workflow.py \
             packages/bijux-pollenomics/tests/unit/reporting/lra_products/joint/test_workflow.py \
             packages/bijux-pollenomics-dev/tests/ci/test_reveals_repeat_identity_workflow.py
+  owned-roots:
+    name: LRA owned roots and filesystem custody
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install locked owned-root dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/lra-owned-roots-python
+        run: uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
       - name: Check LRA owned roots and filesystem custody
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -180,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          artifacts/reveals-repeat-python/bin/python -m pytest -c configs/pytest.ini -q \
+          artifacts/lra-owned-roots-python/bin/python -m pytest -c configs/pytest.ini -q \
             --rootdir="$GITHUB_WORKSPACE" -o cache_dir=artifacts/lra-owned-roots-cache \
             --basetemp=artifacts/lra-owned-roots-tests \
             packages/bijux-pollenomics/tests/unit/core/filesystem/test_owned_writes.py \

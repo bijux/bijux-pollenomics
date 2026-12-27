@@ -147,8 +147,12 @@ def test_repeat_identity_route_and_consumers() -> None:
     assert all(path in command for path in TESTS)
     assert "-m pytest" in command and "--basetemp=artifacts/" in command
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
+    owned_job = document["jobs"]["owned-roots"]
+    assert 0 < int(owned_job["timeout-minutes"]) <= 5
     owned = next(
-        step for step in steps if step.get("name") == "Check LRA owned roots and filesystem custody"
+        step
+        for step in owned_job["steps"]
+        if step.get("name") == "Check LRA owned roots and filesystem custody"
     )
     assert all(path in owned["run"] for path in OWNED_ROOT_TESTS)
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in owned["run"]
