@@ -811,7 +811,9 @@ def test_parameter_identity_cannot_be_relabelled_before_publication(
         result.regional_parameter_sha256 = "0" * 64
     with pytest.raises(AttributeError, match="cannot be deleted"):
         del result.regional_parameter_sha256
-    result.manifest.parameters["regional_parameter_identity"]["sha256"] = "0" * 64
+    parameters = result.manifest.as_dict()["parameters"]
+    parameters["regional_parameter_identity"]["sha256"] = "0" * 64
+    result.manifest = replace(result.manifest, parameters=parameters)
     with pytest.raises(ValueError, match="Regional parameter identity differs"):
         result.write(tmp_path / "relabelled")
     assert not (tmp_path / "relabelled").exists()
@@ -832,7 +834,9 @@ def test_parameter_identity_mutated_during_staged_write_is_refused(
     original = publication._write_multisite_files
 
     def mutate(source: MultisiteRevealsResult, *args: Any) -> None:
-        source.manifest.parameters["regional_parameter_identity"]["sha256"] = "0" * 64
+        parameters = source.manifest.as_dict()["parameters"]
+        parameters["regional_parameter_identity"]["sha256"] = "0" * 64
+        source.manifest = replace(source.manifest, parameters=parameters)
         original(source, *args)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)

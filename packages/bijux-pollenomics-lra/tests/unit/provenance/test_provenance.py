@@ -68,7 +68,9 @@ def test_runtime_dependency_reads_are_cached_without_sharing_manifest_mappings(
         second = build_manifest("fixed", {}, {}, stochastic=False, seed=None)
         assert calls == ["numpy", "scipy", "pandas"]
         assert first.scientific_identity() == second.scientific_identity()
-        cast(dict[str, str], first.runtime)["numpy"] = "caller mutation"
+        with pytest.raises(TypeError):
+            cast(dict[str, str], first.runtime)["numpy"] = "caller mutation"
+        assert first.runtime["numpy"] == versions["numpy"]
         assert second.runtime["numpy"] == versions["numpy"]
         third = build_manifest("fixed", {}, {}, stochastic=False, seed=None)
         assert third.runtime["numpy"] == versions["numpy"]
