@@ -200,3 +200,42 @@ def test_completed_inventory_releases_scratch_without_cyclic_collection(
     for descriptor in body_descriptors:
         with pytest.raises(OSError):
             os.fstat(descriptor)
+
+
+def test_streamed_input_checks_attachment_after_short_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    source = tmp_path / "source"
+    source.write_bytes(b"abcd")
+    original_read = os.read
+
+    def short_read(descriptor: int, count: int) -> bytes:
+        return original_read(descriptor, min(count, 1))
+
+    monkeypatch.setattr(os, "read", short_read)
+    with BoundedInputTree(tmp_path, max_bytes=8, max_files=2) as tree:
+        assert b"".join(tree.iter_chunks(source)) == b"abcd"
+        tree.validate()
+
+
+def test_streamed_input_refuses_same_size_mutation_during_iteration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    source = tmp_path / "source"
+    source.write_bytes(b"abcd")
+    original_read = os.read
+
+    def short_read(descriptor: int, count: int) -> bytes:
+        return original_read(descriptor, min(count, 1))
+
+    monkeypatch.setattr(os, "read", short_read)
+    with BoundedInputTree(tmp_path, max_bytes=8, max_files=2) as tree:
+        chunks = tree.iter_chunks(source)
+        assert next(chunks) == b"a"
+        source.write_bytes(b"wxyz")
+        with pytest.raises(ValueError, match="identity|digest"):
+            list(chunks)

@@ -54,6 +54,7 @@ TESTS = (
     "packages/bijux-pollenomics-lra/tests/unit/outputs/test_json_values.py",
     "packages/bijux-pollenomics-lra/tests/unit/outputs/test_auxiliary_json.py",
     "packages/bijux-pollenomics-lra/tests/unit/outputs/test_atomic_result_publication.py",
+    "packages/bijux-pollenomics-lra/tests/unit/outputs/test_checksum_inventory.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_paired_pollen_contracts.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_radial_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/lra/outputs/test_reveals_numeric_configuration.py",
@@ -66,6 +67,20 @@ TESTS = (
     "packages/bijux-pollenomics/tests/unit/reporting/lra_products/test_workflow.py",
     "packages/bijux-pollenomics/tests/unit/reporting/lra_products/joint/test_workflow.py",
     "packages/bijux-pollenomics-dev/tests/ci/test_reveals_repeat_identity_workflow.py",
+)
+
+OWNED_ROOT_TESTS = (
+    "packages/bijux-pollenomics/tests/unit/core/filesystem/test_owned_writes.py",
+    "packages/bijux-pollenomics/tests/unit/core/filesystem/test_regular_inputs.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/test_root_ownership.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/batches/test_execution.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_cache.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/execution/test_reservation.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/materialization/test_paths.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/materialization/test_workflow.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/materialization/sead/test_workflow.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/regional_components/test_workflow.py",
+    "packages/bijux-pollenomics/tests/unit/analysis/lra/regional_components/test_publication.py",
 )
 
 
@@ -97,6 +112,7 @@ def test_repeat_identity_route_and_consumers() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/__init__.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/__init__.py",
+        "docs/public/pollenomics/architecture/lra-engine.md",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/errors/__init__.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/execution/adapter.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/command_line/runtime/lra.py",
@@ -113,6 +129,7 @@ def test_repeat_identity_route_and_consumers() -> None:
         "uv.lock",
         WORKFLOW,
         *TESTS,
+        *OWNED_ROOT_TESTS,
     ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths), changed
     job = document["jobs"]["repeat-identity"]
@@ -130,3 +147,15 @@ def test_repeat_identity_route_and_consumers() -> None:
     assert all(path in command for path in TESTS)
     assert "-m pytest" in command and "--basetemp=artifacts/" in command
     assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in command
+    owned_job = document["jobs"]["owned-roots"]
+    assert 0 < int(owned_job["timeout-minutes"]) <= 5
+    assert "unverified dependency / " in owned_job["name"]
+    assert owned_job["if"] == job["if"]
+    owned = next(
+        step
+        for step in owned_job["steps"]
+        if step.get("name") == "Check LRA owned roots and filesystem custody"
+    )
+    assert all(path in owned["run"] for path in OWNED_ROOT_TESTS)
+    assert 'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"' in owned["run"]
+    assert "--basetemp=artifacts/" in owned["run"]

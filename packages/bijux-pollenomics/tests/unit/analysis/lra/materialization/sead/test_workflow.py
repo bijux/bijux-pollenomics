@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -52,20 +53,18 @@ def test_public_audit_reconciles_every_fixture_row_and_repeats(tmp_path: Path) -
 def test_concurrent_directory_is_preserved_by_publication(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from bijux_pollenomics.analysis.lra.materialization.sead import workflow
-    from bijux_pollenomics.core.owned_tree import publish_new_output_tree
+    from bijux_pollenomics.analysis.lra.materialization import output as output_stage
+    from bijux_pollenomics.core.filesystem.owned_writes import _rename_noreplace
 
     raw, normalized, expected = admitted_fixture(tmp_path / "fixture")
     output = tmp_path / "output"
 
-    def competing_writer(*, final_output_root: Path, staging_output_root: Path) -> None:
-        final_output_root.mkdir()
-        (final_output_root / "other-owner.txt").write_text("preserve")
-        publish_new_output_tree(
-            final_output_root=final_output_root, staging_output_root=staging_output_root
-        )
+    def competing_writer(descriptor: int, stage: str, target: str) -> None:
+        os.mkdir(target, dir_fd=descriptor)
+        (output / "other-owner.txt").write_text("preserve")
+        _rename_noreplace(descriptor, stage, target)
 
-    monkeypatch.setattr(workflow, "publish_new_output_tree", competing_writer)
+    monkeypatch.setattr(output_stage, "_rename_noreplace", competing_writer)
     with pytest.raises(FileExistsError):
         audit_sead_lra_source(
             raw_root=raw,
@@ -133,3 +132,38 @@ def test_unlinked_raw_sample_has_an_explicit_denominator_without_inferred_countr
         manifest["country_accounting"]["UNASSIGNED"]["entity_linked_physical_samples"]
         == 0
     )
+
+
+@pytest.mark.parametrize("which", ["raw", "normalized"])
+def test_moved_source_cannot_become_sead_audit_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    from typing import Any
+
+    from bijux_pollenomics.analysis.lra.materialization import output as output_stage
+    from bijux_pollenomics.core.filesystem import DirectoryAnchor
+
+    raw, normalized, expected = admitted_fixture(tmp_path / "fixture")
+    source = raw if which == "raw" else normalized
+    before = {
+        p.relative_to(source): p.read_bytes() for p in source.rglob("*") if p.is_file()
+    }
+    moved = tmp_path / "moved-authority"
+
+    def anchor(path: Path, **kwargs: Any) -> DirectoryAnchor:
+        if path == moved:
+            source.rename(moved)
+        return DirectoryAnchor(path, **kwargs)
+
+    monkeypatch.setattr(output_stage, "DirectoryAnchor", anchor)
+    with pytest.raises((ValueError, OSError)):
+        audit_sead_lra_source(
+            raw_root=raw,
+            normalized_root=normalized,
+            expected_identity=expected,
+            output_directory=moved / "audit",
+        )
+    assert {
+        p.relative_to(moved): p.read_bytes() for p in moved.rglob("*") if p.is_file()
+    } == before
+    assert not (moved / "audit").exists()

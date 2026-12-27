@@ -465,3 +465,106 @@ def test_descriptor_relative_attachment_supports_distinct_parents(
     finally:
         os.close(left)
         os.close(right)
+
+
+def test_streamed_chunks_handle_partial_writes_and_preserve_digest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+
+    original_write = os.write
+
+    def short_write(descriptor: int, data: Any) -> int:
+        return original_write(descriptor, data[:1])
+
+    monkeypatch.setattr(os, "write", short_write)
+    with owner().OwnedTreeWriter(
+        tmp_path / "stage", max_bytes=8, max_files=2, private=True
+    ) as writer:
+        digest, size = writer.write_chunks(
+            "data", (chunk for chunk in (b"ab", b"", b"cd"))
+        )
+        assert digest == hashlib.sha256(b"abcd").hexdigest()
+        assert size == 4
+        assert (writer.root / "data").read_bytes() == b"abcd"
+        assert (writer.root / "data").stat().st_mode & 0o777 == 0o600
+        writer.validate_publication_attachment(writer.root)
+
+
+def test_failed_stream_retains_unsealable_private_evidence(tmp_path: Path) -> None:
+    def failing() -> Any:
+        yield b"ab"
+        raise RuntimeError("source stopped")
+
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        with pytest.raises(RuntimeError, match="source stopped"):
+            writer.write_chunks("incomplete", failing())
+        assert (writer.root / "incomplete").read_bytes() == b"ab"
+        with pytest.raises(ValueError, match="incomplete"):
+            writer.validate_publication_attachment(writer.root)
+
+
+def test_stream_enforces_cumulative_budget_without_sealing_partial_file(
+    tmp_path: Path,
+) -> None:
+    with tree(tmp_path, max_bytes=3, max_files=2) as writer:
+        with pytest.raises(ValueError, match="budget"):
+            writer.write_chunks("incomplete", (b"ab", b"cd"))
+        assert (writer.root / "incomplete").read_bytes() == b"ab"
+        with pytest.raises(ValueError, match="incomplete"):
+            writer.validate_publication_attachment(writer.root)
+
+
+def test_stream_write_error_retains_unsealable_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail_write(descriptor: int, data: Any) -> int:
+        del descriptor, data
+        raise OSError("controlled write failure")
+
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        monkeypatch.setattr(os, "write", fail_write)
+        with pytest.raises(OSError, match="controlled write failure"):
+            writer.write_chunks("incomplete", (b"data",))
+        assert (writer.root / "incomplete").is_file()
+        with pytest.raises(ValueError, match="incomplete"):
+            writer.validate_publication_attachment(writer.root)
+
+
+def test_stream_rejects_same_inode_same_size_mutation_from_generator(
+    tmp_path: Path,
+) -> None:
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+
+        def altered() -> Any:
+            yield b"a"
+            (writer.root / "data").write_bytes(b"b")
+            yield b""
+
+        with pytest.raises(ValueError, match="streamed readback"):
+            writer.write_chunks("data", altered())
+        assert (writer.root / "data").read_bytes() == b"b"
+        with pytest.raises(ValueError, match="incomplete"):
+            writer.validate_publication_attachment(writer.root)
+
+
+def test_stream_readback_handles_short_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_pread = os.pread
+
+    def short_read(descriptor: int, size: int, offset: int) -> bytes:
+        return original_pread(descriptor, min(size, 1), offset)
+
+    monkeypatch.setattr(os, "pread", short_read)
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        _, size = writer.write_chunks("data", (b"ab", b"cd"))
+        assert size == 4
+        writer.validate_publication_attachment(writer.root)
+
+
+def test_owned_empty_directories_are_sealed(tmp_path: Path) -> None:
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        writer.ensure_directory("empty/child")
+        assert (writer.root / "empty" / "child").is_dir()
+        writer.validate_closed_attachment(writer.root)

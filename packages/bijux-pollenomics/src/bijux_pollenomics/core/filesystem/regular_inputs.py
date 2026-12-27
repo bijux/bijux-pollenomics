@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Generator, Iterator, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
@@ -188,7 +188,7 @@ class BoundedInputTree:
             raise ValueError("Input member is absent from the closed namespace")
         return name
 
-    def _read(self, name: str, *, retain: bool, max_bytes: int | None = None) -> bytes:
+    def _blocks(self, name: str, *, max_bytes: int | None = None) -> Iterator[bytes]:
         expected = self.files[name]
         size = expected[4]
         if max_bytes is not None and (type(max_bytes) is not int or max_bytes < size):
@@ -202,14 +202,12 @@ class BoundedInputTree:
             if _stamp(os.fstat(descriptor)) != expected:
                 raise ValueError("Opened input regular file identity changed")
             count, digest = 0, sha256()
-            chunks: list[bytes] = []
             while block := os.read(descriptor, min(1024 * 1024, size - count + 1)):
                 count += len(block)
                 if count > size:
                     raise ValueError("Input source growth exceeds its byte bound")
                 digest.update(block)
-                if retain:
-                    chunks.append(block)
+                yield block
             if (
                 count != size
                 or _stamp(os.fstat(descriptor)) != expected
@@ -222,13 +220,23 @@ class BoundedInputTree:
                 raise ValueError("Input content digest changed")
             self.digests[name] = pin
             self.anchor.check()
-            return b"".join(chunks)
         except OSError as error:
             raise ValueError("Input regular file could not be opened safely") from error
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
             os.close(parent)
+
+    def iter_chunks(self, path: Path) -> Generator[bytes, None, None]:
+        """Stream one inventoried file, verifying its attachment at exhaustion."""
+        yield from self._blocks(self._name(path))
+
+    def _read(self, name: str, *, retain: bool, max_bytes: int | None = None) -> bytes:
+        if retain:
+            return b"".join(self._blocks(name, max_bytes=max_bytes))
+        for _ in self._blocks(name, max_bytes=max_bytes):
+            pass
+        return b""
 
     def read(self, path: Path, *, max_bytes: int | None = None) -> bytes:
         """Read one member under its inventoried size, not a fresh tree allowance."""

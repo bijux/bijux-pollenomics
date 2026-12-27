@@ -35,3 +35,15 @@ def test_symlink_and_existing_targets_refuse(tmp_path: Path) -> None:
     existing.mkdir()
     with pytest.raises(FileExistsError):
         checked_output_directory(existing, input_roots=(raw,))
+
+
+def test_protected_root_alias_refuses_before_output(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    evidence = raw / "evidence"
+    evidence.write_text("source", encoding="utf-8")
+    alias = tmp_path / "other" / ".." / "raw"
+    with pytest.raises(ValueError, match="noncanonical"):
+        checked_output_directory(raw / "result", input_roots=(alias,))
+    assert evidence.read_text(encoding="utf-8") == "source"
+    assert not (raw / "result").exists()

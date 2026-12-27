@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import errno
 from pathlib import Path
-import tempfile
+import secrets
 
+from ....core.filesystem import DirectoryAnchor, OwnedTreeWriter
+from ....core.filesystem.owned_writes import _rename_directory as _rename_directory
 from ..engine.errors import LRARefusal
-from ..outputs.atomic import publish_directory
 from .models import (
     LRABatchItem,
     LRABatchItemResult,
@@ -17,13 +19,34 @@ from .models import (
 )
 
 
-def _publish(path: Path, payload: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(prefix=f".{path.name}.pending-", dir=path.parent))
-    (stage / "receipt.json").write_text(
-        canonical_json(payload) + "\n", encoding="utf-8"
-    )
-    publish_directory(stage, path)
+def _publish(path: Path, payload: object, source: DirectoryAnchor) -> None:
+    data = (canonical_json(payload) + "\n").encode("utf-8")
+    source.check()
+    with DirectoryAnchor(path.parent, create=True, excluded=(source,)) as parent:
+        stage = parent.path / f".{path.name}.pending-{secrets.token_hex(16)}"
+        with OwnedTreeWriter(
+            stage,
+            max_bytes=max(len(data), 1),
+            max_files=1,
+            expected_parent=(parent.identity[0], parent.identity[1]),
+        ) as writer:
+            writer.write_bytes("receipt.json", data)
+            writer.validate_attachment()
+            source.check()
+            parent.check()
+            try:
+                _rename_directory(parent.fd, stage.name, path.name)
+            except FileExistsError as exc:
+                raise LRARefusal("lra_output_exists", str(path)) from exc
+            except OSError as exc:
+                if exc.errno == errno.ENOTSUP:
+                    raise LRARefusal(
+                        "atomic_publication_unavailable", str(path)
+                    ) from exc
+                raise
+            parent.check()
+            source.check()
+            writer.validate_publication_attachment(path)
 
 
 def begin_attempt(
@@ -33,6 +56,7 @@ def begin_attempt(
     limits: LRABatchLimits,
     input_root: Path,
     cache_root: Path,
+    source: DirectoryAnchor,
 ) -> None:
     """Claim a fresh attempt without replacing an older attempt's evidence."""
     _publish(
@@ -56,10 +80,13 @@ def begin_attempt(
             ],
             "resume_authority": "verified_cache_products_only_not_attempt_receipts",
         },
+        source,
     )
 
 
-def record_item(report_root: Path, result: LRABatchItemResult) -> None:
+def record_item(
+    report_root: Path, result: LRABatchItemResult, source: DirectoryAnchor
+) -> None:
     path = report_root / "items" / f"{result.index:06d}"
     expected = canonical_json(result.as_dict()) + "\n"
     # A KeyboardInterrupt may arrive just after an atomic rename. Re-observing
@@ -72,8 +99,8 @@ def record_item(report_root: Path, result: LRABatchItemResult) -> None:
         ):
             raise LRARefusal("lra_batch_receipt_conflict", str(path))
         return
-    _publish(path, result.as_dict())
+    _publish(path, result.as_dict(), source)
 
 
-def finish_attempt(result: LRABatchResult) -> None:
-    _publish(result.report_root / "summary", result.as_dict())
+def finish_attempt(result: LRABatchResult, source: DirectoryAnchor) -> None:
+    _publish(result.report_root / "summary", result.as_dict(), source)

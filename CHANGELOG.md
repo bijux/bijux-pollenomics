@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2379](https://github.com/bijux/bijux-pollenomics/pull/2379) — LRA filesystem ownership
+
+- Address [#2338](https://github.com/bijux/bijux-pollenomics/issues/2338) with physical source/output boundaries, descriptor-owned streaming publication and local cache reservations that preserve competing evidence.
+- Retain historical regional readers, independent sibling outputs and cache-nested reports; document persistent-lock compatibility and add a five-minute ownership check.
+
 ### [#2378](https://github.com/bijux/bijux-pollenomics/pull/2378) — analytical LOVE executed-resource custody
 
 - Address [#1704](https://github.com/bijux/bijux-pollenomics/issues/1704) by binding analytical report calculations to consumed resources and source-declared helper implementations in repository and installed modes.

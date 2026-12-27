@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import threading
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -24,7 +25,8 @@ from bijux_pollenomics.analysis.lra.outputs.publication import LRAProduct
 
 
 @pytest.fixture(autouse=True)
-def worker_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+def worker_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "input").mkdir(exist_ok=True)
     for name in execution._THREAD_CONTROLS:
         monkeypatch.setenv(name, "1")
     monkeypatch.setattr(os, "cpu_count", lambda: 4)
@@ -87,7 +89,7 @@ def test_completion_order_does_not_change_input_order_and_submission_is_bounded(
     monkeypatch.setattr(execution, "_calculate_item", calculate)
     result = execution.run_lra_batch(
         _items(),
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
         limits=LRABatchLimits(max_workers=2),
@@ -139,7 +141,7 @@ def test_duplicate_requests_do_not_compete_for_the_same_cache_entry(
     ]
     result = execution.run_lra_batch(
         items,
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
         limits=LRABatchLimits(max_workers=2),
@@ -204,7 +206,7 @@ def test_batch_admission_refuses_before_submitting(
     ):
         execution.run_lra_batch(
             items,
-            input_root=tmp_path,
+            input_root=tmp_path / "input",
             cache_root=tmp_path / "cache",
             report_root=tmp_path / "attempt",
             limits=limits,
@@ -242,7 +244,7 @@ def test_remote_base_exception_is_accounted_once_and_batch_continues(
     monkeypatch.setattr(execution, "wait", bounded_wait)
     result = execution.run_lra_batch(
         _items(2),
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
     )
@@ -288,7 +290,7 @@ def test_parent_keyboard_interrupt_drains_pending_and_stops_submission(
     monkeypatch.setattr(execution, "wait", parent_interrupt)
     result = execution.run_lra_batch(
         _items(3),
-        input_root=tmp_path,
+        input_root=tmp_path / "input",
         cache_root=tmp_path / "cache",
         report_root=tmp_path / "attempt",
     )
@@ -302,3 +304,69 @@ def test_parent_keyboard_interrupt_drains_pending_and_stops_submission(
     summary = json.loads((tmp_path / "attempt/summary/receipt.json").read_text())
     assert summary["counts"]["completed"] == 1
     assert summary["counts"]["not_run"] == 2
+
+
+def test_report_parent_swap_does_not_write_into_link_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.lra.batches import receipts
+
+    source = tmp_path / "input"
+    sentinel = source / "source.txt"
+    sentinel.write_bytes(b"source evidence")
+    parent = tmp_path / "reports"
+    parent.mkdir()
+    displaced = tmp_path / "displaced-reports"
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    foreign = outside / "foreign.txt"
+    foreign.write_bytes(b"foreign evidence")
+    original_rename = receipts._rename_directory
+
+    def swap(parent_fd: int, stage_name: str, target_name: str) -> None:
+        parent.rename(displaced)
+        parent.symlink_to(outside, target_is_directory=True)
+        original_rename(parent_fd, stage_name, target_name)
+
+    monkeypatch.setattr(receipts, "_rename_directory", swap)
+    with pytest.raises(ValueError, match="attachment"):
+        execution.run_lra_batch(
+            _items(1),
+            input_root=source,
+            cache_root=tmp_path / "cache",
+            report_root=parent / "attempt",
+            limits=LRABatchLimits(max_workers=1),
+            cancel_requested=lambda: True,
+        )
+    assert sentinel.read_bytes() == b"source evidence"
+    assert foreign.read_bytes() == b"foreign evidence"
+    assert sorted(p.name for p in outside.iterdir()) == ["foreign.txt"]
+    assert (displaced / "attempt" / "receipt.json").is_file()
+
+
+def test_moved_source_is_not_used_as_report_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.lra.batches.receipts import begin_attempt
+
+    source = tmp_path / "input"
+    evidence = source / "evidence"
+    evidence.write_bytes(b"original source")
+    report_parent = tmp_path / "reports"
+
+    def move_before_attempt(*args: Any) -> None:
+        source.rename(report_parent)
+        begin_attempt(*args)
+
+    monkeypatch.setattr(execution, "begin_attempt", move_before_attempt)
+    with pytest.raises((ValueError, OSError)):
+        execution.run_lra_batch(
+            _items(1),
+            input_root=source,
+            cache_root=tmp_path / "cache",
+            report_root=report_parent / "attempt",
+            limits=LRABatchLimits(max_workers=1),
+            cancel_requested=lambda: True,
+        )
+    assert (report_parent / "evidence").read_bytes() == b"original source"
+    assert not (report_parent / "attempt").exists()

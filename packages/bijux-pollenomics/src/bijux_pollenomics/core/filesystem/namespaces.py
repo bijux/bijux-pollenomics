@@ -8,15 +8,27 @@ import stat
 
 
 def validate_regular_namespace(
-    root: Path, expected_files: set[str], *, max_files: int, max_bytes: int
+    root: Path,
+    expected_files: set[str],
+    *,
+    max_files: int,
+    max_bytes: int,
+    owned_directories: set[str] | None = None,
 ) -> dict[str, int]:
     """Return physical sizes only after a bounded, closed, no-alias preflight."""
     if any(type(value) is not int or value <= 0 for value in (max_files, max_bytes)):
         raise ValueError("Namespace requires positive native finite budgets")
     if not isinstance(expected_files, set) or len(expected_files) > max_files:
         raise ValueError("File population exceeds its namespace bound")
+    if owned_directories is not None and not isinstance(owned_directories, set):
+        raise ValueError("Directory population must be a set")
+    directories = owned_directories if owned_directories is not None else set()
+    if len(directories) > max_files * 32:
+        raise ValueError("Directory population exceeds its namespace bound")
+    if expected_files & directories:
+        raise ValueError("Namespace file and directory identities overlap")
     expected_directories: set[str] = set()
-    for relative in expected_files:
+    for relative in expected_files | directories:
         if (
             type(relative) is not str
             or not relative
@@ -34,6 +46,8 @@ def validate_regular_namespace(
         ):
             raise ValueError("Namespace member escapes its bounded relative path")
         expected_directories.update(str(p) for p in path.parents if str(p) != ".")
+        if relative in directories:
+            expected_directories.add(relative)
     root = Path(root)
     if (
         not root.is_absolute()
