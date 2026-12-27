@@ -8,7 +8,9 @@ from io import StringIO
 import math
 from typing import Any
 
-from bijux_pollenomics.collection.sources.landclim.publication_rows import native_sheet
+from bijux_pollenomics.collection.sources.landclim.publication_rows import (
+    native_sheet as native_sheet,
+)
 from bijux_pollenomics.reporting.modeled_context.contracts import (
     PANGAEA_WINDOWS_PRESENT_TO_OLDEST,
 )
@@ -187,6 +189,10 @@ def build_rows(
                         "country": s.country,
                         "flag": s.flags[window],
                         "reported_window_total": s.total,
+                        "reported_window_total_conflict": int(s.total)
+                        != sum(v in {"L", "B"} for v in s.flags.values())
+                        if s.total.isascii() and s.total.isdigit()
+                        else None,
                         "marked_windows": sum(
                             v in {"L", "B"} for v in s.flags.values()
                         ),

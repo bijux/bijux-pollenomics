@@ -192,3 +192,32 @@ def test_retained_workbook_bog_lake_conflict_stays_unresolved():
     assert identifier in row["source_label_conflicts"]
     assert identifier not in row["source_flag_marking_changes"]
     assert row["confirmed_membership_changed"] is None
+
+
+def test_retained_window_totals_do_not_override_flags():
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.landscape_history.landclim.contributors.records import (
+        workbook_sequences,
+    )
+
+    rows = build_rows(
+        Path(
+            "reports/science/swedish-landscape-history/cell-dispositions.csv"
+        ).read_bytes(),
+        workbook_sequences(
+            Path("data/landclim/raw/landclim_ii_site_metadata.xlsx").read_bytes()
+        ),
+    )
+    for grid, name, declared, marked in (
+        ("829", "EXHU", "8", 16),
+        ("880", "ROGB", "5", 13),
+    ):
+        row = next(r for r in rows if r["grid_id"] == grid and r["younger_bp"] == 0)
+        source = next(s for s in row["workbook_roster"] if s["sequence"] == name)
+        assert (
+            source["reported_window_total"],
+            source["marked_windows"],
+            source["reported_window_total_conflict"],
+        ) == (declared, marked, True)
+        assert row["confirmed_membership_changed"] is None
