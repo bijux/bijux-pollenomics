@@ -24,6 +24,8 @@ def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
         prefix + "tests/landscape_history/landclim/test_cereal_share.py",
         prefix + "tests/landscape_history/landclim/test_classification.py",
         prefix + "tests/essd_reproduction/test_published_figure_comparison.py",
+        prefix
+        + "tests/ci/report_rebuild/scientific_captures/source_roles/test_swedish_comparison_admission.py",
     )
     owners = (
         "source_completion/pollen_reconstruction/swedish_parameter_transfer/comparison.py",
@@ -31,6 +33,8 @@ def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
         "landscape_history/landclim/cereal_share.py",
         "landscape_history/landclim/classification.py",
         "essd_reproduction/published_figure_comparison.py",
+        "ci/report_rebuild/scientific_captures/source_correspondence.py",
+        "ci/report_rebuild/scientific_captures/source_roles/swedish_comparison_admission.py",
     )
     for changed in (
         *tests,
