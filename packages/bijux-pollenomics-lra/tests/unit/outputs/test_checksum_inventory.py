@@ -72,3 +72,29 @@ def test_nested_manifest_is_optional_but_checked_when_present(tmp_path: Path) ->
     nested.write_text('{"value": {"bytes": 1, "bytes": 1}}')
     with pytest.raises(ValueError, match="duplicate keys"):
         _validate_checksum_tree(tmp_path)
+
+
+def test_linked_member_is_refused_before_hashing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_lra.outputs import checksums
+
+    root = tmp_path / "bundle"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.write_bytes(b"external evidence")
+    (root / "linked").symlink_to(outside)
+    calls: list[Path] = []
+
+    def forbidden_hash(path: Path) -> str:
+        calls.append(path)
+        raise AssertionError("linked tree must be refused before hashing")
+
+    monkeypatch.setattr(checksums, "sha256_file", forbidden_hash)
+    with pytest.raises(ValueError, match="symbolic link"):
+        _write_checksum_manifest(root)
+    assert calls == []
+    assert outside.read_bytes() == b"external evidence"
+    assert not (root / "checksums.json").exists()
+    with pytest.raises(ValueError, match="symbolic link"):
+        _validate_checksum_tree(root)

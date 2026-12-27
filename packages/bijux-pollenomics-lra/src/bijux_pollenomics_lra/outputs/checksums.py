@@ -18,6 +18,16 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def _regular_entries(directory: Path) -> list[Path]:
+    """Reject linked and nonordinary members before inspecting file bytes."""
+    entries = list(directory.rglob("*"))
+    if directory.is_symlink() or any(path.is_symlink() for path in entries):
+        raise ValueError("Staged bundle contains a symbolic link")
+    if any(not path.is_file() and not path.is_dir() for path in entries):
+        raise ValueError("Staged bundle contains a non-regular entry")
+    return entries
+
+
 def _write_checksum_manifest(directory: Path) -> Path:
     """Write relative file sizes and SHA-256 digests for an output directory.
 
@@ -26,7 +36,7 @@ def _write_checksum_manifest(directory: Path) -> Path:
     """
     files = sorted(
         path
-        for path in directory.rglob("*")
+        for path in _regular_entries(directory)
         if path.is_file() and path.name != "checksums.json"
     )
     manifest = {
@@ -47,11 +57,7 @@ def _validate_checksum_tree(directory: Path) -> None:
     A nested directory is not assumed to be a bundle solely because it exists;
     any nested manifest that is present is independently verified.
     """
-    entries = list(directory.rglob("*"))
-    if directory.is_symlink() or any(path.is_symlink() for path in entries):
-        raise ValueError("Staged bundle contains a symbolic link")
-    if any(not path.is_file() and not path.is_dir() for path in entries):
-        raise ValueError("Staged bundle contains a non-regular entry")
+    entries = _regular_entries(directory)
     manifests = [path for path in entries if path.name == "checksums.json"]
     if directory / "checksums.json" not in manifests:
         raise ValueError("Staged bundle checksum manifest is missing")
