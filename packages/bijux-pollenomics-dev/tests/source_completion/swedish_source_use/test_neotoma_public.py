@@ -22,6 +22,12 @@ def encode(value: object) -> bytes:
     return json.dumps(value, sort_keys=True).encode()
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_values_are_never_native_correspondence(value: float) -> None:
+    assert not module._same_native_value(value, value)
+    assert not module._same_native_value({"nested": [value]}, {"nested": [value]})
+
+
 def dataset(identity: int | bool, count: Any) -> dict[str, Any]:
     return {
         "datasetid": identity,
@@ -290,8 +296,11 @@ def test_public_policy_materializes_matching_source_and_refuses_changed_and_miss
         )
 
 
-def test_boolean_dataset_identity_is_not_an_integer_source() -> None:
-    payload = encode({"status": "success", "data": [{"site": site(dataset(True, 1))}]})
+@pytest.mark.parametrize("identity", [True, 1.0])
+def test_noninteger_dataset_identity_is_not_an_integer_source(identity: object) -> None:
+    item = dataset(1, 1)
+    item["datasetid"] = identity
+    payload = encode({"status": "success", "data": [{"site": site(item)}]})
     with pytest.raises(ValueError, match="identity"):
         module._dataset_response(payload, 1)
     with pytest.raises(ValueError, match="object"):

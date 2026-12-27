@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -216,12 +217,19 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
                     "doi": {"value": []},
                     "datasetpi": {"present": True, "value": []},
                 },
-                "samples": {"1": {"depth": {"present": False, "value": None}}},
+                "samples": {
+                    "1": {
+                        "depth": {
+                            "present": True,
+                            "value": Decimal("0.100000000000000000001"),
+                        }
+                    }
+                },
             }
 
     detached = DetachedMetadata()
     access.metadata = {1: detached}
-    source.collect(
+    metadata_result = source.collect(
         tmp_path,
         tmp_path,
         register,
@@ -235,3 +243,11 @@ def test_complete_roster_keeps_denied_numeric_fields_null_before_reader(
     )
     assert purposes[-1] == "swedish-counting-protocol-review"
     assert detached.reads == 1
+    support = json.loads(
+        metadata_result["samples"][0]["source_sample_support"], parse_float=Decimal
+    )
+    assert support["depth"]["value"] == Decimal("0.100000000000000000001")
+    assert (
+        '"value": 0.100000000000000000001'
+        in metadata_result["samples"][0]["source_sample_support"]
+    )

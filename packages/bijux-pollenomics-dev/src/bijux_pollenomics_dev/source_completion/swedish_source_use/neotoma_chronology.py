@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from decimal import Decimal
 from hashlib import sha256
-import json
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +29,7 @@ from bijux_pollenomics.evidence.source_use.published_license import (
 )
 
 from .historical_neotoma import REVIEWED_DATACITE, assess_historical_license
+from .neotoma_json import decode_neotoma_source
 from .neotoma_public import (
     _POLICY_SHA256,
     _POLICY_URL,
@@ -119,7 +118,7 @@ def _current_fields(
     raw: bytes, identity: int, selected: tuple[int, ...]
 ) -> dict[str, Any]:
     _dataset_response(raw, identity)
-    body = json.loads(raw, parse_float=Decimal)
+    body = decode_neotoma_source(raw)
     return _fields(body["data"][0]["site"], identity, selected)
 
 
@@ -162,7 +161,7 @@ def materialize_public_chronology(
         or sha256(capture_receipt_bytes).hexdigest() != trusted_capture_sha256
     ):
         raise ValueError("Policy or public capture differs from its trusted pin")
-    capture = json.loads(capture_receipt_bytes)
+    capture = decode_neotoma_source(capture_receipt_bytes)
     entries = capture.get("results")
     if (
         capture.get("policy_sha256") != _POLICY_SHA256
@@ -194,7 +193,7 @@ def materialize_public_chronology(
         raw = read_regular_file(evidence.raw_root / name, max_bytes=128 * 1024 * 1024)
         if sha256(raw).hexdigest() != digest:
             raise ValueError("Retained source part changed")
-        for row in json.loads(raw, parse_float=Decimal)["rows"]:
+        for row in decode_neotoma_source(raw)["rows"]:
             site = row["site"]
             dataset = native_dataset(site)
             if (
@@ -371,7 +370,7 @@ def materialize_historical_chronology(
         "manifest.json"
     ):
         raise ValueError("Raw source manifest changed")
-    source_date = json.loads(raw_manifest).get("generated_on")
+    source_date = decode_neotoma_source(raw_manifest).get("generated_on")
     if not isinstance(source_date, str):
         raise ValueError("Retained source date is unavailable")
     candidates: dict[int, tuple[bytes, int, object]] = {}
@@ -381,7 +380,7 @@ def materialize_historical_chronology(
         raw = read_regular_file(evidence.raw_root / name, max_bytes=128 * 1024 * 1024)
         if sha256(raw).hexdigest() != digest:
             raise ValueError("Retained source part changed")
-        for index, row in enumerate(json.loads(raw, parse_float=Decimal)["rows"]):
+        for index, row in enumerate(decode_neotoma_source(raw)["rows"]):
             dataset = native_dataset(row["site"])
             identity = dataset.get("datasetid") if isinstance(dataset, dict) else None
             if (
@@ -442,7 +441,7 @@ def materialize_historical_chronology(
                 dataset_id: int = target_id,
                 roster: tuple[int, ...] = samples,
             ) -> dict[str, Any]:
-                body = json.loads(captured[key], parse_float=Decimal)
+                body = decode_neotoma_source(captured[key])
                 return _fields(body["rows"][row_index]["site"], dataset_id, roster)
 
             def verify_grant(

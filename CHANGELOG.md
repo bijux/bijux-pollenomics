@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2353](https://github.com/bijux/bijux-pollenomics/pull/2353) — exact finite Neotoma source numbers
+
+- Address [#2321](https://github.com/bijux/bijux-pollenomics/issues/2321) with a shared exact finite JSON codec across retained/public correspondence, preserving original source bytes and permissions.
+- Carry exact numeric support through private profile JSON, CSV and SVG while preserving explicit refusals and bounded derived depth coordinates.
+
 ### [#2352](https://github.com/bijux/bijux-pollenomics/pull/2352) — finite-law unit-mass qualification
 
 - Address [#2288](https://github.com/bijux/bijux-pollenomics/issues/2288) with one exact mass gate for maintained and historical summaries, refusing empty, deficient and excess probability laws before calculating moments.

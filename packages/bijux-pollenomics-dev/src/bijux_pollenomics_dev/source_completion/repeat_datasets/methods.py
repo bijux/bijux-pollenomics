@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from hashlib import sha256
-import json
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
@@ -13,6 +12,7 @@ from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_datase
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ..pollen_count_balance.access import CountAccess
+from ..swedish_source_use.neotoma_json import decode_neotoma_source
 from ..swedish_source_use.neotoma_public import _dataset_response, _same_native_value
 from .access import checked_projection
 
@@ -86,7 +86,7 @@ def collect_method_fields(
         raw = read_regular_file(evidence.raw_root / name, max_bytes=128 * 1024 * 1024)
         if sha256(raw).hexdigest() != digest:
             raise ValueError("Repeat method source part changed")
-        for row in json.loads(raw)["rows"]:
+        for row in decode_neotoma_source(raw)["rows"]:
             site = row["site"]
             dataset = native_dataset(site)
             native_id = dataset.get("datasetid") if isinstance(dataset, dict) else None
@@ -103,7 +103,7 @@ def collect_method_fields(
             elif source.evidence_sha256 in captured:
                 public = captured[source.evidence_sha256]
                 _dataset_response(public, identity)
-                current_site = json.loads(public)["data"][0]["site"]
+                current_site = decode_neotoma_source(public)["data"][0]["site"]
                 if not _same_native_value(
                     original, method_fields(current_site, identity)
                 ):
