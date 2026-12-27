@@ -49,6 +49,7 @@ def _report(
     sites: list[dict[str, Any]],
     *,
     map_available: bool,
+    regional_parameters_verified: bool,
 ) -> str:
     def text(value: object) -> str:
         return escape(str(value), quote=True)
@@ -74,7 +75,10 @@ def _report(
     )
     if request["operation"] in {"reveals", "lra", "series"}:
         estimate_scope += (
-            "<p>Recorded regional parameters have not been independently compared "
+            "<p>Recorded regional parameters match the engine's typed input digest. "
+            "This does not authenticate source data or validate the estimator.</p>"
+            if regional_parameters_verified
+            else "<p>Recorded regional parameters have not been independently compared "
             "with the engine's typed input digest. Direct execution-field checks "
             "do not authenticate source data or validate the estimator.</p>"
         )
@@ -229,8 +233,9 @@ def render_lra_report(
     expected_geometry_sha256: str,
     destination: Path,
     temporal_profile: TemporalProfile | None = None,
+    require_verified_regional_parameters: bool = False,
 ) -> LRAPresentation:
-    """Render verified saved bytes without loading or running the numerical engine.
+    """Render verified saved bytes; optional typed checks load the identity implementation.
 
     Legacy mapping requires a synthetic paired nonnegative bin. Explicit signed
     opt-in requires calendar_bp with one sample/bin/component; unsupported source
@@ -257,7 +262,11 @@ def render_lra_report(
     ):
         raise LRAPresentationRefusal("invalid_presentation_output", str(destination))
     try:
-        manifest, product = capture_product(product_directory, expected_manifest_sha256)
+        manifest, product = capture_product(
+            product_directory,
+            expected_manifest_sha256,
+            require_verified_regional_parameters=require_verified_regional_parameters,
+        )
         geometry_bytes = bound_bytes(geometry_path, expected_geometry_sha256)
         request = json_object(product["request.json"])
         schema = (
@@ -328,6 +337,13 @@ def render_lra_report(
                 "versions": request["versions"],
             },
             "scientific_acceptance": "not_evaluated",
+            "regional_parameter_identity": (
+                "verified_typed_parameter_identity"
+                if require_verified_regional_parameters
+                else "not_verified_requires_separate_typed_input_check"
+                if request["operation"] in {"reveals", "lra", "series"}
+                else "not_applicable"
+            ),
             "uncertainty_omissions": manifest["uncertainty_omissions"],
             "exclusions": request["exclusions"],
             "rows": rows,
@@ -368,16 +384,33 @@ def render_lra_report(
             stage, layers, native_view, temporal_profile=temporal_profile
         )
         (stage / "index.html").write_text(
-            _report(manifest, request, rows, tables, sites, map_available=bool(layers))
+            _report(
+                manifest,
+                request,
+                rows,
+                tables,
+                sites,
+                map_available=bool(layers),
+                regional_parameters_verified=require_verified_regional_parameters,
+            )
         )
         read_lra_product(
-            stage / "product", expected_manifest_sha256=expected_manifest_sha256
+            stage / "product",
+            expected_manifest_sha256=expected_manifest_sha256,
+            require_verified_regional_parameters=require_verified_regional_parameters,
         )
         mapped = sum(site["map_status"] == "synthetic_anchor" for site in sites)
         payload = {
             "schema_version": "lra-presentation.v1",
             "status": "generated_exploratory",
             "scientific_acceptance": "not_evaluated",
+            "regional_parameter_identity": (
+                "verified_typed_parameter_identity"
+                if require_verified_regional_parameters
+                else "not_verified_requires_separate_typed_input_check"
+                if request["operation"] in {"reveals", "lra", "series"}
+                else "not_applicable"
+            ),
             "publication_authorized": False,
             "purpose": request["purpose"],
             "data_kind": request["data_kind"],
@@ -437,7 +470,11 @@ def render_lra_report(
         (stage / "manifest.json").write_bytes(encoded)
         # Check input closure after all projections; a concurrent edit cannot be
         # silently incorporated into a report carrying the previous identity.
-        capture_product(product_directory, expected_manifest_sha256)
+        capture_product(
+            product_directory,
+            expected_manifest_sha256,
+            require_verified_regional_parameters=require_verified_regional_parameters,
+        )
         bound_bytes(geometry_path, expected_geometry_sha256)
         for path in stage.rglob("*"):
             if path.is_file():

@@ -31,6 +31,9 @@ def _reseal(product: Path, request: dict[str, Any]) -> str:
     manifest.update(request_metadata(request))
     manifest["request_sha256"] = identity
     manifest["scientific_identity"]["request_sha256"] = identity
+    manifest["scientific_identity"]["engine_scientific_manifest"] = json.loads(
+        (product / "scientific_manifest.json").read_bytes()
+    )
     manifest["scientific_identity"]["numerical_files"] = {
         path.relative_to(product / "numerical").as_posix(): _digest(path.read_bytes())
         for path in (product / "numerical").rglob("*")
@@ -200,3 +203,96 @@ def test_retained_product_marks_parameter_digest_unverified() -> None:
         read_lra_product(product).regional_parameter_identity
         == "not_verified_requires_separate_typed_input_check"
     )
+
+
+@pytest.mark.parametrize("field", ["ppe", "fallspeed_m_s"])
+def test_opt_in_typed_parameter_digest_refuses_resealed_changes(
+    tmp_path: Path, field: str
+) -> None:
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    original = _digest((product / "manifest.json").read_bytes())
+    verified = read_lra_product(
+        product,
+        expected_manifest_sha256=original,
+        require_verified_regional_parameters=True,
+    )
+    assert verified.regional_parameter_identity == "verified_typed_parameter_identity"
+    request = json.loads((product / "request.json").read_bytes())
+    request["parameters"][0][field] *= 1.5
+    digest = _reseal(product, request)
+    with pytest.raises(LRARefusal, match="expected digest"):
+        read_lra_product(product, expected_manifest_sha256=original)
+    assert (
+        read_lra_product(
+            product, expected_manifest_sha256=digest
+        ).regional_parameter_identity
+        == "not_verified_requires_separate_typed_input_check"
+    )
+    with pytest.raises(LRARefusal, match="Typed parameter digest differs"):
+        read_lra_product(
+            product,
+            expected_manifest_sha256=digest,
+            require_verified_regional_parameters=True,
+        )
+
+
+def test_historical_missing_typed_witness_is_explicitly_unavailable(
+    tmp_path: Path,
+) -> None:
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    for path in (
+        product / "scientific_manifest.json",
+        product / "numerical/run_manifest.json",
+    ):
+        manifest = json.loads(path.read_bytes())
+        del manifest["parameters"]["typed_input_identity"]
+        path.write_bytes(_encoded(manifest))
+    digest = _reseal(product, request)
+    assert (
+        read_lra_product(
+            product, expected_manifest_sha256=digest
+        ).regional_parameter_identity
+        == "not_verified_requires_separate_typed_input_check"
+    )
+    with pytest.raises(LRARefusal, match="witness is unavailable"):
+        read_lra_product(
+            product,
+            expected_manifest_sha256=digest,
+            require_verified_regional_parameters=True,
+        )
+
+
+def test_parameter_check_is_lazy_and_missing_engine_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import builtins
+
+    product = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    original_import = builtins.__import__
+
+    def refuse_engine(name: str, *args: Any, **kwargs: Any) -> Any:
+        if name.startswith("bijux_pollenomics_lra"):
+            raise ImportError("controlled missing optional engine")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", refuse_engine)
+    assert (
+        read_lra_product(product).regional_parameter_identity
+        == "not_verified_requires_separate_typed_input_check"
+    )
+    with pytest.raises(LRARefusal, match="unavailable in this environment"):
+        read_lra_product(product, require_verified_regional_parameters=True)

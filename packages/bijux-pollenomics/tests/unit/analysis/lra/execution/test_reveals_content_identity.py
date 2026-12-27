@@ -27,7 +27,12 @@ def test_host_product_retains_verified_reveals_contract(tmp_path: Path) -> None:
         product = service.run_lra_request(
             request, input_root=tmp_path, destination=destination
         )
-    read_lra_product(destination, expected_manifest_sha256=product.manifest_sha256)
+    verified = read_lra_product(
+        destination,
+        expected_manifest_sha256=product.manifest_sha256,
+        require_verified_regional_parameters=True,
+    )
+    assert verified.regional_parameter_identity == "verified_typed_parameter_identity"
     contract = json.loads((destination / "numerical/result_contract.json").read_text())
     assert (
         contract["computation_content_identity"]["version"]

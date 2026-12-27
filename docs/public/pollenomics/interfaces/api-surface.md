@@ -198,6 +198,13 @@ approval. Unretained draws, unsupported profiles, missing optional NumPy and
 resource limits are explicitly unverified. Set
 `require_consistent_love_draw_means=True` to refuse when this mean check cannot
 be completed. The default does not change the request's sample-retention policy.
+For standalone REVEALS, `regional_parameter_identity` reports whether the
+request's parameter frame was checked against the recorded typed input digest.
+Set `require_verified_regional_parameters=True` to lazily use the optional
+numerical package and require that comparison. A missing witness, incompatible
+dtype environment, absent package, or unsupported paired profile is refused
+when this check is requested. Matching a typed digest does not authenticate the
+source, recompute estimates, or approve parameters.
 `run_lra_cached(payload,
 input_root=..., cache_root=...)` returns `CachedLRAProduct` with the product,
 lookup key and explicit `cache_hit` flag. Every reuse verifies source evidence,
@@ -221,7 +228,9 @@ uses `bijux_pollenomics.reporting.lra_products.api.render_lra_report(product_dir
 expected_manifest_sha256=..., geometry_path=..., expected_geometry_sha256=...,
 destination=...)`. Both supplied files are content-bound; an existing destination
 is refused. This function preserves the original product, native numerical tables
-and source lineage without importing or running the optional numerical engine.
+and source lineage without importing or running the optional numerical engine
+by default. Its `require_verified_regional_parameters=True` option performs
+the same optional typed check before projecting the saved values.
 The result is exploratory and records mapped and refused site counts. A map
 anchor needs an explicit geometry declaration; a numerical pairing coordinate
 does not locate a site. Source-geography and unsupported temporal profiles remain

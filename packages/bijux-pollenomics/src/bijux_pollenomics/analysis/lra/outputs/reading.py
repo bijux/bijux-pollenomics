@@ -79,6 +79,7 @@ def read_lra_product(
     *,
     expected_manifest_sha256: str | None = None,
     require_consistent_love_draw_means: bool = False,
+    require_verified_regional_parameters: bool = False,
     normalization_certificate: Path | None = None,
     normalization_source_root: Path | None = None,
     normalization_checker: Path | None = None,
@@ -100,10 +101,16 @@ def read_lra_product(
     retained-draw mean consistency check with a per-population binary64
     summation bound. Require
     that check explicitly to refuse unavailable evidence or unsupported
-    profiles. The returned product has no scientific approval status.
+    profiles. The optional regional-parameter check lazily uses the installed
+    engine typed-identity implementation, without source or scientific approval.
+    The returned product has no scientific approval status.
     """
     directory = directory.absolute()
     try:
+        if type(require_verified_regional_parameters) is not bool:
+            raise ValueError(
+                "Regional parameter verification requirement must be Boolean"
+            )
         if type(require_consistent_love_draw_means) is not bool:
             raise ValueError("LOVE value verification requirement must be Boolean")
         if directory.is_symlink() or not directory.is_dir():
@@ -180,6 +187,10 @@ def read_lra_product(
         }
         if numerical != identity["numerical_files"] or not numerical:
             raise ValueError("Numerical outputs differ from scientific identity")
+        if require_verified_regional_parameters:
+            from .reveals_parameters import verify_reveals_parameter_identity
+
+            verify_reveals_parameter_identity(scientific, request)
         love_assessments = validate_numerical_tables(directory, request)
         if require_consistent_love_draw_means and (
             not love_assessments
@@ -268,7 +279,9 @@ def read_lra_product(
             json.dumps(manifest, sort_keys=True, separators=(",", ":")),
             love_assessments,
             (
-                "not_verified_requires_separate_typed_input_check"
+                "verified_typed_parameter_identity"
+                if require_verified_regional_parameters
+                else "not_verified_requires_separate_typed_input_check"
                 if request["operation"] in {"reveals", "lra", "series"}
                 else "not_applicable"
             ),

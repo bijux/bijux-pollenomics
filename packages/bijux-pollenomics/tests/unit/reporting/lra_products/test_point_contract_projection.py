@@ -49,3 +49,49 @@ def test_typed_report_refuses_resealed_point_disagreements(
     with pytest.raises(LRAPresentationRefusal):
         _render(tmp_path, product, geometry_fixture(product, request))
     assert not (tmp_path / "report").exists()
+
+
+def test_typed_report_can_require_actual_parameter_witness(tmp_path: Path) -> None:
+    from bijux_pollenomics.reporting.lra_products.api import render_lra_report
+    from .support import encoded, sha
+
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    geometry = geometry_fixture(product, request)
+    geometry["sites"] = []
+    geometry_path = tmp_path / "geometry.json"
+    geometry_path.write_bytes(encoded(geometry))
+    report = render_lra_report(
+        product,
+        expected_manifest_sha256=sha((product / "manifest.json").read_bytes()),
+        geometry_path=geometry_path,
+        expected_geometry_sha256=sha(geometry_path.read_bytes()),
+        destination=tmp_path / "verified-report",
+        require_verified_regional_parameters=True,
+    )
+    account = json.loads((report.directory / "manifest.json").read_bytes())
+    assert account["regional_parameter_identity"] == "verified_typed_parameter_identity"
+    assert (
+        "match the engine's typed input digest"
+        in (report.directory / "index.html").read_text()
+    )
+    request["parameters"][0]["ppe"] *= 1.5
+    digest = _reseal(product, request)
+    geometry = geometry_fixture(product, request)
+    geometry["sites"] = []
+    geometry_path.write_bytes(encoded(geometry))
+    with pytest.raises(LRAPresentationRefusal, match="Typed parameter digest differs"):
+        render_lra_report(
+            product,
+            expected_manifest_sha256=digest,
+            geometry_path=geometry_path,
+            expected_geometry_sha256=sha(geometry_path.read_bytes()),
+            destination=tmp_path / "refused-report",
+            require_verified_regional_parameters=True,
+        )
+    assert not (tmp_path / "refused-report").exists()
