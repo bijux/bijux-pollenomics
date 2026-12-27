@@ -55,7 +55,8 @@ def design_summaries(
                 "requested_mass": None,
                 "successful_mass": None,
                 "failed_mass": None,
-                "complete": all(row["status"] == "success" for row in rows),
+                "complete": bool(rows)
+                and all(row["status"] == "success" for row in rows),
                 "coordinates": None,
                 "mean": None,
                 "population_covariance": None,

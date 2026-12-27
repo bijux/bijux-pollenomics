@@ -73,10 +73,11 @@ def test_reader_refuses_inconsistent_scientific_contract(product, change):
         )
     elif change == "authenticity_claim":
         manifest["empirical_source_authenticity_verified"] = True
-    manifest["summaries"] = results.design_summaries(
-        manifest["cases"],
-        weighted=manifest["design_kind"] == "caller_weighted_finite_design",
-    )
+    if change != "negative_refused_mass":
+        manifest["summaries"] = results.design_summaries(
+            manifest["cases"],
+            weighted=manifest["design_kind"] == "caller_weighted_finite_design",
+        )
     manifest["scientific_content_sha256"] = reading.scientific_identity(manifest)
     raw = contracts.canonical(manifest)
     (product.directory / "manifest.json").write_bytes(raw)

@@ -122,6 +122,23 @@ def mass(value: object) -> Fraction:
     )
 
 
+def complete_probability_support(
+    *,
+    selected_count: int,
+    successful_count: int,
+    selected_mass: Fraction,
+    successful_mass: Fraction,
+) -> bool:
+    """Qualify unit support after the caller verifies its requested outcome roster."""
+    if selected_mass != 1:
+        raise ValueError("Finite-law probability mass must equal one")
+    return (
+        selected_count > 0
+        and successful_count == selected_count
+        and successful_mass == 1
+    )
+
+
 def parse_json(encoded: bytes) -> dict[str, Any]:
     def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
         result: dict[str, Any] = {}
