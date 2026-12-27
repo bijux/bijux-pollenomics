@@ -55,11 +55,22 @@ def execute(data: dict[str, Any], ratio: str) -> dict[str, object]:
     weights = np.asarray(a) * signed + lam * np.asarray(c)
     if not np.isfinite(weights).all() or weights.sum() <= 0:
         raise ValueError("Maintained forward response is unavailable")
-    residual = weights / weights.sum() - np.asarray(counts, dtype=float) / sum(counts)
+    forward = weights / weights.sum()
+    residual = forward - np.asarray(counts, dtype=float) / sum(counts)
+    conditioned_weights = np.asarray(a) * projected[0, 0, :] + lam * np.asarray(c)
+    if not np.isfinite(conditioned_weights).all() or conditioned_weights.sum() <= 0:
+        raise ValueError("Conditioned forward response is unavailable")
+    projected_forward = conditioned_weights / conditioned_weights.sum()
+    projected_residual = projected_forward - np.asarray(counts, dtype=float) / sum(
+        counts
+    )
     return {
         "signed": signed.tolist(),
         "projected": projected[0, 0, :].tolist(),
         "residual": residual.tolist(),
+        "forward": forward.tolist(),
+        "projected_forward": projected_forward.tolist(),
+        "projected_residual": projected_residual.tolist(),
         "feasible": bool(((signed >= 0) & (signed <= 1)).all()),
         "conditioning_status": str(status[0, 0]),
     }

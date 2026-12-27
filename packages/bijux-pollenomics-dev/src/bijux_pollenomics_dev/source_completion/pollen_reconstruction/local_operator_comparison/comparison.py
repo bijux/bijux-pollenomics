@@ -11,6 +11,7 @@ import inspect
 import json
 import math
 from pathlib import Path
+import subprocess
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
@@ -92,6 +93,15 @@ def _owner_pins(root: Path) -> dict[str, str]:
     return pins
 
 
+def _repository_head(root: Path) -> str:
+    return subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
 def compare_case(data: dict[str, Any], ratio: str) -> dict[str, object]:
     """Compare signed, conditioned and residual vectors on one declared input."""
     counts = data["target"]["raw_local_panel_counts"]
@@ -105,7 +115,14 @@ def compare_case(data: dict[str, Any], ratio: str) -> dict[str, object]:
         raise ValueError("Independent feasibility decisions differ")
     errors = {}
     reference_vectors = {}
-    for name in ("signed", "projected", "residual"):
+    for name in (
+        "signed",
+        "projected",
+        "forward",
+        "projected_forward",
+        "residual",
+        "projected_residual",
+    ):
         actual_values = actual[name]
         exact_values = independent[name]
         if (
@@ -163,6 +180,7 @@ def build(
             "Local comparison requires source-qualified count and chronology authority"
         )
     root = repository.resolve()
+    revision = _repository_head(root)
     before = _owner_pins(root)
     authority = source.capture_case(
         evidence,
@@ -176,10 +194,16 @@ def build(
     )
     data = contract.read_contract(root)
     cases = {row["name"]: compare_case(data, row["ratio"]) for row in data["cases"]}
-    if _owner_pins(root) != before or contract.read_contract(root) != data:
+    if (
+        _repository_head(root) != revision
+        or _owner_pins(root) != before
+        or contract.read_contract(root) != data
+    ):
         raise ValueError("Comparison source changed during execution")
     return {
         "schema": "swedish-conditional-local-operator-comparison.v1",
+        "repository_head": revision,
+        "repository_head_scope": "Git HEAD only; not a clean-checkout or execution attestation.",
         "protocol_sha256": contract.PROTOCOL_SHA256,
         "source": data["source"],
         "target": data["target"],
@@ -244,7 +268,10 @@ def main() -> None:
         expected_parent=(parent.st_dev, parent.st_ino),
     ) as writer:
         writer.write_bytes("comparison.json", raw)
-        if _owner_pins(root) != data["owner_sha256"]:
+        if (
+            _repository_head(root) != data["repository_head"]
+            or _owner_pins(root) != data["owner_sha256"]
+        ):
             raise ValueError("Comparison source changed during publication")
         evidence.assert_unchanged()
         writer.validate_publication_attachment(output)

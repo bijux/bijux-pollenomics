@@ -31,6 +31,8 @@ def test_synthetic_case_retains_signed_infeasibility() -> None:
     assert low["maintained"]["feasible"] is True
     assert high["maintained"]["feasible"] is False
     assert min(high["maintained"]["signed"]) < 0
+    assert max(abs(v) for v in high["maintained"]["residual"]) < 1e-12
+    assert max(abs(v) for v in high["maintained"]["projected_residual"]) > 1e-3
     assert max(high["maximum_absolute_error"].values()) < 1e-12
     assert max(low["maximum_absolute_error"].values()) < 1e-12
 
@@ -104,8 +106,13 @@ def test_private_publisher_refuses_replaced_output(
     monkeypatch.setattr(
         vars(comparison)["source"], "capture_case", lambda *_args, **_kw: None
     )
-    monkeypatch.setattr(comparison, "build", lambda *_args, **_kw: {"owner_sha256": {}})
+    monkeypatch.setattr(
+        comparison,
+        "build",
+        lambda *_args, **_kw: {"owner_sha256": {}, "repository_head": "fixture"},
+    )
     monkeypatch.setattr(comparison, "_owner_pins", lambda _root: {})
+    monkeypatch.setattr(comparison, "_repository_head", lambda _root: "fixture")
     monkeypatch.setattr(
         comparison,
         "read_neotoma_evidence",

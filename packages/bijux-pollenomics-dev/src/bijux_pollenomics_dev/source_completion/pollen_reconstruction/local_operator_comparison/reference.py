@@ -31,14 +31,25 @@ def solve(
     weights = [a[i] * signed[i] + lam * c[i] for i in range(2)]
     if sum(weights) <= 0:
         raise ValueError("The independent forward denominator is not positive")
-    residual = [weights[i] / sum(weights) - q[i] for i in range(2)]
+    forward = [weights[i] / sum(weights) for i in range(2)]
+    residual = [forward[i] - q[i] for i in range(2)]
     positive = [max(Fraction(0), x) for x in signed]
     if sum(positive) <= 0:
         raise ValueError("The independent clipped result has zero support")
     projected = [x / sum(positive) for x in positive]
+    projected_weights = [a[i] * projected[i] + lam * c[i] for i in range(2)]
+    if sum(projected_weights) <= 0:
+        raise ValueError("The conditioned forward denominator is not positive")
+    projected_forward = [
+        projected_weights[i] / sum(projected_weights) for i in range(2)
+    ]
+    projected_residual = [projected_forward[i] - q[i] for i in range(2)]
     return {
         "signed": signed,
         "projected": projected,
         "residual": residual,
+        "forward": forward,
+        "projected_forward": projected_forward,
+        "projected_residual": projected_residual,
         "feasible": all(0 <= x <= 1 for x in signed),
     }
