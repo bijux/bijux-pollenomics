@@ -8,7 +8,6 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics.analysis.lra.completeness.shards import (
-    ShardReceipt,
     declared_shards,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.assessments import (
@@ -75,10 +74,11 @@ def publish(root: Path, *, interrupted: bool = False) -> tuple[Path, dict[str, A
             *native_expected_requests(prepared.native),
             *native_product_reference(prepared),
         ),
-        shard_count=1,
+        shard_count=96,
     )
-    # An explicitly declared idle worker needs its own durable empty receipt.
-    receipts = (*declared, ShardReceipt("shard:1", declared[0].plan_sha256, ()))
+    # The canonical partition contains an idle worker with its own receipt.
+    assert any(not row.request_ids for row in declared)
+    receipts = declared
     completeness["expected_shards"] = [asdict(receipt) for receipt in receipts]
     parent = output.parent.stat()
     result = publish_release(
@@ -204,9 +204,108 @@ def test_resealed_missing_empty_shard_is_not_hidden_by_unchanged_flat_keys(
 ) -> None:
     output, _result = publish(tmp_path)
     manifest = decode_neotoma_source((output / "manifest.json").read_bytes())
-    (output / "shards/shard-1.json").unlink()
-    del manifest["product_sha256"]["shards/shard-1.json"]
+    empty = next(
+        name
+        for name in manifest["product_sha256"]
+        if name.startswith("shards/")
+        and not decode_neotoma_source((output / name).read_bytes())["request_ids"]
+    )
+    (output / empty).unlink()
+    del manifest["product_sha256"][empty]
     resealed = native_json_text(manifest).encode()
     (output / "manifest.json").write_bytes(resealed)
     with pytest.raises(ValueError, match="shard file population"):
+        read_release(output, trusted_manifest_sha256=sha256(resealed).hexdigest())
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "product_pending",
+        "product_failed",
+        "duplicate_declared",
+        "duplicate_pending",
+        "boolean_pending",
+        "false_complete",
+        "missing_product",
+        "extra_owner",
+    ],
+)
+def test_resealed_site_dispositions_cannot_contradict_products_or_plan(
+    tmp_path: Path, mutation: str
+) -> None:
+    output, _result = publish(tmp_path, interrupted=mutation == "duplicate_pending")
+    manifest = decode_neotoma_source((output / "manifest.json").read_bytes())
+    if mutation == "product_pending":
+        manifest["not_attempted_sites"] = [1]
+    elif mutation == "product_failed":
+        manifest["failed_sites"] = [1]
+    elif mutation == "duplicate_declared":
+        manifest["declared_native_sites"].append(1)
+    elif mutation == "duplicate_pending":
+        manifest["not_attempted_sites"] = [2, 2]
+    elif mutation == "boolean_pending":
+        manifest["not_attempted_sites"] = [True]
+    elif mutation == "false_complete":
+        manifest["execution_complete"] = False
+    elif mutation == "missing_product":
+        del manifest["site_products"]["2"]
+        manifest["not_attempted_sites"] = [2]
+        manifest["execution_complete"] = False
+    else:
+        manifest["site_owners"]["999"] = "e" * 64
+    resealed = native_json_text(manifest).encode()
+    (output / "manifest.json").write_bytes(resealed)
+    with pytest.raises(
+        ValueError, match="site dispositions|completion posture|populations"
+    ):
+        read_release(
+            output,
+            trusted_manifest_sha256=sha256(resealed).hexdigest(),
+            require_complete=False,
+        )
+
+
+@pytest.mark.parametrize(
+    "mutation", ["empty", "co_omission", "plan_digest", "partition"]
+)
+def test_resealed_shards_are_reconstructed_from_actual_plan_keys(
+    tmp_path: Path, mutation: str
+) -> None:
+    output, _result = publish(tmp_path)
+    manifest = decode_neotoma_source((output / "manifest.json").read_bytes())
+    completeness = decode_neotoma_source((output / "completeness.json").read_bytes())
+    declarations = completeness["expected_shards"]
+    if mutation == "empty":
+        completeness["expected_shards"] = []
+        for name in tuple(manifest["product_sha256"]):
+            if name.startswith("shards/"):
+                (output / name).unlink()
+                del manifest["product_sha256"][name]
+        (output / "shards").rmdir()
+    else:
+        index = next(i for i, row in enumerate(declarations) if row["request_ids"])
+        if mutation == "co_omission":
+            declarations[index]["request_ids"].pop()
+        elif mutation == "plan_digest":
+            declarations[index]["plan_sha256"] = "e" * 64
+        else:
+            other = (index + 1) % len(declarations)
+            declarations[other]["request_ids"].append(
+                declarations[index]["request_ids"].pop()
+            )
+            name = f"shards/shard-{other}.json"
+            content = native_json_text(declarations[other]).encode()
+            (output / name).write_bytes(content)
+            manifest["product_sha256"][name] = sha256(content).hexdigest()
+        name = f"shards/shard-{index}.json"
+        content = native_json_text(declarations[index]).encode()
+        (output / name).write_bytes(content)
+        manifest["product_sha256"][name] = sha256(content).hexdigest()
+    content = native_json_text(completeness).encode()
+    (output / "completeness.json").write_bytes(content)
+    manifest["product_sha256"]["completeness.json"] = sha256(content).hexdigest()
+    resealed = native_json_text(manifest).encode()
+    (output / "manifest.json").write_bytes(resealed)
+    with pytest.raises(ValueError, match="shard declaration"):
         read_release(output, trusted_manifest_sha256=sha256(resealed).hexdigest())

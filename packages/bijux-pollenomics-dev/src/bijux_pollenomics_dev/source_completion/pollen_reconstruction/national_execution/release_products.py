@@ -16,6 +16,7 @@ from bijux_pollenomics.analysis.lra.completeness.audit import (
 from bijux_pollenomics.analysis.lra.completeness.requests import RunKey
 from bijux_pollenomics.analysis.lra.completeness.shards import (
     ShardReceipt,
+    declared_shards,
     shards_match,
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
@@ -300,6 +301,55 @@ def publish_release(
     return {"manifest_sha256": sha256(peers["manifest.json"]).hexdigest(), **metadata}
 
 
+def _validate_site_dispositions(
+    manifest: dict[str, Any], rows: list[dict[str, Any]]
+) -> None:
+    """Require one typed disposition per declared owner and consistent plan rows."""
+    populations = {}
+    for name in ("declared_native_sites", "failed_sites", "not_attempted_sites"):
+        values = manifest.get(name)
+        if (
+            not isinstance(values, list)
+            or any(type(site) is not int or site < 1 for site in values)
+            or len(values) != len(set(values))
+        ):
+            raise ValueError(
+                "National site dispositions must contain distinct native IDs"
+            )
+        populations[name] = {str(site) for site in values}
+    products = manifest.get("site_products")
+    owners = manifest.get("site_owners")
+    declared = populations["declared_native_sites"]
+    if (
+        not isinstance(products, dict)
+        or not isinstance(owners, dict)
+        or set(owners) != declared
+        or not set(products) <= declared
+    ):
+        raise ValueError("National site product and owner populations differ")
+    succeeded = set(products)
+    failed = populations["failed_sites"]
+    pending = populations["not_attempted_sites"]
+    accounted = (*succeeded, *failed, *pending)
+    if len(accounted) != len(set(accounted)) or set(accounted) != declared:
+        raise ValueError("National site dispositions overlap, omit or add an owner")
+    if manifest["execution_complete"] != (not failed and not pending):
+        raise ValueError("National completion posture contradicts site dispositions")
+    depth = [row for row in rows if row["method"] == "native_depth_observations"]
+    outcomes = {
+        row["entity_id"].removeprefix("neotoma:site:"): row["execution"]
+        for row in depth
+    }
+    if len(depth) != len(declared) or set(outcomes) != declared:
+        raise ValueError("National depth requests do not retain every declared site")
+    if (
+        any(outcomes[site] != "technical_failure" for site in failed)
+        or any(outcomes[site] != "pending" for site in pending)
+        or any(outcomes[site] in {"technical_failure", "pending"} for site in succeeded)
+    ):
+        raise ValueError("National plan outcomes contradict site dispositions")
+
+
 def read_release(
     output: Path, *, trusted_manifest_sha256: str, require_complete: bool = True
 ) -> dict[str, Any]:
@@ -379,8 +429,11 @@ def read_release(
         site = key.entity_id.split("/", 1)[0].removeprefix("neotoma:site:")
         if manifest["site_owners"].get(site) != key.native_owner_sha256:
             raise ValueError("National plan key differs from its declared native owner")
+    _validate_site_dispositions(manifest, rows)
     sites = []
-    expected_shards = complete.get("expected_shards", [])
+    expected_shards = complete.get("expected_shards")
+    if not isinstance(expected_shards, list) or not expected_shards:
+        raise ValueError("National release requires a nonempty shard declaration")
     shard_names = {
         f"shards/shard-{index}.json" for index in range(len(expected_shards))
     }
@@ -394,28 +447,28 @@ def read_release(
     ]
 
     def receipt(row: dict[str, Any]) -> ShardReceipt:
+        if (
+            not isinstance(row, dict)
+            or set(row) != {"shard_id", "plan_sha256", "request_ids"}
+            or not isinstance(row["request_ids"], list)
+        ):
+            raise ValueError("National shard receipt fields are invalid")
         return ShardReceipt(
             row["shard_id"], row["plan_sha256"], tuple(row["request_ids"])
         )
 
-    if expected_shards and not shards_match(
-        tuple(receipt(row) for row in expected_shards),
+    reconstructed = declared_shards(keys, shard_count=len(expected_shards))
+    if tuple(receipt(row) for row in expected_shards) != reconstructed:
+        raise ValueError(
+            "National shard declaration differs from reconstructed requests"
+        )
+    if not shards_match(
+        reconstructed,
         tuple(receipt(row) for row in actual_shards),
     ):
         raise ValueError(
             "National release shard receipts differ from the independent declaration"
         )
-    if any(
-        type(site) is not int or site < 1 for site in manifest["declared_native_sites"]
-    ):
-        raise ValueError("National release native site identities are invalid")
-    accounted = {
-        *manifest["site_products"],
-        *(str(site) for site in manifest["not_attempted_sites"]),
-        *(str(site) for site in manifest["failed_sites"]),
-    }
-    if accounted != {str(site) for site in manifest["declared_native_sites"]}:
-        raise ValueError("National release drops or adds a native site product")
     for site in sorted(manifest["site_products"], key=int):
         summary = read_regular_file(
             output / f"sites/{site}/status.json", max_bytes=8 * 1024 * 1024
@@ -459,7 +512,7 @@ def read_release(
         "site_records": sites,
         "request_rows": len(rows),
         "all_peer_hashes_verified": True,
-        "shard_receipts_verified": bool(expected_shards),
+        "shard_receipts_verified": True,
         "scientific_admission": False,
         "execution_complete": manifest["execution_complete"],
         "not_attempted_sites": manifest["not_attempted_sites"],
