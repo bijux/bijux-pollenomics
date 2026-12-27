@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2309](https://github.com/bijux/bijux-pollenomics/pull/2309) — Swedish comparison source ancestry
+
+- Address [#2187](https://github.com/bijux/bijux-pollenomics/issues/2187) with source-qualified ancestry and comparison-specific independent-validation dispositions across the retained Swedish comparison.
+- Preserve historical native-scan evidence and withhold unsupported pollen, model and land-use comparisons and KK10 ablation claims.
+
 ### [#2308](https://github.com/bijux/bijux-pollenomics/pull/2308) — conditional Swedish land-use and openness interpretation
 
 - Address [#2191](https://github.com/bijux/bijux-pollenomics/issues/2191) with source-qualified modeled-grid scenarios, exact common-area allocation witnesses and controls for openness, canopy and overlapping classes.
