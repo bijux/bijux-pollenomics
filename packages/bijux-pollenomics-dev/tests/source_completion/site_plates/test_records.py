@@ -201,3 +201,18 @@ def test_dossier_roster_types_and_multiplicity_refuse(change: str) -> None:
         dossier["dataset_timeline"].append(deepcopy(dossier["dataset_timeline"][0]))
     with pytest.raises(ValueError):
         plate_records(dossier, observations, samples)
+
+
+@pytest.mark.parametrize("status", ["produced", "supported", "available", "completed"])
+def test_supported_model_state_requires_an_actual_bound_owner(status: str) -> None:
+    dossier, observations, samples = fixture()
+    dossier["planned_products"] = [{"role": "local", "status": status}]
+    with pytest.raises(ValueError, match="bound owner product"):
+        plate_records(dossier, observations, samples)
+
+
+def test_supported_approved_age_state_is_not_silently_relabelled() -> None:
+    dossier, observations, samples = fixture()
+    dossier["observed_profile"] = {"age_panel_status": "available"}
+    with pytest.raises(ValueError, match="bound owner product"):
+        plate_records(dossier, observations, samples)

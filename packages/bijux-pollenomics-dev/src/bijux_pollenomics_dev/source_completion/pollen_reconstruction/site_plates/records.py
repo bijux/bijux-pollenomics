@@ -23,6 +23,7 @@ FIELDS = (
     "depth_unit",
     "value",
     "status",
+    "source_status",
     "reason",
     "source_locator",
     "chronology_id",
@@ -308,12 +309,49 @@ def plate_records(
         ("local", "local_cover"),
         ("recent_change", "cover_change"),
     ):
+        source_role = "change" if role == "recent_change" else role
+        states = [
+            r
+            for r in dossier.get("planned_products", [])
+            if r.get("role") == source_role
+        ]
+        if len(states) > 1:
+            raise ValueError("A source model disposition is repeated")
+        state = states[0] if states else {}
+        source_status = state.get("status", "not_admitted_to_early_observation_plate")
+        if role == "approved_age":
+            source_status = (dossier.get("observed_profile") or {}).get(
+                "age_panel_status", "not_admitted_to_early_observation_plate"
+            )
+        reason = state.get(
+            "next_action",
+            "No admitted owner result is supplied to this early observation plate",
+        )
+        if not isinstance(source_status, str) or not isinstance(reason, str):
+            raise ValueError("Source model disposition fields must be text")
+        if source_status not in {
+            "pending_analysis",
+            "unavailable",
+            "refused",
+            "source_use_refused",
+            "not_attempted",
+            "not_run",
+            "numerical_refusal",
+            "numerical_failure",
+            "failed",
+            "not_admitted_to_early_observation_plate",
+            "unavailable_no_approved_sample_chronology_and_pooling",
+        }:
+            raise ValueError(
+                "A supported scientific panel requires a bound owner product; the early renderer cannot substitute an unavailable panel"
+            )
         rows.append(
             _row(
                 role,
                 {"site_id": site},
                 status="unavailable",
-                reason="No admitted chronology/model/paired contrast for this source site",
+                source_status=source_status,
+                reason=reason,
                 scientific_admission="not_established",
                 scale=scale,
             )
