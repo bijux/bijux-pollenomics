@@ -13,6 +13,7 @@ import pandas as pd
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.forward_buffers import (
     ImmutableBufferViews,
+    checked_two_taxon_coherent,
     immutable_float_storage,
 )
 from bijux_pollenomics_lra.models.validation import vector
@@ -165,26 +166,35 @@ class ForwardResult(ImmutableBufferViews):
         pollen, local, regional, total = arrays
         if any(array.shape != pollen.shape for array in arrays):
             raise ValidationError("Forward result taxon dimensions must match")
-        if not isinstance(self.method_profile, str) or not self.method_profile.strip():
-            raise ValidationError("Forward result requires a method profile")
-        # The exact two-taxon owner rounds each component independently. A few
-        # binary64 ulps accommodate this without accepting different predictions.
-        tolerance = 8 * np.finfo(float).eps
-        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-            expected_total = local + regional
-            if not np.isfinite(expected_total).all() or not np.allclose(
-                total, expected_total, rtol=tolerance, atol=0
-            ):
-                raise ValidationError("Forward result deposition components disagree")
-            maximum = float(total.max())
-            if maximum <= 0:
-                raise ValidationError(
-                    "Forward result requires positive deposition mass"
-                )
-            scaled = total / maximum
-            expected_pollen = scaled / scaled.sum()
-            if not np.allclose(pollen, expected_pollen, rtol=tolerance, atol=0):
-                raise ValidationError("Forward result pollen fractions disagree")
+        if self.method_profile == "disqover-0.9.14-homogeneous-local-forward":
+            with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                expected_total = local + regional
+                if not np.isfinite(expected_total).all() or not np.array_equal(
+                    total, expected_total
+                ):
+                    raise ValidationError(
+                        "Forward result deposition components disagree"
+                    )
+                mass = float(total.sum())
+                if mass <= 0:
+                    raise ValidationError(
+                        "Forward result requires positive deposition mass"
+                    )
+                if np.isfinite(mass):
+                    expected_pollen = total / mass
+                else:
+                    from bijux_pollenomics_lra.reconstruction.forward import (
+                        _normalize_overflowing_positive,
+                    )
+
+                    expected_pollen = _normalize_overflowing_positive(total)
+                if not np.array_equal(pollen, expected_pollen):
+                    raise ValidationError("Forward result pollen fractions disagree")
+        elif self.method_profile == "exact-binary64-one-ring-two-taxon-forward.v1":
+            if not checked_two_taxon_coherent(pollen, local, regional, total):
+                raise ValidationError("Checked forward result components disagree")
+        else:
+            raise ValidationError("Unsupported forward result method profile")
         for name, array in zip(names, arrays, strict=True):
             object.__setattr__(self, name, immutable_float_storage(array))
         object.__setattr__(self, "_buffers_sealed", True)

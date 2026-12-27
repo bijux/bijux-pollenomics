@@ -117,3 +117,39 @@ def test_copy_and_pickle_preserve_immutable_views(
     view.shape = (1, 2)
     assert restored.pollen_fraction.shape == (2,)
     np.testing.assert_array_equal(restored.pollen_fraction, result.pollen_fraction)
+
+
+def test_finite_mass_normalization_preserves_subnormal_producer_result() -> None:
+    regional = np.array([1e308, 1.0000000000000001e307, 8e-16])
+    result = forward_deposition(
+        [1.0, 0.0, 0.0], regional, [[0.0, 0.0, 0.0]], [0.0], [1.0, 1.0, 1.0]
+    )
+    expected = regional / regional.sum()
+    np.testing.assert_array_equal(result.pollen_fraction, expected)
+    assert expected[2] == np.nextafter(0.0, 1.0)
+    wrong = expected.copy()
+    wrong[2] = np.nextafter(wrong[2], np.inf)
+    with pytest.raises(ValidationError):
+        replace(result, pollen_fraction=wrong)
+    wrong[2] = 0
+    with pytest.raises(ValidationError):
+        replace(result, pollen_fraction=wrong)
+
+
+def test_checked_profile_allows_separately_rounded_components_but_refuses_other_values() -> (
+    None
+):
+    result = checked_two_taxon_forward(
+        [0.5011121848422556, 0.4988878151577444],
+        [0.4470874692740242, 0.726215200566661],
+        [[0.8979415356273188, 0.6978703473377672]],
+        [0.7],
+        [0.5233106026677404, 0.7495291182373753],
+    )
+    assert not np.array_equal(
+        result.local_deposition + result.regional_deposition, result.total_deposition
+    )
+    with pytest.raises(ValidationError):
+        replace(result, total_deposition=np.array([0.7, 0.9]))
+    with pytest.raises(ValidationError):
+        replace(result, pollen_fraction=np.array([0.1, 0.9]))
