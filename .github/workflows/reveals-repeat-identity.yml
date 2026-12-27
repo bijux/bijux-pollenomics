@@ -7,6 +7,18 @@ on:
       - 'packages/bijux-pollenomics-lra/tests/conftest.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/conftest.py'
       - 'packages/bijux-pollenomics-lra/tests/unit/dispersal/**'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision_consumers.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_aliquot_covariance.py'
+      - 'packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_fixed_site_covariance.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/method_certification/native_r_comparison.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/method_certification/fixed_site_covariance.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/method_certification/writer_execution.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/method_certification/test_native_r_comparison.py'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/method_certification/test_covariance_clis.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/native_reference/test_reader_source_replay.py'
+      - 'docs/report/method-certification/fixed-site-covariance/replay.py'
       - 'packages/bijux-pollenomics-lra/tests/reference/loess/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_correspondence.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/loess_neighborhoods.py'
@@ -96,6 +108,14 @@ jobs:
           artifacts/reveals-repeat-python/bin/python -m pytest -c configs/pytest.ini -q \
             --rootdir="$GITHUB_WORKSPACE" -o cache_dir=artifacts/reveals-repeat-cache \
             --basetemp=artifacts/reveals-repeat-tests \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision_consumers.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_aliquot_covariance.py \
+            packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_fixed_site_covariance.py \
+            packages/bijux-pollenomics-dev/tests/source_completion/method_certification/test_native_r_comparison.py \
+            packages/bijux-pollenomics-dev/tests/source_completion/method_certification/test_covariance_clis.py \
+            packages/bijux-pollenomics-dev/tests/lra_validation/native_reference/test_reader_source_replay.py \
             packages/bijux-pollenomics-lra/tests/unit/dispersal/test_dispersal.py \
             packages/bijux-pollenomics-lra/tests/unit/dispersal/test_loess_neighborhoods.py \
             packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_loess_neighborhoods.py \
