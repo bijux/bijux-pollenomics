@@ -140,8 +140,8 @@ def native_product_reference(prepared: PreparedObservations) -> tuple[RunKey, ..
     keys = [
         _depth_key(native.source_snapshot, site, digests[site]) for site in native.sites
     ]
-    for method in ("regional_reveals", "local_love"):
-        for quantity in ("open_vegetation", "cereals", "residual"):
+    for method in ("observed_window_profile", "regional_reveals", "local_love"):
+        for quantity in ("open_vegetation", "cereals"):
             for window in _EXPECTED_WINDOWS:
                 for site, unit, dataset in native.datasets:
                     for model in (

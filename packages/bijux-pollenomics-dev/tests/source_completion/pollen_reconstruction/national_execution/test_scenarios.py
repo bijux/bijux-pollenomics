@@ -88,7 +88,12 @@ def test_all_alternatives_and_empty_windows_remain_without_scientific_admission(
     ]
     assert all(row["window_duration"] is None for row in result["profile_windows"])
     assert all(
-        set(row["quantity_status"]) == {"open_vegetation", "cereals", "residual"}
+        set(row["quantity_status"]) == {"open_vegetation", "cereals"}
+        for row in result["profile_windows"]
+    )
+    assert all(
+        row["residual_value"] is None
+        and row["residual_status"].startswith("not_defined")
         for row in result["profile_windows"]
     )
     assert alternatives[-1]["source_refusal"] == "source_count_use_refused"

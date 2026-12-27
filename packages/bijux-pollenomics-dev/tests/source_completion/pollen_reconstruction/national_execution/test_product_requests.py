@@ -72,3 +72,24 @@ def test_duplicate_model_window_is_not_a_second_request() -> None:
     scenarios["profile_windows"].append(scenarios["profile_windows"][0])
     with pytest.raises(ValueError, match="repeated"):
         scenario_requests(value.frame, scenarios)
+
+
+def test_observed_components_cannot_be_co_omitted_with_returned_rows() -> None:
+    value = frame()
+    scenarios = chronology_scenarios(value)
+    planned = {
+        *depth_requests(value.frame),
+        *(
+            key
+            for key in scenario_requests(value.frame, scenarios)
+            if key.method != "observed_window_profile"
+        ),
+    }
+    missing = set(native_product_reference(value)) - planned
+    assert len(missing) == 4 * 25 * 2
+    assert {key.method for key in missing} == {"observed_window_profile"}
+    assert {key.panel for key in missing} == {
+        "requested_open_vegetation",
+        "requested_cereals",
+    }
+    assert all("residual" not in key.panel for key in native_product_reference(value))

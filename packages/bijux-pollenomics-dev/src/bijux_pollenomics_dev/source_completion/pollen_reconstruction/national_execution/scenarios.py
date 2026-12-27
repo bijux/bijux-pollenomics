@@ -10,8 +10,8 @@ from ..observed_profiles.endpoints import source_window
 from .planning import source_windows
 from .source_preparation import PreparedObservations
 
-QUANTITIES = ("open_vegetation", "cereals", "residual")
-METHODS = ("regional_reveals", "local_love")
+QUANTITIES = ("open_vegetation", "cereals")
+METHODS = ("observed_window_profile", "regional_reveals", "local_love")
 
 
 def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
@@ -196,6 +196,8 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
                         else "no_assigned_comparable_source_point;not_a_measured_zero",
                         "window_duration": None,
                         "pooling_admission": "unestablished",
+                        "residual_status": "not_defined_without_an_approved_partition_and_denominator",
+                        "residual_value": None,
                         "quantity_status": dict.fromkeys(
                             QUANTITIES,
                             "unavailable_unreviewed_taxonomy_denominator_chronology_and_model_inputs",
