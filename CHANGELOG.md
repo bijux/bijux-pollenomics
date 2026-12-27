@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2369](https://github.com/bijux/bijux-pollenomics/pull/2369) — explicit LOESS mask and neighborhood support
+
+- Address [#1849](https://github.com/bijux/bijux-pollenomics/issues/1849) with mask refusals before fitting or query conversion and positive-weight/rank checks that preserve admitted solver expressions.
+- Retain qualified native-R and stored-profile evidence with bounded historical-source correspondence; physical spline support and historical execution equivalence remain separate claims.
+
 ### [#2368](https://github.com/bijux/bijux-pollenomics/pull/2368) — source-qualified grid contributor evidence
 
 - Address [#2146](https://github.com/bijux/bijux-pollenomics/issues/2146) with sequence rosters, availability flags, conditional membership bounds and source warnings for both published grid comparisons.
