@@ -172,7 +172,9 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
     if "temporal_semantics" in properties and (
         not isinstance(raw_semantics, dict)
         or any(
-            key in raw_semantics and not isinstance(raw_semantics[key], str)
+            key in raw_semantics
+            and not isinstance(raw_semantics[key], str)
+            and not (key == "refusal_reason_code" and raw_semantics[key] is None)
             for key in (
                 "schema_version",
                 "comparability_posture",
