@@ -23,17 +23,25 @@ BASE = (50, 400, 50, 80, 10, 300, 10, 10, 50, 40)
 CHANGE = (50, 450, 50, 80, 10, 260, 10, 10, 40, 40)
 
 
-def compare_synthetic(*, changing: bool) -> dict[str, Any]:
+def compare_synthetic(
+    *, changing: bool, chronology_supported: bool = True, minimum_counts: int = 100
+) -> dict[str, Any]:
     """Compare count pooling with equal-duration aggregation of two inversions.
 
     Counts are invented; the LOVE example supplies parameters and ring geometry.
     Gras and Secale define only this synthetic open-land proxy, not Swedish OL.
     """
+    if type(minimum_counts) is not int or minimum_counts < 1:
+        raise ValueError("Synthetic minimum count must be a positive integer")
+    first = tuple(4 * value for value in BASE)
+    second = CHANGE if changing else BASE
+    if chronology_supported is not True:
+        return {"status": "refused", "reason": "chronology_not_supported", "rows": []}
+    if min(sum(first), sum(second)) < minimum_counts:
+        return {"status": "refused", "reason": "insufficient_counts", "rows": []}
     local, regional, parameters, rings = load_love_example()
     if tuple(local.columns[1:]) != TAXA or tuple(regional.columns[1:]) != TAXA:
         raise ValueError("LOVE example taxon order changed")
-    first = tuple(4 * value for value in BASE)
-    second = CHANGE if changing else BASE
     pooled = tuple(a + b for a, b in zip(first, second, strict=True))
     regional.loc[:, list(TAXA)] = BASE
     config = LoveConfig(
@@ -76,12 +84,26 @@ def compare_synthetic(*, changing: bool) -> dict[str, Any]:
         )
     return {
         "kind": "synthetic_not_field_validation",
+        "status": "computed",
+        "synthetic_minimum_counts": minimum_counts,
         "windows_cal_bp_older_first": [[225, 350], [100, 225]],
         "duration_weights": [0.5, 0.5],
         "older_counts": list(first),
         "younger_counts": list(second),
         "regional_counts": list(BASE),
         "taxa": list(TAXA),
+        "example_parameters": parameters["ppes"].to_dict(orient="records"),
+        "example_rings": rings.iloc[20:22].to_dict(orient="records"),
+        "love_configuration": {
+            "method": "analytical",
+            "regional_basin_type": "lake",
+            "regional_basin_diameter_m": 300,
+            "local_basin_diameter_m": 12.9,
+            "max_ring": 2,
+            "repeats": 2,
+            "stochastic": False,
+            "cover_policy": "source-raw",
+        },
         "rows": rows,
         "limitations": "Example parameters and geometry; no Swedish taxon or model admission.",
     }

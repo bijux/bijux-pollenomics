@@ -23,3 +23,16 @@ def test_changing_state_compares_actual_inversions() -> None:
         for row in result["rows"]
     )
     assert result["windows_cal_bp_older_first"] == [[225, 350], [100, 225]]
+
+
+def test_insufficient_or_undated_subwindow_produces_no_result() -> None:
+    assert compare_synthetic(changing=True, minimum_counts=2000) == {
+        "status": "refused",
+        "reason": "insufficient_counts",
+        "rows": [],
+    }
+    assert compare_synthetic(changing=True, chronology_supported=False) == {
+        "status": "refused",
+        "reason": "chronology_not_supported",
+        "rows": [],
+    }
