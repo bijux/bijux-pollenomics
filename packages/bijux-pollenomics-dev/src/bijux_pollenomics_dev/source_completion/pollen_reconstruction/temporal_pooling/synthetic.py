@@ -88,6 +88,10 @@ def compare_synthetic(
         "synthetic_minimum_counts": minimum_counts,
         "windows_cal_bp_older_first": [[225, 350], [100, 225]],
         "duration_weights": [0.5, 0.5],
+        "count_effort_weights": [
+            sum(first) / (sum(first) + sum(second)),
+            sum(second) / (sum(first) + sum(second)),
+        ],
         "older_counts": list(first),
         "younger_counts": list(second),
         "regional_counts": list(BASE),
@@ -105,5 +109,9 @@ def compare_synthetic(
             "cover_policy": "source-raw",
         },
         "rows": rows,
-        "limitations": "Example parameters and geometry; no Swedish taxon or model admission.",
+        "limitations": (
+            "Example parameters and geometry; no Swedish taxon or model admission. "
+            "The difference combines count-effort versus duration weighting with "
+            "the inversion response; it is not a field validation."
+        ),
     }
