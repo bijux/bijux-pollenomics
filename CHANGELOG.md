@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2371](https://github.com/bijux/bijux-pollenomics/pull/2371) — exact decimal core-horizon alignment
+
+- Address [#2324](https://github.com/bijux/bijux-pollenomics/issues/2324) with context-independent decimal addition and exact horizon comparison before numeric presentation, preserving conflicts, units and source refusals.
+- Retain admitted depth and offset values and report authoritative aligned decimal tokens beside rounded float presentations; this does not authenticate physical mappings or recover original JSON lexemes.
+
 ### [#2370](https://github.com/bijux/bijux-pollenomics/pull/2370) — component-aware covariance precision
 
 - Address [#1867](https://github.com/bijux/bijux-pollenomics/issues/1867) with shared component-scale symmetry, roundoff and PSD diagnostics across aliquot, fixed-site and joint-site consumers, preserving computed matrices and input admission.
