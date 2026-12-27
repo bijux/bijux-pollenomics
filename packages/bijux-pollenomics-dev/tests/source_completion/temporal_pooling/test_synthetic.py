@@ -1,0 +1,25 @@
+"""Exercise the maintained LOVE operator on explicit synthetic count inputs."""
+
+import pytest
+
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.synthetic import (
+    compare_synthetic,
+)
+
+
+def test_constant_state_agrees_despite_different_count_effort() -> None:
+    result = compare_synthetic(changing=False)
+    assert sum(result["older_counts"]) == 4 * sum(result["younger_counts"])
+    assert result["duration_weights"] == [0.5, 0.5]
+    for row in result["rows"]:
+        assert row["pooled_taxa"] == pytest.approx(row["averaged_taxa"], abs=1e-12)
+
+
+def test_changing_state_compares_actual_inversions() -> None:
+    result = compare_synthetic(changing=True)
+    assert result["kind"] == "synthetic_not_field_validation"
+    assert any(
+        abs(row["pooled_cereal"] - row["averaged_cereal"]) > 1e-6
+        for row in result["rows"]
+    )
+    assert result["windows_cal_bp_older_first"] == [[225, 350], [100, 225]]
