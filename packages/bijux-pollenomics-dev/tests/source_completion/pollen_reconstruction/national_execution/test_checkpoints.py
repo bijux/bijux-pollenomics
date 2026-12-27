@@ -5,6 +5,11 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.chronology import quality
+from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution import (
+    observed_workers,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.checkpoints import (
     read_checkpoint,
     write_checkpoint,
@@ -69,3 +74,38 @@ def test_changed_or_extended_checkpoint_cannot_be_a_valid_retry(
         (root / "unowned.csv").write_bytes(b"extra")
     with pytest.raises(ValueError):
         read_checkpoint(reference, job)
+
+
+@pytest.mark.parametrize("change", ["helper_bytes", "runtime_contract"])
+def test_helper_only_change_refuses_reuse_and_allows_explicit_recomputation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    counts, frame = inputs()
+    original = prepare_observed_jobs(counts, frame, ROOT)[0]
+    original_product = compute_observed_site(original)
+    checkpoint = write_checkpoint(
+        tmp_path / "original-attempt", original, original_product
+    )
+    if change == "helper_bytes":
+
+        def changed_helper(path: Path, *, max_bytes: int) -> bytes:
+            content = read_regular_file(path, max_bytes=max_bytes)
+            return (
+                content + b"\n# controlled helper byte difference\n"
+                if path.name == "source_support.py"
+                else content
+            )
+
+        monkeypatch.setattr(observed_workers, "read_regular_file", changed_helper)
+    else:
+        monkeypatch.setitem(
+            quality.SOURCE_PROFILE, "name", "controlled_runtime_depth_contract"
+        )
+    current = prepare_observed_jobs(counts, frame, ROOT)[0]
+    assert current.fingerprint != original.fingerprint
+    with pytest.raises(ValueError, match="stale"):
+        read_checkpoint(checkpoint, current)
+    recomputed = compute_observed_site(current)
+    assert recomputed.site_id == original.site_id
+    if change == "runtime_contract":
+        assert recomputed.identity != original_product.identity

@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.chronology import source_support
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution import (
     observed_workers as module,
 )
@@ -164,4 +165,15 @@ def test_same_directory_wrong_producer_and_foreign_callable_refuse(
     monkeypatch.setattr(profiles, "__file__", correct)
     monkeypatch.setattr(render, "svg_bytes", render.unavailable_events_svg)
     with pytest.raises(ValueError, match="callable has a foreign owner"):
+        module.producer_inventory(ROOT)
+
+
+def test_transitive_depth_helper_and_source_contract_are_checked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pins = dict(module.producer_inventory(ROOT))
+    for suffix in ("source_support.py", "quality.py", "neotoma_json.py"):
+        assert any(name.endswith(suffix) for name in pins)
+    monkeypatch.setattr(profiles, "_number", source_support._unit_contradiction)
+    with pytest.raises(ValueError, match="helper.*foreign owner"):
         module.producer_inventory(ROOT)

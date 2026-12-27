@@ -7,9 +7,14 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma.chronology import (
+    quality,
+    source_support,
+)
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ...pollen_count_balance import products as count_products
+from ...swedish_source_use import neotoma_json
 from ...swedish_source_use.neotoma_json import (
     decode_neotoma_source,
     native_json_text,
@@ -24,6 +29,19 @@ _PRODUCERS = (
     (render, "observed_profiles/render.py", "unavailable_events_svg"),
     (publication, "observed_profiles/publication.py", None),
     (count_products, "../pollen_count_balance/products.py", "csv_bytes"),
+    (neotoma_json, "../swedish_source_use/neotoma_json.py", "decode_neotoma_source"),
+    (neotoma_json, "../swedish_source_use/neotoma_json.py", "native_json_text"),
+    (
+        source_support,
+        "core:collection/sources/neotoma/chronology/source_support.py",
+        "_number",
+    ),
+    (
+        source_support,
+        "core:collection/sources/neotoma/chronology/source_support.py",
+        "_unit_contradiction",
+    ),
+    (quality, "core:collection/sources/neotoma/chronology/quality.py", None),
 )
 
 
@@ -86,7 +104,7 @@ class ObservedProduct:
 
 
 def producer_inventory(repository: Path) -> tuple[tuple[str, str], ...]:
-    """Bind fixed loaded owners to candidate files before naming their hashes."""
+    """Bind loaded file/callable owners and mutable runtime contract values."""
     root = repository.resolve(strict=True)
     source = (
         root
@@ -102,7 +120,11 @@ def producer_inventory(repository: Path) -> tuple[tuple[str, str], ...]:
     ).hexdigest()
     for module, relative, function in _PRODUCERS:
         expected = (
-            source / relative.removeprefix("../")
+            root
+            / "packages/bijux-pollenomics/src/bijux_pollenomics"
+            / relative.removeprefix("core:")
+            if relative.startswith("core:")
+            else source / relative.removeprefix("../")
             if relative.startswith("../")
             else prefix / relative
         ).resolve(strict=True)
@@ -119,6 +141,32 @@ def producer_inventory(repository: Path) -> tuple[tuple[str, str], ...]:
         found[str(expected.relative_to(root))] = sha256(
             read_regular_file(expected, max_bytes=4 * 1024 * 1024)
         ).hexdigest()
+    if (
+        vars(profiles).get("_number") is not source_support._number
+        or vars(profiles).get("_unit_contradiction")
+        is not source_support._unit_contradiction
+        or vars(profiles).get("decode_neotoma_source")
+        is not neotoma_json.decode_neotoma_source
+        or vars(render).get("native_json_text") is not neotoma_json.native_json_text
+        or decode_neotoma_source is not neotoma_json.decode_neotoma_source
+        or native_json_text is not neotoma_json.native_json_text
+        or vars(profiles).get("SOURCE_PROFILE") is not quality.SOURCE_PROFILE
+    ):
+        raise ValueError(
+            "Observed helper or source-profile contract has a foreign owner"
+        )
+    found["runtime:observed-source-contract"] = sha256(
+        native_json_text(
+            {
+                "source_profile": quality.SOURCE_PROFILE,
+                "class_reasons": profiles.CLASS_REASONS,
+                "owner_fields": profiles.OWNER_FIELDS,
+                "observation_fields": publication.OBSERVATION_FIELDS,
+                "cm_spellings": sorted(source_support._CM),
+                "depth_fields": source_support._DEPTH_UNIT_FIELDS,
+            }
+        ).encode()
+    ).hexdigest()
     return tuple(sorted(found.items()))
 
 
