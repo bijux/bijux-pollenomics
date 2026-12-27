@@ -10,6 +10,17 @@ import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-igno
 from ...swedish_register.coverage import coverage
 
 
+def _cross_scale() -> dict[str, Any]:
+    return {
+        "site_to_grid_distance": None,
+        "spatial_overlap": None,
+        "matched_period": None,
+        "data_ancestry": "unresolved",
+        "eligibility": "unavailable_no_source_matched_comparison",
+        "subtraction": "refused_missing_comparability_evidence",
+    }
+
+
 def build_dossiers(
     table: pa.Table,
     profile: dict[str, Any],
@@ -230,10 +241,41 @@ def build_dossiers(
                         "all_original_geometry_protocol_candidates"
                     ],
                     "scope": "published_conditional_source_profile_not_independent_validation",
+                    "cross_scale": _cross_scale(),
                 }
             )
         site_profile = sites.get(identity)
         names = site_profile.get("source_site_names", []) if site_profile else []
+        site_count_statuses = {item["count_source_status"] for item in timeline}
+        if site_profile is None:
+            observation_status = "unavailable_no_registered_samples"
+        elif site_count_statuses and site_count_statuses <= {"blocked"}:
+            observation_status = "source_use_refused"
+        elif "blocked" in site_count_statuses:
+            observation_status = "partly_available_source_use_refused_for_some_datasets"
+        else:
+            observation_status = site_profile.get(
+                "depth_panel_status", "unavailable_profile_status"
+            )
+        outcomes = [
+            {
+                "role": "observation",
+                "status": observation_status,
+                "support_samples": sum(item["registered_samples"] for item in timeline),
+                "link": "observed.svg" if site_profile is not None else None,
+                "next_action": "resolve source-use or depth support where unavailable",
+            },
+            *(
+                {
+                    "role": role,
+                    "status": "pending_analysis",
+                    "support_samples": None,
+                    "link": None,
+                    "next_action": "qualify chronology, taxonomy, spatial support and source use before analysis",
+                }
+                for role in ("regional", "local", "change")
+            ),
+        ]
         atlas_candidates = []
         for feature in atlas_features or []:
             feature_id = feature["id"]
@@ -270,6 +312,7 @@ def build_dossiers(
                         "cross_provider_link", "unresolved"
                     ),
                     "coordinates": "not_copied_view_separately_published_source_atlas",
+                    "cross_scale": _cross_scale(),
                 }
             )
         lineage = []
@@ -315,14 +358,8 @@ def build_dossiers(
                 "published_model_contexts": contexts,
                 "published_source_lineage": lineage,
                 "published_atlas_candidates": atlas_candidates,
-                "cross_scale": {
-                    "distance": None,
-                    "overlap": None,
-                    "period": None,
-                    "ancestry": "unresolved",
-                    "eligibility": "unavailable_no_source_matched_comparison",
-                    "subtraction": "refused_incomparable_definitions",
-                },
+                "planned_products": outcomes,
+                "cross_scale": _cross_scale(),
                 "scope": "private_source_account_not_chronology_selection_or_independent_validation",
             }
         )

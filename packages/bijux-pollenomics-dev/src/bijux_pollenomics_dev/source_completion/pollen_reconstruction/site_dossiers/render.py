@@ -52,6 +52,15 @@ def dossier_html(dossier: dict[str, Any]) -> bytes:
         for row in dossier["historical_source_witnesses"]
         if row.get("window") in (0, 1)
     ]
+    product_rows = [
+        "<tr>"
+        + "".join(
+            f"<td>{esc(row.get(key) if row.get(key) is not None else 'unavailable')}</td>"
+            for key in ("role", "status", "support_samples", "link", "next_action")
+        )
+        + "</tr>"
+        for row in dossier["planned_products"]
+    ]
     witness_rows = [
         "<tr>"
         + "".join(
@@ -99,6 +108,9 @@ def dossier_html(dossier: dict[str, Any]) -> bytes:
         + "".join(witness_rows)
         + "</tbody></table>"
         + source_links
+        + "<h2>Planned products</h2><table><thead><tr><th>Role</th><th>Status</th><th>Sample support</th><th>Peer</th><th>Next action</th></tr></thead><tbody>"
+        + "".join(product_rows)
+        + "</tbody></table>"
         + "<h2>Published model context</h2><ul>"
         + (
             "".join(context)

@@ -121,13 +121,15 @@ def test_complete_register_and_distinct_refusals() -> None:
     assert sites[0]["published_model_contexts"][0]["declared_grid_ids"] == ["830"]
     assert sites[1]["dataset_timeline"][0]["count_candidate_samples"] is None
     assert sites[1]["dataset_timeline"][0]["chronology_source_status"] == "refused"
+    assert sites[1]["planned_products"][0]["status"] == "source_use_refused"
+    assert sites[1]["planned_products"][1]["status"] == "pending_analysis"
     assert sites[2]["registered_samples"] == 0
     assert (
         sites[2]["dataset_timeline"][0]["count_source_status"]
         == "unavailable_no_registered_samples"
     )
     assert all(
-        x["cross_scale"]["subtraction"] == "refused_incomparable_definitions"
+        x["cross_scale"]["subtraction"] == "refused_missing_comparability_evidence"
         for x in sites
     )
 
@@ -182,7 +184,10 @@ def test_published_grid_name_match_remains_unresolved() -> None:
         dossier["published_atlas_candidates"][1]["identity_status"]
         == "exact_native_owner_chain"
     )
-    assert dossier["cross_scale"]["subtraction"] == "refused_incomparable_definitions"
+    assert (
+        dossier["cross_scale"]["subtraction"]
+        == "refused_missing_comparability_evidence"
+    )
 
 
 def test_sampled_site_cannot_lose_its_profile_summary() -> None:
