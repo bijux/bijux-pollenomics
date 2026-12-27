@@ -8,6 +8,14 @@ modelled site. Approved-age, regional REVEALS, local LOVE and recent-change
 panels remain explicitly unavailable. Complete accounting of those panels is
 not a completed scientific reconstruction.
 
+The current pinned register edition
+`bd5a94a57196551f9b9cace8c865e2af25e85ec6f8ba97b4bd8b661c7cbfd296`
+contains 101 registered source sites: 98 assigned to Sweden and 3 with
+unassigned country. This is the retained registered-source frame, not an
+all-Sweden census or proof of national source completeness. Country assignment,
+source membership and independently verified physical-site identity remain
+separate qualifications.
+
 ## Read a plate
 
 Each source site has `plates.pdf`, `plates.svg`, `figure-data.csv` and
