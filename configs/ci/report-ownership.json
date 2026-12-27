@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2291,
-  "paths_sha256": "2d698e3267428283cfce766e5bc78f9bbf252b5f338407e2bf49d03aecdbb7f5",
+  "path_count": 2292,
+  "paths_sha256": "8b0154fa74c8b209f2b814b8106b1d1f133c30d0d40397aa76386d5755a52a15",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53475,6 +53475,29 @@
       "producer_paths": [],
       "producer_inputs": [],
       "verification": "Maintain the source-qualified laboratory evidence account against separately assessed private source use. Distinguish source notes and conditional model witnesses from independent laboratory verification, taxonomy admission and public-release permission."
+    },
+    {
+      "owner_id": "pollen-reconstruction/swedish-temporal-pooling/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/chronology_access.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/observed_profiles/endpoints.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/eligibility.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/products.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/publication.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/support.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/synthetic.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/purposes.py"
+      ],
+      "producer_inputs": [
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexampleParams.json",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexamplePollen.json",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/resources/data/LOVEexampleRings.json"
+      ],
+      "verification": "Maintain the conditional pooling account against separately assessed source use, native source-point and denominator dispositions, and the synthetic LOVE comparison. No source point, unassessed window, synthetic result or internal permission establishes a selected chronology, admitted denominator, vegetation cover or public-release right."
     },
     {
       "owner_id": "pollen-reconstruction/swedish-local-operator-comparison/reader-account",

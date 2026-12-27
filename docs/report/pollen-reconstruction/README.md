@@ -36,6 +36,8 @@ The [Swedish dating-control provenance account](../source-relations/neotoma/swed
 
 The [conditional Swedish local-operator account](swedish-local-operator-comparison/README.md) separates source-authorized internal calculations, upstream R equation replay and unresolved scientific validation.
 
+The [temporal-pooling account](swedish-temporal-pooling/README.md) compares synthetic LOVE estimands and keeps unassessed Swedish site-windows distinct from zero results.
+
 The [complete Swedish native-depth profile route](swedish-observed-site-profiles/README.md) provides per-source-site figures and observation tables, preserving missingness, literal units and unresolved cereal/open-vegetation, chronology and denominator decisions.
 
 
