@@ -85,7 +85,8 @@ redistribute external tables or grant public use of the source observations.
 
 With the source paths and source-use pins described above, and a separately
 prepared site-by-site search review and its SHA-256 in `SEARCH_REVIEW` and
-`SEARCH_SHA`, run the private producer from the repository root:
+`SEARCH_SHA`, and the separately pinned reviewed-scope tuple digest in
+`SCOPE_SHA`, run the private producer from the repository root:
 
 ```sh
 uv run --frozen --no-default-groups --package bijux-pollenomics-dev --extra source-register \
@@ -93,7 +94,7 @@ uv run --frozen --no-default-groups --package bijux-pollenomics-dev --extra sour
   --repository . --raw-root "$NEOTOMA_RAW" --relational-root "$NEOTOMA_RELATIONAL" \
   --screen "$POLLEN_SCREEN" --register "$SWEDISH_REGISTER" --register-sha256 "$REGISTER_SHA" \
   --authority "$SOURCE_AUTHORITY" --capture-sha256 "$PUBLIC_CAPTURE_SHA" \
-  --search-review "$SEARCH_REVIEW" --search-sha256 "$SEARCH_SHA" \
+  --search-review "$SEARCH_REVIEW" --search-sha256 "$SEARCH_SHA" --scope-sha256 "$SCOPE_SHA" \
   --output artifacts/swedish-chronology-recovery/whole-site-review
 ```
 
@@ -102,5 +103,7 @@ new restricted directory. Its CSV tables, site panels, review records and
 manifest can be checked with `read_review` in the corresponding reader module.
 This readback checks consistency with the retained records; an unsigned,
 self-consistent bundle does not independently authenticate its source or grant
-additional authority. No recovered chronology, fitted model or scientific
+additional authority. A caller-pinned scope describes a reviewed interpretation;
+its digest does not authenticate that review or prove its bounds follow from a
+source note. No recovered chronology, fitted model or scientific
 admission is asserted by the output.
