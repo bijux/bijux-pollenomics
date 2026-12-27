@@ -13,6 +13,8 @@ import subprocess
 from typing import Any, cast
 import xml.etree.ElementTree as ET
 
+from ..inputs import SOURCE_PATHS, load_cells
+from ..source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
 from .records import build_rows, workbook_sequences
 
 WORKBOOK = "data/landclim/raw/landclim_ii_site_metadata.xlsx"
@@ -105,6 +107,26 @@ def validate_sources(captured: dict[str, bytes], rows: list[dict[str, Any]]) -> 
     return len(seen)
 
 
+def validate_native_cells(repository: Path, rows: list[dict[str, Any]]) -> None:
+    """Reconcile all disposition rows to the maintained raw-source owner."""
+    cells = load_cells(repository)
+    reconcile_published_cells(repository, cells)
+    expected = {(c.grid_id, c.younger_bp, c.older_bp): c for c in cells}
+    observed = {(r["grid_id"], r["younger_bp"], r["older_bp"]): r for r in rows}
+    if len(observed) != len(rows) or observed.keys() != expected.keys():
+        raise ValueError("Disposition population differs from raw-source owner")
+    for key, cell in expected.items():
+        row = observed[key]
+        if row["grid_status"] != cell.status or row["quality"] != cell.quality:
+            raise ValueError(f"Disposition status differs from raw-source owner: {key}")
+        for metric in ("OL", "AL"):
+            value = cell.estimates[metric] if cell.status == "eligible" else None
+            if row[f"source_{metric}_percent"] != value:
+                raise ValueError(
+                    f"Disposition value differs from raw-source owner: {key} {metric}"
+                )
+
+
 def _figure(rows: list[dict[str, Any]]) -> bytes:
     grids = sorted({r["grid_id"] for r in rows}, key=int)
     windows = sorted({(r["younger_bp"], r["older_bp"]) for r in rows})
@@ -194,8 +216,17 @@ def _encode_products(rows: list[dict[str, Any]]) -> dict[str, bytes]:
         }
         for row in rows
     ]
+    table = pa.Table.from_pylist(serial)
+    for name in ("confirmed_membership_changed", "membership_exhaustive"):
+        if name in table.column_names:
+            index = table.column_names.index(name)
+            table = table.set_column(
+                index,
+                name,
+                pa.array([row.get(name) for row in serial], type=pa.bool_()),
+            )
     sink = pa.BufferOutputStream()
-    pq.write_table(pa.Table.from_pylist(serial), sink)
+    pq.write_table(table, sink)
     return {
         "contributor-turnover.parquet": sink.getvalue().to_pybytes(),
         "source-strips.svg": _figure(rows),
@@ -208,6 +239,7 @@ def publish(repository: Path, destination: Path) -> None:
     from bijux_pollenomics.core.filesystem import read_regular_file
     from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 
+    from .. import inputs, source_correspondence
     from . import records
 
     repository = repository.resolve()
@@ -231,6 +263,16 @@ def publish(repository: Path, destination: Path) -> None:
             / "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/publication_rows.py",
         ),
     }
+    owner_paths["grid_input"] = (
+        Path(inputs.__file__),
+        repository
+        / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/inputs.py",
+    )
+    owner_paths["grid_correspondence"] = (
+        Path(source_correspondence.__file__),
+        repository
+        / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/source_correspondence.py",
+    )
     owners = {key: path.read_bytes() for key, (path, _) in owner_paths.items()}
     if any(
         owners[key] != expected.read_bytes()
@@ -244,15 +286,29 @@ def publish(repository: Path, destination: Path) -> None:
         workbook_sequences is not records.workbook_sequences
         or build_rows is not records.build_rows
         or records.native_sheet is not publication_rows.native_sheet
+        or load_cells is not inputs.load_cells
+        or reconcile_published_cells
+        is not source_correspondence.reconcile_published_cells
     ):
         raise ValueError("Runtime source callable differs from its owner")
+    receipt_path = repository / "data/landclim/raw/landclim_sources.json"
+    raw_receipt = read_regular_file(receipt_path, max_bytes=1_000_000)
+    assets = json.loads(raw_receipt)["assets"]
+    filenames = [asset["filename"] for asset in assets]
+    if any(not isinstance(name, str) or Path(name).name != name for name in filenames):
+        raise ValueError("Unsafe raw source filename")
+    source_paths = set(INPUTS) | set(SOURCE_PATHS) | {str(PREDECESSOR_RECEIPT)}
+    source_paths.update("data/landclim/raw/" + name for name in filenames)
     captured = {
         name: read_regular_file(repository / name, max_bytes=100_000_000)
-        for name in INPUTS
+        for name in sorted(source_paths)
     }
+    if captured["data/landclim/raw/landclim_sources.json"] != raw_receipt:
+        raise ValueError("Source receipt changed during capture")
     sequences = workbook_sequences(captured[WORKBOOK])
     rows = build_rows(captured[GRID], sequences)
     comparisons = validate_sources(captured, rows)
+    validate_native_cells(repository, rows)
     peers = _encode_products(rows)
     if any(
         read_regular_file(repository / name, max_bytes=100_000_000) != data

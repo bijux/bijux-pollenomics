@@ -24,7 +24,9 @@ def test_real_source_publication_and_both_pair_readback(tmp_path):
     destination = tmp_path / "release"
     publish(repository, destination)
     receipt = json.loads((destination / "receipt.json").read_text())
-    rows = pq.read_table(destination / "contributor-turnover.parquet").to_pylist()
+    table = pq.read_table(destination / "contributor-turnover.parquet")
+    assert table.schema.field("confirmed_membership_changed").type == pa.bool_()
+    rows = table.to_pylist()
     assert receipt["grid_windows"] == len(rows) == 650
     assert receipt["comparison_metric_rows"] == 104
     assert len({r["grid_id"] for r in rows}) == 26
@@ -124,3 +126,44 @@ def test_source_change_before_receipt_refuses(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="before receipt"):
         publish(Path.cwd(), destination)
     assert not (destination / "receipt.json").exists()
+
+
+def test_resealed_derived_receipt_cannot_replace_raw_grid_source():
+    import csv
+    import hashlib
+    from io import StringIO
+
+    from bijux_pollenomics_dev.landscape_history.landclim.contributors.publication import (
+        GRID,
+        HISTORIES,
+        INPUTS,
+        WORKBOOK,
+        validate_native_cells,
+        validate_sources,
+    )
+    from bijux_pollenomics_dev.landscape_history.landclim.contributors.records import (
+        workbook_sequences,
+    )
+
+    root = Path.cwd()
+    captured = {name: (root / name).read_bytes() for name in INPUTS}
+    grid = list(csv.DictReader(StringIO(captured[GRID].decode())))
+    victim = next(
+        r for r in grid if r["grid_id"] == "1030" and r["younger_bp"] == "1200"
+    )
+    changed = float(victim["source_OL"]) / 2
+    victim["source_OL"] = str(changed)
+    stream = StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=grid[0].keys(), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(grid)
+    captured[GRID] = stream.getvalue().encode()
+    receipt = json.loads(captured[HISTORIES])
+    native = next(r for r in receipt["histories"]["1030"] if r["younger_bp"] == 1200)
+    native["source_OL"] = changed
+    receipt["source_identity"][GRID] = hashlib.sha256(captured[GRID]).hexdigest()
+    captured[HISTORIES] = json.dumps(receipt).encode()
+    rows = build_rows(captured[GRID], workbook_sequences(captured[WORKBOOK]))
+    assert validate_sources(captured, rows) == 104
+    with pytest.raises(ValueError, match="raw-source owner"):
+        validate_native_cells(root, rows)
