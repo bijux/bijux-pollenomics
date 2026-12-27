@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2368](https://github.com/bijux/bijux-pollenomics/pull/2368) — source-qualified grid contributor evidence
+
+- Address [#2146](https://github.com/bijux/bijux-pollenomics/issues/2146) with sequence rosters, availability flags, conditional membership bounds and source warnings for both published grid comparisons.
+- Reconcile all 650 grid windows and 104 comparison rows, preserving eight unavailable changes and unknown historical participation without claiming new reconstructions.
+
 ### [#2367](https://github.com/bijux/bijux-pollenomics/pull/2367) — private source observation plates
 
 - Advance [#2163](https://github.com/bijux/bijux-pollenomics/issues/2163) with row-linked vector PDF/SVG plates, companion CSV and accessible tables for the frozen 101-site source frame (98 Sweden-assigned, three unassigned).
