@@ -134,6 +134,28 @@ def test_uncertainty_never_licenses_materially_indefinite_midpoint() -> None:
                 )
 
 
+def test_zero_row_requires_its_own_supported_component_scale() -> None:
+    zero = np.zeros((2, 2))
+    cases = (
+        PropagatedBlock(-np.eye(2), 2 * np.eye(2), zero),
+        PropagatedBlock(
+            np.diag([-1.0, 1e188]),
+            np.diag([2.0, 1.0]),
+            zero,
+            np.diag([2.0, 1e188]),
+        ),
+        PropagatedBlock(
+            np.array([[0.0, 1.0], [1.0, 1.0]]),
+            np.array([[0.0, 2.0], [2.0, 0.0]]),
+            zero,
+        ),
+    )
+    for block in cases:
+        with pytest.raises(ValidationError, match="zero-row precision"):
+            validate_block(block)
+    validate_block(PropagatedBlock(zero, zero, zero))
+
+
 def test_strict_numpy_error_state_is_preserved() -> None:
     j = np.array([[0.03, 0.02], [0.02, -0.04]])
     c = np.diag([0.0, 1e-310])

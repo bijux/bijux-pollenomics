@@ -8,6 +8,9 @@ Source asymmetry is accounted for separately. The PSD check uses a symmetric
 midpoint only for its diagnostic and retains the original result. This is a
 conditional numeric support policy, not a BLAS proof, primitive-input error
 bound, source-accuracy claim, or guarantee of the sign of a cancelled value.
+Removing a nonzero unresolved row from that diagnostic additionally requires
+its own modeled absolute-product scale and error/scale no greater than 1e-10;
+an unrelated large variance cannot provide this support.
 The correlation-scale midpoint diagnostic refuses uncertainty of 1e-8 or
 more and a minimum eigenvalue below -1e-10 independently of that uncertainty;
 its capped boundary band is a practical check, not an eigensolver certificate.
@@ -40,6 +43,7 @@ class PropagatedBlock:
     value: FloatArray
     arithmetic: FloatArray
     input_asymmetry: FloatArray
+    component_scale: FloatArray | None = None
 
 
 def _gamma(operations: int) -> float:
@@ -140,9 +144,10 @@ def propagate_block(jacobian: FloatArray, covariance: FloatArray) -> PropagatedB
             (propagated + second_error) > 0, _up(propagated + second_error), 0.0
         )
     source_asymmetry = _upper_dot(_upper_dot(absolute_j, skew), absolute_j.T)
+    component_scale = _upper_dot(first, absolute_j.T)
     if not np.isfinite(error).all() or not np.isfinite(source_asymmetry).all():
         raise ValidationError("Covariance precision budget is not finite")
-    return PropagatedBlock(value, error, source_asymmetry)
+    return PropagatedBlock(value, error, source_asymmetry, component_scale)
 
 
 def midpoint_for_psd(matrix: FloatArray) -> FloatArray:
@@ -203,6 +208,24 @@ def validate_block(block: PropagatedBlock) -> None:
         ],
         dtype=bool,
     )
+    removed_values = removable[:, None] & (diagnostic != 0)
+    if np.any(removed_values):
+        scale = block.component_scale
+        if scale is None or scale.shape != value.shape:
+            raise ValidationError("Covariance zero-row precision is unsupported")
+        local_scale = scale[removed_values]
+        local_error = symmetric_error[removed_values]
+        with np.errstate(
+            over="ignore", under="ignore", divide="ignore", invalid="ignore"
+        ):
+            relative = local_error / local_scale
+        if (
+            not np.isfinite(local_scale).all()
+            or np.any(local_scale <= 0)
+            or not np.isfinite(relative).all()
+            or np.any(relative > 1e-10)
+        ):
+            raise ValidationError("Covariance zero-row precision is unsupported")
     diagnostic[removable, :] = 0.0
     diagnostic[:, removable] = 0.0
     variance[removable] = 0.0
@@ -300,6 +323,7 @@ def sum_blocks(blocks: tuple[PropagatedBlock, ...]) -> PropagatedBlock:
     value = np.zeros(shape, dtype=np.float64)
     error = np.zeros(shape, dtype=np.float64)
     source = np.zeros(shape, dtype=np.float64)
+    scale: FloatArray | None = np.zeros(shape, dtype=np.float64)
     for block in blocks:
         if (
             block.value.shape != shape
@@ -320,11 +344,25 @@ def sum_blocks(blocks: tuple[PropagatedBlock, ...]) -> PropagatedBlock:
             error = np.where((addition + term) > 0, _up(addition + term), 0.0)
             source = source + block.input_asymmetry
             source = np.where(source > 0, _up(source), 0.0)
+            if scale is not None:
+                if (
+                    block.component_scale is None
+                    or block.component_scale.shape != shape
+                ):
+                    scale = None
+                else:
+                    if not np.isfinite(block.component_scale).all() or np.any(
+                        block.component_scale < 0
+                    ):
+                        raise ValidationError("Covariance component scale is invalid")
+                    scale = scale + block.component_scale
+                    scale = np.where(scale > 0, _up(scale), 0.0)
         if (
             not np.isfinite(rounded).all()
             or not np.isfinite(error).all()
             or not np.isfinite(source).all()
+            or (scale is not None and not np.isfinite(scale).all())
         ):
             raise ValidationError("Covariance accumulation precision is unsupported")
         value = rounded
-    return PropagatedBlock(value, error, source)
+    return PropagatedBlock(value, error, source, scale)
