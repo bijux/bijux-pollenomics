@@ -56,7 +56,17 @@ def parameter_vectors(
 
 def validate_protocol(protocol: dict[str, Any]) -> np.ndarray:
     """Require ordered age windows and distinct physical sensitivity profiles."""
-    edges = np.asarray(protocol["age_window_edges_cal_bp"], dtype=float)
+    declared_edges = protocol["age_window_edges_cal_bp"]
+    if not isinstance(declared_edges, list) or any(
+        isinstance(edge, bool)
+        or not isinstance(edge, (int, float))
+        or not math.isfinite(edge)
+        for edge in declared_edges
+    ):
+        raise ValueError(
+            "declared calendar BP windows must contain finite numeric edges"
+        )
+    edges = np.asarray(declared_edges, dtype=float)
     if (
         edges.ndim != 1
         or len(edges) < 2

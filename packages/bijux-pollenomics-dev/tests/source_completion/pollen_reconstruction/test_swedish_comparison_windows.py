@@ -71,3 +71,27 @@ def test_integer_and_float_equal_windows_remain_duplicate_identities() -> None:
     rows.extend(cast(list[object], _case(0.0, 100.0)["results"]))
     with pytest.raises(ValueError, match="Duplicate baseline age window"):
         baseline_rows(case)
+
+
+@pytest.mark.parametrize("edge", [False, True, "0", None, float("nan"), float("inf")])
+def test_protocol_ingress_refuses_invalid_edge_before_float_conversion(
+    edge: object,
+) -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_static_basin.reconstruction import (
+        validate_protocol,
+    )
+
+    protocol = {
+        "age_window_edges_cal_bp": [edge, 100],
+        "profiles": [
+            {
+                "id": "metadata_radius_wind_3",
+                "radius_multiplier": 1,
+                "wind_speed_m_s": 3,
+            }
+        ],
+        "historical_reproduction": False,
+        "full_31_taxon_claim": False,
+    }
+    with pytest.raises(ValueError, match="calendar BP windows"):
+        validate_protocol(protocol)
