@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2364](https://github.com/bijux/bijux-pollenomics/pull/2364) — immutable manifest parameter identity
+
+- Address [#1906](https://github.com/bijux/bijux-pollenomics/issues/1906) with finite string-keyed parameter capture, unconditional generated-name reservation and immutable provenance snapshots.
+- Preserve supported historical identity encoding and seeded results; enforce derived request primitive kinds and exercise actual manifest, workflow and release consumers.
+
 ### [#2363](https://github.com/bijux/bijux-pollenomics/pull/2363) — saved REVEALS product semantics
 
 - Address [#1814](https://github.com/bijux/bijux-pollenomics/issues/1814) with shared point-source contracts, regional execution and paired-child checks, bounded summaries and explicit decimal-underflow refusal.
