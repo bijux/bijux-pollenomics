@@ -72,7 +72,16 @@ class Loess1D:
         This implementation is intentionally limited to the exact one-predictor,
         degree-two use case needed by LRA.  It uses split vertices, tricube
         weights, column-equilibrated least squares, and local first derivatives.
+        Masked values are refused before conversion. Every vertex requires at
+        least three positive-weight observations and rank three under the
+        equilibrated solver's relative cutoff, 100 times binary64 epsilon.
+        Unsupported fits raise ValidationError; no degree or span fallback is
+        applied, including when native R returns a warning-bearing pseudoinverse.
         """
+        if np.ma.is_masked(x) or np.ma.is_masked(y):
+            raise ValidationError(
+                "LOESS does not admit masked predictor/response pairs"
+            )
         x_values = np.asarray(x, dtype=float)
         y_values = np.asarray(y, dtype=float)
         if (
@@ -126,6 +135,10 @@ class Loess1D:
                 np.maximum(0, 1 - np.sqrt(squared_distance[selected] / radius) ** 3)
                 ** 3
             )
+            if np.count_nonzero(square_root_weights > 0) < 3:
+                raise ValidationError(
+                    "LOESS quadratic requires three positive-weight observations"
+                )
             delta = x_values[selected] - query
             design = np.column_stack(
                 (
@@ -136,15 +149,17 @@ class Loess1D:
             )
             norms = np.sqrt(np.sum(design**2, axis=0))
             norms[norms == 0] = 1
-            beta = (
-                lstsq(
-                    design / norms,
-                    square_root_weights * y_values[selected],
-                    cond=100 * np.finfo(float).eps,
-                    lapack_driver="gelsd",
-                )[0]
-                / norms
+            coefficients, _, rank, _ = lstsq(
+                design / norms,
+                square_root_weights * y_values[selected],
+                cond=100 * np.finfo(float).eps,
+                lapack_driver="gelsd",
             )
+            if rank != 3:
+                raise ValidationError(
+                    "LOESS quadratic neighbourhood has deficient rank"
+                )
+            beta = coefficients / norms
             fits.append(beta[:2])
 
         fitted = np.asarray(fits)
