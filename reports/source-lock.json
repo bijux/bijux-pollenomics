@@ -104,6 +104,7 @@
     "reports/science/swedish-landscape-history/cell-histories/README.md",
     "reports/science/swedish-landscape-history/component-change/README.md",
     "reports/science/swedish-landscape-history/contrast-calendar/README.md",
+    "reports/science/swedish-landscape-history/contributor-turnover/README.md",
     "reports/science/swedish-landscape-history/country-allocation/README.md",
     "reports/science/swedish-landscape-history/joint-directions/README.md",
     "reports/science/swedish-landscape-history/kk10-native/README.md",
@@ -1517,12 +1518,15 @@
     "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5",
     "reports/science/swedish-landscape-history/component-change/precision.json": "a1744f57aaae21812c09c4f7b8d1073d5d9eadc4ea029be52acaf2dac8efaa87",
     "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
-    "reports/science/swedish-landscape-results/precision-inventory.json": "87f97d205d6354546ba2e87a7e022dd50294db3879e6ef0568d397906a2bfee9",
+    "reports/science/swedish-landscape-results/precision-inventory.json": "f65ee137c36ee77aaf4d9f76c404843b0a49605a9cba69090b4f20e70f9ed548",
     "reports/science/pollen-reconstruction/swedish-local-operator-comparison/protocol.json": "e151c18a6f8b2826a5bad880cc2737ede338bc780222e37edb6aa217f4342bdc",
     "packages/bijux-pollenomics-lra/vendor/disqover_0.9.14.tar.gz": "ea496ae82807b52c9dd3d4b39b4dfa294bfac4068e20184ce56187bff70caf5c",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/DejaVuSans.ttf": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/LICENSE_DEJAVU": "a6ed0d41ebee3ca53d22f4d55be20d64291a4f5fa8e303468839993343a830eb",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/source.json": "86b068a76228c5f201dc01d0fb44f611b7d60b8e2783c22a8e49a305ac67708c"
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/source.json": "86b068a76228c5f201dc01d0fb44f611b7d60b8e2783c22a8e49a305ac67708c",
+    "reports/science/swedish-landscape-history/contributor-turnover/contributor-turnover.parquet": "1c7156300d276412752a232c390c2f5c4cb12a9a61ec56d90a425711e7921549",
+    "reports/science/swedish-landscape-history/contributor-turnover/source-strips.svg": "141551c434afdb0d1092b8dc75a5670611aedd69ecd342d354badf12d055ce4c",
+    "reports/science/swedish-landscape-history/contributor-turnover/receipt.json": "2ae3dea47bae87f56ed15b3dc9182df865d991f660d6a12f49565a1079f91e27"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",
