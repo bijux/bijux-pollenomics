@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2366](https://github.com/bijux/bijux-pollenomics/pull/2366) — immutable forward results and validated preparation
+
+- Address [#1929](https://github.com/bijux/bijux-pollenomics/issues/1929) with immutable numerical backing, fresh array views and direct-constructor checks for source axes, geometry, profiles and component coherence.
+- Preserve producer arithmetic, nearest-even and underflow rules; verify mutation, copy, pickle and backing reuse without changing private analytical ownership or claiming new reconstructions.
+
 ### [#2365](https://github.com/bijux/bijux-pollenomics/pull/2365) — shared LRA model and pairing identities
 
 - Address [#1564](https://github.com/bijux/bijux-pollenomics/issues/1564) with complete identifier checks, forward taxon-alias reconciliation and shared engine prerequisites for paired PPE and regional draws.
