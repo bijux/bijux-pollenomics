@@ -41,6 +41,23 @@ class ObservedJob:
     counts_bytes: bytes
     repository: str
     producer_pins: tuple[tuple[str, str], ...]
+    effective_authority_sha256: str
+
+    @property
+    def fingerprint(self) -> str:
+        """Cache identity includes prepared values, owners, code and effective uses."""
+        return sha256(
+            native_json_text(
+                {
+                    "site_id": self.site_id,
+                    "native_owner_sha256": self.native_owner_sha256,
+                    "counts_sha256": sha256(self.counts_bytes).hexdigest(),
+                    "producer_pins": dict(self.producer_pins),
+                    "effective_authority_sha256": self.effective_authority_sha256,
+                    "configuration": "maintained_native_depth_defaults;no_model_configuration",
+                }
+            ).encode()
+        ).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,6 +202,25 @@ def prepare_observed_jobs(
                 native_json_text(local).encode(),
                 str(repository.resolve(strict=True)),
                 pins,
+                sha256(
+                    native_json_text(
+                        {
+                            "purpose": OBSERVED_PROFILES,
+                            "datasets": {
+                                dataset: {
+                                    key: counts["source_use"].get(key, {}).get(dataset)
+                                    for key in (
+                                        "permitted",
+                                        "blocked",
+                                        "metadata_authorities",
+                                        "source_qualifications",
+                                    )
+                                }
+                                for dataset in sorted(datasets)
+                            },
+                        }
+                    ).encode()
+                ).hexdigest(),
             )
         )
     return tuple(jobs)
@@ -228,5 +264,5 @@ def compute_observed_site(job: ObservedJob) -> ObservedProduct:
         job.site_id,
         job.native_owner_sha256,
         native_json_text({"site": site, "coverage": product["coverage"]}).encode(),
-        peers,
+        tuple(sorted(peers)),
     )
