@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ...core.filesystem.anchors import identity
+
 
 def canonical_root(path: Path) -> Path:
     """Refuse aliases and linked components, including dangling links.
@@ -21,5 +23,28 @@ def canonical_root(path: Path) -> Path:
 
 
 def roots_overlap(left: Path, right: Path) -> bool:
-    """Compare already-admitted roots without assuming source authorization."""
-    return left == right or left.is_relative_to(right) or right.is_relative_to(left)
+    """Compare canonical roots and existing physical ancestor identities.
+
+    Identity observations detect aliases such as hard links and mounted directory
+    aliases. They do not pin attachments; mutating callers must retain anchors.
+    """
+    if left == right or left.is_relative_to(right) or right.is_relative_to(left):
+        return True
+
+    def observed(path: Path) -> tuple[int, int, int] | None:
+        try:
+            return identity(path.lstat())
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+
+    left_id, right_id = observed(left), observed(right)
+    return bool(
+        (
+            left_id is not None
+            and left_id in (observed(p) for p in (right, *right.parents))
+        )
+        or (
+            right_id is not None
+            and right_id in (observed(p) for p in (left, *left.parents))
+        )
+    )

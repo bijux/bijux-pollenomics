@@ -107,3 +107,32 @@ def test_batch_allows_nested_report_in_independent_cache(
     )
     assert result.items[0].item_status == "not_run"
     assert (report / "receipt.json").is_file()
+
+
+def test_distinct_paths_to_same_physical_file_overlap(tmp_path: Path) -> None:
+    import os
+
+    source = tmp_path / "source"
+    source.write_bytes(b"kept")
+    other = tmp_path / "other"
+    other.mkdir()
+    alias = other / "alias"
+    os.link(source, alias)
+    assert roots_overlap(canonical_root(source), canonical_root(alias))
+    assert source.read_bytes() == b"kept"
+
+
+def test_directory_identity_alias_is_seen_in_destination_ancestry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "source"
+    alias = tmp_path / "mounted-alias"
+    source.mkdir()
+    alias.mkdir()
+    original = Path.lstat
+
+    def mounted_identity(path: Path) -> object:
+        return original(source if path == alias else path)
+
+    monkeypatch.setattr(Path, "lstat", mounted_identity)
+    assert roots_overlap(source, alias / "output")
