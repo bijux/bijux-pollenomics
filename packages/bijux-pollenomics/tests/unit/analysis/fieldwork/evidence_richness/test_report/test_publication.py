@@ -18,6 +18,9 @@ from bijux_pollenomics.analysis import (
     write_lake_evidence_richness_registry_csv,
     write_lake_evidence_richness_scenario_csv,
 )
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.models import (
+    LakeEvidenceSourceAnchor,
+)
 from tests.unit.analysis.fieldwork.payload_views import require_mapping, require_rows
 
 from .support import (
@@ -99,6 +102,42 @@ def test_lake_evidence_richness_packets_write_reviewable_outputs() -> None:
             report_without_identity_thresholds
         )
         archaeology_sensitivity = build_lake_archaeology_sensitivity_payload(report)
+        refused_anchor = LakeEvidenceSourceAnchor(
+            source_record="controlled",
+            source_name="Controlled",
+            source_layer_key="sead-test",
+            latitude=57,
+            longitude=14,
+            source_url="",
+            time_start_bp=1200,
+            time_end_bp=2000,
+            temporal_semantics={
+                "comparability_posture": "refused",
+                "refusal_reason_code": "conflicting_temporal_bounds",
+                "time_start_bp": 1200,
+                "time_end_bp": 2000,
+                "temporal_window_key": "late_holocene",
+            },
+        )
+        assessment = report.assessments[0]
+        refused_report = replace(
+            report,
+            assessments=(
+                replace(
+                    assessment,
+                    candidate=replace(
+                        assessment.candidate, temporal_context_points=(refused_anchor,)
+                    ),
+                ),
+            ),
+        )
+        refused_sensitivity = build_lake_archaeology_sensitivity_payload(refused_report)
+        assert all(
+            row["temporal_context_window_count"] == 0
+            and row["sead_temporal_context_window_count"] == 0
+            and row["temporal_context_windows"] == ""
+            for row in refused_sensitivity["rows"]
+        )
         archaeology_markdown = render_lake_archaeology_sensitivity_markdown(
             archaeology_sensitivity
         )

@@ -9,6 +9,10 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceBandScore,
     LakeEvidenceRichnessReport,
 )
+from bijux_pollenomics.core.temporal_semantics import (
+    normalize_temporal_semantics_payload,
+    temporal_semantics_has_numeric_interval,
+)
 
 __all__ = [
     "build_lake_archaeology_sensitivity_payload",
@@ -47,7 +51,13 @@ def build_lake_archaeology_sensitivity_payload(
         weights = _profile_weights(archaeology_weight)
         rows: list[dict[str, Any]] = []
         for assessment in report.assessments:
-            temporal_context = assessment.candidate.temporal_context_points
+            temporal_context = tuple(
+                point
+                for point in assessment.candidate.temporal_context_points
+                if temporal_semantics_has_numeric_interval(
+                    normalize_temporal_semantics_payload(point.temporal_semantics)
+                )
+            )
             sead_temporal_context = tuple(
                 point
                 for point in temporal_context
@@ -85,9 +95,9 @@ def build_lake_archaeology_sensitivity_payload(
                         sorted(
                             {
                                 str(
-                                    (point.temporal_semantics or {}).get(
-                                        "temporal_window_key", "unresolved"
-                                    )
+                                    normalize_temporal_semantics_payload(
+                                        point.temporal_semantics
+                                    ).get("temporal_window_key", "unresolved")
                                 )
                                 for point in temporal_context
                             }
