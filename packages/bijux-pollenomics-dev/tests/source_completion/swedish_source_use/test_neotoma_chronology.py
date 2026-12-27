@@ -145,6 +145,16 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
     assert {a.request.purpose for a in lineage[1].authorities} == {
         "swedish-dating-control-lineage"
     }
+    laboratory, laboratory_refusals = module.materialize_public_chronology(
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        **args,
+        purpose="swedish-cereal-laboratory-review",
+    )
+    assert not laboratory_refusals
+    assert {a.request.purpose for a in laboratory[1].authorities} == {
+        "swedish-cereal-laboratory-review"
+    }
 
     changed = site(True)
     changed_body = encode({"status": "success", "data": [{"site": changed}]})
@@ -174,6 +184,25 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
     )
     denied, why = module.materialize_public_chronology(
         cast(NeotomaEvidence, Evidence()), {1: (30,)}, **args, reviewer_records=(deny,)
+    )
+    assert not denied and why == {1: "review_decision_or_condition_refused"}
+    laboratory_denial = DecisionRecord(
+        "deny-laboratory-age",
+        UseRequest(
+            source, "chronology", "derivative", "swedish-cereal-laboratory-review"
+        ),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "review-evidence",
+    )
+    denied, why = module.materialize_public_chronology(
+        cast(NeotomaEvidence, Evidence()),
+        {1: (30,)},
+        **args,
+        purpose="swedish-cereal-laboratory-review",
+        reviewer_records=(laboratory_denial,),
     )
     assert not denied and why == {1: "review_decision_or_condition_refused"}
     lineage_denial = DecisionRecord(
@@ -231,6 +260,7 @@ def test_selected_depth_and_analysis_unit_are_source_bound() -> None:
         "swedish-repeat-dataset-review",
         "swedish-observed-site-profiles",
         "swedish-dating-control-lineage",
+        "swedish-cereal-laboratory-review",
     ],
 )
 def test_historical_chronology_uses_exact_roster_and_respects_denial(

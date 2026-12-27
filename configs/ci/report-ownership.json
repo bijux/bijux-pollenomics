@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2289,
-  "paths_sha256": "cee4369b37c7dcc0bb921f722d56bdee6a592e607c7b4b2aae45bbbe8f90ff50",
+  "path_count": 2290,
+  "paths_sha256": "841f93bbc1ffa29bb74eeca9666bf59cb518e55f48e609d56745adcc306759d9",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53465,6 +53465,16 @@
       "producer_paths": [],
       "producer_inputs": [],
       "verification": "Maintain this account against the source-qualified registered dating-control graph and retained conditional contrast. Reused source identifiers do not establish independent determinations, selected chronology or public-release permission."
+    },
+    {
+      "owner_id": "source-relations/neotoma/swedish-cereal-laboratory/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md"
+      ],
+      "producer_paths": [],
+      "producer_inputs": [],
+      "verification": "Maintain the source-qualified laboratory evidence account against separately assessed private source use. Distinguish source notes and conditional model witnesses from independent laboratory verification, taxonomy admission and public-release permission."
     }
   ]
 }
