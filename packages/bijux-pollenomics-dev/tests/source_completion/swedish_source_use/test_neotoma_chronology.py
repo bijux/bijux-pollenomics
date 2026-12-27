@@ -68,7 +68,7 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         def manifest(self) -> dict[str, str]:
             return {"source_snapshot_id": "sha256:" + "a" * 64}
 
-    public = encode({"status": "success", "data": [{"site": site()}]})
+    public = encode({"status": "success", "data": [{"site": site(12.0)}]})
 
     def receipt(body: bytes) -> bytes:
         return encode(
@@ -96,6 +96,20 @@ def test_public_chronology_matches_only_selected_fields_and_obeys_denial(
         cast(NeotomaEvidence, Evidence()), {1: (30,)}, **args
     )
     assert not refusals and set(results[1].value["sample_ages"]) == {"30"}
+    for value in (float("nan"), float("inf"), -float("inf")):
+        invalid = encode({"status": "success", "data": [{"site": site(value)}]})
+        invalid_pin = receipt(invalid)
+        refused, reasons = module.materialize_public_chronology(
+            cast(NeotomaEvidence, Evidence()),
+            {1: (30,)},
+            **{
+                **args,
+                "capture_receipt_bytes": invalid_pin,
+                "trusted_capture_sha256": hashlib.sha256(invalid_pin).hexdigest(),
+                "public_responses": {1: invalid},
+            },
+        )
+        assert not refused and reasons == {1: "public_or_retained_source_invalid"}
     assert "excluded-coordinates" not in str(results[1].value)
     assert {(a.request.data_class, a.request.use) for a in results[1].authorities} == {
         (kind, use)

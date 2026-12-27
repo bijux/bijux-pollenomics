@@ -8,6 +8,8 @@ import json
 from typing import Any, cast
 from xml.etree import ElementTree as ET
 
+from ...swedish_source_use.neotoma_json import native_json_text
+
 
 def svg_bytes(
     site: dict[str, Any], rows: list[dict[str, Any]], metadata: dict[str, Any]
@@ -153,7 +155,7 @@ def svg_bytes(
                         "fill": "none",
                     },
                 )
-            ET.SubElement(point, "title").text = json.dumps(
+            ET.SubElement(point, "title").text = native_json_text(
                 {
                     key: row.get(key)
                     for key in (
@@ -164,8 +166,7 @@ def svg_bytes(
                         "observation_status",
                         "reader_count_status",
                     )
-                },
-                sort_keys=True,
+                }
             )
         text(
             x0 + 35,

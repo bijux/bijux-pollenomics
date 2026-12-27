@@ -22,6 +22,7 @@ from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionVerifier,
 )
 
+from ..swedish_source_use.neotoma_json import native_json_text
 from ..swedish_source_use.purposes import OBSERVED_PROFILES
 from .access import capture_access
 from .denominators import dataset_constraints
@@ -248,10 +249,7 @@ def collect(
             int(row["dataset_id"].removeprefix("neotoma:dataset:"))
         )
         summary["source_sample_support"] = (
-            json.dumps(
-                metadata["samples"][key.removeprefix("neotoma:sample:")],
-                sort_keys=True,
-            )
+            native_json_text(metadata["samples"][key.removeprefix("neotoma:sample:")])
             if metadata is not None
             else None
         )

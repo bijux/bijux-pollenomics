@@ -29,6 +29,9 @@ from bijux_pollenomics_dev.source_completion.swedish_source_use import (
     historical_neotoma,
     neotoma_public,
 )
+from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_json import (
+    native_json_text,
+)
 
 
 def fixture(
@@ -36,14 +39,22 @@ def fixture(
     monkeypatch: pytest.MonkeyPatch,
     *,
     purpose: str = "swedish-count-balance",
+    retained_depth: object = 2.125,
+    public_depth: object = None,
+    retained_geometry: object = None,
+    public_geometry: object = None,
 ) -> tuple[NeotomaEvidence, CountAccess, bytes]:
     def encode(value: Any) -> bytes:
         return json.dumps(value, sort_keys=True).encode()
 
-    def site(identity: int) -> dict[str, Any]:
+    def site(identity: int, *, public: bool = False) -> dict[str, Any]:
         return {
             "siteid": identity,
-            "geography": {"coordinates": [60, 10]},
+            "geography": public_geometry
+            if public and public_geometry is not None
+            else retained_geometry
+            if retained_geometry is not None
+            else {"coordinates": [60, 10]},
             "collectionunit": {
                 "collectionunitid": identity,
                 "chronologies": [{"unsupported": "not returned"}],
@@ -58,7 +69,9 @@ def fixture(
                     "samples": [
                         {
                             "sampleid": identity * 10,
-                            "depth": 2.125,
+                            "depth": public_depth
+                            if public and public_depth is not None
+                            else retained_depth,
                             "ages": [100],
                             "datum": [{"value": 2.125, "units": "NISP"}],
                         }
@@ -89,7 +102,7 @@ def fixture(
             assert (self.raw_root / "part-001.json").read_bytes() == part
 
     public = {
-        1: encode({"status": "success", "data": [{"site": site(1)}]}),
+        1: encode({"status": "success", "data": [{"site": site(1, public=True)}]}),
         2: encode({"status": "success", "data": []}),
     }
     for identity, raw in public.items():
@@ -146,6 +159,73 @@ def fixture(
     return evidence, access, part
 
 
+def test_equivalent_native_depth_tokens_keep_public_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evidence, access, part = fixture(
+        tmp_path, monkeypatch, retained_depth=10, public_depth=10.0
+    )
+    public = (tmp_path / "1.json").read_bytes()
+    result = materialize_count_details(evidence, access, historical_records=tmp_path)
+    assert result.metadata[1].value["samples"]["10"]["depth"] == {
+        "present": True,
+        "value": Decimal("10.0"),
+    }
+    assert (tmp_path / "part-001.json").read_bytes() == part
+    assert (tmp_path / "1.json").read_bytes() == public
+    assert (
+        result.metadata[1].plan.sources[0].evidence_sha256 == sha256(public).hexdigest()
+    )
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_public_metadata_cannot_obtain_a_source_grant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: float
+) -> None:
+    _evidence, access, _part = fixture(tmp_path, monkeypatch, public_depth=value)
+    assert 1 not in access.permitted
+    assert access.refusals[1] == "public_or_retained_source_invalid"
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_retained_metadata_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: float
+) -> None:
+    with pytest.raises(ValueError, match="nonfinite|non-finite"):
+        fixture(tmp_path, monkeypatch, retained_depth=value)
+
+
+@pytest.mark.parametrize("string_geometry", [False, True])
+def test_exact_public_geography_keeps_authorized_latitude_support(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, string_geometry: bool
+) -> None:
+    geometry: Any = {
+        "type": "Point",
+        "crs": {"properties": {"name": "EPSG:4326"}},
+        "coordinates": [10, 60],
+    }
+    current: Any = {**geometry, "coordinates": [10.0, 60.0]}
+    if string_geometry:
+        geometry = current = json.dumps(current)
+    evidence, access, part = fixture(
+        tmp_path,
+        monkeypatch,
+        purpose="swedish-observed-site-profiles",
+        retained_geometry=geometry,
+        public_geometry=current,
+    )
+    result = materialize_count_details(evidence, access, historical_records=tmp_path)
+    assert result.qualifications[1]["latitude_band"] == {
+        "band": "[58,61) degrees north",
+        "reason": "whole_source_geometry",
+    }
+    assert result.metadata[1].value["samples"]["10"]["depth"]["value"] == Decimal(
+        "2.125"
+    )
+    assert (tmp_path / "part-001.json").read_bytes() == part
+    assert "geography" not in native_json_text(result.metadata[1].value)
+
+
 @pytest.mark.parametrize(
     "purpose",
     [
@@ -168,7 +248,7 @@ def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
     metadata = result.metadata[2].value
     assert metadata["samples"]["20"]["depth"] == {"present": True, "value": 2.125}
     assert metadata["samples"]["20"]["thickness"] == {"present": False, "value": None}
-    encoded = json.dumps(metadata)
+    encoded = native_json_text(metadata)
     assert (
         "coordinates" not in encoded
         and "ages" not in encoded
@@ -400,7 +480,7 @@ def test_profile_purpose_separately_authorizes_coarse_geography(
         ("exports", "internal"),
     }
     assert result.qualifications[1]["latitude_band"]["band"] == "unresolved"
-    assert "geography" not in json.dumps(result.metadata[1].value)
+    assert "geography" not in native_json_text(result.metadata[1].value)
 
 
 def test_coordinate_denial_does_not_suppress_depth_counts(

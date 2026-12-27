@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
-from decimal import Decimal
 from hashlib import sha256
-import json
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +33,7 @@ from ..swedish_source_use.historical_neotoma import (
     REVIEWED_DATACITE,
     assess_historical_license,
 )
+from ..swedish_source_use.neotoma_json import decode_neotoma_source
 from ..swedish_source_use.neotoma_public import (
     _POLICY_SHA256,
     _POLICY_URL,
@@ -190,11 +189,7 @@ def _materialize(
     )
 
     def compute(captured: Mapping[str, bytes]) -> Any:
-        body = (
-            json.loads(captured[source.native_key], parse_float=Decimal)
-            if data_class == "counts"
-            else json.loads(captured[source.native_key])
-        )
+        body = decode_neotoma_source(captured[source.native_key])
         if public_response:
             _dataset_response(captured[source.native_key], identity)
         site = (
@@ -260,7 +255,7 @@ def materialize_count_details(
     snapshot = manifest["source_snapshot_id"]
     manifest_path = evidence.raw_root / "manifest.json"
     manifest_bytes = read_regular_file(manifest_path, max_bytes=8 * 1024 * 1024)
-    raw_manifest = json.loads(manifest_bytes)
+    raw_manifest = decode_neotoma_source(manifest_bytes)
     permitted, refusals = dict(access.permitted), dict(access.refusals)
     metadata: dict[int, InternalResult] = {}
     qualifications: dict[int, dict[str, Any]] = {}
@@ -277,7 +272,7 @@ def materialize_count_details(
             raise ValueError(
                 "Native source part changed before licensed materialization"
             )
-        for row_index, entry in enumerate(json.loads(raw)["rows"]):
+        for row_index, entry in enumerate(decode_neotoma_source(raw)["rows"]):
             site = entry["site"]
             dataset = native_dataset(site)
             if not isinstance(dataset, dict) or dataset.get("datasetid") not in roster:
@@ -323,7 +318,7 @@ def materialize_count_details(
                     continue
                 qualification["count_status"] = "permitted"
                 qualification["license_basis"] = "current_public_correspondence"
-                current_body = json.loads(public[identity])
+                current_body = decode_neotoma_source(public[identity])
                 current_site = current_body["data"][0]["site"]
                 try:
                     same_metadata = _same_native_value(

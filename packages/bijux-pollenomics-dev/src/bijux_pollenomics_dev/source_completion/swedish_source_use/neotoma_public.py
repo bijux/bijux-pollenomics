@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from hashlib import sha256
-import json
+import math
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
@@ -29,6 +29,7 @@ from bijux_pollenomics.evidence.source_use.published_license import (
     PublishedLicenseGrant,
 )
 
+from .neotoma_json import decode_neotoma_source
 from .purposes import PRIVATE_COUNT_PURPOSES
 
 _POLICY_URL = "https://www.neotomadb.org/data/data-use-and-embargo-policy"
@@ -37,7 +38,7 @@ _PURPOSE = "swedish-observation-review"
 
 
 def _dataset_response(raw: bytes, identity: int) -> dict[str, Any]:
-    body = json.loads(raw, parse_float=Decimal)
+    body = decode_neotoma_source(raw)
     if not isinstance(body, dict):
         raise ValueError("Public response is not an object")
     data = body.get("data")
@@ -80,6 +81,10 @@ def _same_native_value(left: Any, right: Any) -> bool:
     """Compare exact JSON values without Boolean/integer aliasing."""
     if isinstance(left, bool) or isinstance(right, bool):
         return type(left) is bool and type(right) is bool and left is right
+    if any(
+        isinstance(value, float) and not math.isfinite(value) for value in (left, right)
+    ):
+        return False
     if isinstance(left, (int, Decimal)) or isinstance(right, (int, Decimal)):
         if not isinstance(left, (int, Decimal)) or not isinstance(
             right, (int, Decimal)
@@ -135,7 +140,7 @@ def materialize_public_observations(
         raise ValueError("Published Neotoma policy differs from the reviewed edition")
     if sha256(capture_receipt_bytes).hexdigest() != trusted_capture_sha256:
         raise ValueError("Public capture receipt differs from its trusted pin")
-    capture = json.loads(capture_receipt_bytes)
+    capture = decode_neotoma_source(capture_receipt_bytes)
     if capture.get("policy_sha256") != _POLICY_SHA256:
         raise ValueError("Public capture is bound to another policy")
     entries = capture.get("results")
@@ -167,7 +172,7 @@ def materialize_public_observations(
         raw = read_regular_file(evidence.raw_root / name, max_bytes=128 * 1024 * 1024)
         if sha256(raw).hexdigest() != digest:
             raise ValueError("Retained source part changed")
-        document = json.loads(raw, parse_float=Decimal)
+        document = decode_neotoma_source(raw)
         for row in document["rows"]:
             dataset = native_dataset(row["site"])
             if (

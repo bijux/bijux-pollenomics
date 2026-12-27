@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     SourceIdentity,
@@ -24,7 +26,11 @@ from bijux_pollenomics_dev.source_completion.repeat_datasets.methods import (
 
 
 def fixture(
-    tmp_path: Path, *, historical: bool = False, changed: bool = False
+    tmp_path: Path,
+    *,
+    historical: bool = False,
+    changed: bool = False,
+    invalid_number: float | None = None,
 ) -> tuple[Any, CountAccess]:
     """Create synthetic immutable custody and an evaluated metadata-only result."""
     site: dict[str, Any] = {
@@ -39,6 +45,8 @@ def fixture(
             "dataset": {"datasetid": 1, "samples": []},
         },
     }
+    if invalid_number is not None:
+        site["geography"] = {"coordinates": [invalid_number, 60]}
     raw = json.dumps({"rows": [{"site": site}]}).encode()
     (tmp_path / "part-001.json").write_bytes(raw)
     if changed:
@@ -130,3 +138,12 @@ def test_no_metadata_authority_does_not_expose_method_fields(tmp_path: Path) -> 
     assert collect_method_fields(evidence, access, {"neotoma:dataset:1"}) == {
         "neotoma:dataset:1": {"status": "metadata_not_granted"}
     }
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_method_projection_rejects_nonfinite_captured_json(
+    tmp_path: Path, value: float
+) -> None:
+    evidence, access = fixture(tmp_path, invalid_number=value)
+    with pytest.raises(ValueError, match="non-finite"):
+        collect_method_fields(evidence, access, {"neotoma:dataset:1"})

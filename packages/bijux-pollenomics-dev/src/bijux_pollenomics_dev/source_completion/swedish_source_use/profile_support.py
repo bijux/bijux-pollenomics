@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
-import json
+from decimal import Decimal
 import math
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.source_ownership.native_dataset import (
     native_dataset,
 )
+
+from .neotoma_json import decode_neotoma_source
+
+
+def _finite_coordinate(value: object) -> bool:
+    if type(value) is int:
+        return True
+    if type(value) is Decimal:
+        return value.is_finite()
+    return type(value) is float and math.isfinite(value)
 
 
 def extend_sample_support(
@@ -37,7 +47,7 @@ def latitude_band(site: dict[str, Any]) -> dict[str, str]:
     if source is None:
         return unavailable
     try:
-        geo = json.loads(source) if isinstance(source, str) else source
+        geo = decode_neotoma_source(source) if isinstance(source, str) else source
         if not isinstance(geo, dict):
             raise ValueError
         crs = geo.get("crs", {}).get("properties", {}).get("name")
@@ -53,22 +63,19 @@ def latitude_band(site: dict[str, Any]) -> dict[str, str]:
         if not points or any(
             not isinstance(point, list)
             or len(point) != 2
-            or any(
-                type(value) not in (int, float) or not math.isfinite(value)
-                for value in point
-            )
+            or any(not _finite_coordinate(value) for value in point)
             or not -180 <= point[0] <= 180
             or not -90 <= point[1] <= 90
             for point in points
         ):
             raise ValueError
 
-        def band(latitude: float) -> str:
+        def band(latitude: int | float | Decimal) -> str:
             if latitude < 55:
                 return "south of 55 degrees north"
             if latitude >= 67:
                 return "at or north of 67 degrees north"
-            lower = 55 + math.floor((latitude - 55) / 3) * 3
+            lower = next(edge for edge in (55, 58, 61, 64) if latitude < edge + 3)
             return f"[{lower},{lower + 3}) degrees north"
 
         bands = {band(point[1]) for point in points}

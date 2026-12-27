@@ -3,15 +3,31 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import csv
+from decimal import Decimal
+from io import StringIO
 import json
 from typing import Any
+from xml.etree import ElementTree as ET
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.pollen_count_balance.products import (
+    csv_bytes,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.endpoint_products import (
+    event_strips_svg,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.profiles import (
     build_profiles,
     measurement_status,
     sample_support,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.render import (
+    svg_bytes,
+)
+from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_json import (
+    native_json_text,
 )
 from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import (
     OBSERVED_PROFILES,
@@ -114,6 +130,44 @@ def test_all_sites_and_samples_survive_missing_age_depth_and_channel() -> None:
     assert gaps["SE"]["sites_with_numeric_pollen_depth_panel"] == 1
     assert gaps["UNASSIGNED"]["sites_with_qualified_depth"] == 0
     assert "not_an_approved_chronology_criterion" in gaps["SE"]["criterion"]
+
+
+def test_exact_depth_survives_support_csv_and_both_svg_tooltips() -> None:
+    raw = counts()
+    depth = Decimal("0.100000000000000000001")
+    raw["samples"][0]["source_sample_support"] = native_json_text(
+        {"depth": {"present": True, "value": depth}, "source_sample_ordinal": 0}
+    )
+    product = build_profiles(raw)
+    assert product["samples"][0]["depth"] == depth
+    assert isinstance(product["samples"][0]["depth"], Decimal)
+    rows = list(csv.DictReader(StringIO(csv_bytes(product["samples"]).decode())))
+    assert rows[0]["depth"] == str(depth)
+    site = product["sites"][0]
+    observations = [
+        row for row in product["observations"] if row["site_id"] == site["site_id"]
+    ]
+    displays = (
+        svg_bytes(site, observations, {}),
+        event_strips_svg(
+            site,
+            [
+                {
+                    **row,
+                    "historical_status": "reported_positive",
+                    "positive_observation_ids": [],
+                }
+                for row in observations
+            ],
+            {},
+        ),
+    )
+    for display in displays:
+        titles = ET.fromstring(display).findall(".//{*}circle/{*}title")
+        assert any(
+            json.loads(title.text or "{}", parse_float=Decimal).get("depth") == depth
+            for title in titles
+        )
 
 
 def test_zero_is_observed_but_missing_middle_is_unknown() -> None:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from decimal import Decimal, InvalidOperation
-import json
 from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.chronology.quality import (
@@ -15,6 +14,7 @@ from bijux_pollenomics.collection.sources.neotoma.chronology.source_support impo
     _unit_contradiction,
 )
 
+from ...swedish_source_use.neotoma_json import decode_neotoma_source
 from ...swedish_source_use.purposes import OBSERVED_PROFILES
 
 OWNER_FIELDS = (
@@ -34,7 +34,7 @@ CLASS_REASONS = {
 def sample_support(sample: dict[str, Any]) -> dict[str, Any]:
     """Use the documented provider cm contract, refusing explicit contradictions."""
     source = sample.get("source_sample_support")
-    fields = json.loads(source) if isinstance(source, str) else None
+    fields = decode_neotoma_source(source) if isinstance(source, str) else None
     empty = {"depth": None, "depth_unit": None, "source_sample_ordinal": None}
     if sample["source_use_status"] != "permitted":
         return {**empty, "depth_status": "source_count_use_refused"}
@@ -56,7 +56,13 @@ def sample_support(sample: dict[str, Any]) -> dict[str, Any]:
             "source_sample_ordinal": ordinal,
             "depth_status": "explicit_depth_unit_contradiction",
         }
-    depth, reason = _number(payload.get("depth"), "source_depth")
+    native_depth = payload.get("depth")
+    depth: int | float | Decimal | None
+    reason: str | None
+    if isinstance(native_depth, Decimal) and native_depth.is_finite():
+        depth, reason = native_depth, None
+    else:
+        depth, reason = _number(native_depth, "source_depth")
     if reason:
         return {**empty, "source_sample_ordinal": ordinal, "depth_status": reason}
     return {
