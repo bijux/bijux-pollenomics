@@ -349,6 +349,7 @@ def publish(repository: Path, destination: Path) -> None:
                 or getattr(function, "__module__", None) != __name__
                 or Path(function.__code__.co_filename).resolve()
                 != Path(__file__).resolve()
+                or function.__code__ is not code_objects[id(function)]
             ):
                 raise ValueError("Publication callable has a foreign owner")
         if (

@@ -222,3 +222,36 @@ def test_replaced_callable_code_before_receipt_refuses(tmp_path, monkeypatch):
             publish(Path.cwd(), tmp_path / "changed-code")
     finally:
         records.workbook_sequences.__code__ = original_code
+
+
+def test_replaced_own_helper_code_with_same_filename_refuses(tmp_path, monkeypatch):
+    from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
+    from bijux_pollenomics_dev.landscape_history.landclim.contributors import (
+        publication,
+    )
+
+    original_writer = OwnedTreeWriter.write_bytes
+    original_code = publication._figure.__code__
+    namespace = {}
+    exec(
+        compile(
+            "def replacement(rows):\n    return b'changed'\n",
+            original_code.co_filename,
+            "exec",
+        ),
+        namespace,
+    )
+
+    def substitute(writer, name, data):
+        if name == "source-strips.svg":
+            publication._figure.__code__ = namespace["replacement"].__code__
+        return original_writer(writer, name, data)
+
+    monkeypatch.setattr(OwnedTreeWriter, "write_bytes", substitute)
+    try:
+        with pytest.raises(
+            ValueError, match="Publication callable has a foreign owner"
+        ):
+            publish(Path.cwd(), tmp_path / "changed-own-code")
+    finally:
+        publication._figure.__code__ = original_code
