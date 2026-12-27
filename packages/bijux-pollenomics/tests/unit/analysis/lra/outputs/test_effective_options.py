@@ -396,3 +396,22 @@ def test_draw_resource_limit_is_explicit_and_strictly_refused(
     )
     with pytest.raises(LRARefusal, match="unavailable"):
         read_lra_product(product.directory, require_consistent_love_draw_means=True)
+
+
+def test_series_reader_classifies_malformed_run_identity_map(tmp_path: Path) -> None:
+    payload = request_fixture(tmp_path, "series")
+    product = run_lra_request(
+        payload, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    root = product.directory
+    scientific_path = root / "scientific_manifest.json"
+    scientific = json.loads(scientific_path.read_bytes())
+    scientific["parameters"]["run_manifest_sha256"] = []
+    scientific_path.write_text(json.dumps(scientific) + "\n")
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["scientific_identity"]["engine_scientific_manifest"] = scientific
+    manifest_path.write_text(json.dumps(manifest) + "\n")
+    _reseal(root)
+    with pytest.raises(LRARefusal, match="series manifest"):
+        read_lra_product(root)
