@@ -13,6 +13,7 @@ from ..engine.labels import normalized_engine_enum
 from ..inputs.numeric_identity import finite_binary64
 from .love_draws import LoveDrawMeanAssessment, assess_love_draw_means
 from .love_execution_contract import validate_love_execution
+from .reveals_execution_contract import validate_reveals_child
 
 
 def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
@@ -641,6 +642,8 @@ def validate_numerical_tables(
         ):
             raise ValueError("Unsupported saved numerical result contract")
         if kind == "reveals":
+            if operation in {"lra", "series"}:
+                validate_reveals_child(root, payload, _json)
             _regional(root, payload, stage_coordinates)
         else:
             if payload["configuration"]["love"].get(

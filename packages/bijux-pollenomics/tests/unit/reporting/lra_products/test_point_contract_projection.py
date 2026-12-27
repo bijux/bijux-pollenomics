@@ -146,3 +146,29 @@ def test_report_can_require_native_source_correspondence(tmp_path: Path) -> None
             native_source_input_root=source,
         )
     assert not (tmp_path / "refused-source-report").exists()
+
+
+def test_paired_report_refuses_reidentified_regional_geometry(tmp_path: Path) -> None:
+    from bijux_pollenomics.analysis.lra.api import run_lra_request
+    from tests.unit.analysis.lra.support import request_fixture
+
+    request = request_fixture(tmp_path, "lra")
+    product = run_lra_request(
+        request, input_root=tmp_path, destination=tmp_path / "product"
+    )
+    _render(
+        tmp_path,
+        product.directory,
+        geometry_fixture(product.directory, request),
+        name="valid",
+    )
+    request["regional"]["basin"]["diameter_m"] = 600
+    _reseal(product.directory, request)
+    with pytest.raises(LRAPresentationRefusal, match="REVEALS execution"):
+        _render(
+            tmp_path,
+            product.directory,
+            geometry_fixture(product.directory, request),
+            name="refused",
+        )
+    assert not (tmp_path / "refused").exists()
