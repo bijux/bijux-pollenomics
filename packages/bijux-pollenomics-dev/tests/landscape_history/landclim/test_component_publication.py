@@ -72,6 +72,17 @@ def test_publication_reconciles_table_figure_and_source(tmp_path: Path) -> None:
                 )
         finally:
             current_receipt.write_bytes(original)
+    altered = json.loads(original)
+    assert type(altered["windows_bp"]["younger"][0]) is int
+    altered["windows_bp"]["younger"][0] = False
+    try:
+        current_receipt.write_text(json.dumps(altered))
+        with pytest.raises(AssertionError):
+            assert_current_classification_receipt(
+                current_receipt, retained_receipt, root
+            )
+    finally:
+        current_receipt.write_bytes(original)
     with (destination / "component-change.csv").open("ab") as stream:
         stream.write(b"\n")
     with pytest.raises(ValueError, match="differs from its receipt"):

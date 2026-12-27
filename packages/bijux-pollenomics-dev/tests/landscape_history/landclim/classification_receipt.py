@@ -38,4 +38,7 @@ def assert_current_classification_receipt(
             "bd45b52598a94ff11a6dd12f7d25dbde7347a575a1a6d46bf6ca867e378f4dd7"
         )
         expected[field]["classification"] = current
-    assert json.loads(generated.read_bytes()) == expected
+    actual = json.dumps(
+        json.loads(generated.read_bytes()), sort_keys=True, allow_nan=False
+    )
+    assert actual == json.dumps(expected, sort_keys=True, allow_nan=False)
