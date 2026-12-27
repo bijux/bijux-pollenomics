@@ -308,9 +308,7 @@ def test_foreign_wrapper_before_initial_capture_refuses(
 
     assert not foreign.__module__.startswith("bijux_pollenomics")
     monkeypatch.setattr(computation, name, foreign)
-    with pytest.raises(
-        ValueError, match="Required direct callable has a foreign binding"
-    ):
+    with pytest.raises(ValueError, match="Source-declared"):
         publication.publish_report(tmp_path / "refused", repository=ROOT)
     assert not (tmp_path / "refused").exists()
 
@@ -322,6 +320,23 @@ def test_foreign_writer_class_before_initial_capture_refuses(
         pass
 
     monkeypatch.setattr(publication, "OwnedTreeWriter", ForeignWriter)
-    with pytest.raises(ValueError, match="Required direct class has a foreign binding"):
+    with pytest.raises(ValueError, match="Source-declared"):
+        publication.publish_report(tmp_path / "refused", repository=ROOT)
+    assert not (tmp_path / "refused").exists()
+
+
+@pytest.mark.parametrize("name", ["_lov_arrays", "_prepare_inputs"])
+def test_internal_foreign_helper_before_initial_capture_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    from bijux_pollenomics_lra.reconstruction import analytical
+
+    original = getattr(analytical, name)
+
+    def foreign(*args: Any, **kwargs: Any) -> Any:
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(analytical, name, foreign)
+    with pytest.raises(ValueError, match="Source-declared"):
         publication.publish_report(tmp_path / "refused", repository=ROOT)
     assert not (tmp_path / "refused").exists()

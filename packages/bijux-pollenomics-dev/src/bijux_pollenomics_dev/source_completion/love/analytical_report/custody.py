@@ -4,14 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
-import importlib
 from importlib import metadata
 import os
 from pathlib import Path
 import platform
 import stat
-import sys
-from types import CodeType, FunctionType, ModuleType
 from typing import Any
 
 import bijux_pollenomics_lra
@@ -84,179 +81,6 @@ def _inventory(root: Path) -> dict[str, str]:
     return result
 
 
-def _codes(code: CodeType) -> dict[str, CodeType]:
-    """Index source-defined code bodies without executing their module."""
-    result = {code.co_qualname: code}
-    for value in code.co_consts:
-        if isinstance(value, CodeType):
-            result.update(_codes(value))
-    return result
-
-
-def _bindings(modules: tuple[ModuleType, ...]) -> tuple[tuple[str, str, int, int], ...]:
-    """Check loaded function aliases against their defining source code.
-
-    This is an in-process binding canary, not Python process attestation or an
-    authentication of arbitrary native libraries or mutable interpreter state.
-    """
-    result = []
-    compiled: dict[str, dict[str, CodeType]] = {}
-    for module in modules:
-        functions: list[tuple[str, object]] = list(vars(module).items())
-        for name, candidate in tuple(functions):
-            if isinstance(candidate, type) and candidate.__module__.startswith(
-                (ENGINE_PREFIX, __package__, "bijux_pollenomics.core")
-            ):
-                for attribute, member in vars(candidate).items():
-                    if hasattr(candidate, "__dataclass_fields__") and attribute in {
-                        "__init__",
-                        "__repr__",
-                        "__eq__",
-                        "__hash__",
-                        "__setattr__",
-                        "__delattr__",
-                    }:
-                        continue
-                    if isinstance(member, (staticmethod, classmethod)):
-                        member = member.__func__
-                    functions.append((name + "." + attribute, member))
-        for name, value in functions:
-            if not isinstance(value, FunctionType) or not value.__module__.startswith(
-                (ENGINE_PREFIX, __package__, "bijux_pollenomics.core")
-            ):
-                continue
-            source = value.__code__.co_filename
-            if source.startswith("<"):
-                raise ValueError("Executed helper has no source-defined body")
-            if source not in compiled:
-                compiled[source] = _codes(
-                    compile(
-                        runtime_bytes(Path(source)),
-                        source,
-                        "exec",
-                        dont_inherit=True,
-                        optimize=sys.flags.optimize,
-                    )
-                )
-            if compiled[source].get(value.__code__.co_qualname) != value.__code__:
-                raise ValueError(
-                    "Executed helper differs from its source definition: "
-                    + module.__name__
-                    + "."
-                    + name
-                )
-            owner = sys.modules.get(value.__module__)
-            if owner is None or value.__globals__ is not vars(owner):
-                raise ValueError(
-                    "Executed helper globals differ from their module: "
-                    + module.__name__
-                    + "."
-                    + name
-                )
-            result.append((module.__name__, name, id(value), id(value.__code__)))
-    return tuple(sorted(result))
-
-
-def _required_bindings() -> None:
-    """Require the direct numerical, decoding and publication aliases to be owned.
-
-    A foreign wrapper must not disappear from the inventory merely because its
-    defining module is outside the qualified Python boundary.
-    """
-    aliases = (
-        ("computation", "LOVEr", ENGINE_PREFIX + ".reconstruction.analytical", "LOVEr"),
-        ("computation", "_decode", ENGINE_PREFIX + ".resources.examples", "_decode"),
-        ("computation", "runtime_bytes", __package__ + ".custody", "runtime_bytes"),
-        ("publication", "read_report", __package__ + ".reading", "read_report"),
-        (
-            "publication",
-            "publish_new_output_tree",
-            "bijux_pollenomics.core.owned_tree",
-            "publish_new_output_tree",
-        ),
-        (
-            "reading",
-            "read_regular_file",
-            "bijux_pollenomics.core.filesystem.regular_inputs",
-            "read_regular_file",
-        ),
-        (
-            "reading",
-            "validate_regular_namespace",
-            "bijux_pollenomics.core.filesystem.namespaces",
-            "validate_regular_namespace",
-        ),
-    )
-    for consumer, name, owner_name, owner_attribute in aliases:
-        consumer_module = importlib.import_module(__package__ + "." + consumer)
-        owner = importlib.import_module(owner_name)
-        value = getattr(consumer_module, name)
-        if (
-            value is not getattr(owner, owner_attribute)
-            or not isinstance(value, FunctionType)
-            or value.__module__ != owner_name
-            or value.__name__ != owner_attribute
-            or value.__globals__ is not vars(owner)
-            or Path(value.__code__.co_filename).absolute()
-            != Path(str(owner.__file__)).absolute()
-        ):
-            raise ValueError(
-                "Required direct callable has a foreign binding: "
-                + consumer
-                + "."
-                + name
-            )
-
-    classes = (
-        ("publication", "DirectoryAnchor", "bijux_pollenomics.core.filesystem.anchors"),
-        (
-            "publication",
-            "OwnedTreeWriter",
-            "bijux_pollenomics.core.filesystem.owned_writes",
-        ),
-        ("publication", "ExecutionCapture", __package__ + ".custody"),
-    )
-    for consumer, name, owner_name in classes:
-        consumer_module = importlib.import_module(__package__ + "." + consumer)
-        owner = importlib.import_module(owner_name)
-        value = getattr(consumer_module, name)
-        if (
-            value is not getattr(owner, name)
-            or not isinstance(value, type)
-            or value.__module__ != owner_name
-        ):
-            raise ValueError(
-                "Required direct class has a foreign binding: " + consumer + "." + name
-            )
-
-
-def _modules() -> tuple[ModuleType, ...]:
-    """Select the qualified engine, report and publication Python boundary."""
-    names = [
-        name
-        for name in sys.modules
-        if name
-        in (
-            ENGINE_PREFIX,
-            __package__,
-            "bijux_pollenomics.core.owned_tree",
-            "bijux_pollenomics.core.filesystem",
-        )
-        or name.startswith(
-            (
-                ENGINE_PREFIX + ".",
-                __package__ + ".",
-                "bijux_pollenomics.core.filesystem.",
-            )
-        )
-    ]
-    return tuple(
-        sys.modules[name]
-        for name in sorted(names)
-        if isinstance(sys.modules[name], ModuleType)
-    )
-
-
 @dataclass(frozen=True)
 class ExecutionCapture:
     """An actual engine root and immutable source-byte/binding snapshot."""
@@ -270,10 +94,9 @@ class ExecutionCapture:
     @classmethod
     def capture(cls, repository: Path | None) -> ExecutionCapture:
         """Refuse a declared checkout that is not the executed engine origin."""
-        # Import all direct producer/reader helpers before sealing the boundary.
-        for suffix in ("computation", "publication", "reading"):
-            importlib.import_module(__package__ + "." + suffix)
-        _required_bindings()
+        from .bindings import capture_bindings, source_modules
+
+        modules = source_modules()
         filename = bijux_pollenomics_lra.__file__
         if filename is None:
             raise ValueError("Installed LRA package origin is unavailable")
@@ -293,7 +116,7 @@ class ExecutionCapture:
                 for name, digest in _inventory(producer).items()
             }
         )
-        for module in _modules():
+        for module in modules:
             module_filename = getattr(module, "__file__", None)
             if module_filename is None:
                 raise ValueError("Executed module origin is unavailable")
@@ -324,7 +147,7 @@ class ExecutionCapture:
             repository,
             tuple(sorted(files.items())),
             tuple(sorted(runtime.items())),
-            _bindings(_modules()),
+            capture_bindings(modules),
         )
 
     def check(self) -> None:
@@ -349,5 +172,5 @@ class ExecutionCapture:
                 if name.startswith("producer/")
             },
             "runtime_versions": dict(self.runtime),
-            "binding_scope": "required direct aliases and source-defined owned function canaries; not whole-process attestation",
+            "binding_scope": "source-declared owned helper closure and canonical import aliases; not whole-process attestation",
         }
