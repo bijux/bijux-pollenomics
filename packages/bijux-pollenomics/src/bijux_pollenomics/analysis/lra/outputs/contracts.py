@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from ..engine.labels import normalized_engine_enum
+from .love_execution_contract import validate_love_execution
 
 
 def request_metadata(payload: dict[str, Any]) -> dict[str, Any]:
@@ -135,33 +136,6 @@ def _json(path: Path) -> Any:
     value = json.loads(path.read_bytes(), object_pairs_hook=object_pairs)
     json.dumps(value, allow_nan=False)
     return value
-
-
-def _run_identity(path: Path) -> dict[str, Any]:
-    """Read the engine's timestamp-free scientific manifest view."""
-    value = _json(path)
-    if not isinstance(value, dict):
-        raise ValueError("Saved run manifest is invalid")
-    value.pop("generated_at_utc", None)
-    return value
-
-
-def _run_digest(identity: dict[str, Any]) -> str:
-    encoded = json.dumps(
-        identity,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-        allow_nan=False,
-    ).encode()
-    return hashlib.sha256(encoded).hexdigest()
-
-
-def _run_parameters(identity: dict[str, Any]) -> dict[str, Any]:
-    parameters = identity.get("parameters")
-    if not isinstance(parameters, dict):
-        raise ValueError("Saved run parameters are invalid")
-    return parameters
 
 
 def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> None:
@@ -617,42 +591,12 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
         raise ValueError("Unsupported saved numerical operation")
     for root, kind, stage_coordinates in stages:
         contract = _json(root / "result_contract.json")
-        if kind == "love" and (directory / "scientific_manifest.json").is_file():
-            local_identity = _run_identity(root / "run_manifest.json")
-            outer = _json(directory / "scientific_manifest.json")
-            if not isinstance(outer, dict):
-                raise ValueError("Saved scientific manifest is invalid")
-            if operation == "love":
-                if local_identity != outer:
-                    raise ValueError(
-                        "Saved LOVE run identity differs from scientific manifest"
-                    )
-            else:
-                parent_identity = _run_identity(root.parent / "run_manifest.json")
-                if _run_parameters(parent_identity).get(
-                    "local_child_manifest_sha256"
-                ) != _run_digest(local_identity):
-                    raise ValueError(
-                        "Saved LOVE child identity differs from paired manifest"
-                    )
-                if operation == "lra" and parent_identity != outer:
-                    raise ValueError(
-                        "Saved paired run identity differs from scientific manifest"
-                    )
-                if operation == "series" and _run_parameters(outer).get(
-                    "run_manifest_sha256", {}
-                ).get(series_keys[root.parent]) != _run_digest(parent_identity):
-                    raise ValueError(
-                        "Saved paired run identity differs from series manifest"
-                    )
-        run_parameters = (
-            _run_parameters(_run_identity(root / "run_manifest.json"))
-            if kind == "love"
-            else {}
-        )
         witnessed = (
-            run_parameters.get("effective_options_contract")
-            == "love-effective-options.v1"
+            validate_love_execution(
+                directory, root, contract, payload, series_keys, _json
+            )
+            if kind == "love" and isinstance(contract, dict)
+            else False
         )
         primary = "reconstruction.csv" if kind == "reveals" else "cover_mean.csv"
         units = {
@@ -681,54 +625,6 @@ def validate_numerical_tables(directory: Path, payload: dict[str, Any]) -> None:
         if kind == "reveals":
             _regional(root, payload, stage_coordinates)
         else:
-            if witnessed:
-                love = payload["configuration"]["love"]
-                method = normalized_engine_enum(love.get("method", "analytical"))
-                kernel_default = (
-                    "gpm neutral"
-                    if payload["schema_version"] == "lra-regional-draw-love-request.v1"
-                    else "lsm unstable"
-                )
-                kernel = normalized_engine_enum(
-                    love.get("distance_weighting", kernel_default)
-                )
-                expected = {
-                    "schema_version": "love-effective-options.v1",
-                    "method": method,
-                    "max_ring": int(love["max_ring"]),
-                    "distance_weighting": kernel,
-                    "analytical_cover_policy": love.get(
-                        "analytical_cover_policy", "clip-and-renormalize"
-                    )
-                    if method == "analytical"
-                    else None,
-                    "optimized_output_policy": love.get(
-                        "optimized_output_policy", "source-compatible-v1"
-                    )
-                    if method == "optimized"
-                    else None,
-                }
-                actual = contract.get("effective_options")
-                if (
-                    not isinstance(actual, dict)
-                    or type(actual.get("max_ring")) is not int
-                    or type(run_parameters.get("max_ring")) is not int
-                    or actual != expected
-                    or any(
-                        run_parameters.get(key) != expected[key]
-                        for key in (
-                            "method",
-                            "max_ring",
-                            "distance_weighting",
-                            "analytical_cover_policy"
-                            if method == "analytical"
-                            else "optimized_output_policy",
-                        )
-                    )
-                ):
-                    raise ValueError(
-                        "Saved LOVE effective options differ from execution or request"
-                    )
             if payload["configuration"]["love"].get(
                 "ring_identity_profile"
             ) == "ordered-ring-id-v1" and (
