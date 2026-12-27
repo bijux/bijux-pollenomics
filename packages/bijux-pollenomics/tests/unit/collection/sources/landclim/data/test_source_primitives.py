@@ -1,6 +1,8 @@
 """LandClim source values retain direction, missingness and finite numbers."""
 
 from collections.abc import Callable
+from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -48,3 +50,28 @@ def test_missing_numeric_values_and_observed_zero_remain_distinct() -> None:
     assert parse_int("No data") is None
     assert parse_float("0") == 0.0
     assert parse_int("0") == 0
+
+
+def test_nonfinite_value_is_refused_by_time_window_value_reader() -> None:
+    from bijux_pollenomics.collection.sources.landclim.time_windows.values import (
+        _numeric_values,
+    )
+
+    assert _numeric_values(["taxon"], ["0"], start_index=0) == {"taxon": 0.0}
+    with pytest.raises(ValueError, match="finite"):
+        _numeric_values(["taxon"], ["NaN"], start_index=0)
+
+
+def test_nonfinite_coordinate_is_refused_by_landclim_grid(tmp_path: Path) -> None:
+    from bijux_pollenomics.collection.sources.landclim.grid import (
+        merge_landclim_ii_grid_features,
+    )
+
+    archive = tmp_path / "grid.zip"
+    with ZipFile(archive, "w") as output:
+        output.writestr(
+            "LANDCLIMII.RV.means.JUN2021/TW1.RV.estimates.jun21.csv",
+            "lonDD,latDD,LCGRID_ID\nInfinity,59,grid1\n",
+        )
+    with pytest.raises(ValueError, match="finite"):
+        merge_landclim_ii_grid_features({}, archive, {}, (-180, -90, 180, 90), {})
