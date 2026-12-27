@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
+from decimal import MAX_EMAX, MIN_EMIN, Context, Decimal, localcontext
 import math
 from typing import Any
 
@@ -23,6 +24,23 @@ class HorizonBinding:
     evidence_reference: str
 
 
+def _aligned_depth(depth: int | float, offset: int | float) -> tuple[int | float, str]:
+    """Add represented decimals exactly, independently of ambient context."""
+    left, right = Decimal(str(depth)), Decimal(str(offset))
+    exponent = min(int(left.as_tuple().exponent), int(right.as_tuple().exponent))
+    precision = max(1, max(left.adjusted(), right.adjusted()) - exponent + 2)
+    with localcontext(Context(prec=precision, Emax=MAX_EMAX, Emin=MIN_EMIN)):
+        exact = left + right
+    try:
+        numeric = float(exact)
+        finite = math.isfinite(numeric)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError("A finite source depth is required for a combined axis")
+    return numeric, str(exact)
+
+
 def splice_horizons(
     records: dict[str, DatasetRecords], bindings: tuple[HorizonBinding, ...]
 ) -> dict[str, Any]:
@@ -31,6 +49,9 @@ def splice_horizons(
     Callers must qualify the original-core mapping and offsets independently.
     This function verifies their represented consistency, leaves measurement
     disagreements unresolved and never selects a chronology or fills a hiatus.
+    The aligned decimal token is authoritative; its numeric presentation is a
+    float. Tokens describe admitted values, not original JSON lexemes that may
+    already have been rounded when parsed.
     """
     expected = {
         (dataset, sample)
@@ -78,21 +99,23 @@ def splice_horizons(
                 "Horizon mapping contradicts an explicit source depth unit"
             )
         depth = reported_depth(record.samples[row.sample_id])
-        if depth is None or not math.isfinite(depth + offset):
+        if depth is None:
             raise ValueError("A finite source depth is required for a combined axis")
+        numeric, decimal = _aligned_depth(depth, offset)
         groups[(row.physical_core_id, row.physical_horizon_id)].append(
             {
                 "dataset_id": row.dataset_id,
                 "sample_id": row.sample_id,
                 "source_depth": depth,
                 "depth_offset": offset,
-                "aligned_depth": depth + offset,
+                "aligned_depth": numeric,
+                "aligned_depth_decimal": decimal,
                 "evidence_reference": row.evidence_reference,
             }
         )
     horizons = []
     for (core, horizon), members in sorted(groups.items()):
-        if len({member["aligned_depth"] for member in members}) != 1:
+        if len({Decimal(member["aligned_depth_decimal"]) for member in members}) != 1:
             raise ValueError(
                 "One declared physical horizon has conflicting aligned depths"
             )
@@ -105,6 +128,7 @@ def splice_horizons(
                 "physical_core_id": core,
                 "physical_horizon_id": horizon,
                 "aligned_depth": members[0]["aligned_depth"],
+                "aligned_depth_decimal": members[0]["aligned_depth_decimal"],
                 "source_depth_unit": next(iter(units)),
                 "members": members,
                 "supported_layer_contribution": 1,

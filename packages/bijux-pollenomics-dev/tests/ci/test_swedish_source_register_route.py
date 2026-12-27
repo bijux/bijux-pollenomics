@@ -132,7 +132,12 @@ def test_repeat_dataset_route_triggers_and_runs_behavioral_controls() -> None:
     workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
     paths = workflow["on"]["pull_request"]["paths"]
     tests = "packages/bijux-pollenomics-dev/tests/source_completion/repeat_datasets"
-    for changed in (f"{tests}/test_delivery.py", f"{tests}/test_comparisons.py"):
+    for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/repeat_datasets/core_splices.py",
+        f"{tests}/test_delivery.py",
+        f"{tests}/test_comparisons.py",
+        f"{tests}/test_core_splices.py",
+    ):
         assert any(fnmatchcase(changed, pattern) for pattern in paths)
     command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
     controls = [
