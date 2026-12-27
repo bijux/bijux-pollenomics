@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2355](https://github.com/bijux/bijux-pollenomics/pull/2355) — independent latitude-band authority
+
+- Address [#2322](https://github.com/bijux/bijux-pollenomics/issues/2322) by assessing independently qualified coordinates when metadata correspondence fails, while withholding rejected metadata.
+- Retain whole-geometry checks, explicit coordinate refusals, exact source custody and separate count, metadata and coordinate permissions.
+
 ### [#2354](https://github.com/bijux/bijux-pollenomics/pull/2354) — LandClim coordinate and source-value qualification
 
 - Address [#2326](https://github.com/bijux/bijux-pollenomics/issues/2326) by preserving signed coordinate conventions, supporting fractional seconds and refusing malformed or nonfinite source values with contextual diagnostics.
