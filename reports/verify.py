@@ -657,10 +657,15 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
     )
 
     accounts = set()
+    failures: list[tuple[str, Exception]] = []
     for directory in (root / "reports/science", root / "docs/report"):
-        for path in directory.rglob("*.md"):
-            raw = path.read_bytes()
+        for path in sorted(directory.rglob("*.md")):
             relative = path.relative_to(root).as_posix()
+            try:
+                raw = path.read_bytes()
+            except OSError as error:
+                failures.append((f"Scientific account {relative}: {error}", error))
+                continue
             has_limits = b"scientific-verification-and-limits:" in raw
             if has_limits or (
                 directory == root / "reports/science"
@@ -669,19 +674,31 @@ def verify_scientific_accounts(root: Path) -> tuple[int, int]:
                 try:
                     validate_embedded_report(raw)
                 except ValueError as error:
-                    raise ValueError(
-                        f"Scientific account {relative}: {error}"
-                    ) from error
+                    failures.append((f"Scientific account {relative}: {error}", error))
+                    continue
                 accounts.add(relative)
-    routes = load_routes()
-    for relative, route in routes.items():
-        raw = (root / relative).read_bytes()
-        if route.qualification is None or raw != render_publication_route(
-            root, raw, route, portal=False
-        ):
-            raise ValueError(f"Scientific route is absent or unqualified: {relative}")
-        if any(account.report_path not in accounts for account in route.accounts):
-            raise ValueError(f"Scientific route account is missing: {relative}")
+    try:
+        routes = load_routes()
+    except (OSError, ValueError, KeyError) as error:
+        failures.append((f"Scientific route inventory: {error}", error))
+        routes = {}
+    for relative, route in sorted(routes.items()):
+        try:
+            raw = (root / relative).read_bytes()
+            if route.qualification is None or raw != render_publication_route(
+                root, raw, route, portal=False
+            ):
+                raise ValueError(
+                    f"Scientific route is absent or unqualified: {relative}"
+                )
+            if any(account.report_path not in accounts for account in route.accounts):
+                raise ValueError(f"Scientific route account is missing: {relative}")
+        except (OSError, ValueError) as error:
+            failures.append((str(error), error))
+    if failures:
+        raise ValueError("\n".join(message for message, _ in failures)) from failures[
+            0
+        ][1]
     return len(accounts), len(routes)
 
 

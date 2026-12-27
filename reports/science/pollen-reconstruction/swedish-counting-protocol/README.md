@@ -21,3 +21,31 @@ python -m bijux_pollenomics_dev.source_completion.neotoma.counting_protocols.rev
 The new output directory must not exist. `dataset-protocols.csv` and `sample-protocol-status.csv` preserve the source inventory and unresolved dispositions. `controlled-stopping-rules.csv`, `detection.svg` and `estimator-bias.svg` record the declared synthetic comparison, including conditional versus unconditional expected counting effort. `receipt.json` identifies the source snapshot, input and output hashes, per-source use decisions, generating command and producer identities. Source values are not authorized for public redistribution by this private review.
 
 The original counting sheets, supplementary scan scopes and compatible matched cereal endpoint cohort remain necessary for an empirical comparison. Unknown or unreported cereal observations are not measured zeroes. The source-accounting denominator constraints are owned by the [pollen count balance](../../../../docs/report/source-relations/neotoma/swedish-count-balance/README.md); candidate count totals are not an authenticated investigator pollen sum.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The private source inventory and declared stopping-rule models distinguish reported protocols from controlled hypothetical counting outcomes.
+
+**Unsupported claim.** The assumed 200-grain back-calculation is not observed counting effort, an original pollen sum or a cereal detection limit.
+
+**Actual verification performed.** The review retains source owners and use decisions and compares fixed-count, fixed-area and adaptive controls under their stated model.
+
+**Remaining input or review.** Counting sheets, supplementary scan scopes and a compatible endpoint cohort are unverified. Resolver: source and protocol reviewers. Reopen when: source-specific counting and reporting evidence is matched.
+
+**Cause category.** data|protocol|comparability
+
+**Consequence.** Unreported cereal counts cannot be treated as zero or used to claim a matched empirical detection comparison.
+
+**Precise next acceptance route.** Bind original protocols, scan scopes and denominator evidence to native samples and a compatible cohort.
+
+**Negative or refused result.** The matched Swedish cereal endpoint comparison remains withheld, and the literature protocols are not assigned to native samples.
+
+**Matched denominator.** The retained inventory contains 106 datasets and 5,926 samples, including unassigned-country records; model controls use their explicitly stated counting rules.
+
+Retained evidence: [pollen count balance](../../../../docs/report/source-relations/neotoma/swedish-count-balance/README.md), [counting-protocol producer](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/counting_protocols/review.py).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

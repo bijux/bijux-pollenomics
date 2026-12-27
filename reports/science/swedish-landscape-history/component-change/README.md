@@ -129,3 +129,31 @@ and qualified material scientific uncertainty remain unavailable to this audit.
 That refusal is explicit in the machine record. The eight-cell strict rounding
 record and the 44-row physical-feasibility inventory retain their different
 stated domains; neither substitutes for these missing scientific quantities.
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The stated component changes describe represented LandClim II modeled cells on the declared matched whole-cell support.
+
+**Unsupported claim.** They are not Swedish land-intersection estimates, measured local land conversion, causal attribution or a validated empirical classifier.
+
+**Actual verification performed.** The retained source and calculation receipt, component table and precision records check represented values and stated rounding feasibility.
+
+**Remaining input or review.** Upstream numerical error, scientific uncertainty and matched independent observational reference remain unquantified. Resolver: source and scientific reviewers. Reopen when: matched observations and an adopted evaluation protocol are qualified.
+
+**Cause category.** uncertainty|data|comparability
+
+**Consequence.** Six displayed decimal places or a physically feasible rounding witness do not establish ecological accuracy or a national direction.
+
+**Precise next acceptance route.** Qualify matched spatial and temporal support, reference observations and scientific uncertainty before evaluating stronger claims.
+
+**Negative or refused result.** The empirical LandClim/OpenLand/KK10 classifier remains unverified; unavailable component rows remain unavailable.
+
+**Matched denominator.** The component table has 44 rows, 41 available and three without source support; the highlighted southern change uses eight fixed-recent cells.
+
+Retained evidence: [component table](component-change.csv), [calculation receipt](receipt.json), [precision inventory](precision-inventory.json).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

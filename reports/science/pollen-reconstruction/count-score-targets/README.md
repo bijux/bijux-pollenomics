@@ -34,3 +34,31 @@ From the repository root, the consumer prints the result without altering retain
 python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.count_score_targets > artifacts/pollen-count-score-targets.json
 cmp artifacts/pollen-count-score-targets.json reports/science/pollen-reconstruction/count-score-targets/report.json
 ```
+
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The finite-law and fixed-graph calculations characterize the stated count-fraction scoring targets and represented alternatives.
+
+**Unsupported claim.** The controls do not establish a biological observation law, an independently validated prediction or a qualified chronology.
+
+**Actual verification performed.** The retained result records source identities, exact rational minima and feasible shared-path witnesses; the finite integer-scale median claim has a Lean checker.
+
+**Remaining input or review.** Independent observations, a qualified chronology and a justified loss and observation law remain necessary. Resolver: source and statistical reviewers. Reopen when: matched evidence and assumptions are qualified.
+
+**Cause category.** data|model assumptions|comparability
+
+**Consequence.** These development scores and mathematical controls cannot establish empirical accuracy or source-decoder correctness.
+
+**Precise next acceptance route.** Declare the observation law and objective, qualify chronology and compare frozen predictions with independent matched data.
+
+**Negative or refused result.** Positive observations with zero predicted probability have infinite literal multinomial loss; no unannounced smoothing is inferred.
+
+**Matched denominator.** The retained evaluation has 39 site–bin targets from three lakes and a 16-label closed subcomposition; the shared-path calculation covers four selected bins.
+
+Retained evidence: [source-bound result](report.json), [evaluation cohort](../../../../docs/report/pollen-reconstruction/swedish-direct-pollen/cohort.csv).
+
+This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
+
+<!-- scientific-verification-and-limits:end -->

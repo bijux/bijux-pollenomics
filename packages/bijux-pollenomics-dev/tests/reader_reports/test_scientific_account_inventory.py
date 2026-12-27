@@ -79,6 +79,76 @@ def test_malformed_limits_on_notice_are_not_ignored(
         verifier().verify_scientific_accounts(tmp_path)
 
 
+def test_census_reports_every_invalid_page_in_one_pass(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_accounts,
+    )
+    from bijux_pollenomics_dev.reader_reports.scientific_limits import (
+        FIELDS,
+        render_report,
+    )
+
+    monkeypatch.setattr(scientific_accounts, "load_routes", dict)
+    claim = {key: "declared value" for _, key in FIELDS}
+    claim.update(
+        report_path="reports/science/valid.md",
+        resolver_role="source owner",
+        reopening_trigger="source reviewed",
+        retained_evidence_paths="reports/science/evidence.json",
+    )
+    valid = render_report(b"# Report\n", claim)
+    cases = {
+        "reports/science/a-absent.md": b"# An unlisted scientific page\n",
+        "reports/science/b-duplicate.md": valid + valid,
+        "reports/science/c-empty.md": valid.replace(
+            b"**Matched denominator.** declared value", b"**Matched denominator.** "
+        ),
+        "reports/science/d-nonterminal.md": valid + b"Unowned prose\n",
+        "docs/report/e-marked.md": valid.replace(
+            b"**Supported claim.**", b"**Unowned claim.**"
+        ),
+    }
+    for relative, raw in cases.items():
+        page = tmp_path / relative
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_bytes(raw)
+    for relative in verifier().SOFTWARE_NOTICE_PAGES:
+        page = tmp_path / relative
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text("# Software notice\n")
+    with pytest.raises(ValueError) as caught:
+        verifier().verify_scientific_accounts(tmp_path)
+    messages = str(caught.value).splitlines()
+    assert len(messages) == len(cases)
+    assert all(
+        sum(relative in message for message in messages) == 1 for relative in cases
+    )
+    assert all("notices/README.md" not in message for message in messages)
+    assert isinstance(caught.value.__cause__, ValueError)
+
+
+def test_census_keeps_page_failures_when_route_inventory_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_accounts,
+    )
+
+    def broken_routes() -> None:
+        raise ValueError("route inventory unavailable")
+
+    monkeypatch.setattr(scientific_accounts, "load_routes", broken_routes)
+    page = tmp_path / "reports/science/unlisted.md"
+    page.parent.mkdir(parents=True)
+    page.write_text("# Missing limits\n")
+    with pytest.raises(ValueError) as caught:
+        verifier().verify_scientific_accounts(tmp_path)
+    assert "reports/science/unlisted.md" in str(caught.value)
+    assert "route inventory unavailable" in str(caught.value)
+
+
 def test_current_source_lock_inventories_are_sorted_and_disjoint() -> None:
     import json
 

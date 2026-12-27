@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2347](https://github.com/bijux/bijux-pollenomics/pull/2347) — complete scientific-limit census
+
+- Address [#2312](https://github.com/bijux/bijux-pollenomics/issues/2312) with complete account-error collection and source-specific verification and limits for the affected scientific readers.
+- Preserve authored report content and scientific scope; retain the separately reported portal-registration failure under its existing issue.
+
 ### [#2346](https://github.com/bijux/bijux-pollenomics/pull/2346) — Neotoma age-claim validation order
 
 - Address [#2319](https://github.com/bijux/bijux-pollenomics/issues/2319) by validating interval order, point validity and containment before assigning the negative-age refusal.
