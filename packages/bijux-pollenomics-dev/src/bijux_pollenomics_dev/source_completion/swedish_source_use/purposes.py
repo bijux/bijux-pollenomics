@@ -1,5 +1,6 @@
 """Reviewed private source uses; none authorizes public release or cover."""
 
+CEREAL_OBSERVABILITY = "swedish-cereal-observability-review"
 OBSERVED_PROFILES = "swedish-observed-site-profiles"
 DATING_CONTROL_LINEAGE = "swedish-dating-control-lineage"
 LABORATORY_EVIDENCE = "swedish-cereal-laboratory-review"
@@ -11,6 +12,7 @@ NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
         LABORATORY_EVIDENCE,
+        CEREAL_OBSERVABILITY,
         OBSERVED_PROFILES,
         TEMPORAL_POOLING,
     }

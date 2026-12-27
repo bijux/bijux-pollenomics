@@ -541,6 +541,7 @@ def test_exact_public_geography_keeps_authorized_latitude_support(
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
         "swedish-cereal-laboratory-review",
+        "swedish-cereal-observability-review",
     ],
 )
 def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
@@ -596,6 +597,7 @@ def test_historical_licence_returns_scoped_counts_and_whitelisted_metadata(
         "swedish-count-balance",
         "swedish-counting-protocol-review",
         "swedish-cereal-laboratory-review",
+        "swedish-cereal-observability-review",
     ],
 )
 def test_historical_reviewer_denial_precedes_count_extraction(
@@ -651,6 +653,7 @@ def test_whitelist_preserves_missing_null_and_exact_owner(
         "swedish-count-balance",
         "swedish-observed-site-profiles",
         "swedish-cereal-laboratory-review",
+        "swedish-cereal-observability-review",
     ],
 )
 @pytest.mark.parametrize("use", ["analysis", "derivative"])
@@ -688,7 +691,12 @@ def test_historical_route_never_overrides_an_existing_decision_refusal(
 
 
 @pytest.mark.parametrize(
-    "purpose", ["swedish-count-balance", "swedish-cereal-laboratory-review"]
+    "purpose",
+    [
+        "swedish-count-balance",
+        "swedish-cereal-laboratory-review",
+        "swedish-cereal-observability-review",
+    ],
 )
 def test_metadata_denial_preserves_independently_permitted_observed_counts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
@@ -939,3 +947,37 @@ def test_metadata_failure_keeps_independent_coordinate_assessment(
         }
     assert (tmp_path / "part-001.json").read_bytes() == part
     assert (tmp_path / "1.json").read_bytes() == current
+
+
+def test_observability_is_a_fresh_count_and_selected_metadata_use_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import (
+        CEREAL_OBSERVABILITY,
+        CURRENT_CHRONOLOGY_PURPOSES,
+    )
+
+    evidence, access, _part = fixture(
+        tmp_path, monkeypatch, purpose=CEREAL_OBSERVABILITY
+    )
+    result = materialize_count_details(evidence, access, historical_records=tmp_path)
+    assert set(result.permitted) == set(result.metadata) == {1, 2}
+    assert CEREAL_OBSERVABILITY not in CURRENT_CHRONOLOGY_PURPOSES
+    receipt = result.receipt()
+    assert receipt["purpose"] == CEREAL_OBSERVABILITY
+    authorities = [
+        item for group in receipt["permitted"].values() for item in group["authorities"]
+    ] + [item for group in receipt["metadata_authorities"].values() for item in group]
+    assert authorities
+    for item in authorities:
+        request = item["request"]
+        assert request["purpose"] == CEREAL_OBSERVABILITY
+        assert request["data_class"] in {"counts", "metadata", "exports"}
+        assert request["use"] in {"analysis", "internal", "derivative"}
+    for metadata in result.metadata.values():
+        assert "geography" not in metadata.value
+        assert all(
+            "ages" not in sample for sample in metadata.value["samples"].values()
+        )
+    with pytest.raises(ValueError, match="fresh current public"):
+        materialize_count_details(evidence, result, historical_records=tmp_path)
