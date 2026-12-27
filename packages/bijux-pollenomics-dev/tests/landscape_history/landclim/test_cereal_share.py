@@ -29,6 +29,29 @@ def test_zero_denominator_is_excluded_and_never_imputed() -> None:
     assert summarize([(1.0, 0.0, 0.0)])["ratio_of_weighted_covers_percent"] is None
 
 
+def test_no_source_rows_preserve_missing_estimands_and_zero_accounted_area() -> None:
+    assert summarize([]) == {
+        "positive_denominator_area_km2": 0.0,
+        "zero_denominator_area_km2": 0.0,
+        "ratio_of_weighted_covers_percent": None,
+        "weighted_mean_cell_ratio_percent": None,
+    }
+
+
+def test_actual_public_mean_ingress_refuses_boolean_before_float_conversion() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+        _numbers,
+        load_cells,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    cell = next(cell for cell in load_cells(root) if cell.status == "eligible")
+    current: dict[str, object] = dict(cell.estimates)
+    current["AL"] = False
+    with pytest.raises(ValueError, match="Published values must be numeric"):
+        _numbers(current)
+
+
 @pytest.mark.parametrize(
     "area,open_land,cereal,expected",
     [(1e308, 1.0, 1.0, 100.0), (5e-324, 0.5, 0.25, 50.0)],

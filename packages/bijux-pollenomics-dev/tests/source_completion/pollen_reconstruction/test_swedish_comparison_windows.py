@@ -1,6 +1,9 @@
 """Reject malformed age identities before conditional scenario reconciliation."""
 
-from typing import cast
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -95,3 +98,46 @@ def test_protocol_ingress_refuses_invalid_edge_before_float_conversion(
     }
     with pytest.raises(ValueError, match="calendar BP windows"):
         validate_protocol(protocol)
+
+
+def test_retained_conditional_comparisons_reproduce_without_model_reexecution() -> None:
+    """Recompare saved conditional panels, independently of malformed controls."""
+    root = Path(__file__).resolve().parents[5]
+    path = (
+        root
+        / "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/report.json"
+    )
+    raw = path.read_bytes()
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "580fc3271b85a3c67eb325db4bd4a57ce96d614b81d225c9dc62da5d880d2dcc"
+    )
+    retained = json.loads(raw)
+    cases: dict[tuple[str, str], dict[str, Any]] = {}
+    for case in retained["cases"]:
+        rows = []
+        for row in case["results"]:
+            baseline = next(
+                profile
+                for profile in row["numerical_profiles"]
+                if profile["transport_profile"] == "metadata_radius_wind_3"
+            )
+            rows.append(
+                {
+                    **{k: v for k, v in row.items() if k != "numerical_profiles"},
+                    **baseline,
+                }
+            )
+        cases[case["core"], case["scenario"]] = {**case, "results": rows}
+    windows = 0
+    for saved in retained["adjacent_profile_comparisons"]:
+        actual = compare_cases(
+            cases[saved["core"], saved["left"]],
+            cases[saved["core"], saved["right"]],
+        )
+        assert actual == saved
+        windows += len(cast(list[object], actual["windows"]))
+    assert len(cases) == 16
+    assert len(retained["adjacent_profile_comparisons"]) == 8
+    assert windows == 158
+    assert path.read_bytes() == raw
