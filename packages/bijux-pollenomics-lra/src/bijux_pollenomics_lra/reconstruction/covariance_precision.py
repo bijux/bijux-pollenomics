@@ -218,7 +218,7 @@ def validate_block(block: PropagatedBlock) -> None:
         with np.errstate(
             over="ignore", under="ignore", divide="ignore", invalid="ignore"
         ):
-            relative = local_error / local_scale
+            relative = _up(local_error / local_scale)
         if (
             not np.isfinite(local_scale).all()
             or np.any(local_scale <= 0)

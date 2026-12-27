@@ -156,6 +156,23 @@ def test_zero_row_requires_its_own_supported_component_scale() -> None:
     validate_block(PropagatedBlock(zero, zero, zero))
 
 
+def test_zero_row_support_ratio_rounds_outward_at_cutoff() -> None:
+    scale = 1.3129580136568944
+    error = 1.3129580136568944e-10
+    assert Fraction.from_float(error) / Fraction.from_float(
+        scale
+    ) > Fraction.from_float(1e-10)
+    with pytest.raises(ValidationError, match="zero-row precision"):
+        validate_block(
+            PropagatedBlock(
+                np.array([[-error / 2]]),
+                np.array([[error]]),
+                np.zeros((1, 1)),
+                np.array([[scale]]),
+            )
+        )
+
+
 def test_strict_numpy_error_state_is_preserved() -> None:
     j = np.array([[0.03, 0.02], [0.02, -0.04]])
     c = np.diag([0.0, 1e-310])
