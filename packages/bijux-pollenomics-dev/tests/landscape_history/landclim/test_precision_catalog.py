@@ -1,13 +1,145 @@
 """Detect source and membership drift in the bounded precision catalog."""
 
 from collections.abc import Iterator
+from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import sys
 
 import pytest
 
 from bijux_pollenomics_dev.landscape_history.landclim import precision_catalog
+
+
+@pytest.mark.parametrize("mutation", ("new_link", "target_edit", "removed_link"))
+def test_cli_rejects_stale_catalog_for_reader_changes(
+    tmp_path: Path, mutation: str
+) -> None:
+    """Exercise the maintained module CLI against tracked reader mutations."""
+    root = Path(__file__).resolve().parents[5]
+    catalog = Path("reports/science/swedish-landscape-results/precision-inventory.json")
+    original = json.loads((root / catalog).read_bytes())
+    for prefix in (
+        "packages/bijux-pollenomics-dev/src",
+        "packages/bijux-pollenomics/src",
+    ):
+        shutil.copytree(root / prefix, tmp_path / prefix)
+    for relative in (*original["source_sha256"], str(catalog)):
+        source = root / relative
+        destination = tmp_path / relative
+        if destination.exists():
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+
+    # This ordinary tracked reader is not covered until the parent links to it.
+    extra = Path("docs/report/precision-contract-example/README.md")
+    (tmp_path / extra).parent.mkdir(parents=True)
+    (tmp_path / extra).write_text("# Unreviewed source account\n")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "add", "--", "docs/report", "reports/science"],
+        check=True,
+    )
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join(
+        str(tmp_path / path)
+        for path in (
+            "packages/bijux-pollenomics-dev/src",
+            "packages/bijux-pollenomics/src",
+        )
+    )
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    def invoke(output: Path, *, verify: bool) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "bijux_pollenomics_dev.landscape_history.landclim.precision_catalog",
+                "--repository",
+                str(tmp_path),
+                "--output",
+                str(output),
+                *(["--verify"] if verify else []),
+            ],
+            env=env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    retained = tmp_path / catalog
+    initial = invoke(retained, verify=True)
+    assert initial.returncode == 0, initial.stderr
+    pollen = tmp_path / precision_catalog.POLLEN_INDEX
+    body = pollen.read_text()
+    link = "[Swedish depositional context inventory](swedish-depositional-context/README.md)"
+    assert body.count(link) == 1
+    target = (
+        tmp_path
+        / "docs/report/pollen-reconstruction/swedish-depositional-context/README.md"
+    )
+    if mutation == "new_link":
+        pollen.write_text(
+            body.replace(
+                link,
+                link
+                + "\n\n[Unreviewed account](../precision-contract-example/README.md)",
+            )
+        )
+    elif mutation == "target_edit":
+        target.write_text(target.read_text() + "\nA source account changed.\n")
+    else:
+        pollen.write_text(body.replace(link, "Swedish depositional context inventory"))
+    stale = invoke(retained, verify=True)
+    assert stale.returncode != 0
+    assert "Retained precision catalog differs from sources" in stale.stderr
+    reviewed = tmp_path / "artifacts/reviewed-precision-inventory.json"
+    generated = invoke(reviewed, verify=False)
+    assert generated.returncode == 0, generated.stderr
+    account = json.loads(reviewed.read_bytes())
+    assert not account["coverage"]["uncovered_pollen_parent_targets"]
+    assert (
+        account["source_sha256"][str(precision_catalog.INDEX)]
+        == original["source_sha256"][str(precision_catalog.INDEX)]
+    )
+    parent_path = str(precision_catalog.POLLEN_INDEX)
+    target_path = target.relative_to(tmp_path).as_posix()
+    if mutation == "target_edit":
+        assert (
+            account["source_sha256"][parent_path]
+            == original["source_sha256"][parent_path]
+        )
+        assert (
+            account["source_sha256"][target_path]
+            != original["source_sha256"][target_path]
+        )
+    else:
+        assert (
+            account["source_sha256"][parent_path]
+            != original["source_sha256"][parent_path]
+        )
+        expected_delta = 1 if mutation == "new_link" else -1
+        assert (
+            account["coverage"]["pollen_parent_targets"]
+            == original["coverage"]["pollen_parent_targets"] + expected_delta
+        )
+    if mutation == "new_link":
+        added = next(
+            row
+            for row in account["additional_candidates"]
+            if row["entrypoint"] == str(extra)
+        )
+        assert added["result_class"] is None
+        assert added["membership"] == "maintained_pollen_reader_link"
+    shutil.copyfile(reviewed, retained)
+    verified = invoke(retained, verify=True)
+    assert verified.returncode == 0, verified.stderr
 
 
 def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
@@ -31,6 +163,10 @@ def test_catalog_replays_index_and_retains_unreviewed_entries() -> None:
         precision_catalog.EVIDENCE_INDEX
     )
     assert not result["coverage"]["uncovered_pollen_parent_targets"]
+    for parent in (precision_catalog.INDEX, precision_catalog.POLLEN_INDEX):
+        assert str(parent) in result["source_sha256"]
+    for relative, digest in result["source_sha256"].items():
+        assert sha256((root / relative).read_bytes()).hexdigest() == digest
     for row in result["additional_candidates"] + result["indexed_evidence_accounts"]:
         assert all(field in row for field in precision_catalog.COMPONENT_FIELDS)
         assert row["total_scientific_error_interval"] is None
