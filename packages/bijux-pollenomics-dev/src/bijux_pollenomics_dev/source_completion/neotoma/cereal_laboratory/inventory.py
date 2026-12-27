@@ -219,7 +219,7 @@ def build_inventory(
                 "interpretation": "one_source_row_not_total_cereal_count_or_identification_validation",
                 "identification_comparison": "withheld_identification_and_reference_material_unestablished_in_assessed_projection",
                 "preservation_comparison": "withheld_preservation_metadata_not_assessed",
-                "chronology_comparison": "withheld_no_chronology_authority_in_this_transaction",
+                "chronology_comparison": "not_assessed_in_count_inventory",
             }
         )
     return {

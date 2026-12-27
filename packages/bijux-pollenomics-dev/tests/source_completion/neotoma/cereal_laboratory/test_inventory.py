@@ -83,10 +83,7 @@ def test_source_lead_and_analyst_do_not_establish_lab_or_chronology() -> None:
     )
     lead = result["single_grain_source_leads"][0]
     assert lead["observation_id"] == "neotoma:observation:5"
-    assert (
-        lead["chronology_comparison"]
-        == "withheld_no_chronology_authority_in_this_transaction"
-    )
+    assert lead["chronology_comparison"] == "not_assessed_in_count_inventory"
     assert lead["identification_comparison"].startswith("withheld_")
 
 
