@@ -25,7 +25,7 @@ from ...swedish_source_use.neotoma_chronology import (
     materialize_public_chronology,
     materialize_selected_chronology,
 )
-from ...swedish_source_use.purposes import OBSERVED_PROFILES
+from ...swedish_source_use.purposes import LABORATORY_EVIDENCE, OBSERVED_PROFILES
 
 
 class _SourceArguments(TypedDict):
@@ -51,6 +51,7 @@ def collect_profile_inputs(
     trusted_capture_sha256: str,
     public_responses: Path,
     historical_records: Path | None = None,
+    purpose: str = OBSERVED_PROFILES,
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
@@ -59,7 +60,11 @@ def collect_profile_inputs(
 
     No caller-supplied count result or serialized permission receipt is accepted.
     A new count denial is applied before counts or ages enter this computation.
+    Each supported purpose receives a separate count and chronology assessment;
+    neither authorizes public release or selects a scientific chronology.
     """
+    if purpose not in {OBSERVED_PROFILES, LABORATORY_EVIDENCE}:
+        raise ValueError("Unsupported joined chronology purpose")
     records = tuple(reviewer_records)
     context = dict(reviewer_context or {})
     counts = collect(
@@ -76,7 +81,7 @@ def collect_profile_inputs(
         reviewer_records=records,
         reviewer_context=context,
         verify_reviewer=verify_reviewer,
-        purpose=OBSERVED_PROFILES,
+        purpose=purpose,
     )
     ages = _capture_source_ages(
         counts,
@@ -87,6 +92,7 @@ def collect_profile_inputs(
         trusted_capture_sha256=trusted_capture_sha256,
         public_responses=public_responses,
         historical_records=historical_records,
+        purpose=purpose,
         reviewer_records=records,
         reviewer_context=context,
         verify_reviewer=verify_reviewer,
@@ -104,6 +110,7 @@ def _capture_source_ages(
     trusted_capture_sha256: str,
     public_responses: Path,
     historical_records: Path | None,
+    purpose: str = OBSERVED_PROFILES,
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
@@ -113,7 +120,9 @@ def _capture_source_ages(
     A refused age source remains unavailable for endpoint inference while its
     separately permitted native-depth counts remain visible.
     """
-    if counts["source_use"]["purpose"] != OBSERVED_PROFILES:
+    if purpose not in {OBSERVED_PROFILES, LABORATORY_EVIDENCE}:
+        raise ValueError("Unsupported joined chronology purpose")
+    if counts["source_use"]["purpose"] != purpose:
         raise ValueError("Observed counts have a different source-use purpose")
     evidence = read_neotoma_evidence(raw_root, normalized_root)
     if (
@@ -160,7 +169,7 @@ def _capture_source_ages(
         "capture_receipt_bytes": values[capture_receipt],
         "trusted_capture_sha256": trusted_capture_sha256,
         "public_responses": public,
-        "purpose": OBSERVED_PROFILES,
+        "purpose": purpose,
         "reviewer_records": reviewer_records,
         "reviewer_context": reviewer_context,
         "verify_reviewer": verify_reviewer,
@@ -194,7 +203,7 @@ def _capture_source_ages(
     for identity, result in granted.items():
         name = f"neotoma:dataset:{identity}"
         count_plan = counts["source_use"]["permitted"][name]["plan"]
-        if result.plan.purpose != OBSERVED_PROFILES or tuple(
+        if result.plan.purpose != purpose or tuple(
             asdict(source) for source in result.plan.sources
         ) != tuple(count_plan["sources"]):
             raise ValueError(

@@ -21,6 +21,7 @@ HISTORICAL_CHRONOLOGY_PURPOSES = frozenset(
         "swedish-chronology-review",
         "swedish-repeat-dataset-review",
         DATING_CONTROL_LINEAGE,
+        LABORATORY_EVIDENCE,
         OBSERVED_PROFILES,
     }
 )
