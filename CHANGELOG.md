@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2336](https://github.com/bijux/bijux-pollenomics/pull/2336) — release-evidence lineage traversal
+
+- Address [#1909](https://github.com/bijux/bijux-pollenomics/issues/1909) with bounded iterative lineage reachability and cycle detection for release-evidence graphs.
+- Preserve source-role and refusal semantics for shared ancestors, deep chains and cyclic inputs.
+
 ### [#2316](https://github.com/bijux/bijux-pollenomics/pull/2316) — Swedish local-operator comparison
 
 - Address [#2184](https://github.com/bijux/bijux-pollenomics/issues/2184) with a private source-authorized local inversion, independently coded rational controls and a pinned upstream R equation replay.
