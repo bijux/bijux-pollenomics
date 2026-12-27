@@ -39,16 +39,36 @@ CLASSES = {
     "reports/science/swedish-landscape-history/component-change/README.md": "modeled component changes",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "regional operator comparison",
     "reports/science/swedish-landscape-history/turnover/README.md": "modeled cover turnover",
+    "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md": "native-depth observed pollen and conditional historical endpoint accounting",
 }
 PATTERN = re.compile(r"^- \[([^]]+)\]\(([^)]+)\)")
 
 
 POLLEN_INDEX = Path("docs/report/pollen-reconstruction/README.md")
 EVIDENCE_INDEX = {
+    "docs/report/source-relations/neotoma/swedish-source-register/README.md": "bounded registered source frame and unresolved physical identities",
+    "docs/report/source-relations/neotoma/swedish-source-use/README.md": "source-specific private use and release limitations",
+    "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "source and publication grid membership evidence",
+    "docs/report/pollen-reconstruction/swedish-depositional-context/README.md": "source depositional labels without receptor-model admission",
+    "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "source observation counts without an admitted terrestrial denominator",
+    "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md": "source age and collection-date support evidence",
+    "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "source notes and conditional laboratory-evidence witnesses",
+    "docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md": "dating-control provenance without assumed independence",
+    "docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md": "conditional private numerical comparison without field validation",
+    "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "synthetic pooling comparison and unassessed source windows",
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "source ancestry and independent-validation boundary evidence",
     "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "conditional counting-protocol evidence",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "chronology source-gap and conditional recovery evidence",
+}
+OBSERVED_PROFILE = (
+    "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md"
+)
+OBSERVED_PROFILE_LIMITS = {
+    "precision_review": "documented_account_limits_only",
+    "sampling_uncertainty": "not estimated; native record counts and logical completion bounds are not independent sampling probabilities",
+    "scientific_uncertainty": "terrestrial denominator, reviewed cereal/open-land classes, approved chronologies and calendar recurrence remain unestablished",
+    "model_scenarios": "unreviewed pinned historical lookup and source-point windows remain separate from depth evidence",
 }
 COMPONENT_FIELDS = (
     "rounding",
@@ -499,6 +519,8 @@ def build(repository: Path) -> dict[str, Any]:
         elif relative in ACCOUNT_LIMITS:
             entry.update(ACCOUNT_LIMITS[relative])
             entry["precision_review"] = "documented_account_limits_only"
+        elif relative == OBSERVED_PROFILE:
+            entry.update(OBSERVED_PROFILE_LIMITS)
         _qualify_result(root, entry, sources)
         entries.append(entry)
     if seen != set(CLASSES) | set(EVIDENCE_INDEX):
@@ -548,13 +570,10 @@ def build(repository: Path) -> dict[str, Any]:
         if path in ADDITIONAL_LIMITS:
             entry.update(ADDITIONAL_LIMITS[path])
             entry["precision_review"] = "documented_account_limits_only"
-        if path.endswith("/swedish-observed-site-profiles/README.md"):
-            entry.update(
-                result_class="native-depth observed pollen and conditional historical endpoint accounting",
-                precision_review="documented_account_limits_only",
-                sampling_uncertainty="not estimated; native record counts and logical completion bounds are not independent sampling probabilities",
-                scientific_uncertainty="terrestrial denominator, reviewed cereal/open-land classes, approved chronologies and calendar recurrence remain unestablished",
-                model_scenarios="unreviewed pinned historical lookup and source-point windows remain separate from depth evidence",
+        if path == OBSERVED_PROFILE:
+            entry.update(OBSERVED_PROFILE_LIMITS)
+            entry["result_class"] = (
+                "native-depth observed pollen and conditional historical endpoint accounting"
             )
         if entry["result_class"] is not None:
             _qualify_result(root, entry, sources)
