@@ -294,3 +294,19 @@ def test_site_plate_route_requires_vector_runtime_and_browser_controls() -> None
     assert config["project"]["optional-dependencies"]["site-plates"] == [
         "pypdf>=7.2,<8"
     ]
+
+
+def test_grid_contributor_route_executes_source_and_publication_controls() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    prefix = "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_contributor"
+    for name in ("s.py", "_publication.py"):
+        assert any(fnmatchcase(prefix + name, pattern) for pattern in paths)
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    controls = [
+        line
+        for line in command.splitlines()
+        if "python -m pytest" in line and prefix + "*.py" in line
+    ]
+    assert len(controls) == 1
+    assert "--basetemp=artifacts/grid-contributor-tests" in controls[0]
