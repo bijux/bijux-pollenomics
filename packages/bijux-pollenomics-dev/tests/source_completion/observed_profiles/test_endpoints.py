@@ -21,6 +21,9 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_prof
     classify_occurrences,
     read_policy,
 )
+from bijux_pollenomics_dev.source_completion.swedish_recent_ages.claims import (
+    classify_claim,
+)
 
 from .test_profiles import counts
 
@@ -90,6 +93,78 @@ def test_exact_sample_age_join_rejects_ancient_dataset_level_support() -> None:
     assert (
         product["pairs"][0]["younger"]["detection_state"]
         == "no_reported_direct_channel_unknown_not_zero"
+    )
+
+
+@pytest.mark.parametrize("point_present", [True, False])
+def test_bound_only_interval_remains_comparable_without_a_point_window(
+    point_present: bool,
+) -> None:
+    raw = frame()
+    sample = raw["samples"][0]
+    unit = sample["collection_unit_id"].rsplit(":", 1)[1]
+    native: dict[str, Any] = {
+        "agetype": "Calibrated radiocarbon years BP",
+        "chronologyid": 9,
+        "ageyounger": 100,
+        "ageolder": 200,
+    }
+    if point_present:
+        native["age"] = None
+    native_before = deepcopy(native)
+    assert source_window(native) is None
+    assert native == native_before
+    bound = build_age_claim(
+        native,
+        occurrence=1,
+        sample_id=sample["sample_id"],
+        dataset_id=sample["dataset_id"],
+        collection_unit_id=sample["collection_unit_id"],
+        site_id=sample["site_id"],
+        country_code=sample["country_code"],
+        default_source_id=None,
+        chronology_ids_by_source={"9": f"neotoma:chronology:{unit}:9"},
+        source_snapshot_id="source",
+        build_id="build",
+        orphans=[],
+    )
+    assert bound["comparability_status"] == "comparable"
+    assert classify_claim(bound) == "unresolved_source_interval"
+    other = raw["samples"][2]
+    result = review_endpoints(
+        raw,
+        raw["observations"],
+        {sample["sample_id"]: [bound], other["sample_id"]: [claim(other, 170)]},
+        {},
+    )
+    row = next(
+        r for r in result["source_age_rows"] if r["sample_id"] == sample["sample_id"]
+    )
+    assert row["window"] is None
+    assert row["status"] == "unavailable_or_outside_source_point_window"
+    assert row["source_age"] == native_before
+    assert ("age" in row["source_age"]) is point_present
+    assert not any(
+        r["sample_id"] == sample["sample_id"] for r in result["window_witnesses"]
+    )
+    assert any(
+        r["sample_id"] == other["sample_id"] and r["window"] == 1
+        for r in result["window_witnesses"]
+    )
+
+
+@pytest.mark.parametrize("point", [True, False, "150", float("nan"), float("inf")])
+def test_invalid_point_never_supplies_a_source_window(point: object) -> None:
+    assert (
+        source_window(
+            {
+                "age": point,
+                "ageyounger": 100,
+                "ageolder": 200,
+                "agetype": "Calendar years BP",
+            }
+        )
+        is None
     )
 
 

@@ -7,8 +7,26 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.local_operator_comparison.source import (
+    _source_window,
     summarize_rosters,
 )
+
+
+@pytest.mark.parametrize("point_present", [True, False])
+def test_local_source_window_preserves_bound_only_decimal_input(
+    point_present: bool,
+) -> None:
+    source: dict[str, Any] = {
+        "agetype": "Calendar years BP",
+        "ageyounger": Decimal("100.0"),
+        "ageolder": Decimal("200.0"),
+    }
+    if point_present:
+        source["age"] = None
+    before = deepcopy(source)
+    assert _source_window(source) is None
+    assert source == before
+    assert _source_window({**source, "age": Decimal("150.0")}) == 1
 
 
 def _fixture() -> tuple[dict[int, dict[int, list[Any]]], dict[int, dict[str, Any]]]:
