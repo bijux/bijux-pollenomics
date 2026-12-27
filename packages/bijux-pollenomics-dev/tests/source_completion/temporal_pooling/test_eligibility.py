@@ -1,6 +1,7 @@
 """Keep absent requests and country ownership distinct from zero outcomes."""
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -13,7 +14,7 @@ from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import 
 
 
 def test_source_ledger_does_not_admit_or_zero_fill() -> None:
-    counts = {
+    counts: dict[str, Any] = {
         "source_snapshot_id": "retained",
         "source_use": {"purpose": TEMPORAL_POOLING, "permitted": ["d1"], "blocked": []},
         "samples": [
@@ -50,7 +51,7 @@ def test_source_ledger_does_not_admit_or_zero_fill() -> None:
 
 
 def test_count_refusal_and_chronology_grant_remain_separate() -> None:
-    counts = {
+    counts: dict[str, Any] = {
         "source_snapshot_id": "retained",
         "source_use": {"purpose": TEMPORAL_POOLING, "permitted": [], "blocked": ["d1"]},
         "samples": [
