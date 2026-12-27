@@ -15,6 +15,10 @@ from bijux_pollenomics_lra.dispersal.publication import publication_deposition
 SOURCE_FILES = (
     Path(
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/"
+        "reconstruction/covariance_precision.py"
+    ),
+    Path(
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/"
         "reconstruction/fixed_site_covariance.py"
     ),
     Path(

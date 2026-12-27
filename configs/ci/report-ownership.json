@@ -19507,6 +19507,7 @@
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/provenance/manifest.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/__init__.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/analytical.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/draws.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/forward.py",
@@ -19915,6 +19916,7 @@
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/errors.py",
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py"
       ],
       "role": "generated_owner",

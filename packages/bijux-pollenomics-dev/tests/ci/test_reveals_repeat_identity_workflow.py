@@ -8,6 +8,14 @@ import yaml
 ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ".github/workflows/reveals-repeat-identity.yml"
 TESTS = (
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_covariance_precision_consumers.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/test_joint_fixed_site_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_joint_aliquot_covariance.py",
+    "packages/bijux-pollenomics-lra/tests/unit/reconstruction/uncertainty/test_fixed_site_covariance.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/method_certification/test_native_r_comparison.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/method_certification/test_covariance_clis.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/native_reference/test_reader_source_replay.py",
     "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_dispersal.py",
     "packages/bijux-pollenomics-lra/tests/unit/dispersal/test_loess_neighborhoods.py",
     "packages/bijux-pollenomics-dev/tests/ci/report_rebuild/scientific_captures/source_roles/test_loess_neighborhoods.py",
@@ -62,6 +70,10 @@ def test_repeat_identity_route_and_consumers() -> None:
     document = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
     paths = document["on"]["pull_request"]["paths"]
     for changed in (
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/method_certification/native_r_comparison.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/method_certification/fixed_site_covariance.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/method_certification/writer_execution.py",
+        "docs/report/method-certification/fixed-site-covariance/replay.py",
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/loess.py",
         "packages/bijux-pollenomics-lra/tests/reference/loess/native.R",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_correspondence.py",

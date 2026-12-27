@@ -11,6 +11,14 @@ import numpy as np
 from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    propagate_block,
+    sum_blocks,
+    validate_block,
+)
 
 PROFILE = "reveals-joint-fixed-site-delta-covariance"
 
@@ -86,17 +94,6 @@ def _covariance(value: np.ndarray, size: int) -> np.ndarray:
     return cov
 
 
-def _require_symmetric_covariance(matrix: np.ndarray) -> None:
-    """Refuse material pairwise asymmetry, including at unequal scales."""
-    pair_scale = np.maximum(np.abs(matrix), np.abs(matrix.T))
-    with np.errstate(under="ignore"):
-        pair_normalized = np.divide(
-            matrix, pair_scale, out=np.zeros_like(matrix), where=pair_scale != 0
-        )
-    if not np.allclose(pair_normalized, pair_normalized.T, atol=1e-12, rtol=0):
-        raise ValidationError("Joint covariance is not finite symmetric")
-
-
 def joint_fixed_site_covariance(
     results: tuple[ConditionalResultInput, ...],
     *,
@@ -128,9 +125,12 @@ def joint_fixed_site_covariance(
     Nonzero count derivatives lost to intermediate underflow are retried with
     division first and refused if that evaluation cannot represent them.
     Closure diagonals rounded to zero are recovered from other positive shares.
-    Propagated covariance symmetry is checked per mirrored component pair.
-    Near-cancelled pairs may be refused when their relative disagreement
-    exceeds the symmetry tolerance.
+    Computed covariance uses the conditional component-local precision policy
+    in ``reconstruction.covariance_precision``. It accounts separately for
+    admitted input asymmetry and allows absolute roundoff near cancellation;
+    a symmetric midpoint is used only for a PSD diagnostic. Results and source
+    covariance are not symmetrized, and cancellation does not establish the
+    sign or exact value of a near-zero component.
     """
     if (
         not isinstance(results, (tuple, list))
@@ -244,7 +244,7 @@ def joint_fixed_site_covariance(
                 ):
                     raise ValidationError("Joint count derivative is not representable")
                 J[vanished] = retried[vanished]
-            H = -B * (cover / p[columns])[None, :]
+            H = checked_ppe_jacobian(B, cover, p[columns])
         if not np.isfinite(J).all() or not np.isfinite(H).all():
             raise ValidationError("Joint conditional derivatives are not finite")
         count_cov = N * (np.diag(n / N) - np.outer(n / N, n / N))
@@ -298,7 +298,7 @@ def joint_fixed_site_covariance(
             sum(len(results[members[0]].counts) for members in groups.values()),
         )
     )
-    counting = np.zeros((total_size, total_size))
+    counting_block = None
     for i, row in enumerate(prepared):
         Hglobal[slices[i], row[3]] = row[2]
     count_column = 0
@@ -308,26 +308,25 @@ def joint_fixed_site_covariance(
         for i in members:
             embedding[slices[i]] = prepared[i][1]
         covariance = prepared[members[0]][4]
-        with np.errstate(
-            over="ignore", under="ignore", divide="ignore", invalid="ignore"
-        ):
-            counting += embedding @ covariance @ embedding.T
+        block = propagate_block(embedding, covariance)
+        counting_block = (
+            sum_blocks((block,))
+            if counting_block is None
+            else sum_blocks((counting_block, block))
+        )
         Jglobal[:, count_column : count_column + size] = embedding
         count_column += size
-    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
-        ppe_part = Hglobal @ cp @ Hglobal.T
-        combined = counting + ppe_part
-    for matrix in (counting, ppe_part, combined):
-        if not np.isfinite(matrix).all():
-            raise ValidationError("Joint propagated covariance is not finite PSD")
-        _require_symmetric_covariance(matrix)
-        scale = float(np.max(np.abs(matrix)))
-        normalized = matrix / scale if scale else matrix
-        if (
-            not np.isfinite(matrix).all()
-            or np.linalg.eigvalsh(normalized).min() < -1e-10
-        ):
-            raise ValidationError("Joint propagated covariance is not finite PSD")
+    if counting_block is None:
+        raise ValidationError("Joint count covariance is unavailable")
+    ppe_block = propagate_block(Hglobal, cp)
+    combined_block = sum_blocks((counting_block, ppe_block))
+    for block in (counting_block, ppe_block, combined_block):
+        validate_block(block)
+    counting, ppe_part, combined = (
+        counting_block.value,
+        ppe_block.value,
+        combined_block.value,
+    )
     for value in (cover, Jglobal, Hglobal, counting, ppe_part, combined):
         value.setflags(write=False)
     return JointFixedSiteCovariance(

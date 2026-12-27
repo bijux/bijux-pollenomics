@@ -24,12 +24,13 @@ def _consumer_declaration(profile: str = "annulus") -> dict[str, Any]:
         {
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/source_layout_adoption.py",
             "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/capture.py",
+            "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_site_draws.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/joint_aliquot_covariance.py",
             "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/two_taxon_counting.py",
             "packages/bijux-pollenomics-lra/tests/reference/lra_oracle/r_support.R",
             "packages/bijux-pollenomics-lra/tests/reference/lra_oracle/source_domains.R",
-            *[f"packages/constructed/input_{index:03d}.py" for index in range(109)],
+            *[f"packages/constructed/input_{index:03d}.py" for index in range(115)],
         }
     )
     data = sorted(
@@ -55,7 +56,7 @@ def _consumer_declaration(profile: str = "annulus") -> dict[str, Any]:
             ],
         }
     )
-    assert (len(code), len(data)) == (116, 290)
+    assert (len(code), len(data)) == (123, 290)
     return {
         "owner_id": "method-certification/current-r-oracle/report-products",
         "role": "generated_owner",
@@ -153,7 +154,7 @@ def test_comparison_uses_capture_and_never_claims_new_r(
         )
         assert "consumer_source_revision" not in report
         assert "source_revision" not in report
-        assert len(report["consumer_inputs"]["code_sha256"]) == 116
+        assert len(report["consumer_inputs"]["code_sha256"]) == 123
         assert (
             report["consumer_inputs"]["capture_manifest_sha256"]
             == source.manifest_sha256
@@ -376,6 +377,7 @@ def test_protected_consumer_mutation_refuses_publication(
         "alias",
         "escape",
         "layout-code-role",
+        "precision-code-role",
         "layout-data-role",
     ],
 )
@@ -402,6 +404,11 @@ def test_consumer_contract_refuses_before_comparison(
         row["producer_inputs"].pop()
     elif condition == "layout-code-role":
         source = next(iter(producer._LAYOUT_CODE_INPUTS))
+        row["producer_paths"][row["producer_paths"].index(source)] = (
+            "packages/unrelated.py"
+        )
+    elif condition == "precision-code-role":
+        source = "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py"
         row["producer_paths"][row["producer_paths"].index(source)] = (
             "packages/unrelated.py"
         )

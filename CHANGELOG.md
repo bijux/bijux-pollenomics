@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2370](https://github.com/bijux/bijux-pollenomics/pull/2370) — component-aware covariance precision
+
+- Address [#1867](https://github.com/bijux/bijux-pollenomics/issues/1867) with shared component-scale symmetry, roundoff and PSD diagnostics across aliquot, fixed-site and joint-site consumers, preserving computed matrices and input admission.
+- Exercise covariance controls in the owned CI route and refresh current constructed-report source identities; its numerical data and historical native captures remain unchanged.
+
 ### [#2369](https://github.com/bijux/bijux-pollenomics/pull/2369) — explicit LOESS mask and neighborhood support
 
 - Address [#1849](https://github.com/bijux/bijux-pollenomics/issues/1849) with mask refusals before fitting or query conversion and positive-weight/rank checks that preserve admitted solver expressions.

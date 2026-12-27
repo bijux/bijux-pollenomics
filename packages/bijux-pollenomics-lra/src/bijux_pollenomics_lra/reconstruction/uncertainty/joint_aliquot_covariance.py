@@ -10,6 +10,14 @@ import numpy as np
 
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    propagate_block,
+    sum_blocks,
+    validate_block,
+)
 from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import _covariance
 
 PROFILE = "reveals-joint-aliquot-delta-covariance"
@@ -82,6 +90,10 @@ def joint_aliquot_covariance(
     refused if that evaluation cannot represent the derivative.
     A closure diagonal rounded to zero is recovered from the other positive
     shares when they remain representable.
+    Propagated components use the conditional computed-Jacobian precision
+    policy in ``reconstruction.covariance_precision``, including separate
+    input-asymmetry allowance and a midpoint-only PSD diagnostic. Near-zero
+    cancellation does not establish the sign or exact source fidelity.
     No chronology probability, site bootstrap or interval calibration is fitted.
     """
     if (
@@ -247,34 +259,33 @@ def joint_aliquot_covariance(
                     )
                 derivative[vanished] = retried[vanished]
         cover[sl] = q
-        with np.errstate(
-            over="ignore", under="ignore", divide="ignore", invalid="ignore"
-        ):
-            H[sl] = -B * (q / p)[None, :]
+        H[sl] = checked_ppe_jacobian(B, q, p)
         for i in members:
             J[sl, i * size : (i + 1) * size] = derivative
     if used != set(observed):
         raise ValidationError("Joint aliquot observation is unreferenced")
     if not np.isfinite(J).all() or not np.isfinite(H).all():
         raise ValidationError("Joint aliquot derivatives are not finite")
-    counting = np.zeros((output_size, output_size))
-    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
-        for i, covariance in enumerate(covariances):
-            embedding = J[:, i * size : (i + 1) * size]
-            counting += embedding @ covariance @ embedding.T
-        ppe_part = H @ cp @ H.T
-        combined = counting + ppe_part
-    for matrix in (counting, ppe_part, combined):
-        if not np.isfinite(matrix).all():
-            raise ValidationError("Joint aliquot covariance is not finite symmetric")
-        scale = float(np.max(np.abs(matrix)))
-        normalized = matrix / scale if scale else matrix
-        if not np.isfinite(matrix).all() or not np.allclose(
-            normalized, normalized.T, atol=1e-12, rtol=0
-        ):
-            raise ValidationError("Joint aliquot covariance is not finite symmetric")
-        if np.linalg.eigvalsh(normalized).min() < -1e-10:
-            raise ValidationError("Joint aliquot covariance is not finite PSD")
+    counting_block = None
+    for i, covariance in enumerate(covariances):
+        embedding = J[:, i * size : (i + 1) * size]
+        block = propagate_block(embedding, covariance)
+        counting_block = (
+            sum_blocks((block,))
+            if counting_block is None
+            else sum_blocks((counting_block, block))
+        )
+    if counting_block is None:
+        raise ValidationError("Joint aliquot count covariance is unavailable")
+    ppe_block = propagate_block(H, cp)
+    combined_block = sum_blocks((counting_block, ppe_block))
+    for block in (counting_block, ppe_block, combined_block):
+        validate_block(block)
+    counting, ppe_part, combined = (
+        counting_block.value,
+        ppe_block.value,
+        combined_block.value,
+    )
     for value in (cover, J, H, counting, ppe_part, combined):
         value.setflags(write=False)
     return JointAliquotCovariance(
