@@ -25,6 +25,7 @@ from bijux_pollenomics_lra.outputs.checksums import (
     _write_checksum_manifest,
 )
 from bijux_pollenomics_lra.outputs.csv_axes import validate_indexed_csv_axes
+from bijux_pollenomics_lra.outputs.json_values import encode_json
 from bijux_pollenomics_lra.provenance.content_identity import (
     CONTENT_IDENTITY_VERSION,
     UnsupportedContentIdentity,
@@ -197,10 +198,7 @@ def _build_love_result(
         _write_frame(result.objective_values, destination / "objective_values.csv")
     if result.diagnostics:
         (destination / "optimizer_diagnostics.json").write_text(
-            json.dumps(
-                [diagnostic.as_dict() for diagnostic in result.diagnostics], indent=2
-            )
-            + "\n",
+            encode_json([diagnostic.as_dict() for diagnostic in result.diagnostics]),
             encoding="utf-8",
         )
     for name, value in result.auxiliary.items():
@@ -210,7 +208,7 @@ def _build_love_result(
             _write_series(value, destination / f"aux_{_safe_name(name)}.csv")
         else:
             (destination / f"aux_{_safe_name(name)}.json").write_text(
-                json.dumps(value, indent=2, default=str) + "\n",
+                encode_json(value),
                 encoding="utf-8",
             )
     if result.samples:

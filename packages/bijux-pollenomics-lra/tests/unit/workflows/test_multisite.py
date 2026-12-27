@@ -359,11 +359,12 @@ def test_bootstrap_serialization_uses_the_snapshot_checked_against_manifest(
         destination: Path,
         bins: list[tuple[int, str, np.ndarray]],
         captured: dict[str, np.ndarray],
+        diagnostics_bytes: bytes,
     ) -> None:
         changed = result.bootstrap_indices["recent"].copy()
         changed[0, 0] = 99
         result.bootstrap_indices = {"recent": changed}
-        original(source, destination, bins, captured)
+        original(source, destination, bins, captured, diagnostics_bytes)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)
     with pytest.raises(ValueError, match="changed during publication"):
@@ -431,9 +432,10 @@ def test_published_reader_uses_draws_captured_before_external_mutation(
         destination: Path,
         bins: list[tuple[int, str, np.ndarray]],
         captured: dict[str, np.ndarray],
+        diagnostics_bytes: bytes,
     ) -> None:
         writable[0] = [float("nan"), 0, 1] if change == "nonfinite" else [1, 0, 0]
-        original(source, destination, bins, captured)
+        original(source, destination, bins, captured, diagnostics_bytes)
 
     monkeypatch.setattr(publication, "_write_multisite_files", mutate)
     with pytest.raises(ValueError, match="changed during publication"):
