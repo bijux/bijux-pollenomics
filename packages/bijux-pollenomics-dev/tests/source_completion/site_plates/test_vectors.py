@@ -65,7 +65,7 @@ def test_zero_unknown_positions_and_row_links_are_rebuildable() -> None:
     font, _, meta = font_resources()
     svg, printing = vector_documents(records, ps, font, {"font": meta})
     root = ET.fromstring(svg)
-    source = [r for r in ps[0].rows]
+    source = list(ps[0].rows)
     assert [r["marker"] for r in source] == ["zero", "unknown", "positive"]
     assert [r["plot_x"] for r in source] == [0, 0.5, 1]
     assert [r["plot_y"] for r in source] == [0, -0.06, 1]

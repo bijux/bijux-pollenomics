@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from hashlib import sha256
 import csv
+from hashlib import sha256
 import io
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-
 from ...swedish_source_use import neotoma_json
 from . import accessibility, font, layout, printing, records, svg
-from .custody import PlateOwners, capture_owners as capture_owners
+from .custody import PlateOwners
+from .custody import capture_owners as capture_owners
 
 
 def _csv(rows: list[dict[str, Any]]) -> bytes:

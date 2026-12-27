@@ -32,8 +32,8 @@ from .render import svg_bytes, unavailable_events_svg
 from .sequence_support import sequence_support
 
 if TYPE_CHECKING:
-    from ..site_plates.printing import Printer
     from ..site_plates.custody import PlateOwners
+    from ..site_plates.printing import Printer
 
 
 OBSERVATION_FIELDS = (

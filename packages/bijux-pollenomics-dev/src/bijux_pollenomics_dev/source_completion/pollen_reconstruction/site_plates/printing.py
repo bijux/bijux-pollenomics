@@ -152,7 +152,10 @@ def normalize_pdf(
         raise ValueError("A native bounded positive plate page count is required")
     if re.fullmatch(r"[0-9a-f]{64}", document_sha256) is None:
         raise ValueError("A canonical plate document digest is required")
-    from pypdf import PdfReader, PdfWriter  # type: ignore[import-not-found,unused-ignore]
+    from pypdf import (  # type: ignore[import-not-found,unused-ignore]
+        PdfReader,
+        PdfWriter,
+    )
     from pypdf.generic import (  # type: ignore[import-not-found,unused-ignore]
         ArrayObject,
         ByteStringObject,
@@ -275,8 +278,7 @@ class Printer:
         ]
         process = subprocess.run(
             command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=90,
             env=dict(os.environ, TMPDIR=str(self.cache)),
             check=True,

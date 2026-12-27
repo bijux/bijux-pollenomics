@@ -49,18 +49,18 @@ def _contract() -> str:
 
 
 def _aliases() -> None:
-    if (
-        getattr(layout, "depth_axis") is not observed_render.depth_axis
-        or getattr(layout, "native_json_text") is not neotoma_json.native_json_text
-        or getattr(svg, "native_json_text") is not neotoma_json.native_json_text
-        or getattr(accessibility, "native_json_text")
-        is not neotoma_json.native_json_text
-        or getattr(svg, "description") is not accessibility.description
-        or getattr(svg, "text") is not accessibility.text
-        or getattr(layout, "PlateRecords") is not records.PlateRecords
-        or getattr(svg, "PlateRecords") is not records.PlateRecords
-        or getattr(accessibility, "PlateRecords") is not records.PlateRecords
-    ):
+    aliases: tuple[tuple[Any, str, Any], ...] = (
+        (layout, "depth_axis", observed_render.depth_axis),
+        (layout, "native_json_text", neotoma_json.native_json_text),
+        (svg, "native_json_text", neotoma_json.native_json_text),
+        (accessibility, "native_json_text", neotoma_json.native_json_text),
+        (svg, "description", accessibility.description),
+        (svg, "text", accessibility.text),
+        (layout, "PlateRecords", records.PlateRecords),
+        (svg, "PlateRecords", records.PlateRecords),
+        (accessibility, "PlateRecords", records.PlateRecords),
+    )
+    if any(getattr(module, name) is not owner for module, name, owner in aliases):
         raise ValueError("Plate helper callable differs from its declared owner")
 
 

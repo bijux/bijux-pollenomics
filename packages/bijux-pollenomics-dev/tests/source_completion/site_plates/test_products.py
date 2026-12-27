@@ -1,8 +1,8 @@
 """Exercise the real vector/PDF peers and publication custody boundaries."""
 
+import csv
 from dataclasses import replace
 from hashlib import sha256
-import csv
 import io
 import os
 from pathlib import Path
