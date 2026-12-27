@@ -9,6 +9,7 @@ import pandas as pd
 
 from bijux_pollenomics_lra.models.configuration import ForwardConfig
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.forward_buffers import immutable_float_storage
 from bijux_pollenomics_lra.models.results import PreparedForwardInputs
 from bijux_pollenomics_lra.models.validation import (
     _reject_masked_values,
@@ -42,14 +43,6 @@ def _numeric(values: object, name: str) -> np.ndarray:
     if not np.isfinite(result).all():
         raise ValidationError(f"{name} requires finite values")
     return result
-
-
-def _readonly(values: np.ndarray) -> np.ndarray:
-    """Copy numeric values into an immutable float buffer with the same shape."""
-    # The independent bytes backing prevents writeability from being re-enabled.
-    return np.frombuffer(values.astype(float).tobytes(), dtype=float).reshape(
-        values.shape
-    )
 
 
 def _geometry(
@@ -169,16 +162,20 @@ def prepare_forward_inputs(
     )
     if not np.isfinite(regional).all():
         raise ValidationError("Regional deposition overflowed")
+    kernel_bytes, kernel_shape = immutable_float_storage(kernels)
+    fraction_bytes, fraction_shape = immutable_float_storage(fractions)
+    kernels = np.frombuffer(kernel_bytes, dtype=float).reshape(kernel_shape)
+    fractions = np.frombuffer(fraction_bytes, dtype=float).reshape(fraction_shape)
     return PreparedForwardInputs(
         taxa=taxa,
-        local_k=_readonly(kernels[:count]),
-        terrestrial_fraction=_readonly(fractions[:count]),
-        ppe=_readonly(ppe),
-        regional_deposition=_readonly(regional),
-        regional_cover=_readonly(cover),
-        full_k=_readonly(kernels),
-        full_terrestrial_fraction=_readonly(fractions),
-        ring_bounds_m=_readonly(geometry[["inner", "outer"]].to_numpy(dtype=float)),
+        local_k=kernels[:count],
+        terrestrial_fraction=fractions[:count],
+        ppe=ppe,
+        regional_deposition=regional,
+        regional_cover=cover,
+        full_k=kernels,
+        full_terrestrial_fraction=fractions,
+        ring_bounds_m=geometry[["inner", "outer"]].to_numpy(dtype=float),
         regional_cutoff_m=float(geometry["outer"].iloc[-1]),
         local_basin_diameter_m=config.local_basin_diameter_m,
         distance_weighting=str(config.distance_weighting),

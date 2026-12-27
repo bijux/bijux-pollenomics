@@ -13,10 +13,9 @@ import pandas as pd
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.forward_buffers import (
     ImmutableBufferViews,
+    capture_forward_array,
     checked_two_taxon_coherent,
-    immutable_float_storage,
 )
-from bijux_pollenomics_lra.models.validation import vector
 from bijux_pollenomics_lra.optimization.solver import OptimizationResult
 from bijux_pollenomics_lra.provenance.manifest import RunManifest
 
@@ -162,7 +161,11 @@ class ForwardResult(ImmutableBufferViews):
             "regional_deposition",
             "total_deposition",
         )
-        arrays = [vector(getattr(self, name), name, nonnegative=True) for name in names]
+        captures = [
+            capture_forward_array(getattr(self, name), name, dimensions=1)
+            for name in names
+        ]
+        arrays = [capture[0] for capture in captures]
         pollen, local, regional, total = arrays
         if any(array.shape != pollen.shape for array in arrays):
             raise ValidationError("Forward result taxon dimensions must match")
@@ -195,8 +198,8 @@ class ForwardResult(ImmutableBufferViews):
                 raise ValidationError("Checked forward result components disagree")
         else:
             raise ValidationError("Unsupported forward result method profile")
-        for name, array in zip(names, arrays, strict=True):
-            object.__setattr__(self, name, immutable_float_storage(array))
+        for name, (_, storage) in zip(names, captures, strict=True):
+            object.__setattr__(self, name, storage)
         object.__setattr__(self, "_buffers_sealed", True)
 
 
@@ -250,8 +253,21 @@ class MultisiteRevealsResult:
 
 
 @dataclass(frozen=True, slots=True)
-class PreparedForwardInputs:
+class PreparedForwardInputs(ImmutableBufferViews):
     """Independent read-only numerical inputs; no observed target outcomes."""
+
+    _buffer_fields = frozenset(
+        (
+            "local_k",
+            "terrestrial_fraction",
+            "ppe",
+            "regional_deposition",
+            "regional_cover",
+            "full_k",
+            "full_terrestrial_fraction",
+            "ring_bounds_m",
+        )
+    )
 
     taxa: tuple[str, ...]
     local_k: np.ndarray
@@ -272,3 +288,11 @@ class PreparedForwardInputs:
     kernel_basin_type: str = "peatland"
     wind_speed_m_s: float = 3.0
     deposition_units: str = "relative-kernel-mass"
+
+    def __post_init__(self) -> None:
+        """Validate and seal this prepared profile before it is exposed."""
+        from bijux_pollenomics_lra.models.forward_preparation import (
+            seal_prepared_forward_inputs,
+        )
+
+        seal_prepared_forward_inputs(self)

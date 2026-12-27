@@ -4,10 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 from fractions import Fraction
+from math import prod
+from numbers import Real
 import struct
 from typing import Any, ClassVar, cast
 
 import numpy as np
+
+from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.models.validation import matrix, vector
 
 
 class ImmutableBufferViews:
@@ -25,7 +30,9 @@ class ImmutableBufferViews:
                 sealed = False
             if sealed:
                 data, shape = value
-                return np.frombuffer(data, dtype=float).reshape(shape)
+                return np.frombuffer(data, dtype=float, count=prod(shape)).reshape(
+                    shape
+                )
         return value
 
     def __reduce__(self) -> tuple[type, tuple[Any, ...]]:
@@ -41,9 +48,50 @@ def immutable_float_storage(values: np.ndarray) -> tuple[bytes, tuple[int, ...]]
     owner: object = array
     while isinstance(owner, np.ndarray) and owner.base is not None:
         owner = owner.base
-    if type(owner) is bytes and array.flags.c_contiguous and len(owner) == array.nbytes:
-        return owner, array.shape
+    if type(owner) is bytes and array.flags.c_contiguous and len(owner) >= array.nbytes:
+        owner_view = np.frombuffer(owner, dtype=np.uint8)
+        if (
+            array.__array_interface__["data"][0]
+            == owner_view.__array_interface__["data"][0]
+        ):
+            return owner, array.shape
     return array.tobytes(order="C"), array.shape
+
+
+def capture_forward_array(
+    value: object, name: str, *, dimensions: int, positive: bool = False
+) -> tuple[np.ndarray, tuple[bytes, tuple[int, ...]]]:
+    """Validate and snapshot numeric inputs before cross-component comparison."""
+    try:
+        raw = np.asarray(value)
+        if not isinstance(value, np.ndarray) or raw.dtype.kind not in "iuf":
+            items = np.asarray(value, dtype=object)
+            if any(
+                isinstance(item, (bool, np.bool_)) or not isinstance(item, Real)
+                for item in items.flat
+            ):
+                raise ValidationError(
+                    f"{name} requires real values, not strings or booleans"
+                )
+    except (TypeError, ValueError, OverflowError) as error:
+        if isinstance(error, ValidationError):
+            raise
+        raise ValidationError(f"{name} must be a rectangular real array") from error
+    checked = (
+        vector(value, name, positive=positive, nonnegative=not positive)
+        if dimensions == 1
+        else matrix(value, name, nonnegative=True)
+    )
+    storage = immutable_float_storage(checked)
+    snapshot = np.frombuffer(storage[0], dtype=float, count=prod(storage[1])).reshape(
+        storage[1]
+    )
+    # Validate the captured bytes, not a caller-owned buffer that may change.
+    if dimensions == 1:
+        vector(snapshot, name, positive=positive, nonnegative=not positive)
+    else:
+        matrix(snapshot, name, nonnegative=True)
+    return snapshot, storage
 
 
 @dataclass(frozen=True, slots=True)
