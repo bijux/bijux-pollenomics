@@ -253,6 +253,21 @@
       "units": "conditional mapped-panel cover/SE in fractions; covariance fraction squared; count-mass coverage percent and scenario changes percentage points; NISP counts"
     },
     {
+      "account_kind": "linked_source_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/pollen-reconstruction/swedish-site-plates/README.md",
+      "membership": "maintained_pollen_reader_link",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
       "account_kind": "unreviewed_publication_candidate",
       "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
@@ -472,7 +487,7 @@
     "declared_numerical_result_classes": 26,
     "indexed_numerical_result_classes": 16,
     "indexed_source_evidence_accounts": 15,
-    "pollen_parent_targets": 15,
+    "pollen_parent_targets": 16,
     "results_index_targets": 31,
     "uncovered_pollen_parent_targets": []
   },
@@ -1148,7 +1163,7 @@
   "schema": "swedish-result-precision-catalog.v1",
   "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
   "source_sha256": {
-    "docs/report/pollen-reconstruction/README.md": "3240d9d2e0c37464d70467bd861136e086273d6896ad894c4664b24c414f28cc",
+    "docs/report/pollen-reconstruction/README.md": "eda8015244b26e94211ccbacedb8c0568025e9c4822ee3795f7627d3a1e1a87f",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
     "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
     "docs/report/pollen-reconstruction/swedish-conditional-love/report.json": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60",
@@ -1178,6 +1193,7 @@
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-physical-response-review.json": "123de5038343c22bcf02c25a3b69160755d0c3c563cc4705e10db9630323147e",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/execution/independent-source-mask-review.json": "19b4cf2bd6bc11de2835680a61d0d35200adc4cdd81e11d21f36f2fc73be9389",
     "docs/report/pollen-reconstruction/swedish-parameter-transfer-scenarios/report.json": "580fc3271b85a3c67eb325db4bd4a57ce96d614b81d225c9dc62da5d880d2dcc",
+    "docs/report/pollen-reconstruction/swedish-site-plates/README.md": "8825f39a0c9312caf6839c929af957393aa1e4d379d0f13100b72e2513a51044",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/README.md": "decac4f4c1869fbe2bd3486aee46d7f9202caad627a81643ecca940610b51df6",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/execution/independent-math-review.json": "bbe0fa0fb324ff7eaa4b2a295d6624c31ab58cdc364720887e5d2064f3e3fc8a",
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json": "8ccd776179ab48e1cd5258086046ed0cf58281482aecd83595800c83275790dd",
@@ -1223,6 +1239,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "6926c2ae1a2fbf12a863edcd98f0d0e82c5a8315ddcea12fa1761352b65f380c"
+    "reports/science/swedish-landscape-results/README.md": "6a8322be104ffb9183ac3c68ada31dcb3bfc362bd03ccd038ba8418500735803"
   }
 }

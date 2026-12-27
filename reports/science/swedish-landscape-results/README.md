@@ -67,3 +67,5 @@ repository-reader account, not a national release or field-accuracy claim.
 
 Retained evidence: [matched cohort receipt](../swedish-landscape-history/represented-cells/receipt.json).
 <!-- scientific-verification-and-limits:end -->
+
+- [Early Swedish source observation plates](../../../docs/report/pollen-reconstruction/swedish-site-plates/README.md), a private presentation account with unavailable reconstruction panels, not an additional numerical result class.
