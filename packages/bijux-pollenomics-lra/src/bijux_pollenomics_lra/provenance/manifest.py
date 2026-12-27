@@ -13,7 +13,7 @@ import platform
 from typing import Any
 
 from bijux_pollenomics_lra.provenance.identity import _canonical, sha256_object
-from bijux_pollenomics_lra.provenance.parameter_contract import validate_parameters
+from bijux_pollenomics_lra.provenance.parameter_contract import capture_parameters
 from bijux_pollenomics_lra.provenance.snapshot import snapshot_mapping
 from bijux_pollenomics_lra.provenance.typed_identity import (
     TYPED_IDENTITY_VERSION,
@@ -72,7 +72,7 @@ class RunManifest:
 
     def __post_init__(self) -> None:
         """Capture metadata independently of caller and returned containers."""
-        validate_parameters(self.parameters)
+        object.__setattr__(self, "parameters", capture_parameters(self.parameters))
         if type(self.stochastic) is not bool:
             raise TypeError("Manifest stochastic declaration must be Boolean")
         seed = _canonical(self.seed)
@@ -128,15 +128,14 @@ def build_manifest(
     Legacy input identities retain their existing encoding. Generated metadata
     names are reserved even when their corresponding optional input is absent.
     """
-    validate_parameters(parameters)
+    manifest_parameters = capture_parameters(parameters)
     if type(stochastic) is not bool:
         raise TypeError("Manifest stochastic declaration must be Boolean")
     for reserved in ("typed_input_identity", "seed_contract"):
-        if reserved in parameters:
+        if reserved in manifest_parameters:
             raise ValueError(f"{reserved} is reserved for manifest generation")
     if any(type(name) is not str for name in inputs):
         raise TypeError("Manifest input names must be strings")
-    manifest_parameters = _canonical(parameters)
     if inputs:
         digests: dict[str, str] = {}
         refusals: dict[str, str] = {}

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import json
 from typing import Any
 
@@ -106,3 +107,63 @@ def test_manifest_seed_sequence_is_immutable_with_legacy_json_export() -> None:
     assert manifest.seed == (42,)
     assert manifest.as_dict()["seed"] == [42]
     assert manifest.scientific_identity() == expected
+
+
+@dataclass
+class _DataclassMapping(Mapping[str, Any]):
+    hidden: float
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(("visible",))
+
+    def __len__(self) -> int:
+        return 1
+
+    def __getitem__(self, key: str) -> Any:
+        if key != "visible":
+            raise KeyError(key)
+        return 1
+
+
+@pytest.mark.parametrize("hidden", [float("nan"), float("inf")])
+@pytest.mark.parametrize("nested", [False, True])
+def test_builder_captures_mapping_view_instead_of_hidden_dataclass_fields(
+    hidden: float, nested: bool
+) -> None:
+    mapping = _DataclassMapping(hidden)
+    parameters = {"nested": mapping} if nested else mapping
+    expected = {"nested": {"visible": 1}} if nested else {"visible": 1}
+    actual = build_manifest("test", parameters, {}, stochastic=False, seed=None)
+    ordinary = build_manifest("test", expected, {}, stochastic=False, seed=None)
+    assert actual.parameters == expected
+    assert actual.scientific_identity() == ordinary.scientific_identity()
+
+
+def test_builder_does_not_revisit_caller_mapping_after_capture() -> None:
+    class ChangingMapping(Mapping[str, Any]):
+        reads = 0
+
+        def __iter__(self) -> Iterator[str]:
+            return iter(("value",))
+
+        def __len__(self) -> int:
+            return 1
+
+        def __getitem__(self, key: str) -> Any:
+            if key != "value":
+                raise KeyError(key)
+            self.reads += 1
+            return 1 if self.reads == 1 else float("inf")
+
+    parameters = ChangingMapping()
+    manifest = build_manifest("test", parameters, {}, stochastic=False, seed=None)
+    assert manifest.parameters == {"value": 1}
+    assert parameters.reads == 1
+
+
+@pytest.mark.parametrize("parameters", [{"bad": "\ud800"}, {"\ud800": "ok"}])
+def test_parameter_strings_must_support_the_existing_utf8_identity(
+    parameters: dict[str, str],
+) -> None:
+    with pytest.raises(ValueError, match="parameter.*UTF-8"):
+        build_manifest("test", parameters, {}, stochastic=False, seed=None)

@@ -1269,12 +1269,14 @@ manifest, construct a replacement; a replacement does not inherit a result's
 valid computation seal.
 
 The manifest builder's parameter domain is `finite-string-keyed-json-v1`:
-recursively string-keyed mappings, lists or tuples, finite numeric values,
-Booleans, strings and null. Supported NumPy scalars use their Python values;
+recursively string-keyed mappings, lists or tuples, finite Python numbers,
+Booleans, UTF-8 strings and null. Supported NumPy scalars use their Python values;
 scientific arrays belong to the separately typed input inventory. Non-string
 keys, nonfinite parameter numbers, cyclic containers and object-representation
 fallbacks are refused before legacy conversion. Lists and tuples retain the
-same declared sequence meaning. The builder always reserves
+same declared sequence meaning. The builder captures the validated mapping
+view once; hidden dataclass fields and later changes to a caller's mapping
+cannot replace that declaration during serialization. It always reserves
 `typed_input_identity` and `seed_contract`, including when their optional
 generation inputs are absent, and requires a Boolean stochastic declaration.
 
