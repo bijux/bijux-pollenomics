@@ -25,7 +25,11 @@ from ...swedish_source_use.neotoma_chronology import (
     materialize_public_chronology,
     materialize_selected_chronology,
 )
-from ...swedish_source_use.purposes import LABORATORY_EVIDENCE, OBSERVED_PROFILES
+from ...swedish_source_use.purposes import (
+    LABORATORY_EVIDENCE,
+    OBSERVED_PROFILES,
+    TEMPORAL_POOLING,
+)
 
 
 class _SourceArguments(TypedDict):
@@ -63,7 +67,7 @@ def collect_profile_inputs(
     Each supported purpose receives a separate count and chronology assessment;
     neither authorizes public release or selects a scientific chronology.
     """
-    if purpose not in {OBSERVED_PROFILES, LABORATORY_EVIDENCE}:
+    if purpose not in {OBSERVED_PROFILES, LABORATORY_EVIDENCE, TEMPORAL_POOLING}:
         raise ValueError("Unsupported joined chronology purpose")
     records = tuple(reviewer_records)
     context = dict(reviewer_context or {})
@@ -120,7 +124,7 @@ def _capture_source_ages(
     A refused age source remains unavailable for endpoint inference while its
     separately permitted native-depth counts remain visible.
     """
-    if purpose not in {OBSERVED_PROFILES, LABORATORY_EVIDENCE}:
+    if purpose not in {OBSERVED_PROFILES, LABORATORY_EVIDENCE, TEMPORAL_POOLING}:
         raise ValueError("Unsupported joined chronology purpose")
     if counts["source_use"]["purpose"] != purpose:
         raise ValueError("Observed counts have a different source-use purpose")

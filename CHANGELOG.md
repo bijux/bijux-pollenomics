@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2345](https://github.com/bijux/bijux-pollenomics/pull/2345) — Swedish temporal-pooling comparison
+
+- Address [#2173](https://github.com/bijux/bijux-pollenomics/issues/2173) with maintained LOVE pooling controls, explicit estimands and a private source-qualified site-window support audit.
+- Preserve conditional chronology support, unresolved denominators and unsupplied model decisions without inventing real reconstruction outcomes.
+
 ### [#2336](https://github.com/bijux/bijux-pollenomics/pull/2336) — release-evidence lineage traversal
 
 - Address [#1909](https://github.com/bijux/bijux-pollenomics/issues/1909) with bounded iterative lineage reachability and cycle detection for release-evidence graphs.

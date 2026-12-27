@@ -18,10 +18,13 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_prof
 from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import (
     LABORATORY_EVIDENCE,
     OBSERVED_PROFILES,
+    TEMPORAL_POOLING,
 )
 
 
-@pytest.mark.parametrize("purpose", [OBSERVED_PROFILES, LABORATORY_EVIDENCE])
+@pytest.mark.parametrize(
+    "purpose", [OBSERVED_PROFILES, LABORATORY_EVIDENCE, TEMPORAL_POOLING]
+)
 def test_both_source_classes_observe_one_frozen_decision_context(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, purpose: str
 ) -> None:
