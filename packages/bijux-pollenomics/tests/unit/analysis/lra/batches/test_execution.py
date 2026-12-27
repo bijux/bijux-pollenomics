@@ -302,3 +302,42 @@ def test_parent_keyboard_interrupt_drains_pending_and_stops_submission(
     summary = json.loads((tmp_path / "attempt/summary/receipt.json").read_text())
     assert summary["counts"]["completed"] == 1
     assert summary["counts"]["not_run"] == 2
+
+
+def test_report_parent_swap_does_not_write_into_link_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.lra.batches import receipts
+
+    source = tmp_path / "input"
+    source.mkdir()
+    sentinel = source / "source.txt"
+    sentinel.write_bytes(b"source evidence")
+    parent = tmp_path / "reports"
+    parent.mkdir()
+    displaced = tmp_path / "displaced-reports"
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    foreign = outside / "foreign.txt"
+    foreign.write_bytes(b"foreign evidence")
+    original_rename = receipts._rename_directory
+
+    def swap(parent_fd: int, stage_name: str, target_name: str) -> None:
+        parent.rename(displaced)
+        parent.symlink_to(outside, target_is_directory=True)
+        original_rename(parent_fd, stage_name, target_name)
+
+    monkeypatch.setattr(receipts, "_rename_directory", swap)
+    with pytest.raises(ValueError, match="attachment"):
+        execution.run_lra_batch(
+            _items(1),
+            input_root=source,
+            cache_root=tmp_path / "cache",
+            report_root=parent / "attempt",
+            limits=LRABatchLimits(max_workers=1),
+            cancel_requested=lambda: True,
+        )
+    assert sentinel.read_bytes() == b"source evidence"
+    assert foreign.read_bytes() == b"foreign evidence"
+    assert sorted(p.name for p in outside.iterdir()) == ["foreign.txt"]
+    assert (displaced / "attempt" / "receipt.json").is_file()

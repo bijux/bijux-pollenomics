@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import errno
 from pathlib import Path
-import tempfile
+import secrets
 
+from ....core.filesystem import DirectoryAnchor, OwnedTreeWriter
+from ....core.filesystem.owned_writes import _rename_directory as _rename_directory
 from ..engine.errors import LRARefusal
-from ..outputs.atomic import publish_directory
 from .models import (
     LRABatchItem,
     LRABatchItemResult,
@@ -18,12 +20,30 @@ from .models import (
 
 
 def _publish(path: Path, payload: object) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(prefix=f".{path.name}.pending-", dir=path.parent))
-    (stage / "receipt.json").write_text(
-        canonical_json(payload) + "\n", encoding="utf-8"
-    )
-    publish_directory(stage, path)
+    data = (canonical_json(payload) + "\n").encode("utf-8")
+    with DirectoryAnchor(path.parent, create=True) as parent:
+        stage = parent.path / f".{path.name}.pending-{secrets.token_hex(16)}"
+        with OwnedTreeWriter(
+            stage,
+            max_bytes=max(len(data), 1),
+            max_files=1,
+            expected_parent=(parent.identity[0], parent.identity[1]),
+        ) as writer:
+            writer.write_bytes("receipt.json", data)
+            writer.validate_attachment()
+            parent.check()
+            try:
+                _rename_directory(parent.fd, stage.name, path.name)
+            except FileExistsError as exc:
+                raise LRARefusal("lra_output_exists", str(path)) from exc
+            except OSError as exc:
+                if exc.errno == errno.ENOTSUP:
+                    raise LRARefusal(
+                        "atomic_publication_unavailable", str(path)
+                    ) from exc
+                raise
+            parent.check()
+            writer.validate_publication_attachment(path)
 
 
 def begin_attempt(
