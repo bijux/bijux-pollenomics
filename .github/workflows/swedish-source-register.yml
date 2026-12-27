@@ -2,6 +2,10 @@ name: Swedish source register
 on:
   pull_request:
     paths:
+      - 'docs/report/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/**'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py'
+      - 'packages/bijux-pollenomics-dev/tests/test_report_portal_check.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/**'
       - 'packages/bijux-pollenomics-dev/tests/conftest.py'
       - 'packages/bijux-pollenomics-dev/tests/ci/conftest.py'
@@ -62,6 +66,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --no-default-groups --python 3.11
           uv run --no-sync python -c 'import pyarrow'
+          uv run --no-sync python -m bijux_pollenomics_dev.docs.report_portal_check --repository "$PWD"
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/test_report_portal_check.py --basetemp=artifacts/report-portal-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_register --basetemp=artifacts/swedish-register-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/local_operator_comparison --basetemp=artifacts/local-operator-comparison-tests
           uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/temporal_pooling --basetemp=artifacts/temporal-pooling-tests

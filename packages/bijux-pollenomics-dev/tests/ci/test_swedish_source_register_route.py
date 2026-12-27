@@ -195,3 +195,22 @@ def test_temporal_pooling_route_executes_scientific_controls() -> None:
     ]
     assert len(controls) == 1
     assert "--basetemp=artifacts/temporal-pooling-tests" in controls[0]
+
+
+def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
+    workflow = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)
+    paths = workflow["on"]["pull_request"]["paths"]
+    for path in (
+        "docs/report/added/reader.md",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/surfaces.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py",
+        "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py",
+    ):
+        assert any(fnmatchcase(path, pattern) for pattern in paths)
+    command = workflow["jobs"]["source-register"]["steps"][-1]["run"]
+    assert (
+        "python -m bijux_pollenomics_dev.docs.report_portal_check --repository"
+        in command
+    )
+    assert "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py" in command
+    assert "set -euo pipefail" in command

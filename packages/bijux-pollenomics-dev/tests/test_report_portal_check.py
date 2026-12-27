@@ -97,6 +97,21 @@ def test_rejects_unregistered_and_missing_files(repository: Path) -> None:
         check_report_portal(repository)
 
 
+def test_renamed_surface_fails_cli_until_producer_rebuilds(repository: Path) -> None:
+    original = repository / "docs/report/machine.csv"
+    renamed = original.with_name("renamed.csv")
+    original.rename(renamed)
+    assert main(["--repository", str(repository)]) == 1
+    publish_report_portal(repository / "docs/report")
+    assert main(["--repository", str(repository)]) == 0
+    payload = _payload(repository, "report_surface_registry.json")
+    rows = payload["rows"]
+    assert isinstance(rows, list)
+    paths = {row["repository_path"] for row in rows}
+    assert "docs/report/renamed.csv" in paths
+    assert "docs/report/machine.csv" not in paths
+
+
 def test_rejects_duplicate_registry_path(repository: Path) -> None:
     payload = _payload(repository, "report_surface_registry.json")
     rows = payload["rows"]
