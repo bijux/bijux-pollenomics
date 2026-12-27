@@ -61,7 +61,7 @@ def synthetic_products() -> dict[str, bytes]:
     ).text = "Synthetic LOVE: pooled counts and duration-weighted inversions"
     ET.SubElement(
         svg, "desc"
-    ).text = "Invented counts and example parameters; markers preserve signed source-raw values. Synthetic open equals Gras plus Secale and is not Swedish OL."
+    ).text = "Invented counts and example parameters; markers preserve signed source-raw values. Synthetic open equals assumed non-Secale Gras plus Secale and is not Swedish OL."
     values = [
         float(row[key]) for row in table for key in ("pooled", "duration_weighted")
     ]

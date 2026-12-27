@@ -30,6 +30,8 @@ def test_products_are_reproducible_and_explicitly_synthetic() -> None:
     svg = ElementTree.fromstring(products["synthetic-comparison.svg"])
     assert "Synthetic LOVE" in "".join(svg.itertext())
     assert "not Swedish OL" in "".join(svg.itertext())
+    assert "assumed non-Secale Gras" in "".join(svg.itertext())
+    assert "neither assumption is validated" in runs["changing"]["limitations"]
 
 
 def test_scenarios_with_changed_model_resources_are_refused(

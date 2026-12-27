@@ -42,7 +42,8 @@ def compare_synthetic(
     """Compare count pooling with equal-duration aggregation of two inversions.
 
     Counts are invented; the LOVE example supplies parameters and ring geometry.
-    Gras and Secale define only this synthetic open-land proxy, not Swedish OL.
+    Synthetic Gras is assumed to exclude Secale; its bundled PPE is an assumed
+    response, not a validated partition or Swedish open-land definition.
     """
     if type(minimum_counts) is not int or minimum_counts < 1:
         raise ValueError("Synthetic minimum count must be a positive integer")
@@ -136,6 +137,8 @@ def compare_synthetic(
         "rows": rows,
         "limitations": (
             "Example parameters and geometry; no Swedish taxon or model admission. "
+            "Synthetic Gras excludes Secale by assumption and uses the bundled Gras "
+            "PPE as an assumed response; neither assumption is validated for a source taxonomy. "
             "The difference combines count-effort versus duration weighting with "
             "the inversion response; it is not a field validation."
         ),

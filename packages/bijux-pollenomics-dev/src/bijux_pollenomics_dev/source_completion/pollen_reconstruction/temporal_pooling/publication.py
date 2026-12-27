@@ -61,7 +61,8 @@ def build_files(counts: dict[str, Any], ages: dict[str, Any]) -> dict[str, bytes
         b"Registered site-windows describe a supplied request without an approved "
         b"chronology, compatible pooled counts, denominator or regional model. "
         b"They are unassessed, not zero and not proof that all possible requests "
-        b"are ineligible. Synthetic Gras plus Secale is not Swedish open land. "
+        b"are ineligible. Synthetic Gras excludes Secale by assumption, uses an "
+        b"assumed example PPE and is not an admitted source taxonomy. "
         b"The synthetic result is not field validation. Count and duration "
         b"weights differ, so the contrast combines weighting and model response.\n"
     )
