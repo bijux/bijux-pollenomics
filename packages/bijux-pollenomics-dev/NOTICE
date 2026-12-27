@@ -1,3 +1,11 @@
 Copyright 2026 Bijan Mousavi <bijan@bijux.io>
 
 This repository is licensed under the Apache License, Version 2.0.
+
+Bundled font resource
+---------------------
+
+The private site-plate renderer includes the unmodified DejaVu Sans font.
+Its Bitstream, DejaVu and Arev notices and redistribution terms are retained
+in src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/LICENSE_DEJAVU.
+The adjacent source.json records the font member and its exact byte identity.
