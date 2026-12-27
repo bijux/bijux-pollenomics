@@ -37,6 +37,25 @@ def test_unmasked_arrays_retain_the_ordinary_fit() -> None:
     np.testing.assert_array_equal(masked.derivatives, plain.derivatives)
 
 
+def test_masked_prediction_refuses_before_hidden_coordinate_conversion() -> None:
+    model = Loess1D.fit(np.arange(10), np.ones(10), span=0.5)
+    hidden = np.ma.array([_Unconvertible()], mask=[True])
+    with pytest.raises(ValidationError, match="masked prediction"):
+        model.predict(hidden)
+    with pytest.raises(ValidationError, match="masked prediction"):
+        model(np.ma.array(5.0, mask=True))
+
+
+def test_unmasked_queries_retain_scalar_and_vector_predictions() -> None:
+    x = np.arange(10)
+    model = Loess1D.fit(x, 2 * x + 3, span=0.5)
+    queries = np.array([0, 4.5, 8.5, 9])
+    np.testing.assert_array_equal(
+        model(np.ma.array(queries, mask=False)), model(queries)
+    )
+    assert model(np.ma.array(4.5, mask=False)) == model(4.5)
+
+
 @pytest.mark.parametrize("span", [0.015, 0.3])
 def test_sparse_positive_weight_support_refuses_instead_of_biased_constant(
     span: float,

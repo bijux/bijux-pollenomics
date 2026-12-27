@@ -19,9 +19,13 @@ HISTORICAL = {
 CAPTURE = "data/method-certification/author-optimizer-diagnostic-source-capture"
 CAPTURE_SHA256 = "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93"
 LOGICAL = "executions/optimizer-diagnostics/first-party-inputs/" + SOURCE
-_MAX_BYTES = 6868
+_MAX_BYTES = 6985
 
 _REPLACEMENTS = (
+    (
+        b'        """Evaluate unmasked queries within the domain; return NaN outside it."""\n        if np.ma.is_masked(x):\n            raise ValidationError("LOESS does not admit masked prediction queries")\n',
+        b'        """Evaluate within the fitted R model domain; return NaN outside it."""\n',
+    ),
     (
         b'        This implementation is intentionally limited to the exact one-predictor,\n        degree-two use case needed by LRA.  It uses split vertices, tricube\n        weights, column-equilibrated least squares, and local first derivatives.\n        Masked values are refused before conversion. Every vertex requires at\n        least three positive-weight observations and rank three under the\n        equilibrated solver\'s relative cutoff, 100 times binary64 epsilon.\n        Unsupported fits raise ValidationError; no degree or span fallback is\n        applied, including when native R returns a warning-bearing pseudoinverse.\n        """\n        if np.ma.is_masked(x) or np.ma.is_masked(y):\n            raise ValidationError(\n                "LOESS does not admit masked predictor/response pairs"\n            )\n',
         b'        This implementation is intentionally limited to the exact one-predictor,\n        degree-two use case needed by LRA.  It uses split vertices, tricube\n        weights, column-equilibrated least squares, and local first derivatives.\n        """\n',
@@ -107,5 +111,5 @@ def validated_loess_neighborhoods(
         "current_regular_single_link_and_stable": True,
         "historical_numeric_outputs_regenerated": False,
         "historical_native_software_equal_current_claimed": False,
-        "scope": "Current masked or deficient local fits refuse explicitly. No degree/span fallback is introduced. Unchanged admitted solver expressions reconstruct the complete historical module after reversing only the reviewed contract/refusal spans. Historical native outputs remain dated evidence; current supported fits and native-R warnings require separate numerical qualification.",
+        "scope": "Current masked fits/queries or deficient local fits refuse explicitly. No degree/span fallback is introduced. Unchanged admitted solver expressions reconstruct the complete historical module after reversing only the reviewed contract/refusal spans. Historical native outputs remain dated evidence; current supported fits and native-R warnings require separate numerical qualification.",
     }

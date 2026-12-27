@@ -72,6 +72,9 @@ def test_complete_inverse_refuses_unreviewed_current_or_historical_source() -> N
     assert not subject.loess_neighborhoods_match(
         old, current.replace(b"cond=100 *", b"cond=200 *")
     )
+    assert not subject.loess_neighborhoods_match(
+        old, current.replace(b"        if np.ma.is_masked(x):", b"        if False:")
+    )
 
 
 def test_actual_dispatch_keeps_qualified_current_and_historical_roles_distinct(

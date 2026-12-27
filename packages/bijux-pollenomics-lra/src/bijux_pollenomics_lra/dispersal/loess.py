@@ -45,7 +45,9 @@ class Loess1D:
         )
 
     def predict(self, x: object) -> float | np.ndarray:
-        """Evaluate within the fitted R model domain; return NaN outside it."""
+        """Evaluate unmasked queries within the domain; return NaN outside it."""
+        if np.ma.is_masked(x):
+            raise ValidationError("LOESS does not admit masked prediction queries")
         values = np.asarray(x, dtype=float)
         result = np.asarray(self._spline(values), dtype=float)
         result = np.where(

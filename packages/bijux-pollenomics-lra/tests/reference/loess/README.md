@@ -1,6 +1,6 @@
 # Local-quadratic neighborhood contract
 
-`Loess1D.fit` refuses masked observations before conversion. All-false masks
+`Loess1D.fit` and prediction queries refuse masked values before conversion. All-false masks
 retain the ordinary array behavior. At every split vertex a quadratic requires
 three positive tricube weights and rank three under the existing equilibrated
 SVD solve with relative cutoff `100 * binary64 epsilon`. Unsupported fits raise
