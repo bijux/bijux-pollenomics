@@ -1,0 +1,25 @@
+{
+  "purpose": "Independent inert historical source witnesses for exact byte correspondence, never imported as current algorithms",
+  "owners": [
+    {
+      "owner": "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/swedish_parameter_transfer/reconstruction.py",
+      "fixture": "transfer_acceptance_historical.py.txt",
+      "revision": "06e37682fbc84315d02512adc0dc3f50e8fbfe52",
+      "bytes": 21901,
+      "sha256": "a4086b620e2a95d89bab574266b34ae2dfd6fdb389dad97c27453984113365c9",
+      "current_sha256": "64441449034a35d851cf25c7e3eb7fdb313c2a30c0b0f4803627b90b9f10e369",
+      "spans": 11
+    },
+    {
+      "owner": "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py",
+      "fixture": "counting_acceptance_historical.py.txt",
+      "revision": "a15d8a94b243808f24edaab4ee8f97a011dd3da5",
+      "bytes": 12888,
+      "sha256": "d8d20ea2104e2f7263be3344e903fe61f32ef7c2ded628fdea8846f6050dcfc4",
+      "current_sha256": "e0afc33cd42729ad82fb2ce239629cc97da889e4b6a8a6f2d9f325a01880b117",
+      "spans": 5
+    }
+  ],
+  "history_required_at_test_runtime": false,
+  "historical_outputs_regenerated": false
+}

@@ -129,6 +129,8 @@ from .source_roles.reference_vector_precision import (
     REFERENCE_VECTOR_PRECISION_SOURCES,
     validated_reference_vector_precision_source,
 )
+from .source_roles.replay_acceptance import SOURCES as REPLAY_ACCEPTANCE_SOURCES
+from .source_roles.replay_acceptance import validated_replay_acceptance
 from .source_roles.sample_age_context import (
     SAMPLE_AGE_CONTEXT_SOURCES,
     validated_sample_age_context_source,
@@ -778,6 +780,10 @@ def validated_current_scientific_source(
         )
     if name in SWEDISH_COMPARISON_ADMISSION_SOURCES:
         return validated_swedish_comparison_admission(
+            repository, historical, logical, source_buffer
+        )
+    if name in REPLAY_ACCEPTANCE_SOURCES:
+        return validated_replay_acceptance(
             repository, historical, logical, source_buffer
         )
     if (
