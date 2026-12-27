@@ -224,6 +224,14 @@ def normalize_pdf(
     return result.getvalue()
 
 
+def _stderr_tail(value: bytes | str | None) -> str:
+    if value is None:
+        return "no browser stderr"
+    if isinstance(value, bytes):
+        return value[-4096:].decode("utf-8", errors="replace")
+    return value[-4096:]
+
+
 class Printer:
     """One exclusive private cache and headless browser profile per transaction."""
 
@@ -276,13 +284,24 @@ class Printer:
             "--print-to-pdf=/dev/stdout",
             input_path.as_uri(),
         ]
-        process = subprocess.run(
-            command,
-            capture_output=True,
-            timeout=90,
-            env=dict(os.environ, TMPDIR=str(self.cache)),
-            check=True,
-        )
+        try:
+            process = subprocess.run(
+                command,
+                capture_output=True,
+                timeout=90,
+                cwd=self.cache,
+                env=dict(os.environ, TMPDIR="."),
+                check=True,
+            )
+        except subprocess.CalledProcessError as error:
+            raise ValueError(
+                f"Plate browser failed with exit {error.returncode}: "
+                + _stderr_tail(error.stderr)
+            ) from error
+        except subprocess.TimeoutExpired as error:
+            raise ValueError(
+                "Plate browser exceeded its time limit: " + _stderr_tail(error.stderr)
+            ) from error
         self.writer.validate_publication_attachment(self.cache)
         return normalize_pdf(
             process.stdout,

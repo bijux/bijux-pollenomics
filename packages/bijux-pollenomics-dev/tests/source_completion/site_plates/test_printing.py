@@ -4,10 +4,15 @@ from hashlib import sha256
 from io import BytesIO
 import os
 from pathlib import Path
+import subprocess
+from typing import Any
 from xml.etree import ElementTree as ET
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.site_plates import (
+    printing,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.site_plates.font import (
     font_resources,
 )
@@ -50,10 +55,10 @@ def printed(tmp_path_factory: pytest.TempPathFactory) -> tuple[bytes, set[str], 
     }
     browser = capture_browser(Path(executable))
     outputs = []
-    for name in ("owned-print", "independent-reprint"):
+    for name in ("owned-print", "independent-reprint", "long-cache-" + "x" * 140):
         with Printer(root, root / "artifacts" / name, browser) as printer:
             outputs.append(printer.pdf("1", html, title=r.name, pages=1, links=links))
-    assert outputs[0] == outputs[1], (
+    assert all(data == outputs[0] for data in outputs), (
         "Same logical plate should not inherit timestamps or cache paths"
     )
     browser.assert_unchanged()
@@ -138,3 +143,58 @@ def test_nonpdf_payload_refuses_without_decoding() -> None:
             input_parent=Path("/unused"),
             expected_links=set(),
         )
+
+
+def test_long_cache_uses_owned_relative_scratch_without_global_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "artifacts").mkdir()
+    cache = tmp_path / "artifacts" / ("long-owned-cache-" + "x" * 140)
+    before = os.environ.get("TMPDIR")
+    calls: list[tuple[list[str], dict[str, Any]]] = []
+
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        calls.append((command, kwargs))
+        assert kwargs["cwd"] == cache
+        assert kwargs["env"]["TMPDIR"] == "."
+        assert "--no-sandbox" not in command
+        return subprocess.CompletedProcess(command, 0, b"controlled PDF", b"")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(printing, "normalize_pdf", lambda data, **kwargs: data)
+    browser = printing.Browser(Path("/controlled-browser"), "controlled", ())
+    with Printer(tmp_path, cache, browser) as printer:
+        assert (
+            printer.pdf("1", b"owned HTML", title="control", pages=1, links=set())
+            == b"controlled PDF"
+        )
+    assert len(calls) == 1
+    assert (cache / "inputs/1.html").read_bytes() == b"owned HTML"
+    assert os.environ.get("TMPDIR") == before
+
+
+@pytest.mark.parametrize("timed_out", [False, True])
+def test_browser_failure_keeps_bounded_stderr_not_pdf_stdout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, timed_out: bool
+) -> None:
+    (tmp_path / "artifacts").mkdir()
+    stderr = b"x" * 8192 + b"Socket path too long"
+
+    def fail(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        if timed_out:
+            raise subprocess.TimeoutExpired(
+                command, 90, output=b"private PDF", stderr=stderr
+            )
+        raise subprocess.CalledProcessError(
+            -6, command, output=b"private PDF", stderr=stderr
+        )
+
+    monkeypatch.setattr(subprocess, "run", fail)
+    browser = printing.Browser(Path("/controlled-browser"), "controlled", ())
+    with (
+        Printer(tmp_path, tmp_path / "artifacts/owned-cache", browser) as printer,
+        pytest.raises(ValueError, match="Socket path too long") as caught,
+    ):
+        printer.pdf("1", b"owned HTML", title="control", pages=1, links=set())
+    assert len(str(caught.value)) < 4200
+    assert "private PDF" not in str(caught.value)

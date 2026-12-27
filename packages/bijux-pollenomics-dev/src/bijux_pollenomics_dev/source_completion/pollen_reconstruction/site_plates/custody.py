@@ -13,7 +13,8 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ...swedish_source_use import neotoma_json
 from ..observed_profiles import render as observed_render
-from . import accessibility, layout, records, svg
+from . import accessibility, layout, records, runtime_files, svg
+from .runtime_files import read_runtime_file
 
 _BASE = "bijux_pollenomics_dev.source_completion.pollen_reconstruction."
 _OWNERS = {
@@ -22,6 +23,7 @@ _OWNERS = {
         for name in (
             "products",
             "custody",
+            "runtime_files",
             "records",
             "layout",
             "accessibility",
@@ -60,7 +62,9 @@ def _aliases() -> None:
         (svg, "PlateRecords", records.PlateRecords),
         (accessibility, "PlateRecords", records.PlateRecords),
     )
-    if any(getattr(module, name) is not owner for module, name, owner in aliases):
+    if read_runtime_file is not runtime_files.read_runtime_file or any(
+        getattr(module, name) is not owner for module, name, owner in aliases
+    ):
         raise ValueError("Plate helper callable differs from its declared owner")
 
 
@@ -69,6 +73,7 @@ class PlateOwners:
     """Captured executing presentation sources and selected PDF runtime bytes."""
 
     snapshots: tuple[tuple[Path, bytes], ...]
+    runtime_snapshots: tuple[tuple[Path, bytes], ...]
     bindings: tuple[tuple[Any, str, Any, Any], ...]
     runtime_contract: str
     versions: dict[str, str]
@@ -82,9 +87,16 @@ class PlateOwners:
             for module, name, value, code in self.bindings
         ):
             raise ValueError("Plate executing owner callable changed")
-        if _contract() != self.runtime_contract or any(
-            read_regular_file(path, max_bytes=8 * 1024 * 1024) != captured
-            for path, captured in self.snapshots
+        if (
+            _contract() != self.runtime_contract
+            or any(
+                read_regular_file(path, max_bytes=8 * 1024 * 1024) != captured
+                for path, captured in self.snapshots
+            )
+            or any(
+                read_runtime_file(path, max_bytes=8 * 1024 * 1024) != captured
+                for path, captured in self.runtime_snapshots
+            )
         ):
             raise ValueError("Plate producer or runtime contract changed")
 
@@ -97,7 +109,7 @@ class PlateOwners:
                 else "pdf-runtime/" + str(path).split("/pypdf/", 1)[-1]: sha256(
                     data
                 ).hexdigest()
-                for path, data in self.snapshots
+                for path, data in (*self.snapshots, *self.runtime_snapshots)
             },
             "runtime": self.versions,
             "contract_sha256": sha256(self.runtime_contract.encode()).hexdigest(),
@@ -175,13 +187,17 @@ def capture_owners(repository: Path) -> PlateOwners:
     import pypdf  # type: ignore[import-not-found,unused-ignore]
 
     pdf_root = Path(pypdf.__file__).resolve().parent
-    paths.extend(sorted(pdf_root.rglob("*.py")))
+    runtime_snapshots = tuple(
+        (path, read_runtime_file(path, max_bytes=8 * 1024 * 1024))
+        for path in sorted(pdf_root.rglob("*.py"))
+    )
     _aliases()
     for path in paths:
         if path not in snapshots:
             snapshots[path] = read_regular_file(path, max_bytes=8 * 1024 * 1024)
     captured = PlateOwners(
         tuple(snapshots.items()),
+        runtime_snapshots,
         tuple(bindings),
         _contract(),
         {"pypdf": metadata.version("pypdf")},
