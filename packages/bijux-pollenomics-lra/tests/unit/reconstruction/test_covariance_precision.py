@@ -99,3 +99,11 @@ def test_material_asymmetry_and_indefinite_matrix_refuse() -> None:
                 np.array([[1.0, 2.0], [2.0, 1.0]]), np.zeros((2, 2)), np.zeros((2, 2))
             )
         )
+
+
+def test_strict_numpy_error_state_is_preserved() -> None:
+    j = np.array([[0.03, 0.02], [0.02, -0.04]])
+    c = np.diag([0.0, 1e-310])
+    with np.errstate(all="raise"):
+        validate_block(propagate_block(j, c))
+        assert np.geterr()["under"] == "raise"

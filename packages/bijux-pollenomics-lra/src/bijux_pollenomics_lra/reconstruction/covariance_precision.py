@@ -106,21 +106,21 @@ def propagate_block(jacobian: FloatArray, covariance: FloatArray) -> PropagatedB
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
         value = intermediate @ j.T
         skew = np.abs(c - c.T)
+        skew = np.where(skew > 0, _up(skew), 0.0)
     if not np.isfinite(value).all() or not np.isfinite(skew).all():
         raise ValidationError("Covariance result is not finite")
     absolute_j = np.abs(j)
     gamma = _gamma(2 * n)
     first = _upper_dot(absolute_j, np.abs(c))
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        first_error = np.where(
-            first > 0, _up(gamma * first + 2 * n * _ETA / (1 - gamma)), 0.0
-        )
+        padding = np.nextafter(2 * n * _ETA / np.nextafter(1 - gamma, 0.0), np.inf)
+        first_product = np.where(first > 0, _up(gamma * first), 0.0)
+        first_error = np.where(first > 0, _up(first_product + padding), 0.0)
     propagated = _upper_dot(first_error, absolute_j.T)
     second = _upper_dot(np.abs(intermediate), absolute_j.T)
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        second_error = np.where(
-            second > 0, _up(gamma * second + 2 * n * _ETA / (1 - gamma)), 0.0
-        )
+        second_product = np.where(second > 0, _up(gamma * second), 0.0)
+        second_error = np.where(second > 0, _up(second_product + padding), 0.0)
         error = np.where(
             (propagated + second_error) > 0, _up(propagated + second_error), 0.0
         )
@@ -161,9 +161,12 @@ def validate_block(block: PropagatedBlock) -> None:
     """Check local modeled symmetry and a conditional midpoint PSD diagnostic."""
     value, error, source = block.value, block.arithmetic, block.input_asymmetry
     with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        total = source + error + error.T
+        partial = source + error
+        partial = np.where(partial > 0, _up(partial), 0.0)
+        total = partial + error.T
         allowance = np.where(total > 0, _up(total), 0.0)
         difference = np.abs(value - value.T)
+        difference = np.where(difference > 0, _up(difference), 0.0)
     if (
         not np.isfinite(allowance).all()
         or not np.isfinite(difference).all()
@@ -171,7 +174,7 @@ def validate_block(block: PropagatedBlock) -> None:
     ):
         raise ValidationError("Propagated covariance is not supported symmetric")
     diagnostic = midpoint_for_psd(value)
-    symmetric_error = midpoint_for_psd(error)
+    symmetric_error = np.maximum(error, error.T)
     if not np.isfinite(symmetric_error).all():
         raise ValidationError("Covariance PSD error budget is not finite")
     variance = np.diag(diagnostic).copy()
@@ -202,15 +205,21 @@ def validate_block(block: PropagatedBlock) -> None:
             sd = np.sqrt(variance[active])
             denominator = sd[:, None] * sd[None, :]
             correlation = matrix / denominator
-            relative_error = error_matrix / denominator
+            denominator_lower = np.nextafter(denominator, 0.0)
+            relative_error = np.where(
+                error_matrix > 0, _up(error_matrix / denominator_lower), 0.0
+            )
         if (
             not np.isfinite(correlation).all()
             or not np.isfinite(relative_error).all()
             or np.any(denominator == 0)
+            or np.any((error_matrix > 0) & (denominator_lower == 0))
         ):
             raise ValidationError("Covariance PSD scale is unsupported")
         row_norm = max(math.fsum(abs(float(v)) for v in row) for row in correlation)
         error_norm = max(math.fsum(float(v) for v in row) for row in relative_error)
+        if error_norm > 0:
+            error_norm = float(np.nextafter(error_norm, np.inf))
         if error_norm >= 1:
             raise ValidationError("Covariance PSD precision is unresolved")
         margin = 32 * correlation.shape[0] * _UNIT * row_norm
