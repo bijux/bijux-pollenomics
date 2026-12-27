@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2349](https://github.com/bijux/bijux-pollenomics/pull/2349) — bound-only Neotoma age support
+
+- Address [#2317](https://github.com/bijux/bijux-pollenomics/issues/2317) by retaining comparable intervals without assigning a point window when the source point is null or omitted.
+- Preserve source bounds and ownership across observed-profile, local-operator and temporal-pooling consumers; retain valid point windows without midpoint or zero imputation.
+
 ### [#2348](https://github.com/bijux/bijux-pollenomics/pull/2348) — report registry and Swedish index coverage
 
 - Address [#2329](https://github.com/bijux/bijux-pollenomics/issues/2329) by regenerating the complete report surface registry and linking current Swedish evidence readers.

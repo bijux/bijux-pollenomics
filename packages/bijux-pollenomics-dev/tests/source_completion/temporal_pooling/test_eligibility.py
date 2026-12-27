@@ -110,7 +110,10 @@ def test_count_refusal_and_chronology_grant_remain_separate() -> None:
     assert result["windows"][0]["numeric_result"] is None
 
 
-def test_native_point_owners_are_counted_without_selecting_a_model() -> None:
+@pytest.mark.parametrize("point_present", [True, False])
+def test_native_point_owners_are_counted_without_selecting_a_model(
+    point_present: bool,
+) -> None:
     sample = {
         "sample_id": "s1",
         "dataset_id": "d1",
@@ -154,11 +157,27 @@ def test_native_point_owners_are_counted_without_selecting_a_model() -> None:
             ]
         },
     }
+    bound_payload: dict[str, Any] = {
+        "agetype": "Calendar years BP",
+        "ageyounger": 100,
+        "ageolder": 200,
+    }
+    if point_present:
+        bound_payload["age"] = None
+    bound = {
+        **claim,
+        "chronology_id": "m3",
+        "chronology_claim_id": "claim3",
+        "source_payload": bound_payload,
+    }
+    ages["ages"]["s1"].append(bound)
+    before = deepcopy(bound)
     window = inventory_unassessed_windows(counts, ages)["windows"][1]
     assert window["conditional_source_point_samples"] == 1
     assert len(window["conditional_source_point_model_owners"]) == 2
     assert window["source_point_denominator_dispositions"] == {"unresolved": 1}
     assert window["numeric_result"] is None
+    assert bound == before
     ages["ages"]["s1"][0]["dataset_id"] = "foreign"
     with pytest.raises(ValueError, match="sample owner"):
         inventory_unassessed_windows(counts, ages)

@@ -9,6 +9,7 @@ from typing import Any
 
 from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     age_temporal_posture,
+    finite_number,
 )
 
 from .historical_policy import DIRECT_LABELS
@@ -52,7 +53,9 @@ def source_window(age: Mapping[str, Any]) -> int | None:
         or posture["comparability_status"] != "comparable"
     ):
         return None
-    value = age["age"]
+    value = finite_number(age.get("age"))
+    if value is None:
+        return None
     return next(
         (
             i
