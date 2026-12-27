@@ -103,14 +103,21 @@ class AdnaChronology:
             comparability_posture = "contextual_label_only"
 
         time_start_bp = (
-            self.time_start_bp if "numeric_interval" in comparability_posture else None
+            self.time_start_bp
+            if "numeric_interval" in comparability_posture
+            or comparability_posture == "refused"
+            else None
         )
         time_end_bp = (
-            self.time_end_bp if "numeric_interval" in comparability_posture else None
+            self.time_end_bp
+            if "numeric_interval" in comparability_posture
+            or comparability_posture == "refused"
+            else None
         )
         time_mean_bp = (
             self.time_mean_bp
-            if "numeric_interval" in comparability_posture
+            if comparability_posture == "refused"
+            or "numeric_interval" in comparability_posture
             and self.time_mean_bp is not None
             and self.time_start_bp is not None
             and self.time_end_bp is not None

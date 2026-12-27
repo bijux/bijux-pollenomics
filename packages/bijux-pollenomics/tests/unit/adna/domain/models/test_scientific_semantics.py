@@ -52,6 +52,28 @@ def test_precise_chronology_preserves_canonical_bp_bounds_without_losing_mean() 
     assert payload["comparability_posture"] == "numeric_interval"
 
 
+def test_refused_chronology_retains_source_bounds_outside_analytical_support() -> None:
+    chronology = AdnaChronology(
+        "source 1200-2000 BP",
+        1200,
+        2000,
+        1600,
+        evidence_class="direct_radiocarbon_date",
+        precision_posture="sample_precise_interval",
+        refusal_reason_code="conflicting_temporal_bounds",
+    )
+    payload = chronology.as_temporal_semantics(source_family="AADR")
+    assert payload["comparability_posture"] == "refused"
+    assert payload["temporal_window_key"] == "unresolved"
+    assert payload["time_start_bp"] is None and payload["time_end_bp"] is None
+    assert payload["noncomparable_source_bounds"] == {
+        "time_start_bp": 1200,
+        "time_end_bp": 2000,
+        "time_mean_bp": 1600,
+    }
+    assert payload["summary_label"] == "source 1200-2000 BP"
+
+
 def test_reversed_chronology_is_not_silently_made_comparable() -> None:
     chronology = AdnaChronology(
         "source supplied reversed bounds",

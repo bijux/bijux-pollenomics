@@ -169,15 +169,21 @@ def _build_country_animal_output_bundle(
                 "coordinate_supplementary_source": row.coordinate_supplementary_source,
                 "coordinate_support_gap_note": row.coordinate_support_gap_note,
                 "time_start_bp": published_chronology_value(
-                    row.chronology.time_start_bp,
+                    None
+                    if temporal_semantics["comparability_posture"] == "refused"
+                    else row.chronology.time_start_bp,
                     row.chronology.precision_posture,
                 ),
                 "time_end_bp": published_chronology_value(
-                    row.chronology.time_end_bp,
+                    None
+                    if temporal_semantics["comparability_posture"] == "refused"
+                    else row.chronology.time_end_bp,
                     row.chronology.precision_posture,
                 ),
                 "time_mean_bp": published_chronology_value(
-                    row.chronology.time_mean_bp,
+                    None
+                    if temporal_semantics["comparability_posture"] == "refused"
+                    else row.chronology.time_mean_bp,
                     row.chronology.precision_posture,
                 ),
                 "time_label": row.chronology.original_text,
