@@ -5,7 +5,11 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics_dev.source_completion.neotoma.dating_control_consequences import (
+    distinct_documented_measurements,
     profile_consequences,
+)
+from bijux_pollenomics_dev.source_completion.neotoma.dating_control_graph import (
+    build_occurrence_graph,
 )
 
 
@@ -89,3 +93,43 @@ def test_missing_profile_and_foreign_occurrence_are_not_silent() -> None:
     ]
     with pytest.raises(ValueError, match="lacks its source occurrence"):
         profile_consequences(graph, {"window_rows": []})
+
+
+def test_documented_measurements_require_more_than_distinct_ids() -> None:
+    def control(identity: int, lab: str, age: int, depth: int) -> dict[str, Any]:
+        return {
+            "chroncontrolid": identity,
+            "depth": depth,
+            "geochron": {
+                "geochronid": identity,
+                "labnumber": lab,
+                "geochronage": age,
+                "geochrontype": "Carbon-14",
+                "geochronmaterialdated": "plant",
+            },
+        }
+
+    first, second = control(1, "LAB-1", 100, 10), control(2, "LAB-2", 200, 20)
+
+    def graph(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        return build_occurrence_graph(
+            {
+                1: {
+                    "site_id": 2,
+                    "collection_unit_id": 3,
+                    "dataset_id": 1,
+                    "chronologies": {
+                        "present": True,
+                        "value": [
+                            {"chronology": {"chronologyid": 4, "chroncontrols": rows}}
+                        ],
+                    },
+                }
+            }
+        )
+
+    witness = distinct_documented_measurements(graph([first, second]))
+    assert witness[0]["native_assay_ids"] == [1, 2]
+    assert witness[0]["material_or_calibration_independence"] == "not_established"
+    second["geochron"]["labnumber"] = "LAB-1"
+    assert distinct_documented_measurements(graph([first, second])) == []

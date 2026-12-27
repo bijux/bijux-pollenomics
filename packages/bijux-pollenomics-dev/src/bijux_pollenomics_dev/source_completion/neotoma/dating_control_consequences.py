@@ -4,7 +4,88 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 from typing import Any
+
+
+def _number(value: Any) -> Decimal | None:
+    if type(value) is int:
+        return Decimal(value)
+    if (
+        isinstance(value, dict)
+        and value.keys() == {"kind", "value"}
+        and value["kind"] == "decimal"
+        and isinstance(value["value"], str)
+    ):
+        try:
+            result = Decimal(value["value"])
+        except InvalidOperation:
+            return None
+        return result if result.is_finite() else None
+    return None
+
+
+def distinct_documented_measurements(graph: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Find distinct documented measurements without asserting independence."""
+    groups: dict[str, list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]]] = (
+        defaultdict(list)
+    )
+    for row in graph["controls"]:
+        source = row["source_control"]
+        if not isinstance(source, dict) or source.get("kind") != "object":
+            continue
+        fields = source["fields"]
+        geo = fields.get("geochron")
+        if not isinstance(geo, dict) or geo.get("kind") != "object":
+            continue
+        groups[row["model_occurrence"]].append((row, fields, geo["fields"]))
+    found = []
+    for model, rows in groups.items():
+        for index, (first, first_fields, first_geo) in enumerate(rows):
+            for second, second_fields, second_geo in rows[index + 1 :]:
+                ids = [first_geo.get("geochronid"), second_geo.get("geochronid")]
+                labs = [first_geo.get("labnumber"), second_geo.get("labnumber")]
+                ages = [
+                    _number(first_geo.get("geochronage")),
+                    _number(second_geo.get("geochronage")),
+                ]
+                depths = [
+                    _number(first_fields.get("depth")),
+                    _number(second_fields.get("depth")),
+                ]
+                if (
+                    any(type(value) is not int or value <= 0 for value in ids)
+                    or ids[0] == ids[1]
+                    or any(not isinstance(lab, str) or not lab.strip() for lab in labs)
+                    or labs[0] == labs[1]
+                    or None in ages
+                    or ages[0] == ages[1]
+                    or None in depths
+                    or depths[0] == depths[1]
+                    or any(
+                        geo.get("geochrontype") != "Carbon-14"
+                        or not isinstance(geo.get("geochronmaterialdated"), str)
+                        or not geo["geochronmaterialdated"].strip()
+                        for geo in (first_geo, second_geo)
+                    )
+                ):
+                    continue
+                found.append(
+                    {
+                        "model_occurrence": model,
+                        "control_occurrences": [
+                            first["control_occurrence"],
+                            second["control_occurrence"],
+                        ],
+                        "native_assay_ids": ids,
+                        "material_or_calibration_independence": "not_established",
+                    }
+                )
+                break
+            else:
+                continue
+            break
+    return found
 
 
 def profile_consequences(
