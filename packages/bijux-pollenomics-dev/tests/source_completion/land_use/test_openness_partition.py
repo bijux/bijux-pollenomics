@@ -8,6 +8,7 @@ from bijux_pollenomics_dev.source_completion.land_use.openness_partition import 
     allocate,
     non_cereal_remainder,
     union_bounds,
+    union_witness,
     used_fraction_bounds,
 )
 
@@ -35,6 +36,11 @@ def test_exact_witnesses_cover_all_feasible_used_fractions() -> None:
 
 def test_nested_area_and_zero_cereal_do_not_identify_use() -> None:
     assert union_bounds(F(3, 5), F(1, 2)) == (F(3, 5), F(1))
+    assert union_witness(F(3, 5), F(1, 2), F(1, 2)) == F(3, 5)
+    assert union_witness(F(3, 5), F(1, 2), F(1, 10)) == F(1)
+    assert union_witness(F(2, 5), F(1, 2), F(0)) == F(9, 10)
+    with pytest.raises(ValueError, match="common area"):
+        union_witness(F(3, 5), F(1, 2), F(0))
     assert non_cereal_remainder(F(3, 5), F(1, 10)) == F(1, 2)
     assert used_fraction_bounds(F(3, 5), F(0)) == (F(0), F(1))
     non_cereal = allocate(F(3, 5), F(3, 10), F(0))
@@ -90,6 +96,21 @@ def test_two_partition_prediction_and_unidentified_equal_openness() -> None:
         assert openness_prediction(used, F(2, 3), F(2, 3)) == F(2, 3)
     with pytest.raises(ValueError, match="used fraction"):
         openness_prediction(F(6, 5), F(1, 2), F(1, 2))
+
+
+def test_same_grazing_exposure_different_tree_retention_changes_openness() -> None:
+    from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
+        openness_prediction,
+    )
+
+    # Synthetic classes partition managed land into retained canopy and open land.
+    used, unused_open = F(1, 2), F(1, 5)
+    retained_canopy = (F(4, 5), F(1, 5))
+    predictions = tuple(
+        openness_prediction(used, 1 - canopy, unused_open)
+        for canopy in retained_canopy
+    )
+    assert predictions == (F(1, 5), F(1, 2))
 
 
 def test_cereal_share_zero_preserves_non_cereal_crop_possibility() -> None:

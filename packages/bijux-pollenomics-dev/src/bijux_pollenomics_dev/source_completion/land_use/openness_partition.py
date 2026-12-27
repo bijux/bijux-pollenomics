@@ -85,6 +85,16 @@ def union_bounds(first: Fraction, second: Fraction) -> tuple[Fraction, Fraction]
     return max(first, second), min(Fraction(1), first + second)
 
 
+def union_witness(first: Fraction, second: Fraction, overlap: Fraction) -> Fraction:
+    """Return an attainable union for one explicit common-area intersection."""
+    _fraction(first, "first area")
+    _fraction(second, "second area")
+    _fraction(overlap, "overlap")
+    if not max(Fraction(0), first + second - 1) <= overlap <= min(first, second):
+        raise ValueError("Overlap cannot exist on the common area")
+    return first + second - overlap
+
+
 @dataclass(frozen=True)
 class Measure:
     """One source quantity with explicit units and matched support identity."""
