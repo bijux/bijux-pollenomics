@@ -43,6 +43,23 @@ def test_public_master_requires_rectangular_project_owned_rows(tmp_path: Path) -
             build_project_sample_master_rows(tmp_path, project)
 
 
+def test_optional_columns_may_be_absent_but_owner_cannot_be_inferred(
+    tmp_path: Path,
+) -> None:
+    project = "PRJEB30282"
+    _archive(
+        tmp_path, project, "study_accession\tsample_accession\nPRJEB30282\tSAMEA1\n"
+    )
+    rows = build_project_sample_master_rows(tmp_path, project)
+    assert len(rows) == 1
+    assert rows[0].archive_native_sample_id == "SAMEA1"
+    _archive(
+        tmp_path, project, "study_accession\tsample_accession\nPRJEB999999\tSAMEA1\n"
+    )
+    with pytest.raises(ValueError, match="unverified study ownership"):
+        build_project_sample_master_rows(tmp_path, project)
+
+
 def test_filename_owner_sets_refuse_conflicts_in_both_orders(tmp_path: Path) -> None:
     project = "PRJEB44430"
     header = "study_accession\tsample_accession\tsubmitted_ftp\n"
