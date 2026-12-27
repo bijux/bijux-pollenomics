@@ -41,7 +41,7 @@ def age_depth_svg(
     names = site.get("source_site_names", [])
     title = " / ".join(str(name) for name in names) if names else identity
     rows = [row for row in samples if row["site_id"] == identity]
-    points: list[tuple[float, float, str, str]] = []
+    points: list[tuple[float, float, str, str, str]] = []
     depths: list[float] = []
     unplottable = 0
     for row in rows:
@@ -63,7 +63,15 @@ def age_depth_svg(
             age = _finite_number(claim.get("source_age_value"))
             age_type = claim.get("source_age_type")
             if age is not None and isinstance(age_type, str) and age_type:
-                points.append((depth, age, age_type, str(row["sample_id"])))
+                points.append(
+                    (
+                        depth,
+                        age,
+                        age_type,
+                        str(row["sample_id"]),
+                        str(row.get("source_noted_depth_scope", "not_assessed")),
+                    )
+                )
             elif claim.get("source_age_value") is not None:
                 unplottable += 1
     age_types = sorted({point[2] for point in points})
@@ -107,11 +115,88 @@ def age_depth_svg(
             svg.append(
                 f'<text x="145" y="485" font-size="13">Source-reported age: {escape(age_types[0])}</text>'
             )
-            for depth, age, _kind, sample in points:
+            svg.append(
+                '<text x="145" y="510" font-size="12">Hollow red: outside the source-noted depth range; all points remain unselected.</text>'
+            )
+            for depth, age, _kind, sample, scope in points:
                 x = _position(age, amin, amax, 145, 690)
                 y = _position(depth, ymin, ymax, 110, 325)
+                style = (
+                    'fill="white" stroke="#b22626" stroke-width="2"'
+                    if scope == "outside_source_noted_range"
+                    else 'fill="#285a79"'
+                )
                 svg.append(
-                    f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="#285a79"><title>{escape(sample)}: source age {age:.6g}, source depth {depth:.6g}</title></circle>'
+                    f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" {style}><title>{escape(sample)}: source age {age:.6g}, source depth {depth:.6g}; {escape(scope)}</title></circle>'
                 )
     svg.append("</svg>")
     return ("\n".join(svg) + "\n").encode("utf-8")
+
+
+def index_html(records: Mapping[str, Any]) -> bytes:
+    """Render a private, navigable source-review index with explicit limits."""
+    sites = records["sites"]
+    partition = records["screen_partition"]
+    summary = records["screen_summary"]
+    parts = [
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        "<title>Whole-site chronology recovery review</title>",
+        "<style>body{font:16px system-ui;max-width:76rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top}th{background:#eef3f5}.scroll{overflow-x:auto}</style></head><body>",
+        "<h1>Whole-site chronology recovery review</h1>",
+        "<p>Private source evidence only. No scientific chronology has been selected; source ages, varves and radiocarbon-scale values are not automatically calibrated dates. Missing labels are not measured zeros and no original pollen denominator is asserted.</p>",
+        f"<p>Historical screen: {summary['sites_before']} sites and {summary['samples_before']} samples before the screen; {summary['candidate_sites']} sites and {len(partition['candidates'])} candidate samples after it. The {len(partition['whole_site_exclusions'])} wholly excluded samples belong to {summary['whole_loss_sites']} sites; {len(partition['partial_site_exclusions'])} further exclusions belong to {summary['partial_loss_sites']} partially retained sites. These are not selected dates.</p>",
+        f"<p>No new chronology decision was supplied: zero newly dated samples, zero ambiguous admissible calendar assignments, and {len(partition['whole_site_exclusions'])} source-review samples unresolved. This does not mean source evidence is unambiguous. The historical screen remains unchanged; source-use refusals and unresolved external evidence remain explicit.</p>",
+        '<p><a href="whole-site-recovery.csv">Site recovery table</a> · <a href="sample-evidence.csv">Sample evidence</a> · <a href="source-label-observations.csv">Literal source-label matches</a> · <a href="review.json">Source review data</a> · <a href="manifest.json">Manifest</a></p>',
+        '<div class="scroll"><table><thead><tr><th>Source site</th><th>Samples</th><th>Literal label matches</th><th>Source review</th><th>Age-depth panel</th></tr></thead><tbody>',
+    ]
+    for site in sites:
+        identity = str(site["site_id"])
+        suffix = identity.removeprefix("neotoma:site:")
+        names = " / ".join(site["source_site_names"]) or identity
+        count = site["source_label_match_count"]
+        label = "unavailable" if count is None else str(count)
+        notes = []
+        for entry in site["source_search"]:
+            note = escape(entry["search_review"])
+            url = entry.get("candidate_url")
+            notes.append(
+                f'{note} <a href="{escape(url, quote=True)}">Source metadata</a>'
+                if url
+                else note
+            )
+        if site["source_search_withheld"]:
+            notes.append("Some metadata use is unavailable.")
+        scope_counts = site.get("source_noted_depth_scope_counts", {})
+        inside = scope_counts.get("inside_source_noted_range", 0)
+        outside = scope_counts.get("outside_source_noted_range", 0)
+        unknown = scope_counts.get(
+            "authorized_cm_depth_unavailable", 0
+        ) + scope_counts.get("source_note_unavailable_or_changed", 0)
+        total_scope = inside + outside + unknown
+        if total_scope:
+            heading = (
+                "Reviewed source model range; "
+                if inside + outside
+                else "Source model range unavailable; "
+            )
+            notes.append(
+                f"{heading}{inside} inside, {outside} outside, {unknown} unassessed "
+                f"of {total_scope} applicable samples. "
+                "Inside the noted range is not an accepted chronology; zero levels have an approved calendar placement."
+            )
+        repeated = sum(
+            len(items)
+            for items in site.get(
+                "source_nonunique_reported_control_depths", {}
+            ).values()
+        )
+        if repeated:
+            notes.append(
+                f"{repeated} reported control depth(s) have multiple source controls; precision and linkage remain unresolved."
+            )
+        parts.append(
+            f'<tr><td>{escape(names)}<br><small>{escape(identity)}</small></td><td>{site["sample_count"]}</td><td>{label}</td><td>{"<br>".join(notes)}</td><td><a href="sites/{escape(suffix, quote=True)}/age-depth.svg">Source age-depth</a></td></tr>'
+        )
+    parts.append("</tbody></table></div></body></html>")
+    return ("\n".join(parts) + "\n").encode("utf-8")

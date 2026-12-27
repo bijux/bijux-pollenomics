@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from decimal import Decimal, InvalidOperation
 import re
 from typing import Any
 
 from ..pollen_reconstruction.observed_profiles.profiles import sample_support
 from ..swedish_source_use.purposes import OBSERVED_PROFILES
 from .source import SourceReview
+from .source_limits import nonunique_reported_control_depths, noted_depth_scope
 
 _LABEL = re.compile(r"\b(?:cerealia|secale|triticum|hordeum|avena)\b", re.IGNORECASE)
 _OWNER = ("site_id", "collection_unit_id", "dataset_id", "sample_id")
@@ -48,8 +50,34 @@ def _searches(
             raise ValueError(
                 "Source-search candidate must be an HTTPS URL or unavailable"
             )
+        order = entry.get("review_order")
+        if order is not None and (type(order) is not int or order < 0):
+            raise ValueError("Source-search review order is invalid")
+        scope = entry.get("source_model_scope")
+        if scope is not None:
+            if (
+                not isinstance(scope, dict)
+                or set(scope)
+                != {"chronology_id", "note_sha256", "minimum", "maximum", "unit"}
+                or type(scope.get("chronology_id")) is not int
+                or scope["chronology_id"] <= 0
+                or not isinstance(scope.get("note_sha256"), str)
+                or re.fullmatch(r"[0-9a-f]{64}", scope["note_sha256"]) is None
+                or scope.get("unit") != "cm"
+                or not isinstance(scope.get("minimum"), str)
+                or not isinstance(scope.get("maximum"), str)
+            ):
+                raise ValueError("Reviewed source-model scope is invalid")
+            try:
+                lower, upper = Decimal(scope["minimum"]), Decimal(scope["maximum"])
+            except InvalidOperation as error:
+                raise ValueError("Reviewed source-model range is invalid") from error
+            if not lower.is_finite() or not upper.is_finite() or lower > upper:
+                raise ValueError("Reviewed source-model range is invalid")
         result[dataset] = {
             "dataset_id": dataset,
+            "review_order": order,
+            "source_model_scope": scope,
             "site_id": entry["site_id"],
             "collection_unit_id": entry["collection_unit_id"],
             "candidate_url": url,
@@ -60,6 +88,13 @@ def _searches(
             "acquisition_cost": "not_established",
             "search_scope": "finite public metadata search, not proof of absence",
         }
+    orders = [
+        entry["review_order"]
+        for entry in result.values()
+        if entry["review_order"] is not None
+    ]
+    if len(set(orders)) != len(orders):
+        raise ValueError("Source-search review order is repeated")
     if set(result) != set(expected):
         raise ValueError("Source-search outcomes do not cover the roster")
     return result
@@ -173,6 +208,10 @@ def build_records(
             claims = age["samples"][sid]["claims"]
         elif any(key in age for key in ("samples", "sample_support", "chronologies")):
             raise ValueError("Refused chronology exposes source fields")
+        count_support = sample_support(dict(sample))
+        depth_scope = noted_depth_scope(
+            age, count_support, search_by_dataset[dataset]["source_model_scope"]
+        )
         sample_rows.append(
             {
                 **{field: sample[field] for field in _OWNER},
@@ -180,7 +219,8 @@ def build_records(
                 "metadata_use_status": metadata_status,
                 "chronology_use_status": status,
                 "chronology_refusal_reason": age.get("reason"),
-                "count_source_support": sample_support(dict(sample)),
+                "count_source_support": count_support,
+                "source_noted_depth_scope": depth_scope,
                 "chronology_source_support": support,
                 "source_age_claims": claims,
                 "source_label_matches": observations[sample["sample_id"]]
@@ -191,6 +231,7 @@ def build_records(
                 else None,
                 "reporting_completeness": "not_established",
                 "scientific_chronology_selection": "not_supplied",
+                "recovery_disposition": "unresolved_calendar_support",
             }
         )
         if site not in site_rows:
@@ -203,6 +244,7 @@ def build_records(
                 "permitted_source_label_match_count": 0,
                 "count_refused_samples": 0,
                 "chronology_refused_samples": 0,
+                "source_noted_depth_scope_counts": defaultdict(int),
             }
         current = site_rows[site]
         if isinstance(name, str) and name:
@@ -215,6 +257,7 @@ def build_records(
         )
         current["count_refused_samples"] += count_status == "blocked"
         current["chronology_refused_samples"] += status == "refused"
+        current["source_noted_depth_scope_counts"][depth_scope] += 1
     sites = []
     for _site, row in sorted(site_rows.items()):
         site_searches = [dict(search_by_dataset[d]) for d in sorted(row["datasets"])]
@@ -237,6 +280,16 @@ def build_records(
                 ),
                 "source_search": visible_searches,
                 "source_search_withheld": len(visible_searches) != len(site_searches),
+                "source_noted_depth_scope_counts": dict(
+                    row["source_noted_depth_scope_counts"]
+                ),
+                "source_nonunique_reported_control_depths": {
+                    dataset: nonunique_reported_control_depths(
+                        review.chronologies[dataset],
+                        search_by_dataset[dataset]["source_model_scope"],
+                    )
+                    for dataset in sorted(row["datasets"])
+                },
                 "source_chronology_models": {
                     dataset: (
                         {
@@ -254,8 +307,26 @@ def build_records(
                     for dataset in sorted(row["datasets"])
                 },
                 "scientific_chronology_selection": "not_supplied",
+                "recovery_dispositions": {
+                    "newly_dated": 0,
+                    "ambiguous_admissible_calendar_assignments": 0,
+                    "unresolved_calendar_support": row["sample_count"],
+                },
             }
         )
+    sites.sort(
+        key=lambda row: (
+            min(
+                (
+                    search_by_dataset[dataset]["review_order"]
+                    for dataset in row["datasets"]
+                    if search_by_dataset[dataset]["review_order"] is not None
+                ),
+                default=10**9,
+            ),
+            row["site_id"],
+        )
+    )
     partition = {
         "candidates": sorted(row["sample_id"] for row in roster.candidate_samples),
         "whole_site_exclusions": sorted(samples),
@@ -274,5 +345,21 @@ def build_records(
         "sites": sites,
         "samples": sample_rows,
         "screen_partition": partition,
+        "screen_summary": {
+            "sites_before": roster.sites_before,
+            "samples_before": roster.samples_before,
+            "candidate_sites": roster.sites_with_screen_candidates,
+            "candidate_samples": roster.samples_with_screen_candidates,
+            "whole_loss_sites": len(sites),
+            "whole_loss_samples": len(partition["whole_site_exclusions"]),
+            "partial_loss_sites": len(
+                {row["site_id"] for row in roster.partial_loss_samples}
+            ),
+            "partial_loss_samples": len(partition["partial_site_exclusions"]),
+            "new_scientific_decisions": 0,
+            "newly_dated": 0,
+            "ambiguous_admissible_calendar_assignments": 0,
+            "unresolved_calendar_support": len(partition["whole_site_exclusions"]),
+        },
         "scope": "private source review; no chronology selected, implicit zero, original denominator or scientific admission",
     }

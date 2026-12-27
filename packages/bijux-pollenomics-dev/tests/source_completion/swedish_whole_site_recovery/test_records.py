@@ -151,6 +151,15 @@ def test_count_and_age_refusals_remain_independent_and_partitioned() -> None:
     assert site["source_chronology_models"]["neotoma:dataset:2"][
         "source_chronologies"
     ] == {"present": True, "value": []}
+    assert {row["recovery_disposition"] for row in result["samples"]} == {
+        "unresolved_calendar_support"
+    }
+    assert site["recovery_dispositions"] == {
+        "newly_dated": 0,
+        "ambiguous_admissible_calendar_assignments": 0,
+        "unresolved_calendar_support": 2,
+    }
+    assert result["screen_summary"]["unresolved_calendar_support"] == 2
     assert result["screen_partition"] == {
         "candidates": ["neotoma:sample:4"],
         "whole_site_exclusions": ["neotoma:sample:1", "neotoma:sample:2"],
@@ -177,3 +186,216 @@ def test_foreign_search_or_refused_source_values_refuse() -> None:
     review.counts["observations"][1]["source_reported_name"] = "Secale"
     with pytest.raises(ValueError, match="Refused observation"):
         build_records(review, searches)
+
+
+def test_actual_product_renderer_exposes_private_limits_and_readable_tables() -> None:
+    import csv
+    from io import StringIO
+    import json
+    import xml.etree.ElementTree as ET
+
+    from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.publication import (
+        build_products,
+    )
+
+    review, searches = _fixture()
+    peers = build_products(build_records(review, searches))
+    site_rows = list(
+        csv.DictReader(StringIO(peers["whole-site-recovery.csv"].decode()))
+    )
+    sample_rows = list(csv.DictReader(StringIO(peers["sample-evidence.csv"].decode())))
+    labels = list(
+        csv.DictReader(StringIO(peers["source-label-observations.csv"].decode()))
+    )
+    assert len(site_rows) == 1 and len(sample_rows) == 2 and len(labels) == 1
+    assert site_rows[0]["source_label_match_count"] == ""
+    assert site_rows[0]["screen_candidates_before"] == "0"
+    assert site_rows[0]["screen_candidates_after"] == "0"
+    assert site_rows[0]["approved_calendar_placeable_levels"] == "0"
+    assert site_rows[0]["newly_dated_samples"] == "0"
+    assert site_rows[0]["ambiguous_admissible_calendar_assignments"] == "0"
+    assert site_rows[0]["unresolved_calendar_support"] == "2"
+    assert all(
+        row["recovery_disposition"] == "unresolved_calendar_support"
+        for row in sample_rows
+    )
+    assert (
+        labels[0]["source_label"] == "Secale-type" and labels[0]["source_value"] == "0"
+    )
+    assert b"Missing labels are not measured zeros" in peers["index.html"]
+    ET.fromstring(peers["sites/1/age-depth.svg"])
+    control = json.loads(peers["scenario-controls.json"])
+    assert control["varve"]["shift_per_point"] == [25, 25, 25]
+    assert control["point_age_boundary"]["negative_bp"] == "negative_bp"
+
+
+def test_private_publisher_readback_and_corruption(
+    tmp_path: Any, monkeypatch: Any
+) -> None:
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery import (
+        publication,
+    )
+    from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.reader import (
+        read_review,
+    )
+
+    review, searches = _fixture()
+    dataset = "neotoma:dataset:2"
+    review.chronologies[dataset]["sample_support"]["2"]["depth"]["value"] = 1e-5
+    scopes = {
+        (kind, use)
+        for kind in ("chronology", "metadata")
+        for use in ("analysis", "internal", "derivative")
+    } | {("exports", "internal")}
+    review.chronologies[dataset]["authority"] = {
+        "purpose": "swedish-chronology-review",
+        "records": [
+            {
+                "request": {
+                    "source": {"native_key": dataset},
+                    "data_class": kind,
+                    "use": use,
+                    "purpose": "swedish-chronology-review",
+                }
+            }
+            for kind, use in sorted(scopes)
+        ],
+    }
+    review.source_evidence = SimpleNamespace(input_records=list)  # type: ignore[assignment, misc]
+    review.register_sha256 = "a" * 64  # type: ignore[misc]
+    review.screen_sha256 = "b" * 64  # type: ignore[misc]
+    source = tmp_path / "search.json"
+    raw = json.dumps({"entries": searches}).encode()
+    source.write_bytes(raw)
+    repository = Path.cwd()
+    output = tmp_path / "review"
+    monkeypatch.setattr(
+        publication, "capture_source_review", lambda *args, **kwargs: review
+    )
+    publication.publish(
+        repository=repository,
+        raw_root=tmp_path / "raw",
+        relational_root=tmp_path / "relational",
+        register=tmp_path / "register",
+        register_sha256="a" * 64,
+        screen=tmp_path / "screen",
+        authority=tmp_path / "authority",
+        capture_sha256="b" * 64,
+        search_path=source,
+        search_sha256=hashlib.sha256(raw).hexdigest(),
+        output=output,
+        command=["synthetic"],
+    )
+    assert read_review(output)["sample_count"] == 2
+    peer = output / "index.html"
+    peer.write_bytes(peer.read_bytes() + b"changed")
+    with pytest.raises(ValueError, match="differs from its manifest"):
+        read_review(output)
+    peer.write_bytes(peer.read_bytes()[:-7])
+    manifest_path = output / "manifest.json"
+    original_manifest = manifest_path.read_bytes()
+    review_path = output / "review.json"
+    original_review = review_path.read_bytes()
+    for target in ("summary", "site"):
+        altered = json.loads(original_review)
+        if target == "summary":
+            altered["screen_summary"]["newly_dated"] = False
+        else:
+            altered["sites"][0]["recovery_dispositions"]["newly_dated"] = False
+        changed = json.dumps(altered).encode()
+        review_path.write_bytes(changed)
+        manifest = json.loads(original_manifest)
+        manifest["product_sha256"]["review.json"] = hashlib.sha256(changed).hexdigest()
+        manifest_path.write_text(json.dumps(manifest))
+        with pytest.raises(ValueError, match="nonnegative integer"):
+            read_review(output)
+        review_path.write_bytes(original_review)
+        manifest_path.write_bytes(original_manifest)
+    for filename, old, new in (
+        ("sample-evidence.csv", b"not_supplied", b"approved"),
+        ("whole-site-recovery.csv", b"not_supplied", b"approved"),
+        (
+            "index.html",
+            b"Missing labels are not measured zeros",
+            b"Missing labels are measured zeros",
+        ),
+        ("sites/1/age-depth.svg", b"<svg", b'<svg data-altered="yes"'),
+    ):
+        peer = output / filename
+        original = peer.read_bytes()
+        assert old in original
+        changed = original.replace(old, new, 1)
+        peer.write_bytes(changed)
+        manifest = json.loads(original_manifest)
+        manifest["product_sha256"][filename] = hashlib.sha256(changed).hexdigest()
+        manifest_path.write_text(json.dumps(manifest))
+        with pytest.raises(ValueError, match="differ from their retained review"):
+            read_review(output)
+        peer.write_bytes(original)
+        manifest_path.write_bytes(original_manifest)
+
+
+def test_public_publisher_requires_path_based_capture(
+    monkeypatch: Any, tmp_path: Any
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery import (
+        publication,
+    )
+
+    captured: list[tuple[Any, ...]] = []
+    sentinel = object()
+    monkeypatch.setattr(publication, "_owner_snapshot", lambda repository: {})
+
+    def capture(*args: Any, **kwargs: Any) -> Any:
+        captured.append((*args, kwargs))
+        return sentinel
+
+    def write(*args: Any) -> None:
+        assert args[2] is sentinel
+
+    monkeypatch.setattr(publication, "capture_source_review", capture)
+    monkeypatch.setattr(publication, "_publish_captured", write)
+    publication.publish(
+        repository=tmp_path,
+        raw_root=tmp_path / "raw",
+        relational_root=tmp_path / "relational",
+        register=tmp_path / "register",
+        register_sha256="a" * 64,
+        screen=tmp_path / "screen",
+        authority=tmp_path / "authority",
+        capture_sha256="b" * 64,
+        search_path=tmp_path / "search",
+        search_sha256="c" * 64,
+        output=tmp_path / "output",
+        command=["controlled test"],
+    )
+    assert len(captured) == 1 and captured[0][0] == tmp_path / "raw"
+
+
+def test_reviewed_scope_and_priority_are_bound_to_search_owner() -> None:
+    review, searches = _fixture()
+    searches[0]["review_order"] = 1
+    searches[1]["review_order"] = 1
+    with pytest.raises(ValueError, match="review order is repeated"):
+        build_records(review, searches)
+    searches[1]["review_order"] = 0
+    searches[1]["source_model_scope"] = {
+        "chronology_id": 12,
+        "note_sha256": "a" * 64,
+        "minimum": "8",
+        "maximum": "2",
+        "unit": "cm",
+    }
+    with pytest.raises(ValueError, match="source-model range is invalid"):
+        build_records(review, searches)
+    searches[1]["source_model_scope"]["minimum"] = "2"
+    searches[1]["source_model_scope"]["maximum"] = "8"
+    result = build_records(review, searches)
+    assert (
+        result["samples"][1]["source_noted_depth_scope"]
+        == "source_note_unavailable_or_changed"
+    )
