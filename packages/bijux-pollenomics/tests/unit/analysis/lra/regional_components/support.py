@@ -20,6 +20,7 @@ from bijux_pollenomics.analysis.lra.inputs.validation import validate_request
 from bijux_pollenomics.analysis.lra.outputs.identity import capture_code_identity
 from bijux_pollenomics.analysis.lra.outputs.publication import publish_result
 from bijux_pollenomics.analysis.lra.regional_components import RegionalComponentPlan
+from bijux_pollenomics.core.filesystem import DirectoryAnchor
 
 from ..support import request_fixture
 
@@ -157,7 +158,8 @@ def component_fixture(
     batch_sha256 = hashlib.sha256(canonical_json(identity_rows).encode()).hexdigest()
     report = root / "batch"
     batch = LRABatchResult(batch_sha256, report, tuple(outcomes), False)
-    finish_attempt(batch)
+    with DirectoryAnchor(input_root) as source:
+        finish_attempt(batch, source)
     summary = (report / "summary/receipt.json").read_bytes()
     plan = RegionalComponentPlan(
         component_set_id="synthetic-components",

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Generator, Iterator, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
@@ -227,7 +227,7 @@ class BoundedInputTree:
                 os.close(descriptor)
             os.close(parent)
 
-    def iter_chunks(self, path: Path) -> Iterator[bytes]:
+    def iter_chunks(self, path: Path) -> Generator[bytes, None, None]:
         """Stream one inventoried file, verifying its attachment at exhaustion."""
         yield from self._blocks(self._name(path))
 
