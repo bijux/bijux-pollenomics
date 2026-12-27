@@ -16,6 +16,7 @@ from bijux_pollenomics.collection.contracts.occurrence_chronology import (
 from bijux_pollenomics.core.temporal_semantics import (
     InvalidBpIntervalError,
     canonical_bp_interval,
+    normalize_temporal_semantics_payload,
     temporal_semantics_has_numeric_interval,
 )
 
@@ -256,14 +257,25 @@ def _temporal_navigation_summary(
         for point in candidate.temporal_context_points
     )
     window_counts = Counter(
-        str((point.temporal_semantics or {}).get("temporal_window_key", "unresolved"))
+        str(
+            normalize_temporal_semantics_payload(point.temporal_semantics).get(
+                "temporal_window_key", "unresolved"
+            )
+        )
         for candidate in candidates
         for point in candidate.temporal_context_points
     )
     return {
         "candidate_count": len(candidates),
         "candidate_with_numeric_context_count": sum(
-            1 for candidate in candidates if candidate.temporal_context_points
+            1
+            for candidate in candidates
+            if any(
+                temporal_semantics_has_numeric_interval(
+                    normalize_temporal_semantics_payload(point.temporal_semantics)
+                )
+                for point in candidate.temporal_context_points
+            )
         ),
         "candidate_with_direct_numeric_pollen_count": sum(
             1

@@ -506,6 +506,46 @@ def test_site_coverage_remains_a_spatial_lake_anchor_without_direct_numeric_clai
     assert _candidate_temporal_sources(with_navigation) == (navigation,)
 
 
+def test_refused_context_does_not_enter_a_numeric_navigation_window() -> None:
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.methodology import (
+        _temporal_navigation_summary,
+    )
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.models import (
+        LakeEvidenceSourceAnchor,
+    )
+
+    candidate = _candidate(
+        lake_name="Controlled",
+        lake_label="Controlled",
+        latitude=59,
+        longitude=18,
+        ambiguity_flags=(),
+        direct_pollen_source_count=1,
+    )
+    anchor = LakeEvidenceSourceAnchor(
+        source_record="controlled",
+        source_name="Controlled",
+        source_layer_key="context",
+        latitude=59,
+        longitude=18,
+        source_url="",
+        time_start_bp=1200,
+        time_end_bp=2000,
+        temporal_semantics={
+            "comparability_posture": "refused",
+            "refusal_reason_code": "conflicting_temporal_bounds",
+            "time_start_bp": 1200,
+            "time_end_bp": 2000,
+            "temporal_window_key": "late_holocene",
+        },
+    )
+    navigation = _temporal_navigation_summary(
+        [replace(candidate, temporal_context_points=(anchor,))]
+    )
+    assert navigation["context_window_counts"] == {"unresolved": 1}
+    assert navigation["candidate_with_numeric_context_count"] == 0
+
+
 @pytest.mark.parametrize("posture", [[], {}, None, True, 1])
 def test_malformed_aggregate_posture_refuses_components_without_raising(
     posture: object,
