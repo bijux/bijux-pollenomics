@@ -1516,7 +1516,7 @@
     "reports/science/swedish-landscape-history/component-change/receipt.json": "8c6153d84fb629541ba314e8d12eef98db945ac675c7c82951601c01bda1a6b5",
     "reports/science/swedish-landscape-history/component-change/precision.json": "a1744f57aaae21812c09c4f7b8d1073d5d9eadc4ea029be52acaf2dac8efaa87",
     "reports/science/swedish-landscape-history/component-change/precision-inventory.json": "06b7fbb914c29b1051b239789fba0a4cbcd30fab5d09eb7025d08232626f9a0f",
-    "reports/science/swedish-landscape-results/precision-inventory.json": "533123bd70227b1c8740eac210dda0fe2afff6bb637d95243eb21377fe99fb3c"
+    "reports/science/swedish-landscape-results/precision-inventory.json": "82dea54df44c987b293129d5ebd0794c7b85db7288cf74d2d75166ec9846720c"
   },
   "maintained_paths": [
     ".github/workflows/scientific-verification.yml",

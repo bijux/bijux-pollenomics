@@ -74,8 +74,40 @@ def test_case_reports_unidentified_ecology_and_exact_controls() -> None:
     assert account["control_results"]["equal_openness"] == "3/5"
     assert account["control_results"]["overlap_union_bounds"] == ["3/5", "1"]
     assert account["control_results"]["zero_cereal_crop_bounds"] == ["0", "1"]
+    assert account["control_results"]["overlap_witnesses"] == {
+        "nested_union": "3/5",
+        "maximum_union": "1",
+        "disjoint_union_on_different_feasible_inputs": "9/10",
+        "disjoint_3_5_plus_1_2": "infeasible_on_unit_area",
+    }
+    management = account["control_results"]["management_sensitivity"]
+    assert [
+        row["predicted_whole_area_open_fraction"] for row in management["classes"]
+    ] == [
+        "1/5",
+        "1/2",
+    ]
+    assert "synthetic" in management["scope"]
+    assert all(
+        entry["status"] == "withheld" and entry["reason"]
+        for entry in account["conditional_research_leads"].values()
+    )
     assert (
         "not an evidence-based plausible interval"
         in account["openness_evidence"]["used_land"]
     )
     assert "independent dated" in account["support_refusals"]["archaeology"]
+    assert "Secale and Cerealia.t" in account["source"]["taxonomy_and_overlap"]
+    assert [
+        row["AL_minus_taxa_fraction"] for row in account["source"]["endpoint_taxa"]
+    ] == [
+        "-1/100000000000000000",
+        "-3/100000000000000000",
+    ]
+    for endpoint in account["endpoint_used_fraction_bounds"]:
+        assert endpoint["upper"] == "1"
+        assert [w["used_fraction"] for w in endpoint["witnesses"]] == [
+            endpoint["lower"],
+            endpoint["upper"],
+        ]
+        assert endpoint["witnesses"][1]["unused_openness"] is None

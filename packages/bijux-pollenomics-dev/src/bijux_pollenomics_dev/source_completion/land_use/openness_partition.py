@@ -128,6 +128,29 @@ def difference(first: Measure, second: Measure) -> Fraction:
     return first.value - second.value
 
 
+def sum_disjoint_open_areas(first: Measure, second: Measure) -> Fraction:
+    """Sum only the declared used and unused open parts on matched support."""
+    for measure in (first, second):
+        _fraction(measure.value, "measurement")
+        if type(measure.support_verified) is not bool or not measure.support_verified:
+            raise ValueError("Matched support is not established")
+    if (
+        {first.quantity, second.quantity} != {"open_in_used", "open_in_unused"}
+        or first.unit != "fraction"
+        or second.unit != "fraction"
+        or any(
+            not isinstance(value, str) or not value.strip()
+            for value in (first.place, first.period, second.place, second.period)
+        )
+        or (first.place, first.period) != (second.place, second.period)
+    ):
+        raise ValueError("Only matched disjoint open-area parts may be added")
+    total = first.value + second.value
+    if total > 1:
+        raise ValueError("Disjoint open areas exceed the common area")
+    return total
+
+
 def openness_prediction(
     used: Fraction, used_openness: Fraction, unused_openness: Fraction
 ) -> Fraction:

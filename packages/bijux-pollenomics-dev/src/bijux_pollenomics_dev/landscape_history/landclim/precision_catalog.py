@@ -34,6 +34,7 @@ CLASSES = {
     "reports/science/swedish-landscape-history/temporal-support/README.md": "time-support and source values",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "native spatial support balances",
     "reports/science/swedish-landscape-history/land-use-comparison/README.md": "pollen and land-use comparison support",
+    "reports/science/swedish-landscape-history/land-use-openness/README.md": "conditional common-area openness allocations",
     "reports/science/swedish-landscape-history/contrast-calendar/README.md": "published-window contrasts",
     "reports/science/swedish-landscape-history/component-change/README.md": "modeled component changes",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "regional operator comparison",
@@ -155,6 +156,13 @@ ACCOUNT_LIMITS = {
         "scientific_uncertainty": "joint scientific uncertainty, independent evidence and a common estimand remain unavailable",
         "model_scenarios": "all cross-source numerical comparisons are withheld; the 25-grid contrast is pollen-only",
     },
+    "reports/science/swedish-landscape-history/land-use-openness/README.md": {
+        "rounding": "the reader displays six-decimal source cover; source measurement rounding is not quantified",
+        "numerical_approximation": "exact rational common-area witnesses use retained source decimals; the published source's upstream numerical error is unquantified",
+        "sampling_uncertainty": "not supplied for the conditional allocation or its physical bounds",
+        "scientific_uncertainty": "ecological openness ranges, chronology support and independent matched use evidence remain unqualified",
+        "model_scenarios": "the used-area paths and management classes are conditional unweighted assumptions, not probabilities or measured land-use histories",
+    },
     "reports/science/swedish-landscape-history/country-allocation/README.md": {
         "rounding": "reported range endpoints are rounded outward; source rounding is not quantified",
         "numerical_approximation": "exact fractions after binary64 polygon areas; no geometric error bound is established",
@@ -265,6 +273,7 @@ RESULT_UNITS = {
         "modeled cover percent; differences and deterministic cover bounds in percentage points; BP source-window labels are years before 1950",
     ),
     "reports/science/swedish-landscape-history/land-use-comparison/README.md": "LandClim modeled cover percent and changes percentage points; KK10 unit land-use fractions and native BP point-label counts; HYDE numerical comparison unavailable",
+    "reports/science/swedish-landscape-history/land-use-openness/README.md": "LandClim source cover percent; exact conditional used/open-area fractions on one whole-cell denominator; BP source-window labels in years",
     "reports/science/swedish-landscape-history/kk10-native/README.md": "native packed integers and decoded unit land-use fractions; source point labels in BP years",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "pollen modeled cover percent; KK10 unit-fraction point-label means; source-label counts and BP years, not inferred durations",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "square metres for areas/residuals; unit land-use fractions for means/allocation bounds",
@@ -360,6 +369,11 @@ def _qualify_result(root: Path, entry: dict[str, Any], sources: dict[str, str]) 
     records = [relative]
     if relative in RESULT_UNITS:
         entry["units"] = RESULT_UNITS[relative]
+        if directory.name == "land-use-openness":
+            records.extend(
+                (directory / name).as_posix()
+                for name in ("account.json", "receipt.json")
+            )
     else:
         units, rounding, numerical, products = ADDITIONAL_NUMERICS[directory.name]
         entry.update(units=units, rounding=rounding, numerical_approximation=numerical)

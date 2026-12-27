@@ -72,6 +72,7 @@ def test_only_matching_quantities_can_be_subtracted() -> None:
     from bijux_pollenomics_dev.source_completion.land_use.openness_partition import (
         Measure,
         difference,
+        sum_disjoint_open_areas,
     )
 
     observed = Measure(F(1, 2), "pollen_fraction", "fraction", "grid", "window", True)
@@ -83,6 +84,20 @@ def test_only_matching_quantities_can_be_subtracted() -> None:
         difference(observed, cropland)
     with pytest.raises(ValueError, match="support"):
         difference(observed, unknown)
+    modeled_open = Measure(
+        F(3, 5), "modeled_open_cover", "fraction", "grid", "window", True
+    )
+    modeled_cereal = Measure(
+        F(1, 10), "modeled_cereal_cover", "fraction", "grid", "window", True
+    )
+    kk10 = Measure(F(1, 4), "modeled_land_use", "fraction", "grid", "window", True)
+    with pytest.raises(ValueError, match="Quantities"):
+        difference(modeled_open, kk10)
+    with pytest.raises(ValueError, match="disjoint"):
+        sum_disjoint_open_areas(modeled_open, modeled_cereal)
+    open_used = Measure(F(1, 5), "open_in_used", "fraction", "grid", "window", True)
+    open_unused = Measure(F(2, 5), "open_in_unused", "fraction", "grid", "window", True)
+    assert sum_disjoint_open_areas(open_used, open_unused) == F(3, 5)
 
 
 def test_two_partition_prediction_and_unidentified_equal_openness() -> None:
@@ -107,8 +122,7 @@ def test_same_grazing_exposure_different_tree_retention_changes_openness() -> No
     used, unused_open = F(1, 2), F(1, 5)
     retained_canopy = (F(4, 5), F(1, 5))
     predictions = tuple(
-        openness_prediction(used, 1 - canopy, unused_open)
-        for canopy in retained_canopy
+        openness_prediction(used, 1 - canopy, unused_open) for canopy in retained_canopy
     )
     assert predictions == (F(1, 5), F(1, 2))
 

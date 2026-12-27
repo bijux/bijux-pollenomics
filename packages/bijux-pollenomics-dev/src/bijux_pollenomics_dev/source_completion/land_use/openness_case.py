@@ -175,6 +175,9 @@ def source(root: Path) -> tuple[list[dict[str, Any]], dict[str, str]]:
                 "window_bp": [younger, older],
                 "open_fraction": ol,
                 "source_cereal_fraction": al,
+                "rye_fraction": Fraction(Decimal(row["Secale"])) / 100,
+                "other_cereal_type_fraction": Fraction(Decimal(row["Cerealia.t"]))
+                / 100,
                 "non_cereal_fraction": partition.non_cereal_remainder(ol, al),
                 "source_mean_locator": row["mean_locator"],
             }
@@ -218,10 +221,56 @@ def build(root: Path) -> dict[str, Any]:
         "source": {
             "grid_id": 779,
             "spatial_support": "published whole one-degree cell 13-14 E, 55-56 N; not a Swedish land intersection",
-            "windows": "source-defined BP relative to 1950; no raw sample equivalence",
+            "windows": "repository source labels in BP relative to 1950; the youngest 0–100 BP label follows original coring support and does not establish a uniform 0 BP surface, common calendar duration or raw sample equivalence",
             "quantity": "modeled percentage cover, not observed pollen percentage or land-use area",
             "license": "PANGAEA 937075 CC BY 4.0",
+            "taxonomy_and_overlap": "Published OL includes the AL agricultural/cereal component; the two source cereal taxa are Secale and Cerealia.t (cereal type excluding rye). AL is retained as its own printed source field and is not added to OL. Other grains cannot be resolved individually; neither AL nor either taxon establishes crop area.",
+            "endpoint_taxa": [
+                {
+                    "window_bp": item["window_bp"],
+                    "AL_fraction": str(item["source_cereal_fraction"]),
+                    "Secale_fraction": str(item["rye_fraction"]),
+                    "Cerealia_t_fraction": str(item["other_cereal_type_fraction"]),
+                    "AL_minus_taxa_fraction": str(
+                        item["source_cereal_fraction"]
+                        - item["rye_fraction"]
+                        - item["other_cereal_type_fraction"]
+                    ),
+                }
+                for item in endpoints
+            ],
+            "taxonomy_note": "The source fields' retained decimal residuals are exposed, not silently set to exact zero or treated as ecological differences.",
         },
+        "endpoint_used_fraction_bounds": [
+            {
+                "window_bp": item["window_bp"],
+                "lower": str(item["source_cereal_fraction"]),
+                "upper": "1",
+                "witnesses": [
+                    {
+                        "used_fraction": str(bound),
+                        "open_in_used": str(witness.open_in_used),
+                        "open_in_unused": str(witness.open_in_unused),
+                        "used_openness": str(witness.used_openness)
+                        if witness.used_openness is not None
+                        else None,
+                        "unused_openness": str(witness.unused_openness)
+                        if witness.unused_openness is not None
+                        else None,
+                    }
+                    for bound in partition.used_fraction_bounds(
+                        item["open_fraction"], item["source_cereal_fraction"]
+                    )
+                    for witness in (
+                        partition.allocate(
+                            item["open_fraction"], bound, item["source_cereal_fraction"]
+                        ),
+                    )
+                ],
+                "scope": "sharp physical common-area bounds conditional on the source AL component being nested within both OL and used land; not an ecological or empirical interval",
+            }
+            for item in endpoints
+        ],
         "assumption": "For this conditional exercise, source AL is nested in OL and also assumed to occupy used land. Neither cereal-to-cultivation identity nor extreme ecological allocations are established.",
         "openness_evidence": {
             "used_land": "No source-qualified ecological range is available; physical bounds are [0,1], not an evidence-based plausible interval.",
@@ -246,6 +295,39 @@ def build(root: Path) -> dict[str, Any]:
                 str(value)
                 for value in partition.union_bounds(Fraction(3, 5), Fraction(1, 2))
             ],
+            "overlap_witnesses": {
+                "nested_union": str(
+                    partition.union_witness(
+                        Fraction(3, 5), Fraction(1, 2), Fraction(1, 2)
+                    )
+                ),
+                "maximum_union": str(
+                    partition.union_witness(
+                        Fraction(3, 5), Fraction(1, 2), Fraction(1, 10)
+                    )
+                ),
+                "disjoint_union_on_different_feasible_inputs": str(
+                    partition.union_witness(Fraction(2, 5), Fraction(1, 2), Fraction(0))
+                ),
+                "disjoint_3_5_plus_1_2": "infeasible_on_unit_area",
+            },
+            "management_sensitivity": {
+                "scope": "synthetic same-grazing-exposure cases; canopy and open area exhaust used land; not an inferred source relationship",
+                "used_fraction": "1/2",
+                "unused_openness": "1/5",
+                "classes": [
+                    {
+                        "retained_canopy_fraction_of_used": str(canopy),
+                        "open_fraction_of_used": str(1 - canopy),
+                        "predicted_whole_area_open_fraction": str(
+                            partition.openness_prediction(
+                                Fraction(1, 2), 1 - canopy, Fraction(1, 5)
+                            )
+                        ),
+                    }
+                    for canopy in (Fraction(4, 5), Fraction(1, 5))
+                ],
+            },
             "zero_cereal_crop_bounds": [
                 str(value)
                 for value in partition.crop_fraction_bounds(
@@ -256,11 +338,25 @@ def build(root: Path) -> dict[str, Any]:
         },
         "scenarios": result,
         "support_refusals": {
-            "KK10": "no admitted matching native edition, physical denominator or temporal coverage",
+            "KK10": "the retained native edition is identified, but no matching terrestrial denominator, interval semantics or admitted paired endpoint panel has been established",
             "HYDE": "no admitted matching release, calendar, units or source-use decision",
             "archaeology": "no independent dated land-use record with matched whole-cell and window support",
             "cereal_pollen": "no admitted taxon/denominator-matched raw pollen comparison",
             "pasture": "not directly identified by modeled OL or AL",
+        },
+        "conditional_research_leads": {
+            "abandonment_recovery": {
+                "status": "withheld",
+                "reason": "source means do not identify dated abandonment, recovery delay or vegetation trajectories; the two unequal source windows cannot establish recovery timing",
+            },
+            "cross_model_reversal": {
+                "status": "withheld",
+                "reason": "no permitted cross-source model comparison has matched spatial, temporal and physical support; opposite hypothetical use paths are not a model ranking",
+            },
+            "linked_regional_extrema": {
+                "status": "withheld",
+                "reason": "no qualified regional parameter ranges or shared cross-cell constraints are supplied; individual source-grid witnesses do not attain national or linked-parameter extrema",
+            },
         },
         "scope": "exact conditional feasibility for modeled endpoint means; not a probability, confidence interval, national estimate or causal finding",
     }
