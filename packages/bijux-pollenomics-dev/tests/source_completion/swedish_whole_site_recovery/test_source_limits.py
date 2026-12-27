@@ -97,4 +97,6 @@ def test_changed_note_denied_authority_and_unknown_units_do_not_establish_range(
         reviewed_depth_scope(_source(), {"depth": 4}, _scope())
         == "authorized_cm_depth_unavailable"
     )
-    assert reviewed_depth_scope(_source(), _depth(Decimal("4")), None) == "not_applicable"
+    assert (
+        reviewed_depth_scope(_source(), _depth(Decimal("4")), None) == "not_applicable"
+    )
