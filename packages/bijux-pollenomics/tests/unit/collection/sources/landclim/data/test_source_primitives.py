@@ -55,11 +55,21 @@ def test_missing_numeric_values_and_observed_zero_remain_distinct() -> None:
 def test_nonfinite_value_is_refused_by_time_window_value_reader() -> None:
     from bijux_pollenomics.collection.sources.landclim.time_windows.values import (
         _numeric_values,
+        _required_numeric_mapping,
     )
 
     assert _numeric_values(["taxon"], ["0"], start_index=0) == {"taxon": 0.0}
     with pytest.raises(ValueError, match="finite"):
         _numeric_values(["taxon"], ["NaN"], start_index=0)
+    with pytest.raises(ValueError, match="dataset d record r.*taxon"):
+        _required_numeric_mapping(
+            {"taxon": "Infinity"},
+            variables=("taxon",),
+            dataset_id="d",
+            record_id="r",
+            value_kind="mean",
+            require_nonnegative=True,
+        )
 
 
 def test_nonfinite_coordinate_is_refused_by_landclim_grid(tmp_path: Path) -> None:

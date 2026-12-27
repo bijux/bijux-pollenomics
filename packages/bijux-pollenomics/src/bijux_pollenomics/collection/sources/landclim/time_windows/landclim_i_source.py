@@ -62,7 +62,10 @@ def validate_landclim_i_sheet(
             token = clean_optional_text(row[column]) if column < len(row) else ""
             if token in ("", "No data"):
                 continue
-            value = parse_float(token)
+            try:
+                value = parse_float(token)
+            except ValueError:
+                value = None
             kind = "uncertainty" if uncertainty else "mean"
             reason = None
             if not _DECIMAL_TOKEN.fullmatch(token):

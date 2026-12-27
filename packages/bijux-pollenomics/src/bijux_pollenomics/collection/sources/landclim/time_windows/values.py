@@ -56,7 +56,10 @@ def _required_numeric_mapping(
     invalid: list[str] = []
     for variable in variables:
         token = clean_optional_text(row.get(variable))
-        value = parse_float(token)
+        try:
+            value = parse_float(token)
+        except ValueError:
+            value = None
         underflow = _nonzero_underflow(token, value)
         if (
             value is None
