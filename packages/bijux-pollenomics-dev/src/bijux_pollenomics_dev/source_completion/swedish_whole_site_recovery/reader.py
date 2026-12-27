@@ -179,6 +179,12 @@ def read_review(root: Path) -> dict[str, Any]:
             or sample.get("reporting_completeness") != "not_established"
         ):
             raise ValueError("Recovery sample owner or scientific status differs")
+        if (
+            sample.get("count_use_status") not in {"permitted", "blocked"}
+            or sample.get("metadata_use_status") not in {"permitted", "unavailable"}
+            or sample.get("chronology_use_status") not in {"permitted", "refused"}
+        ):
+            raise ValueError("Recovery sample source-use status is unknown")
         dataset = sample["dataset_id"]
         count_permitted = dataset in observed_use.get("permitted", {})
         metadata_permitted = dataset in observed_use.get("metadata_authorities", {})

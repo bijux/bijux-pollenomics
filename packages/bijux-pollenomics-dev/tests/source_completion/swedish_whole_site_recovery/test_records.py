@@ -333,6 +333,28 @@ def test_private_publisher_readback_and_corruption(
             read_review(output)
         review_path.write_bytes(original_review)
         manifest_path.write_bytes(original_manifest)
+    for kind in ("count", "chronology", "metadata"):
+        altered = json.loads(original_review)
+        manifest = json.loads(original_manifest)
+        if kind == "count":
+            altered["samples"][1]["count_use_status"] = "unknown"
+            altered["samples"][1]["source_label_matches"] = altered["samples"][0][
+                "source_label_matches"
+            ]
+            altered["samples"][1]["source_label_match_count"] = 1
+        elif kind == "metadata":
+            altered["samples"][0]["metadata_use_status"] = "unknown"
+        else:
+            altered["samples"][0]["chronology_use_status"] = "unknown"
+            manifest["chronology_source_use"]["neotoma:dataset:1"]["status"] = "unknown"
+        changed = json.dumps(altered).encode()
+        review_path.write_bytes(changed)
+        manifest["product_sha256"]["review.json"] = hashlib.sha256(changed).hexdigest()
+        manifest_path.write_text(json.dumps(manifest))
+        with pytest.raises(ValueError, match="source-use status is unknown"):
+            read_review(output)
+        review_path.write_bytes(original_review)
+        manifest_path.write_bytes(original_manifest)
     for filename, old, new in (
         ("sample-evidence.csv", b"not_supplied", b"approved"),
         ("whole-site-recovery.csv", b"not_supplied", b"approved"),
