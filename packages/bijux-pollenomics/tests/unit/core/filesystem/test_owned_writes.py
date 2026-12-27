@@ -561,3 +561,10 @@ def test_stream_readback_handles_short_reads(
         _, size = writer.write_chunks("data", (b"ab", b"cd"))
         assert size == 4
         writer.validate_publication_attachment(writer.root)
+
+
+def test_owned_empty_directories_are_sealed(tmp_path: Path) -> None:
+    with tree(tmp_path, max_bytes=8, max_files=2) as writer:
+        writer.ensure_directory("empty/child")
+        assert (writer.root / "empty" / "child").is_dir()
+        writer.validate_closed_attachment(writer.root)

@@ -257,7 +257,13 @@ class OwnedTreeWriter:
         """
         self.validate_publication_attachment(root)
         validate_regular_namespace(
-            root, set(self._files), max_files=self._max_files, max_bytes=self._max_bytes
+            root,
+            set(self._files),
+            max_files=self._max_files,
+            max_bytes=self._max_bytes,
+            owned_directories={
+                "/".join(parts) for parts in self._directories if parts
+            },
         )
         self.validate_publication_attachment(root)
 
@@ -340,6 +346,19 @@ class OwnedTreeWriter:
         except BaseException:
             os.close(descriptor)
             raise
+
+    def ensure_directory(self, relative: str) -> None:
+        """Create one bounded owned directory, including empty source peers."""
+        with self._write_lock:
+            if self._writing:
+                raise ValueError("Owned writes cannot be reentrant")
+            self._writing = True
+            try:
+                descriptor = self._directory(self._parts(relative), create=True)
+                os.close(descriptor)
+                self.validate_attachment()
+            finally:
+                self._writing = False
 
     def write_bytes(self, relative: str, content: bytes) -> None:
         """Create one exclusive regular file beneath the owned directory descriptors."""
