@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from hashlib import sha256
 from typing import Any
 
-from ...swedish_source_use.neotoma_json import decode_neotoma_source
+from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
 from ..observed_profiles.endpoints import source_window
 from .planning import source_windows
 from .source_preparation import PreparedObservations
@@ -72,6 +73,7 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
         name = f"neotoma:dataset:{dataset}"
         roster = model_rosters.get(name)
         models: dict[int, dict[str, Any] | None] = {}
+        unidentified: list[tuple[str, dict[str, Any]]] = []
         header_status = "source_model_roster_unavailable"
         if roster is not None:
             if name not in source["authorities"] or name in source["refusals"]:
@@ -103,10 +105,23 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
             )
             if field["present"] is True and isinstance(field["value"], list):
                 header_status = "reported_source_models_unselected"
-                for model in field["value"]:
+                for ordinal, wrapper in enumerate(field["value"]):
+                    model = (
+                        wrapper.get("chronology") if isinstance(wrapper, dict) else None
+                    )
+                    if not isinstance(model, dict):
+                        raise ValueError(
+                            "Scenario model payload is not a native chronology wrapper"
+                        )
                     identity = (
                         model.get("chronologyid") if isinstance(model, dict) else None
                     )
+                    if identity is None:
+                        # This identifies an authorized source row occurrence;
+                        # it never supplies the missing native model identity.
+                        header_occurrence = f"{ordinal}:{sha256(native_json_text(wrapper).encode()).hexdigest()}"
+                        unidentified.append((header_occurrence, model))
+                        continue
                     if type(identity) is not int or identity < 1 or identity in models:
                         raise ValueError(
                             "Scenario model identity is invalid or repeated"
@@ -130,7 +145,15 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
                         "status": "native_source_chronology_identity_unavailable;native_depth_retained",
                     }
                 )
-        for model in sorted(models) if models else [None]:
+        choices: list[tuple[int | None, str | None, dict[str, Any] | None]] = [
+            (identity, None, models[identity]) for identity in sorted(models)
+        ]
+        choices.extend(
+            (None, occurrence, payload) for occurrence, payload in unidentified
+        )
+        if not choices:
+            choices = [(None, None, None)]
+        for model, occurrence, header in choices:
             selected = [
                 claim
                 for claim in owned
@@ -138,7 +161,9 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
                 and claim["source_payload"]["chronologyid"] == model
             ]
             scenario_id = (
-                f"neotoma:dataset:{dataset}/source-chronology:{model}"
+                f"neotoma:dataset:{dataset}/source-header-occurrence:{occurrence}"
+                if occurrence is not None
+                else f"neotoma:dataset:{dataset}/source-chronology:{model}"
                 if model is not None
                 else f"neotoma:dataset:{dataset}/unavailable-source-chronology"
             )
@@ -149,10 +174,13 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
                     "collection_unit_id": unit,
                     "dataset_id": dataset,
                     "native_chronology_id": model,
-                    "model_header_status": header_status
+                    "source_header_occurrence_id": occurrence,
+                    "model_header_status": "source_header_without_native_identifier"
+                    if occurrence is not None
+                    else header_status
                     if model is None or models[model] is not None
                     else "source_claim_model_with_unreported_header",
-                    "model_header": models.get(model) if model is not None else None,
+                    "model_header": header,
                     "chronology_admission": "not_selected_or_scientifically_approved",
                     "source_claim_count": len(selected),
                     "chronology_use_status": "permitted"
@@ -184,6 +212,7 @@ def chronology_scenarios(prepared: PreparedObservations) -> dict[str, Any]:
                         "collection_unit_id": unit,
                         "dataset_id": dataset,
                         "native_chronology_id": model,
+                        "source_header_occurrence_id": occurrence,
                         "window": window,
                         "source_sample_ids": sorted(
                             {claim["sample_id"] for claim in support}

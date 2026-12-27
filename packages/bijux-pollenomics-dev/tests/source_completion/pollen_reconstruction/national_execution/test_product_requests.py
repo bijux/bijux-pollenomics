@@ -19,6 +19,10 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_exec
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.source_preparation import (
     PreparedObservations,
 )
+from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_json import (
+    decode_neotoma_source,
+    native_json_text,
+)
 
 from .test_scenarios import prepared
 
@@ -93,3 +97,27 @@ def test_observed_components_cannot_be_co_omitted_with_returned_rows() -> None:
         "requested_cereals",
     }
     assert all("residual" not in key.panel for key in native_product_reference(value))
+
+
+def test_native_reference_retains_unidentified_header_occurrences_without_aliases() -> (
+    None
+):
+    value = frame()
+    source = decode_neotoma_source(value.chronology_bytes)
+    source["model_rosters"]["neotoma:dataset:100"]["chronologies"]["value"].extend(
+        [{"chronology": {"chronologyid": None, "chronology": None}} for _ in range(2)]
+    )
+    value = replace(value, chronology_bytes=native_json_text(source).encode())
+    planned = {
+        *depth_requests(value.frame),
+        *scenario_requests(value.frame, chronology_scenarios(value)),
+    }
+    expected = set(native_product_reference(value))
+    assert planned == expected
+    unidentified = [
+        key
+        for key in expected
+        if key.scenario == "unidentified_source_header_occurrence"
+    ]
+    assert len(unidentified) == 2 * 25 * 2 * 3
+    assert all("source_header_occurrence:" in key.chronology for key in unidentified)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from hashlib import sha256
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.completeness.requests import RunKey
@@ -10,7 +11,7 @@ from bijux_pollenomics.collection.sources.landclim.published_inventory.reading i
     _EXPECTED_WINDOWS,
 )
 
-from ...swedish_source_use.neotoma_json import decode_neotoma_source
+from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
 from .planning import RegisteredFrame
 from .scenarios import METHODS, QUANTITIES
 from .source_preparation import PreparedObservations
@@ -41,6 +42,7 @@ def _scenario_key(
     window: str,
     quantity: str,
     method: str,
+    occurrence: str | None = None,
 ) -> RunKey:
     return RunKey(
         snapshot,
@@ -48,13 +50,17 @@ def _scenario_key(
         "native_dataset_profile",
         f"neotoma:site:{site}/collection-unit:{unit}/dataset:{dataset}",
         digest,
-        f"neotoma:chronology:{unit}:{model}"
+        f"source_header_occurrence:{unit}:{occurrence}"
+        if occurrence is not None
+        else f"neotoma:chronology:{unit}:{model}"
         if model is not None
         else "source_chronology_unavailable",
         window,
         f"requested_{quantity}",
         method,
-        "unselected_source_model_alternative",
+        "unidentified_source_header_occurrence"
+        if occurrence is not None
+        else "unselected_source_model_alternative",
     )
 
 
@@ -98,6 +104,7 @@ def scenario_requests(
                         row["window"],
                         quantity,
                         method,
+                        row.get("source_header_occurrence_id"),
                     )
                 )
     if len(keys) != len(set(keys)):
@@ -119,12 +126,23 @@ def native_product_reference(prepared: PreparedObservations) -> tuple[RunKey, ..
         dataset: set() for _site, _unit, dataset in native.datasets
     }
     by_name = {f"neotoma:dataset:{identity}": identity for identity in model_ids}
+    unidentified: dict[int, list[str]] = {identity: [] for identity in model_ids}
     for _site, _unit, dataset in native.datasets:
         item = rosters.get(f"neotoma:dataset:{dataset}", {})
         field = item.get("chronologies", {})
         headers = field.get("value") if field.get("present") is True else None
-        for row in headers if isinstance(headers, list) else ():
-            number = row.get("chronologyid") if isinstance(row, dict) else None
+        for ordinal, row in enumerate(headers if isinstance(headers, list) else ()):
+            model = row.get("chronology") if isinstance(row, dict) else None
+            if not isinstance(model, dict):
+                raise ValueError(
+                    "Native product reference has an invalid chronology wrapper"
+                )
+            number = model.get("chronologyid") if isinstance(model, dict) else None
+            if number is None:
+                unidentified[dataset].append(
+                    f"{ordinal}:{sha256(native_json_text(row).encode()).hexdigest()}"
+                )
+                continue
             if type(number) is not int or number < 1:
                 raise ValueError("Native product reference has an invalid model header")
             model_ids[dataset].add(number)
@@ -144,9 +162,13 @@ def native_product_reference(prepared: PreparedObservations) -> tuple[RunKey, ..
         for quantity in ("open_vegetation", "cereals"):
             for window in _EXPECTED_WINDOWS:
                 for site, unit, dataset in native.datasets:
-                    for model in (
-                        sorted(model_ids[dataset]) if model_ids[dataset] else [None]
-                    ):
+                    choices: list[tuple[int | None, str | None]] = [
+                        (identity, None) for identity in sorted(model_ids[dataset])
+                    ]
+                    choices.extend(
+                        (None, occurrence) for occurrence in unidentified[dataset]
+                    )
+                    for model, occurrence in choices or [(None, None)]:
                         keys.append(
                             _scenario_key(
                                 native.source_snapshot,
@@ -158,6 +180,7 @@ def native_product_reference(prepared: PreparedObservations) -> tuple[RunKey, ..
                                 window,
                                 quantity,
                                 method,
+                                occurrence,
                             )
                         )
     return tuple(keys)

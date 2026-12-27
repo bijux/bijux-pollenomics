@@ -56,9 +56,9 @@ def prepared() -> PreparedObservations:
                 "chronologies": {
                     "present": True,
                     "value": [
-                        {"chronologyid": 7},
-                        {"chronologyid": 8},
-                        {"chronologyid": 9},
+                        {"chronology": {"chronologyid": 7}},
+                        {"chronology": {"chronologyid": 8}},
+                        {"chronology": {"chronologyid": 9}},
                     ],
                 },
             },
@@ -132,8 +132,8 @@ def test_invalid_owner_or_aliased_header_cannot_join_the_scenario(
         source["model_rosters"]["neotoma:dataset:100"]["site_id"] = 2
     elif mutation == "boolean_model":
         source["model_rosters"]["neotoma:dataset:100"]["chronologies"]["value"][0][
-            "chronologyid"
-        ] = True
+            "chronology"
+        ]["chronologyid"] = True
     else:
         source["ages"]["neotoma:sample:1000"][0]["chronology_id"] = (
             "neotoma:chronology:20:7"
@@ -159,4 +159,56 @@ def test_bound_only_outside_window_and_unreported_header_are_retained() -> None:
     assert (
         result["chronology_alternatives"][0]["model_header_status"]
         == "source_claim_model_with_unreported_header"
+    )
+
+
+def test_native_wrapper_contract_is_used_without_promoting_flat_test_shapes() -> None:
+    original = prepared()
+    result = chronology_scenarios(original)
+    assert result["chronology_alternatives"][0]["model_header"]["chronologyid"] == 7
+    source = decode_neotoma_source(original.chronology_bytes)
+    source["model_rosters"]["neotoma:dataset:100"]["chronologies"]["value"][0] = {
+        "chronologyid": 7
+    }
+    with pytest.raises(ValueError, match="model payload"):
+        chronology_scenarios(
+            replace(original, chronology_bytes=native_json_text(source).encode())
+        )
+
+
+def test_unidentified_native_headers_remain_distinct_without_inventing_model_ids() -> (
+    None
+):
+    original = prepared()
+    source = decode_neotoma_source(original.chronology_bytes)
+    headers = source["model_rosters"]["neotoma:dataset:100"]["chronologies"]["value"]
+    headers.extend(
+        [
+            {
+                "chronology": {
+                    "chronologyid": None,
+                    "chronology": None,
+                    "chroncontrols": [],
+                }
+            }
+            for _ in range(2)
+        ]
+    )
+    result = chronology_scenarios(
+        replace(original, chronology_bytes=native_json_text(source).encode())
+    )
+    unidentified = [
+        row
+        for row in result["chronology_alternatives"]
+        if row["source_header_occurrence_id"] is not None
+    ]
+    assert len(unidentified) == 2
+    assert len({row["source_header_occurrence_id"] for row in unidentified}) == 2
+    assert all(
+        row["native_chronology_id"] is None and row["source_claim_count"] == 0
+        for row in unidentified
+    )
+    assert all(
+        row["model_header_status"] == "source_header_without_native_identifier"
+        for row in unidentified
     )
