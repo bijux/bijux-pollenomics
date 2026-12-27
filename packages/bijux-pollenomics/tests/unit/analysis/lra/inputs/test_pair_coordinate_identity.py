@@ -125,3 +125,45 @@ def test_joint_referenced_base_refuses_collapsed_decimal_pair(tmp_path: Path) ->
     plan["base_request_ref"]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     with pytest.raises(LRARefusal, match="Distinct declared decimal"):
         admit(JointLRAPlan.from_dict(plan), tmp_path)
+
+
+@pytest.mark.parametrize("path", ["direct", "batch"])
+@pytest.mark.parametrize(
+    "tuple_roles", [("regional",), ("local",), ("regional", "local")]
+)
+def test_tuple_samples_preserve_distinct_decimal_identity(
+    tmp_path: Path, path: str, tuple_roles: tuple[str, ...]
+) -> None:
+    request = json.loads(
+        _encoded_pair(request_fixture(tmp_path, "lra"), "1.0", "1.0000000000000001"),
+        parse_float=DeclaredFloat,
+    )
+    for role in tuple_roles:
+        request[role]["samples"] = tuple(request[role]["samples"])
+    if path == "direct":
+        with pytest.raises(LRARefusal, match="Distinct declared decimal"):
+            validate_request(request, input_root=tmp_path)
+        return
+    item = LRABatchItem("tuple-decimals", request)
+    assert "1.0000000000000001" in item.canonical_request
+    result = _calculate_item(0, item, tmp_path, tmp_path / "cache")
+    assert result.item_status == "refused"
+    assert result.as_dict()["error"]["reason_code"] == "inexact_pairing_coordinate"
+
+
+@pytest.mark.parametrize(
+    "coordinates", [("1.0000000000000001", "1.0000000000000001"), (0.1, 0.1)]
+)
+def test_tuple_samples_allow_matching_coordinates(
+    tmp_path: Path, coordinates: tuple[object, object]
+) -> None:
+    request = request_fixture(tmp_path, "lra")
+    for role, value in zip(("regional", "local"), coordinates, strict=True):
+        sample = request[role]["samples"][0]
+        sample["coordinate"] = DeclaredFloat(value) if isinstance(value, str) else value
+        request[role]["samples"] = (sample,)
+    assert validate_request(request, input_root=tmp_path)
+    item = LRABatchItem("tuple-matched", request)
+    assert validate_request(item.payload(), input_root=tmp_path)
+    if isinstance(coordinates[0], str):
+        assert item.canonical_request.count(coordinates[0]) == 2

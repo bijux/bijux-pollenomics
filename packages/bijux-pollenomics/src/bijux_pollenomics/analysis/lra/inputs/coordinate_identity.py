@@ -43,7 +43,7 @@ def validate_pairing_coordinates(payload: dict[str, Any]) -> None:
         return
     left = regional.get("samples")
     right = local.get("samples")
-    if not isinstance(left, list) or not isinstance(right, list):
+    if not isinstance(left, (list, tuple)) or not isinstance(right, (list, tuple)):
         return
     represented: dict[float, set[Decimal]] = {}
     for row in left:
@@ -96,7 +96,7 @@ def canonical_with_declared_decimals(value: object) -> str:
             if Decimal(ordinary) == value.declared_decimal
             else str(value.declared_decimal)
         )
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return (
             "["
             + ",".join(canonical_with_declared_decimals(item) for item in value)
