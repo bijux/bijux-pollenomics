@@ -42,3 +42,76 @@ uv run --frozen --no-default-groups --package bijux-pollenomics-dev --extra sour
 ```
 
 The retained relational manifest SHA-256 is `6f6777a40b67bd0704eb1a982f19e6d451cad0d6e4a41dfebf5e3f28be33105b`; the raw manifest SHA-256 is `248dc5c1a8aedc441484f2c0a5d4bc54317329aa4fb96f4a3a16f8cec80c947d`. The first register serialization used `bd5a94a57196551f9b9cace8c865e2af25e85ec6f8ba97b4bd8b661c7cbfd296`. The selected register is caller-pinned; its query capture is not independently rerun by this review. The manifest records its query, membership and availability identities. Register bytes, selected source members, screen decisions, native sample/age/observation membership, chronology models and distinct control payloads including conflict variants are checked before output. Repeated identical control occurrences across downloads are not asserted to be independent or multiplicity-preserving. Later source editions need their own reconciliation and must not inherit these numerical regression targets automatically.
+
+## Whole-site source review
+
+The whole-site route reviews each of the 21 source sites whose 664 samples were
+excluded by the retained screen. The 89 exclusions at partially retained sites
+remain a separate contextual population; the 5,011 screen candidates are not
+selected chronologies. The review records each site's finite public-metadata
+search and unresolved core linkage. Missing search results are not proof that
+no other evidence exists, and a source lead is not a permission grant.
+
+The private `period-gains.csv` and index enumerate the maintained published
+source-window design with its literal bounds and units. Each reports the
+new sites and levels demonstrated by this review, alongside unresolved support
+and separate chronology-refusal counts. A site with any refused chronology is
+counted once in that refusal category. Zero demonstrated gain does not assert
+historical absence or bound future recovery, and the period labels do not
+assign an unresolved sample to a calendar window.
+
+The private tables and age-depth panels retain authorized native values and
+units, source-model notes and unassessed depth support. A position inside a
+source-noted range is not an approved chronology. Repeated reported depths
+remain distinct controls: rounding and source linkage are unresolved. Published
+laboratory lists can be leads for a determination, but core, depth, material and
+calibration still require review; interpolated sample ages are not independent
+laboratory dates. Synthetic anchor and missing-year examples demonstrate
+sensitivity only and do not establish an anchor for any site.
+
+The retained Kroktjärnen varve source contains a source-noted depth limit and
+distinct controls at a shared reported depth. The private review preserves those
+controls separately and does not interpolate or equate the source limit with
+an approved chronology. Sandsjön and Krontjärnen still lack a qualified
+same-core age assignment. Their public source leads do not resolve that binding.
+
+Public Lund date lists provide candidate laboratory leads for Kroksjön
+([Dates XII](https://doi.org/10.1017/S0033822200004550)) and Halsjön
+([Dates XIII](https://doi.org/10.1017/S0033822200011553)). Some retained native
+depths do not fall within the corresponding published sample intervals, so
+matching age or laboratory labels alone does not establish the same depth or
+core. Lake Sännen also needs its pollen and radiocarbon core relationship
+resolved. These leads neither authorize redistribution of external values nor
+select a model. The review records no newly selected dated samples; before and
+after screen counts remain the same in this edition.
+
+Literal source-label matches are candidates for cereal review, not an approved
+taxonomic classification. A missing label match is not a measured zero or an
+exhaustive absence. Separate count, metadata and chronology decisions govern
+which fields may be retained in the private output. The public account does not
+redistribute external tables or grant public use of the source observations.
+
+With the source paths and source-use pins described above, and a separately
+prepared site-by-site search review and its SHA-256 in `SEARCH_REVIEW` and
+`SEARCH_SHA`, and the separately pinned reviewed-scope tuple digest in
+`SCOPE_SHA`, run the private producer from the repository root:
+
+```sh
+uv run --frozen --no-default-groups --package bijux-pollenomics-dev --extra source-register \
+  python -m bijux_pollenomics_dev.source_completion.swedish_whole_site_recovery.publication \
+  --repository . --raw-root "$NEOTOMA_RAW" --relational-root "$NEOTOMA_RELATIONAL" \
+  --screen "$POLLEN_SCREEN" --register "$SWEDISH_REGISTER" --register-sha256 "$REGISTER_SHA" \
+  --authority "$SOURCE_AUTHORITY" --capture-sha256 "$PUBLIC_CAPTURE_SHA" \
+  --search-review "$SEARCH_REVIEW" --search-sha256 "$SEARCH_SHA" --scope-sha256 "$SCOPE_SHA" \
+  --output artifacts/swedish-chronology-recovery/whole-site-review
+```
+
+The producer obtains current decisions for the distinct field uses and writes a
+new restricted directory. Its CSV tables, site panels, review records and
+manifest can be checked with `read_review` in the corresponding reader module.
+This readback checks consistency with the retained records; an unsigned,
+self-consistent bundle does not independently authenticate its source or grant
+additional authority. A caller-pinned scope describes a reviewed interpretation;
+its digest does not authenticate that review or prove its bounds follow from a
+source note. No recovered chronology, fitted model or scientific
+admission is asserted by the output.

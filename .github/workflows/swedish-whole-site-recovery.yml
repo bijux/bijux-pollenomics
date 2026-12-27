@@ -1,0 +1,41 @@
+name: Swedish whole-site recovery
+on:
+  pull_request:
+    paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/swedish_whole_site_recovery/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_use/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/**'
+      - 'packages/bijux-pollenomics-dev/pyproject.toml'
+      - 'configs/pytest.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/swedish-whole-site-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Swedish whole-site recovery controls"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Exercise recovery producers and readers
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: ${{ github.workspace }}/packages/bijux-pollenomics-dev/src:${{ github.workspace }}/packages/bijux-pollenomics/src:${{ github.workspace }}/packages/bijux-pollenomics-lra/src
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/whole-site-recovery-python
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv sync --frozen --package bijux-pollenomics-dev --extra dev --extra source-register --no-default-groups --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/swedish_whole_site_recovery --basetemp=artifacts/whole-site-recovery-tests
