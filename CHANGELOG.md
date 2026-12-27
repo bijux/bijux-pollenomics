@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2365](https://github.com/bijux/bijux-pollenomics/pull/2365) — shared LRA model and pairing identities
+
+- Address [#1564](https://github.com/bijux/bijux-pollenomics/issues/1564) with complete identifier checks, forward taxon-alias reconciliation and shared engine prerequisites for paired PPE and regional draws.
+- Preserve exact coordinate declarations through CLI, joint requests and list/tuple batch transport; retain valid execution and verify declared realization, taxon and parameter-source identities.
+
 ### [#2364](https://github.com/bijux/bijux-pollenomics/pull/2364) — immutable manifest parameter identity
 
 - Address [#1906](https://github.com/bijux/bijux-pollenomics/issues/1906) with finite string-keyed parameter capture, unconditional generated-name reservation and immutable provenance snapshots.
