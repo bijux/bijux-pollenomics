@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.neotoma import dating_control_capture
 from bijux_pollenomics_dev.source_completion.neotoma import (
     dating_control_publication as publication,
 )
@@ -20,6 +21,24 @@ class Evidence:
 
     def assert_unchanged(self) -> None:
         pass
+
+
+def test_same_directory_foreign_owner_and_replaced_callable_refuse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    publication._validate_source_owners(root)
+    with monkeypatch.context() as altered:
+        altered.setattr(
+            dating_control_capture,
+            "__file__",
+            str(Path(str(dating_control_capture.__file__)).with_name("other.py")),
+        )
+        with pytest.raises(ValueError, match="source owner"):
+            publication._validate_source_owners(root)
+    monkeypatch.setattr(dating_control_capture, "build_occurrence_graph", lambda _: {})
+    with pytest.raises(ValueError, match="graph callable"):
+        publication._validate_source_owners(root)
 
 
 def test_authority_and_source_inputs_rechecked(

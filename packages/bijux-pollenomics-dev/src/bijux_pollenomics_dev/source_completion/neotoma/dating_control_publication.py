@@ -15,13 +15,35 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ..swedish_recent_ages.delivery import publish_bundle
-from . import dating_control_capture, dating_control_consequences
+from . import dating_control_capture, dating_control_consequences, dating_control_graph
 
 REPORT = Path(
     "docs/report/pollen-reconstruction/swedish-native-chronology-contrast/report.json"
 )
 SCREEN = Path("docs/report/source-relations/neotoma/pollen-screen/report.json")
 _MAX_BYTES = 128 * 1024 * 1024
+
+
+def _validate_source_owners(root: Path) -> None:
+    """Bind the executing private producer and direct graph owners to the checkout."""
+    parent = (
+        root
+        / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma"
+    )
+    for module, name in (
+        (dating_control_capture, "dating_control_capture.py"),
+        (dating_control_consequences, "dating_control_consequences.py"),
+        (dating_control_graph, "dating_control_graph.py"),
+    ):
+        if Path(str(module.__file__)).resolve() != (parent / name).resolve():
+            raise ValueError("Imported source owner differs from selected checkout")
+    if Path(__file__).resolve() != (parent / "dating_control_publication.py").resolve():
+        raise ValueError("Imported source owner differs from selected checkout")
+    if (
+        dating_control_capture.build_occurrence_graph
+        is not dating_control_graph.build_occurrence_graph
+    ):
+        raise ValueError("Imported graph callable differs from its source owner")
 
 
 def _json(value: object) -> bytes:
@@ -92,14 +114,7 @@ def deliver(
         text=True,
     ):
         raise ValueError("Selected checkout has uncommitted tracked changes")
-    for module in (dating_control_capture, dating_control_consequences):
-        expected = (
-            root
-            / "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma"
-            / Path(str(module.__file__)).name
-        )
-        if Path(str(module.__file__)).resolve() != expected.resolve():
-            raise ValueError("Imported source owner differs from selected checkout")
+    _validate_source_owners(root)
     source_report = _pinned_report(root)
     capture = dating_control_capture.capture_dating_graph(
         raw,
@@ -129,12 +144,25 @@ def deliver(
         },
         "scope": "Private source provenance and retained conditional profile support; no chronology selection, independent confirmation, uncertainty reduction or public release is established.",
     }
+    compared = [row for row in consequences if row["retained_profile_support"]]
+    compared_ids = sorted({row["dataset_id"] for row in compared})
+    witness_text = (
+        f"One separately documented measurement pair is {measurements[0]['native_assay_ids']} "
+        f"in model occurrence {measurements[0]['model_occurrence']}; "
+        "material and calibration independence remains unestablished."
+        if measurements
+        else "No eligible distinct documented measurement pair is available."
+    )
     report = (
         "# Dating control provenance review\n\n"
         f"Registered datasets: {capture['registered_datasets']}; registered samples: {capture['registered_samples']}. "
         f"Authorized datasets: {len(capture['authorities'])}; refused datasets: {len(capture['refusals'])}.\n\n"
         f"Native model occurrences: {len(graph['models'])}; control occurrences: {len(graph['controls'])}. "
         f"Reported shared assay identifiers: {sum(link['status'] == 'shared_native_assay_identifier' for link in graph['assay_links'])}; unresolved assay identities: {sum(link['status'] == 'unresolved_source_identity' for link in graph['assay_links'])}.\n\n"
+        f"Conditional retained profile evidence covers {len(compared)} model occurrences from dataset IDs {compared_ids}; "
+        f"{len(consequences) - len(compared)} model occurrences have no retained comparison. "
+        "See `review.json` for each native model and its source-window support.\n\n"
+        f"{witness_text}\n\n"
         "Source identifiers and laboratory labels do not establish independent material, determination, calibration or scientific chronology. Retained profile windows are conditional source evidence and unavailable profiles remain explicitly unavailable. Paired cereal extrema are refused because physical-core identity and jointly admissible shared-control choices are not established.\n\n"
         "This bundle is private. Refer to the source-use authority records and input hashes in the capture before any further use; a public release or redistribution requires its own review.\n"
     ).encode()

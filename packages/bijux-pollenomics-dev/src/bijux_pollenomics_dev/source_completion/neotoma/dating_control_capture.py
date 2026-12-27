@@ -26,7 +26,7 @@ from ..pollen_count_balance.source import require_register_sources
 from ..swedish_recent_ages.authorized_support import reconcile_authorized_support
 from ..swedish_source_use.neotoma_chronology import materialize_selected_chronology
 from ..swedish_source_use.purposes import DATING_CONTROL_LINEAGE
-from .dating_control_graph import build_occurrence_graph
+from .dating_control_graph import build_occurrence_graph as build_occurrence_graph
 
 _MAX_INPUT = 128 * 1024 * 1024
 
