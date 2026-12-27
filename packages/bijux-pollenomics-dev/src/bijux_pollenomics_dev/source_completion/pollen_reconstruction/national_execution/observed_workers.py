@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.neotoma import client
 from bijux_pollenomics.collection.sources.neotoma.chronology import (
     quality,
     source_support,
@@ -42,6 +43,7 @@ _PRODUCERS = (
         "_unit_contradiction",
     ),
     (quality, "core:collection/sources/neotoma/chronology/quality.py", None),
+    (client, "core:collection/sources/neotoma/client.py", "positive_native_id"),
 )
 
 
@@ -151,6 +153,7 @@ def producer_inventory(repository: Path) -> tuple[tuple[str, str], ...]:
         or decode_neotoma_source is not neotoma_json.decode_neotoma_source
         or native_json_text is not neotoma_json.native_json_text
         or vars(profiles).get("SOURCE_PROFILE") is not quality.SOURCE_PROFILE
+        or vars(profiles).get("positive_native_id") is not client.positive_native_id
     ):
         raise ValueError(
             "Observed helper or source-profile contract has a foreign owner"
@@ -217,6 +220,16 @@ def prepare_observed_jobs(
             if parent == site
         }
         local = {
+            "registered_sites": [{"site_id": name, "country_code": _country}],
+            "registered_datasets": [
+                {
+                    "site_id": name,
+                    "dataset_id": f"neotoma:dataset:{dataset}",
+                    "collection_unit_id": f"neotoma:collection-unit:{unit}",
+                }
+                for parent, unit, dataset in frame.datasets
+                if parent == site
+            ],
             "samples": sorted(
                 (row for row in counts["samples"] if row["site_id"] == name),
                 key=lambda row: row["sample_id"],

@@ -107,6 +107,24 @@ def test_real_profile_owner_preserves_zero_exact_depth_and_unavailable_site() ->
     assert b"neotoma:sample:2000" not in jobs[0].counts_bytes
 
 
+def test_registered_site_and_dataset_without_samples_remain_explicitly_unavailable() -> (
+    None
+):
+    counts, frame = inputs()
+    frame = replace(frame, samples=frame.samples[:1])
+    counts["samples"] = counts["samples"][:1]
+    counts["observations"] = counts["observations"][:1]
+    job = module.prepare_observed_jobs(counts, frame, ROOT)[1]
+    result = module.compute_observed_site(job)
+    site = decode_neotoma_source(result.summary_bytes)["site"]
+    assert site["site_id"] == "neotoma:site:2"
+    assert site["sample_count"] == 0
+    assert site["profiles"][0]["dataset_id"] == "neotoma:dataset:200"
+    assert site["profiles"][0]["collection_unit_ids"] == ["neotoma:collection-unit:20"]
+    assert site["depth_panel_status"].startswith("unavailable")
+    assert b"unavailable" in dict(result.peers)["native-depth.svg"]
+
+
 def test_order_and_unrelated_site_do_not_change_site_product() -> None:
     counts, frame = inputs()
     original = module.compute_observed_site(

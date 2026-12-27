@@ -13,6 +13,7 @@ from bijux_pollenomics.collection.sources.neotoma.chronology.source_support impo
     _number,
     _unit_contradiction,
 )
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 
 from ...swedish_source_use.neotoma_json import decode_neotoma_source
 from ...swedish_source_use.purposes import OBSERVED_PROFILES
@@ -29,6 +30,16 @@ CLASS_REASONS = {
     "other_cereal_type": "unresolved_source_taxon_definition_under_2118",
     "open_vegetation": "unresolved_source_taxon_definition_under_2118_and_2135",
 }
+
+
+def _source_key(value: object, kind: str) -> str:
+    prefix = f"neotoma:{kind}:"
+    if not isinstance(value, str) or not value.startswith(prefix):
+        raise ValueError("Declared profile native identity is invalid")
+    identity = positive_native_id(value.removeprefix(prefix), allow_decimal_text=True)
+    if value != f"{prefix}{identity}":
+        raise ValueError("Declared profile native identity is not canonical")
+    return value
 
 
 def sample_support(sample: dict[str, Any]) -> dict[str, Any]:
@@ -116,6 +127,41 @@ def build_profiles(counts: dict[str, Any]) -> dict[str, Any]:
     for sample in sample_index.values():
         by_site[sample["site_id"]].append(sample)
         by_dataset[sample["dataset_id"]].append(sample)
+    registered_sites: dict[str, str] = {}
+    registered_datasets: dict[str, dict[str, str]] = defaultdict(dict)
+    seen_datasets: set[str] = set()
+    for row in counts.get("registered_sites", []):
+        identity = _source_key(row.get("site_id"), "site")
+        country = row.get("country_code")
+        if (
+            not isinstance(country, str)
+            or not country
+            or country != country.strip()
+            or identity in registered_sites
+        ):
+            raise ValueError("Declared profile site is invalid or repeated")
+        registered_sites[identity] = country
+        by_site.setdefault(identity, [])
+    for row in counts.get("registered_datasets", []):
+        identity = _source_key(row.get("dataset_id"), "dataset")
+        site = _source_key(row.get("site_id"), "site")
+        unit = _source_key(row.get("collection_unit_id"), "collection-unit")
+        if site not in registered_sites or identity in seen_datasets:
+            raise ValueError("Declared profile dataset is invalid or repeated")
+        seen_datasets.add(identity)
+        registered_datasets[site][identity] = unit
+    for sample in sample_index.values():
+        if (
+            registered_sites
+            and registered_sites.get(sample["site_id"]) != sample["country_code"]
+        ):
+            raise ValueError("Declared profile country differs from sample owner")
+        if (
+            registered_datasets
+            and registered_datasets[sample["site_id"]].get(sample["dataset_id"])
+            != sample["collection_unit_id"]
+        ):
+            raise ValueError("Declared profile dataset differs from sample owner")
     rows: list[dict[str, Any]] = []
     channels: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
     present: set[tuple[str, str]] = set()
@@ -237,10 +283,16 @@ def build_profiles(counts: dict[str, Any]) -> dict[str, Any]:
         )
         rows_by_site[row["site_id"]].append(row)
     for identity, samples in sorted(by_site.items()):
-        countries = sorted({sample["country_code"] for sample in samples})
+        countries = sorted(
+            {sample["country_code"] for sample in samples}
+            or {registered_sites[identity]}
+        )
         bands = []
         profiles = []
-        for dataset_id in sorted({sample["dataset_id"] for sample in samples}):
+        for dataset_id in sorted(
+            {sample["dataset_id"] for sample in samples}
+            | set(registered_datasets[identity])
+        ):
             support = counts["source_use"]["source_qualifications"].get(dataset_id, {})
             bands.append(
                 support.get(
@@ -275,6 +327,11 @@ def build_profiles(counts: dict[str, Any]) -> dict[str, Any]:
                     "dataset_id": dataset_id,
                     "collection_unit_ids": sorted(
                         {sample["collection_unit_id"] for sample in profile_samples}
+                        | (
+                            {registered_datasets[identity][dataset_id]}
+                            if dataset_id in registered_datasets[identity]
+                            else set()
+                        )
                     ),
                     "sample_count": len(profile_samples),
                     "depth_sample_count": len(depths),
