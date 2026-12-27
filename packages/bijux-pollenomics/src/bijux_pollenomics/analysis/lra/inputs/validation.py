@@ -386,11 +386,11 @@ def validate_request(
     _pollen(copy, roles)
     _temporal_and_denominators(copy, roles)
     if schema is POINT_REVEALS_SCHEMA:
+        validate_point_source(copy, input_root.resolve())
         try:
             validate_point_age_contract(copy)
         except (KeyError, TypeError, ValueError) as exc:
             raise LRARefusal("invalid_point_age_contract", str(exc)) from exc
-        validate_point_source(copy, input_root.resolve())
     parameters = [row["taxon"] for row in copy["parameters"]]
     if len(parameters) != len(set(parameters)) or set(parameters) != set(copy["taxa"]):
         _refuse(

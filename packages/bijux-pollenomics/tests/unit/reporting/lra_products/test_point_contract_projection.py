@@ -18,7 +18,7 @@ from .test_workflow import _render
 
 
 @pytest.mark.parametrize(
-    "mutation", ["point", "denominator", "diameter", "negative_sd", "underflow"]
+    "mutation", ["point", "denominator", "diameter", "negative_sd", "underflow", "missing_native"]
 )
 def test_typed_report_refuses_resealed_point_disagreements(
     tmp_path: Path, mutation: str
@@ -37,6 +37,8 @@ def test_typed_report_refuses_resealed_point_disagreements(
         sample["native_source"]["full_pollen_nisp"] = 5
     elif mutation == "diameter":
         request["regional"]["basin"]["diameter_m"] = 276
+    elif mutation == "missing_native":
+        del sample["native_source"]
     else:
         table = product / "numerical/reconstruction.csv"
         with table.open(newline="") as stream:

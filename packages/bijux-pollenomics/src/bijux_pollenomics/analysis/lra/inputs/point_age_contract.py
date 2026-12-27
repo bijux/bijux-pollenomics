@@ -17,7 +17,16 @@ def validate_point_age_contract(payload: dict[str, Any]) -> None:
     if len(bins) != len(payload["temporal_matching"]["bins"]):
         raise ValueError("Duplicate point-age bin identity")
     taxa = payload["taxa"]
-    for sample in payload["regional"]["samples"]:
+    samples = payload["regional"]["samples"]
+    if payload["data_kind"] == "source_observations" and (
+        len(samples) != 1 or samples[0].get("native_source") is None
+    ):
+        raise ValueError("One native pooled source declaration is required")
+    if payload["data_kind"] == "synthetic" and any(
+        sample.get("native_source") is not None for sample in samples
+    ):
+        raise ValueError("Synthetic point profiles cannot declare native sources")
+    for sample in samples:
         points = sample["age_points_bp"]
         interval = bins[sample["bin_id"]]
         if interval["younger_bp"] >= interval["older_bp"] or any(

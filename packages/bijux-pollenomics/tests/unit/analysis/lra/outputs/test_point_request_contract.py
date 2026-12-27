@@ -54,7 +54,8 @@ def _reseal(product: Path, request: dict[str, Any]) -> str:
 
 
 @pytest.mark.parametrize(
-    "case", ["upper", "sample_axis", "taxon_axis", "bounds", "denominator"]
+    "case",
+    ["upper", "sample_axis", "taxon_axis", "bounds", "denominator", "missing_native"],
 )
 def test_resealed_native_point_disagreements_are_refused(
     tmp_path: Path, case: str
@@ -77,6 +78,8 @@ def test_resealed_native_point_disagreements_are_refused(
     elif case == "bounds":
         sample["age_bounds_status"] = "reported"
         sample["reported_age_bounds_bp"] = [[2, 1], [2, 3]]
+    elif case == "missing_native":
+        del sample["native_source"]
     else:
         sample["native_source"]["full_pollen_nisp"] = 5
     digest = _reseal(product, request)
