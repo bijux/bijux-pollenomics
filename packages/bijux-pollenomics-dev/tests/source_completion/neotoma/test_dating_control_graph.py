@@ -51,9 +51,9 @@ def test_shared_assay_remains_one_source_identifier_not_two_confirmations() -> N
     assert link["status"] == "shared_native_assay_identifier"
     assert link["independent_confirmations"] == "not_established"
     assert graph["source_authorization"] == "not_established_by_this_transformation"
-    assert graph["controls"][0]["source_control"]["geochron"]["geochronage"] == {
-        "decimal_token": "100.00"
-    }
+    assert graph["controls"][0]["source_control"]["fields"]["geochron"]["fields"][
+        "geochronage"
+    ] == {"kind": "decimal", "value": "100.00"}
 
 
 def test_distinct_documented_source_assays_do_not_establish_independence() -> None:
@@ -150,6 +150,28 @@ def test_same_laboratory_label_is_a_lead_not_a_shared_identity() -> None:
 def test_mixed_invalid_dataset_keys_refuse_before_sorting_or_joining() -> None:
     with pytest.raises(ValueError, match="native dataset owner"):
         build_occurrence_graph(cast(Any, {1: _source([]), "2": _source([])}))
+
+
+def test_source_object_cannot_impersonate_decimal_encoding() -> None:
+    first, second = _control(1, 7), _control(2, 7)
+    second["geochron"]["geochronage"] = {"kind": "decimal", "value": "100.00"}
+    graph = build_occurrence_graph({1: _source([(3, [first]), (4, [second])])})
+    assert graph["assay_links"][0]["status"] == "unresolved_source_identity"
+    assert (
+        "source_assay_payload_or_depth_conflict"
+        in graph["assay_links"][0]["reason_codes"]
+    )
+    assert (
+        graph["controls"][0]["source_control"] != graph["controls"][1]["source_control"]
+    )
+
+
+def test_same_native_unit_cannot_join_conflicting_site_owners() -> None:
+    first, second = _source([(3, [_control(1, 7)])]), _source([(4, [_control(2, 7)])])
+    second["dataset_id"] = 2
+    second["site_id"] = 11
+    with pytest.raises(ValueError, match="conflicting site owners"):
+        build_occurrence_graph({1: first, 2: second})
 
 
 def test_repeated_model_and_control_ids_do_not_become_qualified_links() -> None:

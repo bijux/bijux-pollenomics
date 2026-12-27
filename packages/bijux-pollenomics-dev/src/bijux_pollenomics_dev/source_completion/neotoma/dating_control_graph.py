@@ -19,13 +19,16 @@ def _json_value(value: Any) -> Any:
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise ValueError("A native control contains a nonfinite decimal")
-        return {"decimal_token": str(value)}
+        return {"kind": "decimal", "value": str(value)}
     if isinstance(value, Mapping):
         if any(not isinstance(key, str) for key in value):
             raise ValueError("A native control has a nontext field name")
-        return {key: _json_value(item) for key, item in value.items()}
+        return {
+            "kind": "object",
+            "fields": {key: _json_value(item) for key, item in value.items()},
+        }
     if isinstance(value, list):
-        return [_json_value(item) for item in value]
+        return {"kind": "array", "items": [_json_value(item) for item in value]}
     if value is None or isinstance(value, (str, bool, int)):
         return value
     raise ValueError("A native control has an unsupported source value")
@@ -53,6 +56,8 @@ def build_occurrence_graph(
     controls: list[dict[str, Any]] = []
     assay_occurrences: dict[int, list[dict[str, Any]]] = defaultdict(list)
     laboratory_occurrences: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    source_comparisons: dict[str, tuple[str, str]] = {}
+    unit_sites: dict[int, int] = {}
     if any(not _positive(identity) for identity in inventory):
         raise ValueError("A native dataset owner is invalid")
     for dataset_id, source in sorted(inventory.items()):
@@ -66,6 +71,9 @@ def build_occurrence_graph(
         ):
             raise ValueError("A chronology projection has a different native owner")
         site_id, unit_id = source["site_id"], source["collection_unit_id"]
+        if unit_id in unit_sites and unit_sites[unit_id] != site_id:
+            raise ValueError("A native collection unit has conflicting site owners")
+        unit_sites[unit_id] = site_id
         field = source.get("chronologies")
         if not isinstance(field, Mapping) or set(field) != {"present", "value"}:
             raise ValueError("Chronology projection lacks its source field state")
@@ -195,6 +203,10 @@ def build_occurrence_graph(
                     else "invalid",
                 }
                 controls.append(row)
+                source_comparisons[row["control_occurrence"]] = (
+                    _canonical(_json_value(raw_geo)),
+                    _canonical(_field(native, "depth")),
+                )
                 if assay_id is not None:
                     assay_occurrences[assay_id].append(row)
                 lab = geo.get("labnumber")
@@ -211,10 +223,9 @@ def build_occurrence_graph(
         native_geo: set[str] = set()
         native_depth: set[str] = set()
         for row in rows:
-            native = row["source_control"]
-            assert isinstance(native, dict)
-            native_geo.add(_canonical(native["geochron"]))
-            native_depth.add(_canonical(_field(native, "depth")))
+            encoded_geo, encoded_depth = source_comparisons[row["control_occurrence"]]
+            native_geo.add(encoded_geo)
+            native_depth.add(encoded_depth)
         reasons = []
         if any(count > 1 for count in model_counts.values()):
             reasons.append("repeated_assay_identifier_within_model")
