@@ -36,7 +36,11 @@ from .neotoma_public import (
     _dataset_response,
     _same_native_value,
 )
-from .purposes import CURRENT_CHRONOLOGY_PURPOSES, HISTORICAL_CHRONOLOGY_PURPOSES
+from .purposes import (
+    CEREAL_REPORTING_WINDOWS,
+    CURRENT_CHRONOLOGY_PURPOSES,
+    HISTORICAL_CHRONOLOGY_PURPOSES,
+)
 
 _PURPOSE = "swedish-chronology-review"
 
@@ -142,6 +146,8 @@ def materialize_public_chronology(
     It excludes geography, unselected ages, public export, and scientific model
     selection; content hashes do not authenticate original acquisition.
     """
+    if purpose == CEREAL_REPORTING_WINDOWS and set(targets) != {19913}:
+        raise ValueError("Cereal reporting-window review is confined to dataset 19913")
     if purpose not in CURRENT_CHRONOLOGY_PURPOSES:
         raise ValueError("Chronology purpose is not supported")
     if not targets or any(

@@ -445,3 +445,94 @@ def test_historical_fallback_never_evades_current_review_denial(
         2: "historical_licence_or_source_unavailable",
         3: "selected_chronology_or_owner_changed",
     }
+
+
+def test_cereal_reporting_window_purpose_is_separate_and_dataset_scoped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import (
+        CEREAL_OBSERVABILITY,
+        CEREAL_REPORTING_WINDOWS,
+        CURRENT_CHRONOLOGY_PURPOSES,
+        PRIVATE_COUNT_PURPOSES,
+    )
+
+    policy = b"synthetic reviewed source-window licence"
+    monkeypatch.setattr(module, "_POLICY_SHA256", hashlib.sha256(policy).hexdigest())
+    native = site()
+    native["collectionunit"]["dataset"]["datasetid"] = 19913
+    part = encode({"rows": [{"site": native}]})
+    (tmp_path / "part-001.json").write_bytes(part)
+
+    class Evidence:
+        raw_root = tmp_path
+        raw_files = (("part-001.json", hashlib.sha256(part).hexdigest()),)
+
+        def assert_unchanged(self) -> None:
+            assert (tmp_path / "part-001.json").read_bytes() == part
+
+        def manifest(self) -> dict[str, str]:
+            return {"source_snapshot_id": "sha256:" + "a" * 64}
+
+    evidence = cast(NeotomaEvidence, Evidence())
+    public = encode({"status": "success", "data": [{"site": native}]})
+    receipt = encode(
+        {
+            "policy_sha256": hashlib.sha256(policy).hexdigest(),
+            "results": [
+                {
+                    "dataset_id": 19913,
+                    "url": "https://api.neotomadb.org/v2.0/data/downloads/19913",
+                    "http_status": 200,
+                    "response_sha256": hashlib.sha256(public).hexdigest(),
+                }
+            ],
+        }
+    )
+    args: dict[str, Any] = {
+        "policy_bytes": policy,
+        "capture_receipt_bytes": receipt,
+        "trusted_capture_sha256": hashlib.sha256(receipt).hexdigest(),
+        "public_responses": {19913: public},
+        "purpose": CEREAL_REPORTING_WINDOWS,
+    }
+    results, refusals = module.materialize_public_chronology(
+        evidence, {19913: (30, 31)}, **args
+    )
+    assert not refusals and set(results) == {19913}
+    assert set(results[19913].value["sample_ages"]) == {"30", "31"}
+    assert "geography" not in str(results[19913].value)
+    assert CEREAL_REPORTING_WINDOWS not in PRIVATE_COUNT_PURPOSES
+    assert CEREAL_OBSERVABILITY not in CURRENT_CHRONOLOGY_PURPOSES
+    assert {a.request.purpose for a in results[19913].authorities} == {
+        CEREAL_REPORTING_WINDOWS
+    }
+    for targets in ({1: (30,)}, {19913: (30,), 1: (31,)}):
+        with pytest.raises(ValueError, match="confined"):
+            module.materialize_public_chronology(evidence, targets, **args)
+    for kind in ("chronology", "metadata"):
+        source = SourceIdentity(
+            "neotoma:dataset:19913", "a" * 64, hashlib.sha256(public).hexdigest()
+        )
+        denied = DecisionRecord(
+            "deny-" + kind,
+            UseRequest(source, kind, "derivative", CEREAL_REPORTING_WINDOWS),
+            "deny",
+            "preparer",
+            "reviewer",
+            "independent_reviewer",
+            "source-evidence",
+        )
+        refused, reasons = module.materialize_public_chronology(
+            evidence, {19913: (30, 31)}, **args, reviewer_records=(denied,)
+        )
+        assert not refused and reasons == {
+            19913: "review_decision_or_condition_refused"
+        }
+    with pytest.raises(ValueError, match="Historical chronology purpose"):
+        module.materialize_historical_chronology(
+            evidence,
+            {19913: (30,)},
+            historical_records=tmp_path,
+            purpose=CEREAL_REPORTING_WINDOWS,
+        )
