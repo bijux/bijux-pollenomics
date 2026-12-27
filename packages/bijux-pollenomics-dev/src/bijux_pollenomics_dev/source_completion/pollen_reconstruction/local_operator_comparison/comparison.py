@@ -29,7 +29,7 @@ from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
 )
 from bijux_pollenomics_lra.reconstruction import analytical, composition
 
-from . import consumer, contract, reference, source
+from . import consumer, contract, r_reference, reference, source
 
 OWNERS = {
     "contract": (
@@ -43,6 +43,10 @@ OWNERS = {
     "source": (
         source,
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/source.py",
+    ),
+    "r_reference": (
+        r_reference,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/local_operator_comparison/r_reference.py",
     ),
     "consumer": (
         consumer,
@@ -67,6 +71,7 @@ def _owner_pins(root: Path) -> dict[str, str]:
             (contract.read_contract, contract),
             (consumer.execute, consumer),
             (reference.solve, reference),
+            (r_reference.execute, r_reference),
         )
     ):
         raise ValueError("Loaded comparison callable owner differs")
@@ -193,7 +198,35 @@ def build(
         verify_reviewer=verify_reviewer,
     )
     data = contract.read_contract(root)
-    cases = {row["name"]: compare_case(data, row["ratio"]) for row in data["cases"]}
+    cases = {}
+    for row in data["cases"]:
+        case = compare_case(data, row["ratio"])
+        r_result = r_reference.execute(root, data, row["ratio"])
+        if r_result["status"] == "evaluated":
+            maintained = case["maintained"]
+            if (
+                not isinstance(maintained, dict)
+                or r_result["feasible"] != maintained["feasible"]
+            ):
+                raise ValueError("R and maintained feasibility decisions differ")
+            errors = {}
+            for name, r_values in r_result["values"].items():
+                actual_values = maintained[name]
+                if len(actual_values) != len(r_values):
+                    raise ValueError("R comparison axis differs")
+                differences = [
+                    abs(float(actual) - r_value)
+                    for actual, r_value in zip(actual_values, r_values, strict=True)
+                ]
+                if any(
+                    difference > 1e-12 + 1e-12 * abs(r_value)
+                    for difference, r_value in zip(differences, r_values, strict=True)
+                ):
+                    raise ValueError("R and maintained local outputs differ")
+                errors[name] = max(differences)
+            r_result["maximum_absolute_error"] = errors
+        case["r_upstream_replay"] = r_result
+        cases[row["name"]] = case
     if (
         _repository_head(root) != revision
         or _owner_pins(root) != before
@@ -219,7 +252,7 @@ def build(
             "reviewer_decisions_supplied": len(reviewer_records),
             "reviewer_verifier_supplied": verify_reviewer is not None,
         },
-        "disqover_assessment": "The source-compatible LOVEoptim and LOVEr wrappers can select GPM or LSM, but their matched ring and input transport for this affine source case is not established; no direct R comparison is claimed.",
+        "disqover_assessment": "The retained upstream R lov equation is compared on fixed effective weights and source-authorized inputs when Rscript is available. This is shared source ancestry, not a full LOVEr or LOVEoptim workflow; matched GPM versus LSM transport is not established.",
         "limitations": [
             "Prior source outcomes were already exposed; no independent human or field blinding is claimed",
             "The exact solver independently implements an affine equation already published in the source account; both paths share response factors and conditioning policy, so this is not independent transport or vegetation evidence",
