@@ -90,7 +90,8 @@ def read_lra_product(
     optional three-taxon checker instead derives its input directly from the
     source and reopened product and also requires the retained digest and source
     root. LOVE value assessments distinguish byte custody from an independent
-    retained-draw mean consistency check (absolute tolerance 1e-12). Require
+    retained-draw mean consistency check with a per-population binary64
+    summation bound. Require
     that check explicitly to refuse unavailable evidence or unsupported
     profiles. The returned product has no scientific approval status.
     """

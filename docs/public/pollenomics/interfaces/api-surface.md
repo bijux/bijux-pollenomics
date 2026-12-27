@@ -192,8 +192,8 @@ argument is optional; without an independently retained digest the check proves
 internal byte consistency, not authorship. Its `love_draw_mean_assessments`
 identify each LOVE stage, the check status and the attempted, surviving and
 zero-positive-mass draws in each checked ring. For retained analytical draws,
-the reader checks per-draw conditioning and mean consistency to an absolute
-tolerance of `1e-12`; it does not verify other statistics, fit or scientific
+the reader checks per-draw conditioning and mean consistency with a reported
+binary64 summation bound for each population; it does not verify other statistics, fit or scientific
 approval. Unretained draws, unsupported profiles, missing optional NumPy and
 resource limits are explicitly unverified. Set
 `require_consistent_love_draw_means=True` to refuse when this mean check cannot

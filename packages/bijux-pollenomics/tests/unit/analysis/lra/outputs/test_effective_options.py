@@ -206,9 +206,11 @@ def test_retained_conditioned_draws_bind_reported_mean(tmp_path: Path) -> None:
         expected_manifest_sha256=product.manifest_sha256,
         require_consistent_love_draw_means=True,
     )
-    assert result.love_draw_mean_assessments == (
-        ("numerical", "consistent_retained_draw_means", (("ring_1", 2, 2, 0),)),
-    )
+    assessment = result.love_draw_mean_assessments[0]
+    assert assessment.path == "numerical"
+    assert assessment.status == "consistent_retained_draw_means"
+    assert assessment.populations[0][:4] == ("ring_1", 2, 2, 0)
+    assert assessment.populations[0].mean_absolute_error_bound is not None
     path = product.directory / "numerical/cover_mean.csv"
     with path.open(newline="") as stream:
         rows = list(csv.reader(stream))
@@ -265,7 +267,12 @@ def test_consumer_conditions_each_draw_before_mean(tmp_path: Path) -> None:
     mean.write_text("index,Alnus,Betula\n100.0,0.5,0.5\n")
     _reseal(root)
     result = read_lra_product(root, require_consistent_love_draw_means=True)
-    assert result.love_draw_mean_assessments[0].populations == (("ring_1", 2, 2, 0),)
+    assert result.love_draw_mean_assessments[0].populations[0][:4] == (
+        "ring_1",
+        2,
+        2,
+        0,
+    )
     mean.write_text("index,Alnus,Betula\n100.0,0.6666666666666666,0.3333333333333333\n")
     _reseal(root)
     with pytest.raises(LRARefusal, match="mean"):
@@ -300,7 +307,7 @@ def test_no_surviving_positive_draw_is_refused(tmp_path: Path) -> None:
     _reseal(root)
     result = read_lra_product(root)
     assert result.love_draw_mean_assessments == (
-        ("numerical", "unverified_no_surviving_draws", (("ring_1", 2, 0, 2),)),
+        ("numerical", "unverified_no_surviving_draws", (("ring_1", 2, 0, 2, None),)),
     )
     with pytest.raises(LRARefusal, match="unavailable"):
         read_lra_product(root, require_consistent_love_draw_means=True)
@@ -372,15 +379,30 @@ def test_mixed_survivor_population_retains_failed_draw_accounting(
     )
     _reseal(root)
     result = read_lra_product(root, require_consistent_love_draw_means=True)
-    assert result.love_draw_mean_assessments[0].populations == (("ring_1", 2, 1, 1),)
+    assert result.love_draw_mean_assessments[0].populations[0][:4] == (
+        "ring_1",
+        2,
+        1,
+        1,
+    )
     account.write_text(account.read_text().replace(",2,1,1,0,1", ",2,2,0,0,0"))
     _reseal(root)
     with pytest.raises(LRARefusal, match="accounting"):
         read_lra_product(root)
 
 
+@pytest.mark.parametrize(
+    ("limit_name", "expected_status"),
+    [
+        ("_MAX_DRAW_BYTES", "unverified_draw_resource_limit"),
+        ("_MAX_DRAW_CELLS", "unverified_draw_work_limit"),
+    ],
+)
 def test_draw_resource_limit_is_explicit_and_strictly_refused(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    limit_name: str,
+    expected_status: str,
 ) -> None:
     from bijux_pollenomics.analysis.lra.outputs import love_draws
 
@@ -389,11 +411,9 @@ def test_draw_resource_limit_is_explicit_and_strictly_refused(
     product = run_lra_request(
         payload, input_root=tmp_path, destination=tmp_path / "product"
     )
-    monkeypatch.setattr(love_draws, "_MAX_DRAW_BYTES", 1)
+    monkeypatch.setattr(love_draws, limit_name, 1)
     result = read_lra_product(product.directory)
-    assert result.love_draw_mean_assessments == (
-        ("numerical", "unverified_draw_resource_limit", ()),
-    )
+    assert result.love_draw_mean_assessments == (("numerical", expected_status, ()),)
     with pytest.raises(LRARefusal, match="unavailable"):
         read_lra_product(product.directory, require_consistent_love_draw_means=True)
 
@@ -415,3 +435,45 @@ def test_series_reader_classifies_malformed_run_identity_map(tmp_path: Path) -> 
     _reseal(root)
     with pytest.raises(LRARefusal, match="series manifest"):
         read_lra_product(root)
+
+
+def test_large_draw_population_uses_derived_binary64_mean_bound(tmp_path: Path) -> None:
+    import numpy as np
+
+    from bijux_pollenomics.analysis.lra.outputs.love_draws import assess_love_draw_means
+    from bijux_pollenomics_lra.reconstruction.inputs import _summary_frames
+
+    repeats = 100_000
+    raw = np.broadcast_to(np.array([0.35, 0.65]), (repeats, 1, 2)).copy()
+    np.savez_compressed(tmp_path / "monte_carlo_samples.npz", raw_cover=raw, cover=raw)
+    (tmp_path / "aux_cover_draw_status.csv").write_text(
+        "draw,ring_1\n" + "".join(f"{i},valid\n" for i in range(repeats))
+    )
+    (tmp_path / "aux_cover_draw_accounting.csv").write_text(
+        "index,ring,radius_m,supported,attempted,valid,zero_positive_mass,nonfinite,failed\n"
+        f"0,ring_1,100.0,True,{repeats},{repeats},0,0,0\n"
+    )
+    summary = _summary_frames(raw, np.array([100.0]), ["Alnus", "Betula"])["mean"]
+    summary.to_csv(tmp_path / "cover_mean.csv", index_label="index")
+    payload = {
+        "taxa": ["Alnus", "Betula"],
+        "rings": [{"mean_m": 100.0}],
+        "configuration": {"love": {"repeats": repeats, "max_ring": 1}},
+    }
+    contract = {
+        "method": "analytical",
+        "analytical_cover_policy": "clip-and-renormalize",
+    }
+    status, populations = assess_love_draw_means(tmp_path, payload, contract)
+    assert status == "consistent_retained_draw_means"
+    assert populations[0].valid == repeats
+    assert populations[0].mean_absolute_error_bound is not None
+    assert populations[0].mean_absolute_error_bound > 0
+    mean_path = tmp_path / "cover_mean.csv"
+    with mean_path.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    rows[1][2] = str(float(rows[1][2]) + 1e-6)
+    with mean_path.open("w", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    with pytest.raises(ValueError, match="mean"):
+        assess_love_draw_means(tmp_path, payload, contract)

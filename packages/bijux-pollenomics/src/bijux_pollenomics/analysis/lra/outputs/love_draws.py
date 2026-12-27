@@ -9,7 +9,8 @@ from typing import Any, NamedTuple
 from zipfile import BadZipFile, ZipFile
 
 _MAX_DRAW_BYTES = 128 * 1024 * 1024
-_MEAN_TOLERANCE = 1e-12
+_MAX_DRAW_CELLS = 2_000_000
+_BINARY64_UNIT_ROUNDOFF = 2.0**-53
 
 
 class LoveRingPopulation(NamedTuple):
@@ -19,6 +20,7 @@ class LoveRingPopulation(NamedTuple):
     attempted: int
     valid: int
     zero_positive_mass: int
+    mean_absolute_error_bound: float | None
 
 
 class LoveDrawMeanAssessment(NamedTuple):
@@ -42,8 +44,9 @@ def assess_love_draw_means(
 ) -> tuple[str, tuple[LoveRingPopulation, ...]]:
     """Check retained raw/conditioned draws against their reported population mean.
 
-    This is an internal consistency check with absolute tolerance 1e-12, not
-    source authentication, an estimator replay, or ecological validation.
+    The population-specific binary64 summation bound is exposed per ring.
+    This is internal consistency, not source authentication, an estimator
+    replay, or ecological validation.
     Other output statistics and profiles are not checked by this function.
     """
     archive = root / "monte_carlo_samples.npz"
@@ -89,6 +92,8 @@ def assess_love_draw_means(
                         or math.prod(shape) * dtype.itemsize > _MAX_DRAW_BYTES
                     ):
                         raise ValueError("Retained LOVE draw array exceeds safe bounds")
+                    if math.prod(shape) > _MAX_DRAW_CELLS:
+                        return "unverified_draw_work_limit", ()
         with np.load(archive, allow_pickle=False) as arrays:
             cover = arrays["cover"]
             raw = arrays["raw_cover"]
@@ -101,12 +106,15 @@ def assess_love_draw_means(
                 or raw.shape != cover.shape
                 or cover.shape[0] < 1
                 or cover.shape[1] < 1
+                or cover.shape[2] < 1
                 or cover.shape[0]
                 != payload["configuration"]["love"].get("repeats", 100)
                 or cover.shape[1] != int(payload["configuration"]["love"]["max_ring"])
                 or cover.shape[2] != len(payload["taxa"])
             ):
                 raise ValueError("Retained LOVE draw axes or numeric types differ")
+            if cover.dtype.itemsize != 8 or raw.dtype.itemsize != 8:
+                return "unverified_numeric_representation", ()
             return _assess_arrays(root, payload, raw, cover)
     except (BadZipFile, KeyError, OSError, EOFError) as exc:
         raise ValueError("Retained LOVE draw archive is invalid") from exc
@@ -166,6 +174,7 @@ def _assess_arrays(
             draws if supported else 0,
             ring_status.count("valid"),
             ring_status.count("zero_positive_mass"),
+            None,
         )
         if (
             account[0] != str(ring)
@@ -187,12 +196,12 @@ def _assess_arrays(
             ]
         ):
             raise ValueError("LOVE draw accounting differs from retained population")
-        populations.append(expected)
         if set(ring_status) == {"unsupported"}:
             if not np.isnan(cover[:, ring, :]).all() or any(
                 value for value in means[ring][1:]
             ):
                 raise ValueError("Unsupported LOVE ring has claimed values")
+            populations.append(expected)
             continue
         if any(status not in {"valid", "zero_positive_mass"} for status in ring_status):
             raise ValueError("LOVE draw population has unresolved status")
@@ -215,10 +224,15 @@ def _assess_arrays(
             scaled = [value / scale for value in positive]
             total = math.fsum(scaled)
             expected_values = [value / total for value in scaled]
+            rounding_steps = taxa + 6
+            error_factor = rounding_steps * _BINARY64_UNIT_ROUNDOFF
+            if error_factor >= 1:
+                return "unverified_numeric_error_bound", tuple(populations)
+            closure_bound = error_factor / (1 - error_factor)
             if any(
                 not math.isfinite(got)
                 or (want > 0 and got <= 0)
-                or not math.isclose(got, want, rel_tol=0, abs_tol=_MEAN_TOLERANCE)
+                or not math.isclose(got, want, rel_tol=0, abs_tol=closure_bound)
                 for got, want in zip(actual, expected_values, strict=True)
             ):
                 raise ValueError("LOVE conditioned draw differs from its raw source")
@@ -229,16 +243,27 @@ def _assess_arrays(
                     "LOVE ring has no surviving positive draw population for its claimed mean"
                 )
             incomplete = True
+            populations.append(expected)
             continue
+        rounding_steps = len(selected) + 2
+        error_factor = rounding_steps * _BINARY64_UNIT_ROUNDOFF
+        if error_factor >= 1:
+            return "unverified_numeric_error_bound", tuple(populations)
+        gamma = error_factor / (1 - error_factor)
+        bounds = []
         for taxon in range(taxa):
             expected_mean = math.fsum(row[taxon] for row in selected) / len(selected)
+            mean_abs = math.fsum(abs(row[taxon]) for row in selected) / len(selected)
+            bound = gamma * mean_abs + 2 * math.ulp(expected_mean)
+            bounds.append(bound)
             reported = float(means[ring][taxon + 1])
             if not math.isfinite(reported) or not math.isclose(
-                reported, expected_mean, rel_tol=0, abs_tol=_MEAN_TOLERANCE
+                reported, expected_mean, rel_tol=0, abs_tol=bound
             ):
                 raise ValueError(
                     "LOVE saved mean differs from retained conditioned draws"
                 )
+        populations.append(expected._replace(mean_absolute_error_bound=max(bounds)))
     return (
         "unverified_no_surviving_draws"
         if incomplete
