@@ -70,7 +70,7 @@ def cache_reservation(
     except FileNotFoundError:
         descriptor = None
     except OSError as exc:
-        if exc.errno in (errno.ELOOP, errno.EACCES, errno.ENXIO):
+        if exc.errno in (errno.ELOOP, errno.EACCES, errno.ENXIO, errno.EISDIR):
             raise LRARefusal("lra_cache_busy", key) from exc
         raise
     if descriptor is None and not create:

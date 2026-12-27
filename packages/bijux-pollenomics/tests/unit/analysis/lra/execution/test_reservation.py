@@ -183,3 +183,22 @@ def test_competing_initializers_never_replace_shared_marker(tmp_path: Path) -> N
         for stream in (process.stdin, process.stdout, process.stderr):
             if stream is not None:
                 stream.close()
+
+
+@pytest.mark.parametrize("create", [False, True])
+def test_directory_at_lock_name_is_refused_without_touching_contents(
+    tmp_path: Path, create: bool
+) -> None:
+    marker = tmp_path / ".key.cache.lock"
+    marker.mkdir()
+    foreign = marker / "foreign"
+    foreign.write_bytes(b"other owner")
+    with (
+        DirectoryAnchor(tmp_path) as anchor,
+        pytest.raises(LRARefusal) as error,
+        cache_reservation(anchor, marker.name, "key", create=create),
+    ):
+        pass
+    assert error.value.reason_code == "lra_cache_busy"
+    assert foreign.read_bytes() == b"other owner"
+    assert list(marker.iterdir()) == [foreign]
