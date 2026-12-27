@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import OwnedTreeWriter
 from bijux_pollenomics_dev.source_completion.love.analytical_report import (
     computation,
     publication,
@@ -294,3 +295,33 @@ def test_runtime_mutation_during_read_refuses(
     monkeypatch.setattr(os, "read", mutate)
     with pytest.raises(ValueError, match="changed while reading"):
         runtime_bytes(path)
+
+
+@pytest.mark.parametrize("name", ["LOVEr", "_decode"])
+def test_foreign_wrapper_before_initial_capture_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    original = vars(computation)[name]
+
+    def foreign(*args: Any, **kwargs: Any) -> Any:
+        return original(*args, **kwargs)
+
+    assert not foreign.__module__.startswith("bijux_pollenomics")
+    monkeypatch.setattr(computation, name, foreign)
+    with pytest.raises(
+        ValueError, match="Required direct callable has a foreign binding"
+    ):
+        publication.publish_report(tmp_path / "refused", repository=ROOT)
+    assert not (tmp_path / "refused").exists()
+
+
+def test_foreign_writer_class_before_initial_capture_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ForeignWriter(OwnedTreeWriter):
+        pass
+
+    monkeypatch.setattr(publication, "OwnedTreeWriter", ForeignWriter)
+    with pytest.raises(ValueError, match="Required direct class has a foreign binding"):
+        publication.publish_report(tmp_path / "refused", repository=ROOT)
+    assert not (tmp_path / "refused").exists()
