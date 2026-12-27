@@ -125,9 +125,12 @@ def joint_fixed_site_covariance(
     Nonzero count derivatives lost to intermediate underflow are retried with
     division first and refused if that evaluation cannot represent them.
     Closure diagonals rounded to zero are recovered from other positive shares.
-    Propagated covariance symmetry is checked per mirrored component pair.
-    Near-cancelled pairs may be refused when their relative disagreement
-    exceeds the symmetry tolerance.
+    Computed covariance uses the conditional component-local precision policy
+    in ``reconstruction.covariance_precision``. It accounts separately for
+    admitted input asymmetry and allows absolute roundoff near cancellation;
+    a symmetric midpoint is used only for a PSD diagnostic. Results and source
+    covariance are not symmetrized, and cancellation does not establish the
+    sign or exact value of a near-zero component.
     """
     if (
         not isinstance(results, (tuple, list))

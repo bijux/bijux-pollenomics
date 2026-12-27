@@ -1,8 +1,13 @@
 """Conditional component-scale diagnostics for propagated covariance.
 
 The budget assumes binary64 round-to-nearest matrix products with gradual
-underflow and at most a multiply and add per term. It is an explicit numeric
-support policy, not an unconditional BLAS proof or a source-accuracy claim.
+underflow and at most a multiply and add per term. First-stage nonzero
+products must have modeled relative product precision of at least 1e-10;
+final-stage underflow is included in the local absolute error allowance.
+Source asymmetry is accounted for separately. The PSD check uses a symmetric
+midpoint only for its diagnostic and retains the original result. This is a
+conditional numeric support policy, not a BLAS proof, primitive-input error
+bound, source-accuracy claim, or guarantee of the sign of a cancelled value.
 """
 
 from __future__ import annotations

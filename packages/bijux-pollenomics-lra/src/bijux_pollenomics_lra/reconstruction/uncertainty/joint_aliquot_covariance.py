@@ -90,6 +90,10 @@ def joint_aliquot_covariance(
     refused if that evaluation cannot represent the derivative.
     A closure diagonal rounded to zero is recovered from the other positive
     shares when they remain representable.
+    Propagated components use the conditional computed-Jacobian precision
+    policy in ``reconstruction.covariance_precision``, including separate
+    input-asymmetry allowance and a midpoint-only PSD diagnostic. Near-zero
+    cancellation does not establish the sign or exact source fidelity.
     No chronology probability, site bootstrap or interval calibration is fitted.
     """
     if (

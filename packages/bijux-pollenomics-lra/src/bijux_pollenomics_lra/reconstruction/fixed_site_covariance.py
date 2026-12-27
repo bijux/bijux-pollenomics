@@ -65,6 +65,10 @@ def fixed_site_cover_covariance(
     zero-variance taxon. Symmetry and positive-semidefinite checks use a
     dimensionless tolerance after scaling by marginal standard deviations,
     so changing common PPE units cannot admit an invalid covariance.
+    Propagated components use the conditional computed-Jacobian precision
+    policy in ``reconstruction.covariance_precision``, including separate
+    input-asymmetry allowance and a midpoint-only PSD diagnostic. Near-zero
+    cancellation does not establish the sign or exact source fidelity.
     """
     for value, name in (
         (counts, "counts"),
