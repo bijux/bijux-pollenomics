@@ -39,6 +39,51 @@ ring masking, finite valid-ring outputs and identical deterministic draws
 before writing the table.
 
 
+## Current executed-source report
+
+The issued `report.json` and `ring-cover.csv` above retain their historical
+identities. A current run writes a separate `analytical-love-executed-report.v1`
+report, CSV and `manifest.json`; it does not replace or recertify that capture.
+The [maintained producer](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/love/analytical_report/publication.py)
+passes the exact captured example JSON buffers to the existing decoder and
+unchanged analytical solver. It records the installed engine/resource bytes,
+the report and publication helper owners, and reported runtime versions.
+
+With the developer and LRA packages installed, this module also runs from an
+ordinary directory outside the checkout, using the installed package resources:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.love.analytical_report \
+  --output /existing/owned/artifacts/analytical-love-diagnostic
+```
+
+Supply an existing ordinary parent and a new absent output directory. For an
+editable repository run, add `--repository .`; the declared engine directory
+must be the actual imported engine origin. A different or stale imported root
+refuses before output publication. Installed mode has no repository fallback;
+missing developer tooling or packaged resources is an error.
+
+The producer rechecks source bytes and required direct callable ownership
+before attaching a complete output with exclusive, atomic publication.
+Interrupted staging remains diagnostic evidence, never a current accepted
+report. Existing destinations are preserved. There is no warm-cache authority;
+repeat executions recompute and recheck all inputs. The
+[pinned reader](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/love/analytical_report/reading.py)
+requires the manifest SHA-256 returned by the producer, authenticates all peers
+and recomputes the represented table summaries. Keep that pin separately from
+the output when using it as a later byte-identity check.
+
+The boundary includes the installed LRA package, the owned report producer and
+loaded filesystem/publication helpers. Unrelated host tooling is excluded.
+Direct aliases are checked against their canonical owners, and source-defined
+owned Python functions have an in-process code canary. This does not authenticate
+arbitrary interpreter state, generated dataclass methods, native libraries or
+all transitive Python imports. Reported runtime versions are not native-library
+attestation. These controls bind a diagnostic to consumed inputs; they establish
+no empirical vegetation accuracy, physical basin geometry, selected chronology,
+new R execution, independent human approval or valid cover composition.
+
+
 ## Conditioning distortion and a separate additive example
 
 The [exact diagnostic](../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/love/conditioning_distortion.py)

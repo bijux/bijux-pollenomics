@@ -3,6 +3,13 @@ name: LRA exact input shadow checks
 on:
   pull_request:
     paths:
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/love/analytical_report/**'
+      - 'packages/bijux-pollenomics-dev/tests/source_completion/love/analytical_report/**'
+      - 'packages/bijux-pollenomics-dev/tests/ci/test_analytical_report_route.py'
+      - 'reports/science/analytical-love-ring-sensitivity/replay.py'
+      - 'reports/science/analytical-love-ring-sensitivity/README.md'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/**'
+      - 'packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/shared_productivity/**'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/source_observed_panels/**'
@@ -1122,3 +1129,27 @@ jobs:
             shards+=(--shard "artifacts/formal-comparison/formal-consumer-$n/junit.xml")
           done
           PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.consumer_comparison --plan artifacts/formal-comparison/formal-consumer-0/plan.json --serial artifacts/formal-comparison/formal-serial-reference/junit.xml "${shards[@]}"
+
+  analytical-report:
+    name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}Analytical LOVE report custody"
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Check executed analytical resources and installed entry point
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/artifacts/analytical-report-python
+          UV_CACHE_DIR: ${{ github.workspace }}/artifacts/analytical-report-cache
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv sync --frozen --package bijux-pollenomics-dev --extra dev --no-default-groups --python 3.11
+          uv run --no-sync python -m pytest -c configs/pytest.ini -q -p no:cacheprovider packages/bijux-pollenomics-dev/tests/source_completion/love/analytical_report packages/bijux-pollenomics-dev/tests/ci/test_analytical_report_route.py --basetemp=artifacts/analytical-report-tests
