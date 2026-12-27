@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 import hashlib
 import json
+import math
 from pathlib import Path
 import runpy
 import shutil
@@ -44,6 +45,46 @@ def _numerical_evidence(report: dict[str, Any]) -> str:
     return _json({key: value for key, value in report.items() if key != "source_files"})
 
 
+FRESH_ROUNDOFF_FIELDS = ("ppe_component_covariance", "total_covariance")
+
+
+def _assert_fresh_replay(actual: dict[str, Any], expected: dict[str, Any]) -> None:
+    """Allow at most two local binary64 ulps in two computed covariance matrices.
+
+    The retained report and issued fixture still compare exactly. This separate
+    fresh-execution check accommodates the observed Linux/macOS rounding in
+    these matrices only; inputs, owner receipts, flags and all other fields
+    retain their exact primitive types and values. Zero has no tolerance band.
+    """
+    assert _json(
+        {
+            key: value
+            for key, value in actual.items()
+            if key not in FRESH_ROUNDOFF_FIELDS
+        }
+    ) == _json(
+        {
+            key: value
+            for key, value in expected.items()
+            if key not in FRESH_ROUNDOFF_FIELDS
+        }
+    )
+    for field in FRESH_ROUNDOFF_FIELDS:
+        observed, retained = actual[field], expected[field]
+        assert type(observed) is list and type(retained) is list
+        assert len(observed) == len(retained)
+        for row, reference in zip(observed, retained, strict=True):
+            assert type(row) is list and type(reference) is list
+            assert len(row) == len(reference)
+            for value, wanted in zip(row, reference, strict=True):
+                assert type(value) is float and type(wanted) is float
+                assert math.isfinite(value) and math.isfinite(wanted)
+                if wanted == 0.0:
+                    assert _json(value) == _json(wanted)
+                else:
+                    assert abs(value - wanted) <= 2 * math.ulp(wanted)
+
+
 def test_current_replay_preserves_every_issued_field_except_selected_owners() -> None:
     issued = ISSUED.read_bytes()
     assert len(issued) == 3437
@@ -52,7 +93,7 @@ def test_current_replay_preserves_every_issued_field_except_selected_owners() ->
     current = json.loads((ROOT / REPORT).read_bytes())
     assert _numerical_evidence(current) == _numerical_evidence(historical)
     producer = runpy.run_path(str(ROOT / REPLAY))
-    assert _json(producer["replay"](ROOT)) == _json(current)
+    _assert_fresh_replay(producer["replay"](ROOT), current)
     assert current["source_files"] == [
         {
             "path": name,
@@ -67,6 +108,81 @@ def test_current_replay_preserves_every_issued_field_except_selected_owners() ->
     changed = deepcopy(current)
     changed["source_r_parity_claimed"] = 0
     assert _numerical_evidence(changed) != _numerical_evidence(historical)
+
+
+@pytest.mark.parametrize("field", FRESH_ROUNDOFF_FIELDS)
+@pytest.mark.parametrize("steps", (1, 2))
+@pytest.mark.parametrize("direction", (-math.inf, math.inf))
+def test_fresh_covariance_accepts_only_local_two_ulp_roundoff(
+    field: str, steps: int, direction: float
+) -> None:
+    retained = json.loads((ROOT / REPORT).read_bytes())
+    fresh = deepcopy(retained)
+    for _ in range(steps):
+        fresh[field][2][1] = math.nextafter(fresh[field][2][1], direction)
+    _assert_fresh_replay(fresh, retained)
+
+
+@pytest.mark.parametrize("field", FRESH_ROUNDOFF_FIELDS)
+@pytest.mark.parametrize(
+    "damage", ("third_ulp", "material", "nan", "infinite", "boolean", "integer")
+)
+def test_fresh_covariance_refuses_changes_outside_roundoff(
+    field: str, damage: str
+) -> None:
+    retained = json.loads((ROOT / REPORT).read_bytes())
+    fresh = deepcopy(retained)
+    value = fresh[field][2][1]
+    if damage == "third_ulp":
+        for _ in range(3):
+            value = math.nextafter(value, math.inf)
+    else:
+        value = {
+            "material": value * (1 + 1e-9),
+            "nan": math.nan,
+            "infinite": math.inf,
+            "boolean": False,
+            "integer": 0,
+        }[damage]
+    fresh[field][2][1] = value
+    with pytest.raises(AssertionError):
+        _assert_fresh_replay(fresh, retained)
+
+
+@pytest.mark.parametrize("magnitude", (0.0, 1e-250))
+def test_fresh_covariance_roundoff_has_no_absolute_floor(magnitude: float) -> None:
+    retained = json.loads((ROOT / REPORT).read_bytes())
+    retained["total_covariance"][2][1] = magnitude
+    fresh = deepcopy(retained)
+    fresh["total_covariance"][2][1] = (
+        math.nextafter(0.0, math.inf) if magnitude == 0.0 else 2 * magnitude
+    )
+    with pytest.raises(AssertionError):
+        _assert_fresh_replay(fresh, retained)
+
+
+@pytest.mark.parametrize(
+    "damage", ("ppe", "counts", "owner", "flag", "measurement", "cover")
+)
+def test_fresh_replay_keeps_inputs_receipts_and_other_outputs_exact(
+    damage: str,
+) -> None:
+    retained = json.loads((ROOT / REPORT).read_bytes())
+    fresh = deepcopy(retained)
+    if damage == "ppe":
+        fresh["ppe"][0] = math.nextafter(fresh["ppe"][0], math.inf)
+    elif damage == "counts":
+        fresh["counts"][0][0] += 1
+    elif damage == "owner":
+        fresh["source_files"][0]["sha256"] = "0" * 64
+    elif damage == "flag":
+        fresh["source_r_parity_claimed"] = 0
+    elif damage == "measurement":
+        fresh["taxon_measured"][0][0] = 1
+    else:
+        fresh["cover"][0] = math.nextafter(fresh["cover"][0], math.inf)
+    with pytest.raises(AssertionError):
+        _assert_fresh_replay(fresh, retained)
 
 
 def test_actual_current_registered_evidence_pins_remain_valid() -> None:
