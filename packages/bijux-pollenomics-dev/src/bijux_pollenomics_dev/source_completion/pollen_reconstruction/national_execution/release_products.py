@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import fields
 from hashlib import sha256
 import html
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.analysis.lra.completeness.audit import (
+    RunOutcome,
+    reconcile_requests,
+)
+from bijux_pollenomics.analysis.lra.completeness.requests import RunKey
+from bijux_pollenomics.analysis.lra.completeness.shards import (
+    ShardReceipt,
+    shards_match,
+)
 from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.core.filesystem.namespaces import validate_regular_namespace
 from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
@@ -15,10 +25,109 @@ from bijux_pollenomics.core.filesystem.owned_writes import OwnedTreeWriter
 from ....ci.report_rebuild.artifact_paths import require_absent_artifact_output
 from ...pollen_count_balance.products import csv_bytes
 from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
+from .checkpoints import checkpoint_peers
 from .execution import ObservationBatch
 from .observed_workers import ObservedProduct
 from .planning import reconcile_native_frame
 from .source_preparation import PreparedObservations
+
+
+def _validate_plan_semantics(
+    rows: list[dict[str, Any]], complete: dict[str, Any]
+) -> tuple[RunKey, ...]:
+    keys = []
+    outcomes = []
+    names = tuple(field.name for field in fields(RunKey))
+    for row in rows:
+        if (
+            not {
+                *names,
+                "request_id",
+                "eligibility",
+                "execution",
+                "primary_reason",
+                "secondary_reasons",
+                "publication",
+            }
+            <= row.keys()
+        ):
+            raise ValueError("National plan row lacks governed key/outcome fields")
+        key = RunKey(**{name: row[name] for name in names})
+        if key.identity != row["request_id"]:
+            raise ValueError(
+                "National plan saved identity differs from its actual axes"
+            )
+        if not isinstance(row["secondary_reasons"], list):
+            raise ValueError("National plan secondary reasons are not a declared list")
+        outcome = RunOutcome(
+            key,
+            row["eligibility"],
+            row["execution"],
+            row["primary_reason"],
+            tuple(row["secondary_reasons"]),
+            row["publication"],
+        )
+        if outcome.publication == "public":
+            raise ValueError(
+                "Private national invocation did not evaluate public-output authority"
+            )
+        if key.method != "native_depth_observations" and (
+            outcome.eligibility != "ineligible" or outcome.execution != "not_attempted"
+        ):
+            raise ValueError(
+                "Unqualified national scientific request has an admitted outcome"
+            )
+        keys.append(key)
+        outcomes.append(outcome)
+    recomputed = reconcile_requests(
+        tuple(keys), tuple(keys), tuple(outcomes), tuple(keys)
+    )
+    if decode_neotoma_source(native_json_text(recomputed)) != complete.get(
+        "request_audit"
+    ):
+        raise ValueError(
+            "National plan outcome conservation differs from its recorded audit"
+        )
+    top = [
+        key
+        for key in keys
+        if key.method
+        in {"observations", "regional_applicability", "local_applicability"}
+    ]
+    top_set = set(top)
+    top_audit = reconcile_requests(
+        top, top, [outcome for outcome in outcomes if outcome.key in top_set], top
+    )
+    if decode_neotoma_source(native_json_text(top_audit)) != complete.get(
+        "top_level_stage_audit"
+    ):
+        raise ValueError(
+            "National top-level stage conservation differs from recorded counts"
+        )
+    if (
+        complete.get("scientific_admission") is not False
+        or type(complete.get("actual_regional_local_fits")) is not int
+        or complete["actual_regional_local_fits"] != 0
+    ):
+        raise ValueError(
+            "National observed invocation has an unsupported fitted-model claim"
+        )
+    components = {
+        method: {
+            panel: sum(key.method == method and key.panel == panel for key in keys)
+            for panel in ("requested_open_vegetation", "requested_cereals")
+        }
+        for method in ("observed_window_profile", "regional_reveals", "local_love")
+    }
+    if components != complete.get("component_requests_by_stage"):
+        raise ValueError(
+            "National component/stage conservation differs from recorded counts"
+        )
+    if any(key.panel == "requested_residual" for key in keys):
+        raise ValueError(
+            "A residual was requested without an admitted partition/denominator"
+        )
+    return tuple(keys)
 
 
 def work_plan_bytes(rows: list[dict[str, Any]], provenance: dict[str, str]) -> bytes:
@@ -48,6 +157,7 @@ def publish_release(
     runtime_rows: list[dict[str, Any]],
     command: Sequence[str],
     expected_parent: tuple[int, int],
+    complete: bool = True,
 ) -> dict[str, Any]:
     """Use a validated parent anchor and retain actual source-use conditions.
 
@@ -65,11 +175,17 @@ def publish_release(
         raise ValueError("National release differs from independent native owners")
     expected_sites = {site for site, _country in prepared.frame.sites}
     returned_sites = [product.site_id for product in batch.products]
+    accounted = (
+        *returned_sites,
+        *batch.not_attempted,
+        *(failure.site_id for failure in batch.failures),
+    )
     if (
-        batch.failures
-        or batch.not_attempted
-        or len(returned_sites) != len(set(returned_sites))
-        or set(returned_sites) != expected_sites
+        type(complete) is not bool
+        or len(accounted) != len(set(accounted))
+        or set(accounted) != expected_sites
+        or complete
+        and (batch.failures or batch.not_attempted)
     ):
         raise ValueError("National products do not cover the declared native sites")
     chronology = decode_neotoma_source(prepared.chronology_bytes)
@@ -83,30 +199,53 @@ def publish_release(
             },
         ),
         "completeness.json": native_json_text(completeness).encode(),
-        "rerun-manifest.json": native_json_text(rerun_manifest).encode(),
         "runtime-comparison.csv": csv_bytes(runtime_rows),
         "source-scenarios.json": native_json_text(scenarios).encode(),
+        "source-chronology.json": prepared.chronology_bytes,
         "source-use.json": native_json_text(
             {
                 "counts_and_metadata": decode_neotoma_source(prepared.authority_bytes),
                 "chronology_authorities": chronology["authorities"],
                 "chronology_refusals": chronology["refusals"],
+                "chronology_unavailability_scope": "Includes actual chronology decisions and not-materialized-after-count-refusal states; independent chronology denial is not inferred.",
                 "scope": "separately assessed observed-profile classes;no_public_release_or_regional_local_fit_grant",
             }
         ).encode(),
     }
+    for index, receipt in enumerate(rerun_manifest.get("returned_shards", [])):
+        if receipt.get("shard_id") != f"shard:{index}":
+            raise ValueError("National release shard identities are not canonical")
+        peers[f"shards/shard-{index}.json"] = native_json_text(receipt).encode()
     links = []
+    checkpoints = {}
+    jobs = {job.site_id: job for job in prepared.jobs}
     for product in sorted(batch.products, key=lambda product: product.site_id):
         prefix = f"sites/{product.site_id}/"
-        peers[prefix + "status.json"] = product.summary_bytes
-        for name, content in product.peers:
+        local = checkpoint_peers(jobs[product.site_id], product)
+        for name, content in local.items():
             peers[prefix + name] = content
+        checkpoints[str(product.site_id)] = {
+            "relative_directory": prefix.rstrip("/"),
+            "receipt_sha256": sha256(local["receipt.json"]).hexdigest(),
+        }
         site = decode_neotoma_source(product.summary_bytes)["site"]
         links.append(
             f"<tr><td>{product.site_id}</td><td>{html.escape('|'.join(site['country_codes']))}</td>"
             f'<td><a href="{prefix}native-depth.svg">native-depth observations</a></td>'
             f'<td><a href="{prefix}unavailable-events.svg">unavailable age/class events</a></td>'
             f'<td><a href="{prefix}status.json">source-qualified status</a></td></tr>'
+        )
+    peers["rerun-manifest.json"] = native_json_text(
+        {**rerun_manifest, "checkpoints": checkpoints}
+    ).encode()
+    for site in sorted(expected_sites - set(returned_sites)):
+        state = (
+            "technical_failure"
+            if site in {failure.site_id for failure in batch.failures}
+            else "not_attempted"
+        )
+        links.append(
+            f"<tr><td>{site}</td><td>retained native owner</td><td>{state}</td><td>unavailable; no product asserted</td><td>see work plan</td></tr>"
         )
     peers["index.html"] = (
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Swedish national source execution</title>'
@@ -130,13 +269,16 @@ def publish_release(
         "native_owner_audit": native_audit,
         "declared_native_sites": list(prepared.native.sites),
         "site_owners": {
-            str(product.site_id): product.native_owner_sha256
-            for product in batch.products
+            str(site): prepared.native.owner_digest(site)
+            for site in prepared.native.sites
         },
         "site_products": {
             str(product.site_id): product.identity for product in batch.products
         },
         "scientific_admission": False,
+        "execution_complete": complete,
+        "not_attempted_sites": list(batch.not_attempted),
+        "failed_sites": [failure.site_id for failure in batch.failures],
         "second_source_edition_compared": False,
         "scope": "private_engineering_release;no_public_source_release_or_fitted_national_cover",
         "product_sha256": {
@@ -158,7 +300,9 @@ def publish_release(
     return {"manifest_sha256": sha256(peers["manifest.json"]).hexdigest(), **metadata}
 
 
-def read_release(output: Path, *, trusted_manifest_sha256: str) -> dict[str, Any]:
+def read_release(
+    output: Path, *, trusted_manifest_sha256: str, require_complete: bool = True
+) -> dict[str, Any]:
     """Read back actual rows and links; this verifies custody, not new permission."""
     import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
     import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
@@ -169,6 +313,15 @@ def read_release(output: Path, *, trusted_manifest_sha256: str) -> dict[str, Any
     if sha256(manifest_bytes).hexdigest() != trusted_manifest_sha256:
         raise ValueError("National release manifest differs from its trusted pin")
     manifest = decode_neotoma_source(manifest_bytes)
+    if (
+        type(require_complete) is not bool
+        or type(manifest.get("execution_complete")) is not bool
+    ):
+        raise ValueError("National release completion posture is invalid")
+    if require_complete and not manifest["execution_complete"]:
+        raise ValueError(
+            "Incomplete national attempt cannot be read as a completed release"
+        )
     pins = manifest["product_sha256"]
     validate_regular_namespace(
         output,
@@ -203,15 +356,65 @@ def read_release(output: Path, *, trusted_manifest_sha256: str) -> dict[str, Any
     request_ids = [row["request_id"] for row in rows]
     if len(request_ids) != len(set(request_ids)):
         raise ValueError("National release repeats a declared request")
-    expected = decode_neotoma_source(
+    complete = decode_neotoma_source(
         read_regular_file(output / "completeness.json", max_bytes=64 * 1024 * 1024)
-    )["request_ids"]
+    )
+    expected = complete["request_ids"]
     if set(request_ids) != set(expected) or len(expected) != len(set(expected)):
         raise ValueError("Rendered national plan omits or adds request identities")
+    keys = _validate_plan_semantics(rows, complete)
+    if (
+        manifest["execution_complete"]
+        and not complete["request_audit"]["operationally_complete"]
+    ):
+        raise ValueError("Completed release contains incomplete request accounting")
+    for key in keys:
+        if (
+            key.source_edition != manifest["source_snapshot"]
+            or key.scope != "declared_swedish_register"
+        ):
+            raise ValueError(
+                "National plan key names a foreign source edition or scope"
+            )
+        site = key.entity_id.split("/", 1)[0].removeprefix("neotoma:site:")
+        if manifest["site_owners"].get(site) != key.native_owner_sha256:
+            raise ValueError("National plan key differs from its declared native owner")
     sites = []
-    if set(manifest["site_products"]) != {
-        str(site) for site in manifest["declared_native_sites"]
-    }:
+    expected_shards = complete.get("expected_shards", [])
+    shard_names = {
+        f"shards/shard-{index}.json" for index in range(len(expected_shards))
+    }
+    if {name for name in pins if name.startswith("shards/")} != shard_names:
+        raise ValueError("National release shard file population differs")
+    actual_shards = [
+        decode_neotoma_source(
+            read_regular_file(output / name, max_bytes=64 * 1024 * 1024)
+        )
+        for name in sorted(shard_names)
+    ]
+
+    def receipt(row: dict[str, Any]) -> ShardReceipt:
+        return ShardReceipt(
+            row["shard_id"], row["plan_sha256"], tuple(row["request_ids"])
+        )
+
+    if expected_shards and not shards_match(
+        tuple(receipt(row) for row in expected_shards),
+        tuple(receipt(row) for row in actual_shards),
+    ):
+        raise ValueError(
+            "National release shard receipts differ from the independent declaration"
+        )
+    if any(
+        type(site) is not int or site < 1 for site in manifest["declared_native_sites"]
+    ):
+        raise ValueError("National release native site identities are invalid")
+    accounted = {
+        *manifest["site_products"],
+        *(str(site) for site in manifest["not_attempted_sites"]),
+        *(str(site) for site in manifest["failed_sites"]),
+    }
+    if accounted != {str(site) for site in manifest["declared_native_sites"]}:
         raise ValueError("National release drops or adds a native site product")
     for site in sorted(manifest["site_products"], key=int):
         summary = read_regular_file(
@@ -256,5 +459,36 @@ def read_release(output: Path, *, trusted_manifest_sha256: str) -> dict[str, Any
         "site_records": sites,
         "request_rows": len(rows),
         "all_peer_hashes_verified": True,
+        "shard_receipts_verified": bool(expected_shards),
         "scientific_admission": False,
+        "execution_complete": manifest["execution_complete"],
+        "not_attempted_sites": manifest["not_attempted_sites"],
+        "failed_sites": manifest["failed_sites"],
+        "declared_site_count": len(manifest["declared_native_sites"]),
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Verify a retained private national execution artifact"
+    )
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--trusted-manifest-sha256", required=True)
+    parser.add_argument("--allow-incomplete", action="store_true")
+    args = parser.parse_args(argv)
+    print(
+        native_json_text(
+            read_release(
+                args.output,
+                trusted_manifest_sha256=args.trusted_manifest_sha256,
+                require_complete=not args.allow_incomplete,
+            )
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

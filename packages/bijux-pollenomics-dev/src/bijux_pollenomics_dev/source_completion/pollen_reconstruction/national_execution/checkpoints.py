@@ -20,10 +20,8 @@ class Checkpoint:
     receipt_sha256: str
 
 
-def write_checkpoint(
-    output: Path, job: ObservedJob, product: ObservedProduct
-) -> Checkpoint:
-    """Only a freshly assessed run may supply jobs; this writer grants no source use."""
+def checkpoint_peers(job: ObservedJob, product: ObservedProduct) -> dict[str, bytes]:
+    """Bind one completed attempt without duplicating its data in a second tree."""
     if (
         product.site_id != job.site_id
         or product.native_owner_sha256 != job.native_owner_sha256
@@ -51,6 +49,14 @@ def write_checkpoint(
         }
     ).encode()
     peers["receipt.json"] = receipt
+    return peers
+
+
+def write_checkpoint(
+    output: Path, job: ObservedJob, product: ObservedProduct
+) -> Checkpoint:
+    """Only a freshly assessed run may supply jobs; this writer grants no source use."""
+    peers = checkpoint_peers(job, product)
     parent = output.parent.stat(follow_symlinks=False)
     with OwnedTreeWriter(
         output,
@@ -62,7 +68,7 @@ def write_checkpoint(
         for name, content in sorted(peers.items()):
             writer.write_bytes(name, content)
         writer.validate_publication_attachment(output)
-    return Checkpoint(str(output), sha256(receipt).hexdigest())
+    return Checkpoint(str(output), sha256(peers["receipt.json"]).hexdigest())
 
 
 def read_checkpoint(reference: Checkpoint, job: ObservedJob) -> ObservedProduct:
