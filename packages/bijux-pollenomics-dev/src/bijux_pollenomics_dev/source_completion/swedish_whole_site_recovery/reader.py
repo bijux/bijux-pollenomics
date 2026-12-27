@@ -242,9 +242,11 @@ def read_review(root: Path) -> dict[str, Any]:
                 or sample.get("source_label_match_count") is not None
             ):
                 raise ValueError("Refused counts expose source labels")
-        elif not isinstance(matches, list) or sample.get(
-            "source_label_match_count"
-        ) != len(matches):
+        elif (
+            not isinstance(matches, list)
+            or type(sample.get("source_label_match_count")) is not int
+            or sample.get("source_label_match_count") != len(matches)
+        ):
             raise ValueError("Recovery source-label count differs")
         if sample.get("chronology_use_status") == "refused" and (
             sample.get("source_age_claims") is not None
@@ -254,10 +256,31 @@ def read_review(root: Path) -> dict[str, Any]:
     for site in sites:
         rows = [row for row in samples if row["site_id"] == site["site_id"]]
         if (
-            site.get("sample_count") != len(rows)
+            type(site.get("sample_count")) is not int
+            or site.get("sample_count") != len(rows)
             or site.get("scientific_chronology_selection") != "not_supplied"
         ):
             raise ValueError("Recovery source site count or selection differs")
+        count_refusals = sum(row.get("count_use_status") == "blocked" for row in rows)
+        chronology_refusals = sum(
+            row.get("chronology_use_status") == "refused" for row in rows
+        )
+        permitted_matches = sum(
+            len(row.get("source_label_matches") or []) for row in rows
+        )
+        expected_total = None if count_refusals else permitted_matches
+        for field, value in (
+            ("count_refused_samples", count_refusals),
+            ("chronology_refused_samples", chronology_refusals),
+            ("permitted_source_label_match_count", permitted_matches),
+        ):
+            if type(site.get(field)) is not int or site[field] != value:
+                raise ValueError("Recovery source site totals differ from samples")
+        actual_total = site.get("source_label_match_count")
+        if actual_total != expected_total or (
+            actual_total is not None and type(actual_total) is not int
+        ):
+            raise ValueError("Recovery source site totals differ from samples")
         dispositions = site.get("recovery_dispositions")
         if not isinstance(dispositions, dict) or any(
             type(value) is not int or value < 0 for value in dispositions.values()
@@ -272,7 +295,11 @@ def read_review(root: Path) -> dict[str, Any]:
                 "Recovery decisions differ from the source site population"
             )
         counts = site.get("reviewed_depth_scope_counts")
-        if not isinstance(counts, dict) or sum(counts.values()) != len(rows):
+        if (
+            not isinstance(counts, dict)
+            or any(type(value) is not int or value < 0 for value in counts.values())
+            or sum(counts.values()) != len(rows)
+        ):
             raise ValueError("Recovery source depth-scope counts differ")
         if counts != {
             key: sum(row.get("reviewed_depth_scope") == key for row in rows)
