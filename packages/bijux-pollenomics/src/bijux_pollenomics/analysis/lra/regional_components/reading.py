@@ -149,7 +149,7 @@ def _producer_identity(value: object) -> None:
         not isinstance(value["host_version"], str)
         or not value["host_version"]
         or not isinstance(files, dict)
-        or set(files) != expected
+        or set(files) not in (expected, expected | {"ownership.py"})
         or any(
             not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None
             for digest in files.values()

@@ -11,6 +11,7 @@ import tempfile
 
 from ..outputs.atomic import publish_directory
 from ..outputs.reading import read_lra_product
+from ..ownership import canonical_root, roots_overlap
 from .contracts import (
     ComponentStatus,
     ExecutionStatus,
@@ -49,16 +50,6 @@ def _inventory(root: Path) -> dict[str, str]:
     }
 
 
-def _symlink_ancestor(path: Path) -> bool:
-    current = path.absolute()
-    while True:
-        if current.exists() and current.is_symlink():
-            return True
-        if current == current.parent:
-            return False
-        current = current.parent
-
-
 def bundle_producer_identity() -> dict[str, object]:
     """Bind the component producer/facade bytes and installed host version."""
     package = Path(__file__).parent
@@ -73,6 +64,7 @@ def bundle_producer_identity() -> dict[str, object]:
         )
     ]
     paths.append(package.parent / "api.py")
+    paths.append(package.parent / "ownership.py")
     return {
         "host_version": metadata.version("bijux-pollenomics"),
         "files": {
@@ -109,9 +101,11 @@ def publish_regional_component_set(
         item_status: sum(record.item_status == item_status for record in records)
         for item_status in _STATUSES
     }
-    destination = destination.absolute()
-    if _symlink_ancestor(destination):
-        raise ValueError("Regional component destination has a symbolic-link ancestor")
+    destination = canonical_root(destination)
+    source_paths = [canonical_root(grouping_evidence_source)]
+    source_paths.extend(canonical_root(path) for path in component_sources.values())
+    if any(roots_overlap(destination, source) for source in source_paths):
+        raise ValueError("Regional component destination overlaps source evidence")
     destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(
         tempfile.mkdtemp(prefix=f".{destination.name}.pending-", dir=destination.parent)

@@ -11,6 +11,7 @@ from ..batches.models import LRABatchItem, LRABatchResult, canonical_json
 from ..engine.errors import LRARefusal
 from ..inputs.validation import validate_request
 from ..outputs.reading import read_lra_product
+from ..ownership import canonical_root, roots_overlap
 from .contracts import (
     RegionalComponentPlan,
     RegionalComponentRecord,
@@ -47,21 +48,6 @@ def _regular_input(root: Path, relative: str, expected_sha256: str) -> None:
             "component_grouping_evidence_mismatch",
             "Grouping evidence differs from the planned digest",
         )
-
-
-def _symlink_ancestor(path: Path) -> bool:
-    current = path.absolute()
-    while True:
-        if current.exists() and current.is_symlink():
-            return True
-        if current == current.parent:
-            return False
-        current = current.parent
-
-
-def _overlaps(left: Path, right: Path) -> bool:
-    left, right = left.absolute(), right.absolute()
-    return left == right or left.is_relative_to(right) or right.is_relative_to(left)
 
 
 def _producer_identity(manifest: dict[str, Any]) -> str:
@@ -197,18 +183,19 @@ def bind_regional_component_set(
         plan.grouping_evidence_path,
         plan.grouping_evidence_sha256,
     )
-    initial_roots = [
-        input_root.absolute(),
-        batch.report_root.absolute(),
-        destination.absolute(),
-    ]
-    if any(_symlink_ancestor(path) for path in initial_roots):
+    try:
+        initial_roots = [
+            canonical_root(input_root),
+            canonical_root(batch.report_root),
+            canonical_root(destination),
+        ]
+    except ValueError:
         _refuse(
             "unsafe_regional_component_path",
-            "Input, report and destination trees cannot traverse symlinks",
+            "Input, report and destination trees require canonical unlinked paths",
         )
     for position, left in enumerate(initial_roots):
-        if any(_overlaps(left, right) for right in initial_roots[position + 1 :]):
+        if any(roots_overlap(left, right) for right in initial_roots[position + 1 :]):
             _refuse(
                 "overlapping_regional_component_paths",
                 "Input, report and destination trees must be disjoint",
@@ -316,19 +303,18 @@ def bind_regional_component_set(
                 canonical_error=outcome.canonical_error,
             )
         )
-    roots = [
-        input_root.absolute(),
-        batch.report_root.absolute(),
-        destination.absolute(),
-    ]
-    roots.extend(path.absolute() for path in component_sources.values())
-    if any(_symlink_ancestor(path) for path in roots):
+    try:
+        roots = [
+            *initial_roots,
+            *(canonical_root(path) for path in component_sources.values()),
+        ]
+    except ValueError:
         _refuse(
             "unsafe_regional_component_path",
-            "Input, report, product and destination trees cannot traverse symlinks",
+            "Input, report, product and destination trees require canonical unlinked paths",
         )
     for position, left in enumerate(roots):
-        if any(_overlaps(left, right) for right in roots[position + 1 :]):
+        if any(roots_overlap(left, right) for right in roots[position + 1 :]):
             _refuse(
                 "overlapping_regional_component_paths",
                 "Input, report, product and destination trees must be disjoint",

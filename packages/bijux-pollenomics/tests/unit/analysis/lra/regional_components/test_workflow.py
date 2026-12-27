@@ -74,3 +74,48 @@ def test_order_and_external_batch_pin_are_enforced(tmp_path: Path) -> None:
             destination=tmp_path / "bundle",
         )
     assert error.value.reason_code == "regional_component_item_order_mismatch"
+
+
+def test_component_destination_alias_and_dangling_link_refuse_before_write(
+    tmp_path: Path,
+) -> None:
+    input_root, items, batch, plan = component_fixture(tmp_path)
+    before = {
+        path: path.read_bytes() for path in input_root.rglob("*") if path.is_file()
+    }
+    alias = tmp_path / "uncreated" / ".." / input_root.name / "bundle"
+    dangling = tmp_path / "dangling"
+    dangling.symlink_to(tmp_path / "absent")
+    for destination in (alias, dangling / "bundle"):
+        with pytest.raises(LRARefusal) as error:
+            bind_regional_component_set(
+                items, batch, plan, input_root=input_root, destination=destination
+            )
+        assert error.value.reason_code == "unsafe_regional_component_path"
+    assert {path: path.read_bytes() for path in before} == before
+    assert not (input_root / "bundle").exists()
+    assert not (tmp_path / "absent").exists()
+
+
+def test_current_and_legacy_producer_rosters_are_readable() -> None:
+    from bijux_pollenomics.analysis.lra.regional_components.publication import (
+        bundle_producer_identity,
+    )
+    from bijux_pollenomics.analysis.lra.regional_components.reading import (
+        _producer_identity,
+    )
+
+    current = bundle_producer_identity()
+    files = current["files"]
+    assert isinstance(files, dict)
+    assert "ownership.py" in files
+    _producer_identity(current)
+    legacy = {
+        "host_version": current["host_version"],
+        "files": {
+            key: value
+            for key, value in files.items()
+            if key != "ownership.py"
+        },
+    }
+    _producer_identity(legacy)
