@@ -2329,9 +2329,9 @@
         "fields": {
           "supported_claim": "The synthetic two-site, three-taxon account derives a first-order fixed-site delta covariance with shared full PPE covariance, separate counting and parameter terms, and closure/positive-semidefinite invariants under its declared domain.",
           "unsupported_claim": "The formula does not establish empirical interval coverage, site-selection, chronology, geometry or transport uncertainty, R parity, measured ecological accuracy or ecological absence from zero counts.",
-          "actual_verification_performed": "Reviewed the equations, retained three-taxon report and physical report identity; both declared producer/transport source hashes match current files. The authored reader cites a different historical report hash. This qualification ran no covariance calculation or original-R comparison.",
-          "remaining_input_or_review": "The maintained owner replay must reconcile the stale reader report reference. A scientific case also needs valid finite parameters, measurement status and justified site and observation assumptions.",
-          "cause_category": "Conditional mathematical covariance with a stale authored report reference; its two declared code dependencies currently match.",
+          "actual_verification_performed": "Replayed the current constructed two-site, three-taxon covariance example and checked all three selected owner identities: covariance precision, fixed-site propagation and publication deposition. A type-sensitive comparison against the independently pinned issued report preserves every field except source_files. This checks the constructed result, not original-R, empirical or human scientific validation.",
+          "remaining_input_or_review": "The authored result hash identifies an older report and is not the current replay identity. Scientific use still needs valid finite parameters, measurement status, justified site and observation assumptions, and an independent scientific decision for the intended observations.",
+          "cause_category": "Conditional mathematical covariance; the current constructed report is separately qualified from the retained historical evidence and older authored reference.",
           "consequence": "The retained standard errors apply to fixed inputs and first-order propagation; they cannot be relabeled total physical uncertainty or a field calibration result.",
           "precise_next_acceptance_route": "Replay the fixed-site covariance owner, retain count-only and shared-PPE components, exercise finite positive parameter/integer count and measurement refusals, then obtain an independent scientific decision for the intended observations.",
           "negative_or_refused_result": "Unresolved taxon measurement, invalid parameters and unsupported count-domain inputs remain refusals; a zero observed count is not proof of absence or calibrated zero uncertainty.",
@@ -2340,7 +2340,7 @@
         "evidence_pins": [
           {
             "path": "docs/report/method-certification/fixed-site-covariance/report.json",
-            "sha256": "bc4de9b4d9287128457598a611dccafa4eba4af4bb9e201488af130a16d4f38f"
+            "sha256": "a4a38005a1660976f7d3a24a256a44a1babbb1c5792e9e17d9c24cef8b4c18ad"
           }
         ]
       }

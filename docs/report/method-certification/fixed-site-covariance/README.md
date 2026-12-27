@@ -147,11 +147,11 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Unsupported claim.** The formula does not establish empirical interval coverage, site-selection, chronology, geometry or transport uncertainty, R parity, measured ecological accuracy or ecological absence from zero counts.
 
-**Actual verification performed.** Reviewed the equations, retained three-taxon report and physical report identity; both declared producer/transport source hashes match current files. The authored reader cites a different historical report hash. This qualification ran no covariance calculation or original-R comparison.
+**Actual verification performed.** Replayed the current constructed two-site, three-taxon covariance example and checked all three selected owner identities: covariance precision, fixed-site propagation and publication deposition. A type-sensitive comparison against the independently pinned issued report preserves every field except source_files. This checks the constructed result, not original-R, empirical or human scientific validation.
 
-**Remaining input or review.** The maintained owner replay must reconcile the stale reader report reference. A scientific case also needs valid finite parameters, measurement status and justified site and observation assumptions.
+**Remaining input or review.** The authored result hash identifies an older report and is not the current replay identity. Scientific use still needs valid finite parameters, measurement status, justified site and observation assumptions, and an independent scientific decision for the intended observations.
 
-**Cause category.** Conditional mathematical covariance with a stale authored report reference; its two declared code dependencies currently match.
+**Cause category.** Conditional mathematical covariance; the current constructed report is separately qualified from the retained historical evidence and older authored reference.
 
 **Consequence.** The retained standard errors apply to fixed inputs and first-order propagation; they cannot be relabeled total physical uncertainty or a field calibration result.
 
@@ -161,7 +161,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Matched denominator.** Two synthetic basins (75 m peat and 300 m lake), three taxa, count rows[30, 20, 50] and[20, 65, 15]; cover approximately 0.187169, 0.098380, 0.714451 with SE 0.055315, 0.029472, 0.067454.
 
-- [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `bc4de9b4d9287128457598a611dccafa4eba4af4bb9e201488af130a16d4f38f`).
+- [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `a4a38005a1660976f7d3a24a256a44a1babbb1c5792e9e17d9c24cef8b4c18ad`).
 
 - [Canonical scientific account: reports/science/method-correspondence.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/method-correspondence.md).
 

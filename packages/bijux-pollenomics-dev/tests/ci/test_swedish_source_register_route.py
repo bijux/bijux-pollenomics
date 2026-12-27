@@ -48,7 +48,14 @@ def test_replay_acceptance_route_exercises_actual_optimized_producers() -> None:
             "replay": "counting",
             "selector": "(counting or numerical_refusal) and not transfer",
         },
-        {"replay": "transfer", "selector": "transfer"},
+        {
+            "replay": "transfer-math",
+            "selector": "transfer and (unchanged or reference or components or finite or closure)",
+        },
+        {
+            "replay": "transfer-domain",
+            "selector": "transfer and not (unchanged or reference or components or finite or closure)",
+        },
     ]
     command = job["steps"][-1]["run"]
     selected = [line for line in command.splitlines() if controls[0] in line]
@@ -104,10 +111,12 @@ def test_replay_matrix_is_a_disjoint_complete_actual_collection() -> None:
         }
 
     complete = collect(None)
-    counting, transfer = (collect(row["selector"]) for row in matrix)
-    assert complete and counting and transfer
-    assert not counting & transfer
-    assert counting | transfer == complete
+    lanes = [collect(row["selector"]) for row in matrix]
+    assert complete and all(lanes)
+    assert len({row["replay"] for row in matrix}) == len(matrix)
+    for index, lane in enumerate(lanes):
+        assert all(not lane & other for other in lanes[index + 1 :])
+    assert set().union(*lanes) == complete
 
 
 def test_swedish_comparison_route_covers_scalar_and_window_owners() -> None:
@@ -366,6 +375,8 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/surfaces.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/docs/report_portal_check.py",
         "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py",
+        "packages/bijux-pollenomics-dev/tests/reader_reports/fixtures/fixed_site_covariance/issued-report.json",
         "reports/science/swedish-landscape-results/README.md",
         "docs/report/pollen-reconstruction/README.md",
         "docs/report/pollen-reconstruction/swedish-depositional-context/README.md",
@@ -378,6 +389,10 @@ def test_report_portal_census_runs_for_report_and_owner_changes() -> None:
         in command
     )
     assert "packages/bijux-pollenomics-dev/tests/test_report_portal_check.py" in command
+    assert (
+        "packages/bijux-pollenomics-dev/tests/reader_reports/test_fixed_site_qualification.py"
+        in command
+    )
     assert (
         "python -m bijux_pollenomics_dev.landscape_history.landclim.precision_catalog"
         in command
