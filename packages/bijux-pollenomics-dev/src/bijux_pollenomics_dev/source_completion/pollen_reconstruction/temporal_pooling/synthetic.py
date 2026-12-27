@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+from hashlib import sha256
+from importlib.resources import files
+import math
 from typing import Any
 
 from bijux_pollenomics_lra.api import LoveConfig, run_love
@@ -67,6 +71,8 @@ def compare_synthetic(
     for index in range(len(combined)):
         pooled_row = combined.iloc[index]
         average_row = averaged.iloc[index]
+        pooled_values = [float(value) for value in pooled_row]
+        average_values = [float(value) for value in average_row]
         rows.append(
             {
                 "ring_mean_m": float(rings.iloc[20 + index]["mean"]),
@@ -78,8 +84,16 @@ def compare_synthetic(
                 ),
                 "pooled_cereal": float(pooled_row["Secale"]),
                 "averaged_cereal": float(average_row["Secale"]),
-                "pooled_taxa": [float(value) for value in pooled_row],
-                "averaged_taxa": [float(value) for value in average_row],
+                "pooled_taxa": pooled_values,
+                "averaged_taxa": average_values,
+                "pooled_nonfinite_taxa": sum(
+                    not math.isfinite(v) for v in pooled_values
+                ),
+                "averaged_nonfinite_taxa": sum(
+                    not math.isfinite(v) for v in average_values
+                ),
+                "pooled_negative_taxa": sum(v < 0 for v in pooled_values),
+                "averaged_negative_taxa": sum(v < 0 for v in average_values),
             }
         )
     return {
@@ -96,18 +110,22 @@ def compare_synthetic(
         "younger_counts": list(second),
         "regional_counts": list(BASE),
         "taxa": list(TAXA),
+        "synthetic_source_ids": [
+            "synthetic:older-counts",
+            "synthetic:younger-counts",
+            "synthetic:regional-counts",
+        ],
+        "example_resource_sha256": {
+            name: sha256(
+                files("bijux_pollenomics_lra")
+                .joinpath("resources", "data", f"{name}.json")
+                .read_bytes()
+            ).hexdigest()
+            for name in ("LOVEexamplePollen", "LOVEexampleParams", "LOVEexampleRings")
+        },
         "example_parameters": parameters["ppes"].to_dict(orient="records"),
         "example_rings": rings.iloc[20:22].to_dict(orient="records"),
-        "love_configuration": {
-            "method": "analytical",
-            "regional_basin_type": "lake",
-            "regional_basin_diameter_m": 300,
-            "local_basin_diameter_m": 12.9,
-            "max_ring": 2,
-            "repeats": 2,
-            "stochastic": False,
-            "cover_policy": "source-raw",
-        },
+        "love_configuration": asdict(config),
         "rows": rows,
         "limitations": (
             "Example parameters and geometry; no Swedish taxon or model admission. "
