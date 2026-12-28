@@ -26,6 +26,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Swedish depositional context](../../../docs/report/pollen-reconstruction/swedish-depositional-context/README.md), preserving source labels without assigning a receptor model.
 - [Swedish pollen count balance](../../../docs/report/source-relations/neotoma/swedish-count-balance/README.md), separating observed source values from an admitted terrestrial denominator.
 - [Swedish recent-age support](../../../docs/report/source-relations/neotoma/swedish-recent-age-support/README.md), retaining source-age and collection-date limits.
+- [Cereal-source reporting observability](../../../docs/report/source-relations/neotoma/cereal-observability/README.md), a private reporting-status feature with unresolved taxonomy prerequisites, not an additional numerical result class.
 - [Swedish cereal laboratory evidence](../../../docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md), distinguishing source notes and conditional witnesses from laboratory verification.
 - [Swedish dating-control lineage](../../../docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md), without treating reused determinations as independent.
 - [Conditional Swedish local-operator comparison](../../../docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md), with internal numerical scope and no field-validation claim.

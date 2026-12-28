@@ -45,6 +45,8 @@ The [Swedish registered-source execution account](swedish-national-execution/REA
 [Early Swedish observation plates](swedish-site-plates/README.md) add private row-linked vector PDF/SVG and accessible source tables. They retain native depth and conditional source ages, with approved chronology and reconstruction panels unavailable.
 
 
+[Cereal-source reporting observability](../source-relations/neotoma/cereal-observability/README.md) provides private reporting-state and synthetic-effort products while the prerequisite taxonomy review and complete observability issue remain open.
+
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
 

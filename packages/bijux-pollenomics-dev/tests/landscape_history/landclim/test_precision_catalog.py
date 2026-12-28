@@ -347,3 +347,15 @@ def test_early_site_plates_remain_indexed_evidence_without_numerical_class() -> 
     )
     assert "no approved chronology" in matches[0]["evidence_scope"]
     assert all(row["entrypoint"] != path for row in result["indexed_results"])
+
+
+def test_reporting_observability_is_evidence_with_an_open_prerequisite() -> None:
+    root = Path(__file__).resolve().parents[5]
+    result = precision_catalog.build(root)
+    path = "docs/report/source-relations/neotoma/cereal-observability/README.md"
+    matches = [
+        row for row in result["indexed_evidence_accounts"] if row["entrypoint"] == path
+    ]
+    assert len(matches) == 1 and matches[0]["result_class"] is None
+    assert "prerequisite" in matches[0]["evidence_scope"]
+    assert result["coverage"]["declared_numerical_result_classes"] == 26
