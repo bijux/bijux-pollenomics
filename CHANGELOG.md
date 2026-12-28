@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2396](https://github.com/bijux/bijux-pollenomics/pull/2396) — Qualify author-site PPE moment laws
+
+- Close [#1592](https://github.com/bijux/bijux-pollenomics/issues/1592) by checking the labelled Gaussian transform, including exact represented symmetry and the fixed Poaceae reference.
+- Verify all 13 retained source members and reproduce the historical 1,024 draw and cover rows byte for byte.
+- Evaluate two equal-moment PPE laws on one fixed author draw and document the resulting cover sensitivity within that example.
+
 ### [#2395](https://github.com/bijux/bijux-pollenomics/pull/2395) — Bind pooled pollen counts to native occurrences
 
 - Advance [#1048](https://github.com/bijux/bijux-pollenomics/issues/1048) with an exact native observation roster for the retained Bökesjön and Krageholm pooled-count windows.
