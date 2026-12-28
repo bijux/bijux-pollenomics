@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2427](https://github.com/bijux/bijux-pollenomics/pull/2427) — Enclose changing-support LandClim weights
+
+- Bind published grid cells and rational spherical area enclosures to changing-support mean decompositions under [#1067](https://github.com/bijux/bijux-pollenomics/issues/1067).
+- Check additive identities and sign dispositions across adjacent modeled windows, retaining unavailable intersections.
+- Preserve the existing CSV and distinguish modeled support changes from observed conversion.
+
 ### [#2426](https://github.com/bijux/bijux-pollenomics/pull/2426) — Certify source-bound Swedish panel retention
 
 - Rebuild three-site native source counts and qualify reclosed panels under [#1812](https://github.com/bijux/bijux-pollenomics/issues/1812).
