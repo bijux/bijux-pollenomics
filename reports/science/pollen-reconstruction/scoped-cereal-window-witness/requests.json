@@ -1,0 +1,56 @@
+{
+  "schema_version": "swedish-cereal-window-requests.v1",
+  "taxon_policy": "literal-native-pollen-nisp.v1",
+  "age_unit": "tenths_calibrated_years_bp",
+  "requests": [
+    {
+      "id": "abborrtjarnen-rye-endpoints",
+      "site": 13338, "collection": 14910, "dataset": 19913,
+      "chronology": 11516, "chronology_name": "EPD 1",
+      "taxon": 3926, "label": "Secale cereale",
+      "younger": [0, 1000], "older": [1000, 3500]
+    },
+    {
+      "id": "abborrtjarnen-rye-extended-endpoints",
+      "site": 13338, "collection": 14910, "dataset": 19913,
+      "chronology": 11516, "chronology_name": "EPD 1",
+      "taxon": 3926, "label": "Secale cereale",
+      "younger": [1000, 3500], "older": [3500, 27000]
+    },
+    {
+      "id": "bussjosjon-native-secale-endpoints",
+      "site": 28869, "collection": 39238, "dataset": 53995,
+      "chronology": 38418, "chronology_name": "LANDCLIM",
+      "taxon": 967, "label": "Secale",
+      "younger": [0, 1000], "older": [1000, 3500]
+    },
+    {
+      "id": "bussjosjon-hordeum-type-extended-endpoints",
+      "site": 28869, "collection": 39238, "dataset": 53995,
+      "chronology": 38418, "chronology_name": "LANDCLIM",
+      "taxon": 3705, "label": "Hordeum-type",
+      "younger": [1000, 3500], "older": [3500, 27000]
+    },
+    {
+      "id": "bussjosjon-literal-secale-cereale-control",
+      "site": 28869, "collection": 39238, "dataset": 53995,
+      "chronology": 38418, "chronology_name": "LANDCLIM",
+      "taxon": 3926, "label": "Secale cereale",
+      "younger": [0, 1000], "older": [1000, 3500]
+    },
+    {
+      "id": "bokesjon-rye-endpoints",
+      "site": 28872, "collection": 39241, "dataset": 54001,
+      "chronology": 38422, "chronology_name": "LANDCLIM",
+      "taxon": 3926, "label": "Secale cereale",
+      "younger": [0, 1000], "older": [1000, 3500]
+    },
+    {
+      "id": "bokesjon-triticum-type-endpoints",
+      "site": 28872, "collection": 39241, "dataset": 54001,
+      "chronology": 38422, "chronology_name": "LANDCLIM",
+      "taxon": 497, "label": "Triticum-type",
+      "younger": [0, 1000], "older": [1000, 3500]
+    }
+  ]
+}

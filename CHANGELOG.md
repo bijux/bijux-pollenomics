@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2424](https://github.com/bijux/bijux-pollenomics/pull/2424) — Certify scoped Swedish cereal window witnesses
+
+- Certify paired literal cereal observations for declared Swedish source windows under [#2330](https://github.com/bijux/bijux-pollenomics/issues/2330).
+- Verify native occurrence and chronology ownership, checked absence, and private source readback with the scoped Lean checker.
+
 ### [#2422](https://github.com/bijux/bijux-pollenomics/pull/2422) — Bind Swedish prediction folds to native sample ownership
 
 - Bind Swedish source samples, coordinates and chronology to prediction folds under [#1396](https://github.com/bijux/bijux-pollenomics/issues/1396).
