@@ -43,9 +43,9 @@ def assess_extraction(evidence: EvidenceFiles) -> EvidenceOutcome:
         archived = _count(counts.get("papers_with_archived_supplements"))
         if not isinstance(declared, bool) or mapped > samples or archived > papers:
             raise ValueError("Animal extraction readiness or counts are inconsistent")
-        if declared and (not samples or not papers or not mapped or blockers):
+        if declared and not _has_region_agnostic_population(review, counts, blockers):
             raise ValueError(
-                "Positive extraction readiness lacks an eligible population"
+                "Positive extraction readiness lacks a qualified population"
             )
     except FileNotFoundError as exc:
         return _missing(exc)
@@ -122,7 +122,7 @@ def assess_sead(evidence: EvidenceFiles, sources: EvidenceFiles) -> EvidenceOutc
 
 
 def assess_temporal(evidence: EvidenceFiles) -> EvidenceOutcome:
-    """Check both chronology reviews and their declared record populations."""
+    """Check both chronology reviews and their distinct record populations."""
     try:
         comparison = evidence.document(
             "animal_temporal_comparison_review.json",
@@ -132,12 +132,32 @@ def assess_temporal(evidence: EvidenceFiles) -> EvidenceOutcome:
             "animal_sample_chronology_review.json",
             "animal-sample-chronology-review.v1",
         )
-        if not _review_rows(comparison, "family_rows") or not _review_rows(
-            chronology, "rows"
-        ):
+        families = _keyed_rows(_review_rows(comparison, "family_rows"), "family_key")
+        samples = _keyed_rows(_review_rows(chronology, "rows"), "repo_stable_sample_id")
+        if not families or not samples:
             return EvidenceOutcome(
                 "unavailable", "A temporal review has no evidence rows."
             )
+        if families.keys() != {"animal_adna", "sead_context"}:
+            raise ValueError(
+                "The temporal comparison has a different evidence family set"
+            )
+        _reconcile_counts(chronology.get("comparability_counts"), len(samples))
+        for sample in samples.values():
+            _strings(
+                [
+                    sample.get("project_accession"),
+                    sample.get("chronology_evidence_class"),
+                    sample.get("chronology_normalization_status"),
+                ]
+            )
+        for family in families.values():
+            family_count = _count(family.get("row_count"))
+            _reconcile_counts(family.get("comparability_counts"), family_count)
+            if not family_count:
+                return EvidenceOutcome(
+                    "unavailable", "A temporal comparison family has no evidence rows."
+                )
         guard_findings = _strings(comparison.get("published_feature_guard_findings"))
     except FileNotFoundError as exc:
         return _missing(exc)
@@ -147,4 +167,35 @@ def assess_temporal(evidence: EvidenceFiles) -> EvidenceOutcome:
         not guard_findings,
         "The chronology and temporal reviews reconcile and report no publication guard findings.",
         "The temporal review reports publication guard findings.",
+    )
+
+
+def _has_region_agnostic_population(
+    review: dict[str, object], counts: dict[str, object], blockers: list[str]
+) -> bool:
+    """Check the positive population gates of the versioned aDNA review."""
+    required_populations = (
+        "tracked_project_count",
+        "tracked_paper_count",
+        "tracked_supplement_count",
+        "sample_row_count",
+        "site_evidence_row_count",
+        "chronology_row_count",
+        "coordinate_row_count",
+    )
+    thresholds = _fields(review.get("readiness_thresholds"))
+    if (
+        _count(thresholds.get("minimum_region_agnostic_point_floor")) != 25
+        or thresholds.get("minimum_region_agnostic_mapped_share") != 0.2
+    ):
+        raise ValueError("The v1 region-agnostic review thresholds differ")
+    return (
+        review.get("sample_database_claim_supported") is True
+        and not blockers
+        and all(_count(counts.get(key)) > 0 for key in required_populations)
+        and _count(counts.get("published_atlas_point_count")) >= 25
+        and _count(counts.get("papers_with_archived_supplements"))
+        == _count(counts.get("tracked_paper_count"))
+        and 5 * _count(counts.get("mapped_sample_count"))
+        >= _count(counts.get("sample_row_count"))
     )

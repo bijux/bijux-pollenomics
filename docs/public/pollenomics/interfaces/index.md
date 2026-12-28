@@ -47,7 +47,7 @@ flowchart TB
 | Is one collection summary structurally valid? | `validate-collection-summary` | schema and cross-field validity without network access or recollection |
 | What is known about one animal species? | `adna-species-review --species … --json` | the governed role, assignment rule, evidence bucket, and archive findings |
 | Which files would a species rebuild own? | `adna-artifact-plan --species …` | a deterministic artifact plan without performing the rebuild |
-| Can current evidence support a publication? | `adna-release-readiness --species …` | cross-surface readiness and named refusals; it does not create a publication |
+| Do species component checks and synthetic artifact contracts pass? | `adna-release-readiness --species …` | Source and curation checks plus atlas and ranking smoke tests. The diagnostic leaves publication evidence unassessed. |
 | How is a public geography bundle produced? | `report-country`, `report-multi-country-map`, or `publish-reports` | materialized products under an explicit output root |
 
 The command families distinguish inspection from materialization. Inspection

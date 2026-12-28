@@ -104,6 +104,7 @@ def test_release_package_has_bounded_cohesive_modules() -> None:
         "chronology",
         "documentation",
         "geography",
+        "map_publication",
         "records",
     }
     assert all(

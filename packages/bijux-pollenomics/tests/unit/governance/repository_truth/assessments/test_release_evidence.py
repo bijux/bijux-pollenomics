@@ -11,6 +11,14 @@ from bijux_pollenomics.governance import (
     build_repository_credibility_dashboard,
     build_repository_final_release_refusal,
 )
+from bijux_pollenomics.reporting.map_document.render import write_static_map_document
+from bijux_pollenomics.reporting.map_document.static_assets import (
+    write_static_atlas_assets,
+)
+from bijux_pollenomics.reporting.map_document.static_assets.asset_inventory import (
+    normalize_asset_inventory,
+)
+from bijux_pollenomics.reporting.scope_policy import resolve_map_scope_policy
 from tests.support.repository import REPOSITORY_ROOT
 
 _REPORT = REPOSITORY_ROOT / "docs" / "report"
@@ -150,27 +158,57 @@ def test_equal_total_stale_sead_summary_cannot_hide_unresolved_rows(
     assert "sead/review/temporal_review.json" in result["data_evidence_sha256"]
 
 
-def test_scope_artifacts_are_bound_to_the_retained_map_build(tmp_path: Path) -> None:
+def _write_map_evidence(root: Path) -> None:
+    layers = [
+        {
+            "key": "controlled",
+            "label": "Controlled point",
+            "features": [{"record_id": "point-1", "latitude": 55.0, "longitude": 13.0}],
+        }
+    ]
     for name in (
         "world/world",
         "regions/europe-plus/europe-plus",
         "regions/nordic/nordic",
     ):
-        for suffix in ("_bundle.json", "_map_assets.json", "_map.html"):
-            relative = name + suffix
-            target = tmp_path / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(_REPORT / relative, target)
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        for suffix in ("_bundle.json", "_summary.json"):
+            shutil.copyfile(_REPORT / (name + suffix), root / (name + suffix))
+        assets = write_static_atlas_assets(
+            target.parent,
+            slug=target.name,
+            version="v66",
+            point_layers=layers,
+            polygon_layers=[],
+        )
+        write_static_map_document(
+            target.with_name(target.name + "_map.html"),
+            "Controlled readiness map",
+            "v66",
+            "2026-09-29",
+            ("Sweden",),
+            resolve_map_scope_policy(None),
+            layers,
+            [],
+            ".",
+            assets,
+        )
+
+
+def test_scope_artifacts_are_bound_to_the_retained_map_build(tmp_path: Path) -> None:
+    _write_map_evidence(tmp_path)
     valid = _assessment(tmp_path)
     assert _row(valid, "map_scope")["evidence_status"] == "supported"
     assert "world/world_map_assets.json" in valid["report_evidence_sha256"]
 
     name = "world/world_map_assets.json"
-    stale = _payload(name)
+    stale = json.loads((tmp_path / name).read_bytes())
+    valid_manifest = dict(stale)
     stale["version"] = "wrong_release"
     _write(tmp_path, name, stale)
     assert _row(_assessment(tmp_path), "map_scope")["evidence_status"] == "invalid"
-    shutil.copyfile(_REPORT / name, tmp_path / name)
+    _write(tmp_path, name, valid_manifest)
     (tmp_path / "world/world_map.html").write_text("", encoding="utf-8")
     assert _row(_assessment(tmp_path), "map_scope")["evidence_status"] == "invalid"
 
@@ -194,16 +232,7 @@ def test_policy_hold_is_independent_of_all_supported_dimensions(tmp_path: Path) 
         "publication_geography_subset_validation.json",
     ):
         shutil.copyfile(_REPORT / name, tmp_path / name)
-    for scope in (
-        "world/world",
-        "regions/europe-plus/europe-plus",
-        "regions/nordic/nordic",
-    ):
-        for suffix in ("_bundle.json", "_map_assets.json", "_map.html"):
-            relative = scope + suffix
-            target = tmp_path / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(_REPORT / relative, target)
+    _write_map_evidence(tmp_path)
     review = _payload(_SAMPLE)
     review.update(region_agnostic_contract_ready=True, blockers=[])
     _write(tmp_path, _SAMPLE, review)
@@ -227,3 +256,102 @@ def test_policy_hold_is_independent_of_all_supported_dimensions(tmp_path: Path) 
     assert result["publication_policy_hold"]["active"] is True
     assert result["publication_policy_hold"]["required_review"]
     assert result["final_release_language_allowed"] is False
+
+
+def test_true_extraction_flag_cannot_override_ineligible_population(
+    tmp_path: Path,
+) -> None:
+    review = _payload(_SAMPLE)
+    review.update(region_agnostic_contract_ready=True, blockers=[])
+    review["counts"].update(
+        mapped_sample_count=1,
+        papers_with_archived_supplements=0,
+        published_atlas_point_count=0,
+    )
+    _write(tmp_path, _SAMPLE, review)
+    assert _row(_assessment(tmp_path), "data_recovery")["evidence_status"] == "invalid"
+
+
+def test_temporal_aggregates_require_rows_with_declared_owner_and_family(
+    tmp_path: Path,
+) -> None:
+    names = (
+        "animal_temporal_comparison_review.json",
+        "animal_sample_chronology_review.json",
+    )
+    for name, rows in zip(names, ("family_rows", "rows"), strict=True):
+        review = _payload(name)
+        review.update(row_count=1)
+        review[rows] = [{}]
+        _write(tmp_path, name, review)
+    assert (
+        _row(_assessment(tmp_path), "temporal_semantics")["evidence_status"]
+        == "invalid"
+    )
+
+
+def test_geography_requires_declared_tree_even_when_subset_flags_are_true(
+    tmp_path: Path,
+) -> None:
+    contract = "publication_country_onboarding_contract.json"
+    shutil.copyfile(_REPORT / contract, tmp_path / contract)
+    registry = "publication_geography_registry.json"
+    subsets = "publication_geography_subset_validation.json"
+    review = _payload(registry)
+    for scope in review["scopes"]:
+        if scope["label"] == "Sweden":
+            scope["parent_key"] = "country:norway"
+        if scope["label"] == "Norway":
+            scope["parent_key"] = "country:sweden"
+    _write(tmp_path, registry, review)
+    review = _payload(subsets)
+    for subset in review["rows"]:
+        if subset["scope"] == "Sweden":
+            subset["parent_scope"] = "Norway"
+        if subset["scope"] == "Norway":
+            subset["parent_scope"] = "Sweden"
+    _write(tmp_path, subsets, review)
+    assert (
+        _row(_assessment(tmp_path), "geographic_extensibility")["evidence_status"]
+        == "invalid"
+    )
+
+
+def test_static_map_rejects_asset_mutation_and_stale_release(tmp_path: Path) -> None:
+    _write_map_evidence(tmp_path)
+    summary = "published_reports_summary.json"
+    release = _payload(summary)
+    release["version"] = "stale-release"
+    _write(tmp_path, summary, release)
+    assert _row(_assessment(tmp_path), "map_scope")["evidence_status"] == "invalid"
+    shutil.copyfile(_REPORT / summary, tmp_path / summary)
+    manifest = json.loads((tmp_path / "world/world_map_assets.json").read_bytes())
+    first_asset = normalize_asset_inventory(manifest["assets"])[0]["path"]
+    asserted = tmp_path / "world" / first_asset
+    asserted.write_text("", encoding="utf-8")
+    assert _row(_assessment(tmp_path), "map_scope")["evidence_status"] == "invalid"
+
+
+def test_map_descriptor_and_empty_runtime_are_not_proof_of_served_assets(
+    tmp_path: Path,
+) -> None:
+    directory = tmp_path / "world"
+    directory.mkdir()
+    for name in ("world_bundle.json", "world_summary.json"):
+        shutil.copyfile(_REPORT / "world" / name, directory / name)
+    fake = {
+        "schema_version": "atlas-static-bootstrap.v2",
+        "version": "v66",
+        "scope_slug": "world",
+        "build_id": "atlas-" + "0" * 64,
+        "domains": {"nodes": {"record_count": 1}},
+        "assets": [],
+    }
+    _write(directory, "world_map_assets.json", fake)
+    (directory / "world_map.html").write_text(
+        '<script id="atlas-static-bootstrap" type="application/json">'
+        + json.dumps({**fake, "runtime": {}})
+        + "</script>",
+        encoding="utf-8",
+    )
+    assert _row(_assessment(tmp_path), "map_scope")["evidence_status"] == "invalid"

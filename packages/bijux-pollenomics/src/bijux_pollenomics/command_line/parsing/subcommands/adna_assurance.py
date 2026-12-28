@@ -21,7 +21,7 @@ def build_adna_release_readiness_parser(
     parser.add_argument(
         "--species",
         required=True,
-        help="Latin name or registered alias for one species.",
+        help="Canonical Latin name for one species.",
     )
     parser.add_argument(
         "--json",
