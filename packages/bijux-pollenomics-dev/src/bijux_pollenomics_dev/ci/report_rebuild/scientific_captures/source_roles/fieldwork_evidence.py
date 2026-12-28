@@ -23,15 +23,15 @@ _IDENTITIES: dict[str, tuple[tuple[int, str], tuple[int, str]]] = {
     ),
     "fieldwork/evidence_richness/candidates/pollen.py": (
         (11362, "cc53de291cd46bc1288e523ed9ecfd72e00770fdae5bf4089688a1a4c63ef52c"),
-        (11633, "0b48a8e35cbfdd85c5711287864ccaa423d3e73503d5b6c6e4b539f1ef81a02c"),
+        (11475, "d62d49dfcbe1e758d394abd0dd75a7149ee7d8236a8393017a96f5a019c2d114"),
     ),
     "fieldwork/evidence_richness/candidates/registry.py": (
         (13546, "a627fb58bbf44e4695acf9eec4d40eccbe017bc854911b4e23c6360f0e0c26be"),
-        (14442, "499a2bcf735e8e89c65b2a74eee5e1eeaa25449c0e554558df977fe253ce93f9"),
+        (14341, "bbfcb40103f530557cf59128805479a29817826eef040a414ee20075b1177ff6"),
     ),
     "fieldwork/evidence_richness/candidates/uncertainty.py": (
         (2470, "034fa0c160d5d2f692e778781a8578d742352141f9991da33e68a3a38a40507a"),
-        (3062, "85b35e97627346ae8dbba7ff04306cdb2125d333a4295d275aa7de2eb12d88e2"),
+        (3504, "4a4dbffca738473a86295dc10a487b77cb43bd43db2ff771adccc068cb68115c"),
     ),
     "fieldwork/evidence_richness/inputs.py": (
         (10232, "dd1c6a9df751e9343b22c611add7b10c5b4c642821676bfae7dc6cfdc9ef7845"),
@@ -39,11 +39,11 @@ _IDENTITIES: dict[str, tuple[tuple[int, str], tuple[int, str]]] = {
     ),
     "fieldwork/evidence_richness/methodology.py": (
         (17889, "91908afa0ba6d96237398dd81a486571bb297da386211afe92518b9ac4b623f6"),
-        (16889, "3d2d6cbe2a1f9dba33c4e0c6d40218831bbea143a438ef1bc05df6e9fefbca25"),
+        (17334, "a90540e8cf02ddb46bd50b0111a18622dcf30d4e49bc618a8c43b315895bc084"),
     ),
     "fieldwork/evidence_richness/models.py": (
         (11828, "47e49c71995701a4dbee90361e60d86b3efe3b145f9433b4a429cf9dbc9f01d6"),
-        (12605, "dfc25d097a3e7f53e3c1b76a617a9121b41c3fa2a19b927ad45c91df9ab427b1"),
+        (12828, "c3d946e85000d0830b58899581fbbb416fddbb876b5233a2dca4c0cd099c5c3f"),
     ),
     "fieldwork/evidence_richness/scoring.py": (
         (9831, "ecd42c0b5f4c4527fb32533c5d36bf1728bbe94fa7d02483b2e6bd9a1b9d98dc"),

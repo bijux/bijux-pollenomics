@@ -6,6 +6,7 @@ from collections.abc import Sequence
 import re
 
 from ..models import (
+    LakeEvidenceSourceAnchor,
     _COORDINATE_SPREAD_FLAG_KM,
     _LAKE_MATCH_DISTANCE_KM,
     _POSITION_NOTE_PATTERNS,
@@ -48,7 +49,7 @@ def _build_ambiguity_note(
     duplicate_name_count: int,
     coordinate_spread_km: float,
     ambiguity_flags: tuple[str, ...],
-    position_notes: tuple[str, ...],
+    source_anchors: Sequence[LakeEvidenceSourceAnchor],
     lake_name_status: str = "",
 ) -> str:
     parts: list[str] = []
@@ -73,8 +74,21 @@ def _build_ambiguity_note(
             "Lake naming falls back to a non-register registry label "
             f"({lake_name_status})."
         )
-    if "source_position_note" in ambiguity_flags and position_notes:
-        parts.extend(position_notes)
+    if "source_position_note" in ambiguity_flags:
+        parts.extend(
+            sorted(
+                {
+                    anchor.position_note
+                    for anchor in source_anchors
+                    if anchor.position_note
+                }
+            )
+        )
+    if any(
+        anchor.source_note is not None and anchor.position_note is None
+        for anchor in source_anchors
+    ):
+        parts.append("Unclassified site notes are retained in the source evidence.")
     return " ".join(parts)
 
 

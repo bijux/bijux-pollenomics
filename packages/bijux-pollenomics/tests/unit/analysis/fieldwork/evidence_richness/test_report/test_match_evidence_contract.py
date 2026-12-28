@@ -1,10 +1,14 @@
 """Keep fieldwork distance, name, position and timing evidence separately owned."""
 
 from collections import Counter
+import json
 from pathlib import Path
 from typing import cast
 
-from bijux_pollenomics.analysis import build_sweden_lake_evidence_richness_report
+from bijux_pollenomics.analysis import (
+    build_sweden_lake_evidence_richness_report,
+    write_lake_evidence_richness_json,
+)
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.candidates.matching import (
     _registry_pollen_match_role,
 )
@@ -110,12 +114,26 @@ def test_registry_keeps_name_only_support_and_its_warnings_separate(
     [related] = recorded.name_matched_pollen_context
     assert related.source_record == "neotoma-pollen:102"
     assert related.evidence_role == "name_matched_pollen_context"
-    assert related.position_note == note
+    assert related.position_note == related.source_note == note
     assert "source_position_note" in recorded.ambiguity_flags
     assert note in recorded.ambiguity_note
     assert all(
         anchor.position_note is None for anchor in recorded.supporting_source_points
     )
+    output = tmp_path / "fieldwork-evidence.json"
+    write_lake_evidence_richness_json(output, report)
+    [published] = json.loads(output.read_text(encoding="utf-8"))["assessments"]
+    [name_match] = published["candidate"]["name_matched_pollen_context"]
+    assert name_match["source_note"] == name_match["position_note"] == note
+    anchors = {
+        row["source_record"]: row
+        for row in published["candidate"]["supporting_source_points"]
+    }
+    assert (
+        anchors["neotoma-pollen:101"]["source_note"] == "Ordinary source description."
+    )
+    assert "position_note" not in anchors["neotoma-pollen:101"]
+    assert "source_note" not in anchors["svar-lakes:qualified"]
     diagnostics = cast(dict[str, object], report.methodology["identity_diagnostics"])
     assert diagnostics["pollen_proximity_limit_km"] == 2.0
     assert diagnostics["pollen_name_context_limit_km"] == 10.0

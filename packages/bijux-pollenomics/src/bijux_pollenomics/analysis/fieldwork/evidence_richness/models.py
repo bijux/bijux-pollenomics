@@ -81,6 +81,7 @@ class LakeEvidenceSourceAnchor:
     representative_source_records: tuple[str, ...] = ()
     position_note: str | None = None
     occurrence_supports: tuple[ContextOccurrenceSupport, ...] | None = None
+    source_note: str | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -101,6 +102,11 @@ class LakeEvidenceSourceAnchor:
             "context_radius_km": self.context_radius_km,
             "representative_source_records": list(self.representative_source_records),
             **({"position_note": self.position_note} if self.position_note else {}),
+            **(
+                {"source_note": self.source_note}
+                if self.source_note is not None
+                else {}
+            ),
         }
 
 
@@ -339,3 +345,4 @@ class _LakeSourcePoint:
     cleaned_name: str
     source_record: str
     position_note: str | None
+    source_note: str | None = None

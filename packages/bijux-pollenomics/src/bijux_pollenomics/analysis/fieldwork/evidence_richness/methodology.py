@@ -39,6 +39,13 @@ from .temporal import (
 
 __all__ = []
 
+_SOURCE_POSITION_NOTE_RULE = (
+    "Neotoma source anchors preserve the reported site note verbatim. Recognised "
+    "position warnings also appear in the candidate's identity-review note. "
+    "Unclassified site notes remain available for review and do not establish "
+    "coordinate certainty."
+)
+
 
 def _build_empty_report(
     radii_km: tuple[int, ...],
@@ -136,6 +143,7 @@ def _build_methodology(
                 "windows."
             ),
             "identity_diagnostics": {
+                "source_position_note_rule": _SOURCE_POSITION_NOTE_RULE,
                 "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,
                 "pollen_proximity_limit_km": _LAKE_MATCH_DISTANCE_KM,
                 "pollen_name_context_limit_km": _REGISTRY_NAME_CONTEXT_DISTANCE_KM,
@@ -201,6 +209,7 @@ def _build_methodology(
         ),
         **score_declaration,
         "identity_diagnostics": {
+            "source_position_note_rule": _SOURCE_POSITION_NOTE_RULE,
             "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,
             "name_match_distance_km": _LAKE_MATCH_DISTANCE_KM,
             "coordinate_resolution_methods": [
