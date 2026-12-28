@@ -428,7 +428,11 @@ def test_reader_binds_original_cell_and_augmented_status(
             "native_taxon_id": 3926,
             "original_value": 2 if i == 1 else 0,
             "native_value": 2 if i == 1 else None,
-            "original_status": "positive" if i == 1 else "explicit_zero",
+            "original_status": "explicit_positive_integer"
+            if i == 1
+            else "explicit_zero",
+            "original_token": "2" if i == 1 else "0",
+            "invalid_reason": None,
             "original_row_index": i,
         }
         for i in (1, 2)
@@ -489,3 +493,88 @@ def test_count_refusal_preserves_separately_permitted_source_windows(
     assert row["native_value"] is None and row["observed_panel_sums_json"] is None
     assert "synthetic-source-model" in row["window_memberships_json"]
     assert row["age_use_status"] == "separately_assessed_conditional_source_models"
+
+
+def original_fixture() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    counts, vocabulary = fixture()
+    for item in [
+        *counts["samples"],
+        *counts["observations"],
+        *counts["denominator_constraints"],
+    ]:
+        item["dataset_id"] = "neotoma:dataset:19913"
+    original = [
+        {
+            "sample_id": f"neotoma:sample:{i}",
+            "dataset_id": "neotoma:dataset:19913",
+            "native_taxon_id": 3926,
+            "original_value": 2 if i == 1 else 0,
+            "native_value": 2 if i == 1 else None,
+            "original_status": "explicit_positive_integer"
+            if i == 1
+            else "explicit_zero",
+            "original_token": "2" if i == 1 else "0",
+            "invalid_reason": None,
+            "original_row_index": i,
+        }
+        for i in (1, 2)
+    ]
+    inventory = build_inventory(counts, vocabulary, original_rows=original)
+    review = source_review(counts)
+    review["original"] = {"rows": original}
+    return counts, inventory, review
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "constraint-duplicate",
+        "original-duplicate",
+        "original-omission",
+        "token",
+        "reason",
+    ],
+)
+def test_reader_refuses_discarded_source_records_and_inconsistent_original_tuple(
+    tmp_path: Path, change: str
+) -> None:
+    from copy import deepcopy
+
+    _counts, inventory, review = original_fixture()
+    peers = bundle.encode_bundle(
+        inventory, review, {"repository_revision": "synthetic-original-source"}
+    )
+    # Change only the retained source records of an otherwise coherent bundle.
+    source = decode_neotoma_source(peers["source-review.json"])
+    if change == "constraint-duplicate":
+        contrary = deepcopy(source["counts"]["denominator_constraints"][0])
+        contrary["metadata_use_status"] = "unresolved"
+        source["counts"]["denominator_constraints"].insert(0, contrary)
+    elif change == "original-duplicate":
+        source["original"]["rows"].insert(0, deepcopy(source["original"]["rows"][0]))
+    elif change == "original-omission":
+        source["original"]["rows"].pop()
+    elif change == "token":
+        source["original"]["rows"][1]["original_token"] = "9"
+    else:
+        source["original"]["rows"][1]["invalid_reason"] = "unreported"
+    reseal(peers, "source-review.json", bundle.json_bytes(source))
+    target, pin = write(tmp_path, peers)
+    with pytest.raises(ValueError):
+        bundle.read_bundle(target, pin)
+
+
+def test_original_tuple_positive_and_natural_size_private_index(tmp_path: Path) -> None:
+    _counts, inventory, review = original_fixture()
+    target, pin = write(
+        tmp_path,
+        bundle.encode_bundle(
+            inventory, review, {"repository_revision": "synthetic-original-source"}
+        ),
+    )
+    actual = bundle.read_bundle(target, pin)
+    assert any(row["reporting_status"] == "recorded_zero" for row in actual["rows"])
+    html = (target / "index.html").read_text()
+    assert 'aria-label="Natural-size status raster" tabindex="0"' in html
+    assert "max-width:none" in html and "overflow:auto" in html
+    assert "hollow circle" in html

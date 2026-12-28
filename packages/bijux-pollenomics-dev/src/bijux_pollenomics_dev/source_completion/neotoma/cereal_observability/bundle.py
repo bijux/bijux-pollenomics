@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from pathlib import Path
 import stat
@@ -10,6 +11,7 @@ from typing import Any
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ...pollen_count_balance.products import csv_bytes
+from ...pollen_reconstruction.abborrtjarnen_source_counts.sources import classify_token
 from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
 from .persistence import shared_reporting_outcomes
 from .products import (
@@ -17,6 +19,7 @@ from .products import (
     effort_curves,
     effort_rows,
     parquet_bytes,
+    private_index,
     status_raster,
 )
 from .projection import project_row, row_identity
@@ -35,6 +38,7 @@ PEERS: frozenset[str] = frozenset(
         "recovery-priority.json",
         "persistence.json",
         "effort-controls.json",
+        "index.html",
     }
 )
 
@@ -93,6 +97,7 @@ def encode_bundle(
         "recovery-priority.json": json_bytes(recovery),
         "persistence.json": json_bytes(persistence),
         "effort-controls.json": json_bytes(effort_controls()),
+        "index.html": private_index(summary, metadata),
     }
     manifest = {
         "schema_version": SCHEMA,
@@ -118,6 +123,46 @@ def _validate_rows(
         row["dataset_id"]: row for row in review["counts"]["denominator_constraints"]
     }
     originals = {row["sample_id"]: row for row in review["original"]["rows"]}
+    if len(constraints) != len(review["counts"]["denominator_constraints"]) or set(
+        constraints
+    ) != {sample["dataset_id"] for sample in samples.values()}:
+        raise ValueError("Retained metadata constraints repeat or omit a dataset")
+    original_rows = review["original"]["rows"]
+    if len(originals) != len(original_rows):
+        raise ValueError("Retained original-source rows repeat a native sample")
+    if review["original"].get(
+        "status"
+    ) != "unavailable_independent_source_correspondence" and set(originals) != {
+        sid
+        for sid, sample in samples.items()
+        if sample["dataset_id"] == "neotoma:dataset:19913"
+    }:
+        raise ValueError(
+            "Retained original-source rows change the complete matched roster"
+        )
+    for cell in original_rows:
+        token = cell["original_token"]
+        if not isinstance(token, str) or len(token) > 256:
+            raise ValueError("Retained original cell token is invalid or unbounded")
+        try:
+            numeric = Decimal(token.strip())
+        except InvalidOperation:
+            numeric = None
+        if (
+            numeric is not None
+            and numeric.is_finite()
+            and abs(int(numeric.as_tuple().exponent)) > 1024
+        ):
+            raise ValueError(
+                "Retained original cell exponent is outside the bounded witness"
+            )
+        status, value, reason = classify_token(token)
+        if json_bytes([status, value, reason]) != json_bytes(
+            [cell["original_status"], cell["original_value"], cell["invalid_reason"]]
+        ):
+            raise ValueError(
+                "Retained original token/status/value tuple is inconsistent"
+            )
     ages: dict[str, list[dict[str, Any]]] = {}
     for age in review["windows"]["source_age_rows"]:
         ages.setdefault(age["sample_id"], []).append(age)
@@ -230,6 +275,7 @@ def read_bundle(directory: Path, trusted_manifest_sha256: str) -> dict[str, Any]
         "detection-effort.csv": csv_bytes(effort_rows(inventory)),
         "effort-curves.svg": effort_curves(manifest["metadata"]),
         "effort-controls.json": json_bytes(effort_controls()),
+        "index.html": private_index(summary, manifest["metadata"]),
         "persistence.json": json_bytes(_persistence(len(inventory["samples"]))),
     }
     if any(peers[name] != raw for name, raw in expected.items()):
