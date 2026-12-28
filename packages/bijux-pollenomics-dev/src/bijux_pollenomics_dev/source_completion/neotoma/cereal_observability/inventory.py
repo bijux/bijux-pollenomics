@@ -11,7 +11,7 @@ from typing import Any
 from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ...swedish_source_use.purposes import CEREAL_OBSERVABILITY
-from .reporting import reporting_state
+from .projection import project_row
 
 REVIEW_SHA256 = "5727ed9f735436aa6c806368be0bf1f39402c4f84575cb94562e8c879b6bb057"
 UNMATCHED_IDS = frozenset({1947, 427, 416, 2941, 49802})
@@ -49,16 +49,6 @@ def read_review_vocabulary(
     ):
         raise ValueError("Historical source query concepts do not reconcile")
     return rows, raw
-
-
-def row_identity(sample_id: str, native_id: int) -> str:
-    """A sample/concept query slot, not a new native count occurrence."""
-    return (
-        "reporting:"
-        + sha256(
-            json.dumps([sample_id, native_id], separators=(",", ":")).encode()
-        ).hexdigest()[:24]
-    )
 
 
 def build_inventory(
@@ -168,156 +158,26 @@ def build_inventory(
         ):
             raise ValueError("Source method metadata changes owner")
         for native, target in sorted(concepts.items()):
-            cells = by_sample[sid][native]
-            permitted = sample["source_use_status"] == "permitted"
-            state = reporting_state(
-                present=bool(cells),
-                value=cells[0]["exact_numeric_value"] if len(cells) == 1 else None,
-                source_permitted=permitted,
-                panel_present=sample["observation_rows"] > 0,
-            )
-            if (
-                permitted
-                and cells
-                and (
-                    len(cells) != 1
-                    or any(
-                        (r["source_reported_name"], r["source_unit"])
-                        != (target["source_reported_name"], target["source_unit"])
-                        for r in cells
-                    )
-                )
-            ):
-                state = {
-                    "status": "ambiguous",
-                    "reason": "repeated_or_conflicting_literal_source_channel",
-                    "reported_value": None,
-                }
-            elif (
-                permitted
-                and cells
-                and any(
-                    r["native_pollen_status"] != "literal_source_pollen" for r in cells
-                )
-            ):
-                state = {
-                    "status": "unavailable",
-                    "reason": "native_element_not_qualified_as_pollen",
-                    "reported_value": None,
-                }
-            elif (
-                permitted
-                and cells
-                and any(r["reader_count_status"] != "count_candidate" for r in cells)
-            ):
-                state = {
-                    "status": "unavailable",
-                    "reason": "native_count_reader_refused",
-                    "reported_value": None,
-                }
-            extra = original.get(sid) if native == 3926 and permitted else None
-            recovered = (
-                reporting_state(present=True, value=extra["original_value"])
-                if extra is not None and extra["original_value"] is not None
-                else state
-            )
             rows.append(
-                {
-                    "row_id": row_identity(sid, native),
-                    **{
-                        k: sample[k]
-                        for k in (
-                            "sample_id",
-                            "dataset_id",
-                            "collection_unit_id",
-                            "site_id",
-                            "country_code",
-                        )
-                    },
-                    "native_taxon_id": native,
-                    "source_name": target["source_reported_name"],
-                    "source_unit": target["source_unit"],
-                    "historical_lookup": target["author_lookup_target"],
-                    "identification_status": "needs_discussion_no_scientific_or_cultivation_admission",
-                    "source_use_status": sample["source_use_status"],
-                    "metadata_use_status": constraint["metadata_use_status"],
-                    "native_status": state["status"],
-                    "native_reason": state["reason"],
-                    "native_value": state["reported_value"],
-                    "reporting_status": recovered["status"],
-                    "reported_value": recovered["reported_value"],
-                    "original_status": extra["original_status"] if extra else None,
-                    "original_row_index": extra["original_row_index"]
-                    if extra
-                    else None,
-                    "original_column": "Sec.c [#]" if extra else None,
-                    "reported_source_names_json": json.dumps(
-                        [r["source_reported_name"] for r in cells]
-                    )
-                    if permitted
-                    else None,
-                    "reported_source_units_json": json.dumps(
-                        [r["source_unit"] for r in cells]
-                    )
-                    if permitted
-                    else None,
-                    "native_observation_ids_json": json.dumps(
-                        [r["observation_id"] for r in cells]
-                    )
-                    if permitted
-                    else None,
-                    "native_source_locators_json": json.dumps(
-                        [r["native_source_locator"] for r in cells]
-                    )
-                    if permitted
-                    else None,
-                    "window_memberships_json": json.dumps(
-                        [
-                            {
-                                k: r.get(k)
-                                for k in (
-                                    "chronology_id",
-                                    "chronology_claim_id",
-                                    "window",
-                                    "status",
-                                )
-                            }
-                            for r in ages[sid]
-                        ]
-                    )
-                    if ages[sid]
-                    else None,
-                    "age_use_status": (
-                        "separately_assessed_conditional_source_models"
-                        if any(
-                            age.get("chronology_id") is not None for age in ages[sid]
-                        )
-                        else "unavailable_native_chronology_identity"
-                        if any(
-                            age.get("status") == "unresolved_native_chronology_identity"
-                            for age in ages[sid]
-                        )
-                        else "unavailable_assessed_source_age_unreported_or_refused"
-                        if ages[sid]
-                        else "unavailable_source_age_use_not_assessed"
-                    ),
-                    "observed_panel_sums_json": sample[
-                        "pollen_candidate_sums_by_exact_unit"
-                    ]
-                    if permitted
-                    else None,
-                    "terrestrial_denominator_status": sample[
-                        "terrestrial_denominator_status"
-                    ],
-                    "independent_trials": None,
-                    "detection_probability": None,
-                    "effort_status": "unavailable_original_independent_effort_and_complete_reporting_protocol",
-                }
+                project_row(
+                    sample,
+                    target,
+                    by_sample[sid][native],
+                    constraint,
+                    ages[sid],
+                    original,
+                )
             )
     return {
         "rows": rows,
         "samples": counts["samples"],
         "vocabulary": vocabulary,
+        "query_observations": [
+            cell
+            for groups in by_sample.values()
+            for cells in groups.values()
+            for cell in cells
+        ],
         "frame_counts": counts["counts"],
         "slot_count": len(rows),
         "native_status_counts": dict(Counter(r["native_status"] for r in rows)),

@@ -107,6 +107,7 @@ def test_original_cell_preserves_sparse_native_status() -> None:
             "dataset_id": "neotoma:dataset:1",
             "native_taxon_id": 3926,
             "original_value": 0,
+            "native_value": None,
             "original_status": "explicit_zero",
             "original_row_index": 2,
         }

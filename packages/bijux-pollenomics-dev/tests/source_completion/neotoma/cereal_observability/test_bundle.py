@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -41,6 +42,7 @@ def encoded() -> dict[str, bytes]:
     counts, vocabulary = fixture()
     inventory = build_inventory(counts, vocabulary)
     review = {
+        "counts": {"denominator_constraints": counts["denominator_constraints"]},
         "windows": {"source_age_rows": [], "profile_windows": []},
         "original": {
             "status": "unavailable_independent_source_correspondence",
@@ -184,7 +186,6 @@ def test_fresh_orchestration_preserves_roster_and_refuses_midrun_change(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutated: bool
 ) -> None:
     from types import SimpleNamespace
-    from typing import Any
 
     from bijux_pollenomics_dev.source_completion.neotoma.cereal_observability import (
         publication,
@@ -278,3 +279,213 @@ def test_fresh_orchestration_preserves_roster_and_refuses_midrun_change(
         assert result["samples"] == 2 and result["query_slots"] == 8
         assert bundle.read_bundle(target, result["manifest_sha256"])["rows"]
     assert calls == [CEREAL_OBSERVABILITY]
+
+
+def source_review(counts: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "counts": {"denominator_constraints": counts["denominator_constraints"]},
+        "windows": {"source_age_rows": [], "profile_windows": []},
+        "original": {
+            "status": "unavailable_independent_source_correspondence",
+            "rows": [],
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "permitted",
+        "unknown",
+        "original_row_index",
+        "original_column",
+        "reported_source_names_json",
+        "reported_source_units_json",
+        "observed_panel_sums_json",
+    ],
+)
+def test_resealed_blocked_source_cannot_admit_cell_details(
+    tmp_path: Path, change: str
+) -> None:
+    counts, vocabulary = fixture()
+    counts["samples"][0]["source_use_status"] = "blocked"
+    counts["observations"][0]["source_use_status"] = "blocked"
+    inventory = build_inventory(counts, vocabulary)
+    row = next(
+        row
+        for row in inventory["rows"]
+        if row["sample_id"] == counts["samples"][0]["sample_id"]
+        and row["native_taxon_id"] == 3926
+    )
+    if change == "permitted":
+        row.update(
+            source_use_status="permitted",
+            native_status="recorded_positive",
+            reporting_status="recorded_positive",
+            native_value="2",
+            reported_value="2",
+        )
+    elif change == "unknown":
+        row["source_use_status"] = "granted"
+    else:
+        row[change] = (
+            1 if change == "original_row_index" else "withheld occurrence detail"
+        )
+    target, pin = write(
+        tmp_path,
+        bundle.encode_bundle(
+            inventory,
+            source_review(counts),
+            {"repository_revision": "synthetic-bad-producer"},
+        ),
+    )
+    with pytest.raises(ValueError):
+        bundle.read_bundle(target, pin)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("observed_panel_sums_json", '{"NISP":"0"}'),
+        ("terrestrial_denominator_status", "admitted"),
+        ("metadata_use_status", "unresolved"),
+        ("age_use_status", "selected_chronology"),
+        ("window_memberships_json", '[{"window":0}]'),
+        ("native_value", "3"),
+        ("native_reason", "invented protocol"),
+    ],
+)
+def test_actual_trace_refuses_resealed_projection_drift(
+    tmp_path: Path, field: str, value: str
+) -> None:
+    counts, vocabulary = fixture()
+    inventory = build_inventory(counts, vocabulary)
+    row = next(
+        row for row in inventory["rows"] if row["native_status"] == "recorded_positive"
+    )
+    row[field] = value
+    target, pin = write(
+        tmp_path,
+        bundle.encode_bundle(
+            inventory,
+            source_review(counts),
+            {"repository_revision": "synthetic-bad-producer"},
+        ),
+    )
+    with pytest.raises(ValueError):
+        bundle.trace_bundle(target, pin, row["row_id"])
+
+
+@pytest.mark.parametrize("status", ["implicit_zero", "below_limit", "not_measured"])
+def test_reader_refuses_policy_states_without_retained_protocol(
+    tmp_path: Path, status: str
+) -> None:
+    counts, vocabulary = fixture()
+    inventory = build_inventory(counts, vocabulary)
+    row = next(row for row in inventory["rows"] if row["native_status"] == "unreported")
+    row.update(
+        native_status=status,
+        reporting_status=status,
+        native_value="0",
+        reported_value="0",
+    )
+    target, pin = write(
+        tmp_path,
+        bundle.encode_bundle(
+            inventory,
+            source_review(counts),
+            {"repository_revision": "synthetic-bad-producer"},
+        ),
+    )
+    with pytest.raises(ValueError):
+        bundle.read_bundle(target, pin)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("original_status", "invented status"),
+        ("original_row_index", 99),
+        ("original_column", "other channel"),
+        ("reported_value", "8"),
+        ("reporting_status", "recorded_positive"),
+    ],
+)
+def test_reader_binds_original_cell_and_augmented_status(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    counts, vocabulary = fixture()
+    for item in [
+        *counts["samples"],
+        *counts["observations"],
+        *counts["denominator_constraints"],
+    ]:
+        item["dataset_id"] = "neotoma:dataset:19913"
+    original = [
+        {
+            "sample_id": f"neotoma:sample:{i}",
+            "dataset_id": "neotoma:dataset:19913",
+            "native_taxon_id": 3926,
+            "original_value": 2 if i == 1 else 0,
+            "native_value": 2 if i == 1 else None,
+            "original_status": "positive" if i == 1 else "explicit_zero",
+            "original_row_index": i,
+        }
+        for i in (1, 2)
+    ]
+    inventory = build_inventory(counts, vocabulary, original_rows=original)
+    row = next(
+        row for row in inventory["rows"] if row["reporting_status"] == "recorded_zero"
+    )
+    row[field] = value
+    review = source_review(counts)
+    review["original"] = {"rows": original}
+    target, pin = write(
+        tmp_path,
+        bundle.encode_bundle(
+            inventory, review, {"repository_revision": "synthetic-bad-producer"}
+        ),
+    )
+    with pytest.raises(ValueError):
+        bundle.read_bundle(target, pin)
+
+
+def test_count_refusal_preserves_separately_permitted_source_windows(
+    tmp_path: Path,
+) -> None:
+    counts, vocabulary = fixture()
+    counts["samples"][0]["source_use_status"] = "blocked"
+    counts["observations"][0]["source_use_status"] = "blocked"
+    sample = counts["samples"][0]
+    age = {
+        **{
+            key: sample[key]
+            for key in (
+                "sample_id",
+                "dataset_id",
+                "collection_unit_id",
+                "site_id",
+                "country_code",
+            )
+        },
+        "chronology_id": "synthetic-source-model",
+        "chronology_claim_id": "synthetic-claim",
+        "window": 0,
+        "status": "historical_source_point",
+    }
+    review = source_review(counts)
+    review["windows"]["source_age_rows"] = [age]
+    inventory = build_inventory(counts, vocabulary, window_review=review["windows"])
+    target, pin = write(
+        tmp_path,
+        bundle.encode_bundle(
+            inventory, review, {"repository_revision": "synthetic-independent-uses"}
+        ),
+    )
+    readback = bundle.read_bundle(target, pin)
+    row = next(
+        row for row in readback["rows"] if row["sample_id"] == sample["sample_id"]
+    )
+    assert row["native_value"] is None and row["observed_panel_sums_json"] is None
+    assert "synthetic-source-model" in row["window_memberships_json"]
+    assert row["age_use_status"] == "separately_assessed_conditional_source_models"

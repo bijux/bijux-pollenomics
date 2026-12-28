@@ -11,7 +11,6 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ...pollen_count_balance.products import csv_bytes
 from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
-from .inventory import row_identity
 from .persistence import shared_reporting_outcomes
 from .products import (
     effort_controls,
@@ -20,8 +19,8 @@ from .products import (
     parquet_bytes,
     status_raster,
 )
+from .projection import project_row, row_identity
 from .recovery import assess_recovery
-from .reporting import STATUSES, _number
 from .summaries import reader_trace, summarize
 
 SCHEMA = "cereal-reporting-observability.v1"
@@ -109,74 +108,53 @@ def encode_bundle(
     return peers
 
 
-def _validate_rows(rows: list[dict[str, Any]], inventory: dict[str, Any]) -> None:
+def _validate_rows(
+    rows: list[dict[str, Any]], inventory: dict[str, Any], review: dict[str, Any]
+) -> None:
     samples = {row["sample_id"]: row for row in inventory["samples"]}
     concepts = {row["source_native_id"]: row for row in inventory["vocabulary"]}
     expected = {(sid, native) for sid in samples for native in concepts}
+    constraints = {
+        row["dataset_id"]: row for row in review["counts"]["denominator_constraints"]
+    }
+    originals = {row["sample_id"]: row for row in review["original"]["rows"]}
+    ages: dict[str, list[dict[str, Any]]] = {}
+    for age in review["windows"]["source_age_rows"]:
+        ages.setdefault(age["sample_id"], []).append(age)
+    cells: dict[tuple[str, int], list[dict[str, Any]]] = {}
+    observations = set()
+    for cell in inventory["query_observations"]:
+        key = (cell["sample_id"], cell["source_taxon_id"])
+        if key not in expected or cell["observation_id"] in observations:
+            raise ValueError("Retained query source changes its population")
+        observations.add(cell["observation_id"])
+        cells.setdefault(key, []).append(cell)
     seen = set()
     for row in rows:
         key = (row["sample_id"], row["native_taxon_id"])
         if (
-            type(row["native_taxon_id"]) is not int
+            type(key[1]) is not int
             or key not in expected
             or key in seen
             or row["row_id"] != row_identity(*key)
         ):
             raise ValueError("Reporting table changes its complete query population")
         seen.add(key)
-        owner = samples[key[0]]
-        if any(
-            row[name] != owner[name]
-            for name in ("dataset_id", "collection_unit_id", "site_id", "country_code")
-        ):
-            raise ValueError("Reporting table changes native ownership")
-        concept = concepts[key[1]]
-        if (row["source_name"], row["source_unit"]) != (
-            concept["source_reported_name"],
-            concept["source_unit"],
-        ):
-            raise ValueError("Reporting table changes its declared native concept")
-        if row["source_use_status"] != "permitted" and any(
-            row[name] is not None
-            for name in (
-                "native_value",
-                "reported_value",
-                "native_observation_ids_json",
-                "native_source_locators_json",
-                "original_status",
-            )
-        ):
-            raise ValueError("Refused count source retains admitted cell details")
-        if (
-            row["identification_status"]
-            != "needs_discussion_no_scientific_or_cultivation_admission"
-        ):
+        sample, target = samples[key[0]], concepts[key[1]]
+        if target["scientific_admission_allowed"] is not False:
             raise ValueError(
-                "Reporting table promotes an unresolved source identification"
+                "Reporting query promotes unresolved source identification"
             )
-        if (
-            row["independent_trials"] is not None
-            or row["detection_probability"] is not None
-        ):
-            raise ValueError("Reporting table invents unqualified source effort")
-        for state, value in (
-            (row["native_status"], row["native_value"]),
-            (row["reporting_status"], row["reported_value"]),
-        ):
-            if state not in STATUSES:
-                raise ValueError("Reporting table has an unknown state")
-            number = _number(value)
-            if state == "recorded_positive" and (number is None or number <= 0):
-                raise ValueError("Reported positive has no positive source value")
-            if state in {"recorded_zero", "implicit_zero"} and number != 0:
-                raise ValueError("Reported zero has no zero source value")
-            if (
-                state in {"unavailable", "unreported", "not_measured"}
-                and value is not None
-            ):
-                raise ValueError(
-                    "Unavailable source state retains an admitted numeric value"
-                )
+        projected = project_row(
+            sample,
+            target,
+            cells.get(key, []),
+            constraints[sample["dataset_id"]],
+            ages.get(key[0], []),
+            originals,
+        )
+        if json_bytes(row) != json_bytes(projected):
+            raise ValueError("Reporting row contradicts its retained source projection")
     if seen != expected:
         raise ValueError("Reporting table omits a registered sample/concept slot")
 
@@ -233,7 +211,7 @@ def read_bundle(directory: Path, trusted_manifest_sha256: str) -> dict[str, Any]
     rows = table.to_pylist()
     source_review = decode_neotoma_source(peers["source-review.json"])
     inventory = {**source_review["inventory"], "rows": rows}
-    _validate_rows(rows, inventory)
+    _validate_rows(rows, inventory, source_review)
     if any(
         type(manifest[key]) is not int or manifest[key] != expected
         for key, expected in (
