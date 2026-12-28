@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2420](https://github.com/bijux/bijux-pollenomics/pull/2420) — Establish source provenance for the two Storasjö datasets
+
+- Bind dated current and provider-frozen Storasjö responses, catalogue records and the historical selection under [#1712](https://github.com/bijux/bijux-pollenomics/issues/1712).
+- Reconcile all 154 recorded native samples while retaining the 77-sample historical holdout.
+- Verify the private account against its exact source owners and keep physical-core identity, succession and chronology equivalence unresolved.
+
 ### [#2419](https://github.com/bijux/bijux-pollenomics/pull/2419) — Compare native pollen panel provenance symmetrically
 
 - Respect compact and full source-variable provenance in either panel anchor order under [#2383](https://github.com/bijux/bijux-pollenomics/issues/2383).
