@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from typing import Any
 
@@ -19,8 +19,15 @@ CHRONOLOGY_PURPOSE = "swedish-chronology-review"
 
 def target_roster(roster: WholeSiteRoster) -> dict[int, tuple[int, ...]]:
     """Keep the independently registered dataset and sample identities."""
+    return chronology_targets(roster.samples)
+
+
+def chronology_targets(
+    samples: Sequence[Mapping[str, Any]],
+) -> dict[int, tuple[int, ...]]:
+    """Group the registered native sample identities by their dataset owner."""
     targets: dict[int, list[int]] = defaultdict(list)
-    for row in roster.samples:
+    for row in samples:
         dataset = int(row["dataset_id"].removeprefix("neotoma:dataset:"))
         sample = int(row["sample_id"].removeprefix("neotoma:sample:"))
         targets[dataset].append(sample)
@@ -36,18 +43,26 @@ def bind_chronology(
     granted: Mapping[int, InternalResult],
     refused: Mapping[int, str],
 ) -> dict[str, dict[str, Any]]:
+    """Bind live separately authorized ages for whole-site recovery."""
+    return bind_chronology_samples(evidence, roster.samples, granted, refused)
+
+
+def bind_chronology_samples(
+    evidence: NeotomaEvidence,
+    samples: Sequence[Mapping[str, Any]],
+    granted: Mapping[int, InternalResult],
+    refused: Mapping[int, str],
+) -> dict[str, dict[str, Any]]:
     """Bind live, separately authorized ages and controls or withhold them.
 
     `granted` is the current source-use materializer result, not a previously
     serialized permission receipt. A refusal never contains source fields.
     """
-    targets = target_roster(roster)
+    targets = chronology_targets(samples)
     if set(granted) & set(refused) or set(granted) | set(refused) != set(targets):
         raise ValueError("Chronology outcomes do not partition target datasets")
     granted_datasets = {f"neotoma:dataset:{identity}" for identity in granted}
-    selected_rows = [
-        row for row in roster.samples if row["dataset_id"] in granted_datasets
-    ]
+    selected_rows = [row for row in samples if row["dataset_id"] in granted_datasets]
     target_samples = {row["sample_id"] for row in selected_rows}
     target_units = {row["collection_unit_id"] for row in selected_rows}
     sample_rows: dict[str, dict[str, Any]] = {}
@@ -79,7 +94,7 @@ def bind_chronology(
             ):
                 by_dataset[claim["dataset_id"]].append(claim)
     output: dict[str, dict[str, Any]] = {}
-    for identity, samples in targets.items():
+    for identity, sample_ids in targets.items():
         key = f"neotoma:dataset:{identity}"
         if identity in refused:
             reason = refused[identity]
@@ -124,7 +139,7 @@ def bind_chronology(
         fields = result.value
         if not isinstance(fields, dict) or fields.get("dataset_id") != identity:
             raise ValueError("Chronology source owner differs from the target")
-        selected = [row for row in roster.samples if row["dataset_id"] == key]
+        selected = [row for row in samples if row["dataset_id"] == key]
         if any(
             fields.get("site_id") != int(row["site_id"].removeprefix("neotoma:site:"))
             or fields.get("collection_unit_id")
@@ -132,10 +147,12 @@ def bind_chronology(
             for row in selected
         ):
             raise ValueError("Chronology site or unit owner differs from the register")
-        native_samples = [sample_rows[f"neotoma:sample:{sample}"] for sample in samples]
+        native_samples = [
+            sample_rows[f"neotoma:sample:{sample}"] for sample in sample_ids
+        ]
         reconcile_authorized_support(fields, native_samples, None)
         bound = reconcile_authorized_claims(fields, by_dataset[key])
-        if set(bound) != {f"neotoma:sample:{sample}" for sample in samples}:
+        if set(bound) != {f"neotoma:sample:{sample}" for sample in sample_ids}:
             raise ValueError("Chronology sample roster differs from the register")
         for model_id in {
             claim["chronology_id"]
