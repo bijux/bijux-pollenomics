@@ -143,7 +143,7 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
             site = sites_by_id[datasets_by_id[native_key]["site_id"]]
             mixed = site.get("country_decision_status") == "mixed_country_evidence"
             if country_status != "permitted_for_private_derivation":
-                candidate: dict[str, Any] = {key: None for key in fields.values()}
+                candidate: dict[str, Any] = dict.fromkeys(fields.values())
                 candidate.update(
                     country_code="UNASSIGNED",
                     country_decision_status="country_authority_unavailable",

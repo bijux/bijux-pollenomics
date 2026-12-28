@@ -251,6 +251,7 @@ def test_public_publisher_and_reader_preserve_conditional_alias_occurrences(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from types import SimpleNamespace
+
     from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
         audit,
         reader,
@@ -354,6 +355,7 @@ def test_public_publisher_preserves_authenticated_denial(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data_class: str
 ) -> None:
     from types import SimpleNamespace
+
     from bijux_pollenomics.evidence.source_use.decisions import (
         DecisionRecord,
         SourceIdentity,
@@ -418,6 +420,7 @@ def test_shared_site_with_mixed_country_authority_retains_both_datasets(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from types import SimpleNamespace
+
     from bijux_pollenomics.evidence.source_use.decisions import (
         DecisionRecord,
         SourceIdentity,

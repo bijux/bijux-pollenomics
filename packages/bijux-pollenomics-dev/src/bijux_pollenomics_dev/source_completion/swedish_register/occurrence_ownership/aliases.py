@@ -23,7 +23,7 @@ def alias_report(
     selected = (
         dict(hypotheses)
         if hypotheses is not None
-        else {key: ("unresolved", None) for key in keys}
+        else dict.fromkeys(keys, ("unresolved", None))
     )
     summary = resolved_owner_count(keys, selected)
     rows = [
