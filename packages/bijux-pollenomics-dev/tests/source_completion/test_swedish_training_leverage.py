@@ -40,8 +40,12 @@ def test_retained_three_folds_replay_actual_fits(
     config = json.loads(config_bytes)
     config_path = tmp_path / "config.json"
     config_path.write_bytes(config_bytes)
+    manifest_sha256 = producer.prepare(
+        ROOT / "data/neotoma/raw/neotoma_pollen_dataset_downloads",
+        tmp_path,
+        config_path,
+    )
     prepared = tmp_path / "prepared"
-    prepared.mkdir()
     hashes = {
         "19913": "fad881f64fae9fcf632854068274375f4f842398cfe2255ba71b68e9a6335d79",
         "53995": "7ff0ce9286983ab726e6fb9bcd95df3cf393ef0df7efde81a79b78d2c3fd92e5",
@@ -50,7 +54,7 @@ def test_retained_three_folds_replay_actual_fits(
     for identity in ("19913", "53995", "54001"):
         data = (FAMILY / "prepared" / f"dataset-{identity}.json").read_bytes()
         assert sha256(data).hexdigest() == hashes[identity]
-        (prepared / f"dataset-{identity}.json").write_bytes(data)
+        assert (prepared / f"dataset-{identity}.json").read_bytes() == data
     actual_fit = fit_spatial_model
     fitted: list[FittedSpatialModel] = []
 
@@ -63,7 +67,14 @@ def test_retained_three_folds_replay_actual_fits(
     checked = 0
     for dataset_id in ("19913", "53995", "54001"):
         fitted.clear()
-        producer.predict(dataset_id, tmp_path, config_path)
+        target_profile = prepared / f"dataset-{dataset_id}.json"
+        withheld = target_profile.rename(tmp_path / target_profile.name)
+        try:
+            producer.predict(
+                dataset_id, tmp_path, config_path, manifest_sha256=manifest_sha256
+            )
+        finally:
+            withheld.rename(target_profile)
         target = config["sites"][dataset_id]
         output = json.loads(
             (tmp_path / "predictions" / f"site-{target['site_id']}.json").read_text()
