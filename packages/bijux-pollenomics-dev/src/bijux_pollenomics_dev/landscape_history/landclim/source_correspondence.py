@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-from decimal import Decimal
-from fractions import Fraction
-import json
 from pathlib import Path
 
 from bijux_pollenomics import config
@@ -53,7 +50,7 @@ from bijux_pollenomics.collection.spatial.country_classification import (
 from bijux_pollenomics.core import filesystem, text
 from bijux_pollenomics.core.filesystem import anchors, regular_inputs
 
-from .inputs import SOURCE, CellWindow
+from .inputs import CellWindow
 from .source_cohort import SourceCohortDisposition, derive_source_cohort
 
 SOURCE_MODULES = (
@@ -84,40 +81,10 @@ SOURCE_MODULES = (
 PREDECESSOR_RECEIPT = "data/landclim/provenance/landclim-raw-predecessor.json"
 
 
-def _check_exact_rectangles(repository: Path, cells: tuple[CellWindow, ...]) -> None:
-    source = json.loads((repository / SOURCE).read_bytes(), parse_float=Decimal)
-    remaining = {(c.grid_id, c.younger_bp, c.older_bp): c for c in cells}
-    for feature in source["features"]:
-        properties = feature["properties"]
-        if (
-            properties.get("dataset_id") != "937075"
-            or properties.get("country") != "Sweden"
-        ):
-            continue
-        key = (
-            str(properties["parent_grid_record_id"]),
-            properties["time_start_bp"],
-            properties["time_end_bp"],
-        )
-        cell = remaining.pop(key, None)
-        shape = feature["geometry"]
-        if cell is None or shape["type"] != "Polygon":
-            raise ValueError(f"Unknown exact source rectangle: {key}")
-        x = Fraction(cell.longitude) - Fraction(1, 2)
-        y = Fraction(cell.latitude) - Fraction(1, 2)
-        expected = [[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]]
-        if shape["coordinates"] != expected:
-            raise ValueError(f"Exact normalized rectangle differs: {key}")
-    if remaining:
-        raise ValueError("An exact normalized source rectangle is missing")
-
-
 def reconcile_published_cells(
-    repository: Path, cells: tuple[CellWindow, ...], *, exact_geometry: bool = False
+    repository: Path, cells: tuple[CellWindow, ...]
 ) -> tuple[SourceCohortDisposition, ...]:
     """Refuse study rows that differ from their exact published parent records."""
-    if exact_geometry:
-        _check_exact_rectangles(repository, cells)
     raw = repository / "data/landclim/raw"
     predecessor = repository / PREDECESSOR_RECEIPT
     inventory = read_landclim_published_inventory(raw, predecessor_receipt=predecessor)
@@ -162,11 +129,6 @@ def reconcile_published_cells(
             or float(row.latitude) != cell.latitude
         ):
             raise ValueError(f"published source location or quality differs: {key}")
-        if exact_geometry and (
-            Fraction(row.mean_longitude_token) != Fraction(cell.longitude)
-            or Fraction(row.mean_latitude_token) != Fraction(cell.latitude)
-        ):
-            raise ValueError(f"Exact published grid centre differs: {key}")
         for estimate in row.estimates:
             if cell.estimates[estimate.variable] != float(
                 estimate.mean

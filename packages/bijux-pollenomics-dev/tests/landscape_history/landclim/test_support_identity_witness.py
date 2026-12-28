@@ -36,6 +36,9 @@ from bijux_pollenomics_dev.landscape_history.landclim.support_geometry import (
 from bijux_pollenomics_dev.landscape_history.landclim.support_geometry_certificate import (
     certified_support,
 )
+from bijux_pollenomics_dev.landscape_history.landclim.support_geometry_source import (
+    reconcile_published_geometry,
+)
 
 
 def _witness(
@@ -247,7 +250,7 @@ def test_compiled_support_signs_on_retained_cells() -> None:
     paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
     before = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths}
     cells = load_cells(root)
-    reconcile_published_cells(root, cells, exact_geometry=True)
+    reconcile_published_geometry(root, cells)
     rows: list[dict[str, object]] = []
     unavailable = 0
     transitions = []
@@ -382,7 +385,7 @@ def test_exact_public_geometry_rejects_rounded_ring_and_same_latitude_owner_swap
         for cell in cells
     )
     with pytest.raises(ValueError, match="values differ"):
-        reconcile_published_cells(root, altered, exact_geometry=True)
+        reconcile_published_geometry(root, altered)
 
     from decimal import Decimal
     import json
@@ -414,7 +417,7 @@ def test_exact_public_geometry_rejects_rounded_ring_and_same_latitude_owner_swap
     )
     assert load_cells(tmp_path) == cells
     with pytest.raises(ValueError, match="Exact normalized rectangle differs"):
-        reconcile_published_cells(tmp_path, cells, exact_geometry=True)
+        reconcile_published_geometry(tmp_path, cells)
 
 
 def test_exact_cancellation_and_half_open_regimes_use_the_retained_grid() -> None:

@@ -131,6 +131,7 @@ def main() -> None:
     from .inputs import SOURCE_PATHS, load_cells
     from .source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
     from .support_geometry_certificate import certificate_pins, certified_support
+    from .support_geometry_source import reconcile_published_geometry
     from .turnover import calculation_pins
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -168,7 +169,10 @@ def main() -> None:
     if hashlib.sha256((root / own).read_bytes()).hexdigest() != digest:
         raise ValueError("Runtime decomposition source differs from repository")
     cells = load_cells(root)
-    reconcile_published_cells(root, cells, exact_geometry=geometry)
+    if geometry:
+        reconcile_published_geometry(root, cells)
+    else:
+        reconcile_published_cells(root, cells)
     transitions: list[dict[str, Any]] = [
         {
             "older_bp": WINDOWS[i + 1],

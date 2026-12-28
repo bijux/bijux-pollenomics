@@ -11,7 +11,7 @@ from typing import Any
 
 from bijux_pollenomics.core.filesystem import read_regular_file
 
-from . import spherical_cells, support_geometry
+from . import spherical_cells, support_geometry, support_geometry_source
 from .inputs import CellWindow
 from .support_geometry import Population, compare, latitude_regimes
 
@@ -30,6 +30,7 @@ def certificate_pins(repository: Path) -> dict[str, str]:
         Path(__file__),
         Path(str(spherical_cells.__file__)),
         Path(str(support_geometry.__file__)),
+        Path(str(support_geometry_source.__file__)),
     )
     owner = (
         repository
