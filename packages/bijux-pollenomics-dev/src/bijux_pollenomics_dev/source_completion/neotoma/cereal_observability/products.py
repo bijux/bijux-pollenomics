@@ -16,6 +16,8 @@ def _svg(title: str, width: int, height: int, description: str) -> ET.Element:
         {
             "xmlns": "http://www.w3.org/2000/svg",
             "viewBox": f"0 0 {width} {height}",
+            "width": str(width),
+            "height": str(height),
             "role": "img",
         },
     )
@@ -262,3 +264,55 @@ def parquet_bytes(rows: list[dict[str, Any]], metadata: dict[str, Any]) -> bytes
     stream = pa.BufferOutputStream()
     pq.write_table(table, stream, compression="zstd")
     return cast(bytes, stream.getvalue().to_pybytes())
+
+
+def private_index(summary: dict[str, Any], metadata: dict[str, Any]) -> bytes:
+    """Keep tall private figures at natural size with accessible count tables."""
+    from html import escape
+
+    sections = []
+    statuses = sorted(STATUSES)
+    for key, label in (
+        ("native", "Native source reporting"),
+        (
+            "source_augmented",
+            "Source reporting with independently recovered original cells",
+        ),
+    ):
+        header = "".join(
+            f"<th scope='col'>{escape(status.replace('_', ' '))}</th>"
+            for status in statuses
+        )
+        rows = "".join(
+            "<tr><th scope='row'>"
+            + escape(site["site_id"])
+            + "</th>"
+            + "".join(f"<td>{site[key][status]}</td>" for status in statuses)
+            + "</tr>"
+            for site in summary["site_totals"]
+        )
+        sections.append(
+            f"<section><h2>{escape(label)}</h2><div class='viewport' tabindex='0' role='region' aria-label='{escape(label)} count table'><table><caption>Sample-by-concept query slots, not grains or identified cereals</caption><thead><tr><th scope='col'>Registered source site</th>{header}</tr></thead><tbody>{rows}</tbody></table></div></section>"
+        )
+    text = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private source reporting observability</title><style>body{font:16px/1.5 sans-serif;max-width:1600px;margin:auto;padding:1rem}.viewport{overflow:auto;max-height:80vh;border:1px solid #666;margin:1rem 0}.viewport:focus{outline:3px solid #155e75}.viewport img{display:block;max-width:none}table{border-collapse:collapse;min-width:1300px}th,td{padding:.5rem;border:1px solid #aaa;text-align:right;white-space:nowrap}th:first-child{text-align:left}caption{text-align:left;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>Private source reporting observability</h1><p>Source reporting and disputed identification are separate. A recorded zero is not ecological absence; a sparse nonreport is unknown. Window totals retain alternative models and unassigned samples rather than inventing calendar membership.</p><p>These files do not authorize public raw-data export. Original table: Thomas Giesecke, European Pollen Database and PANGAEA, CC-BY-NC-3.0, named local noncommercial review. No approved cereal taxonomy, cultivation decision or calendar model is claimed.</p><h2>Status raster</h2><p>Natural-size figure; scroll or use the keyboard in the named region. Filled disk: reported positive; hollow circle: recorded zero; cross: unknown or unavailable. Counts are query slots.</p><div class="viewport" role="region" aria-label="Natural-size status raster" tabindex="0"><img src="status-raster.svg" alt="Source-augmented reporting status counts; the two tables below provide exact native and source-augmented totals"></div><h2>Effort controls</h2><p>Numerical curves are synthetic independent-binomial assumptions only. Actual independent effort and complete reporting protocols are unavailable; actual probabilities are null rather than zero.</p><div class="viewport" role="region" aria-label="Synthetic effort curves" tabindex="0"><img src="effort-curves.svg" alt="Synthetic independent-trial curves for three assumed proportions"></div>"""
+    links = "".join(
+        f"<li><a href='{name}'>{name}</a></li>"
+        for name in (
+            "cereal-observability.parquet",
+            "detection-effort.csv",
+            "status-totals.json",
+            "recovery-priority.json",
+            "persistence.json",
+            "source-review.json",
+            "effort-controls.json",
+        )
+    )
+    text += (
+        "".join(sections)
+        + "<h2>Private evidence and provenance</h2><ul>"
+        + links
+        + "</ul><p>Authenticate the bundle with the independently supplied manifest SHA256 before using its reader. A valid issued hash is not a fresh permission or scientific approval.</p><pre>"
+        + escape(json.dumps(metadata, ensure_ascii=False, sort_keys=True, indent=2))
+        + "</pre></html>"
+    )
+    return text.encode()

@@ -39,6 +39,8 @@ def test_zero_and_unknown_have_different_actual_svg_marks() -> None:
     root = ET.fromstring(
         status_raster(summarize(inventory, {}), {"scope": "synthetic"})
     )
+    assert root.attrib["width"] == "1520"
+    assert int(root.attrib["height"]) == 228
     ns = {"s": "http://www.w3.org/2000/svg"}
     zero = root.find("s:g[@data-reporting-status='recorded_zero']", ns)
     unknown = root.find("s:g[@data-reporting-status='unreported']", ns)
