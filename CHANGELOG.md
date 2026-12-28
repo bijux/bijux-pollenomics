@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2425](https://github.com/bijux/bijux-pollenomics/pull/2425) — Reconcile Nordic transfer decisions and sealed outcomes
+
+- Reconcile Nordic transfer decisions and sealed outcomes under [#1555](https://github.com/bijux/bijux-pollenomics/issues/1555).
+- Validate candidate rankings and native target ownership before scoring.
+- Preserve historical forecast and score products and publish only after complete validation.
+
 ### [#2424](https://github.com/bijux/bijux-pollenomics/pull/2424) — Certify scoped Swedish cereal window witnesses
 
 - Certify paired literal cereal observations for declared Swedish source windows under [#2330](https://github.com/bijux/bijux-pollenomics/issues/2330).
