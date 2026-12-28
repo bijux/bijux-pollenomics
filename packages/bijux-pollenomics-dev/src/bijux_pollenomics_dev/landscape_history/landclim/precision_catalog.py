@@ -63,6 +63,7 @@ EVIDENCE_INDEX = {
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "source ancestry and independent-validation boundary evidence",
     "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "conditional counting-protocol evidence",
+    "reports/science/pollen-reconstruction/swedish-ppe-reference-conversion/README.md": "within-profile reference covariance and historical printed correspondence without regional eligibility",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "chronology source-gap and conditional recovery evidence",
 }
 OBSERVED_PROFILE = (

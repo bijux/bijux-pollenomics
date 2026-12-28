@@ -19,6 +19,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Source-qualified regional operator comparison](../pollen-reconstruction/swedish-regional-comparison/README.md), with independent arithmetic and physical limitations.
 - [Swedish repeat-dataset source review](../../../docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md), including source identities and unresolved physical overlap.
 - [Swedish pollen counting protocols and controlled detection](../pollen-reconstruction/swedish-counting-protocol/README.md), with private source dispositions and explicit stopping-rule assumptions.
+- [Swedish productivity reference conversion](../pollen-reconstruction/swedish-ppe-reference-conversion/README.md), with conditional Bussjösjön covariance and two historical printed correspondences.
 - [Swedish chronology evidence recovery](../../../docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md), with the private sample-loss waterfall, source-age routes and conditional recovery bounds; preliminary screening is distinct from LRA admission.
 - [Swedish source-register account](../../../docs/report/source-relations/neotoma/swedish-source-register/README.md), with a bounded registered frame and unresolved physical identities.
 - [Swedish source-use decisions](../../../docs/report/source-relations/neotoma/swedish-source-use/README.md), separating private source authority from public-release permission and scientific admission.
