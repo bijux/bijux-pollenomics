@@ -2,6 +2,22 @@
 
 The [row ledger](overlap.csv) binds 79 unique Rootsi metadata candidates to 79 of the 223 normalized LandClim II site features. It uses the five byte-identical derived candidate files retained in `data/landclim/review/rootsi-candidate-inputs/`, the published LandClim II site metadata workbook and receipt, and the normalized site consumer. [report.json](report.json) records their exact input hashes, denominators, the matching profile, and the dependency boundary. Regenerate with `python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_overlap --repository . --output <absent-repository-directory>` using the repository's development package environment. The replay requires the tracked review copy and its fixed manifest and file hashes. The private typed workbooks are not part of this copy.
 
+The replay verifies the historical raw receipt at
+`data/landclim/provenance/landclim-raw-predecessor.json` against the current
+raw directory and its successor receipt. The predecessor pins the metadata
+workbook and the full historical raw inventory. Both report products retain
+their original bytes. The JSON input ledger records the receipt's former path
+and the original whole normalized site file. The replay verifies all 223
+LandClim II rows consumed by the producer against their historical projection.
+Changes to unrelated source rows can therefore coexist with the historical
+overlap.
+
+The retained candidate and requirement ledgers cover all 1,128 published
+metadata rows, including 1,049 with no eligible Rootsi match and one
+country-rejected candidate within that group. The separate Rootsi crosswalk
+records the two unmatched metadata rows, ABO and LIND. Each refusal retains
+its source row and reason.
+
 For the opt-in original-input replay, set `BIJUX_LANDCLIM_SOURCE_ROOT` to the
 qualified external LandClim source store. Its `rootsi-input-closure/metadata.xlsx`
 has SHA-256 `08c928407aa1c70c38be8a310a1d9d5e6215434a96ee7fbbd3ba849184e9ee47`;
@@ -159,7 +175,7 @@ Author/source lineage, transformations and distinct modeled products; chronology
 
 **Unsupported claim.** Metadata overlap and complete workbook custody do not authenticate historical selected cells, grid/window contribution, scientific count semantics or rights.
 
-**Actual verification performed.** Read overlap report/CSV and source-store identities, distinguishing retained 5,170 mechanical row candidates from later source-qualified denominator review; no workbook rescan.
+**Actual verification performed.** Replayed the overlap against the verified raw predecessor and successor closure, all 1,128 published workbook records, five retained candidate files and 223 unchanged LandClim II site rows. Both governed products matched byte for byte. The replay did not reopen the private typed workbooks or rerun the ecological analysis.
 
 **Remaining input or review.** Historical input revision, core/chronology/taxon/count support, per-sequence rights and contributor mapping remain unresolved.
 

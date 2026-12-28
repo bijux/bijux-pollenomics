@@ -1,13 +1,10 @@
 """Partial count correspondence cannot become independent or equivalent evidence."""
 
-from copy import deepcopy
-import csv
 from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
 import sys
-from typing import Any
 
 import pytest
 
@@ -263,51 +260,12 @@ def test_rebound_report_cannot_promote_native_scope(
 
 
 def test_opt_in_adds_one_csv_without_changing_existing_reports(
-    reports: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
-    """Exercise the existing owner with controlled metadata and witness inputs."""
-    root = reports
-    metadata = root / overlap.RAW_METADATA
-    metadata.parent.mkdir(parents=True)
-    metadata.write_bytes(b"controlled publication metadata")
-    receipt = root / overlap.SOURCE_RECEIPT
-    receipt.write_text(
-        json.dumps(
-            {
-                "datasets": [
-                    {
-                        "dataset_id": "937075",
-                        "doi": overlap.DOI,
-                        "files": [metadata.name],
-                    }
-                ]
-            }
-        )
-    )
-    candidate = root / overlap.ROOTSI
-    candidate.mkdir(parents=True)
-    for name in overlap.EXPECTED_CANDIDATE_SHA256:
-        (candidate / name).write_text(
-            "{}\n" if name.endswith((".json", ".jsonl")) else "column\n"
-        )
-    sites = root / overlap.SITES
-    sites.parent.mkdir(parents=True)
-    sites.write_text("column\n")
-    manifest: dict[str, Any] = {
-        "sources": {
-            "publication_inventory": {
-                "workbook_sha256": hashlib.sha256(metadata.read_bytes()).hexdigest(),
-                "receipt_sha256": hashlib.sha256(receipt.read_bytes()).hexdigest(),
-            }
-        },
-        "output_contract": {"matching_profile": "controlled metadata"},
-    }
-    monkeypatch.setattr(
-        overlap, "verify_candidate_inputs", lambda _: deepcopy(manifest)
-    )
-    monkeypatch.setattr(overlap, "reconcile", lambda *_: candidates())
-    old = root / "artifacts/original"
-    extra = root / "artifacts/dependence"
+    """Replay the actual source and witness owners without private workbooks."""
+    root = Path(__file__).resolve().parents[5]
+    old = tmp_path / "overlap"
+    extra = tmp_path / "dependence"
     overlap.build(root, old)
     overlap.build(root, extra, neotoma_dependence=True)
     for name in ("overlap.csv", "report.json"):
@@ -317,13 +275,8 @@ def test_opt_in_adds_one_csv_without_changing_existing_reports(
         "report.json",
         "neotoma-dependence.csv",
     }
-    with (extra / "neotoma-dependence.csv").open(newline="") as handle:
-        result = list(csv.DictReader(handle))
-    assert (
-        len(result) == 79
-        and sum(bool(row["neotoma_dataset_id"]) for row in result) == 5
-    )
-    assert (extra / "neotoma-dependence.csv").stat().st_size < 1024**2
+    retained = root / "reports/science/source-lineage/rootsi-neotoma-dependence.csv"
+    assert (extra / "neotoma-dependence.csv").read_bytes() == retained.read_bytes()
 
 
 def test_cli_passes_only_explicit_dependence_option(
