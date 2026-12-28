@@ -5,7 +5,6 @@ from __future__ import annotations
 from fractions import Fraction
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import subprocess
@@ -15,6 +14,7 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions import (
+    read_contributions,
     summarize_age_membership,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.source_reading import (
@@ -22,6 +22,10 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilo
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.taxa.native import (
     audit_native_window,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.window_checks import (
+    check_marginal_windows,
+    marginal_request,
 )
 
 _SOURCE = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads/part-005.json")
@@ -44,56 +48,11 @@ def _check(executable: Path, request: dict[str, object]) -> bool:
     return result.returncode == 0
 
 
-def _classify(executable: Path, requests: list[dict[str, object]]) -> tuple[bool, ...]:
-    if not requests or len(requests) > 256:
-        raise ValueError("Marginal batch is empty or too large")
-    result = subprocess.run(
-        [str(executable)],
-        input=json.dumps(requests).encode(),
-        capture_output=True,
-        timeout=15,
-        check=False,
-    )
-
-    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
-        result: dict[str, object] = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("Duplicate marginal verdict field")
-            result[key] = value
-        return result
-
-    try:
-        receipt = json.loads(result.stdout, object_pairs_hook=unique)
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise ValueError("Invalid marginal verdict receipt") from error
-    if (
-        result.returncode != 0
-        or type(receipt) is not dict
-        or set(receipt) != {"kind", "verdicts"}
-        or receipt["kind"] != "marginal-window-verdicts"
-        or type(receipt["verdicts"]) is not list
-        or len(receipt["verdicts"]) != len(requests)
-        or any(type(v) is not bool for v in receipt["verdicts"])
-    ):
-        raise ValueError("Marginal verdict receipt differs")
-    return tuple(receipt["verdicts"])
+def _request(young: int | float, old: int | float, overlap: bool) -> dict[str, Any]:
+    return marginal_request(Fraction(young), Fraction(old), (2700, 3200), overlap)
 
 
-def _request(young: int | float, old: int | float, overlap: bool) -> dict[str, object]:
-    a, b = Fraction(young), Fraction(old)
-    denominator = math.lcm(a.denominator, b.denominator)
-    return {
-        "young": a.numerator * (denominator // a.denominator),
-        "old": b.numerator * (denominator // b.denominator),
-        "denominator": denominator,
-        "lower": 2700,
-        "upper": 3200,
-        "overlap": overlap,
-    }
-
-
-def test_krag_native_marginal_membership_shadow() -> None:
+def test_krag_native_marginal_membership() -> None:
     selected_checker = os.environ.get("BIJUX_LRA_MARGINAL_CHECKER")
     if selected_checker is None:
         pytest.skip("Compiled Lean marginal checker was not selected")
@@ -111,6 +70,14 @@ def test_krag_native_marginal_membership_shadow() -> None:
         chronology_id=13366,
         window=(2700, 3200),
     )
+    checked = read_contributions(
+        Path.cwd(),
+        sites=("KRAG",),
+        include_krageholm_chronology=True,
+        krageholm_marginal_checker=executable,
+    )["sites"]["KRAG"]["chronology_membership"]
+    assert checked["exact_checks"]["marginal_owner_decisions"] == 96
+    assert len({row["analysis_unit_id"] for row in checked["owners"]}) == 96
     membership = summarize_age_membership(audit)
     if (
         len(samples),
@@ -121,6 +88,10 @@ def test_krag_native_marginal_membership_shadow() -> None:
     ) != (96, 4, 12, 84, 0):
         pytest.fail("KRAG source roster or membership counts differ")
     source = {row["sampleid"]: row for row in samples}
+    assert {row["sample_id"]: row["marginal_status"] for row in checked["owners"]} == {
+        row["sample_id"]: row["marginal_status"]
+        for row in membership["sample_dispositions"]
+    }
     dispositions = {
         row["sample_id"]: row["marginal_status"]
         for row in membership["sample_dispositions"]
@@ -160,7 +131,7 @@ def test_krag_native_marginal_membership_shadow() -> None:
     ):
         requests.append(request)
         expected.append(False)
-    assert _classify(executable, requests) == tuple(expected)
+    assert check_marginal_windows(executable, requests) == tuple(expected)
     assert _check(executable, requests[0])
     assert not _check(executable, requests[1])
     for invalid in ([], [requests[0]] * 257, [requests[0], {"young": 1}]):
@@ -191,11 +162,11 @@ def test_marginal_batch_refuses_ambiguous_receipts(
     monkeypatch.setattr(
         subprocess,
         "run",
-        lambda *_a, **_kw: SimpleNamespace(returncode=0, stdout=receipt),
+        lambda *_a, **_kw: SimpleNamespace(returncode=0, stdout=receipt, stderr=b""),
     )
     with pytest.raises(ValueError, match="[Mm]arginal|Duplicate"):
-        _classify(Path("checker"), [{}, {}])
+        check_marginal_windows(Path("checker"), [{}, {}])
     with pytest.raises(ValueError, match="batch"):
-        _classify(Path("checker"), [])
+        check_marginal_windows(Path("checker"), [])
     with pytest.raises(ValueError, match="batch"):
-        _classify(Path("checker"), [{}] * 257)
+        check_marginal_windows(Path("checker"), [{}] * 257)

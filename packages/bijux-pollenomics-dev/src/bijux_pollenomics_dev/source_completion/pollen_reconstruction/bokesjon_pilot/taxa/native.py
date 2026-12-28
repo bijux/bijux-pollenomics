@@ -40,6 +40,31 @@ def _pollen(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def literal_pollen_denominator(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Account for reported native rows before any taxon or model admission."""
+    pollen = _pollen(rows)
+    ids = Counter(row.get("taxonid") for row in pollen)
+    labels = Counter(row.get("variablename") for row in pollen)
+    valid = [
+        row
+        for row in pollen
+        if _metadata(row)
+        and _integer(row.get("value"))
+        and ids[row["taxonid"]] == labels[row["variablename"]] == 1
+    ]
+    known = sum(row["value"] for row in valid)
+    complete = bool(pollen) and len(valid) == len(pollen)
+    return {
+        "pollen_row_count": len(pollen),
+        "non_pollen_row_count": len(rows) - len(pollen),
+        "known_valid_reported_pollen_N": known,
+        "pollen_N": known if complete else None,
+        "pollen_denominator_status": "complete_literal_reported_rows"
+        if complete
+        else "refused_invalid_or_duplicate_pollen_rows",
+    }
+
+
 def audit_native_window(
     raw: dict[str, Any],
     *,
@@ -212,31 +237,12 @@ def audit_native_window(
         )
     sample_rows = []
     for sample in selected:
-        pollen = _pollen(sample["datum"])
-        ids = Counter(r.get("taxonid") for r in pollen)
-        labels = Counter(r.get("variablename") for r in pollen)
-        valid_pollen_rows = [
-            _metadata(r)
-            and _integer(r.get("value"))
-            and ids[r["taxonid"]] == labels[r["variablename"]] == 1
-            for r in pollen
-        ]
-        known = sum(
-            r["value"] for r, ok in zip(pollen, valid_pollen_rows, strict=True) if ok
-        )
-        complete = bool(pollen) and all(valid_pollen_rows)
         sample_rows.append(
             {
                 "sample_id": sample["sampleid"],
                 "depth": sample.get("depth"),
                 "native_ages": sample["ages"],
-                "pollen_row_count": len(pollen),
-                "non_pollen_row_count": len(sample["datum"]) - len(pollen),
-                "known_valid_reported_pollen_N": known,
-                "pollen_N": known if complete else None,
-                "pollen_denominator_status": "complete_literal_reported_rows"
-                if complete
-                else "refused_invalid_or_duplicate_pollen_rows",
+                **literal_pollen_denominator(sample["datum"]),
             }
         )
     complete = (

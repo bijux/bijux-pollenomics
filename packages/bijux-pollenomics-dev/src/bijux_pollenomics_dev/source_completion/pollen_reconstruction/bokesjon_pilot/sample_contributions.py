@@ -289,6 +289,9 @@ def read_contributions(
     include_panel_composition: bool = False,
     point_age_checker: Path | None = None,
     sampled_order_checker: Path | None = None,
+    include_krageholm_chronology: bool = False,
+    krageholm_point_checker: Path | None = None,
+    krageholm_marginal_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Use the native-window audit on the explicitly selected source parts."""
     if (
@@ -303,6 +306,12 @@ def read_contributions(
         raise ValueError("Point age checker requires the BOKE source only")
     if sampled_order_checker is not None and not include_sampled_age_depth:
         raise ValueError("Sampled order checker requires the sampled age/depth account")
+    if include_krageholm_chronology and "KRAG" not in sites:
+        raise ValueError("KRAG chronology account requires the KRAG source")
+    if (
+        krageholm_point_checker or krageholm_marginal_checker
+    ) and not include_krageholm_chronology:
+        raise ValueError("KRAG checkers require the KRAG chronology account")
     protocol_raw = (repository / PROTOCOL).read_bytes()
     if hashlib.sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256:
         raise ValueError("BOKE/KRAG pilot protocol identity differs")
@@ -339,6 +348,48 @@ def read_contributions(
                 raise ValueError("Bokesjon source changed during point check")
             if (repository / PROTOCOL).read_bytes() != protocol_raw:
                 raise ValueError("Bokesjon protocol changed during point check")
+        chronology_account = None
+        contribution_refusal = None
+        if name == "KRAG" and include_krageholm_chronology:
+            from .chronology_membership import (
+                reconcile_krageholm_chronology,
+                reconcile_krageholm_model_panel,
+            )
+
+            chronology_account = reconcile_krageholm_chronology(
+                json.loads(raw, parse_float=Decimal),
+                expected,
+                WINDOW,
+                point_checker=krageholm_point_checker,
+                marginal_checker=krageholm_marginal_checker,
+            )
+            rows = chronology_account["owners"]
+            refused = {r["sample_id"] for r in rows if r["point_status"] == "refused"}
+            selected = [r for r in rows if r["point_status"] == "selected"]
+            if [r["sample_id"] for r in rows] != [
+                r["sample_id"] for r in native["age_accounting"]
+            ] or [r["sample_id"] for r in selected] != [
+                owner for owner in native["selected_sample_ids"] if owner not in refused
+            ]:
+                raise ValueError(
+                    "KRAG exact chronology and native pollen owners differ"
+                )
+            if refused or native["unassignable_age_sample_ids"]:
+                contribution_refusal = "unavailable_unassignable_ages"
+            elif any(r["pollen_N"] is None for r in selected):
+                contribution_refusal = "unavailable_invalid_pollen_denominator"
+            chronology_account["conditional_model_panel"] = (
+                None
+                if contribution_refusal
+                else reconcile_krageholm_model_panel(repository, decoded, rows, WINDOW)
+            )
+            if (krageholm_point_checker or krageholm_marginal_checker) and (
+                _pinned_bytes(repository / source, size, digest) != raw
+                or (repository / PROTOCOL).read_bytes() != protocol_raw
+            ):
+                raise ValueError(
+                    "KRAG source or protocol changed during the chronology check"
+                )
         curve = None
         if include_sampled_age_depth:
             from .sampled_age_depth import summarize
@@ -367,23 +418,26 @@ def read_contributions(
                         "Bokesjon protocol changed during sampled order check"
                     )
         del raw
-        unavailable = (include_age_membership or include_sampled_age_depth) and bool(
-            native["unassignable_age_sample_ids"]
-        )
+        if (include_age_membership or include_sampled_age_depth) and native[
+            "unassignable_age_sample_ids"
+        ]:
+            contribution_refusal = "unavailable_unassignable_ages"
         entries[name] = {
             "source": source.as_posix(),
             "sha256": digest,
             "dataset_id": dataset,
             "chronology_id": chronology,
             **(
-                {"source_contribution_status": "unavailable_unassignable_ages"}
-                if unavailable
+                {"source_contribution_status": contribution_refusal}
+                if contribution_refusal
                 else summarize_contributions(native)
             ),
         }
-        if (include_exact_shares or include_panel_composition) and not unavailable:
+        if (
+            include_exact_shares or include_panel_composition
+        ) and not contribution_refusal:
             entries[name]["exact_shares"] = _exact_shares(entries[name])
-        if include_panel_composition and not unavailable:
+        if include_panel_composition and not contribution_refusal:
             entries[name]["exact_panel_composition"] = _exact_panel_composition(
                 entries[name]
             )
@@ -391,6 +445,8 @@ def read_contributions(
             entries[name]["age_membership"] = summarize_age_membership(native)
         if curve is not None:
             entries[name]["sampled_age_depth"] = curve
+        if chronology_account is not None:
+            entries[name]["chronology_membership"] = chronology_account
     return {
         "schema_version": "bokesjon-native-sample-contributions.v1",
         "window_cal_bp_half_open": list(WINDOW),
@@ -768,12 +824,19 @@ def main() -> None:
     group.add_argument("--sedge-review", action="store_true")
     group.add_argument("--age-membership", action="store_true")
     group.add_argument("--sampled-age-depth", action="store_true")
+    group.add_argument("--krageholm-chronology", action="store_true")
+    parser.add_argument("--krageholm-point-checker", type=Path)
+    parser.add_argument("--krageholm-marginal-checker", type=Path)
     group.add_argument("--algal-review", action="store_true")
     group.add_argument("--exact-shares", action="store_true")
     group.add_argument("--verify-exact-shares", type=Path)
     group.add_argument("--panel-composition", action="store_true")
     group.add_argument("--verify-panel-composition", type=Path)
     args = parser.parse_args()
+    if (
+        args.krageholm_point_checker or args.krageholm_marginal_checker
+    ) and not args.krageholm_chronology:
+        parser.error("KRAG checkers require --krageholm-chronology")
     submitted = args.verify_panel_composition or args.verify_exact_shares
     if submitted is not None:
         with submitted.open("rb") as stream:
@@ -800,11 +863,18 @@ def main() -> None:
         if args.algal_review
         else read_contributions(
             args.repository,
-            sites=("BOKE",) if args.sampled_age_depth else ("BOKE", "KRAG"),
+            sites=("BOKE",)
+            if args.sampled_age_depth
+            else ("KRAG",)
+            if args.krageholm_chronology
+            else ("BOKE", "KRAG"),
             include_age_membership=args.age_membership,
             include_sampled_age_depth=args.sampled_age_depth,
             include_exact_shares=args.exact_shares,
             include_panel_composition=args.panel_composition,
+            include_krageholm_chronology=args.krageholm_chronology,
+            krageholm_point_checker=args.krageholm_point_checker,
+            krageholm_marginal_checker=args.krageholm_marginal_checker,
         )
     )
     print(json.dumps(result, indent=2, allow_nan=False))

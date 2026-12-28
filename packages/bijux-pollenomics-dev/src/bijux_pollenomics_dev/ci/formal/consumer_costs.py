@@ -30,7 +30,7 @@ CONSUMER_COST_HINTS = MappingProxyType(
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py::test_ancient_panel_refuses_wrong_fraxinus_count": 33,
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py::test_bokesjon_ancient_three_taxon_panel_and_reader": 50,
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_age_membership.py::test_bokesjon_native_point_membership_shadow": 80,
-        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py::test_krag_native_marginal_membership_shadow": 129,
+        "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_marginal_membership.py::test_krag_native_marginal_membership": 129,
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_owner_resampling.py::test_source_owner_resampling_account": 86,
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py::test_changed_source_during_grain_calculation_refuses_completion": 45,
         "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_grain_resampling.py::test_retained_bokesjon_grain_law_is_opt_in": 47,
