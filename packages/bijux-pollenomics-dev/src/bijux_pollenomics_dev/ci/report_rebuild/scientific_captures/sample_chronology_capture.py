@@ -38,10 +38,6 @@ from .source_roles.atlas_relation_context import (
     CHRONOLOGY_ATLAS_RELATION_CONTEXT_SOURCES,
     validated_atlas_relation_context_source,
 )
-from .source_roles.atlas_release_diagnostics import (
-    RELEASE_DIAGNOSTIC_SOURCES,
-    validated_atlas_release_diagnostic_source,
-)
 from .source_roles.atlas_runtime_transport import (
     ATLAS_RUNTIME_TRANSPORT_SOURCES,
     validated_atlas_runtime_transport_source,
@@ -57,6 +53,10 @@ from .source_roles.neotoma_country_json import (
 from .source_roles.propagation_qualification import (
     PROPAGATION_QUALIFICATION_SOURCE,
     validated_propagation_qualification_source,
+)
+from .source_roles.release_diagnostics import (
+    RELEASE_DIAGNOSTIC_SOURCES,
+    validated_release_diagnostic_source,
 )
 from .source_roles.sample_age_context import (
     SAMPLE_AGE_CONTEXT_SOURCES,
@@ -492,10 +492,10 @@ def _validate_current_source(
                 or (
                     source_buffer is not None
                     and name in RELEASE_DIAGNOSTIC_SOURCES
-                    and validated_atlas_release_diagnostic_source(
+                    and validated_release_diagnostic_source(
                         repository, name, logical, source_buffer
                     ).get("classification")
-                    == "atlas_release_diagnostic_historical_transport"
+                    == "release_diagnostic_historical_transport"
                 )
                 or (
                     source_buffer is not None

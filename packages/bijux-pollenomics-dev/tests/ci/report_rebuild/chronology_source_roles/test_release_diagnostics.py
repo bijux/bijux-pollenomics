@@ -1,7 +1,8 @@
-"""Authenticate the historical atlas source and current release diagnostic separately."""
+"""Authenticate retained atlas and optimizer sources separately from release diagnostics."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -18,61 +19,96 @@ from bijux_pollenomics_dev.ci.report_rebuild.retained_source.index import (
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures import (
     sample_chronology_capture as capture,
 )
-from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles.atlas_release_diagnostics import (
+from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_correspondence import (
+    validated_current_scientific_source,
+)
+from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles.release_diagnostics import (
     RELEASE_DIAGNOSTIC_SOURCES,
-    validated_atlas_release_diagnostic_source,
+    validated_release_diagnostic_source,
 )
 
 pytestmark = pytest.mark.generated_artifacts
+_OPTIMIZER = "data/method-certification/author-optimizer-diagnostic-source-capture"
 
 
-@pytest.fixture(scope="module")
-def actual_packet() -> tuple[Path, dict[str, Any], SourceCapsule]:
-    """Open the real retained atlas capsule without executing its source."""
+@pytest.fixture(scope="module", params=("atlas", "optimizer"))
+def actual_packet(
+    request: pytest.FixtureRequest,
+) -> tuple[Path, dict[str, Any], SourceCapsule, bool]:
+    """Open a real retained capsule without executing captured source."""
     root = next(
         parent
         for parent in Path(__file__).resolve().parents
         if (parent / "configs/ci/source-retention/index.json").is_file()
     )
     if not (root / ".git").is_dir():
-        pytest.skip("The retained atlas capsule requires a physical Git clone")
-    path = root / capture.CURRENT_CAPTURE_PATH
+        pytest.skip("Retained member validation requires a physical Git clone")
+    atlas = request.param == "atlas"
+    path = root / (
+        capture.CURRENT_CAPTURE_PATH if atlas else f"{_OPTIMIZER}/capture.json"
+    )
     packet = capture.read_object(path)
     capsule = validated_descriptor(
         root,
         path.parent.relative_to(root).as_posix(),
-        normalize_members(packet["files"]),
+        normalize_members(packet["files" if atlas else "members"]),
     )
-    return root, packet, capsule
+    return root, packet, capsule, atlas
 
 
 @pytest.mark.parametrize("name", sorted(RELEASE_DIAGNOSTIC_SOURCES))
-def test_real_members_preserve_historical_transport_and_refuse_changed_current_bytes(
-    actual_packet: tuple[Path, dict[str, Any], SourceCapsule],
+def test_real_diagnostic_members_refuse_changed_current_source_or_unrelated_packet(
+    actual_packet: tuple[Path, dict[str, Any], SourceCapsule, bool],
     monkeypatch: pytest.MonkeyPatch,
     name: str,
 ) -> None:
-    root, packet, capsule = actual_packet
-    logical = packet["source_members"][name]
-    original = capsule.read_source(logical)
-    expected = packet["source_footprint"][name]
+    root, packet, capsule, atlas = actual_packet
+    if atlas:
+        logical = packet["source_members"][name]
+        original = capsule.read_source(logical)
+        historical = {
+            "path": name,
+            "sha256": packet["source_footprint"][name],
+            "bytes": len(original),
+        }
+    else:
+        logical = f"executions/optimizer-diagnostics/first-party-inputs/{name}"
+        historical = next(
+            row
+            for row in packet["current_scientific_source_projection"]
+            if row["path"] == name
+        )
+        original = capsule.read_source(logical)
 
     def verify() -> None:
-        capture._validate_current_source(
-            root,
-            name,
-            logical,
-            original,
-            expected,
-            capsule.detached,
-            source_buffer=capsule,
-        )
+        if atlas:
+            capture._validate_current_source(
+                root,
+                name,
+                logical,
+                original,
+                historical["sha256"],
+                capsule.detached,
+                source_buffer=capsule,
+            )
+        else:
+            assert (
+                validated_current_scientific_source(root, historical, logical, capsule)
+                is not None
+            )
 
     verify()
-    role = validated_atlas_release_diagnostic_source(root, name, logical, capsule)
+    role = validated_release_diagnostic_source(root, name, logical, capsule)
     assert role["current_execution_claimed"] is False
     assert role["historical_callable_execution_claimed"] is False
     assert role["numerical_equivalence_claimed"] is False
+    with pytest.raises(
+        ReportRebuildError,
+        match="Unlisted release diagnostic source or retained packet",
+    ):
+        validated_release_diagnostic_source(
+            root, name, logical, replace(capsule, prefix="data/unrelated")
+        )
 
     read_bytes = Path.read_bytes
 
@@ -84,6 +120,6 @@ def test_real_members_preserve_historical_transport_and_refuse_changed_current_b
 
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(
-        ReportRebuildError, match="Current atlas release diagnostic bytes differ"
+        ReportRebuildError, match="Current release diagnostic bytes differ"
     ):
         verify()

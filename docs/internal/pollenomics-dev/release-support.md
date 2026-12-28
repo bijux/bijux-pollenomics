@@ -103,17 +103,17 @@ support, refusal, unavailable and invalid outcomes. Its average summarizes
 those dimensions. The final-release refusal includes a standing publication
 hold and the review needed to lift it for a particular claim and release.
 
-`bijux-pollenomics adna-release-readiness --species dog --json` checks species
+`bijux-pollenomics adna-release-readiness --species "Canis lupus familiaris" --json` checks species
 components and exercises synthetic atlas and ranking contracts. A failed
 component exits with status 1. The diagnostic leaves publication evidence
 unassessed, including when its component checks pass.
 
-The retained atlas chronology capture authenticates six named release
-assessment files as two separate byte identities. The historical source
-comes from the declared retained Git revision. The current source is checked
-against its reviewed bytes. Reading the stored atlas products makes no
-claim about which release functions the historical run called or how the
-current source would reproduce its calculations.
+The retained atlas chronology and author optimizer diagnostic captures
+preserve six named release assessment files with distinct historical and
+current byte identities. The historical source comes from each declared
+retained Git revision. The current source is checked against its reviewed
+bytes. Reading these products provides no current execution or numerical
+reproduction evidence.
 
 If a refusal still blocks final language, neither README polish nor a passing
 package build closes it. Strengthen the governing evidence or retain the

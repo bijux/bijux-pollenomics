@@ -1,4 +1,4 @@
-"""Keep the fixed atlas chronology packet distinct from current release diagnostics."""
+"""Keep retained atlas and optimizer sources distinct from current release diagnostics."""
 
 from __future__ import annotations
 
@@ -10,10 +10,21 @@ from ...ownership import _regular_confined_file
 from ...retained_source import SourceCapsule
 
 _ROOT = "packages/bijux-pollenomics/src/bijux_pollenomics/"
-_CAPTURE_PREFIX = "data/atlas/sample-chronology-source-view-capture"
-_CAPTURE_SHA256 = "2491a59a0d5cde5dffd05397c4a7dcc95ab98ba922019863e5ea2662681dba62"
-_HISTORICAL_EPOCH = "63fe7e57c597d6a0a0b8b80befa8331950b231cd"
-_RETAINED_REVISION = "1286cd6b74e3cbe87a2cc94851a11cc8f941375c"
+_CAPTURE_CONTEXTS = {
+    "data/atlas/sample-chronology-source-view-capture": (
+        "2491a59a0d5cde5dffd05397c4a7dcc95ab98ba922019863e5ea2662681dba62",
+        "source/",
+        "63fe7e57c597d6a0a0b8b80befa8331950b231cd",
+        "1286cd6b74e3cbe87a2cc94851a11cc8f941375c",
+    ),
+    "data/method-certification/author-optimizer-diagnostic-source-capture": (
+        "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
+        "executions/optimizer-diagnostics/first-party-inputs/",
+        "f5ab77edcd3affee65723074d21b83161b4bf542",
+        "f5ab77edcd3affee65723074d21b83161b4bf542",
+    ),
+}
+RELEASE_DIAGNOSTIC_CAPSULES = frozenset(_CAPTURE_CONTEXTS)
 _SOURCE_PAIRS: dict[str, tuple[int, str, int, str]] = {
     _ROOT + "governance/release_readiness.py": (
         13183,
@@ -55,13 +66,17 @@ _SOURCE_PAIRS: dict[str, tuple[int, str, int, str]] = {
 RELEASE_DIAGNOSTIC_SOURCES = frozenset(_SOURCE_PAIRS)
 
 
-def validated_atlas_release_diagnostic_source(
+def validated_release_diagnostic_source(
     repository: Path, name: str, logical: str, source_buffer: SourceCapsule
 ) -> JsonObject:
     """Authenticate the two byte identities without extending historical execution."""
     pair = _SOURCE_PAIRS.get(name)
-    if pair is None:
-        raise ReportRebuildError("Unlisted atlas release diagnostic source")
+    context = _CAPTURE_CONTEXTS.get(source_buffer.prefix)
+    if pair is None or context is None:
+        raise ReportRebuildError(
+            "Unlisted release diagnostic source or retained packet"
+        )
+    capture_sha256, member_prefix, historical_epoch, retained_revision = context
     original_count, original_sha, current_count, current_sha = pair
     original_identity = {"bytes": original_count, "sha256": original_sha}
     capsule = source_buffer.descriptor
@@ -74,35 +89,34 @@ def validated_atlas_release_diagnostic_source(
     if (
         repository != repository.resolve()
         or source_buffer.repository != repository
-        or source_buffer.prefix != _CAPTURE_PREFIX
-        or capsule.capture.get("sha256") != _CAPTURE_SHA256
-        or logical != "source/" + name
+        or capsule.capture.get("sha256") != capture_sha256
+        or logical != member_prefix + name
         or logical not in source_buffer.detached
         or capsule.members.get(logical) != original_identity
-        or owners != [(_HISTORICAL_EPOCH, _RETAINED_REVISION, name)]
+        or owners != [(historical_epoch, retained_revision, name)]
     ):
-        raise ReportRebuildError("Atlas release diagnostic original binding differs")
+        raise ReportRebuildError("Release diagnostic original binding differs")
 
     original = source_buffer.read_source(logical)
     if (
         len(original) != original_count
         or hashlib.sha256(original).hexdigest() != original_sha
     ):
-        raise ReportRebuildError("Atlas release diagnostic retained bytes differ")
-    path = _regular_confined_file(repository, name, "current atlas release diagnostic")
+        raise ReportRebuildError("Release diagnostic retained bytes differ")
+    path = _regular_confined_file(repository, name, "current release diagnostic")
     before = path.stat()
     if before.st_nlink != 1 or before.st_size != current_count:
         raise ReportRebuildError(
-            "Current atlas release diagnostic is linked or has a different size"
+            "Current release diagnostic is linked or has a different size"
         )
     current = path.read_bytes()
     if (
         len(current) != current_count
         or hashlib.sha256(current).hexdigest() != current_sha
     ):
-        raise ReportRebuildError("Current atlas release diagnostic bytes differ")
+        raise ReportRebuildError("Current release diagnostic bytes differ")
     source_buffer.fresh()
-    again = _regular_confined_file(repository, name, "current atlas release diagnostic")
+    again = _regular_confined_file(repository, name, "current release diagnostic")
     after = again.stat()
     fields = (
         "st_dev",
@@ -118,14 +132,14 @@ def validated_atlas_release_diagnostic_source(
         or again.read_bytes() != current
     ):
         raise ReportRebuildError(
-            "Current atlas release diagnostic changed during verification"
+            "Current release diagnostic changed during verification"
         )
     return {
         "path": name,
-        "classification": "atlas_release_diagnostic_historical_transport",
+        "classification": "release_diagnostic_historical_transport",
         "original_member": logical,
-        "historical_source_epoch": _HISTORICAL_EPOCH,
-        "retained_source_revision": _RETAINED_REVISION,
+        "historical_source_epoch": historical_epoch,
+        "retained_source_revision": retained_revision,
         "original": original_identity,
         "current": {"bytes": current_count, "sha256": current_sha},
         "current_execution_claimed": False,
