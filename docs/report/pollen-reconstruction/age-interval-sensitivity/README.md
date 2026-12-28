@@ -56,25 +56,29 @@ identities.
 
 From the repository root, use an absent output directory under `artifacts/`.
 The producer checks the byte identities of the Neotoma input, original
-profiles and LegacyAge sample join. Run `prepare`, three site-specific
-`predict` processes, then `score` after all prediction files exist:
+profiles and LegacyAge sample join. Capture the manifest digest printed by
+`prepare` and use it for all three site-specific `predict` calls. Run `score`
+after all prediction files exist.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
+swedish_interval_manifest=$(PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py \
-  prepare --repository . --output artifacts/abbo-age-interval-sensitivity
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
-  docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py \
-  predict --repository . --output artifacts/abbo-age-interval-sensitivity \
-  --target-dataset-id 19913
+  prepare --repository . --output artifacts/abbo-age-interval-sensitivity)
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py \
   predict --repository . --output artifacts/abbo-age-interval-sensitivity \
-  --target-dataset-id 53995
+  --target-dataset-id 19913 \
+  --expected-manifest-sha256 "$swedish_interval_manifest"
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py \
   predict --repository . --output artifacts/abbo-age-interval-sensitivity \
-  --target-dataset-id 54001
+  --target-dataset-id 53995 \
+  --expected-manifest-sha256 "$swedish_interval_manifest"
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
+  docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py \
+  predict --repository . --output artifacts/abbo-age-interval-sensitivity \
+  --target-dataset-id 54001 \
+  --expected-manifest-sha256 "$swedish_interval_manifest"
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
   docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py \
   score --repository . --output artifacts/abbo-age-interval-sensitivity

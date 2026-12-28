@@ -18,6 +18,9 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_direct_pollen import (
     _review_results,
 )
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score_review import (
+    review_scored_products,
+)
 
 ROOT = next(
     parent
@@ -170,9 +173,7 @@ def test_fresh_current_v2_producer_and_reviewer_keep_owners_distinct(
     baseline = tmp_path / "baseline"
     collision = tmp_path / "collision"
     baseline.mkdir()
-    copytree(SOURCE / "prepared", baseline / "prepared")
-    for dataset in consumer.TARGETS:
-        scorer.predict(dataset, baseline, SOURCE / "config.json")
+    _prepare_current_predictions(baseline)
     copytree(baseline, collision)
     scorer.score(baseline)
     profile = collision / "prepared/dataset-53995.json"
@@ -385,14 +386,29 @@ def test_duplicate_prediction_taxon_keys_are_rejected(tmp_path: Path) -> None:
         validate(files, frozen)
 
 
+def _prepare_current_predictions(work: Path) -> str:
+    manifest = scorer.prepare(ROOT / consumer.RAW, work, SOURCE / "config.json")
+    for dataset in consumer.TARGETS:
+        scorer.predict(dataset, work, SOURCE / "config.json", manifest_sha256=manifest)
+    return manifest
+
+
+@pytest.fixture(scope="module")
+def admitted_current_stage(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    stage = tmp_path_factory.mktemp("admitted-current-stage")
+    _prepare_current_predictions(stage)
+    return stage
+
+
 @pytest.mark.parametrize(
     ("field", "replacement"), [("sample_count", 9), ("all_nisp_count", 9362)]
 )
 def test_score_refuses_valid_looking_native_effort_replacement(
-    tmp_path: Path, field: str, replacement: int
+    tmp_path: Path, field: str, replacement: int, admitted_current_stage: Path
 ) -> None:
     """The native source census owns effort and the excluded count denominator."""
-    copytree(SOURCE / "prepared", tmp_path / "prepared")
+    copytree(admitted_current_stage / "prepared", tmp_path / "prepared")
+    copytree(admitted_current_stage / "predictions", tmp_path / "predictions")
     profile = tmp_path / "prepared/dataset-53995.json"
     data = json.loads(profile.read_bytes())
     data["bins"]["0"][field] = replacement
@@ -402,9 +418,12 @@ def test_score_refuses_valid_looking_native_effort_replacement(
     assert not (tmp_path / "scores.csv").exists()
 
 
-def test_score_refuses_changed_chronology_owner(tmp_path: Path) -> None:
+def test_score_refuses_changed_chronology_owner(
+    tmp_path: Path, admitted_current_stage: Path
+) -> None:
     """Unchanged vectors cannot disguise a substituted native time owner."""
-    copytree(SOURCE / "prepared", tmp_path / "prepared")
+    copytree(admitted_current_stage / "prepared", tmp_path / "prepared")
+    copytree(admitted_current_stage / "predictions", tmp_path / "predictions")
     profile = tmp_path / "prepared/dataset-53995.json"
     data = json.loads(profile.read_bytes())
     data["chronology_id"] = "38666"
@@ -418,11 +437,8 @@ def test_stage_refuses_missing_manifest_or_replaced_frozen_prediction(
     tmp_path: Path,
 ) -> None:
     """A staging caller's observed and frozen identities survive the score boundary."""
-    copytree(SOURCE / "prepared", tmp_path / "prepared")
-    for dataset in consumer.TARGETS:
-        scorer.predict(dataset, tmp_path, SOURCE / "config.json")
+    _prepare_current_predictions(tmp_path)
     manifest_file = tmp_path / "input-manifest.json"
-    manifest_file.write_bytes((SOURCE / "input-manifest.json").read_bytes())
     predictions = {
         dataset: tmp_path / "predictions" / f"site-{owner}.json"
         for dataset, owner in consumer.TARGETS.items()
@@ -454,3 +470,200 @@ def test_stage_refuses_missing_manifest_or_replaced_frozen_prediction(
     ):
         scorer.score(tmp_path, pins=pins)
     assert (tmp_path / "scores.csv").read_bytes() == original_scores
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("equal-size-native-substitution", "sample or analysis-unit identity repeats"),
+        ("duplicate-edition", "duplicate Neotoma dataset"),
+        ("foreign-model", "selected calibrated BP chronology"),
+        ("ambiguous-model", "ambiguous or unqualified chronology"),
+        ("invalid-crs", "CRS is not EPSG:4326"),
+    ],
+)
+def test_native_admission_refuses_changed_source_ownership(
+    tmp_path: Path, defect: str, message: str
+) -> None:
+    """Reopen actual EPD records with one controlled ownership or metadata change."""
+    from copy import deepcopy
+
+    source = tmp_path / "raw"
+    source.mkdir()
+    for part in ("part-004.json", "part-008.json"):
+        original = json.loads((ROOT / consumer.RAW / part).read_bytes())
+        rows = [
+            row
+            for row in original["rows"]
+            if str(row["site"]["dataset"]["datasetid"]) in consumer.TARGETS
+        ]
+        if part == "part-008.json":
+            target = next(
+                row for row in rows if row["site"]["dataset"]["datasetid"] == 54001
+            )
+            site = target["site"]
+            collection = site["collectionunit"]
+            samples = collection["dataset"]["samples"]
+            if defect == "equal-size-native-substitution":
+                by_id = {
+                    sample["sampleid"]: index for index, sample in enumerate(samples)
+                }
+                assert len(samples) == 52
+                samples[by_id[552390]] = deepcopy(samples[by_id[552391]])
+                assert len(samples) == 52
+            elif defect == "duplicate-edition":
+                rows.append(deepcopy(target))
+            elif defect == "foreign-model":
+                for sample in samples:
+                    sample["ages"][0]["chronologyid"] = 38418
+            elif defect == "ambiguous-model":
+                other = deepcopy(collection["chronologies"][0])
+                other["chronology"]["chronologyid"] = 38418
+                collection["chronologies"].append(other)
+            else:
+                geography = json.loads(site["geography"])
+                geography["crs"]["properties"]["name"] = "EPSG:3857"
+                site["geography"] = json.dumps(geography)
+        (source / part).write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    output = tmp_path / "prepared-study"
+    with pytest.raises(ValueError, match=message):
+        scorer.prepare(source, output, SOURCE / "config.json")
+    assert not output.exists()
+
+
+def test_modified_target_design_cannot_reseal_preparation(
+    tmp_path: Path, admitted_current_stage: Path
+) -> None:
+    manifest_path = admitted_current_stage / "input-manifest.json"
+    initial = manifest_path.read_bytes()
+    manifest = json.loads(initial)
+    config = json.loads((SOURCE / "config.json").read_bytes())
+    for axis in ("latitude", "longitude"):
+        config["sites"]["19913"][axis] = config["sites"]["53995"][axis]
+        manifest["source_site_metadata"]["19913"][axis] = config["sites"]["53995"][axis]
+    edited = tmp_path / "config.json"
+    edited.write_text(json.dumps(config), encoding="utf-8")
+    manifest["config_sha256"] = sha256(edited.read_bytes()).hexdigest()
+    (tmp_path / manifest_path.name).write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="native owner or coordinate"):
+        scorer.prepare(ROOT / consumer.RAW, tmp_path / "new", edited)
+    with pytest.raises(ValueError, match="manifest differs from its preparation pin"):
+        scorer.predict(
+            "19913", tmp_path, edited, manifest_sha256=sha256(initial).hexdigest()
+        )
+    assert not (tmp_path / "predictions").exists()
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("cross-fold", "training complement differs"),
+        ("duplicate-bin", "bin or method roster differs"),
+        ("missing-bin", "bin or method roster differs"),
+        ("coordinate", "coordinate or training complement differs"),
+        ("negative-fraction", "training complement differs"),
+    ],
+)
+def test_last_invalid_fold_refuses_before_any_outcome_read(
+    tmp_path: Path,
+    admitted_current_stage: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    defect: str,
+    message: str,
+) -> None:
+    copytree(admitted_current_stage / "predictions", tmp_path / "predictions")
+    path = tmp_path / "predictions/site-28872.json"
+    result = json.loads(path.read_bytes())
+    if defect == "cross-fold":
+        other = json.loads((tmp_path / "predictions/site-28869.json").read_bytes())
+        result["predictions"] = other["predictions"]
+    elif defect == "duplicate-bin":
+        result["predictions"][-1] = result["predictions"][0]
+    elif defect == "missing-bin":
+        result["predictions"] = [
+            row for row in result["predictions"] if row["bin_id"] != 11
+        ]
+    elif defect == "coordinate":
+        result["predictions"][0]["target_coordinate_used"]["latitude"] = 63.88333
+    else:
+        fractions = result["predictions"][0]["predicted_fractions"]
+        fractions[next(iter(fractions))] = -0.1
+    path.write_text(json.dumps(result), encoding="utf-8")
+
+    def refuse_outcome(*args: object, **kwargs: object) -> None:
+        pytest.fail("An outcome read was attempted before the last fold was admitted")
+
+    monkeypatch.setattr(scorer, "_scoring_inputs", refuse_outcome)
+    with pytest.raises(ValueError, match=message):
+        scorer.score(tmp_path)
+    assert not (tmp_path / "scores.csv").exists()
+
+
+def test_source_roster_bound_to_prepared_bins_and_preventing_repeated_weight(
+    tmp_path: Path, admitted_current_stage: Path
+) -> None:
+    workdir = tmp_path / "source-roster"
+    copytree(admitted_current_stage, workdir)
+    path = workdir / "input-manifest.json"
+    manifest = json.loads(path.read_bytes())
+    roster = manifest["source_sample_roster"]
+    assert (
+        sum(len(owners) for profile in roster.values() for owners in profile.values())
+        == 228
+    )
+    bins = json.loads((SOURCE / "config.json").read_bytes())["common_age_bin_ids"]
+    assert (
+        sum(len(profile[str(bin_id)]) for profile in roster.values() for bin_id in bins)
+        == 173
+    )
+    roster["54001"]["0"][0] = roster["54001"]["0"][1]
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(
+        ValueError, match="source sample or analysis-unit roster overlaps"
+    ):
+        scorer.score(workdir)
+    assert not (workdir / "scores.csv").exists()
+
+
+def test_result_reader_refuses_resealed_foreign_target_coordinate(
+    tmp_path: Path,
+) -> None:
+    files, frozen = retained()
+    prediction = json.loads(files["predictions/site-13338.json"].read_bytes())
+    prediction["predictions"][0]["target_coordinate_used"] = {
+        "latitude": 55.46667,
+        "longitude": 13.81667,
+    }
+    changed = tmp_path / "target-geometry.json"
+    changed.write_text(json.dumps(prediction), encoding="utf-8")
+    files["predictions/site-13338.json"] = changed
+    frozen["19913"] = sha256(changed.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="owner, coordinate"):
+        review_scored_products(
+            {name: path.read_bytes() for name, path in files.items()},
+            frozen,
+            consumer.TARGETS,
+            consumer.METHODS,
+            BINS,
+            TAXA,
+        )
+
+
+def test_complete_reordered_folds_keep_the_scored_population(
+    tmp_path: Path, admitted_current_stage: Path
+) -> None:
+    baseline = tmp_path / "original"
+    reordered = tmp_path / "reordered"
+    for work in (baseline, reordered):
+        copytree(admitted_current_stage, work)
+    for path in (reordered / "predictions").glob("*.json"):
+        result = json.loads(path.read_bytes())
+        result["predictions"].reverse()
+        result["fit_records"].reverse()
+        path.write_text(json.dumps(result), encoding="utf-8")
+    for work in (baseline, reordered):
+        scorer.score(work)
+    for name in ("predictions-scored.csv", "summary.json"):
+        assert (baseline / name).read_bytes() == (reordered / name).read_bytes()
+    assert sum(1 for _ in (reordered / "scores.csv").open()) == 157

@@ -30,6 +30,7 @@ from .represented import encode_system, exact_float
 
 STUDY = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
 SOURCE_HASHES = {
+    "input-manifest.json": "7fd3e2a94aecbc99c23df84f888368cf23dba42121eba92b1c4eb582ae4a991f",
     "config.json": "9e330aec087180acb11638f544e773f53b6ffc1444da4e4d9840e53ad1849fd0",
     "prepared/dataset-19913.json": "fad881f64fae9fcf632854068274375f4f842398cfe2255ba71b68e9a6335d79",
     "prepared/dataset-54001.json": "3231eb8ca83f99b3ecdeca8eb8aacc7f60c4bbf2547dca2c0e2c23a98e98b520",
@@ -38,7 +39,7 @@ SOURCE_HASHES = {
 PRODUCER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py"
 )
-PRODUCER_SHA = "6dd3045c979a3c595144bd6402478428f6bef7c86b4b5df3ba906a15aed57c37"
+PRODUCER_SHA = "5d012f10696097ec33230b11ed95eda08030a15ee68fc65bf7ed894a4e5bec2c"
 MODEL = Path(
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py"
 )
@@ -114,11 +115,20 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
         raise ValueError("An owned artifacts directory is required")
     with tempfile.TemporaryDirectory(prefix="swedish-ridge-", dir=artifacts) as name:
         work = Path(name)
-        (work / "prepared").mkdir()
+        manifest_sha256 = study.prepare(
+            repository / "data/neotoma/raw/neotoma_pollen_dataset_downloads",
+            work,
+            repository / STUDY / "config.json",
+        )
+        actual_manifest = json.loads((work / "input-manifest.json").read_bytes())
+        archived_manifest = json.loads(payloads["input-manifest.json"])
+        if actual_manifest["source_files"] != archived_manifest["source_files"]:
+            raise ValueError("Swedish ridge replay raw source edition differs")
         for key in TRAIN:
-            (work / "prepared" / f"dataset-{key}.json").write_bytes(
-                payloads[f"prepared/dataset-{key}.json"]
-            )
+            relative = f"prepared/dataset-{key}.json"
+            if (work / relative).read_bytes() != payloads[relative]:
+                raise ValueError("Swedish ridge training source replay differs")
+        (work / "prepared" / f"dataset-{TARGET}.json").unlink()
         environment = os.environ.copy()
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
         paths = [
@@ -139,6 +149,8 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
                 str(work),
                 "--config",
                 str(repository / STUDY / "config.json"),
+                "--expected-manifest-sha256",
+                manifest_sha256,
             ],
             cwd=repository,
             env=environment,

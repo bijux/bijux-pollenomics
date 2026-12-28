@@ -36,14 +36,22 @@ from bijux_pollenomics.collection.sources.neotoma import (
 )
 from bijux_pollenomics.core.filesystem import read_regular_file
 
-from .pollen_reconstruction.swedish_score_review import _json_unique
+from .pollen_reconstruction.swedish_score_review import (
+    _json_unique,
+    frozen_predictions,
+    ordered_fold_rows,
+)
 from .swedish_owner_roster import (
     SCHEMA as OWNER_ROSTER_SCHEMA,
 )
 from .swedish_owner_roster import (
+    _design_site,
+    _require_prepared_design,
     held_out_site,
+    native_site_metadata,
     owner_roster,
     training_sites,
+    validate_source_sample_roster,
 )
 
 DATASETS = {
@@ -79,6 +87,7 @@ BASELINE_METHODS: tuple[
 ] = ("training_mean", "nearest_site", "inverse_distance_squared")
 METHODS = BASELINE_METHODS + ("clr_rbf_ridge",)
 AGE_WIDTH = 500
+_CALIBRATED_BP = "Calibrated radiocarbon years BP"
 _TRAINING_DISTANCE_DECLARATIONS = frozenset(
     {
         "median positive pairwise distance among the two outer-training sites, recomputed per bin and fold",
@@ -262,6 +271,8 @@ class _NativePreparation:
     taxa: tuple[str, ...]
     common_bins: set[str]
     source_hashes: dict[str, str]
+    site_metadata: dict[str, dict[str, Any]]
+    sample_roster: dict[str, dict[str, list[list[int]]]]
 
 
 def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePreparation:
@@ -275,7 +286,11 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
             "the declared exact-name denominator must contain 16 unique taxa"
         )
     specs = _dataset_specs(config)
+    if set(config["sites"]) != set(specs):
+        raise ValueError("Swedish design dataset roster differs from source")
     records, source_hashes = _records(data_root, specs)
+    site_metadata = {}
+    sample_roster = {}
     inventory_rows: list[dict[str, Any]] = []
     exclusions: list[dict[str, Any]] = []
     native_taxa_by_dataset: dict[str, set[str]] = {}
@@ -297,8 +312,12 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
         nested = collection["dataset"]
         if str(site["siteid"]) != spec["site_id"]:
             raise ValueError(f"site ID changed for dataset {dataset_id}")
-        coordinate_json = json.loads(site["geography"])
-        longitude, latitude = coordinate_json["coordinates"]
+        metadata = native_site_metadata(dataset_id, spec, site)
+        _design_site(config["sites"][dataset_id], metadata, dataset_id)
+        site_metadata[dataset_id] = metadata
+        longitude, latitude = metadata["longitude"], metadata["latitude"]
+        chronology_id = int(metadata["chronology_id"])
+        chronology_name = metadata["chronology_name"]
         bin_counts: dict[str, dict[str, int]] = defaultdict(
             lambda: dict.fromkeys(taxa, 0)
         )
@@ -308,7 +327,6 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
         bin_analysis_unit_ids: dict[str, list[int]] = defaultdict(list)
         all_taxa: set[str] = set()
         ages: list[float] = []
-        chronology: set[tuple[str, str]] = set()
         sample_count = 0
         for sample_index, sample in enumerate(nested["samples"]):
             sample_count += 1
@@ -319,11 +337,14 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
                 )
             age = age_rows[0]
             if (
-                age.get("agetype") != "Calibrated radiocarbon years BP"
+                age.get("agetype") != _CALIBRATED_BP
                 or age.get("age") is None
+                or type(age.get("chronologyid")) is not int
+                or age["chronologyid"] != chronology_id
+                or age.get("chronologyname") != chronology_name
             ):
                 raise ValueError(
-                    f"dataset {dataset_id} sample {sample_index} lacks selected calibrated BP age"
+                    f"Swedish dataset {dataset_id} sample {sample.get('sampleid')} differs from its selected calibrated BP chronology"
                 )
             point = require_neotoma_point_age(
                 age["age"],
@@ -331,7 +352,6 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
                 older_bp=age.get("ageolder"),
                 allow_negative_bp=True,
             )
-            chronology.add((str(age["chronologyid"]), str(age["chronologyname"])))
             ages.append(float(point))
             if age.get("ageolder") is not None or age.get("ageyounger") is not None:
                 raise ValueError(
@@ -353,9 +373,9 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
                 )
             seen_samples.add(sample_id)
             seen_analysis_units.add(analysis_unit_id)
+            bin_sample_ids[bin_id].append(sample_id)
+            bin_analysis_unit_ids[bin_id].append(analysis_unit_id)
             if roster_schema is not None:
-                bin_sample_ids[bin_id].append(sample_id)
-                bin_analysis_unit_ids[bin_id].append(analysis_unit_id)
                 bin_counts[bin_id]
             seen: set[str] = set()
             sample_all = 0
@@ -403,10 +423,16 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
                 and is_native_pollen(datum.get("element"), datum.get("elementtype"))
                 and datum.get("variablename") in taxa
             )
-        if len(chronology) != 1:
-            raise ValueError(f"dataset {dataset_id} has multiple sample chronologies")
         native_taxa_by_dataset[dataset_id] = all_taxa
-        chronology_id, chronology_name = next(iter(chronology))
+        sample_roster[dataset_id] = {
+            bin_id: sorted(
+                [sample_id, unit_id]
+                for sample_id, unit_id in zip(
+                    samples, bin_analysis_unit_ids[bin_id], strict=True
+                )
+            )
+            for bin_id, samples in bin_sample_ids.items()
+        }
         doi = dataset.get("doi", [])
         citation = dataset.get("datasetpi", [])
         site_profiles[dataset_id] = {
@@ -417,7 +443,7 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
             "group_id": f"neotoma-site:{spec['site_id']}",
             "latitude": latitude,
             "longitude": longitude,
-            "chronology_id": chronology_id,
+            "chronology_id": str(chronology_id),
             "chronology_name": chronology_name,
             "sample_count": sample_count,
             "age_min_cal_bp": min(ages),
@@ -466,7 +492,7 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
                 "collection_date": collection.get("colldate"),
                 "latitude_wgs84": latitude,
                 "longitude_wgs84": longitude,
-                "chronology_id": chronology_id,
+                "chronology_id": str(chronology_id),
                 "chronology_name": chronology_name,
                 "age_units": "Calibrated radiocarbon years BP",
                 "age_point_min_cal_bp": min(ages),
@@ -509,11 +535,18 @@ def _prepare_profiles(data_root: Path, config: dict[str, Any]) -> _NativePrepara
         )
 
     return _NativePreparation(
-        site_profiles, inventory_rows, exclusions, taxa, common_bins, source_hashes
+        site_profiles,
+        inventory_rows,
+        exclusions,
+        taxa,
+        common_bins,
+        source_hashes,
+        site_metadata,
+        sample_roster,
     )
 
 
-def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
+def prepare(data_root: Path, workdir: Path, config_path: Path) -> str:
     """Prepare grouped Swedish source observations and fold identities."""
     config_raw = read_regular_file(config_path, max_bytes=128_000)
     config = _json_unique(config_raw)
@@ -531,16 +564,17 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
         )
         (workdir / "owner-config.json").write_bytes(config_raw)
 
+    prepared_sha256 = {}
     for dataset_id, profile in site_profiles.items():
         target = workdir / "prepared" / f"dataset-{dataset_id}.json"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(profile, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        body = (json.dumps(profile, indent=2, sort_keys=True) + "\n").encode()
+        target.write_bytes(body)
+        prepared_sha256[dataset_id] = hashlib.sha256(body).hexdigest()
     _write_csv(workdir / "cohort.csv", list(inventory_rows[0]), inventory_rows)
     _write_csv(workdir / "exclusions.csv", list(exclusions[0]), exclusions)
     source_hashes = preparation.source_hashes
-    (workdir / "input-manifest.json").write_text(
+    manifest_body = (
         json.dumps(
             {
                 "schema_version": "swedish-direct-pollen-input-manifest.v2"
@@ -551,16 +585,13 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
                 **(
                     {
                         "owner_roster_sha256": _sha(workdir / "owner-roster.json"),
-                        "prepared_profile_sha256": {
-                            dataset_id: _sha(
-                                workdir / "prepared" / f"dataset-{dataset_id}.json"
-                            )
-                            for dataset_id in site_profiles
-                        },
                     }
                     if roster_schema is not None
                     else {}
                 ),
+                "source_site_metadata": preparation.site_metadata,
+                "source_sample_roster": preparation.sample_roster,
+                "prepared_profile_sha256": prepared_sha256,
                 "config_sha256": hashlib.sha256(config_raw).hexdigest(),
                 "runner_sha256": _sha(Path(__file__)),
                 "dataset_ids": list(site_profiles),
@@ -571,13 +602,15 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
             indent=2,
             sort_keys=True,
         )
-        + "\n",
-        encoding="utf-8",
-    )
+        + "\n"
+    ).encode()
+    (workdir / "input-manifest.json").write_bytes(manifest_body)
+    manifest_sha256 = hashlib.sha256(manifest_body).hexdigest()
     print(
         json.dumps(
             {
                 "prepared_sites": list(site_profiles),
+                "input_manifest_sha256": manifest_sha256,
                 "sample_counts": {
                     key: profile["sample_count"]
                     for key, profile in site_profiles.items()
@@ -593,6 +626,7 @@ def prepare(data_root: Path, workdir: Path, config_path: Path) -> None:
             indent=2,
         )
     )
+    return manifest_sha256
 
 
 def _load_profiles(workdir: Path) -> dict[str, dict[str, Any]]:
@@ -978,13 +1012,39 @@ def _owner_prediction_payload(
     }
 
 
+def _read_training_profile(
+    workdir: Path, dataset: str, expected_sha256: str
+) -> dict[str, Any]:
+    body = read_regular_file(
+        workdir / "prepared" / f"dataset-{dataset}.json", max_bytes=2_000_000
+    )
+    if hashlib.sha256(body).hexdigest() != expected_sha256:
+        raise ValueError("Swedish training profile identity differs")
+    profile = _json_unique(body)
+    if not isinstance(profile, dict):
+        raise ValueError("Swedish training profile is not a JSON object")
+    return profile
+
+
+def _read_frozen_manifest(workdir: Path, expected_sha256: str) -> dict[str, Any]:
+    body = read_regular_file(workdir / "input-manifest.json", max_bytes=128_000)
+    if hashlib.sha256(body).hexdigest() != expected_sha256:
+        raise ValueError(
+            "Swedish prediction input manifest differs from its preparation pin"
+        )
+    manifest = _json_unique(body)
+    if not isinstance(manifest, dict):
+        raise ValueError("Swedish preparation manifest is not a JSON object")
+    return manifest
+
+
 def _predict_owner_site(
-    target_dataset_id: str, workdir: Path, config: dict[str, Any]
+    target_dataset_id: str,
+    workdir: Path,
+    config: dict[str, Any],
+    manifest: dict[str, Any],
 ) -> dict[str, Any]:
     """Publish one prediction while reading only captured training profiles."""
-    manifest = _json_unique(
-        read_regular_file(workdir / "input-manifest.json", max_bytes=128_000)
-    )
     roster_raw = read_regular_file(workdir / "owner-roster.json", max_bytes=2_000_000)
     config_raw = read_regular_file(workdir / "owner-config.json", max_bytes=128_000)
     if (
@@ -993,21 +1053,16 @@ def _predict_owner_site(
         or _json_unique(config_raw) != config
     ):
         raise ValueError("Swedish owner roster or configuration identity differs")
+    _require_prepared_design(config, manifest, config_raw)
     roster = _json_unique(roster_raw)
     _, _, assignments = held_out_site(roster, target_dataset_id)
     profiles = {}
     for dataset in sorted(
         dataset for values in assignments.values() for dataset in values
     ):
-        content = read_regular_file(
-            workdir / "prepared" / f"dataset-{dataset}.json", max_bytes=2_000_000
+        profiles[dataset] = _read_training_profile(
+            workdir, dataset, manifest["prepared_profile_sha256"][dataset]
         )
-        if (
-            hashlib.sha256(content).hexdigest()
-            != manifest["prepared_profile_sha256"][dataset]
-        ):
-            raise ValueError("Swedish training profile identity differs")
-        profiles[dataset] = _json_unique(content)
     payload = _owner_prediction_payload(target_dataset_id, config, roster, profiles)
     output_dir = workdir / "predictions"
     output_dir.mkdir(exist_ok=True)
@@ -1026,25 +1081,23 @@ def _predict_owner_site(
     return payload
 
 
-def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
+def predict(
+    target_dataset_id: str, workdir: Path, config_path: Path, *, manifest_sha256: str
+) -> None:
     """Publish fixed-method predictions for one withheld Swedish dataset."""
-    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config_raw = read_regular_file(config_path, max_bytes=128_000)
+    config = _json_unique(config_raw)
     if config.get("owner_roster_schema") == OWNER_ROSTER_SCHEMA:
-        _predict_owner_site(target_dataset_id, workdir, config)
+        _predict_owner_site(
+            target_dataset_id,
+            workdir,
+            config,
+            _read_frozen_manifest(workdir, manifest_sha256),
+        )
         return
     site_metadata = config["sites"]
     if target_dataset_id not in site_metadata:
         raise ValueError(f"unknown target dataset {target_dataset_id}")
-    target = site_metadata[target_dataset_id]
-    target_group = target["group_id"]
-    train_ids = sorted(key for key in site_metadata if key != target_dataset_id)
-    train = {
-        key: json.loads(
-            (workdir / "prepared" / f"dataset-{key}.json").read_text(encoding="utf-8")
-        )
-        for key in train_ids
-    }
-    scale, scale_provenance = _training_scale(config, target_dataset_id, train)
     all_bins = {str(value) for value in config["common_age_bin_ids"]}
     taxa = tuple(config["closed_taxa"])
     if (
@@ -1053,6 +1106,18 @@ def predict(target_dataset_id: str, workdir: Path, config_path: Path) -> None:
         or list(taxa) != sorted(set(taxa))
     ):
         raise ValueError("Swedish declared taxa must be unique and in canonical order")
+    manifest = _read_frozen_manifest(workdir, manifest_sha256)
+    _require_prepared_design(config, manifest, config_raw)
+    target = manifest["source_site_metadata"][target_dataset_id]
+    target_group = target["group_id"]
+    train_ids = sorted(key for key in site_metadata if key != target_dataset_id)
+    train = {
+        key: _read_training_profile(
+            workdir, key, manifest["prepared_profile_sha256"][key]
+        )
+        for key in train_ids
+    }
+    scale, scale_provenance = _training_scale(config, target_dataset_id, train)
     predictions: list[dict[str, Any]] = []
     fit_rows: list[dict[str, Any]] = []
     for bin_id in sorted(all_bins, key=int):
@@ -1242,9 +1307,12 @@ class ScoreInputPins:
     predictions: dict[str, str]
 
 
-def _scoring_inputs(
-    workdir: Path, repository: Path, pins: ScoreInputPins | None
-) -> tuple[dict[str, dict[str, Any]], tuple[dict[str, Any], dict[str, Any]] | None]:
+def _scoring_design(
+    workdir: Path,
+    repository: Path,
+    pins: ScoreInputPins | None,
+    config_path: Path | None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None]:
     manifest_path = workdir / "input-manifest.json"
     manifest_raw = (
         read_regular_file(manifest_path, max_bytes=128_000)
@@ -1270,16 +1338,31 @@ def _scoring_inputs(
         config = _json_unique(config_raw)
     else:
         config_raw = read_regular_file(
-            repository
+            config_path
+            or repository
             / "docs/report/pollen-reconstruction/swedish-direct-pollen/config.json",
             max_bytes=128_000,
         )
         config = _json_unique(config_raw)
-    datasets = config["sites"] if owner_mode else DATASETS
-    if pins is not None and (
-        set(pins.prepared) != set(datasets) or set(pins.predictions) != set(datasets)
+    if (
+        manifest
+        and manifest.get("config_sha256") != hashlib.sha256(config_raw).hexdigest()
     ):
-        raise ValueError("Swedish score stage owner census differs")
+        raise ValueError("Swedish score configuration differs from preparation")
+    if "source_site_metadata" in manifest or owner_mode:
+        _require_prepared_design(config, manifest, config_raw)
+    return config, manifest, roster
+
+
+def _scoring_inputs(
+    workdir: Path,
+    repository: Path,
+    pins: ScoreInputPins | None,
+    config: dict[str, Any],
+    manifest: dict[str, Any],
+    roster: dict[str, Any] | None,
+) -> dict[str, dict[str, Any]]:
+    datasets = config["sites"] if roster is not None else DATASETS
     profiles = {}
     for dataset in datasets:
         raw = read_regular_file(
@@ -1287,19 +1370,29 @@ def _scoring_inputs(
         )
         digest = hashlib.sha256(raw).hexdigest()
         if (pins is not None and digest != pins.prepared[dataset]) or (
-            owner_mode and digest != manifest["prepared_profile_sha256"].get(dataset)
+            roster is not None
+            and digest != manifest["prepared_profile_sha256"].get(dataset)
         ):
             raise ValueError("Swedish prepared profile identity differs")
         profiles[dataset] = _json_unique(raw)
+    if "source_sample_roster" in manifest:
+        validate_source_sample_roster(manifest["source_sample_roster"], profiles)
     if pins is None:
         native = _prepare_profiles(
             repository / "data/neotoma/raw/neotoma_pollen_dataset_downloads", config
         )
         if manifest and (
             manifest.get("source_files") != native.source_hashes
-            or manifest.get("config_sha256") != hashlib.sha256(config_raw).hexdigest()
+            or (
+                "source_site_metadata" in manifest
+                and manifest["source_site_metadata"] != native.site_metadata
+            )
+            or (
+                "source_sample_roster" in manifest
+                and manifest["source_sample_roster"] != native.sample_roster
+            )
         ):
-            raise ValueError("Swedish score source edition or configuration differs")
+            raise ValueError("Swedish score source edition or site metadata differs")
         for dataset, profile in profiles.items():
             # The display label is not a native identity or a scoring input.
             expected = {**native.profiles[dataset], "site": profile.get("site")}
@@ -1319,82 +1412,57 @@ def _scoring_inputs(
         raise ValueError(
             "Swedish prepared samples differ from the physical-site roster"
         )
-    return profiles, (config, roster) if roster is not None else None
+    return profiles
 
 
 def score(
-    workdir: Path, *, repository: Path | None = None, pins: ScoreInputPins | None = None
+    workdir: Path,
+    *,
+    repository: Path | None = None,
+    pins: ScoreInputPins | None = None,
+    config_path: Path | None = None,
 ) -> None:
     """Score captured predictions on independently admitted Swedish observations."""
     repository = repository or Path(__file__).resolve().parents[5]
-    profiles, owner_inputs = _scoring_inputs(workdir, repository, pins)
-    owner_mode = owner_inputs is not None
-    owner_ids = [profile["site_id"] for profile in profiles.values()]
-    if any(not isinstance(owner, str) or not owner for owner in owner_ids) or (
-        not owner_mode and len(owner_ids) != len(set(owner_ids))
-    ):
-        raise ValueError("Swedish target site IDs differ")
-    common_bins = set.intersection(*(set(value["bins"]) for value in profiles.values()))
-    if not common_bins:
-        raise ValueError("Swedish prepared profiles have no common bins")
-    reference_counts = next(iter(profiles.values()))["bins"][min(common_bins, key=int)][
-        "counts"
-    ]
-    taxa = sorted(reference_counts)
-    if not taxa or any(
-        sorted(profile["bins"][bin_id]["counts"]) != taxa
+    if config_path is not None and pins is None:
+        raise ValueError(
+            "An alternate Swedish score design needs independent stage pins"
+        )
+    config, manifest, roster = _scoring_design(workdir, repository, pins, config_path)
+    owner_mode = roster is not None
+    if pins is not None and set(pins.prepared) != set(config["sites"]):
+        raise ValueError("Swedish score stage owner census differs")
+    target_sites = {
+        dataset: site["site_id"]
+        for dataset, site in (config["sites"] if owner_mode else DATASETS).items()
+    }
+    predictions = frozen_predictions(
+        lambda name: read_regular_file(
+            workdir / "predictions" / name, max_bytes=2_000_000
+        ),
+        config,
+        owner_mode,
+        target_sites,
+        METHODS,
+        pins.predictions if pins is not None else None,
+    )
+    profiles = _scoring_inputs(workdir, repository, pins, config, manifest, roster)
+    common_bins = {str(bin_id) for bin_id in config["common_age_bin_ids"]}
+    taxa = config["closed_taxa"]
+    if any(
+        not common_bins.issubset(profile["bins"])
+        or any(
+            sorted(profile["bins"][bin_id]["counts"]) != taxa for bin_id in common_bins
+        )
         for profile in profiles.values()
-        for bin_id in common_bins
     ):
-        raise ValueError("Swedish prepared taxon denominator differs")
-    expected = {(int(bin_id), method) for bin_id in common_bins for method in METHODS}
+        raise ValueError("Swedish prepared bin or taxon denominator differs")
     score_rows: list[dict[str, Any]] = []
     prediction_rows: list[dict[str, Any]] = []
     for dataset_id, profile in profiles.items():
-        prediction_name = (
-            f"dataset-{dataset_id}.json"
-            if owner_mode
-            else f"site-{profile['site_id']}.json"
-        )
-        prediction_bytes = read_regular_file(
-            workdir / "predictions" / prediction_name, max_bytes=2_000_000
-        )
-        prediction_digest = hashlib.sha256(prediction_bytes).hexdigest()
-        if pins is not None and prediction_digest != pins.predictions[dataset_id]:
-            raise ValueError("Swedish prediction differs from its independent freeze")
-        saved = _json_unique(prediction_bytes)
-        if (
-            saved["target_dataset_id"] != dataset_id
-            or saved["target_site_id"] != profile["site_id"]
-        ):
-            raise ValueError("prediction identity differs from scored target")
-        if (
-            saved.get("schema_version")
-            != (
-                "swedish-direct-pollen-held-out-predictions.v3"
-                if owner_mode
-                else "swedish-direct-pollen-held-out-predictions.v2"
-            )
-            or saved.get("evidence_posture")
-            != "prior_exposed_development_not_confirmatory"
-        ):
-            raise ValueError(
-                "Historical Swedish predictions lack declared training-scale provenance"
-            )
-        for field, method_field in (
-            ("fit_records", "method"),
-            ("predictions", "candidate_id"),
-        ):
-            rows = saved[field]
-            keys = [(row["bin_id"], row[method_field]) for row in rows]
-            if len(keys) != len(expected) or set(keys) != expected:
-                raise ValueError(
-                    "Swedish prediction site, bin or method roster differs"
-                )
-        if any(row.get("taxon_denominator") != taxa for row in saved["predictions"]):
-            raise ValueError("Swedish prediction taxon denominator differs")
-        if owner_inputs is not None:
-            owner_config, roster = owner_inputs
+        _design_site(config["sites"][dataset_id], profile, dataset_id)
+        saved, prediction_digest = predictions[dataset_id]
+        if roster is not None:
             training = {
                 dataset: observation
                 for dataset, observation in profiles.items()
@@ -1402,10 +1470,20 @@ def score(
             }
             reconstructed = json.loads(
                 json.dumps(
-                    _owner_prediction_payload(
-                        dataset_id, owner_config, roster, training
-                    )
+                    _owner_prediction_payload(dataset_id, config, roster, training)
                 )
+            )
+            reconstructed["predictions"] = ordered_fold_rows(
+                reconstructed["predictions"],
+                "candidate_id",
+                {int(bin_id) for bin_id in common_bins},
+                METHODS,
+            )
+            reconstructed["fit_records"] = ordered_fold_rows(
+                reconstructed["fit_records"],
+                "method",
+                {int(bin_id) for bin_id in common_bins},
+                METHODS,
             )
             if reconstructed != saved:
                 raise ValueError(
@@ -1503,7 +1581,19 @@ def score(
         "| Candidate | Attempted | Scored | Site-macro MAE (fraction) | Site-macro Hellinger |",
         "|---|---:|---:|---:|---:|",
     ]
+    if config_path is not None and not owner_mode:
+        lines[4] = (
+            f"The three independent Neotoma site IDs are held out one at a time across "
+            f"{len(common_bins)} declared 500 calibrated-BP bins. Each fold uses source "
+            "coordinates and training pollen only. The four fixed candidates use the same "
+            "outer-training and preprocessing rules as the point comparison."
+        )
+        lines[8] = (
+            f"All four candidates cover the same {len(profiles) * len(common_bins)} "
+            "held-out site-bin targets. Site-macro scores weight the three lakes equally."
+        )
     if owner_mode:
+        owner_ids = [profile["site_id"] for profile in profiles.values()]
         lines[2] = (
             f"This is a prior-exposed exploratory physical-site-held-out comparison on a declared {len(taxa)}-taxon observed-pollen subcomposition. It is not an LRA result, vegetation-accuracy estimate or confirmatory test."
         )
@@ -1563,13 +1653,19 @@ def main() -> None:
     predict_parser.add_argument("--target-dataset-id", required=True)
     predict_parser.add_argument("--workdir", type=Path, required=True)
     predict_parser.add_argument("--config", type=Path, required=True)
+    predict_parser.add_argument("--expected-manifest-sha256", required=True)
     score_parser = commands.add_parser("score")
     score_parser.add_argument("--workdir", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.data_root, args.workdir, args.config)
     elif args.command == "predict":
-        predict(args.target_dataset_id, args.workdir, args.config)
+        predict(
+            args.target_dataset_id,
+            args.workdir,
+            args.config,
+            manifest_sha256=args.expected_manifest_sha256,
+        )
     else:
         score(args.workdir)
 

@@ -39,6 +39,9 @@ SOURCE_INPUTS = (
     *(FAMILY.parent / name for name in sorted(ARCHIVED_SHA256)),
 )
 EPOCH_READERS = (
+    DIRECT.with_name("swedish_owner_roster.py"),
+    DIRECT.with_name("swedish_site_identity.py"),
+    DIRECT.parent / "pollen_reconstruction/swedish_score_review.py",
     DIRECT.parent / "pollen_reconstruction/swedish_scale.py",
     DIRECT.parent / "pollen_reconstruction/swedish_scale_epochs.py",
     DIRECT.parent / "publication/json_outputs.py",
@@ -67,7 +70,11 @@ def _sha(path: Path) -> str:
 
 
 def _run(
-    repository: Path, stage: Path, stage_name: str, target: str | None = None
+    repository: Path,
+    stage: Path,
+    stage_name: str,
+    target: str | None = None,
+    manifest_sha256: str | None = None,
 ) -> None:
     roots = (
         repository / "packages/bijux-pollenomics-dev/src",
@@ -88,7 +95,14 @@ def _run(
         str(stage),
     ]
     if target is not None:
-        argv += ["--target-dataset-id", target]
+        if manifest_sha256 is None:
+            raise ValueError("Swedish interval prediction lacks its preparation pin")
+        argv += [
+            "--target-dataset-id",
+            target,
+            "--expected-manifest-sha256",
+            manifest_sha256,
+        ]
     print(
         json.dumps(
             {"original_stage": stage_name, "target_dataset_id": target, "argv": argv}
@@ -136,8 +150,9 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     }
     before = producer_input_identity(identities, repository)
     _run(repository, stage, "prepare")
+    manifest_sha256 = _sha(_regular_path(stage / "input-manifest.json"))
     for target in TARGETS:
-        _run(repository, stage, "predict", target)
+        _run(repository, stage, "predict", target, manifest_sha256)
     frozen = {
         site_id: _sha(_regular_path(stage / f"predictions/site-{site_id}.json"))
         for site_id in TARGETS.values()
