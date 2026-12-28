@@ -1,4 +1,13 @@
 // Compare compatible native variables without aggregating or admitting a chronology.
+function pollenPanelCompatibilityKey(identity) {
+  const [variableId, symmetry, taphonomics, sourceName] = identity.slice(11);
+  // Variable IDs and names may differ across taxa. Their availability still
+  // distinguishes the provenance shared by panels.
+  const identifierState = dimension => dimension?.[0] === 'reported'
+    ? (dimension[1] === null ? 'reported_null' : 'reported') : dimension?.[0];
+  return JSON.stringify([identity.length, ...identity.slice(0,2), ...identity.slice(4,11),
+    identifierState(variableId), symmetry, taphonomics, identifierState(sourceName)]);
+}
 function pollenSmallMultiplesData(tabs, anchorNativeGroupKey, selectedAgeGroupKey = null) {
   const native = pollenObservationDiagramData(tabs);
   const unavailable = reason => ({status:'unavailable', reason, panels:[]});
@@ -6,9 +15,8 @@ function pollenSmallMultiplesData(tabs, anchorNativeGroupKey, selectedAgeGroupKe
   const anchor = native.groups.find(group => group.key === anchorNativeGroupKey);
   if (!anchor) return unavailable('native_source_group_unavailable');
   const ages = sourceAgeAssignmentData(tabs);
-  const compatible = group => group.identity.every((value,index) => index === 2 || index === 3 || index === 11 || index === 14
-    || JSON.stringify(value) === JSON.stringify(anchor.identity[index]));
-  const groups = native.groups.filter(compatible);
+  const anchorCompatibility = pollenPanelCompatibilityKey(anchor.identity);
+  const groups = native.groups.filter(group => pollenPanelCompatibilityKey(group.identity) === anchorCompatibility);
   groups.sort((a,b) => a === anchor ? -1 : b === anchor ? 1 : a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
   const panels = groups.map(group => ({group, anchor:group === anchor,
     alignment:pollenAgeAxisForGroup(group, ages, selectedAgeGroupKey)}));
@@ -43,7 +51,7 @@ function renderPollenSmallMultiples(tabs, anchorNativeGroupKey, selectedAgeGroup
   const nativeOmissions = Object.entries(data.nativeOmitted).sort().map(([reason,count]) => `${text(pollenDepthReasonText(reason))}: ${count}`).join('; ') || 'none';
   const selected = data.panels[0].alignment.selected;
   const ageBasis = selected ? `Explicit source age group: ${text(JSON.stringify(selected.identity))}. Source names: ${text(selected.names.join(' / '))}.` : `${text(sourceDepthLabel(data.panels[0]?.group.depthProfile))}; qualification is reported for each panel.`;
-  const summary = `<h3>Compatible native variable panels</h3><p>${ageBasis} ${shownPanels.length} of ${data.panels.length} compatible panels displayed; ${shown} of ${eligible} aligned observations drawn, from ${selectedTotal} compatible source observations. ${data.incompatibleGroupCount} incompatible source groups are kept separate. Across all ${data.nativeTotal} native source observations, not chartable: ${nativeOmissions}.</p><p>Shared scales include every compatible aligned observation, even undisplayed panels and marks. Taxon-derived keys, taxon IDs and source-reported VariableIDs may differ; units, contexts, elements, denominator/status, symmetry and taphonomics retain their grouping dimensions. Missing provenance does not establish native variable equivalence. No values are summed, converted to percentages or filled with zero. No ecological mapping, preferred chronology, interpolation, physical-core equivalence or vegetation inference is introduced. All original source tables remain below.</p>${data.status === 'age' ? pollenAgeSemanticsHtml() : ''}`;
+  const summary = `<h3>Compatible native variable panels</h3><p>${ageBasis} ${shownPanels.length} of ${data.panels.length} compatible panels displayed; ${shown} of ${eligible} aligned observations drawn, from ${selectedTotal} compatible source observations. ${data.incompatibleGroupCount} incompatible source groups are kept separate. Across all ${data.nativeTotal} native source observations, not chartable: ${nativeOmissions}.</p><p>Shared scales include every compatible aligned observation, even undisplayed panels and marks. Units, contexts, elements, denominator/status, symmetry and taphonomics must agree. Taxon IDs, reported VariableIDs and names may differ within the same provenance state. Compact tables, unavailable payloads, omitted fields and reported values remain distinct. No values are summed, converted to percentages or filled with zero. No ecological mapping, preferred chronology, interpolation, physical-core equivalence or vegetation inference is introduced. All original source tables remain below.</p>${data.status === 'age' ? pollenAgeSemanticsHtml() : ''}`;
   if (!eligible) return `<section aria-label="Compatible native variable panels">${summary}<p>No observations have an unambiguous assignment in this selected source group.</p>${shownPanels.map(panel => `<p>${text(pollenDepthGroupLabel(panel.group))}: ${Object.entries(panel.alignment.omitted).map(([reason,count]) => `${text(pollenSmallMultiplesReason(reason))}: ${count}`).join('; ') || 'no drawable observations'}.</p>`).join('')}</section>`;
   const scales = {x:pollenDepthScale(values, 85, 500), y:pollenDepthScale(coordinates, 40, 190)};
   const figures = shownPanels.map((panel,index) => {
