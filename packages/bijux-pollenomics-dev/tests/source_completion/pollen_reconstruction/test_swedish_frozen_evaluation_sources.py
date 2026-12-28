@@ -6,6 +6,8 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics_dev.source_completion import swedish_direct_pollen
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
     swedish_scale_epochs,
 )
@@ -14,10 +16,14 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_froze
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_frozen_evaluation.sources import (
     _NOTICE,
+    QualifiedStudy,
     _doi_record,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_scale import (
     FAMILY,
+)
+from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
+    SCHEMA as OWNER_ROSTER_SCHEMA,
 )
 
 
@@ -51,7 +57,7 @@ def test_known_notice_is_retained_and_unknown_conditions_refused() -> None:
 def test_unchanged_archive_summary_cannot_mask_changed_score_peer(
     tmp_path: Path,
 ) -> None:
-    """The signed archive needs every retained peer even when its ranking looks intact."""
+    """The pinned archive needs every retained peer even when its ranking looks intact."""
     repository = Path(__file__).resolve().parents[5]
     for relative in swedish_scale_epochs.ARCHIVED_SHA256:
         name = FAMILY / relative
@@ -64,4 +70,48 @@ def test_unchanged_archive_summary_cannot_mask_changed_score_peer(
     with pytest.raises(
         ValueError, match="Archived Swedish score, profile or declaration bytes changed"
     ):
-        evaluation._ranking(tmp_path / "unused-output", tmp_path)
+        evaluation._ranking(tmp_path, b"{}")
+
+
+def test_prepare_hash_and_source_authority_use_the_same_manifest_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refuse the replaced first read before a genuine second read can mask it."""
+    repository = Path(__file__).resolve().parents[5]
+    source = repository / evaluation.HISTORICAL
+    config = json.loads((source / "config.json").read_bytes())
+    config["owner_roster_schema"] = OWNER_ROSTER_SCHEMA
+    native_pins = json.loads((source / "input-manifest.json").read_bytes())[
+        "source_files"
+    ]
+    study = QualifiedStudy(config, {"raw_source_sha256": native_pins})
+    stage = tmp_path / "products"
+    manifest_path = stage / "input-manifest.json"
+    prepare = swedish_direct_pollen.prepare
+    genuine = b""
+    reads = 0
+
+    def prepare_with_replaced_source(data_root: Path, path: Path, design: Path) -> None:
+        nonlocal genuine
+        prepare(data_root, path, design)
+        genuine = manifest_path.read_bytes()
+        altered = json.loads(genuine)
+        altered["source_files"]["part-004.json"] = "0" * 64
+        manifest_path.write_bytes(evaluation._json_bytes(altered))
+
+    def supply_genuine_only_on_second_read(path: Path, *, max_bytes: int) -> bytes:
+        nonlocal reads
+        if path == manifest_path:
+            reads += 1
+            if reads == 2:
+                return genuine
+        return read_regular_file(path, max_bytes=max_bytes)
+
+    monkeypatch.setattr(swedish_direct_pollen, "prepare", prepare_with_replaced_source)
+    monkeypatch.setattr(
+        evaluation, "read_regular_file", supply_genuine_only_on_second_read
+    )
+    with pytest.raises(ValueError, match="preparation used a different raw edition"):
+        evaluation._run(repository, study, stage)
+    assert reads == 1
+    assert not (stage / "scores.csv").exists()

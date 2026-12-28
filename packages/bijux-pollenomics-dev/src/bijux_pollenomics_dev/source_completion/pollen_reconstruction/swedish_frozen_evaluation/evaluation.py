@@ -12,7 +12,13 @@ import subprocess
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics.core.filesystem import (
+    BoundedInputTree,
+    DirectoryAnchor,
+    OwnedTreeWriter,
+    read_regular_file,
+)
+from bijux_pollenomics.core.owned_tree import publish_new_output_tree
 from bijux_pollenomics.evidence.source_custody import checked_directory
 
 from ....ci.report_rebuild.artifact_paths import require_absent_artifact_output
@@ -25,6 +31,7 @@ HISTORICAL = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
 _POPULATION = "swedish-epd-four-site-points"
 _EXECUTED_SCALE = "median-positive-pairwise-outer-training-wgs84-km"
 _MAX_PRODUCT = 8 * 1024**2
+_MAX_RESULT = 32 * 1024**2
 
 
 def _hash(path: Path) -> str:
@@ -37,7 +44,23 @@ def _json_bytes(content: dict[str, Any]) -> bytes:
     ).encode()
 
 
-def _ranking(stage: Path, repository: Path) -> dict[str, Any]:
+def _snapshot(stage: Path, names: set[str]) -> dict[str, bytes]:
+    with BoundedInputTree(stage, max_files=len(names), max_bytes=_MAX_RESULT) as inputs:
+        if set(inputs.files) != names or set(inputs.directories) != {
+            "",
+            "predictions",
+            "prepared",
+        }:
+            raise ValueError("Swedish score product namespace differs")
+        files = {
+            name: inputs.read(stage / name, max_bytes=_MAX_PRODUCT)
+            for name in sorted(names)
+        }
+        inputs.check()
+        return files
+
+
+def _ranking(repository: Path, expanded_summary: bytes) -> tuple[dict[str, Any], bytes]:
     archive = swedish_scale_epochs.read_archived(repository)
     archived_path = repository / HISTORICAL / "summary.json"
     archived_raw = read_regular_file(archived_path, max_bytes=_MAX_PRODUCT)
@@ -47,10 +70,8 @@ def _ranking(stage: Path, repository: Path) -> dict[str, Any]:
     if sha256(archived_raw).hexdigest() != summary_pin:
         raise ValueError("Historical published ranking authority differs")
     archived = _json_unique(archived_raw)
-    expanded = _json_unique(
-        read_regular_file(stage / "summary.json", max_bytes=_MAX_PRODUCT)
-    )
-    with (stage / "rankings.csv").open("w", encoding="utf-8", newline="") as stream:
+    expanded = _json_unique(expanded_summary)
+    with StringIO(newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             (
@@ -80,6 +101,7 @@ def _ranking(stage: Path, repository: Path) -> dict[str, Any]:
                         rank = index
                     writer.writerow((population, scale, metric, rank, method, value))
                     previous = value
+        ranking = stream.getvalue().encode()
     return {
         "path": str(HISTORICAL / "summary.json"),
         "sha256": summary_pin,
@@ -88,10 +110,12 @@ def _ranking(stage: Path, repository: Path) -> dict[str, Any]:
         "protected_archived_inputs_sha256": archive["protected_archived_inputs_sha256"],
         "point_score_inputs_sha256": archive["point_score_inputs_sha256"],
         "interval_score_inputs_sha256": archive["interval_score_inputs_sha256"],
-    }
+    }, ranking
 
 
-def _run(repository: Path, study: QualifiedStudy, stage: Path) -> dict[str, Any]:
+def _run(
+    repository: Path, study: QualifiedStudy, stage: Path
+) -> tuple[dict[str, Any], dict[str, bytes]]:
     scorer_source = Path(scorer.__file__).resolve().relative_to(repository)
     code = {
         relative: _hash(repository / relative)
@@ -104,7 +128,8 @@ def _run(repository: Path, study: QualifiedStudy, stage: Path) -> dict[str, Any]
     }
     stage.mkdir(mode=0o700)
     config = stage / "study-design.json"
-    config.write_bytes(_json_bytes(study.config))
+    design = _json_bytes(study.config)
+    config.write_bytes(design)
     targets = {
         dataset: spec["site_id"] for dataset, spec in study.config["sites"].items()
     }
@@ -112,19 +137,48 @@ def _run(repository: Path, study: QualifiedStudy, stage: Path) -> dict[str, Any]
     taxa = set(study.config["closed_taxa"])
     with redirect_stdout(StringIO()):
         scorer.prepare(repository / RAW_ROOT, stage, config)
-        manifest_path = stage / "input-manifest.json"
-        prepared_manifest_sha256 = _hash(manifest_path)
-        prepared_manifest = _json_unique(
-            read_regular_file(manifest_path, max_bytes=_MAX_PRODUCT)
+        manifest_raw = read_regular_file(
+            stage / "input-manifest.json", max_bytes=_MAX_PRODUCT
         )
-        if prepared_manifest["source_files"] != study.authority["raw_source_sha256"]:
+        manifest = _json_unique(manifest_raw)
+        if (
+            not isinstance(manifest, dict)
+            or manifest.get("source_files") != study.authority["raw_source_sha256"]
+        ):
             raise ValueError(
                 "Swedish scored cohort preparation used a different raw edition"
             )
-        prepared = {
-            dataset: _hash(stage / "prepared" / f"dataset-{dataset}.json")
-            for dataset in targets
+        prepared_names = {
+            dataset: f"prepared/dataset-{dataset}.json" for dataset in targets
         }
+        preparation = {
+            name: read_regular_file(stage / name, max_bytes=_MAX_PRODUCT)
+            for name in (
+                "cohort.csv",
+                "exclusions.csv",
+                "owner-config.json",
+                "owner-roster.json",
+                *prepared_names.values(),
+            )
+        }
+        prepared = {
+            dataset: sha256(preparation[name]).hexdigest()
+            for dataset, name in prepared_names.items()
+        }
+        if (
+            manifest.get("config_sha256") != sha256(design).hexdigest()
+            or preparation["owner-config.json"] != design
+            or manifest.get("owner_roster_sha256")
+            != sha256(preparation["owner-roster.json"]).hexdigest()
+            or manifest.get("prepared_profile_sha256") != prepared
+            or manifest.get("runner_sha256") != code[scorer_source]
+            or manifest.get("dataset_ids") != list(targets)
+        ):
+            raise ValueError(
+                "Swedish score preparation differs from its manifest or design"
+            )
+        preparation["input-manifest.json"] = manifest_raw
+        preparation["study-design.json"] = design
         frozen = {}
         for dataset, site in targets.items():
             # Files from this physical site are absent for the entire prediction call.
@@ -150,18 +204,25 @@ def _run(repository: Path, study: QualifiedStudy, stage: Path) -> dict[str, Any]
         scorer.score(
             stage,
             repository=repository,
-            pins=scorer.ScoreInputPins(prepared_manifest_sha256, prepared, frozen),
+            pins=scorer.ScoreInputPins(
+                sha256(manifest_raw).hexdigest(), prepared, frozen
+            ),
         )
-    paths = {
-        path.relative_to(stage).as_posix(): path
-        for path in stage.rglob("*")
-        if path.is_file()
-    }
-    review_scored_products(
+    files = _snapshot(
+        stage,
         {
-            name: read_regular_file(path, max_bytes=_MAX_PRODUCT)
-            for name, path in paths.items()
+            *preparation,
+            *(f"predictions/dataset-{dataset}.json" for dataset in frozen),
+            "scores.csv",
+            "predictions-scored.csv",
+            "summary.json",
+            "REPORT.md",
         },
+    )
+    if any(files[name] != body for name, body in preparation.items()):
+        raise ValueError("Swedish score preparation changed before final review")
+    review_scored_products(
+        files,
         frozen,
         targets,
         set(scorer.METHODS),
@@ -169,8 +230,7 @@ def _run(repository: Path, study: QualifiedStudy, stage: Path) -> dict[str, Any]
         taxa,
         prepared,
     )
-    archived = _ranking(stage, repository)
-    paths["rankings.csv"] = stage / "rankings.csv"
+    archived, files["rankings.csv"] = _ranking(repository, files["summary.json"])
     return {
         "schema_version": "swedish-frozen-direct-pollen-evaluation.v1",
         "repository_revision": subprocess.check_output(
@@ -188,26 +248,41 @@ def _run(repository: Path, study: QualifiedStudy, stage: Path) -> dict[str, Any]
         "source_use": study.authority,
         "prepared_sha256": prepared,
         "prediction_sha256": frozen,
-        "product_sha256": {name: _hash(path) for name, path in sorted(paths.items())},
-    }
+        "product_sha256": {
+            name: sha256(body).hexdigest() for name, body in sorted(files.items())
+        },
+    }, files
 
 
 def publish(repository: Path, authority: AuthorityInputs, output: Path) -> None:
     """Write new private scored products under repository artifacts."""
     destination = require_absent_artifact_output(repository, output)
     study = read_study(repository, authority)
-    with TemporaryDirectory(
-        dir=destination.parent, prefix=".pollen-evaluation-"
-    ) as temporary:
-        stage = Path(temporary) / "products"
-        envelope = _run(repository, study, stage)
+    with (
+        DirectoryAnchor(destination.parent) as parent,
+        TemporaryDirectory(
+            dir=destination.parent, prefix=".pollen-evaluation-"
+        ) as temporary,
+    ):
+        envelope, files = _run(repository, study, Path(temporary) / "products")
         if read_study(repository, authority) != study:
             raise ValueError(
                 "Swedish score source authority changed during computation"
             )
-        (stage / "evaluation.json").write_bytes(_json_bytes(envelope))
-        require_absent_artifact_output(repository, destination)
-        stage.rename(destination)
+        files["evaluation.json"] = _json_bytes(envelope)
+        reviewed = Path(temporary) / "reviewed"
+        with OwnedTreeWriter(
+            reviewed, max_bytes=_MAX_RESULT, max_files=len(files), private=True
+        ) as writer:
+            for name, body in files.items():
+                writer.write_bytes(name, body)
+            writer.validate_closed_attachment(reviewed)
+            parent.check()
+            publish_new_output_tree(
+                final_output_root=destination, staging_output_root=reviewed
+            )
+            parent.check()
+            writer.validate_closed_attachment(destination)
 
 
 def verify(repository: Path, authority: AuthorityInputs, output: Path) -> None:
@@ -223,22 +298,11 @@ def verify(repository: Path, authority: AuthorityInputs, output: Path) -> None:
     with TemporaryDirectory(
         dir=output.parent, prefix=".pollen-evaluation-"
     ) as temporary:
-        envelope = _run(repository, study, Path(temporary) / "products")
+        envelope, files = _run(repository, study, Path(temporary) / "products")
     if read_study(repository, authority) != study:
         raise ValueError("Swedish score authority changed during verification")
-    actual = read_regular_file(output / "evaluation.json", max_bytes=_MAX_PRODUCT)
-    member_hashes = {
-        path.relative_to(output).as_posix(): _hash(path)
-        for path in output.rglob("*")
-        if path.is_file() and path != output / "evaluation.json"
-    }
-    directories = {path.name for path in output.iterdir() if path.is_dir()}
-    if (
-        directories != {"predictions", "prepared"}
-        or any(path.is_symlink() for path in output.rglob("*"))
-        or actual != _json_bytes(envelope)
-        or member_hashes != envelope["product_sha256"]
-    ):
+    files["evaluation.json"] = _json_bytes(envelope)
+    if _snapshot(output, set(files)) != files:
         raise ValueError(
             "Swedish ranked score product differs from independent source replay"
         )
