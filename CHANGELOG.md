@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2414](https://github.com/bijux/bijux-pollenomics/pull/2414) — Validate OpenLand source-tree blob byte counts
+
+- Require an integer byte count for every pinned OpenLand tree blob under [#2337](https://github.com/bijux/bijux-pollenomics/issues/2337).
+- Reproduce the original archive member ledger and confirm its content and source-use restrictions.
+- Verify the original capture separately from the current producer and LandClim receipt. The original owner acceptance stays open.
+
 ### [#2413](https://github.com/bijux/bijux-pollenomics/pull/2413) — Bind Rootsi overlap to its historical source epoch
 
 - Validate the original Rootsi and LandClim raw receipt, workbook and candidate inventory under [#1581](https://github.com/bijux/bijux-pollenomics/issues/1581).
