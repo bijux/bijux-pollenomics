@@ -15,6 +15,10 @@ MEAN_ATOL = 1e-11
 MEAN_RTOL = 1e-10
 SE_ATOL = 5e-8
 SE_RTOL = 1e-9
+# The released example profile owns these two grids and their support census.
+_GRID_SUPPORT = {"512": (9, 97, 18), "562": (8, 87, 25)}
+_BINS = 25
+_TAXA = 31
 
 
 def _digest(path: Path) -> str:
@@ -49,10 +53,10 @@ def _candidate(
     path: Path, bins: list[str], taxa: list[str]
 ) -> dict[tuple[str, str], float]:
     rows = _rows(path)
+    if not rows or any(len(row) != len(taxa) + 1 for row in rows[1:]):
+        raise ValueError(f"Candidate row width differs: {path}")
     if rows[0] != ["bin_id", *taxa] or [row[0] for row in rows[1:]] != bins:
         raise ValueError(f"Candidate axes differ: {path}")
-    if any(len(row) != len(taxa) + 1 for row in rows[1:]):
-        raise ValueError(f"Candidate row width differs: {path}")
     return {
         (row[0], taxon): float(value) if value else math.nan
         for row in rows[1:]
@@ -64,10 +68,10 @@ def _reference(
     path: Path, bins: list[str], taxa: list[str], prepared: list[str]
 ) -> dict[tuple[str, str], float]:
     rows = _rows(path)
+    if not rows or any(len(row) != len(bins) + 1 for row in rows[1:]):
+        raise ValueError(f"Author reference row width differs: {path}")
     if rows[0] != ["", *bins] or [row[0] for row in rows[1:]] != prepared:
         raise ValueError(f"Author reference axes differ: {path}")
-    if any(len(row) != len(bins) + 1 for row in rows[1:]):
-        raise ValueError(f"Author reference row width differs: {path}")
     return {
         (bin_id, taxon): float(value) if value else math.nan
         for row, taxon in zip(rows[1:], taxa, strict=True)
@@ -91,11 +95,17 @@ def _metric(
     output: list[dict[str, object]] = []
     residuals: list[float] = []
     for bin_id in bins:
-        if bin_id not in supported:
-            continue
         for taxon in taxa:
             key = (bin_id, taxon)
             candidate, reference = actual[key], expected[key]
+            if bin_id not in supported:
+                # The original R export writes zero for an unavailable result.
+                # A supported zero remains a numerical result on both axes.
+                if not math.isnan(candidate) or reference != 0:
+                    raise ValueError(
+                        f"Unexpected unavailable estimate: {grid}/{site}/{key}/{metric}"
+                    )
+                continue
             if not math.isfinite(candidate) or not math.isfinite(reference):
                 raise ValueError(
                     f"Undefined supported estimate: {grid}/{site}/{key}/{metric}"
@@ -147,6 +157,10 @@ def build_correspondence(
     parity = json.loads((run / "report.json").read_text())
     if parity["profile"] != "landclimii-2016-release-source-v1":
         raise ValueError("Unexpected publication profile")
+    grid_reports = parity["grids"]
+    grid_ids = [report["grid_id"] for report in grid_reports]
+    if len(grid_ids) != len(_GRID_SUPPORT) or set(grid_ids) != _GRID_SUPPORT.keys():
+        raise ValueError("Retained comparison requires distinct grids 512 and 562")
     receipt_path = reference / "receipt.json"
     _checked(receipt_path, parity["reference_receipt_sha256"])
     receipt = json.loads(receipt_path.read_text())
@@ -158,24 +172,37 @@ def build_correspondence(
             "Independent author-R replay has no successful input-stable receipt"
         )
     crosswalk_path = reference / "taxon-name-crosswalk.csv"
-    _checked(crosswalk_path, parity["grids"][0]["crosswalk_sha256"])
+    _checked(crosswalk_path, grid_reports[0]["crosswalk_sha256"])
     crosswalk = list(csv.DictReader(crosswalk_path.open(newline="")))
     taxa = [row["source"] for row in crosswalk]
     prepared = [row["prepared"] for row in crosswalk]
-    if len(taxa) != len(set(taxa)) or len(prepared) != len(set(prepared)):
+    if len(taxa) != _TAXA or len(set(taxa)) != _TAXA or len(set(prepared)) != _TAXA:
         raise ValueError("Ambiguous author taxon crosswalk")
     detail: list[dict[str, object]] = []
     summaries: list[dict[str, object]] = []
     grids: list[dict[str, object]] = []
-    for grid_report in parity["grids"]:
+    for grid_report in grid_reports:
         if not grid_report["passed"] or grid_report["crosswalk_sha256"] != _digest(
             crosswalk_path
         ):
             raise ValueError("Retained grid parity or crosswalk is invalid")
         grid = grid_report["grid_id"]
+        expected_sites, expected_site_bins, expected_regional_bins = _GRID_SUPPORT[grid]
+        if (
+            grid_report["sites"] != expected_sites
+            or grid_report["bins"] != _BINS
+            or grid_report["taxa"] != _TAXA
+            or grid_report["available_site_bins"] != expected_site_bins
+            or grid_report["missing_site_bins"]
+            != expected_sites * _BINS - expected_site_bins
+            or grid_report["supported_bins"] != expected_regional_bins
+        ):
+            raise ValueError("Retained grid population or support differs")
         base = run / grid
         hashes = json.loads((base / "checksums.json").read_text())
-        manifest = json.loads((base / "run-manifest.json").read_text())
+        manifest = json.loads(
+            _candidate_file(base, hashes, "run-manifest.json").read_text()
+        )
         if (
             manifest["parameters"]["profile"] != parity["profile"]
             or manifest["parameters"]["source_revision"]
@@ -186,7 +213,11 @@ def build_correspondence(
             raise ValueError("Retained grid method or units differ")
 
         counts = _rows(_candidate_file(base, hashes, "site-count.csv"))
-        if counts[0] != ["bin_id", "site_count"]:
+        if (
+            not counts
+            or counts[0] != ["bin_id", "site_count"]
+            or any(len(row) != 2 for row in counts[1:])
+        ):
             raise ValueError("Unexpected site-count axes")
         bins = [row[0] for row in counts[1:]]
         if len(set(bins)) != len(bins) or len(bins) != grid_report["bins"]:
@@ -200,15 +231,19 @@ def build_correspondence(
         if author_counts != [["", *bins], ["1", *[str(site_counts[b]) for b in bins]]]:
             raise ValueError("Author site counts differ")
         availability = _rows(_candidate_file(base, hashes, "availability.csv"))
-        sites = json.loads((base / "site-index.json").read_text())
+        sites = json.loads(_candidate_file(base, hashes, "site-index.json").read_text())
         names = [site["site_id"] for site in sites]
         if (
-            availability[0] != ["bin_id", *names]
+            not availability
+            or len(names) != len(set(names))
+            or len({site["path"] for site in sites}) != len(names)
+            or any(len(row) != len(names) + 1 for row in availability[1:])
+            or availability[0] != ["bin_id", *names]
             or [row[0] for row in availability[1:]] != bins
             or names != [item["site_id"] for item in grid_report["checks"]["sites"]]
         ):
             raise ValueError("Site/availability axes differ")
-        if len(sites) != grid_report["sites"] or len(taxa) != grid_report["taxa"]:
+        if len(sites) != expected_sites:
             raise ValueError("Unexpected site/taxon count")
         masks = {
             name: {row[0] for row in availability[1:] if row[position + 1] == "True"}

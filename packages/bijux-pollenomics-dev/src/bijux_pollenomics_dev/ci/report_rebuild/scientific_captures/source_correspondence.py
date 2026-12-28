@@ -67,6 +67,11 @@ from .source_roles.import_facades import (
     PUBLIC_IMPORT_FACADE_SOURCES,
     validated_import_facade_source,
 )
+from .source_roles.landclim_correspondence import (
+    LANDCLIM_CORRESPONDENCE_SOURCES,
+    OPTIMIZER_CAPTURE,
+    validated_landclim_correspondence,
+)
 from .source_roles.loess_neighborhoods import HISTORICAL as LOESS_HISTORICAL
 from .source_roles.loess_neighborhoods import SOURCE as LOESS_SOURCE
 from .source_roles.loess_neighborhoods import validated_loess_neighborhoods
@@ -709,6 +714,13 @@ def validated_current_scientific_source(
         **LRA_CACHE_HISTORICAL,
     }:
         return validated_lra_cache_read_hit(
+            repository, historical, logical, source_buffer
+        )
+    if (
+        name in LANDCLIM_CORRESPONDENCE_SOURCES
+        and source_buffer.prefix == OPTIMIZER_CAPTURE
+    ):
+        return validated_landclim_correspondence(
             repository, historical, logical, source_buffer
         )
     if (

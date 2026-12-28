@@ -20,21 +20,23 @@ from bijux_pollenomics_dev.ci.report_rebuild.source_qualification import (
     validated_external_report_sources,
 )
 
+from .replay_support import PUBLIC_INPUTS, verify_support
+
 CORE = "bijux_pollenomics_dev.essd_reproduction.author_example_correspondence"
 CORE_PATH = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
     "essd_reproduction/author_example_correspondence.py"
 )
-CORE_SHA256 = "338d1bf7a10d656a3b88d5af88d23796718ed6f73e7afe3602c06a5af8f082af"
+CORE_SHA256 = "4822101c04aff28370536184e16d54c241d3af2076f401e4c7dfd89b55d50991"
 DESCRIPTOR = Path("configs/ci/qualified-report-sources/landclim-two-grid-example.json")
 DESCRIPTOR_SHA256 = "2ea14b1135f621d6facb47d950397f540911332db07fec901ccbedabf32b83df"
 RUN = Path("landclim/two-grid-process/run/run001")
 REFERENCE = Path("landclim/author-reference/reference")
 PARITY = Path("docs/report/publication-replay/landclim-method-profile/reference")
 REPOSITORY_INPUTS = (
-    PARITY / "report.json",
     PARITY / "512/run-manifest.json",
     PARITY / "562/run-manifest.json",
+    *PUBLIC_INPUTS,
 )
 OUTPUTS = ("REPORT.md", "paper-correspondence.csv", "report.json")
 
@@ -52,10 +54,17 @@ def run(
     source_root: Path,
     source_descriptor: Path,
     output: Path,
+    *,
+    verify: bool = False,
 ) -> None:
-    """Compare retained native and author R tables, without rerunning either model."""
+    """Publish or reopen the qualified comparison without rerunning either model."""
     repository = _regular_path(repository, directory=True)
-    destination = require_absent_artifact_output(repository, output)
+    if verify:
+        destination = _regular_path(output, directory=True)
+        staging_parent = _regular_path(repository / "artifacts", directory=True)
+    else:
+        destination = require_absent_artifact_output(repository, output)
+        staging_parent = destination.parent
     if source_descriptor != DESCRIPTOR:
         raise ValueError("two-grid correspondence descriptor differs")
     qualified = validated_external_report_sources(
@@ -89,7 +98,7 @@ def run(
     inputs.update(qualified.inputs)
     before = producer_input_identity(inputs, repository)
     with tempfile.TemporaryDirectory(
-        prefix=".landclim-author-correspondence-", dir=destination.parent
+        prefix=".landclim-author-correspondence-", dir=staging_parent
     ) as staging:
         produced = Path(staging) / "products"
         original_argv = sys.argv
@@ -116,6 +125,12 @@ def run(
             raise ValueError("two-grid correspondence output population differs")
         for name in OUTPUTS:
             _regular_path(produced / name)
+        verify_support(
+            repository,
+            qualified.directory / REFERENCE.parent / "author",
+            qualified.directory / REFERENCE,
+            produced,
+        )
         after = validated_external_report_sources(
             repository, source_root, source_descriptor
         )
@@ -129,19 +144,34 @@ def run(
             raise ValueError(
                 "two-grid correspondence inputs changed during publication"
             )
-        require_absent_artifact_output(repository, destination)
-        os.replace(produced, destination)
+        if verify:
+            if {peer.name for peer in destination.iterdir()} != set(OUTPUTS):
+                raise ValueError("two-grid correspondence output population differs")
+            for name in OUTPUTS:
+                retained = _regular_path(destination / name)
+                if _sha(retained) != _sha(produced / name):
+                    raise ValueError(f"two-grid correspondence peer differs: {name}")
+        else:
+            require_absent_artifact_output(repository, destination)
+            os.replace(produced, destination)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Publish the bounded LandClim author-example parity from qualified files."""
+    """Publish or verify the bounded LandClim comparison from qualified files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True, type=Path)
     parser.add_argument("--source-root", required=True, type=Path)
     parser.add_argument("--source-descriptor", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--verify", action="store_true")
     args = parser.parse_args(argv)
-    run(args.repository, args.source_root, args.source_descriptor, args.output)
+    run(
+        args.repository,
+        args.source_root,
+        args.source_descriptor,
+        args.output,
+        verify=args.verify,
+    )
     return 0
 
 
