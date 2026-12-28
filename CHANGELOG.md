@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2429](https://github.com/bijux/bijux-pollenomics/pull/2429) — Certify conditional Rootsi grid support
+
+- Bind Nordic sequence rosters and Swedish modeled windows to conditional support evidence under [#1427](https://github.com/bijux/bijux-pollenomics/issues/1427).
+- Verify forced grids and the remaining singleton countermodels without assuming actual source reuse.
+- Preserve the existing overlap products and retain unavailable windows.
+
 ### [#2428](https://github.com/bijux/bijux-pollenomics/pull/2428) — Bind lake archaeology sensitivity to producer scoring
 
 - Reuse source-specific producer signals and rounding for archaeology sensitivity under [#2286](https://github.com/bijux/bijux-pollenomics/issues/2286).
