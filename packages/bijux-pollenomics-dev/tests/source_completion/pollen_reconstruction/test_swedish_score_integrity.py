@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copytree
+from typing import Any
 
 import pytest
 
@@ -242,11 +243,17 @@ def test_fresh_current_v2_producer_and_reviewer_keep_owners_distinct(
     ],
 )
 def test_prediction_version_and_posture_are_not_inferred(
-    tmp_path: Path, schema: str, posture: str | None, message: str
+    tmp_path: Path,
+    admitted_current_stage: Path,
+    schema: str,
+    posture: str | None,
+    message: str,
 ) -> None:
     files, frozen = retained()
     path = tmp_path / "prediction.json"
-    value = json.loads(files["predictions/site-13338.json"].read_bytes())
+    name = "predictions/site-13338.json"
+    valid = admitted_current_stage / name if schema.endswith(".v2") else files[name]
+    value = json.loads(valid.read_bytes())
     value["schema_version"] = schema
     if posture is None:
         value.pop("evidence_posture", None)
@@ -561,6 +568,8 @@ def test_modified_target_design_cannot_reseal_preparation(
         ("cross-fold", "training complement differs"),
         ("duplicate-bin", "bin or method roster differs"),
         ("missing-bin", "bin or method roster differs"),
+        ("fractional-bin", "bin or method roster differs"),
+        ("scale-self-donor", "scale provenance differs"),
         ("coordinate", "coordinate or training complement differs"),
         ("negative-fraction", "training complement differs"),
     ],
@@ -584,6 +593,8 @@ def test_last_invalid_fold_refuses_before_any_outcome_read(
         result["predictions"] = [
             row for row in result["predictions"] if row["bin_id"] != 11
         ]
+    elif defect in {"fractional-bin", "scale-self-donor"}:
+        _replace_fold_identity(result, "54001", defect)
     elif defect == "coordinate":
         result["predictions"][0]["target_coordinate_used"]["latitude"] = 63.88333
     else:
@@ -647,6 +658,69 @@ def test_result_reader_refuses_resealed_foreign_target_coordinate(
             consumer.METHODS,
             BINS,
             TAXA,
+        )
+
+
+def _replace_fold_identity(
+    prediction: dict[str, Any], target: str, defect: str
+) -> None:
+    if defect == "fractional-bin":
+        row = next(
+            row
+            for row in prediction["predictions"]
+            if row["bin_id"] == 3 and row["candidate_id"] == "nearest_site"
+        )
+        fit = next(
+            row
+            for row in prediction["fit_records"]
+            if row["bin_id"] == 3 and row["method"] == "nearest_site"
+        )
+        row["bin_id"] = fit["bin_id"] = 3.25
+    else:
+        fit = next(
+            row
+            for row in prediction["fit_records"]
+            if row["bin_id"] == 3 and row["method"] == "clr_rbf_ridge"
+        )
+        fit["length_scale_provenance"]["training_dataset_ids"][0] = target
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("fractional-bin", "bin or method roster differs"),
+        ("scale-self-donor", "scale provenance differs"),
+    ],
+)
+def test_result_reader_refuses_resealed_inconsistent_fit_identity(
+    tmp_path: Path, admitted_current_stage: Path, defect: str, message: str
+) -> None:
+    copytree(admitted_current_stage, tmp_path, dirs_exist_ok=True)
+    scorer.score(tmp_path)
+    files = {name: (tmp_path / name).read_bytes() for name in consumer.PRODUCTS}
+    frozen = {
+        dataset: sha256(files[f"predictions/site-{site}.json"]).hexdigest()
+        for dataset, site in consumer.TARGETS.items()
+    }
+    prepared = {
+        dataset: sha256(files[f"prepared/dataset-{dataset}.json"]).hexdigest()
+        for dataset in consumer.TARGETS
+    }
+    review_scored_products(
+        files, frozen, consumer.TARGETS, consumer.METHODS, BINS, TAXA, prepared
+    )
+    name = "predictions/site-13338.json"
+    prediction = json.loads(files[name])
+    _replace_fold_identity(prediction, "19913", defect)
+    files[name] = json.dumps(prediction).encode()
+    new_digest = sha256(files[name]).hexdigest()
+    files["scores.csv"] = files["scores.csv"].replace(
+        frozen["19913"].encode(), new_digest.encode()
+    )
+    frozen["19913"] = new_digest
+    with pytest.raises(ValueError, match=message):
+        review_scored_products(
+            files, frozen, consumer.TARGETS, consumer.METHODS, BINS, TAXA, prepared
         )
 
 

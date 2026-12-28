@@ -147,6 +147,38 @@ def _closed_finite_prediction(fractions: dict[str, Any]) -> bool:
     ) and math.isclose(math.fsum(fractions.values()), 1, rel_tol=0, abs_tol=1e-9)
 
 
+def _fold_key(row: dict[str, Any], method_field: str) -> tuple[int, str]:
+    bin_id, method = row.get("bin_id"), row.get(method_field)
+    if type(bin_id) is not int or not isinstance(method, str):
+        raise ValueError("Swedish prediction site, bin or method roster differs")
+    return bin_id, method
+
+
+def _verify_scale_owners(
+    fits: list[dict[str, Any]],
+    dataset: str,
+    site: str,
+    training_datasets: list[str],
+    training_sites: list[str],
+) -> None:
+    training_groups = [f"neotoma-site:{owner}" for owner in training_sites]
+    for fit in fits:
+        if fit["method"] != "clr_rbf_ridge":
+            continue
+        provenance = fit.get("length_scale_provenance")
+        if (
+            not isinstance(provenance, dict)
+            or provenance.get("target_dataset_id") != dataset
+            or provenance.get("target_site_id") != site
+            or provenance.get("training_dataset_ids") != training_datasets
+            or provenance.get("training_site_ids") != training_sites
+            or provenance.get("training_group_ids") != training_groups
+        ):
+            raise ValueError(
+                "Swedish fitted scale provenance differs from its training complement"
+            )
+
+
 def ordered_fold_rows(
     rows: list[dict[str, Any]],
     method_field: str,
@@ -154,16 +186,9 @@ def ordered_fold_rows(
     methods: tuple[str, ...],
 ) -> list[dict[str, Any]]:
     """Require a unique full bin-by-method roster before ordering rows."""
-    keys = [(row.get("bin_id"), row.get(method_field)) for row in rows]
+    keys = [_fold_key(row, method_field) for row in rows]
     expected = {(bin_id, method) for bin_id in bins for method in methods}
-    if (
-        len(keys) != len(expected)
-        or any(
-            type(bin_id) is not int or not isinstance(method, str)
-            for bin_id, method in keys
-        )
-        or set(keys) != expected
-    ):
+    if len(keys) != len(expected) or set(keys) != expected:
         raise ValueError("Swedish prediction site, bin or method roster differs")
     return sorted(
         rows, key=lambda row: (row["bin_id"], methods.index(row[method_field]))
@@ -260,6 +285,9 @@ def frozen_predictions(
             raise ValueError(
                 "Swedish prediction row owner, coordinate or training complement differs"
             )
+        _verify_scale_owners(
+            saved["fit_records"], dataset, site_id, training, training_sites
+        )
         result[dataset] = saved, digest
     return result
 
@@ -330,7 +358,8 @@ def review_scored_products(
             raise ValueError("Swedish withheld site datasets differ")
         fit_keys = set()
         for fit in prediction["fit_records"]:
-            fit_key = (fit["method"], int(fit["bin_id"]))
+            bin_id, method = _fold_key(fit, "method")
+            fit_key = (method, bin_id)
             if (
                 fit_key in fit_keys
                 or fit.get("training_dataset_ids") != train_ids
@@ -340,8 +369,13 @@ def review_scored_products(
             fit_keys.add(fit_key)
         if fit_keys != {(method, bin_id) for method in methods for bin_id in bins}:
             raise ValueError("Swedish fit roster differs")
+        if schema != "swedish-direct-pollen-held-out-predictions.v1":
+            _verify_scale_owners(
+                prediction["fit_records"], dataset, owner, train_ids, train_sites
+            )
         for row in prediction["predictions"]:
-            key = (row["candidate_id"], dataset, int(row["bin_id"]))
+            bin_id, method = _fold_key(row, "candidate_id")
+            key = (method, dataset, bin_id)
             if key in predictions:
                 raise ValueError("Swedish prediction identity is duplicated")
             if (
