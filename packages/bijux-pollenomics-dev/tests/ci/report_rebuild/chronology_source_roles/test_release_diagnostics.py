@@ -19,6 +19,9 @@ from bijux_pollenomics_dev.ci.report_rebuild.retained_source.index import (
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures import (
     sample_chronology_capture as capture,
 )
+from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.atlas_source_views import (
+    read_object,
+)
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_correspondence import (
     validated_current_scientific_source,
 )
@@ -48,7 +51,7 @@ def actual_packet(
     path = root / (
         capture.CURRENT_CAPTURE_PATH if atlas else f"{_OPTIMIZER}/capture.json"
     )
-    packet = capture.read_object(path)
+    packet = read_object(path)
     capsule = validated_descriptor(
         root,
         path.parent.relative_to(root).as_posix(),
