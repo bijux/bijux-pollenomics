@@ -1,15 +1,16 @@
 # Repository credibility dashboard
 
 - Overall posture: `credible_but_still_recovery_bound`
-- Average score: `3.75` / `4`
+- Average editorial score: `3.25` / `4`
+- Editorial indicators use a fixed roster. Four indicates supported evidence, two indicates a reviewed refusal or limitation, and zero indicates unavailable or invalid evidence. The average is descriptive and conveys no publication approval.
 
-| Dimension | Score | Finding |
-| --- | ---: | --- |
-| Architecture clarity | 4 | repository architecture and product-model surfaces now name the world-to-country publication model directly |
-| Naming quality | 4 | root landings now use the governed world, region, and country publication vocabulary |
-| Source-family coverage | 4 | 22 directly explainable source-family pages keep the repository broader than one aDNA recovery story |
-| Extraction completeness | 2 | animal sample extraction remains the weakest credibility dimension and still blocks stronger release language |
-| Chronology integrity | 4 | chronology now has explicit provenance and cross-family comparison surfaces instead of living only in downstream date fields |
-| Geographic extensibility | 4 | world, Europe-plus, Nordic, and country publication now share one lineage plus one onboarding contract |
-| Map coherence | 4 | world, Europe-plus, and Nordic maps now exist as sibling scopes instead of one Nordic-first artifact with broad afterthoughts |
-| Docs usability | 4 | handbook breadth holds and the report tree no longer carries link-farm pages at the root |
+| Dimension | Evidence status | Score | Finding |
+| --- | --- | --- | --- |
+| Architecture clarity | `supported` | `4` | The publication scope contract describes lineage, responsibilities, and release gates. |
+| Naming quality | `supported` | `4` | No legacy publication path was found on the root landing. |
+| Source-family coverage | `supported` | `4` | 6 of 6 required source-family explainers passed their content checks. |
+| Extraction completeness | `refused` | `2` | The animal extraction review still refuses the region-agnostic contract. |
+| Chronology integrity | `supported` | `4` | The chronology and temporal reviews reconcile and report no publication guard findings. |
+| Geographic extensibility | `supported` | `4` | The country onboarding roster and subset review agree with the geography registry. |
+| Map coherence | `invalid` | `0` | The nordic map failed validation (static atlas nodes:6 node chronology selection differs). |
+| Docs usability | `supported` | `4` | Live handbook coverage and the reviewed page postures support this assessment. |

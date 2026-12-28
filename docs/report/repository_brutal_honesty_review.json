@@ -1,53 +1,50 @@
 {
   "schema_version": "repository-brutal-honesty-review.v1",
   "overall_posture": "harder_to_fool_yourself",
-  "average_score": 3.4,
+  "average_score": 3.6,
+  "score_policy": "Higher editorial scores describe better-supported questions. This average confers no publication decision.",
   "rows": [
     {
       "question_key": "more_elegant",
       "score": 4,
-      "answer": "yes, because the repository now explains one product model and one generated-output policy instead of relying on accidental sprawl",
+      "answer": "The publication scope contract describes lineage, responsibilities, and release gates.",
       "evidence_anchors": [
-        "docs/report/repository_product_model.json",
-        "docs/report/repository_generated_output_policy.json",
-        "docs/report/repository_output_sustainability_review.json"
+        "docs/public/pollenomics/foundation/publication-scope-model.md"
       ]
     },
     {
       "question_key": "more_trustworthy",
-      "score": 3,
-      "answer": "partly: the honesty surfaces are stronger, but animal extraction depth still materially lags the broader product story",
+      "score": 2,
+      "answer": "The animal extraction review still refuses the region-agnostic contract.",
       "evidence_anchors": [
-        "docs/report/repository_credibility_dashboard.json",
         "docs/report/animal_sample_database_review.json"
       ]
     },
     {
       "question_key": "more_extensible",
       "score": 4,
-      "answer": "yes, because world, region, and country publication are now explicitly contract-driven",
+      "answer": "The country onboarding roster and subset review agree with the geography registry.",
       "evidence_anchors": [
         "docs/report/publication_country_onboarding_contract.json",
-        "docs/report/repository_extension_review.json"
+        "docs/internal/pollenomics-dev/country-publication-onboarding.md"
       ]
     },
     {
       "question_key": "more_readable",
       "score": 4,
-      "answer": "yes, because the public mission and report portal now teach the product shape instead of assuming the reader already knows the file tree",
+      "answer": "Live handbook coverage and the reviewed page postures support this assessment.",
       "evidence_anchors": [
-        "README.md",
-        "docs/report/index.md",
-        "docs/report/report_narrative_quality_review.json"
+        "docs/report/report_narrative_quality_review.json",
+        "docs/report/repository_docs_scope_validation.json"
       ]
     },
     {
-      "question_key": "only_more_impressive_looking",
-      "score": 2,
-      "answer": "no, but only because the repo now carries explicit refusal and credibility surfaces that stop the machinery from pretending it equals final readiness",
+      "question_key": "visible_publication_refusal",
+      "score": 4,
+      "answer": "The standing publication hold is visible alongside the required evidence dimensions.",
       "evidence_anchors": [
         "docs/report/repository_final_release_refusal.json",
-        "docs/report/repository_output_sustainability_review.json"
+        "docs/report/repository_claim_audit.json"
       ]
     }
   ],
