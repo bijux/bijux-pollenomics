@@ -1,6 +1,7 @@
 """Independent exact identity checks for represented LandClim support means."""
 
 from copy import deepcopy
+from dataclasses import replace
 from fractions import Fraction
 import hashlib
 import os
@@ -14,6 +15,7 @@ from bijux_pollenomics_dev.landscape_history.landclim.classification import (
     classify_means,
 )
 from bijux_pollenomics_dev.landscape_history.landclim.inputs import (
+    SOURCE,
     SOURCE_PATHS,
     WINDOWS,
     CellWindow,
@@ -25,6 +27,14 @@ from bijux_pollenomics_dev.landscape_history.landclim.source_correspondence impo
 )
 from bijux_pollenomics_dev.landscape_history.landclim.support_decomposition import (
     decompose,
+)
+from bijux_pollenomics_dev.landscape_history.landclim.support_geometry import (
+    Population,
+    compare,
+    latitude_regimes,
+)
+from bijux_pollenomics_dev.landscape_history.landclim.support_geometry_certificate import (
+    certified_support,
 )
 
 
@@ -222,10 +232,10 @@ def test_compiled_support_signs_on_retained_cells() -> None:
             "reversed": (matched > 0 > net) or (matched < 0 < net),
         }
 
-    def check(rows: list[dict[str, object]]) -> tuple[int, str]:
+    def check(rows: list[dict[str, object]], **sections: object) -> tuple[int, str]:
         result = subprocess.run(
             [checker],
-            input=json.dumps({"rows": rows}),
+            input=json.dumps({"rows": rows, **sections}),
             text=True,
             capture_output=True,
             check=False,
@@ -237,12 +247,14 @@ def test_compiled_support_signs_on_retained_cells() -> None:
     paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
     before = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths}
     cells = load_cells(root)
-    reconcile_published_cells(root, cells)
+    reconcile_published_cells(root, cells, exact_geometry=True)
     rows: list[dict[str, object]] = []
     unavailable = 0
+    transitions = []
     for index in range(len(WINDOWS) - 1):
         older, younger = WINDOWS[index + 1], WINDOWS[index]
         result = decompose(cells, older, younger)
+        transitions.append({"older_bp": older, "younger_bp": younger, "bands": result})
         for band in range(5):
             old, new = (
                 _population(cells, older, band),
@@ -272,6 +284,26 @@ def test_compiled_support_signs_on_retained_cells() -> None:
     assert len(rows) == 1150
     assert sum(row["reversed"] is True for row in rows) == 41
     assert check(rows) == (0, "accepted\n")
+    executable = Path(checker).resolve(strict=True)
+    certificate = certified_support(
+        cells,
+        transitions,
+        checker=executable,
+        checker_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(),
+    )
+    verdicts = [
+        row["sign_verdict"]
+        for transition in certificate["transitions"]
+        for band in transition["bands"]
+        for row in band["metrics"].values()
+    ]
+    assert len(verdicts) == 1200
+    assert verdicts.count("strict_reversal") == 41
+    assert verdicts.count("unavailable") == 50
+    assert verdicts.count("unresolved") == 0
+    north = certificate["transitions"][0]["bands"][3]
+    assert north["intersection"]["grid_ids"] == ["1235", "1336"]
+    assert north["metrics"]["source_OL"]["sign_verdict"] != "unavailable"
     assert before == {
         p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths
     }
@@ -291,6 +323,27 @@ def test_compiled_support_signs_on_retained_cells() -> None:
     changed["support"] = 1
     assert check([changed]) == (1, "rejected\n")
     assert check([]) == (1, "rejected\n")
+    assert check([control], enclosures=[]) == (1, "rejected\n")
+    enclosure = {
+        "denominator": 1,
+        "netLower": -2,
+        "netUpper": -1,
+        "matchedLower": 1,
+        "matchedUpper": 2,
+        "verdict": 0,
+    }
+    assert check([control], enclosures=[enclosure]) == (0, "accepted\n")
+    assert check([control], enclosures=[{**enclosure, "netUpper": 0}]) == (
+        1,
+        "rejected\n",
+    )
+    assert check(
+        [control], enclosures=[{**enclosure, "netUpper": 0, "verdict": 2}]
+    ) == (0, "accepted\n")
+    assert check([control], enclosures=[{**enclosure, "matchedLower": 3}]) == (
+        1,
+        "rejected\n",
+    )
     assert (
         encoded(
             _witness(
@@ -301,3 +354,95 @@ def test_compiled_support_signs_on_retained_cells() -> None:
         )
         is None
     )
+
+
+def test_exact_public_geometry_rejects_rounded_ring_and_same_latitude_owner_swap(
+    tmp_path: Path,
+) -> None:
+    """Require exact vertices and native value owners despite equal latitude weights."""
+    root = Path(os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path.cwd())).resolve()
+    cells = load_cells(root)
+    first = next(
+        c
+        for c in cells
+        if c.grid_id == "927" and (c.younger_bp, c.older_bp) == WINDOWS[0]
+    )
+    second = next(
+        c
+        for c in cells
+        if c.grid_id == "929" and (c.younger_bp, c.older_bp) == WINDOWS[0]
+    )
+    assert first.latitude == second.latitude and first.estimates != second.estimates
+    altered = tuple(
+        replace(cell, estimates=second.estimates)
+        if cell is first
+        else replace(cell, estimates=first.estimates)
+        if cell is second
+        else cell
+        for cell in cells
+    )
+    with pytest.raises(ValueError, match="values differ"):
+        reconcile_published_cells(root, altered, exact_geometry=True)
+
+    from decimal import Decimal
+    import json
+
+    source = json.loads((root / SOURCE).read_bytes(), parse_float=Decimal)
+    feature = next(
+        row
+        for row in source["features"]
+        if (
+            row["properties"].get("dataset_id") == "937075"
+            and row["properties"].get("country") == "Sweden"
+            and str(row["properties"].get("parent_grid_record_id")) == "927"
+            and row["properties"].get("time_start_bp") == WINDOWS[0][0]
+        )
+    )
+    isolated = tmp_path / SOURCE
+    isolated.parent.mkdir(parents=True)
+    ring = feature["geometry"]["coordinates"][0]
+    token = str(ring[0][1])
+    # Alter only the first exact coordinate while preserving its binary64 value.
+    assert float(token) == float(Decimal(token) + Decimal("0.00000000000000001"))
+    marker = "altered-vertex-token"
+    ring[0][1] = marker
+    normalized = json.dumps(source, default=float)
+    isolated.write_text(
+        normalized.replace(
+            f'"{marker}"', str(Decimal(token) + Decimal("0.00000000000000001"))
+        )
+    )
+    assert load_cells(tmp_path) == cells
+    with pytest.raises(ValueError, match="Exact normalized rectangle differs"):
+        reconcile_published_cells(tmp_path, cells, exact_geometry=True)
+
+
+def test_exact_cancellation_and_half_open_regimes_use_the_retained_grid() -> None:
+    """Keep identical support terms at zero and preserve the endpoint roster."""
+    root = Path(os.environ.get("BIJUX_LANDCLIM_REPOSITORY", Path.cwd())).resolve()
+    cells = load_cells(root)
+    old = Population.from_cells(_population(cells, WINDOWS[1], 1).values())
+    newest = Population.from_cells(_population(cells, WINDOWS[0], 1).values())
+    empty = Population.from_cells(())
+    unchanged, verdict = compare(old, old, old, old, "source_OL")
+    assert verdict == "no_strict_reversal"
+    for field in (
+        "difference_pp",
+        "older_support_pp",
+        "within_cell_pp",
+        "newer_support_pp",
+    ):
+        value = unchanged[field]
+        assert value is not None and value.as_strings() == ("0", "0")
+    missing, verdict = compare(old, empty, empty, newest, "source_OL")
+    assert verdict == "unavailable"
+    assert missing["difference_pp"] is not None and missing["within_cell_pp"] is None
+    regions = latitude_regimes(cells)
+    assert [
+        (row["lower"], row["upper"], row["both_endpoints_included"]) for row in regions
+    ] == [
+        ("-1/2", "-1/2", True),
+        ("-1/2", "1/2", False),
+        ("1/2", "1/2", True),
+    ]
+    assert regions[0]["grid_ids"] != regions[1]["grid_ids"] == regions[2]["grid_ids"]

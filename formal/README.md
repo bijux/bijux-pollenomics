@@ -2056,6 +2056,14 @@ represented computations, not enclosures of spherical geometry. The result
 is a comparison of modeled supports, not evidence of land conversion or a
 causal effect.
 
+The spherical-model route also submits inclusive bounds for net and matched
+changes on a positive rational scale. Its strict-reversal verdict requires
+opposite signs throughout both intervals. The no-reversal verdict rules out
+strict opposition for every pair in those intervals. The remaining verdict
+retains unresolved signs. The theorem checks the verdicts for represented
+points in the encoded bounds. The source-owned replay separately checks grid
+identity, exact coordinate tokens and the analytic area enclosure.
+
 ## Bökesjön sampled-age comparison
 
 The Bökesjön point consumer checks the represented site, dataset, collection,
