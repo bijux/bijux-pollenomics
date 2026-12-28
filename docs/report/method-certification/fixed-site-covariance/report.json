@@ -111,8 +111,8 @@
     ],
     [
       -0.0011590419714225912,
-      -0.000516431121970237,
-      0.0016754730933928284
+      -0.0005164311219702371,
+      0.0016754730933928286
     ]
   ],
   "ppe_component_covariance": [
@@ -145,14 +145,14 @@
     ],
     [
       -0.0033705601296350413,
-      -0.0011794191549558766,
+      -0.0011794191549558768,
       0.0045499792845909185
     ]
   ],
   "standard_error_without_ppe_uncertainty": [
     0.033854150236272244,
     0.022438641642660503,
-    0.04093254320699886
+    0.040932543206998864
   ],
   "counting_model": "independent fixed-total multinomial within each fixed site",
   "parameter_model": "shared full PPE covariance independent of site counts",
@@ -165,13 +165,18 @@
   "source_files": [
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
-      "bytes": 16732,
-      "sha256": "9454132f31689778edab9702c10a9faf4819cc421b6400257873047343021644"
+      "bytes": 17441,
+      "sha256": "f2b0a7848110e5521eb4195a113edc76f0c79234824e70f1b76d348b372cc252"
     },
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
-      "bytes": 8495,
-      "sha256": "05869865d56165140d47a8607fc9b14dec0d251e8eca3a524f6b36728beaa3df"
+      "bytes": 8316,
+      "sha256": "c392d469c4df9d7d009bda54d0611da0a0324c4fdc2512fdab5d31dec656de2e"
+    },
+    {
+      "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/covariance.py",
+      "bytes": 2192,
+      "sha256": "46619a9999039985518827d6802d8e50ea0d9c0f28ff0933db15d3c6d93909c4"
     },
     {
       "path": "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",

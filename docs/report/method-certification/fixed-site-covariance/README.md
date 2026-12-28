@@ -147,7 +147,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Unsupported claim.** The formula does not establish empirical interval coverage, site-selection, chronology, geometry or transport uncertainty, R parity, measured ecological accuracy or ecological absence from zero counts.
 
-**Actual verification performed.** Replayed the current constructed two-site, three-taxon covariance example and checked all three selected owner identities: covariance precision, fixed-site propagation and publication deposition. A type-sensitive comparison against the independently pinned issued report preserves every field except source_files. This checks the constructed result, not original-R, empirical or human scientific validation.
+**Actual verification performed.** Replayed the constructed two-site, three-taxon example with four selected source identities. The stable closure derivative changes four counting or total covariance and count-only standard-error entries by one binary64 ulp each. All other numerical fields and inputs agree exactly with the independently pinned issued report. This comparison covers the constructed calculation.
 
 **Remaining input or review.** The authored result hash identifies an older report and is not the current replay identity. Scientific use still needs valid finite parameters, measurement status, justified site and observation assumptions, and an independent scientific decision for the intended observations.
 
@@ -161,7 +161,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Matched denominator.** Two synthetic basins (75 m peat and 300 m lake), three taxa, count rows[30, 20, 50] and[20, 65, 15]; cover approximately 0.187169, 0.098380, 0.714451 with SE 0.055315, 0.029472, 0.067454.
 
-- [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `a4a38005a1660976f7d3a24a256a44a1babbb1c5792e9e17d9c24cef8b4c18ad`).
+- [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `2b524bf2659bcd519b49223c440d3e4ad71680c78076928d9adb9f5b805c6c47`).
 
 - [Canonical scientific account: reports/science/method-correspondence.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/method-correspondence.md).
 
