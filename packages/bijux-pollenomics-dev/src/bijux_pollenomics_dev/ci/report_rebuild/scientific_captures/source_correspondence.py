@@ -162,6 +162,10 @@ from .source_roles.sead_join_identity import (
     SEAD_JOIN_IDENTITY_SOURCES,
     validated_declared_join_identity_source,
 )
+from .source_roles.svar_numeric_admission import (
+    SVAR_COLLECTION_SOURCE,
+    validated_svar_numeric_source,
+)
 from .source_roles.swedish_comparison_admission import (
     SOURCES as SWEDISH_COMPARISON_ADMISSION_SOURCES,
 )
@@ -865,6 +869,10 @@ def validated_current_scientific_source(
             "old_bindings_preserved": True,
             "native_execution_claimed": False,
         }
+    if name == SVAR_COLLECTION_SOURCE:
+        return validated_svar_numeric_source(
+            repository, historical, logical, source_buffer
+        )
     if name in _COLLECTOR_SOURCE_IDENTITIES:
         return _collector_source_extension_correspondence(
             repository, historical, logical, source_buffer

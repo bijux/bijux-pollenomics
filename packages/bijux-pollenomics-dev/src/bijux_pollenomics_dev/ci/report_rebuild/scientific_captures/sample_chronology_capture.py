@@ -70,6 +70,10 @@ from .source_roles.sead_join_identity import (
     SEAD_JOIN_IDENTITY_SOURCES,
     validated_declared_join_identity_source,
 )
+from .source_roles.svar_numeric_admission import (
+    SVAR_COLLECTION_SOURCE,
+    validated_svar_numeric_source,
+)
 
 CURRENT_CAPTURE_PATH = "data/atlas/sample-chronology-source-view-capture/capture.json"
 CURRENT_CAPTURE_SHA256 = (
@@ -77,7 +81,6 @@ CURRENT_CAPTURE_SHA256 = (
 )
 CURRENT_SOURCE_CANDIDATE = "63fe7e57c597d6a0a0b8b80befa8331950b231cd"
 CURRENT_CASE_IDS = CASE_IDS | {"sample-owned-chronology-components"}
-
 
 HISTORICAL_PORTAL_READER_SOURCES = frozenset(
     (
@@ -534,6 +537,17 @@ def _validate_current_source(
                         source_buffer,
                     ).get("classification")
                     == "whole_pollen_contract_refusal_refinement"
+                )
+                or (
+                    source_buffer is not None
+                    and name == SVAR_COLLECTION_SOURCE
+                    and validated_svar_numeric_source(
+                        repository,
+                        {"path": name, "sha256": expected, "bytes": len(captured)},
+                        logical,
+                        source_buffer,
+                    ).get("classification")
+                    == "historical_svar_numeric_actor"
                 )
                 or _counting_api_source_extension(
                     repository, name, logical, captured, expected, source_buffer
