@@ -194,3 +194,66 @@ def test_response_order_and_parquet_unknowns(native_review: Review) -> None:
     assert all(
         f'id="{row["figure_mark_id"]}"'.encode() in svg for row in table.to_pylist()
     )
+
+
+def test_literal_window_coverage_retains_reported_denominator(
+    native_review: Review,
+) -> None:
+    row = _rows(native_review, younger=0)[0]
+    assert row["panel_status"] == "literal_parameter_subpanel"
+    assert row["older_cal_bp1950_exclusive"] == 100
+    assert row["source_sample_ids"] == [552109, 552110]
+    assert row["sample_count"] == 2
+    assert row["reported_native_nisp"] == 1838
+    assert row["scenario_mapped_nisp"] == 139
+    assert sum(item["reported_nisp"] for item in row["excluded_native_labels"]) == 1699
+    assert row["excluded_reported_nisp"] == 1699
+    assert Fraction(
+        row["scenario_mapped_nisp"], row["reported_native_nisp"]
+    ) == Fraction(139, 1838)
+    assert row["terrestrial_denominator_status"] == "unqualified"
+
+
+def test_literal_window_refuses_balanced_negative_count_and_wrong_panel_axis(
+    native_review: Review,
+) -> None:
+    row = _rows(native_review, younger=0)[0]
+    routes = native_review.support["panel_routes"][row["panel_id"]]
+    assert len(routes) == 9 and all(
+        source == target for source, target in routes.items()
+    )
+    targets = sorted(routes.values())
+    counts: Counter[str] = Counter()
+    for source in native_review.support["source_owners"]:
+        if source["sample_id"] in row["source_sample_ids"]:
+            counts.update(source["counts"])
+    assert counts["Betula"] == 52 and counts["Alnus"] == 90
+    assert sum(counts.values()) == 1838
+
+    altered = counts.copy()
+    altered["Alnus"] = -1
+    altered["Betula"] += 91
+    assert sum(altered.values()) == sum(counts.values())
+    with pytest.raises(
+        ValueError, match="source NISP count must be a nonnegative integer"
+    ):
+        scenario_input(
+            {"counts": altered, "reported_pollen_NISP_sum": 1838},
+            routes,
+            targets,
+            sparse_zero_hypothesis=True,
+            mutually_exclusive_partition_hypothesis=True,
+        )
+
+    for axis, reason in (
+        ([*targets[:-1], targets[0]], "target axis must be unique"),
+        ([*targets[:-1], "Secale"], "axis must equal the targets"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            scenario_input(
+                {"counts": counts, "reported_pollen_NISP_sum": 1838},
+                routes,
+                axis,
+                sparse_zero_hypothesis=True,
+                mutually_exclusive_partition_hypothesis=True,
+            )
