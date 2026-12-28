@@ -471,9 +471,9 @@
   "coverage": {
     "declared_numerical_result_classes": 26,
     "indexed_numerical_result_classes": 16,
-    "indexed_source_evidence_accounts": 23,
+    "indexed_source_evidence_accounts": 24,
     "pollen_parent_targets": 17,
-    "results_index_targets": 39,
+    "results_index_targets": 40,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -484,6 +484,22 @@
       "entrypoint": "reports/science/pollen-reconstruction/swedish-receptor-response-support/README.md",
       "evidence_scope": "conditional fixed-count receptor and cutoff diagnostics with source-period refusals",
       "index_label": "Swedish receptor response support",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/pollen-reconstruction/swedish-frozen-prediction-scores/README.md",
+      "evidence_scope": "prior-exposed observed-pollen evaluation with native source census and population-specific ranking custody",
+      "index_label": "Swedish frozen prediction scores",
       "model_scenarios": "not_yet_assessed",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "evidence_reader_not_a_new_modeled_result_class",
@@ -1324,7 +1340,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "326a6e1c450d697522e2c4deda438c6b5bb414c67749135ee3599c5cc5cbddb5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "386e74472e9349ee81bffc15ab4a2bd7f898fa69023670824779d4123598d023",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "f2df2a69d0da4a4c691738179a65a1051a35466a2e2ee2c14b6453478744960b",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -1332,6 +1348,7 @@
     "reports/science/pollen-reconstruction/bussjosjon-panel-eligibility/README.md": "f896e2ae2cbfb5145065a6d2eb2ee3c4619b4107eaafec7381243bfcae5d1c50",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "59c0ba58076ac399b96738ffae4bcc6befb4cb6514e24a096225b25195e3e597",
     "reports/science/pollen-reconstruction/swedish-figure-lineage/README.md": "2d52fa12a7358b4f9d44964da2c4347fec9f44a6e6acf9d5ab310034f97449ee",
+    "reports/science/pollen-reconstruction/swedish-frozen-prediction-scores/README.md": "61cae8cb5f76c12b9b764447b43ceb37673c21b0cd20c25162d05acad2f527ea",
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "64387a01b3f490e4417be0d5f286ccd58d7389e35ee6f0fb58c6c5ede8c359a7",
     "reports/science/pollen-reconstruction/swedish-ppe-reference-conversion/README.md": "eba1b1e321484f4dc114c62048046b77cd0cead42e702ca0d5bb76643f4144ee",
     "reports/science/pollen-reconstruction/swedish-prediction-scale-epochs/README.md": "d5a702baed0be4ce3cf3dc9c48ca6d3970f5a2c26a8b78a53deb841e80ac6a36",
@@ -1359,6 +1376,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "e7aaad28ebd832f6fb17a163cc863bd05f799d34263e99f010bf2fc6bbd056ad"
+    "reports/science/swedish-landscape-results/README.md": "3d77bb886d3b91db20b89582732e95428166e53f3640fbc88868b9878b04b31b"
   }
 }
