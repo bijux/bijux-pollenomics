@@ -10,7 +10,6 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from statistics import median
 from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.metrics import (
@@ -861,9 +860,8 @@ def predict_country(workdir: Path, country: str) -> None:
     }
     for (site_id, bin_id), target in targets.items():
         bin_training = profile_bins[bin_id]
-        fold, distances, groups, reason = target_fold(
-            country, target, str(bin_id), bin_training
-        )
+        support = target_fold(country, target, str(bin_id), bin_training)
+        fold = support.fold
         if fold is None:
             refused.append(
                 {
@@ -871,18 +869,19 @@ def predict_country(workdir: Path, country: str) -> None:
                     "site_id": site_id,
                     "bin_id": bin_id,
                     "fold_id": fold_identity(country, site_id, bin_id),
-                    "reason": reason,
-                    "training_groups": groups,
+                    "reason": support.refusal,
+                    "training_groups": support.training_groups,
                     "refused_methods": list(METHODS),
                 }
             )
             continue
         fold_predictions, baseline_support = baseline_predictions(
-            fold, distances, bin_training, str(bin_id)
+            fold, support.distances, bin_training, str(bin_id)
         )
         coordinates = {
             p["group_id"]: _coordinate(p["coordinate"]) for p in bin_training.values()
         }
+        assert support.ridge_scale_km is not None
         fitted = fit_spatial_model(
             fold,
             {
@@ -891,7 +890,7 @@ def predict_country(workdir: Path, country: str) -> None:
             },
             coordinates,
             config=SpatialConfig(
-                median(distances.values()),
+                support.ridge_scale_km,
                 0.01,
                 f"nordic-direct-pollen:{country}:{site_id}:{bin_id}",
             ),
@@ -918,7 +917,7 @@ def predict_country(workdir: Path, country: str) -> None:
                     "prediction_fractions": fold_predictions[method],
                     "taxon_axis": list(TAXA),
                     "training_site_ids": training_site_ids,
-                    "training_group_ids": groups,
+                    "training_group_ids": support.training_groups,
                     "target_coordinate_input": target["coordinate"],
                     "target_pollen_counts_read": False,
                     **(

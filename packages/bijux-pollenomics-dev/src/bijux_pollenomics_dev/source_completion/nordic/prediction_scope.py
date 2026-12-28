@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from hashlib import sha256
 import json
 import math
@@ -28,6 +29,7 @@ COUNTRIES = ("DK", "FI", "NO")
 CURRENT_ORIGIN = "captured_current_execution"
 HISTORICAL_ORIGIN = "frozen_historical_predictions"
 SUPPLIED_ORIGIN = "validated_supplied_predictions"
+NO_POSITIVE_DISTANCE = "no_positive_target_to_training_distance"
 TAXA = (
     "Alnus",
     "Amaranthaceae",
@@ -178,13 +180,40 @@ def baseline_predictions(
     return predictions, evidence
 
 
+def _donor_distance(donor: SiteCoordinate, target: SiteCoordinate) -> float:
+    # Exact WGS84 endpoint equivalence is independent of PROJ's rounding.
+    if donor.latitude == target.latitude and (
+        donor.longitude == target.longitude
+        or abs(target.latitude) == 90
+        or abs(donor.longitude) == abs(target.longitude) == 180
+    ):
+        return 0.0
+    distance = distance_km(donor, target)
+    if not math.isfinite(distance) or distance <= 0:
+        raise ValueError(
+            "Distinct Nordic coordinates require a finite positive distance"
+        )
+    return distance
+
+
+@dataclass(frozen=True)
+class PredictionSupport:
+    """The represented site support for one complete country prediction fold."""
+
+    fold: Fold | None
+    distances: dict[str, float]
+    training_groups: list[str]
+    ridge_scale_km: float | None
+    refusal: str | None
+
+
 def target_fold(
     country: str,
     target: Mapping[str, Any],
     bin_id: str,
     profiles: Mapping[str, Any],
-) -> tuple[Fold | None, dict[str, float], list[str], str | None]:
-    """Bind the required fold and its support refusal to prepared physical groups."""
+) -> PredictionSupport:
+    """Bind the joint fold, its positive scale and its refusal to physical groups."""
     records = tuple(p["record_id"] for _, p in sorted(profiles.items()))
     groups = tuple(p["group_id"] for _, p in sorted(profiles.items()))
     eligible = sorted(set(groups))
@@ -193,21 +222,21 @@ def target_fold(
     if any(p["country"] == country for p in profiles.values()):
         raise ValueError("Nordic held-out country appears in the training owners")
     if len(eligible) < 2:
-        return (
+        return PredictionSupport(
             None,
             {},
             eligible,
+            None,
             "fewer_than_two_training_site_groups_with_positive_closed_counts",
         )
     target_center = coordinate(target["coordinate"])
     distances = {
-        p["group_id"]: distance_km(coordinate(p["coordinate"]), target_center)
+        p["group_id"]: _donor_distance(coordinate(p["coordinate"]), target_center)
         for p in profiles.values()
     }
-    if not all(math.isfinite(value) for value in distances.values()):
-        raise ValueError("a spatial baseline distance is not finite")
-    if median(distances.values()) <= 0:
-        return None, distances, eligible, "nonpositive_median_training_distance"
+    positive = [distance for distance in distances.values() if distance > 0]
+    if not positive:
+        return PredictionSupport(None, distances, eligible, None, NO_POSITIVE_DISTANCE)
     fold = Fold(
         fold_identity(country, target["site_id"], int(bin_id)),
         records,
@@ -215,7 +244,7 @@ def target_fold(
         groups,
         (target["group_id"],),
     )
-    return fold, distances, eligible, None
+    return PredictionSupport(fold, distances, eligible, median(positive), None)
 
 
 def profiles_for_bin(profiles: Mapping[str, Any], bin_id: str) -> dict[str, Any]:
@@ -271,9 +300,8 @@ def validate_country_predictions(
         b: profiles_for_bin(profiles, str(b)) for b in {b for _, b in targets}
     }
     for (site, bin_id), target in targets.items():
-        fold, distances, eligible, reason = target_fold(
-            country, target, str(bin_id), profile_bins[bin_id]
-        )
+        support = target_fold(country, target, str(bin_id), profile_bins[bin_id])
+        fold = support.fold
         methods = {method: rows.get((site, bin_id, method)) for method in METHODS}
         refusal = refused.get((site, bin_id))
         if fold is None:
@@ -282,8 +310,8 @@ def validate_country_predictions(
                 or refusal is None
                 or refusal.get("country") != country
                 or refusal.get("fold_id") != fold_identity(country, site, bin_id)
-                or refusal.get("reason") != reason
-                or refusal.get("training_groups") != eligible
+                or refusal.get("reason") != support.refusal
+                or refusal.get("training_groups") != support.training_groups
                 or refusal.get("refused_methods") != list(METHODS)
             ):
                 raise ValueError(
@@ -295,7 +323,7 @@ def validate_country_predictions(
                 f"Nordic declared prediction methods are missing or incorrectly refused: {(country, site, bin_id)}"
             )
         estimates, witnesses = baseline_predictions(
-            fold, distances, profile_bins[bin_id], str(bin_id)
+            fold, support.distances, profile_bins[bin_id], str(bin_id)
         )
         training_sites = sorted(p["site_id"] for p in profile_bins[bin_id].values())
         for method, row in methods.items():
@@ -306,7 +334,7 @@ def validate_country_predictions(
                 or row.get("target_site_name") != target["site_name"]
                 or row.get("target_coordinate_input") != target["coordinate"]
                 or row.get("taxon_axis") != list(TAXA)
-                or row.get("training_group_ids") != eligible
+                or row.get("training_group_ids") != support.training_groups
                 or row.get("training_site_ids") != training_sites
                 or row.get("target_pollen_counts_read") is not False
             ):

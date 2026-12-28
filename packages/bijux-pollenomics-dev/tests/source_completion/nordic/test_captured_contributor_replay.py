@@ -21,7 +21,11 @@ def test_replay_checks_the_actual_manifest_and_all_registered_countries(
     output = tmp_path / "output"
     expected_manifest = "a" * 64
     seen: list[tuple[Path, dict[str, Any]]] = []
-    replay = {"published_sha256": {"manifest.json": expected_manifest}}
+    stage = "artifacts/nordic-study"
+    replay = {
+        "complete_stage_path": stage,
+        "published_sha256": {"manifest.json": expected_manifest},
+    }
 
     def run(repository: Path, destination: Path) -> dict[str, Any]:
         assert repository == tmp_path and destination == output
@@ -48,6 +52,7 @@ def test_replay_checks_the_actual_manifest_and_all_registered_countries(
                 "tolerance": Fraction(1, 10**12),
                 "include_roundoff": False,
                 "roundoff_checker": None,
+                "prepared_root": tmp_path / stage / "workdir",
             },
         )
     ]
@@ -87,7 +92,10 @@ def test_replay_refuses_an_unverified_contributor_account(
     monkeypatch.setattr(
         nordic_direct_study,
         "run",
-        lambda *_: {"published_sha256": {"manifest.json": "a" * 64}},
+        lambda *_: {
+            "complete_stage_path": "artifacts/nordic-study",
+            "published_sha256": {"manifest.json": "a" * 64},
+        },
     )
 
     def refuse(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
@@ -112,7 +120,10 @@ def test_roundoff_checker_is_bound_to_the_replayed_manifest(
     monkeypatch.setattr(
         nordic_direct_study,
         "run",
-        lambda *_: {"published_sha256": {"manifest.json": "b" * 64}},
+        lambda *_: {
+            "complete_stage_path": "artifacts/nordic-study",
+            "published_sha256": {"manifest.json": "b" * 64},
+        },
     )
 
     def check(_source: Path, **kwargs: Any) -> dict[str, Any]:

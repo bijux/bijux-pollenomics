@@ -12,6 +12,7 @@ from .baseline_method_consistency import (
     captured_baseline_weights,
     check_method_consistency,
 )
+from .prediction_scope import NO_POSITIVE_DISTANCE
 from .represented_mixture import BASELINE_METHODS
 
 
@@ -60,7 +61,7 @@ def donor_removal_counterfactuals(
 
     This recomputes the declared baseline from captured values. It is not a
     native producer replay, causal effect, or independent source validation.
-    Fewer than two remaining groups is the retained source writer's refusal.
+    Apply the joint fold support rules before recomputing baseline arithmetic.
     """
     check_method_consistency(rows)
     reference = rows["training_mean"]
@@ -69,6 +70,7 @@ def donor_removal_counterfactuals(
         for item in reference["baseline_contributors"]["contributors"]
     }
     axis = reference["taxon_axis"]
+    positive = {group for group, donor in donors.items() if donor["distance_km"] > 0}
     for method in sorted(BASELINE_METHODS):
         profile = rows[method]["baseline_contributors"].get(
             "reduction_profile", "runtime-python-sum-v1"
@@ -90,6 +92,8 @@ def donor_removal_counterfactuals(
                         "reason": "fewer_than_two_remaining_training_groups",
                     }
                 )
+            elif not positive or positive == {group}:
+                result.update({"status": "refused", "reason": NO_POSITIVE_DISTANCE})
             else:
                 prediction, _ = _predict(kept, method, axis, profile)
                 largest = max(
