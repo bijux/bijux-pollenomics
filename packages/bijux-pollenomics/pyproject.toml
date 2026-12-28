@@ -25,6 +25,7 @@ dependencies = [
     "defusedxml>=0.7.1",
     "jsonschema>=4.24.0,<5",
     "pyproj>=3.7.1",
+    "shapely>=2.1.2,<2.3",
 ]
 
 [project.urls]
