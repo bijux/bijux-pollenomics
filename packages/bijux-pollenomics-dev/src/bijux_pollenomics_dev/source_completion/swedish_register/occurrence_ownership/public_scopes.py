@@ -216,6 +216,11 @@ def assess_public_scopes(
             "license": "CC-BY-4.0",
             "output": "private",
             "raw_coordinate_export": "forbidden",
+            "field_scope": (
+                "site-unit-dataset-sample-identities-and-source-geopolitical"
+                if data_class == "metadata"
+                else "source-geometry-for-boundary-derived-country-only"
+            ),
         }
         requirements = [
             (data_class, "analysis"),

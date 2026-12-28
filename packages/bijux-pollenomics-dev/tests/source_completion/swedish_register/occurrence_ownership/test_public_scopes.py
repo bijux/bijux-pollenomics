@@ -115,6 +115,16 @@ def test_public_metadata_and_country_have_separate_private_scopes(
     assert result.metadata is not None and result.country is not None
     assert result.metadata.plan.purpose == scopes.METADATA_PURPOSE
     assert result.country.plan.purpose == scopes.COUNTRY_PURPOSE
+    assert all(
+        dict(record.conditions)["field_scope"]
+        == "site-unit-dataset-sample-identities-and-source-geopolitical"
+        for record in result.metadata.authorities
+    )
+    assert all(
+        dict(record.conditions)["field_scope"]
+        == "source-geometry-for-boundary-derived-country-only"
+        for record in result.country.authorities
+    )
     assert result.metadata.value["sample_ids"] == [3]
     assert result.country.value["scope"] == "private_country_derivation_only"
     assert "coordinates" not in repr(result.metadata.value)
