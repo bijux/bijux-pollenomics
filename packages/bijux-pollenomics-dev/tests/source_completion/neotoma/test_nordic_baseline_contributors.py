@@ -9,9 +9,27 @@ from bijux_pollenomics_dev.source_completion import nordic_direct_pollen as nord
 from bijux_pollenomics_dev.source_completion.nordic.baseline_donor_removal import (
     donor_removal_counterfactuals,
 )
+from bijux_pollenomics_dev.source_completion.nordic.prediction_scope import (
+    PREPARED_FILES,
+)
 from bijux_pollenomics_dev.source_completion.nordic.represented_roundoff import (
     observed_roundoff,
 )
+
+
+def pin_request(workdir: Path) -> None:
+    """Write the prepared input digests before mutating prediction results."""
+    manifest_path = workdir / "input-manifest.json"
+    manifest = json.loads(manifest_path.read_bytes()) if manifest_path.exists() else {}
+    for name in PREPARED_FILES:
+        path = workdir / name
+        if not path.exists():
+            path.write_text("{}")
+    manifest["declared_prediction_methods"] = list(nordic.METHODS)
+    manifest["prepared_file_sha256"] = {
+        name: nordic._sha(workdir / name) for name in PREPARED_FILES
+    }
+    manifest_path.write_text(json.dumps(manifest))
 
 
 def test_prediction_captures_selected_groups_and_reconstructs_baselines(
@@ -25,6 +43,7 @@ def test_prediction_captures_selected_groups_and_reconstructs_baselines(
         ("group:b", "site:b", 57.0, "Betula"),
     ):
         training[group] = {
+            "country": "SE",
             "group_id": group,
             "site_id": site,
             "record_id": f"record:{group}",
@@ -42,6 +61,7 @@ def test_prediction_captures_selected_groups_and_reconstructs_baselines(
     (inputs / "metadata-DK.json").write_text(
         json.dumps(
             {
+                "country": "DK",
                 "sites": [
                     {
                         "site_id": "target",
@@ -50,11 +70,12 @@ def test_prediction_captures_selected_groups_and_reconstructs_baselines(
                         "coordinate": {"latitude": 56.0, "longitude": 10.0},
                         "candidate_bin_ids": ["0"],
                     }
-                ]
+                ],
             }
         )
     )
 
+    pin_request(tmp_path)
     nordic.predict_country(tmp_path, "DK")
     payload = json.loads((tmp_path / "predictions-DK.json").read_text())
     predictions = {row["method"]: row for row in payload["predictions"]}
@@ -99,6 +120,7 @@ def test_writer_readback_binds_order_and_refuses_one_ulp(
     training = {}
     for group, latitude, count in zip(("c", "a", "b"), latitudes, counts, strict=True):
         training[f"group:{group}"] = {
+            "country": "SE",
             "group_id": f"group:{group}",
             "site_id": f"site:{group}",
             "record_id": f"record:{group}",
@@ -121,6 +143,7 @@ def test_writer_readback_binds_order_and_refuses_one_ulp(
     (inputs / "metadata-DK.json").write_text(
         json.dumps(
             {
+                "country": "DK",
                 "sites": [
                     {
                         "site_id": "target",
@@ -129,10 +152,11 @@ def test_writer_readback_binds_order_and_refuses_one_ulp(
                         "coordinate": {"latitude": 55.0, "longitude": 10.0},
                         "candidate_bin_ids": ["0"],
                     }
-                ]
+                ],
             }
         )
     )
+    pin_request(tmp_path)
     nordic.predict_country(tmp_path, "DK")
     payload = json.loads((tmp_path / "predictions-DK.json").read_text())
     rows = [
@@ -162,3 +186,18 @@ def test_writer_readback_binds_order_and_refuses_one_ulp(
         )
         with pytest.raises(ValueError, match="roundoff replay"):
             observed_roundoff(row)
+
+
+@pytest.mark.parametrize("scale", [0.5, 1.0, 1.5])
+def test_closed_vectors_are_independent_of_scalar_fit(scale: float) -> None:
+    """An exactly represented mixture still needs a unit composition."""
+    from bijux_pollenomics_dev.source_completion.nordic.represented_mixture import (
+        require_closed_vector,
+    )
+
+    vector = {"Alnus": 0.5 * scale, "Betula": 0.5 * scale}
+    if scale == 1.0:
+        require_closed_vector(vector, ("Alnus", "Betula"))
+    else:
+        with pytest.raises(ValueError, match="does not close"):
+            require_closed_vector(vector, ("Alnus", "Betula"))

@@ -12,10 +12,16 @@ import stat
 import sys
 from typing import Any
 
+from .prediction_scope import COUNTRIES as COUNTRIES
+from .prediction_scope import (
+    CURRENT_ORIGIN,
+    prepared_input,
+    validate_country_predictions,
+)
+
 SOURCE = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py"
 )
-COUNTRIES = ("DK", "FI", "NO")
 EXPECTED_PREDICTIONS = {"DK": 96, "FI": 1740, "NO": 4336}
 PUBLISHED = {
     "RESULTS.md",
@@ -135,7 +141,7 @@ def _invoke(module: str, source: Path, args: list[str]) -> None:
         sys.argv = original
 
 
-def _prepared(workdir: Path, repository: Path) -> None:
+def _prepared(workdir: Path, repository: Path) -> str:
     _real_dir(workdir, repository)
     inputs = workdir / "inputs"
     _exact_files(
@@ -147,8 +153,13 @@ def _prepared(workdir: Path, repository: Path) -> None:
         },
         repository,
     )
-    manifest = _json(workdir / "input-manifest.json", repository)
-    _real_file(workdir / "target-metadata.json", repository)
+    body = _real_file(workdir / "input-manifest.json", repository).read_bytes()
+    manifest = json.loads(body)
+    combined_targets = prepared_input(workdir, manifest, "target-metadata.json")
+    for country in COUNTRIES:
+        targets = prepared_input(workdir, manifest, f"inputs/metadata-{country}.json")
+        if combined_targets.get(country) != targets:
+            raise ValueError("Nordic staged target request differs")
     if (
         manifest.get("runner_sha256") != _sha(repository / SOURCE)
         or manifest.get("target_outcomes_in_prediction_inputs") is not False
@@ -157,10 +168,12 @@ def _prepared(workdir: Path, repository: Path) -> None:
         or manifest.get("age_bin_width_bp") != 500
     ):
         raise ValueError("Nordic prepared country/input identity differs")
+    return hashlib.sha256(body).hexdigest()
 
 
-def _predicted(workdir: Path, country: str, repository: Path) -> None:
-    payload = _json(workdir / f"predictions-{country}.json", repository)
+def _predicted(workdir: Path, country: str, repository: Path) -> str:
+    body = _real_file(workdir / f"predictions-{country}.json", repository).read_bytes()
+    payload = json.loads(body)
     rows = payload.get("predictions")
     if (
         payload.get("schema_version") != "nordic-direct-pollen-country-held-out.v1"
@@ -174,9 +187,17 @@ def _predicted(workdir: Path, country: str, repository: Path) -> None:
         )
     ):
         raise ValueError("Nordic held-out prediction identity differs")
+    return hashlib.sha256(body).hexdigest()
 
 
-def _published(output: Path, workdir: Path, repository: Path) -> dict[str, str]:
+def _published(
+    output: Path,
+    workdir: Path,
+    repository: Path,
+    *,
+    prepared_manifest_sha256: str,
+    prediction_sha256: dict[str, str],
+) -> dict[str, str]:
     _exact_files(output, PUBLISHED, repository)
     _exact_files(
         workdir / "inputs",
@@ -187,15 +208,16 @@ def _published(output: Path, workdir: Path, repository: Path) -> dict[str, str]:
         },
         repository,
     )
-    for country in COUNTRIES:
-        _predicted(workdir, country, repository)
     manifest = _json(output / "manifest.json", repository)
+    request_body = _real_file(workdir / "input-manifest.json", repository).read_bytes()
+    request = json.loads(request_body)
     if (
         manifest.get("schema_version") != "nordic-direct-pollen-results.v1"
+        or manifest.get("prediction_capture_origin") != CURRENT_ORIGIN
         or manifest.get("prediction_counts") != EXPECTED_PREDICTIONS
         or manifest.get("scored_rows") != 6172
-        or manifest.get("input_identity")
-        != _json(workdir / "input-manifest.json", repository)
+        or manifest.get("input_identity") != request
+        or hashlib.sha256(request_body).hexdigest() != prepared_manifest_sha256
     ):
         raise ValueError("Nordic result manifest identity differs")
     hashes = {name: _sha(output / name) for name in PUBLISHED}
@@ -210,10 +232,20 @@ def _published(output: Path, workdir: Path, repository: Path) -> dict[str, str]:
     }
     if any(manifest.get(key) != hashes[name] for key, name in mappings.items()):
         raise ValueError("Nordic publication product hash differs")
-    if manifest.get("prediction_sha256") != {
+    if manifest.get("prediction_sha256") != prediction_sha256 or prediction_sha256 != {
         country: hashes[f"predictions-{country}.json"] for country in COUNTRIES
     }:
         raise ValueError("Nordic country prediction hash differs")
+    for country in COUNTRIES:
+        prediction = f"predictions-{country}.json"
+        if hashes[prediction] != _sha(workdir / prediction):
+            raise ValueError("Nordic published prediction differs from stage")
+        validate_country_predictions(
+            _json(output / prediction, repository),
+            country,
+            prepared_input(workdir, request, f"inputs/metadata-{country}.json"),
+            prepared_input(workdir, request, f"inputs/training-{country}.json"),
+        )
     for name in SCORE_FILES:
         if hashes[name] != _sha(workdir / name):
             raise ValueError("Nordic published score copy differs from stage")
@@ -254,12 +286,13 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
             str(workdir),
         ],
     )
-    _prepared(workdir, repository)
+    prepared_manifest_sha256 = _prepared(workdir, repository)
+    prediction_sha256: dict[str, str] = {}
     for country in COUNTRIES:
         _invoke(
             module, source, ["predict", "--country", country, "--workdir", str(workdir)]
         )
-        _predicted(workdir, country, repository)
+        prediction_sha256[country] = _predicted(workdir, country, repository)
     _invoke(
         module,
         source,
@@ -271,6 +304,13 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
             str(workdir),
             "--publish-dir",
             str(output),
+            "--stage-custody",
+            json.dumps(
+                {
+                    "prepared_manifest_sha256": prepared_manifest_sha256,
+                    "prediction_sha256": prediction_sha256,
+                }
+            ),
         ],
     )
     stage_expected = {
@@ -282,11 +322,18 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     }
     if {path.name for path in workdir.iterdir()} != stage_expected:
         raise ValueError("Nordic complete workdir population differs")
-    hashes = _published(output, workdir, repository)
+    hashes = _published(
+        output,
+        workdir,
+        repository,
+        prepared_manifest_sha256=prepared_manifest_sha256,
+        prediction_sha256=prediction_sha256,
+    )
     receipt: dict[str, Any] = {
         "schema_version": "nordic-direct-retained-stage.v1",
         "complete_stage_path": stage_root.relative_to(repository).as_posix(),
         "published_sha256": hashes,
+        "prepared_manifest_sha256": prepared_manifest_sha256,
         "source_stages": ["prepare", "predict-DK", "predict-FI", "predict-NO", "score"],
         "interpretation": "previously exposed observed-pollen development only",
     }

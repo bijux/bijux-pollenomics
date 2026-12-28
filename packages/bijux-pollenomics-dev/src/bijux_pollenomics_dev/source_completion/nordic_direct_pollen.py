@@ -11,12 +11,8 @@ import json
 import math
 from pathlib import Path
 from statistics import median
-from typing import Any, Literal
+from typing import Any
 
-from bijux_pollenomics.analysis.lra_validation.baselines import (
-    predict_spatial_baseline,
-)
-from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.metrics import (
     hellinger_distance,
     score_pollen,
@@ -27,7 +23,6 @@ from bijux_pollenomics.analysis.lra_validation.spatial import (
     fit_spatial_model,
     half_count_composition,
 )
-from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
 from bijux_pollenomics.collection.sources.neotoma import (
     is_native_pollen,
     require_neotoma_point_age,
@@ -37,46 +32,48 @@ from bijux_pollenomics.collection.sources.neotoma.chronology.default_assertions 
     native_default_assertion,
 )
 
+from .nordic.prediction_scope import (
+    BASELINE_METHODS as BASELINE_METHODS,
+)
+from .nordic.prediction_scope import (
+    COUNTRIES as COUNTRIES,
+)
+from .nordic.prediction_scope import (
+    CURRENT_ORIGIN,
+    HISTORICAL_ORIGIN,
+    PREPARED_FILES,
+    baseline_predictions,
+    fold_identity,
+    prepared_input,
+    profiles_for_bin,
+    target_fold,
+    target_roster,
+    validate_country_predictions,
+)
+from .nordic.prediction_scope import (
+    METHODS as METHODS,
+)
+from .nordic.prediction_scope import (
+    TAXA as TAXA,
+)
+from .nordic.prediction_scope import (
+    coordinate as _coordinate,
+)
+from .nordic.represented_mixture import require_closed_vector
 from .swedish_direct_pollen import DATASETS as SWEDISH_SOURCE_DATASETS
 
-BASELINE_METHODS: tuple[
-    Literal["training_mean"],
-    Literal["nearest_site"],
-    Literal["inverse_distance_squared"],
-] = (
-    "training_mean",
-    "nearest_site",
-    "inverse_distance_squared",
-)
-METHODS = BASELINE_METHODS + ("clr_rbf_ridge",)
-COUNTRIES = ("DK", "FI", "NO")
 SWEDISH_DATASETS = {
     dataset_id: dict(spec) for dataset_id, spec in SWEDISH_SOURCE_DATASETS.items()
 }
-TAXA = (
-    "Alnus",
-    "Amaranthaceae",
-    "Betula",
-    "Cichorioideae",
-    "Cyperaceae",
-    "Filipendula",
-    "Frangula alnus",
-    "Nuphar",
-    "Plantago lanceolata",
-    "Plantago media",
-    "Populus",
-    "Quercus",
-    "Rosaceae undiff.",
-    "Salix",
-    "Thalictrum",
-    "Ulmus",
-)
 AGE_WIDTH = 500
 RELATIONAL_BUILD = (
     "sha256:92dd52619837f3641d004a1a5dbe38f9ab6023a79f61989314bb90e612eb58e1"
 )
 SOURCE_SNAPSHOT = (
     "sha256:b2bcb99157e10b0c9f13c228acc12eabcb39d96a1f39c86ec25e34aacd78c791"
+)
+_RETAINED_CORRESPONDENCE_SHA256 = (
+    "6918782578b1ab62808464ca43fae6796bd276d366c23e24e439aed3c8a0bd14"
 )
 
 
@@ -812,6 +809,10 @@ def prepare(relational_root: Path, raw_root: Path, workdir: Path) -> None:
             },
             "swedish_training_datasets": sorted(SWEDISH_DATASETS),
             "taxon_axis": list(TAXA),
+            "declared_prediction_methods": list(METHODS),
+            "prepared_file_sha256": {
+                name: _sha(workdir / name) for name in PREPARED_FILES
+            },
             "age_bin_width_bp": AGE_WIDTH,
             "target_outcomes_in_prediction_inputs": False,
         },
@@ -840,12 +841,6 @@ def prepare(relational_root: Path, raw_root: Path, workdir: Path) -> None:
     )
 
 
-def _coordinate(payload: dict[str, Any]) -> SiteCoordinate:
-    return SiteCoordinate(
-        latitude=float(payload["latitude"]), longitude=float(payload["longitude"])
-    )
-
-
 def predict_country(workdir: Path, country: str) -> None:
     """Write fixed-method predictions and baseline contributors for one country.
 
@@ -854,163 +849,84 @@ def predict_country(workdir: Path, country: str) -> None:
     """
     if country not in COUNTRIES:
         raise ValueError(f"unsupported held-out country: {country}")
-    inputs = workdir / "inputs"
-    training: dict[str, dict[str, Any]] = json.loads(
-        (inputs / f"training-{country}.json").read_text(encoding="utf-8")
-    )
-    metadata = json.loads(
-        (inputs / f"metadata-{country}.json").read_text(encoding="utf-8")
-    )
+    manifest = json.loads((workdir / "input-manifest.json").read_bytes())
+    training = prepared_input(workdir, manifest, f"inputs/training-{country}.json")
+    metadata = prepared_input(workdir, manifest, f"inputs/metadata-{country}.json")
     rows: list[dict[str, Any]] = []
     refused: list[dict[str, Any]] = []
-    for target in metadata["sites"]:
-        target_group = target["group_id"]
-        target_coordinate = _coordinate(target["coordinate"])
-        for bin_id in target["candidate_bin_ids"]:
-            bin_training = {
-                key: profile
-                for key, profile in training.items()
-                if bin_id in profile["bins"]
-                and profile["bins"][bin_id]["closed_nisp"] > 0
-            }
-            groups = {profile["group_id"] for profile in bin_training.values()}
-            if len(groups) < 2:
-                refused.append(
-                    {
-                        "country": country,
-                        "site_id": target["site_id"],
-                        "bin_id": int(bin_id),
-                        "reason": "fewer_than_two_training_site_groups_with_positive_closed_counts",
-                        "training_groups": sorted(groups),
-                    }
-                )
-                continue
-            record_ids = tuple(
-                profile["record_id"] for _, profile in sorted(bin_training.items())
-            )
-            group_ids = tuple(
-                profile["group_id"] for _, profile in sorted(bin_training.items())
-            )
-            fold = Fold(
-                f"country-held-out:{country}:site:{target['site_id']}:bin:{bin_id}",
-                record_ids,
-                (f"neotoma-site:{target['site_id']}:bin:{bin_id}",),
-                group_ids,
-                (target_group,),
-            )
-            graph = dict.fromkeys(record_ids, ())
-            compositions = {
-                profile["group_id"]: {
-                    taxon: count / profile["bins"][bin_id]["closed_nisp"]
-                    for taxon, count in profile["bins"][bin_id]["counts"].items()
-                }
-                for _, profile in sorted(bin_training.items())
-            }
-            coordinates = {
-                profile["group_id"]: _coordinate(profile["coordinate"])
-                for profile in bin_training.values()
-            }
-            distances = {
-                group_id: distance_km(coordinate, target_coordinate)
-                for group_id, coordinate in coordinates.items()
-            }
-            if any(not math.isfinite(value) for value in distances.values()):
-                raise ValueError("a spatial baseline distance is not finite")
-            fold_predictions: dict[str, dict[str, float]] = {}
-            baseline_support: dict[str, dict[str, Any]] = {}
-            sites_by_group = {
-                profile["group_id"]: profile["site_id"]
-                for profile in bin_training.values()
-            }
-            for method in BASELINE_METHODS:
-                estimate = predict_spatial_baseline(
-                    fold,
-                    compositions,
-                    method=method,
-                    input_ids=record_ids,
-                    dependency_graph=graph,
-                    distances_km=distances if method != "training_mean" else None,
-                    predictor_group_ids=group_ids,
-                    reduction_profile="left-fold-binary64-v1",
-                )
-                fold_predictions[method] = dict(estimate.fractions)
-                compositions_by_group = dict(estimate.selected_compositions)
-                if estimate.weight_sum is None:
-                    raise ValueError("baseline contributor weights are unavailable")
-                baseline_support[method] = {
-                    "reduction_profile": "left-fold-binary64-v1",
-                    "training_manifest_sha256": estimate.training_manifest_sha256,
-                    "weight_sum": estimate.weight_sum,
-                    "distance_used_in_prediction": method != "training_mean",
-                    "contributors": [
-                        {
-                            "group_id": group,
-                            "site_id": sites_by_group[group],
-                            "distance_km": distances[group],
-                            "unnormalized_weight": weight,
-                            "closed_composition": dict(compositions_by_group[group]),
-                        }
-                        for group, weight in estimate.selected_weights
-                    ],
-                }
-            scale = median(distances.values())
-            if not scale > 0:
-                refused.append(
-                    {
-                        "country": country,
-                        "site_id": target["site_id"],
-                        "bin_id": int(bin_id),
-                        "reason": "nonpositive_median_training_distance",
-                        "training_groups": sorted(groups),
-                    }
-                )
-                continue
-            fitted = fit_spatial_model(
-                fold,
+    targets = target_roster(metadata, country)
+    profile_bins = {
+        b: profiles_for_bin(training, str(b)) for b in {b for _, b in targets}
+    }
+    for (site_id, bin_id), target in targets.items():
+        bin_training = profile_bins[bin_id]
+        fold, distances, groups, reason = target_fold(
+            country, target, str(bin_id), bin_training
+        )
+        if fold is None:
+            refused.append(
                 {
-                    profile["group_id"]: half_count_composition(
-                        profile["bins"][bin_id]["counts"]
-                    )
-                    for profile in bin_training.values()
-                },
-                coordinates,
-                config=SpatialConfig(
-                    scale,
-                    0.01,
-                    f"nordic-direct-pollen:{country}:{target['site_id']}:{bin_id}",
-                ),
-                input_ids=record_ids,
-                dependency_graph=graph,
+                    "country": country,
+                    "site_id": site_id,
+                    "bin_id": bin_id,
+                    "fold_id": fold_identity(country, site_id, bin_id),
+                    "reason": reason,
+                    "training_groups": groups,
+                    "refused_methods": list(METHODS),
+                }
             )
-            model = fitted.predict(
-                target_group_id=target_group,
-                coordinate=target_coordinate,
-                support_id=fitted.config.support_id,
+            continue
+        fold_predictions, baseline_support = baseline_predictions(
+            fold, distances, bin_training, str(bin_id)
+        )
+        coordinates = {
+            p["group_id"]: _coordinate(p["coordinate"]) for p in bin_training.values()
+        }
+        fitted = fit_spatial_model(
+            fold,
+            {
+                p["group_id"]: half_count_composition(p["bins"][str(bin_id)]["counts"])
+                for p in bin_training.values()
+            },
+            coordinates,
+            config=SpatialConfig(
+                median(distances.values()),
+                0.01,
+                f"nordic-direct-pollen:{country}:{site_id}:{bin_id}",
+            ),
+            input_ids=fold.train_record_ids,
+            dependency_graph=dict.fromkeys(fold.train_record_ids, ()),
+        )
+        model = fitted.predict(
+            target_group_id=target["group_id"],
+            coordinate=_coordinate(target["coordinate"]),
+            support_id=fitted.config.support_id,
+        )
+        fold_predictions["clr_rbf_ridge"] = dict(model.fractions)
+        training_site_ids = sorted(p["site_id"] for p in bin_training.values())
+        for method in METHODS:
+            require_closed_vector(fold_predictions[method], TAXA)
+            rows.append(
+                {
+                    "country": country,
+                    "target_site_id": site_id,
+                    "target_site_name": target["site_name"],
+                    "bin_id": bin_id,
+                    "fold_id": fold.fold_id,
+                    "method": method,
+                    "prediction_fractions": fold_predictions[method],
+                    "taxon_axis": list(TAXA),
+                    "training_site_ids": training_site_ids,
+                    "training_group_ids": groups,
+                    "target_coordinate_input": target["coordinate"],
+                    "target_pollen_counts_read": False,
+                    **(
+                        {"baseline_contributors": baseline_support[method]}
+                        if method in baseline_support
+                        else {}
+                    ),
+                }
             )
-            fold_predictions["clr_rbf_ridge"] = dict(model.fractions)
-            for output_method in METHODS:
-                rows.append(
-                    {
-                        "country": country,
-                        "target_site_id": target["site_id"],
-                        "target_site_name": target["site_name"],
-                        "bin_id": int(bin_id),
-                        "method": output_method,
-                        "prediction_fractions": fold_predictions[output_method],
-                        "taxon_axis": list(TAXA),
-                        "training_site_ids": sorted(
-                            profile["site_id"] for profile in bin_training.values()
-                        ),
-                        "training_group_ids": sorted(groups),
-                        "target_coordinate_input": target["coordinate"],
-                        "target_pollen_counts_read": False,
-                        **(
-                            {"baseline_contributors": baseline_support[output_method]}
-                            if output_method in baseline_support
-                            else {}
-                        ),
-                    }
-                )
     prediction_path = workdir / f"predictions-{country}.json"
     _json_write(
         prediction_path,
@@ -1123,22 +1039,66 @@ def _nordic_target_outcomes(
     return {"country": country, "sites": dict(by_site_bin)}
 
 
-def score(relational_root: Path, workdir: Path, publish_dir: Path) -> None:
+def score(
+    relational_root: Path,
+    workdir: Path,
+    publish_dir: Path,
+    *,
+    retained_correspondence: Path | None = None,
+    stage_custody: Mapping[str, Any] | None = None,
+) -> None:
     """Score frozen Nordic predictions on paired country support."""
-    input_manifest = json.loads((workdir / "input-manifest.json").read_text())
+    request_body = (workdir / "input-manifest.json").read_bytes()
+    if stage_custody is not None and (
+        stage_custody.get("prepared_manifest_sha256")
+        != hashlib.sha256(request_body).hexdigest()
+        or not isinstance(stage_custody.get("prediction_sha256"), dict)
+        or set(stage_custody["prediction_sha256"]) != set(COUNTRIES)
+    ):
+        raise ValueError("Nordic request differs from the original prepared stage")
+    input_manifest = json.loads(request_body)
     prepared_pins = _prepared_relational_file_pins(
         relational_root, input_manifest.get("relational_file_sha256")
     )
     prediction_payloads: dict[str, dict[str, Any]] = {}
     prediction_hashes: dict[str, str] = {}
-    target_metadata = json.loads((workdir / "target-metadata.json").read_text())
+    target_metadata = prepared_input(workdir, input_manifest, "target-metadata.json")
+    retained_hashes: dict[str, str] = {}
+    if retained_correspondence is not None:
+        retained = json.loads(
+            _read_source_bytes(retained_correspondence, _RETAINED_CORRESPONDENCE_SHA256)
+        )
+        retained_hashes = retained["retained_publication"]["prediction_sha256"]
+    training_profiles: dict[str, dict[str, Any]] = {}
     for country in COUNTRIES:
+        metadata = prepared_input(
+            workdir, input_manifest, f"inputs/metadata-{country}.json"
+        )
+        if target_metadata.get(country) != metadata:
+            raise ValueError(
+                "Nordic frozen country and aggregate target rosters differ"
+            )
+        training = prepared_input(
+            workdir, input_manifest, f"inputs/training-{country}.json"
+        )
         path = workdir / f"predictions-{country}.json"
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload["country"] != country:
-            raise ValueError("held-out prediction country differs from its output path")
+        body = path.read_bytes()
+        payload = json.loads(body)
+        digest = hashlib.sha256(body).hexdigest()
+        if (
+            stage_custody is not None
+            and stage_custody["prediction_sha256"][country] != digest
+        ):
+            raise ValueError(
+                f"Nordic prediction differs from its original stage: {country}"
+            )
+        if retained_correspondence is None:
+            validate_country_predictions(payload, country, metadata, training)
+        elif retained_hashes.get(country) != digest:
+            raise ValueError(f"Nordic historical prediction bytes differ: {country}")
+        training_profiles[country] = training
         prediction_payloads[country] = payload
-        prediction_hashes[country] = _sha(path)
+        prediction_hashes[country] = digest
 
     target_outcomes = {
         country: _nordic_target_outcomes(
@@ -1303,11 +1263,7 @@ def score(relational_root: Path, workdir: Path, publish_dir: Path) -> None:
     _csv_write(workdir / "coverage.csv", coverage_rows)
     training_source_rows: list[dict[str, Any]] = []
     for held_out_country in COUNTRIES:
-        training = json.loads(
-            (workdir / "inputs" / f"training-{held_out_country}.json").read_text(
-                encoding="utf-8"
-            )
-        )
+        training = training_profiles[held_out_country]
         for profile in training.values():
             available_bins = ";".join(
                 bin_id
@@ -1411,6 +1367,9 @@ def score(relational_root: Path, workdir: Path, publish_dir: Path) -> None:
         prediction_hashes,
         input_manifest,
         target_metadata,
+        prediction_capture_origin=(
+            HISTORICAL_ORIGIN if retained_correspondence is not None else CURRENT_ORIGIN
+        ),
     )
     print(
         json.dumps(
@@ -1435,6 +1394,8 @@ def _publish_results(
     prediction_hashes: dict[str, str],
     input_manifest: dict[str, Any],
     target_metadata: dict[str, Any],
+    *,
+    prediction_capture_origin: str,
 ) -> None:
     publish_dir.mkdir(parents=True, exist_ok=True)
     for name in (
@@ -1548,6 +1509,7 @@ def _publish_results(
         {
             "schema_version": "nordic-direct-pollen-results.v1",
             "source_snapshot_id": SOURCE_SNAPSHOT,
+            "prediction_capture_origin": prediction_capture_origin,
             "input_identity": input_manifest,
             "prediction_sha256": prediction_hashes,
             "scores_sha256": _sha(publish_dir / "scores.csv"),
@@ -1581,13 +1543,21 @@ def main() -> None:
     score_parser.add_argument("--relational-root", type=Path, required=True)
     score_parser.add_argument("--workdir", type=Path, required=True)
     score_parser.add_argument("--publish-dir", type=Path, required=True)
+    score_parser.add_argument("--retained-correspondence", type=Path)
+    score_parser.add_argument("--stage-custody", type=json.loads)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.relational_root, args.raw_root, args.workdir)
     elif args.command == "predict":
         predict_country(args.workdir, args.country)
     else:
-        score(args.relational_root, args.workdir, args.publish_dir)
+        score(
+            args.relational_root,
+            args.workdir,
+            args.publish_dir,
+            retained_correspondence=args.retained_correspondence,
+            stage_custody=args.stage_custody,
+        )
 
 
 if __name__ == "__main__":

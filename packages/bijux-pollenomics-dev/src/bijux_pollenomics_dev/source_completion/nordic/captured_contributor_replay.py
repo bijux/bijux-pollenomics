@@ -44,6 +44,7 @@ def replay_and_check(
         expected_countries=nordic_direct_study.COUNTRIES,
         checker=checker,
         tolerance=tolerance,
+        prepared_root=repository / replay["complete_stage_path"] / "workdir",
         include_roundoff=roundoff_checker is not None,
         roundoff_checker=roundoff_checker,
     )

@@ -6,7 +6,11 @@ from fractions import Fraction
 import math
 from typing import Any
 
-from .represented_mixture import BASELINE_METHODS, mixture_requests
+from .represented_mixture import (
+    BASELINE_METHODS,
+    mixture_requests,
+    require_closed_vector,
+)
 
 
 def captured_baseline_weights(
@@ -48,6 +52,10 @@ def check_method_consistency(rows: dict[str, dict[str, Any]]) -> None:
         if row.get("method") != method:
             raise ValueError("Baseline method identity differs")
         mixture_requests(row, Fraction())
+        axis = tuple(row["taxon_axis"])
+        require_closed_vector(row["prediction_fractions"], axis)
+        for donor in row["baseline_contributors"]["contributors"]:
+            require_closed_vector(donor["closed_composition"], axis)
     mean = rows["training_mean"]
     if (
         not isinstance(mean.get("country"), str)

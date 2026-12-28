@@ -139,8 +139,13 @@ def normalized_sources(root: Path, claim: dict[str, Any]) -> dict[str, Any]:
         ],
         "age_claims": [claim],
         "chronologies": [
-            {"chronology_id": "chronology:one", "source_is_default_assertion": True}
+            {
+                "chronology_id": "chronology:one",
+                "source_is_default_assertion": True,
+                "source_payload": {"chronology": {"isdefault": True}},
+            }
         ],
+        "conflicts": [],
         "observations": [
             {
                 "sample_id": "sample:one",
@@ -201,6 +206,9 @@ def test_comparable_response_refuses_point_outside_admitted_interval(
     metadata = normalized_sources(tmp_path, claim)
     screen = {
         "candidate_sample_ids": ["sample:one"],
+        "sample_decisions": [
+            {"sample_id": "sample:one", "owned_comparable_age_claim_ids": ["age:one"]}
+        ],
         "country_denominators": {
             country: {"screen_candidate_samples": int(country == "DK")}
             for country in nordic.COUNTRIES
@@ -225,6 +233,9 @@ def test_comparable_point_produces_the_declared_source_count_bin(
     metadata = normalized_sources(tmp_path, normalized_claim())
     screen = {
         "candidate_sample_ids": ["sample:one"],
+        "sample_decisions": [
+            {"sample_id": "sample:one", "owned_comparable_age_claim_ids": ["age:one"]}
+        ],
         "country_denominators": {
             country: {"screen_candidate_samples": int(country == "DK")}
             for country in nordic.COUNTRIES

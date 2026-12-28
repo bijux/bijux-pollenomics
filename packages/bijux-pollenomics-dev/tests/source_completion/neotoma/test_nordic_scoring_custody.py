@@ -14,6 +14,7 @@ import pytest
 from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
 from bijux_pollenomics_dev.source_completion import nordic_direct_pollen as nordic
 
+from .test_nordic_baseline_contributors import pin_request
 from .test_point_age_consumers import normalized_claim, normalized_sources
 
 
@@ -72,12 +73,15 @@ def scoring_sources(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, Any]]:
         }
     )
     metadata = {
+        "country": "DK",
         "candidate_samples": 2,
         "selected_age_claim_ids": {"sample:one": "age:one", "sample:two": "age:two"},
         "sites": [
             {
                 "site_id": "site:one",
                 "site_name": "synthetic",
+                "group_id": "group:target",
+                "coordinate": {"latitude": 56.0, "longitude": 10.0},
                 "candidate_sample_ids": ["sample:one", "sample:two"],
                 "candidate_bin_ids": ["0", "1"],
                 "dataset_details": {
@@ -98,45 +102,46 @@ def scoring_sources(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, Any]]:
     all_metadata = {
         country: metadata
         if country == "DK"
-        else {"candidate_samples": 0, "selected_age_claim_ids": {}, "sites": []}
+        else {
+            "country": country,
+            "candidate_samples": 0,
+            "selected_age_claim_ids": {},
+            "sites": [],
+        }
         for country in nordic.COUNTRIES
     }
     (work / "target-metadata.json").write_text(json.dumps(all_metadata))
     for country in nordic.COUNTRIES:
-        predictions = (
-            [
-                {
-                    "target_site_id": "site:one",
-                    "target_site_name": "synthetic",
-                    "bin_id": index,
-                    "method": "training_mean",
-                    "prediction_fractions": {
-                        name: int(name == "Alnus") for name in nordic.TAXA
-                    },
-                    "training_site_ids": ["site:training"],
-                }
-                for index in (0, 1)
-            ]
-            if country == "DK"
-            else []
-        )
-        (work / f"predictions-{country}.json").write_text(
-            json.dumps({"country": country, "predictions": predictions})
+        (work / "inputs" / f"metadata-{country}.json").write_text(
+            json.dumps(all_metadata[country])
         )
         training = {
-            "training": {
+            f"profile:{owner}": {
                 "country": "SE",
-                "site_id": "site:training",
+                "site_id": f"site:{owner}",
                 "site_name": "synthetic training",
-                "dataset_id": "training",
-                "dataset_name": "synthetic",
+                "record_id": f"record:{owner}",
+                "group_id": f"group:{owner}",
+                "coordinate": {"latitude": latitude, "longitude": 10.0},
+                "dataset_id": f"dataset:{owner}",
+                "dataset_name": "training",
                 "source_dois": [],
                 "contributors": [],
                 "sample_count": 1,
-                "bins": {"0": {"closed_nisp": 1}},
+                "bins": {
+                    bin_id: {
+                        "closed_nisp": 1,
+                        "counts": {name: int(name == taxon) for name in nordic.TAXA},
+                    }
+                    for bin_id in ("0", "1")
+                },
             }
+            for owner, latitude, taxon in (("a", 55.0, "Alnus"), ("b", 57.0, "Betula"))
         }
         (work / "inputs" / f"training-{country}.json").write_text(json.dumps(training))
+    pin_request(work)
+    for country in nordic.COUNTRIES:
+        nordic.predict_country(work, country)
     return root, work, published, metadata
 
 
@@ -148,10 +153,12 @@ def test_unchanged_scoring_keeps_both_hand_counted_source_bins(
     with (published / "scores.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [
-        (r["bin_id"], r["target_sample_count"], r["target_closed_nisp"]) for r in rows
+        (r["bin_id"], r["target_sample_count"], r["target_closed_nisp"])
+        for r in rows
+        if r["method"] == "training_mean"
     ] == [("0", "1", "1"), ("1", "1", "1")]
     assert (
-        "captured contributor records for 0 of 2 baseline predictions"
+        "captured contributor records for 6 of 6 baseline predictions"
         in (published / "RESULTS.md").read_text()
     )
 
@@ -266,3 +273,97 @@ def test_target_owner_metadata_spanning_parts_remains_complete(
     outcomes = nordic._nordic_target_outcomes(root, "DK", metadata)
     assert list(outcomes["sites"]) == ["site:one:0", "site:one:1"]
     assert all(row["closed_nisp"] == 1 for row in outcomes["sites"].values())
+
+
+@pytest.mark.parametrize(
+    "corruption",
+    ["missing_target", "equal_total_target", "equal_count_owner", "stale_output"],
+)
+def test_scoring_refuses_incomplete_or_unbound_prediction(
+    scoring_sources: tuple[Path, Path, Path, dict[str, Any]], corruption: str
+) -> None:
+    """Reject coordinated row or witness changes before publishing scores."""
+    root, work, published, _ = scoring_sources
+    path = work / "predictions-DK.json"
+    result = json.loads(path.read_bytes())
+    rows = result["predictions"]
+    if corruption in ("missing_target", "equal_total_target"):
+        retained = [row for row in rows if row["bin_id"] == 1]
+        result["predictions"] = retained + (
+            retained if corruption == "equal_total_target" else []
+        )
+    elif corruption == "equal_count_owner":
+        switched = {"site:a": "site:b", "site:b": "site:a"}
+        for row in rows:
+            if row["method"] in nordic.BASELINE_METHODS:
+                for donor in row["baseline_contributors"]["contributors"]:
+                    donor["site_id"] = switched[donor["site_id"]]
+    else:
+        row = rows[0]["prediction_fractions"]
+        row["Alnus"], row["Betula"] = 0.6, 0.4
+    path.write_text(json.dumps(result))
+    with pytest.raises(ValueError, match="declared|duplicated|witness or output"):
+        nordic.score(root, work, published)
+    assert not published.exists()
+
+
+def test_missing_donors_publish_an_explicit_failure_for_every_method(
+    scoring_sources: tuple[Path, Path, Path, dict[str, Any]],
+) -> None:
+    """Keep the required fold when its prepared support has no donors."""
+    root, work, published, _ = scoring_sources
+    training = work / "inputs/training-DK.json"
+    profiles = json.loads(training.read_bytes())
+    for profile in profiles.values():
+        del profile["bins"]["0"]
+    training.write_text(json.dumps(profiles))
+    pin_request(work)
+    nordic.predict_country(work, "DK")
+    nordic.score(root, work, published)
+    result = json.loads((published / "predictions-DK.json").read_bytes())
+    assert {row["bin_id"] for row in result["predictions"]} == {1}
+    assert result["refused_targets"] == [
+        {
+            "country": "DK",
+            "site_id": "site:one",
+            "bin_id": 0,
+            "fold_id": "country-held-out:DK:site:site:one:bin:0",
+            "reason": "fewer_than_two_training_site_groups_with_positive_closed_counts",
+            "training_groups": [],
+            "refused_methods": list(nordic.METHODS),
+        }
+    ]
+
+
+@pytest.mark.parametrize("changed", ["prepared_request", "closed_ridge"])
+def test_scoring_binds_independent_stage_digests(
+    scoring_sources: tuple[Path, Path, Path, dict[str, Any]], changed: str
+) -> None:
+    """Keep the original request and genuine ridge vector across stage boundaries."""
+    root, work, published, _ = scoring_sources
+    stage_custody = {
+        "prepared_manifest_sha256": nordic._sha(work / "input-manifest.json"),
+        "prediction_sha256": {
+            country: nordic._sha(work / f"predictions-{country}.json")
+            for country in nordic.COUNTRIES
+        },
+    }
+    if changed == "prepared_request":
+        path = work / "inputs/metadata-DK.json"
+        request = json.loads(path.read_bytes())
+        request["sites"][0]["candidate_bin_ids"].pop(0)
+        path.write_text(json.dumps(request))
+        pin_request(work)
+    else:
+        path = work / "predictions-DK.json"
+        payload = json.loads(path.read_bytes())
+        ridge = next(
+            row for row in payload["predictions"] if row["method"] == "clr_rbf_ridge"
+        )
+        ridge["prediction_fractions"] = {
+            name: int(name == "Betula") for name in nordic.TAXA
+        }
+        path.write_text(json.dumps(payload))
+    with pytest.raises(ValueError, match="original prepared stage|original stage: DK"):
+        nordic.score(root, work, published, stage_custody=stage_custody)
+    assert not published.exists()

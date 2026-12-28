@@ -16,6 +16,21 @@ _MAX_DONORS = 1024
 _MAX_TAXA = 256
 
 
+def require_closed_vector(values: object, axis: tuple[str, ...]) -> None:
+    """Require each represented composition to close on its declared axis."""
+    if not isinstance(values, dict) or set(values) != set(axis):
+        raise ValueError("Nordic represented composition axis differs")
+    numbers: list[float] = []
+    for value in values.values():
+        if type(value) not in (int, float) or not 0 <= value <= 1:
+            raise ValueError("Nordic represented composition cell is outside [0, 1]")
+        numbers.append(float(value))
+    # This fixed allowance covers the bounded binary64 normalization and
+    # reduction. It is independent of the caller's scalar mixture tolerance.
+    if abs(math.fsum(numbers) - 1.0) > 1e-12:
+        raise ValueError("Nordic represented composition vector does not close")
+
+
 def _nonnegative(value: object, *, maximum: float | None = None) -> Fraction:
     if type(value) not in (int, float):
         raise ValueError("Represented mixture values must be finite numbers")
