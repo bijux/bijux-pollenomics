@@ -108,6 +108,13 @@ components and exercises synthetic atlas and ranking contracts. A failed
 component exits with status 1. The diagnostic leaves publication evidence
 unassessed, including when its component checks pass.
 
+The retained atlas chronology capture authenticates six named release
+assessment files as two separate byte identities. The historical source
+comes from the declared retained Git revision. The current source is checked
+against its reviewed bytes. Reading the stored atlas products makes no
+claim about which release functions the historical run called or how the
+current source would reproduce its calculations.
+
 If a refusal still blocks final language, neither README polish nor a passing
 package build closes it. Strengthen the governing evidence or retain the
 qualified claim.
