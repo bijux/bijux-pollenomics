@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2397](https://github.com/bijux/bijux-pollenomics/pull/2397) — Assess the shared Bökesjön–Krageholm pollen panel
+
+- Close [#1015](https://github.com/bijux/bijux-pollenomics/issues/1015) by assessing seven shared taxa against the exact seven native samples and their reported pollen denominators.
+- Verify the original Krageholm exploratory request and refuse displaced per-owner counts, even when pooled totals agree.
+- Record the regional donor decision needed for a wider reconstruction and preserve the original three-taxon numerical result.
+
 ### [#2396](https://github.com/bijux/bijux-pollenomics/pull/2396) — Qualify author-site PPE moment laws
 
 - Close [#1592](https://github.com/bijux/bijux-pollenomics/issues/1592) by checking the labelled Gaussian transform, including exact represented symmetry and the fixed Poaceae reference.
