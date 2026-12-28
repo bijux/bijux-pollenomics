@@ -1,23 +1,158 @@
-"""Keep author consumed-source qualifications exact without numerical replay."""
+"""Keep author source qualifications and the retained scoring path exact."""
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Callable
 import copy
+import csv
 import hashlib
 import json
+from math import log
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 
+from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.ci.report_rebuild.ownership import ReportOwnershipError
+from bijux_pollenomics_dev.ci.report_rebuild.retained_source import SourceCapsule
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.controlled_numerical import (
     author_evaluations as guard,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[7]
+
+
+def test_archived_author_actor_correspondence_refuses_other_edits() -> None:
+    """Require an exact retained actor and only the named score profile call."""
+    current = (REPOSITORY / guard.HOLDOUT_ACTOR).read_bytes()
+    assert current.count(guard._ARCHIVED_SCORE_CALL) == 1
+    original = current.replace(guard._ARCHIVED_SCORE_CALL, guard._ORIGINAL_SCORE_CALL)
+    assert guard.holdout_actor_profile_matches(original, current)
+    assert not guard.holdout_actor_profile_matches(original, original)
+    assert not guard.holdout_actor_profile_matches(original + b"\n", current)
+    assert not guard.holdout_actor_profile_matches(
+        original, current.replace(b"result = score_pollen(", b"result = unknown_score(")
+    )
+    assert not guard.holdout_actor_profile_matches(
+        original, current.replace(b"score_pollen\n", b"score_pollen as foreign\n", 1)
+    )
+
+
+@pytest.mark.parametrize(
+    "damage", [None, "capture", "foreign-path", "original", "actor"]
+)
+def test_archived_actor_source_role_refuses_unbound_buffers(
+    tmp_path: Path, damage: str | None
+) -> None:
+    """Carry the exact old and new actors under the original holdout source role."""
+    prefix = "data/method-certification/author-site-evaluation-source-capture"
+    capture, member_prefix = guard._HOLDOUT_ACTOR_PROJECTIONS[prefix]
+    logical = member_prefix + guard.HOLDOUT_ACTOR
+    current = (REPOSITORY / guard.HOLDOUT_ACTOR).read_bytes()
+    original = current.replace(guard._ARCHIVED_SCORE_CALL, guard._ORIGINAL_SCORE_CALL)
+    actor = tmp_path / guard.HOLDOUT_ACTOR
+    actor.parent.mkdir(parents=True)
+    actor.write_bytes(current + (b"\n" if damage == "actor" else b""))
+    historical = {"path": guard.HOLDOUT_ACTOR, **guard._ORIGINAL_HOLDOUT_ACTOR}
+    capsule = cast(
+        SourceCapsule,
+        SimpleNamespace(
+            prefix=prefix,
+            repository=tmp_path,
+            descriptor=SimpleNamespace(
+                capture={"sha256": "0" * 64 if damage == "capture" else capture},
+                members={logical: guard._ORIGINAL_HOLDOUT_ACTOR},
+                groups=[
+                    {
+                        "resolved_paths": [
+                            (
+                                logical,
+                                "unauthorized.py"
+                                if damage == "foreign-path"
+                                else guard.HOLDOUT_ACTOR,
+                            )
+                        ]
+                    }
+                ],
+            ),
+            detached={logical},
+            fresh=lambda: None,
+            read_source=lambda _: original + (b"\n" if damage == "original" else b""),
+        ),
+    )
+    if damage is not None:
+        with pytest.raises(ReportRebuildError):
+            guard.validated_holdout_actor_source(tmp_path, historical, logical, capsule)
+    else:
+        result = guard.validated_holdout_actor_source(
+            tmp_path, historical, logical, capsule
+        )
+        assert (
+            result["classification"] == "explicit_archived_author_pollen_score_adapter"
+        )
+        assert result["historical_native_software_equal_current_claimed"] is False
+
+
+def _score_key(row: dict[str, str]) -> tuple[str, str, str]:
+    return row["grid_id"], row["held_out_site_id"], row["bin_id_bp"]
+
+
+def test_archived_author_scoring_keeps_all_retained_outcomes() -> None:
+    """Recompute every admitted owner with the original arithmetic and saved peers."""
+    root = (
+        REPOSITORY
+        / "docs/report/pollen-reconstruction/author-example-site-mean-holdout"
+    )
+    with (root / "scores.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    saved = {_score_key(row): row for row in rows}
+    assert len(saved) == len(rows) == 425
+    assert Counter(row["status"] for row in rows) == {
+        "scored": 177,
+        "no_observed_count": 241,
+        "no_training_site_same_bin": 7,
+    }
+    predictions: dict[tuple[str, str, str], dict[str, tuple[int, float]]] = defaultdict(
+        dict
+    )
+    with (root / "predictions.csv").open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            values = predictions[_score_key(row)]
+            taxon = row["taxon"]
+            assert taxon not in values
+            values[taxon] = int(row["observed_count"]), float(row["predicted_fraction"])
+    assert set(predictions) == {
+        key for key, row in saved.items() if row["status"] == "scored"
+    }
+    for key, values in predictions.items():
+        observed = {taxon: count for taxon, (count, _) in values.items()}
+        fractions = {taxon: fraction for taxon, (_, fraction) in values.items()}
+        score = score_pollen(
+            fractions, observed, deviance_profile="source-compatible-f2c3fd6d"
+        )
+        total = sum(observed.values())
+        log_terms = 0.0
+        impossible = any(
+            count > 0 and fractions[taxon] == 0 for taxon, count in observed.items()
+        )
+        if not impossible:
+            for taxon, count in observed.items():
+                if count:
+                    log_terms += count * (log(count / total) - log(fractions[taxon]))
+        assert score.count_conditioned_deviance == (
+            None if impossible else max(0.0, 2 * log_terms)
+        )
+        assert score.mae_fraction == float(saved[key]["mae_fraction"])
+        assert score.total_variation == float(saved[key]["total_variation"])
+        assert (
+            score.observed_total_count
+            == total
+            == int(saved[key]["observed_total_count"])
+        )
 
 
 @pytest.fixture(scope="module")

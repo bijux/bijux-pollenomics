@@ -100,6 +100,7 @@ def test_retained_source_with_compiled_checker() -> None:
     """Replay actual predictions and score identities for both fixed designs."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
         CURRENT_REPLAY_IMPORT_PINS,
+        CURRENT_REPLAY_SCORE_PINS,
         PINS,
         inspect_source,
     )
@@ -111,6 +112,8 @@ def test_retained_source_with_compiled_checker() -> None:
     result = inspect_source(root, Path(checker), parallel_replay=True)
     assert result["source_pins"] == PINS
     assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
+    assert result["live_replay_score_pins"] == CURRENT_REPLAY_SCORE_PINS
+    assert result["retained_pollen_deviance_profile"] == "source-compatible-f2c3fd6d"
     countries = result["countries"]
     assert sum(value["trials"] for value in countries.values()) == 40932
     for country in ("DK", "FI", "NO"):
@@ -154,7 +157,9 @@ def test_wrong_checkout_is_refused(tmp_path: Path) -> None:
         inspect_source(tmp_path, tmp_path / "unused-checker")
 
 
-@pytest.mark.parametrize("relative", ["contracts.py", "spatial/counts.py"])
+@pytest.mark.parametrize(
+    "relative", ["contracts.py", "spatial/counts.py", "metrics.py"]
+)
 def test_selected_owner_bytes_are_pinned(
     monkeypatch: pytest.MonkeyPatch, relative: str
 ) -> None:
@@ -208,15 +213,19 @@ def test_replay_refuses_mixed_import_generations() -> None:
     """Keep the exact historical and qualified current import pairs separate."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
         CURRENT_REPLAY_IMPORT_PINS,
+        CURRENT_REPLAY_SCORE_PINS,
         PINS,
         _verify_source_pins,
     )
 
-    _verify_source_pins(PINS)
-    _verify_source_pins(PINS | CURRENT_REPLAY_IMPORT_PINS)
+    live = PINS | CURRENT_REPLAY_SCORE_PINS
+    _verify_source_pins(live)
+    _verify_source_pins(live | CURRENT_REPLAY_IMPORT_PINS)
     for name, digest in CURRENT_REPLAY_IMPORT_PINS.items():
         with pytest.raises(ValueError, match="producer changed"):
-            _verify_source_pins(PINS | {name: digest})
+            _verify_source_pins(live | {name: digest})
+    with pytest.raises(ValueError, match="producer changed"):
+        _verify_source_pins(PINS | CURRENT_REPLAY_IMPORT_PINS)
 
 
 def test_replay_refuses_changed_runtime_declarations(

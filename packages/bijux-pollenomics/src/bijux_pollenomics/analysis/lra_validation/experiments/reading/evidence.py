@@ -12,7 +12,7 @@ from ...contracts import (
     finite_number,
     manifest_sha256,
 )
-from ...metrics import score_pollen, score_vegetation
+from ...metrics import PollenDevianceProfile, score_pollen, score_vegetation
 from ..configuration import (
     LOCAL_EVALUATION_ROLES,
     LOCAL_PROFILE,
@@ -22,7 +22,7 @@ from ..configuration import (
     object_mapping,
 )
 from ..inputs import _unique_pairs
-from ..score_values import score_observation
+from ..score_values import retained_deviance_profile, score_observation
 from .score_ledger import require_equal
 
 
@@ -89,6 +89,9 @@ def validate_evidence_envelope(value: dict[str, object]) -> None:
         require_equal(value[key], None, "absent historical " + key)
     _scientific_binding(value)
     _member_bindings(value)
+    deviance_profile = retained_deviance_profile(
+        object_mapping(value["score_scientific_payload"], "score evidence")
+    )
     folds = [
         object_mapping(fold, "fold") for fold in object_list(value["folds"], "folds")
     ]
@@ -116,7 +119,7 @@ def validate_evidence_envelope(value: dict[str, object]) -> None:
             "interval",
         }
         require_equal(sorted(row), sorted(required), "evidence unit fields")
-        _normalized_unit(row, value)
+        _normalized_unit(row, value, deviance_profile=deviance_profile)
         keys.append(
             tuple(
                 identity(row[key])
@@ -139,7 +142,12 @@ def validate_evidence_envelope(value: dict[str, object]) -> None:
 
 
 def score_retained_observation(
-    row: dict[str, object], prediction: dict[str, object], target: str, local: bool
+    row: dict[str, object],
+    prediction: dict[str, object],
+    target: str,
+    local: bool,
+    *,
+    deviance_profile: PollenDevianceProfile,
 ) -> dict[str, object]:
     if not local:
         observed = row.get("observation")
@@ -147,6 +155,7 @@ def score_retained_observation(
             target,
             prediction,
             None if observed is None else object_mapping(observed, "observation"),
+            deviance_profile=deviance_profile,
         )
     observed = row.get("observation")
     if observed is None:
@@ -173,7 +182,7 @@ def score_retained_observation(
         ):
             raise ValidationRefusal("invalid_pollen_counts", key)
         counts[key] = value
-    return score_pollen(vector, counts).as_dict()
+    return score_pollen(vector, counts, deviance_profile=deviance_profile).as_dict()
 
 
 def _scientific_binding(value: dict[str, object]) -> None:
@@ -265,7 +274,12 @@ def _scientific_binding(value: dict[str, object]) -> None:
     )
 
 
-def _normalized_unit(unit: dict[str, object], evidence: dict[str, object]) -> None:
+def _normalized_unit(
+    unit: dict[str, object],
+    evidence: dict[str, object],
+    *,
+    deviance_profile: PollenDevianceProfile,
+) -> None:
     row = object_mapping(unit["source_row"], "source row")
     profile = evidence["profile"]
     temporal, local = profile == TEMPORAL_PROFILE, profile == LOCAL_PROFILE
@@ -361,7 +375,9 @@ def _normalized_unit(unit: dict[str, object], evidence: dict[str, object]) -> No
         )
         if row.get("observation") is not None:
             try:
-                score_retained_observation(row, prediction, target, local)
+                score_retained_observation(
+                    row, prediction, target, local, deviance_profile=deviance_profile
+                )
             except ValidationRefusal as exc:
                 require_equal(
                     metric["reason_code"], exc.reason_code, "replayed metric refusal"
@@ -373,7 +389,9 @@ def _normalized_unit(unit: dict[str, object], evidence: dict[str, object]) -> No
     else:
         require_equal(
             metric,
-            score_retained_observation(row, prediction, target, local),
+            score_retained_observation(
+                row, prediction, target, local, deviance_profile=deviance_profile
+            ),
             "replayed retained metric",
         )
         verification = "existing_metric_recomputed"

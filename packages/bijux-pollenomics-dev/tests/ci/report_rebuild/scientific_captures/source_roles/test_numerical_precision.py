@@ -190,3 +190,29 @@ def test_full_module_inverse_rejects_every_undeclared_byte(
     else:
         old += b"# wrong captured source\n"
     assert not source.hellinger_precision_extension_matches(old, current)
+
+
+def test_pollen_deviance_basis_reconstructs_only_the_reviewed_metrics_source() -> None:
+    """The exact predecessor is recoverable; a changed calculation cannot travel."""
+    from bijux_pollenomics.analysis.lra_validation import metrics
+
+    assert metrics.__file__ is not None
+    current = Path(metrics.__file__).read_bytes()
+    basis = source.pollen_deviance_profile_basis(current)
+    assert basis is not None
+    assert (
+        hashlib.sha256(basis).hexdigest()
+        == "f2c3fd6df3c63a12bd43d76b8e903f5c88b1654c3abad45e5ae8ed7e567e8aa2"
+    )
+    for damaged in (
+        current + b"\n",
+        current.replace(
+            b'"bounded-decimal",\n) -> CompositionScore',
+            b'"source-compatible-f2c3fd6d",\n) -> CompositionScore',
+        ),
+        current.replace(
+            b"count * (log(count / total)", b"(count + 1) * (log(count / total)"
+        ),
+    ):
+        assert damaged != current
+        assert source.pollen_deviance_profile_basis(damaged) is None

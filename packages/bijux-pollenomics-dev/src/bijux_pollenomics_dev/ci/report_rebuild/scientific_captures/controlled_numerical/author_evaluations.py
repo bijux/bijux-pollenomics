@@ -12,9 +12,36 @@ from typing import Any
 
 from ...contracts import JsonObject, ReportRebuildError
 from ...ownership import _regular_confined_file
+from ...retained_source import SourceCapsule
+from ...retained_source.descriptor import pinned_bytes
 
 METRICS = "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py"
 SPATIAL = "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/__init__.py"
+HOLDOUT_ACTOR = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/observed_pollen_baseline.py"
+HOLDOUT_ACTOR_SHA256 = (
+    "86de353f5387ce170d72804d5fadacbfb5c30309e81d6e8bcab7556921df859e"
+)
+_ORIGINAL_HOLDOUT_ACTOR = {
+    "sha256": "b351802269ba2a74f74845c549dc2f6e5650f235c596bdb859f9826e0d05f690",
+    "bytes": 18098,
+}
+_HOLDOUT_ACTOR_PROJECTIONS = {
+    "data/method-certification/author-site-evaluation-source-capture": (
+        "76617093d6c0802273453bd9c4cdc68d2486e04baa146c4893ae7e441a090f7b",
+        "executions/holdout/first-party-inputs/",
+    ),
+    "data/method-certification/author-optimizer-diagnostic-source-capture": (
+        "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
+        "executions/optimizer-diagnostics/first-party-inputs/",
+    ),
+}
+_ORIGINAL_SCORE_CALL = b"            result = score_pollen(prediction, observed)\n"
+_ARCHIVED_SCORE_CALL = (
+    b"            result = score_pollen(\n"
+    b'                prediction, observed, deviance_profile="source-compatible-f2c3fd6d"\n'
+    b"            )\n"
+)
+_HOLDOUT_ACTOR_BYTES = 18175
 HISTORICAL_SOURCE_BINDINGS = {
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py": {
         "sha256": "8c90297434e12dc5d5c14a2bed1857c9f19fbdbbdccd54d1454f3bb112ea5219",
@@ -78,9 +105,9 @@ ROUTES = (
         6003,
     ),
     (
-        "executions/holdout/first-party-inputs/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/observed_pollen_baseline.py",
-        "b351802269ba2a74f74845c549dc2f6e5650f235c596bdb859f9826e0d05f690",
-        18098,
+        "executions/holdout/first-party-inputs/" + HOLDOUT_ACTOR,
+        _ORIGINAL_HOLDOUT_ACTOR["sha256"],
+        _ORIGINAL_HOLDOUT_ACTOR["bytes"],
     ),
 )
 
@@ -94,6 +121,63 @@ def _identity(body: bytes) -> dict[str, Any]:
     return {"sha256": hashlib.sha256(body).hexdigest(), "bytes": len(body)}
 
 
+def holdout_actor_profile_matches(historical: bytes, current: bytes) -> bool:
+    """Authorize only the explicit archived score selection at the original call."""
+    return (
+        _identity(historical) == _ORIGINAL_HOLDOUT_ACTOR
+        and hashlib.sha256(current).hexdigest() == HOLDOUT_ACTOR_SHA256
+        and historical.count(_ORIGINAL_SCORE_CALL) == 1
+        and historical.replace(_ORIGINAL_SCORE_CALL, _ARCHIVED_SCORE_CALL, 1) == current
+    )
+
+
+def validated_holdout_actor_source(
+    repository: Path,
+    historical: JsonObject,
+    logical: str,
+    capsule: SourceCapsule,
+) -> JsonObject:
+    """Keep original actor custody separate from the current archived-score adapter."""
+    binding = _HOLDOUT_ACTOR_PROJECTIONS.get(capsule.prefix)
+    _require(
+        binding is not None
+        and capsule.repository == repository
+        and capsule.descriptor.capture.get("sha256") == binding[0]
+        and historical == {"path": HOLDOUT_ACTOR, **_ORIGINAL_HOLDOUT_ACTOR}
+        and logical == binding[1] + HOLDOUT_ACTOR
+        and logical in capsule.detached
+        and capsule.descriptor.members.get(logical) == _ORIGINAL_HOLDOUT_ACTOR
+        and [
+            path
+            for group in capsule.descriptor.groups
+            for member, path in group["resolved_paths"]
+            if member == logical
+        ]
+        == [HOLDOUT_ACTOR],
+        "Author archived scoring actor source binding differs",
+    )
+    capsule.fresh()
+    source = _regular_confined_file(repository, HOLDOUT_ACTOR, "author score actor")
+    body = pinned_bytes(source, HOLDOUT_ACTOR_SHA256, _HOLDOUT_ACTOR_BYTES, 24 * 1024)
+    _require(
+        holdout_actor_profile_matches(capsule.read_source(logical), body),
+        "Author archived scoring actor changed beyond explicit selection",
+    )
+    capsule.fresh()
+    _require(
+        pinned_bytes(source, HOLDOUT_ACTOR_SHA256, _HOLDOUT_ACTOR_BYTES, 24 * 1024)
+        == body,
+        "Author archived scoring actor changed during correspondence",
+    )
+    return {
+        "path": HOLDOUT_ACTOR,
+        "classification": "explicit_archived_author_pollen_score_adapter",
+        "original_sha256": _ORIGINAL_HOLDOUT_ACTOR["sha256"],
+        "current_sha256": HOLDOUT_ACTOR_SHA256,
+        "historical_native_software_equal_current_claimed": False,
+    }
+
+
 def _ast(body: bytes) -> ast.Module:
     try:
         return ast.parse(body)
@@ -103,12 +187,20 @@ def _ast(body: bytes) -> ast.Module:
 
 def _prove_delta(name: str, old: bytes, new: bytes) -> None:
     if name == METRICS:
-        from ..source_roles.numerical_precision import stable_hellinger_profile_basis
+        from ..source_roles.numerical_precision import (
+            pollen_deviance_profile_basis,
+            stable_hellinger_profile_basis,
+        )
 
-        basis = stable_hellinger_profile_basis(new)
+        deviance_basis = pollen_deviance_profile_basis(new)
+        basis = (
+            stable_hellinger_profile_basis(deviance_basis)
+            if deviance_basis is not None
+            else None
+        )
         _require(
             basis is not None,
-            "Explicit Hellinger profile differs beyond its finite source law",
+            "Author metric profiles differ beyond their finite source laws",
         )
         assert basis is not None
         new = basis
@@ -212,7 +304,11 @@ def validated_consumed_source_pair(
     _require(_identity(old) == expected, "Original author source bytes differ")
     path = _regular_confined_file(repository, name, "author consumed source")
     _require(path.stat().st_nlink == 1, "Author current source has multiple links")
-    _prove_delta(name, old, path.read_bytes())
+    current = path.read_bytes()
+    _prove_delta(name, old, current)
+    explicit_archive_profile = (
+        name == METRICS and b"PollenDevianceProfile = Literal[" in current
+    )
     return {
         "path": name,
         "historical": expected,
@@ -220,6 +316,14 @@ def validated_consumed_source_pair(
         "current_consumed_implementation_exact": True,
         "whole_current_source_equality_claimed": False,
         "current_model_reexecution_claimed": False,
+        **(
+            {
+                "archived_pollen_deviance_profile": "source-compatible-f2c3fd6d",
+                "current_default_deviance_equal_historical_claimed": False,
+            }
+            if explicit_archive_profile
+            else {}
+        ),
     }
 
 
@@ -249,8 +353,15 @@ def _routes(repository: Path, read_original: Callable[[str], bytes]) -> None:
             current = _regular_confined_file(
                 repository, current_name, "author score consumer"
             )
+            current_bytes = current.read_bytes()
             _require(
-                current.read_bytes() == body, "Actual author scoring consumer changed"
+                current.stat().st_nlink == 1
+                and (
+                    holdout_actor_profile_matches(body, current_bytes)
+                    if current_name == HOLDOUT_ACTOR
+                    else current_bytes == body
+                ),
+                "Actual author scoring consumer changed",
             )
 
 
@@ -429,5 +540,5 @@ def validated_author_score_qualification(
         "original_holdout_epoch": HOLDOUT_EPOCH,
         "score_groups": 177,
         "original_dispositions": 425,
-        "scope": "Current-source retained MAE/TV compatibility only. Original three model/source epochs and unresolved six-table lawful-custody criterion unchanged; no Hellinger result, new heldout/model/accuracy, hosted or complete scientific certification.",
+        "scope": "Retained MAE/TV comparison at the recorded score epoch. The current actor separately binds the archived arithmetic profile. Original model/source epochs and the unresolved six-table lawful-custody criterion remain distinct from this score evidence.",
     }

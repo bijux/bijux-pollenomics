@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, localcontext
 import math
 from typing import Any
 
@@ -10,6 +11,22 @@ from .projection import METHODS, _compare, _pair, _require
 
 AXIS = ("Betula", "Ulmus")
 METRICS = ("mae_fraction", "total_variation", "hellinger")
+
+
+def _finite_deviance(pollen: list[float], counts: dict[str, int], total: int) -> float:
+    # Form likelihood ratios from represented probabilities before taking logs.
+    # Extra digits retain losses when the signed terms nearly cancel.
+    with localcontext() as context:
+        context.prec = 120
+        terms = (
+            Decimal(counts[taxon])
+            * (
+                Decimal(counts[taxon]) / (total * Decimal.from_float(pollen[index]))
+            ).ln()
+            for index, taxon in enumerate(AXIS)
+            if counts[taxon] > 0
+        )
+        return float(max(Decimal(0), 2 * sum(terms, Decimal(0))))
 
 
 def _loss(pollen: list[float], counts: dict[str, int]) -> dict[str, Any]:
@@ -28,25 +45,13 @@ def _loss(pollen: list[float], counts: dict[str, int]) -> dict[str, Any]:
     impossible = any(
         counts[taxon] > 0 and pollen[index] == 0 for index, taxon in enumerate(AXIS)
     )
-    deviance = (
-        None
-        if impossible
-        else max(
-            0.0,
-            2
-            * math.fsum(
-                counts[taxon]
-                * (math.log(counts[taxon] / total) - math.log(pollen[index]))
-                for index, taxon in enumerate(AXIS)
-                if counts[taxon] > 0
-            ),
-        )
-    )
     return {
         "mae_fraction": absolute / 2,
         "total_variation": absolute / 2,
         "hellinger": math.hypot(*differences) / math.sqrt(2),
-        "count_conditioned_deviance": deviance,
+        "count_conditioned_deviance": None
+        if impossible
+        else _finite_deviance(pollen, counts, total),
         "zero_probability_positive_count": impossible,
     }
 

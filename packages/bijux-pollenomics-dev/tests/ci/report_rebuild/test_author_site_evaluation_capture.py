@@ -30,6 +30,9 @@ from bijux_pollenomics_dev.ci.report_rebuild.retained_source.index import (
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures import (
     author_site_evaluations as author,
 )
+from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.controlled_numerical.author_evaluations import (
+    HOLDOUT_ACTOR_SHA256,
+)
 
 ADMIT = author.validated_author_site_evaluation_captures
 SOURCE_COUNT = 178
@@ -364,7 +367,7 @@ def test_only_the_qualified_managed_footer_projects_the_saved_report(
 
 
 def test_holdout_controller_correspondence_is_exact_and_capture_specific() -> None:
-    """Reject changes outside the one recorded holdout preflight repair."""
+    """Reject changes outside the declared actor identity and preflight binding."""
     current = (
         Path(__file__).resolve().parents[5] / author.HOLDOUT_REPLAY_SOURCE
     ).read_bytes()
@@ -378,8 +381,9 @@ def test_holdout_controller_correspondence_is_exact_and_capture_specific() -> No
     assert not author.holdout_replay_matches(
         old, current.replace(b"not producer.is_file()", b"False")
     )
+    digest = HOLDOUT_ACTOR_SHA256.encode("ascii")
     assert not author.holdout_replay_matches(
-        old, current.replace(b"b3518022", b"03518022")
+        old, current.replace(digest, b"0" * len(digest))
     )
 
 

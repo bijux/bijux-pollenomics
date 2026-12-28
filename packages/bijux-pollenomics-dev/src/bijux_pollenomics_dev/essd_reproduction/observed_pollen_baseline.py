@@ -182,7 +182,9 @@ def evaluate_grid(
             if target.site_id in {site.site_id for site in available}:
                 raise ValueError("Target pollen entered its own training set")
             prediction = dict(baseline.fractions)
-            result = score_pollen(prediction, observed)
+            result = score_pollen(
+                prediction, observed, deviance_profile="source-compatible-f2c3fd6d"
+            )
             if (
                 result.status != "scored"
                 or result.mae_fraction is None

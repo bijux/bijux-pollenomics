@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2418](https://github.com/bijux/bijux-pollenomics/pull/2418) — Preserve count-conditioned pollen deviance
+
+- Enclose the count-conditioned pollen likelihood ratio until its binary64 deviance is determined, with a distinct precision refusal under [#1222](https://github.com/bijux/bijux-pollenomics/issues/1222).
+- Retain exact equality and the flagged null for a positive count at zero predicted probability.
+- Record the scoring arithmetic in new results and reproduce the frozen Nordic and author evaluation outputs.
+
 ### [#2417](https://github.com/bijux/bijux-pollenomics/pull/2417) — Preserve LandClim workbook row and window ownership
 
 - Bind LandClim site sequences and marked time windows to physical workbook rows under [#1532](https://github.com/bijux/bijux-pollenomics/issues/1532).

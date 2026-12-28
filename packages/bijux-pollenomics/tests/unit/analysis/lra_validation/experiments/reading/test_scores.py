@@ -9,7 +9,11 @@ from typing import Any
 
 import pytest
 
-from bijux_pollenomics.analysis.lra_validation import ValidationRefusal, manifest_sha256
+from bijux_pollenomics.analysis.lra_validation import (
+    ValidationRefusal,
+    manifest_sha256,
+    score_pollen,
+)
 from bijux_pollenomics.analysis.lra_validation.experiments.outputs import (
     ExperimentProduct,
 )
@@ -96,6 +100,38 @@ def test_admits_real_retained_scores_after_all_original_inputs_removed(
     assert retained["first_test_access_at"] is None
     assert retained["prediction_frozen_at"] is None
     assert retained["scientific_acceptance"] == "not_evaluated"
+
+
+def test_retained_score_uses_its_declared_deviance_arithmetic(tmp_path: Path) -> None:
+    prediction, score = scored_pair(tmp_path)
+    current = evidence_for(prediction, score)
+    assert (
+        current["score_scientific_payload"]["pollen_deviance_profile"]
+        == "bounded-decimal"
+    )
+
+    def omit_profile(rows: list[dict[str, Any]], manifest: dict[str, Any]) -> None:
+        del manifest["scientific_payload"]["pollen_deviance_profile"]
+
+    mislabelled = rewrite_scores(score, omit_profile)
+    with pytest.raises(ValidationRefusal, match="complete descriptive metric"):
+        evidence_for(prediction, mislabelled)
+
+    def restore_archived_deviance(
+        rows: list[dict[str, Any]], manifest: dict[str, Any]
+    ) -> None:
+        for row in rows:
+            if row["target"] == "pollen_composition":
+                row["score"] = score_pollen(
+                    row["prediction"],
+                    row["observation"]["pollen_count"],
+                    deviance_profile="source-compatible-f2c3fd6d",
+                ).as_dict()
+
+    archived = rewrite_scores(mislabelled, restore_archived_deviance)
+    retained = evidence_for(prediction, archived)
+    assert "pollen_deviance_profile" not in retained["score_scientific_payload"]
+    assert len(retained["units"]) == len(current["units"])
 
 
 @pytest.mark.parametrize(

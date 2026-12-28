@@ -331,7 +331,11 @@ def _score_row(
         score = (
             score_vegetation(predicted, observed)
             if row.target == "vegetation_cover"
-            else score_pollen(predicted, observed)
+            # The fixed evaluation consumes only composition errors and status.
+            # Keep its historical numerical admission independent of deviance.
+            else score_pollen(
+                predicted, observed, deviance_profile="source-compatible-f2c3fd6d"
+            )
         )
     except ValidationRefusal:
         return None, "refused_observation_or_prediction", None
