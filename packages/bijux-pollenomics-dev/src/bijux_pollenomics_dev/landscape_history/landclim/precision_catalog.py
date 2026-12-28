@@ -56,7 +56,7 @@ EVIDENCE_INDEX = {
     "docs/report/pollen-reconstruction/swedish-depositional-context/README.md": "source depositional labels without receptor-model admission",
     "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "source observation counts without an admitted terrestrial denominator",
     "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md": "source age and collection-date support evidence",
-    "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "source notes and conditional laboratory-evidence witnesses",
+    "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "source notes, conditional laboratory-evidence witnesses and private Krageholm channel correspondence",
     "docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md": "dating-control provenance without assumed independence",
     "docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md": "conditional private numerical comparison without field validation",
     "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "private native-aliquot diagnostics, synthetic pooling comparison and unassessed source windows",

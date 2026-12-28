@@ -31,7 +31,11 @@ from bijux_pollenomics.evidence.source_use.published_license import (
 )
 
 from .neotoma_json import decode_neotoma_source
-from .purposes import PRIVATE_COUNT_PURPOSES
+from .purposes import (
+    CEREAL_CROSSWALK_DATASETS,
+    CEREAL_SOURCE_CROSSWALK,
+    PRIVATE_COUNT_PURPOSES,
+)
 
 _POLICY_URL = "https://www.neotomadb.org/data/data-use-and-embargo-policy"
 _POLICY_SHA256 = "ba75c8f22491f5b5e83a835f964aedea53b62e526cf6ea36bb10b376e774b3a4"
@@ -154,6 +158,13 @@ def materialize_public_observations(
         or len(set(dataset_ids)) != len(dataset_ids)
     ):
         raise ValueError("A unique native dataset roster is required")
+    if (
+        purpose == CEREAL_SOURCE_CROSSWALK
+        and set(dataset_ids) != CEREAL_CROSSWALK_DATASETS
+    ):
+        raise ValueError(
+            "Cereal source crosswalk counts are confined to the two Krageholm profiles"
+        )
     if sha256(policy_bytes).hexdigest() != _POLICY_SHA256:
         raise ValueError("Published Neotoma policy differs from the reviewed edition")
     if sha256(capture_receipt_bytes).hexdigest() != trusted_capture_sha256:

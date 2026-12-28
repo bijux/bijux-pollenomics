@@ -23,3 +23,22 @@ python -m bijux_pollenomics_dev.source_completion.neotoma.cereal_laboratory.publ
 ```
 
 The private bundle contains dataset and sample evidence tables, source-row leads and dispositions, conditional endpoint sensitivities, a synthetic control and a manifest binding source inputs, authority decisions and output hashes. Unavailable or denied inputs remain explicit. Original HTTP acquisition custody, independent reference material and public-release permissions are not asserted. Consult source and attribution conditions before downstream use; later sharing requires its own review.
+
+## Krageholm original cereal channels
+
+The private crosswalk matches [Gaillard-Lemdahl's KRAGMJNY profile](https://doi.pangaea.de/10.1594/PANGAEA.739395) and [Regnéll's KRAGJR profile](https://doi.pangaea.de/10.1594/PANGAEA.739394) to their separate native dataset and collection-unit owners. It requires a unique depth match within half the recorded archival increment before checking the counts. Taxon identity, native variable, count unit and observation occurrence remain attached to each row. Published terms and the [literal author lookup](../author-taxonomy-candidates/README.md) remain separate columns.
+
+The comparison tests whether a named channel can be contained in the broad cereal count on the same count basis. Separately reported channels and matching values do not settle channel overlap. An original zero and an absent native datum remain distinct. Ordinary grass keeps its own channel. The original methods and their source references provide neither the required morphology nor a reviewed terrestrial sum, so the joint cereal total and terrestrial fraction remain unavailable. This source comparison provides no new national eligibility or chronology decision.
+
+Use the locked `source-register` environment and supply the two original TSV exports and their captured PANGAEA rights pages, along with the same independently pinned native authority inputs. The command reassesses count and metadata use for the two Krageholm datasets and requires a private noncommercial declaration. It writes `cereal-crosswalk.csv`, `taxon-flow.svg` and a manifest. Run with `verify` in place of `publish` to compare all issued peers against a fresh source calculation. The archive comparison and its products stay private.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_taxonomy.krageholm_crosswalk.products publish \
+  --repository "$PWD" --output artifacts/krageholm-cereal-crosswalk \
+  --archive-directory "$PANGAEA_TABLES" --publisher-directory "$PANGAEA_RIGHTS" \
+  --raw "$NATIVE_DOWNLOADS" --relational "$RELATIONAL_EVIDENCE" \
+  --register "$REGISTER" --register-sha256 "$REGISTER_SHA256" \
+  --screen "$RETAINED_SCREEN" --policy "$NEOTOMA_POLICY" \
+  --capture-receipt "$PUBLIC_CAPTURE" --capture-sha256 "$CAPTURE_RECEIPT_SHA256" \
+  --responses "$PUBLIC_RESPONSES" --local-noncommercial-review
+```
