@@ -956,6 +956,21 @@ AUDITS = (
         "cereal-window-existence-axioms.txt",
     ),
     Audit(
+        "Tests/Data/ScopedCerealWindowSoundnessAudit.lean",
+        "Pollenomics.CerealWindowWitness.Scoped.accepted_observations",
+        "scoped-cereal-window-soundness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ScopedCerealWindowCompletenessAudit.lean",
+        "Pollenomics.CerealWindowWitness.Scoped.complete_on_admitted_roster",
+        "scoped-cereal-window-completeness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ScopedCerealWindowAbsenceAudit.lean",
+        "Pollenomics.CerealWindowWitness.Scoped.no_pair_sound",
+        "scoped-cereal-window-absence-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenCategoricalCovarianceAudit.lean",
         "Pollenomics.PollenCategoricalDetection.checked_covariance",
         "pollen-categorical-covariance-axioms.txt",
@@ -2594,6 +2609,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_swedish_persistence_support.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_cereal_window_witness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_scoped_cereal_window_witness.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_categorical_effort.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
@@ -3581,6 +3597,29 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_cereal_window_witness",
                 "test_retained_roster_replays_from_native_source",
+            ),
+        ),
+    ),
+    Checker(
+        "cereal-window-roster-checker",
+        "Pollenomics.Commands.Data.CerealWindowWitness.Scoped",
+        "BIJUX_LRA_CEREAL_WINDOW_ROSTER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_compiled_scoped_cereal_windows_keep_exact_edges_and_literal_scope",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_compiled_scoped_cereal_checker_distinguishes_no_pair_empty_and_malformed",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_compiled_scoped_cereal_checker_refuses_substituted_owners_and_occurrences",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_source_cereal_witness_refuses_duplicate_native_occurrences_and_unpinned_binary",
             ),
         ),
     ),
