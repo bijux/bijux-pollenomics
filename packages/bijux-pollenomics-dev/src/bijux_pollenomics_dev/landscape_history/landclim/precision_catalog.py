@@ -65,6 +65,7 @@ EVIDENCE_INDEX = {
     "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "conditional counting-protocol evidence",
     "reports/science/pollen-reconstruction/swedish-ppe-reference-conversion/README.md": "within-profile reference covariance and historical printed correspondence without regional eligibility",
+    "reports/science/pollen-reconstruction/swedish-prediction-scale-epochs/README.md": "source-bound Swedish conditional prediction scoring compared on matching scale epochs and site-window support",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "chronology source-gap and conditional recovery evidence",
 }
 OBSERVED_PROFILE = (

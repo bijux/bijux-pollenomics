@@ -32,7 +32,7 @@ MANIFEST = Path(
     "docs/report/pollen-reconstruction/age-interval-sensitivity/input-manifest.json"
 )
 CONFIG = Path("docs/report/pollen-reconstruction/age-interval-sensitivity/config.json")
-REPLAY = Path("docs/report/pollen-reconstruction/age-interval-sensitivity/replay.py")
+REPLAY = Path("data/source-custody/swedish-prediction-scales/interval-replay.py")
 HELPER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/interval_fraction.py"
 )
