@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2392](https://github.com/bijux/bijux-pollenomics/pull/2392) — Validate Swedish parameter coverage counts
+
+- Advance [#1855](https://github.com/bijux/bijux-pollenomics/issues/1855) by checking the source owner, panel, age-bin bounds, and integer count partition before publishing coverage.
+- Reject offsetting negative counts and preserve byte-identical outputs for the 39 retained site-bins.
+
 ### [#2391](https://github.com/bijux/bijux-pollenomics/pull/2391) — Nordic formal consumer replay latency
 
 - Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485) by running each country's two independent numerical designs in a bounded worker pool and retaining ordered certificate and trial verification.
