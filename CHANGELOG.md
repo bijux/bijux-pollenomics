@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2428](https://github.com/bijux/bijux-pollenomics/pull/2428) — Bind lake archaeology sensitivity to producer scoring
+
+- Reuse source-specific producer signals and rounding for archaeology sensitivity under [#2286](https://github.com/bijux/bijux-pollenomics/issues/2286).
+- Require baseline band and aggregate correspondence and refuse unsupported profiles.
+- Preserve the historical unavailable release and disclose its registry authority.
+
 ### [#2427](https://github.com/bijux/bijux-pollenomics/pull/2427) — Enclose changing-support LandClim weights
 
 - Bind published grid cells and rational spherical area enclosures to changing-support mean decompositions under [#1067](https://github.com/bijux/bijux-pollenomics/issues/1067).

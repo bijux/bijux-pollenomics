@@ -21,13 +21,12 @@ from bijux_pollenomics.core.temporal_semantics import (
 )
 
 from .models import (
-    _AGGREGATE_RADIUS_WEIGHTS,
     _COORDINATE_SPREAD_FLAG_KM,
     _LAKE_MATCH_DISTANCE_KM,
-    _SVAR_AGGREGATE_RADIUS_WEIGHTS,
     LakeEvidenceCandidate,
     LakeEvidenceRichnessReport,
 )
+from .score_policy import score_policy
 from .source_posture import (
     _load_source_spatiotemporal_posture_lookup,
     _merge_source_spatiotemporal_posture,
@@ -101,6 +100,16 @@ def _build_methodology(
         if raa_authority is not None:
             payload["raa_density_authority"] = raa_authority
         return payload
+    policy = score_policy(candidate_source)
+    score_declaration = {
+        "candidate_source": policy.candidate_source,
+        "distance_bands": list(radii_km),
+        "aggregate_radius_weights": {
+            str(radius): weight
+            for radius, weight in policy.weights_at(radii_km).items()
+        },
+        "score_components": dict(policy.components),
+    }
     if candidate_source == "svar_lake_registry":
         payload = {
             "candidate_derivation": (
@@ -112,20 +121,7 @@ def _build_methodology(
                 "engineered water bodies or wetlands instead of sampling lakes are "
                 "kept out of the shortlist."
             ),
-            "distance_bands": list(radii_km),
-            "aggregate_radius_weights": {
-                str(radius): _SVAR_AGGREGATE_RADIUS_WEIGHTS.get(radius, 0.0)
-                for radius in radii_km
-            },
-            "score_components": {
-                "human_adna_signal": 0.59,
-                "direct_pollen_signal": 0.14,
-                "nearby_pollen_signal": 0.07,
-                "lake_sampling_fit": 0.07,
-                "archaeology_signal": 0.07,
-                "domesticated_animal_signal": 0.04,
-                "evidence_diversity_signal": 0.02,
-            },
+            **score_declaration,
             "ranking_decision_rule": (
                 "Aggregate and band ranks sort first by human aDNA locality and "
                 "sample coverage, then by direct pollen support, then by broader "
@@ -199,19 +195,7 @@ def _build_methodology(
             "spread, and source position notes remain explicit as ambiguity "
             "diagnostics."
         ),
-        "distance_bands": list(radii_km),
-        "aggregate_radius_weights": {
-            str(radius): _AGGREGATE_RADIUS_WEIGHTS.get(radius, 0.0)
-            for radius in radii_km
-        },
-        "score_components": {
-            "direct_pollen_signal": 0.2,
-            "nearby_pollen_signal": 0.1,
-            "archaeology_signal": 0.25,
-            "human_adna_signal": 0.2,
-            "domesticated_animal_signal": 0.15,
-            "evidence_diversity_signal": 0.1,
-        },
+        **score_declaration,
         "identity_diagnostics": {
             "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,
             "name_match_distance_km": _LAKE_MATCH_DISTANCE_KM,
