@@ -102,6 +102,8 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Source input identities are malformed")
     if not isinstance(scopes, list) or len(scopes) != len(frame.occurrences):
         raise ValueError("Source-use disposition roster differs")
+    sites_by_id = {row["site_id"]: row for row in surfaces["site"]}
+    datasets_by_id = {row["dataset_id"]: row for row in surfaces["dataset"]}
     for item, scope in zip(frame.occurrences, scopes, strict=True):
         if not isinstance(scope, dict) or scope.get("dataset_id") != item.dataset_id:
             raise ValueError("Source-use dataset identity differs")
@@ -120,6 +122,46 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("Source-use disposition is unknown")
         if (metadata_status == "permitted") != (native_key in permitted):
             raise ValueError("Source-use metadata differs from retained owners")
+        if (
+            country_status != "permitted_for_private_derivation"
+            and scope.get("country_projection") is not None
+        ):
+            raise ValueError("Refused country scope retains a projection")
+        if metadata_status == "permitted":
+            site = sites_by_id[datasets_by_id[native_key]["site_id"]]
+            if country_status != "permitted_for_private_derivation":
+                if (
+                    site.get("country_code") != "UNASSIGNED"
+                    or site.get("country_decision_status")
+                    != "country_authority_unavailable"
+                ):
+                    raise ValueError("Country disposition lacks its dataset authority")
+            elif scope.get("country_source") != scope.get("metadata_source"):
+                raise ValueError("Country and metadata source editions differ")
+            elif site.get("boundary_authority_id") != value.get(
+                "boundary_authority_id"
+            ):
+                raise ValueError("Country disposition lacks its boundary authority")
+            else:
+                country_projection = scope.get("country_projection")
+                fields = {
+                    "final_country_code": "country_code",
+                    "decision_status": "country_decision_status",
+                    "decision_method": "country_decision_method",
+                    "ambiguity_reason": "country_ambiguity_reason",
+                    "refusal_reason": "country_refusal_reason",
+                    "boundary_artifact_digest": "boundary_artifact_digest",
+                    "boundary_authority_id": "boundary_authority_id",
+                    "source_vs_derived_comparison": "source_vs_derived_comparison",
+                    "boundary_version": "boundary_version",
+                }
+                if not isinstance(country_projection, dict) or any(
+                    country_projection.get(source) != site.get(target)
+                    for source, target in fields.items()
+                ):
+                    raise ValueError(
+                        "Country disposition differs from source projection"
+                    )
         for field, active in (
             ("metadata_source", metadata_status == "permitted"),
             ("country_source", country_status == "permitted_for_private_derivation"),

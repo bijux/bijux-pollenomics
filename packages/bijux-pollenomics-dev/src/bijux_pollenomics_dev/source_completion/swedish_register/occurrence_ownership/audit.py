@@ -143,6 +143,9 @@ def audit(
                 "country_status": item.country_status,
                 "metadata_source": asdict(metadata_source) if metadata_source else None,
                 "country_source": asdict(country_source) if country_source else None,
+                "country_projection": item.country.value.get("boundary_country")
+                if item.country is not None
+                else None,
                 "capture_sha256": item.capture_sha256,
             }
         )

@@ -313,6 +313,24 @@ def test_public_publisher_and_reader_preserve_conditional_alias_occurrences(
     )
     assert baseline["summary"]["unresolved_occurrences"] == 1
     assert len(baseline["occurrences"]) == len(report["occurrences"]) == 2
+    altered_path = baseline_output / "occurrences.json"
+    altered = json.loads(altered_path.read_bytes())
+    altered["source_scopes"][0]["country_status"] = "refused"
+    altered["source_scopes"][0]["country_source"] = None
+    altered["source_scopes"][0]["country_projection"] = None
+    altered_bytes = (
+        json.dumps(altered, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode()
+    altered_path.write_bytes(altered_bytes)
+    altered_manifest_path = baseline_output / "manifest.json"
+    altered_manifest = json.loads(altered_manifest_path.read_bytes())
+    altered_manifest["occurrences_sha256"] = sha256(altered_bytes).hexdigest()
+    altered_manifest_bytes = (
+        json.dumps(altered_manifest, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode()
+    altered_manifest_path.write_bytes(altered_manifest_bytes)
+    with pytest.raises(ValueError, match="Country disposition lacks"):
+        reader.read_audit(baseline_output, sha256(altered_manifest_bytes).hexdigest())
     payload_path = output / "occurrences.json"
     payload = json.loads(payload_path.read_bytes())
     payload["summary"]["source_occurrences"] += 1
@@ -331,8 +349,9 @@ def test_public_publisher_and_reader_preserve_conditional_alias_occurrences(
         reader.read_audit(output, sha256(manifest_bytes).hexdigest())
 
 
-def test_public_publisher_preserves_authenticated_metadata_denial(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("data_class", ["metadata", "coordinates"])
+def test_public_publisher_preserves_authenticated_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data_class: str
 ) -> None:
     from types import SimpleNamespace
     from bijux_pollenomics.evidence.source_use.decisions import (
@@ -352,9 +371,14 @@ def test_public_publisher_preserves_authenticated_metadata_denial(
         config["captures"][0]["receipt_sha256"],
         sha256(response.read_bytes()).hexdigest(),
     )
+    purpose = (
+        public_scopes.METADATA_PURPOSE
+        if data_class == "metadata"
+        else public_scopes.COUNTRY_PURPOSE
+    )
     denial = DecisionRecord(
         "deny",
-        UseRequest(source, "metadata", "analysis", public_scopes.METADATA_PURPOSE),
+        UseRequest(source, data_class, "analysis", purpose),
         "deny",
         "preparer",
         "reviewer",
@@ -381,6 +405,10 @@ def test_public_publisher_preserves_authenticated_metadata_denial(
     )
     result = reader.read_audit(output, manifest_sha)
     assert result["reviewer_context"] == "supplied_records_assessed"
-    assert result["source_scopes"][0]["metadata_status"] == "refused"
-    assert result["withheld"][0]["sample_support"] == "unknown"
-    assert not result["surfaces"]["dataset"]
+    if data_class == "metadata":
+        assert result["source_scopes"][0]["metadata_status"] == "refused"
+        assert result["withheld"][0]["sample_support"] == "unknown"
+        assert not result["surfaces"]["dataset"]
+    else:
+        assert result["source_scopes"][0]["country_status"] == "refused"
+        assert result["surfaces"]["site"][0]["country_code"] == "UNASSIGNED"
