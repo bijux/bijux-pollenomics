@@ -19,6 +19,7 @@ class NeotomaNormalizationTests(NordicBoundaryTestCase):
                 "siteid": 2961,
                 "sitename": "Aborregol",
                 "sitedescription": "Small lake.",
+                "geopolitical": ["Sweden"],
                 "geography": json.dumps(
                     {
                         "type": "Polygon",

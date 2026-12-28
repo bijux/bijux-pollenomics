@@ -37,6 +37,7 @@ def catalogue_sources(tmp_path: Path) -> Callable[..., dict[str, Any]]:
         frozen_site_offset: int = 0,
         sample_metadata: object = _DEFAULT_SOURCE_COLLECTION,
         source_database: str | None = None,
+        source_country: str | None = "Sweden",
         auxiliary_role: str = "development_resource_discovery",
     ) -> dict[str, Any]:
         root = tmp_path / auxiliary_type.replace(" ", "-")
@@ -70,6 +71,11 @@ def catalogue_sources(tmp_path: Path) -> Callable[..., dict[str, Any]]:
                                 "collectionunitid": site + 88,
                                 "sitename": f"Native site {site}",
                                 "geography": '{"type":"Point","coordinates":[12,61.5]}',
+                                **(
+                                    {"geopolitical": [source_country]}
+                                    if source_country is not None
+                                    else {}
+                                ),
                                 "datasets": [
                                     native_dataset(i)
                                     for i in kinds

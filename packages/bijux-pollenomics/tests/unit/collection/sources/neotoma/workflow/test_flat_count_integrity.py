@@ -22,6 +22,7 @@ def _source(root: Path, field: str | None, token: str = "0") -> None:
     row: dict[str, object] = {
         "siteid": 10,
         "sitename": "synthetic site",
+        "geopolitical": ["Sweden"],
         "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
         "collectionunits": [
             {"collectionunitid": 20, "datasets": [{"datasetid": 1}, {"datasetid": 2}]}

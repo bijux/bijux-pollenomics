@@ -22,6 +22,7 @@ def _raw(data: Path, first: str, second: str, field: str) -> None:
     site = {
         "siteid": 10,
         "sitename": "synthetic site",
+        "geopolitical": ["Sweden"],
         "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
         "collectionunits": units,
         "metadata": {"datasetid": "OPAQUE"},

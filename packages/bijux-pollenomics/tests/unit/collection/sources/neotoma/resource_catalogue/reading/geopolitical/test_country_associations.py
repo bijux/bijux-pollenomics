@@ -201,7 +201,9 @@ def test_provider_associations_keep_geometry_roles_and_versions(
 def test_source_country_comparison_never_forces_boundary_country(
     catalogue_sources: Callable[..., dict[str, Any]], tmp_path: Path, boundary: str
 ) -> None:
-    inputs = catalogue_sources()
+    inputs = catalogue_sources(
+        source_country="Norway" if boundary == "NO" else "Sweden"
+    )
     authority = _country_sources(inputs, tmp_path)
     if boundary == "UNASSIGNED":
         inputs["country_boundaries"] = None
@@ -221,6 +223,24 @@ def test_source_country_comparison_never_forces_boundary_country(
         == ("conflicts" if boundary == "NO" else "boundary_unassigned")
         for row in catalogue["resources"]
     )
+
+
+def test_provider_association_does_not_supply_an_absent_native_claim(
+    catalogue_sources: Callable[..., dict[str, Any]], tmp_path: Path
+) -> None:
+    inputs = catalogue_sources(source_country=None)
+    authority = _country_sources(inputs, tmp_path)
+    result = build_neotoma_resource_catalogue(
+        **inputs, country_authority_captures=authority
+    )
+    for row in result["resources"]:
+        country = row["country"]
+        assert country["derived_country"] == "Sweden"
+        assert country["final_country_code"] == "UNASSIGNED"
+        assert country["source_vs_derived_comparison"] == "not_supplied"
+        assert row["source_country_associations"][0]["association_vs_boundary"] == (
+            "boundary_unassigned"
+        )
 
 
 @pytest.mark.parametrize(

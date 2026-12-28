@@ -328,7 +328,9 @@ class NeotomaProductionTests(unittest.TestCase):
                 boundary_root=boundary_root,
                 output_root=approved_parent / "producer-two",
                 approved_output_parent=approved_parent,
-                config=NeotomaProductionConfig(producer_version="2"),
+                config=NeotomaProductionConfig(
+                    producer_version="fixture-other-version"
+                ),
             )
             self.assertEqual(first.source_snapshot_id, changed.source_snapshot_id)
             self.assertEqual(first.boundary_authority_id, changed.boundary_authority_id)

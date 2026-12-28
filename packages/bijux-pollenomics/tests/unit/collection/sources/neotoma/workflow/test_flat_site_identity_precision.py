@@ -18,6 +18,7 @@ def _raw(
     site: dict[str, object] = {
         "siteid": 1.0,
         "sitename": "synthetic site",
+        "geopolitical": ["Sweden"],
         "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
         "collectionunits": [],
     }
