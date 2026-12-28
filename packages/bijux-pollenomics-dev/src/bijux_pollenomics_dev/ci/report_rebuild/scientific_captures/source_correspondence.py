@@ -88,6 +88,11 @@ from .source_roles.native_reference_transport import (
     NATIVE_REFERENCE_TRANSPORT_SOURCES,
     validated_native_reference_transport_source,
 )
+from .source_roles.neotoma_country_claims import (
+    NEOTOMA_COUNTRY_CLAIM_CAPTURES,
+    NEOTOMA_COUNTRY_CLAIM_SOURCES,
+    validated_neotoma_country_claim_source,
+)
 from .source_roles.neotoma_country_json import (
     NEOTOMA_COUNTRY_JSON_SOURCE,
     validated_neotoma_country_json_source,
@@ -704,6 +709,13 @@ def validated_current_scientific_source(
         **LRA_CACHE_HISTORICAL,
     }:
         return validated_lra_cache_read_hit(
+            repository, historical, logical, source_buffer
+        )
+    if (
+        name in NEOTOMA_COUNTRY_CLAIM_SOURCES
+        and source_buffer.prefix in NEOTOMA_COUNTRY_CLAIM_CAPTURES
+    ):
+        return validated_neotoma_country_claim_source(
             repository, historical, logical, source_buffer
         )
     current = _regular_confined_file(repository, name, "current scientific source")
