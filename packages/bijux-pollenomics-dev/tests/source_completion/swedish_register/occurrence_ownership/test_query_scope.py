@@ -75,6 +75,26 @@ def test_query_occurrences_preserve_duplicate_site_exports(
     )
 
 
+def test_occurrence_digest_uses_only_authorized_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    policy, query, manifest = fixture(monkeypatch)
+    original = assess((policy, query, manifest)).value
+    document = json.loads(query)
+    document["data"][0]["site"]["geography"] = {
+        "type": "Point",
+        "coordinates": [15, 60],
+    }
+    altered_query = json.dumps(document).encode()
+    declaration = json.loads(manifest)
+    declaration["sources"][0]["sha256"] = sha256(altered_query).hexdigest()
+    declaration["sources"][0]["bytes"] = len(altered_query)
+    changed = assess((policy, altered_query, json.dumps(declaration).encode())).value
+    assert changed["query_sha256"] != original["query_sha256"]
+    assert changed["occurrences"] == original["occurrences"]
+    assert "coordinates" not in repr(changed)
+
+
 def test_explicit_denial_refuses_before_loading_query(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

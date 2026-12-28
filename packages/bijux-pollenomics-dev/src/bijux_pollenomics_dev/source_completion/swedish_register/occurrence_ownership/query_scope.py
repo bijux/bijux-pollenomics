@@ -152,12 +152,15 @@ def assess_query_membership(
                     for key, value in owner.items()
                 ):
                     raise ValueError("Query occurrence carries an access restriction")
+            projection = {
+                "source_index": index,
+                "source_site_id": positive_native_id(site.get("siteid")),
+            }
             result.append(
                 {
-                    "source_index": index,
-                    "source_site_id": positive_native_id(site.get("siteid")),
-                    "source_row_sha256": sha256(
-                        native_json_text(entry).encode()
+                    **projection,
+                    "occurrence_sha256": sha256(
+                        native_json_text(projection).encode()
                     ).hexdigest(),
                 }
             )
