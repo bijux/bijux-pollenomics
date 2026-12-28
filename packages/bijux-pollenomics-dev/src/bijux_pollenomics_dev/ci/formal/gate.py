@@ -2369,6 +2369,11 @@ AUDITS = (
         "owner-variance-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/CrossedVarianceAudit.lean",
+        "Pollenomics.CrossedVariance.Request.accepted_mathematics",
+        "crossed-variance-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/NearestEvenCompleteAudit.lean",
         "Pollenomics.nearestEvenPercentCheck_complete",
         "reveals-nearest-even-complete-axioms.txt",
@@ -2815,6 +2820,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_pairwise_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_variance_checker_contract.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/test_author_site_crossed_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ancient_three_taxon.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ppe_box_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_ppe_box_bound_checker.py",
@@ -4522,6 +4528,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_checked_owner_resampling",
                 "test_source_owner_resampling_account",
+            ),
+        ),
+    ),
+    Checker(
+        "crossed-variance-checker",
+        "Pollenomics.Commands.Statistics.CrossedVariance",
+        "BIJUX_LRA_CROSSED_VARIANCE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.test_author_site_crossed_variance",
+                "test_crossed_compiled_reader_rejects_altered_moment",
             ),
         ),
     ),

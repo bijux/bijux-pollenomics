@@ -40,6 +40,7 @@ import Pollenomics.Methods.REVEALS.FiniteDirection
 import Pollenomics.Methods.REVEALS.FiniteDirectionScaling
 import Pollenomics.Methods.REVEALS.DirectionDecision
 import Pollenomics.Statistics.OwnerResampling
+import Pollenomics.Statistics.CrossedVariance
 import Pollenomics.Methods.REVEALS.DecimalResidual
 import Pollenomics.Methods.REVEALS.NearestEven
 import Pollenomics.Methods.REVEALS.PanelCompletion

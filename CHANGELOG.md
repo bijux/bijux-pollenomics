@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2400](https://github.com/bijux/bijux-pollenomics/pull/2400) — Certify crossed author-site REVEALS variance
+
+- Close [#1336](https://github.com/bijux/bijux-pollenomics/issues/1336) by binding all 1,024 retained count/PPE pairs and the exact six-site bootstrap weights to the governed Lean consumer.
+- Reproduce the archived diagonal and verify the site, draw and interaction components for Cyperaceae and Cerealia.t.
+- Report the archived-roster frequency sensitivity separately for the fixed English grid and time.
+
 ### [#2399](https://github.com/bijux/bijux-pollenomics/pull/2399) — Verify retained REVEALS covariance
 
 - Close [#1073](https://github.com/bijux/bijux-pollenomics/issues/1073) by verifying marginal, joint, and signed contrast covariance against exact inputs for 24 paired Krageholm windows.
