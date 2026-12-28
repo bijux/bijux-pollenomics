@@ -285,7 +285,7 @@ def test_public_reader_labels_singleton_without_checker_execution(
     # Isolate the curve's status; the retained contribution summary requires its
     # own complete source roster and is not satisfied by this synthetic slice.
     monkeypatch.setattr(
-        sample_contributions, "summarize_contributions", lambda _native: {}
+        sample_contributions, "summarize_contributions", lambda _native: {"samples": []}
     )
     result = sample_contributions.read_contributions(
         root,

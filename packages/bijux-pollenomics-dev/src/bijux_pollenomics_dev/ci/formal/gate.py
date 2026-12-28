@@ -4084,6 +4084,10 @@ CHECKERS = (
         "BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER",
         (
             (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_count_dispositions",
+                "test_checked_native_window_dispositions_use_retained_sources",
+            ),
+            (
                 "packages.bijux-pollenomics-dev.tests.essd_reproduction.author_preparation_cells.test_cell_correspondence",
                 "test_checked_disposition_ledger_adversaries",
             ),

@@ -10,14 +10,20 @@ import hashlib
 import json
 from math import isfinite
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
 from bijux_pollenomics.analysis.lra.inputs.lock_custody import prepare_current_request
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.regional_source_support import (
+    CHRONOLOGY,
+    IDENTITY,
     sample_account,
 )
+
+from .bokesjon_pilot.count_dispositions import validate_window_counts
+from .bokesjon_pilot.sample_contributions import WINDOW
+from .bokesjon_pilot.taxa.native import audit_native_window
 
 REQUEST = Path(
     "reports/science/pollen-reconstruction/krageholm-regional-source-support/geometry-sensitivity/declared-radius/request.json"
@@ -139,6 +145,37 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         raise ValueError("Native selected owner support differs")
     if any(not 2700 <= r["selected_age"]["age"] < 3200 for r in accounts):
         raise ValueError("Native point age differs")
+    audit = audit_native_window(
+        document,
+        dataset_id=cast(int, IDENTITY["dataset_id"]),
+        collection_unit_id=cast(int, IDENTITY["collection_unit_id"]),
+        chronology_id=CHRONOLOGY["selected_id"],
+        window=WINDOW,
+    )
+    partition = validate_window_counts(raw, audit)
+    (pool,) = request["regional"]["samples"]
+    names = request["taxa"]
+    if (
+        names != ["Betula", "Ulmus"]
+        or audit["selected_sample_ids"] != list(OWNERS)
+        or pool["native_source"]["sample_ids"] != list(OWNERS)
+        or pool["native_source"]["full_pollen_nisp"] != audit["window_native_pollen_N"]
+        or any(
+            row["panel_counts"]
+            != [
+                partition.counts_by_sample[row["sample_id"]].get(name) for name in names
+            ]
+            for row in accounts
+        )
+        or pool["counts"]
+        != [
+            sum(row[name] for row in partition.counts_by_sample.values())
+            for name in names
+        ]
+    ):
+        raise ValueError(
+            "Pooled Krageholm request differs from the native observation roster"
+        )
     output.mkdir(parents=True)
     rows: list[_HostProductRow] = []
     products = [("pooled", request)] + [

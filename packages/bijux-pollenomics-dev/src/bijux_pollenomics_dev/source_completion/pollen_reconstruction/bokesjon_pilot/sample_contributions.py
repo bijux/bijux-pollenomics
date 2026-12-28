@@ -11,6 +11,7 @@ from math import isfinite
 from pathlib import Path
 from typing import Any, cast
 
+from .count_dispositions import validate_window_counts
 from .taxa.native import audit_native_window
 
 PROTOCOL = Path("reports/science/pollen-reconstruction/bokesjon-pilot/protocol.json")
@@ -292,6 +293,7 @@ def read_contributions(
     include_krageholm_chronology: bool = False,
     krageholm_point_checker: Path | None = None,
     krageholm_marginal_checker: Path | None = None,
+    count_disposition_checker: Path | None = None,
 ) -> dict[str, Any]:
     """Use the native-window audit on the explicitly selected source parts."""
     if (
@@ -417,21 +419,77 @@ def read_contributions(
                     raise ValueError(
                         "Bokesjon protocol changed during sampled order check"
                     )
-        del raw
         if (include_age_membership or include_sampled_age_depth) and native[
             "unassignable_age_sample_ids"
         ]:
             contribution_refusal = "unavailable_unassignable_ages"
+        if count_disposition_checker is not None and not contribution_refusal:
+            if native["unassignable_age_sample_ids"]:
+                contribution_refusal = "unavailable_unassignable_ages"
+            elif not native["samples"]:
+                contribution_refusal = "unavailable_no_selected_observations"
+            elif any(not row["pollen_N"] for row in native["samples"]):
+                contribution_refusal = "unavailable_invalid_pollen_denominator"
+        contributions: dict[str, Any] = (
+            {"source_contribution_status": contribution_refusal}
+            if contribution_refusal
+            else summarize_contributions(native)
+        )
+        if count_disposition_checker is not None and contribution_refusal in {
+            "unavailable_unassignable_ages",
+            "unavailable_no_selected_observations",
+        }:
+            contributions["count_dispositions"] = {"status": contribution_refusal}
+        audit_refused_counts = (
+            count_disposition_checker is not None
+            and contribution_refusal == "unavailable_invalid_pollen_denominator"
+        )
+        if not contribution_refusal or audit_refused_counts:
+            partition = validate_window_counts(raw, native)
+            if not contribution_refusal and any(
+                row["panel_counts"]
+                != {
+                    taxon: partition.counts_by_sample[row["sample_id"]].get(taxon)
+                    for taxon in ("Betula", "Ulmus")
+                }
+                for row in contributions["samples"]
+            ):
+                raise ValueError(
+                    "Pooled panel contributions differ from the native roster"
+                )
+            if count_disposition_checker is not None:
+                if not partition.observations:
+                    contributions["count_dispositions"] = {
+                        "status": "unavailable_no_selected_observations"
+                    }
+                else:
+                    checker_sha256 = hashlib.sha256(
+                        count_disposition_checker.read_bytes()
+                    ).hexdigest()
+                    partition.check_represented_nisp(count_disposition_checker)
+                    if (
+                        _pinned_bytes(repository / source, size, digest) != raw
+                        or (repository / PROTOCOL).read_bytes() != protocol_raw
+                        or hashlib.sha256(
+                            count_disposition_checker.read_bytes()
+                        ).hexdigest()
+                        != checker_sha256
+                    ):
+                        raise ValueError(
+                            "Source or checker changed during count disposition check"
+                        )
+                    contributions["count_dispositions"] = {
+                        **partition.summary(),
+                        "status": "verified_represented_native_counts",
+                        "checker_sha256": checker_sha256,
+                    }
+        del raw
         entries[name] = {
             "source": source.as_posix(),
             "sha256": digest,
             "dataset_id": dataset,
             "chronology_id": chronology,
-            **(
-                {"source_contribution_status": contribution_refusal}
-                if contribution_refusal
-                else summarize_contributions(native)
-            ),
+            **contributions,
         }
         if (
             include_exact_shares or include_panel_composition
@@ -832,6 +890,7 @@ def main() -> None:
     group.add_argument("--verify-exact-shares", type=Path)
     group.add_argument("--panel-composition", action="store_true")
     group.add_argument("--verify-panel-composition", type=Path)
+    group.add_argument("--count-disposition-checker", type=Path)
     args = parser.parse_args()
     if (
         args.krageholm_point_checker or args.krageholm_marginal_checker
@@ -875,6 +934,7 @@ def main() -> None:
             include_krageholm_chronology=args.krageholm_chronology,
             krageholm_point_checker=args.krageholm_point_checker,
             krageholm_marginal_checker=args.krageholm_marginal_checker,
+            count_disposition_checker=args.count_disposition_checker,
         )
     )
     print(json.dumps(result, indent=2, allow_nan=False))
