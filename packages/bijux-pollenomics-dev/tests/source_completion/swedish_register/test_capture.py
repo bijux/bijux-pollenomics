@@ -221,3 +221,134 @@ def test_capture_refuses_conflicting_query_vintage(tmp_path: Path) -> None:
             screen_sha,
             availability_sha,
         )
+
+
+def test_occurrence_audit_refuses_without_reading_inputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    def unexpected_read(*_args: object, **_kwargs: object) -> bytes:
+        raise AssertionError("refused audit opened a source")
+
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        source_transaction,
+    )
+
+    monkeypatch.setattr(source_transaction, "read_regular_file", unexpected_read)
+    with pytest.raises(ValueError, match="source pin"):
+        module.audit(tmp_path, "invalid")
+
+
+def test_query_rejects_boolean_site_identity_before_deduplication(
+    tmp_path: Path,
+) -> None:
+    query = prepared(tmp_path)
+    query_sha = put(
+        query,
+        {
+            "status": "success",
+            "data": [{"site": {"siteid": True}}, {"site": {"siteid": 1}}],
+        },
+    )
+    declaration = json.loads((tmp_path / QUERY_DECLARATION).read_bytes())
+    declaration["sources"][0]["sha256"] = query_sha
+    put(tmp_path / QUERY_DECLARATION, declaration)
+    with pytest.raises(ValueError, match="Invalid query site identifier"):
+        capture(
+            tmp_path,
+            query,
+            tmp_path / "artifacts/register.parquet",
+            hashlib.sha256((tmp_path / SCREEN).read_bytes()).hexdigest(),
+            hashlib.sha256((tmp_path / AVAILABILITY).read_bytes()).hexdigest(),
+        )
+
+
+def test_occurrence_audit_rejects_foreign_or_replaced_callable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    module._runtime_sources(root)
+    replacement = tmp_path / "check.py"
+    replacement.write_text("# foreign owner\n")
+    with monkeypatch.context() as changed:
+        changed.setattr(vars(module)["check"], "__file__", str(replacement))
+        with pytest.raises(ValueError, match="selected checkout"):
+            module._runtime_sources(root)
+    with monkeypatch.context() as changed:
+        changed.setattr(vars(module)["policy_time"], "__file__", str(replacement))
+        with pytest.raises(ValueError, match="selected checkout"):
+            module._runtime_sources(root)
+    monkeypatch.setattr(module, "expected_occurrences", lambda *_: [])
+    with pytest.raises(ValueError, match="callable owner"):
+        module._runtime_sources(root)
+
+
+def test_occurrence_audit_refuses_replaced_published_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    (tmp_path / "artifacts").mkdir()
+    destination = tmp_path / "artifacts/receipt"
+    monkeypatch.setattr(module, "_runtime_sources", lambda _: {"owner": b"same"})
+    monkeypatch.setattr(
+        module,
+        "audit",
+        lambda *_args, **_kwargs: (
+            {"summary": {}},
+            SimpleNamespace(assert_unchanged=lambda: None),
+        ),
+    )
+    monkeypatch.setattr(
+        vars(module)["subprocess"],
+        "run",
+        lambda *_args, **_kw: SimpleNamespace(stdout="a" * 40),
+    )
+    original = vars(module)["OwnedTreeWriter"].write_bytes
+
+    def replace(writer: Any, name: str, data: bytes) -> None:
+        original(writer, name, data)
+        target = destination / name
+        target.unlink()
+        target.write_bytes(b"replacement")
+
+    monkeypatch.setattr(vars(module)["OwnedTreeWriter"], "write_bytes", replace)
+    with pytest.raises(ValueError, match="identity"):
+        module.publish(tmp_path, tmp_path, "0" * 64, destination)
+
+
+def test_occurrence_audit_refuses_changed_policy_owner_during_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    (tmp_path / "artifacts").mkdir()
+    destination = tmp_path / "artifacts/receipt"
+    snapshots = iter(({"policy_time.py": b"before"}, {"policy_time.py": b"after"}))
+    monkeypatch.setattr(module, "_runtime_sources", lambda _: next(snapshots))
+    monkeypatch.setattr(
+        module,
+        "audit",
+        lambda *_args, **_kwargs: (
+            {"summary": {}},
+            SimpleNamespace(assert_unchanged=lambda: None),
+        ),
+    )
+    monkeypatch.setattr(
+        vars(module)["subprocess"],
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40),
+    )
+    with pytest.raises(ValueError, match="Runtime source owners changed"):
+        module.publish(tmp_path, tmp_path, "0" * 64, destination)

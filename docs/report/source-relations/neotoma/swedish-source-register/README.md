@@ -46,3 +46,22 @@ uv run --package bijux-pollenomics-dev --extra source-register python -m bijux_p
 The coastal screen is a literal text search over the retained site and unit source payloads. Three site leads contain a matching term; their receptor type and source rights are unresolved. A coastal term, a local mention of the sea or a lake/mire source label does not establish a marine or estuarine reconstruction site. The bounded screen is not an independent archive search.
 
 A separately signed source-search boundary is required before any completeness claim. Alternative archives, newly qualified source editions, physical-core grouping and affected-result refreshes require their own source and rights decisions; an identical replay is not a new source edition. The earlier private v1 Parquet format remains readable without adding v2 owner or physical-identity claims to it.
+
+## Occurrence ownership and country disposition
+
+The register producer checks a separately constructed roster of the identified relational site, collection-unit, dataset and sample rows before writing. Every input key has one disposition: the recorded Swedish country assignment, unresolved geography, or a recorded other-country assignment outside the Swedish frame. Register membership is separate: source-labelled or queried records can be retained when geography is unresolved. Duplicate input or output keys, substitutions and changed parent paths are refused. Country assignments are source/producer decisions, not independent verification of location.
+
+The separate occurrence audit starts from a pinned dataset manifest and assesses current public source metadata, query membership and boundary-derived country use separately. A refused or unavailable dataset remains in the declared frame with unknown owner and sample support; it is not counted as having zero samples. If dataset editions for one native site have different country evidence or permissions, the shared site remains unassigned while the separate dataset decisions are retained. The resulting identity-only selection is **not scientifically screened** and is not an LRA input. The audit does not authenticate the original network acquisition, prove equivalence to another edition, establish a correct physical location or demonstrate national completeness. Its private-use decisions do not grant public redistribution.
+
+To run the private audit, prepare a source configuration with absolute paths and exact pins for the source manifest, reviewed policy, query manifest and query response, boundary authority, and each public-capture receipt and response directory. The configuration schema is defined by `occurrence_ownership.source_transaction.capture_sources`. With `OCCURRENCE_CONFIG` and `OCCURRENCE_CONFIG_SHA` identifying those exact bytes, run:
+
+```sh
+uv run --package bijux-pollenomics-dev --extra source-register python -m bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership.audit \
+  --repository . --configuration "$OCCURRENCE_CONFIG" \
+  --configuration-sha256 "$OCCURRENCE_CONFIG_SHA" \
+  --output artifacts/swedish-source-register/occurrence-audit
+```
+
+The command prints the manifest SHA-256. `occurrence_ownership.reader.read_audit` takes the private output directory and that separately retained digest, checks its peers and recomputes the occurrence dispositions and conditional alias summary. This establishes consistency with the retained projections; it does not authenticate arbitrary external source data. The Python publisher accepts verified reviewer decisions and their verifier. The command-line invocation supplies no such records, which must not be read as evidence that no other denial exists.
+
+Physical-equivalence hypotheses remain separate from source occurrences. Controlled tests show that a declared resolved group with an equivalent second export retains two occurrence identities while counting one hypothesized owner; unresolved and contradictory links stay separate. This conditional invariant does not determine that any two real records belong to the same physical core.

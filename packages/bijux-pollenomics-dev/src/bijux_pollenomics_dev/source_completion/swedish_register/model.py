@@ -120,21 +120,24 @@ def _source_label_sweden(site: Mapping[str, Any]) -> bool:
     return any(value.strip().casefold() == "sweden" for value in labels)
 
 
-def reconcile_register(
+@dataclass(frozen=True)
+class _SourceOwners:
+    """Selected native hierarchy before any scientific screening."""
+
+    sites: dict[str, dict[str, Any]]
+    units: dict[str, dict[str, Any]]
+    datasets: dict[str, dict[str, Any]]
+    samples: dict[str, dict[str, Any]]
+
+
+def _select_source_owners(
     sites: list[dict[str, Any]],
     units: list[dict[str, Any]],
     datasets: list[dict[str, Any]],
     samples: list[dict[str, Any]],
-    screen: list[dict[str, Any]],
     query_site_ids: set[int],
-    *,
-    owner_statuses: Mapping[str, str] | None = None,
-) -> SwedishSourceRegister:
-    """Join the frozen query/assigned union, refusing missing or changed owners.
-
-    Query membership is a source claim, not a country or physical-basin decision.
-    Unit and dataset rows are retained even when no sample belongs to them.
-    """
+) -> _SourceOwners:
+    """Select and validate the source hierarchy independently of screen status."""
     if any(type(value) is not int or value <= 0 for value in query_site_ids):
         raise ValueError("Invalid native query site identity")
     site_index = _index(sites, "site_id")
@@ -156,7 +159,6 @@ def reconcile_register(
     unit_index = _index(units, "collection_unit_id")
     dataset_index = _index(datasets, "dataset_id")
     sample_index = _index(samples, "sample_id")
-    screen_index = _index(screen, "sample_id")
     selected_units = {
         key: row for key, row in unit_index.items() if row.get("site_id") in selected
     }
@@ -183,6 +185,83 @@ def reconcile_register(
             row.get(k) != unit.get(k) for k in ("site_id", "country_code")
         ):
             raise ValueError("Dataset owner differs from its collection unit")
+    for row in selected_samples.values():
+        dataset_id = row.get("dataset_id")
+        dataset = (
+            selected_datasets.get(dataset_id) if isinstance(dataset_id, str) else None
+        )
+        if (
+            not isinstance(dataset_id, str)
+            or dataset is None
+            or any(
+                row.get(k) != dataset.get(k)
+                for k in ("site_id", "collection_unit_id", "country_code")
+            )
+        ):
+            raise ValueError("Sample owner differs from its dataset")
+    return _SourceOwners(selected, selected_units, selected_datasets, selected_samples)
+
+
+def select_source_occurrences(
+    sites: list[dict[str, Any]],
+    units: list[dict[str, Any]],
+    datasets: list[dict[str, Any]],
+    samples: list[dict[str, Any]],
+    query_site_ids: set[int],
+) -> list[dict[str, Any]]:
+    """Emit selected identity-only rows, without scientific or screen admission.
+
+    This shares the full register's owner selection, but is not a screened
+    register, a model input, or evidence that any sample has an accepted age.
+    Source-use qualification must happen before supplying source fields here.
+    """
+    owners = _select_source_owners(sites, units, datasets, samples, query_site_ids)
+    result = []
+    for kind, rows in (
+        ("site", owners.sites),
+        ("collection_unit", owners.units),
+        ("dataset", owners.datasets),
+        ("sample", owners.samples),
+    ):
+        for key in sorted(rows):
+            row = rows[key]
+            site = owners.sites[row["site_id"]]
+            result.append(
+                {
+                    "entity_kind": kind,
+                    "site_id": row["site_id"],
+                    "collection_unit_id": row.get("collection_unit_id"),
+                    "dataset_id": row.get("dataset_id"),
+                    "sample_id": row.get("sample_id"),
+                    "source_site_id": site["source_site_id"],
+                    "country_code": site["country_code"],
+                    "query_member": site["source_site_id"] in query_site_ids,
+                    "source_label_sweden": _source_label_sweden(site),
+                    "scientific_screen_status": "not_assessed",
+                }
+            )
+    return result
+
+
+def reconcile_register(
+    sites: list[dict[str, Any]],
+    units: list[dict[str, Any]],
+    datasets: list[dict[str, Any]],
+    samples: list[dict[str, Any]],
+    screen: list[dict[str, Any]],
+    query_site_ids: set[int],
+    *,
+    owner_statuses: Mapping[str, str] | None = None,
+) -> SwedishSourceRegister:
+    """Join the frozen query/assigned union, refusing missing or changed owners.
+
+    Query membership is a source claim, not a country or physical-basin decision.
+    Unit and dataset rows are retained even when no sample belongs to them.
+    """
+    owners = _select_source_owners(sites, units, datasets, samples, query_site_ids)
+    selected, selected_units = owners.sites, owners.units
+    selected_datasets, selected_samples = owners.datasets, owners.samples
+    screen_index = _index(screen, "sample_id")
     output_samples = []
     for row in selected_samples.values():
         dataset_id = row.get("dataset_id")
