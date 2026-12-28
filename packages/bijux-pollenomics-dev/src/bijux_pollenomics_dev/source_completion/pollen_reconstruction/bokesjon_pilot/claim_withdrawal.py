@@ -10,6 +10,7 @@ from typing import Any
 
 from . import sample_contributions
 from .ancient_three_taxon import OWNERS, TAXA, TAXON_IDS
+from .point_membership import _same_typed
 from .taxa.native import audit_native_window
 
 SOURCE_ROOT = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads")
@@ -108,7 +109,7 @@ def _read_source(repository: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     }
 
 
-def _reassess(account: dict[str, Any], original_witnesses: set[int]) -> dict[str, Any]:
+def _reassess(account: dict[str, Any], baseline: dict[str, Any]) -> dict[str, Any]:
     rows = _count_rows(account)
     selected = account["selected_sample_ids"]
     unresolved = account["unassignable_age_sample_ids"]
@@ -119,8 +120,16 @@ def _reassess(account: dict[str, Any], original_witnesses: set[int]) -> dict[str
     agrees = (
         complete
         and selected == list(OWNERS)
+        and account["source_sample_count"] == baseline["source_sample_count"]
+        and _same_typed(account["age_accounting"], baseline["age_accounting"])
+        and _same_typed(rows, _count_rows(baseline))
         and sum(r["grains"] for r in rows) == REPORTED_TOTAL
     )
+    original_witnesses = {
+        row["sample_id"]
+        for row in _count_rows(baseline)
+        if 2 * row["counts"]["Betula"] > row["grains"]
+    }
     witnesses = [
         r["sample_id"] for r in rows if 2 * r["counts"]["Betula"] > r["grains"]
     ]
@@ -226,23 +235,18 @@ def review_withdrawals(repository: Path) -> dict[str, Any]:
     raw, scope = _read_source(repository)
     baseline = _audit(raw, WINDOW)
     rows = _count_rows(baseline)
-    witnesses = {
-        row["sample_id"] for row in rows if 2 * row["counts"]["Betula"] > row["grains"]
-    }
-    current = _reassess(baseline, witnesses)
+    current = _reassess(baseline, baseline)
     if (
         current["original_count"] != "rechecked"
-        or len(witnesses) != len(OWNERS)
+        or any(2 * row["counts"]["Betula"] <= row["grains"] for row in rows)
         or baseline["source_sample_count"] != 52
     ):
         raise ValueError(
             "Bökesjön calculation does not reproduce the published population"
         )
     # Context is presented with the original claim but never passed to the source selectors.
-    context = {
-        "krageholm": "Comparison site in the source protocol; contextual for this claim."
-    }
-    without_context = _reassess(_audit(raw, WINDOW), witnesses)
+    context = {"krageholm": "The source protocol lists Krageholm as a comparison site."}
+    without_context = _reassess(_audit(raw, WINDOW), baseline)
     return {
         "scope": scope,
         "historical_result": {
@@ -259,21 +263,21 @@ def review_withdrawals(repository: Path) -> dict[str, Any]:
         "controls": {
             "krageholm_context_withdrawn": {"context": {}, **without_context},
             "selected_assignment_withdrawn": _reassess(
-                _audit(_drop_assignments(raw, OWNERS[:1]), WINDOW), witnesses
+                _audit(_drop_assignments(raw, OWNERS[:1]), WINDOW), baseline
             ),
             "outside_assignment_withdrawn": _reassess(
-                _audit(_drop_assignments(raw, (552418,)), WINDOW), witnesses
+                _audit(_drop_assignments(raw, (552418,)), WINDOW), baseline
             ),
             "two_assignments_withdrawn": _reassess(
-                _audit(_drop_assignments(raw, OWNERS[:2]), WINDOW), witnesses
+                _audit(_drop_assignments(raw, OWNERS[:2]), WINDOW), baseline
             ),
             "all_selected_assignments_withdrawn": _reassess(
-                _audit(_drop_assignments(raw, OWNERS), WINDOW), witnesses
+                _audit(_drop_assignments(raw, OWNERS), WINDOW), baseline
             ),
             "shared_chronology_withdrawn": _drop_shared_chronology(raw),
-            "window_changed": _reassess(_audit(raw, (2699, WINDOW[1])), witnesses),
+            "window_changed": _reassess(_audit(raw, (2699, WINDOW[1])), baseline),
             "valid_model_empty_selection": _reassess(
-                _upper_endpoint_control(raw), witnesses
+                _upper_endpoint_control(raw), baseline
             ),
         },
     }

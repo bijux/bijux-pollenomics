@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from ....reader_reports.scientific_limits import render_report
 from .claim_withdrawal import review_withdrawals
 
 THEOREM = "Pollenomics.PointWindowCommand.canonicalBatchCheck_sound"
@@ -153,7 +154,7 @@ def render_review(review: dict[str, Any]) -> str:
         else:
             roster = {
                 "assessed_empty": "Assessed empty",
-                "some_eligibility_unresolved": "No known eligible rows; eligibility unresolved",
+                "some_eligibility_unresolved": "No known eligible rows (eligibility unresolved)",
                 "chronology_unavailable": "Unavailable",
             }[outcome["selection_status"]]
         grains = outcome["named_subset_grains"]
@@ -177,7 +178,7 @@ def render_review(review: dict[str, Any]) -> str:
             "",
             f"Theorem `{formal['theorem']}`. {formal['scope']}",
             "",
-            f"Runtime certificate status: **{formal['execution'].replace('_', ' ')}**. "
+            f"Runtime certificate status is **{formal['execution'].replace('_', ' ')}**. "
             "This status concerns consumption by this report of the original "
             "52-sample age batch. A build, named axiom audit or CI shadow "
             "check alone supplies no runtime status. The withdrawal and changed "
@@ -190,7 +191,26 @@ def render_review(review: dict[str, Any]) -> str:
             "records the checker, proof source, audit and execution receipts.",
         ]
     )
-    return "\n".join(lines) + "\n"
+    report_path = "reports/science/pollen-reconstruction/bokesjon-pilot/claim-review.md"
+    account = {
+        "report_path": report_path,
+        "supported_scoped_claim": "The pinned public edition reports 769 Betula, Fraxinus and Ulmus grains across the three named point-selected samples.",
+        "unsupported_claim": "Historical sample membership, chronology accuracy or reconstruction of vegetation cover.",
+        "actual_verification_performed": "Reopened the complete native point selection and recomputed each selected taxon count. Replayed the controls above. "
+        f"Runtime certificate status is {formal['execution'].replace('_', ' ')}.",
+        "concrete_reason": "The reported ages are point assignments from one chronology and supply no independent age or vegetation validation.",
+        "resolver_role": "Neotoma source custodian and independent chronology or vegetation reviewer.",
+        "reopening_trigger": "A revised source cohort or independent compatible age or vegetation evidence is available.",
+        "cause_categories": "assumption|comparability|data",
+        "consequence": "Preserve the original reported count and state exactly which current eligibility decisions require reassessment.",
+        "precise_next_acceptance_route": "Run the maintained reader against the reviewed source edition, retaining exact owner, taxon and chronology identities.",
+        "negative_or_refused_result": "A missing shared chronology makes all window qualification unavailable. An unresolved individual assignment prevents a complete count claim.",
+        "matched_denominator": "52 point-age owners screened for the original calculation, three selected owners and 769 literal counts within the three-taxon panel.",
+        "retained_evidence_paths": str(
+            Path(report_path).with_name("claim-review.json")
+        ),
+    }
+    return render_report("\n".join(lines).encode(), account).decode()
 
 
 def publish_review(

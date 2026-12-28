@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,12 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilo
     build_review,
     publish_review,
     verify_review,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.claim_withdrawal import (
+    WINDOW,
+    _audit,
+    _read_source,
+    _reassess,
 )
 
 
@@ -83,6 +90,34 @@ def test_distinguishes_weakening_empty_and_unavailable(review: dict[str, Any]) -
     assert changed["selected_sample_ids"] == review["current"]["selected_sample_ids"]
     assert changed["original_count"] == "incomparable_window"
     assert changed[field]["status"] == "incomparable_window"
+
+
+@pytest.mark.parametrize(
+    "omission", (True, False), ids=("owner-omission", "same-total-swap")
+)
+def test_recheck_requires_the_full_roster_and_selected_cells(
+    repository: Path, omission: bool
+) -> None:
+    raw, _ = _read_source(repository)
+    baseline = _audit(raw, WINDOW)
+    edited_copy = deepcopy(raw)
+    dataset = edited_copy["rows"][0]["site"]["collectionunit"]["dataset"]
+    if omission:
+        dataset["samples"] = [
+            sample for sample in dataset["samples"] if sample["sampleid"] != 552418
+        ]
+    else:
+        sample = next(row for row in dataset["samples"] if row["sampleid"] == 552419)
+        for pollen in sample["datum"]:
+            if pollen["taxonid"] == 29:
+                pollen["value"] += 1
+            elif pollen["taxonid"] == 369:
+                pollen["value"] -= 1
+    control = _reassess(_audit(edited_copy, WINDOW), baseline)
+    assert control["selected_sample_ids"] == baseline["selected_sample_ids"]
+    assert control["unresolved_sample_ids"] == []
+    assert control["named_subset_grains"] == 769
+    assert control["original_count"] == "needs_reassessment"
 
 
 def test_reader_recomputes_opened_products(repository: Path, tmp_path: Path) -> None:
