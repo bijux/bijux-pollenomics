@@ -265,8 +265,8 @@ def score(repository: Path, output: Path, *, verify: bool = False) -> None:
     destination = output / "comparison.json"
     if not verify and (destination.exists() or destination.is_symlink()):
         raise ValueError("Swedish score output already exists; use verify to reopen it")
-    for name in (*inputs, *predictions):
-        path = output / name
+    for relative in (*inputs, *predictions):
+        path = output / relative
         if path.resolve() != path or not path.is_file():
             raise ValueError(
                 "Swedish interval preparation or prediction source is absent or not regular"
@@ -305,11 +305,25 @@ def score(repository: Path, output: Path, *, verify: bool = False) -> None:
                 )
             for dataset in direct.DATASETS:
                 direct.predict(dataset, point, point_config_path)
-            direct.score(point)
-            direct.score(fresh_interval)
+            direct.score(point, repository=repository)
+            direct.score(
+                fresh_interval,
+                repository=repository,
+                pins=direct.ScoreInputPins(
+                    pinned["input-manifest.json"],
+                    {
+                        dataset: pinned[f"prepared/dataset-{dataset}.json"]
+                        for dataset in direct.DATASETS
+                    },
+                    {
+                        dataset: pinned[f"predictions/site-{site['site_id']}.json"]
+                        for dataset, site in interval_config["sites"].items()
+                    },
+                ),
+            )
         point_epoch = read_epoch(point, point_config, CURRENT)
         interval_epoch = read_epoch(fresh_interval, interval_config, CURRENT)
-        payload = {
+        payload: dict[str, object] = {
             "schema_version": "abbo-interval-contained-paired-comparison.v2",
             "executed_scale_policy": CURRENT,
             "prior_exposure": "prior_exposed_development_not_confirmatory",

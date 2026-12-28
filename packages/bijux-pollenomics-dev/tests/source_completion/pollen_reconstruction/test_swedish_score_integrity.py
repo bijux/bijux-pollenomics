@@ -383,3 +383,74 @@ def test_duplicate_prediction_taxon_keys_are_rejected(tmp_path: Path) -> None:
     files["scores.csv"] = scores
     with pytest.raises(ValueError, match="duplicate key"):
         validate(files, frozen)
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement"), [("sample_count", 9), ("all_nisp_count", 9362)]
+)
+def test_score_refuses_valid_looking_native_effort_replacement(
+    tmp_path: Path, field: str, replacement: int
+) -> None:
+    """The native source census owns effort and the excluded count denominator."""
+    copytree(SOURCE / "prepared", tmp_path / "prepared")
+    profile = tmp_path / "prepared/dataset-53995.json"
+    data = json.loads(profile.read_bytes())
+    data["bins"]["0"][field] = replacement
+    profile.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="native sample census"):
+        scorer.score(tmp_path)
+    assert not (tmp_path / "scores.csv").exists()
+
+
+def test_score_refuses_changed_chronology_owner(tmp_path: Path) -> None:
+    """Unchanged vectors cannot disguise a substituted native time owner."""
+    copytree(SOURCE / "prepared", tmp_path / "prepared")
+    profile = tmp_path / "prepared/dataset-53995.json"
+    data = json.loads(profile.read_bytes())
+    data["chronology_id"] = "38666"
+    profile.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="native sample census"):
+        scorer.score(tmp_path)
+    assert not (tmp_path / "scores.csv").exists()
+
+
+def test_stage_refuses_missing_manifest_or_replaced_frozen_prediction(
+    tmp_path: Path,
+) -> None:
+    """A staging caller's observed and frozen identities survive the score boundary."""
+    copytree(SOURCE / "prepared", tmp_path / "prepared")
+    for dataset in consumer.TARGETS:
+        scorer.predict(dataset, tmp_path, SOURCE / "config.json")
+    manifest_file = tmp_path / "input-manifest.json"
+    manifest_file.write_bytes((SOURCE / "input-manifest.json").read_bytes())
+    predictions = {
+        dataset: tmp_path / "predictions" / f"site-{owner}.json"
+        for dataset, owner in consumer.TARGETS.items()
+    }
+    pins = scorer.ScoreInputPins(
+        sha256(manifest_file.read_bytes()).hexdigest(),
+        {
+            dataset: sha256(
+                (tmp_path / "prepared" / f"dataset-{dataset}.json").read_bytes()
+            ).hexdigest()
+            for dataset in consumer.TARGETS
+        },
+        {
+            dataset: sha256(path.read_bytes()).hexdigest()
+            for dataset, path in predictions.items()
+        },
+    )
+    scorer.score(tmp_path, pins=pins)
+    original_scores = (tmp_path / "scores.csv").read_bytes()
+    original_manifest = manifest_file.read_bytes()
+    manifest_file.unlink()
+    with pytest.raises(ValueError, match="manifest differs from its stage pin"):
+        scorer.score(tmp_path, pins=pins)
+    manifest_file.write_bytes(original_manifest)
+    prediction = predictions["19913"]
+    prediction.write_bytes(prediction.read_bytes() + b"\n")
+    with pytest.raises(
+        ValueError, match="prediction differs from its independent freeze"
+    ):
+        scorer.score(tmp_path, pins=pins)
+    assert (tmp_path / "scores.csv").read_bytes() == original_scores

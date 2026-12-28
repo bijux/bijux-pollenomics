@@ -14,6 +14,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Pollen and land-use comparison support](../swedish-landscape-history/land-use-comparison/README.md), retaining source-specific losses and the pollen-only contrast.
 - [Conditional land-use openness](../swedish-landscape-history/land-use-openness/README.md), with source-bound physical witnesses and unsupported ecological comparisons.
 - [Swedish receptor response support](../pollen-reconstruction/swedish-receptor-response-support/README.md), with paired lake and peat scenarios, cutoff bounds and explicit historical period refusals.
+- [Swedish frozen prediction scores](../pollen-reconstruction/swedish-frozen-prediction-scores/README.md), with native count and time support, frozen losses and separately keyed three- and four-site rankings.
 - [Swedish figure lineage](../pollen-reconstruction/swedish-figure-lineage/README.md), linking selected result marks and explicit refusals to their source cells and eligible native samples.
 - [Swedish prediction-scale epochs](../pollen-reconstruction/swedish-prediction-scale-epochs/README.md), separating archived and current point and interval scores on common site-window support.
 - [Land-use source ancestry](../pollen-reconstruction/swedish-land-use-lineage/README.md), with shared-input decisions and unresolved provenance.

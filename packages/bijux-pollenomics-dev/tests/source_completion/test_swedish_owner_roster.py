@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
     held_out_site,
     owner_roster,
@@ -245,21 +246,19 @@ def test_prediction_excludes_all_target_owner_datasets(tmp_path: Path) -> None:
 
 
 def test_multiple_dataset_owner_runs_scoring_and_independent_review(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Keep the complete roster and score a captured training snapshot."""
     import csv
     import io
 
+    from bijux_pollenomics_dev.source_completion import swedish_direct_pollen as scorer
     from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
         swedish_direct_pollen as outer,
     )
     from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score_review import (
         CSV_SCHEMAS,
         review_scored_products,
-    )
-    from bijux_pollenomics_dev.source_completion.swedish_direct_pollen import (
-        _predict_owner_site,
-        score,
     )
 
     values = profiles()
@@ -319,8 +318,45 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
             json.dumps(profile)
         )
     for dataset in values:
-        _predict_owner_site(dataset, tmp_path, config)
-    score(tmp_path)
+        scorer._predict_owner_site(dataset, tmp_path, config)
+    manifest_path = tmp_path / "input-manifest.json"
+    manifest_bytes = manifest_path.read_bytes()
+    profiles_before = {
+        dataset: (tmp_path / "prepared" / f"dataset-{dataset}.json").read_bytes()
+        for dataset in values
+    }
+    pins = scorer.ScoreInputPins(
+        sha256(manifest_bytes).hexdigest(),
+        {dataset: sha256(raw).hexdigest() for dataset, raw in profiles_before.items()},
+        {
+            dataset: sha256(
+                (tmp_path / "predictions" / f"dataset-{dataset}.json").read_bytes()
+            ).hexdigest()
+            for dataset in values
+        },
+    )
+    scorer.score(tmp_path, pins=pins)
+    baseline = (tmp_path / "scores.csv").read_bytes()
+    raced = False
+
+    def exchange_training_profile(path: Path, *, max_bytes: int) -> bytes:
+        nonlocal raced
+        if path.parent.name == "predictions" and not raced:
+            raced = True
+            changed = json.loads(profiles_before["d3"])
+            changed["bins"]["0"]["counts"] = {"A": 7, "B": 3}
+            altered = json.dumps(changed).encode()
+            (tmp_path / "prepared/dataset-d3.json").write_bytes(altered)
+            manifest = json.loads(manifest_bytes)
+            manifest["prepared_profile_sha256"]["d3"] = sha256(altered).hexdigest()
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        return read_regular_file(path, max_bytes=max_bytes)
+
+    monkeypatch.setattr(scorer, "read_regular_file", exchange_training_profile)
+    scorer.score(tmp_path, pins=pins)
+    assert raced and (tmp_path / "scores.csv").read_bytes() == baseline
+    (tmp_path / "prepared/dataset-d3.json").write_bytes(profiles_before["d3"])
+    manifest_path.write_bytes(manifest_bytes)
     targets = {dataset: profile["site_id"] for dataset, profile in values.items()}
     names = (
         ["scores.csv", "predictions-scored.csv", "summary.json"]
