@@ -4,6 +4,12 @@ from __future__ import annotations
 
 from collections import Counter
 
+from bijux_pollenomics.adna.projects.evidence.chronology import (
+    ADNA_CHRONOLOGY_EVIDENCE_CLASSES,
+    ADNA_CHRONOLOGY_NORMALIZATION_STATUSES,
+)
+from bijux_pollenomics.core import TEMPORAL_COMPARABILITY_POSTURES
+
 from .records import (
     EvidenceFiles,
     EvidenceOutcome,
@@ -13,20 +19,13 @@ from .records import (
     _keyed_rows,
     _missing,
     _outcome,
+    _reconcile_category_rows,
     _reconcile_counts,
     _review_rows,
     _strings,
 )
 
-_SEAD_POSTURES = frozenset(
-    {
-        "unresolved",
-        "contextual_label_only",
-        "mixed_interval_and_context",
-        "numeric_interval_with_caveat",
-        "numeric_interval",
-    }
-)
+_SEAD_POSTURES = frozenset(TEMPORAL_COMPARABILITY_POSTURES) - {"refused"}
 _SAMPLE_REVIEW = "animal_sample_database_review.json"
 
 
@@ -142,19 +141,34 @@ def assess_temporal(evidence: EvidenceFiles) -> EvidenceOutcome:
             raise ValueError(
                 "The temporal comparison has a different evidence family set"
             )
-        _reconcile_counts(chronology.get("comparability_counts"), len(samples))
-        for sample in samples.values():
-            _strings(
-                [
-                    sample.get("project_accession"),
-                    sample.get("chronology_evidence_class"),
-                    sample.get("chronology_normalization_status"),
-                ]
+        _strings([sample.get("project_accession") for sample in samples.values()])
+        for field, counts_key, vocabulary in (
+            (
+                "chronology_evidence_class",
+                "evidence_counts",
+                ADNA_CHRONOLOGY_EVIDENCE_CLASSES,
+            ),
+            (
+                "chronology_normalization_status",
+                "normalization_counts",
+                ADNA_CHRONOLOGY_NORMALIZATION_STATUSES,
+            ),
+        ):
+            _reconcile_category_rows(
+                [sample.get(field) for sample in samples.values()],
+                chronology.get(counts_key),
+                vocabulary,
             )
-        for family in families.values():
-            family_count = _count(family.get("row_count"))
-            _reconcile_counts(family.get("comparability_counts"), family_count)
-            if not family_count:
+        populations = [(chronology, len(samples))] + [
+            (family, _count(family.get("row_count"))) for family in families.values()
+        ]
+        for receipt, count in populations:
+            _reconcile_counts(
+                receipt.get("comparability_counts"),
+                count,
+                TEMPORAL_COMPARABILITY_POSTURES,
+            )
+            if not count:
                 return EvidenceOutcome(
                     "unavailable", "A temporal comparison family has no evidence rows."
                 )

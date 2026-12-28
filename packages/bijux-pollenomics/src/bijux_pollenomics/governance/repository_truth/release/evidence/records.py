@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from hashlib import sha256
 import json
@@ -90,11 +92,23 @@ def _count(value: object) -> int:
     return value
 
 
-def _reconcile_counts(value: object, expected: int) -> dict[str, int]:
+def _reconcile_counts(
+    value: object, expected: int, vocabulary: Collection[str] | None = None
+) -> dict[str, int]:
     counts = {key: _count(count) for key, count in _fields(value).items()}
     if sum(counts.values()) != expected:
         raise ValueError("Evidence counts do not reconcile to the declared population")
+    if vocabulary is not None and counts.keys() - set(vocabulary):
+        raise ValueError("Evidence histogram uses an unsupported category")
     return counts
+
+
+def _reconcile_category_rows(
+    values: list[object], histogram: object, vocabulary: Collection[str]
+) -> None:
+    counts = _reconcile_counts(histogram, len(values), vocabulary)
+    if +Counter(counts) != Counter(_strings(values)):
+        raise ValueError("Evidence rows disagree with the declared category histogram")
 
 
 def _review_rows(document: dict[str, object], key: str) -> list[dict[str, object]]:

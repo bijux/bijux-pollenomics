@@ -355,3 +355,34 @@ def test_map_descriptor_and_empty_runtime_are_not_proof_of_served_assets(
         encoding="utf-8",
     )
     assert _row(_assessment(tmp_path), "map_scope")["evidence_status"] == "invalid"
+
+
+@pytest.mark.parametrize(
+    "change", ["row_categories", "chronology_postures", "family_postures"]
+)
+def test_temporal_review_refuses_unknown_vocabularies_even_when_counts_reconcile(
+    tmp_path: Path, change: str
+) -> None:
+    chronology_name = "animal_sample_chronology_review.json"
+    comparison_name = "animal_temporal_comparison_review.json"
+    chronology, comparison = _payload(chronology_name), _payload(comparison_name)
+    if change == "row_categories":
+        for field, key in (
+            ("chronology_evidence_class", "evidence_counts"),
+            ("chronology_normalization_status", "normalization_counts"),
+        ):
+            sample = chronology["rows"][0]
+            chronology[key][sample[field]] -= 1
+            sample[field] = "unsupported"
+            chronology[key]["unsupported"] = 1
+    if change == "chronology_postures":
+        chronology["comparability_counts"] = {"unsupported": chronology["row_count"]}
+    if change == "family_postures":
+        family = comparison["family_rows"][0]
+        family["comparability_counts"] = {"unsupported": family["row_count"]}
+    _write(tmp_path, chronology_name, chronology)
+    _write(tmp_path, comparison_name, comparison)
+    assert (
+        _row(_assessment(tmp_path), "temporal_semantics")["evidence_status"]
+        == "invalid"
+    )
