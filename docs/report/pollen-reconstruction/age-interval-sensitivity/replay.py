@@ -3,15 +3,25 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stdout
 import csv
 import hashlib
+from io import StringIO
 import json
-from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from bijux_pollenomics_dev.source_completion import swedish_direct_pollen as direct
-
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_scale_epochs import (
+    CURRENT,
+    compare_epochs,
+    read_archived,
+    read_epoch,
+)
+from bijux_pollenomics_dev.source_completion.publication.json_outputs import (
+    publish_json_outputs,
+)
 
 HERE = Path(__file__).resolve().parent
 ORIGINAL = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
@@ -238,116 +248,121 @@ def prepare(repository: Path, output: Path) -> None:
     )
 
 
-def score(repository: Path, output: Path) -> None:
-    """Score only after three whole-site prediction files have been sealed."""
-    prediction_files = [
-        output / "predictions" / f"site-{site}.json"
-        for site in ("13338", "28869", "28872")
+def score(repository: Path, output: Path, *, verify: bool = False) -> None:
+    """Reopen the sealed interval fit and compare it to a current point fit on the same support."""
+    point_config_path = repository / ORIGINAL / "config.json"
+    interval_config_path = HERE / "config.json"
+    point_config = json.loads(point_config_path.read_bytes())
+    interval_config = json.loads(interval_config_path.read_bytes())
+    predictions = [
+        Path("predictions") / f"site-{site['site_id']}.json"
+        for site in interval_config["sites"].values()
     ]
-    if any(not path.is_file() for path in prediction_files):
-        raise ValueError("all three saved site predictions are required before scoring")
-    prior_hashes = {path.name: sha(path) for path in prediction_files}
-    direct.score(output)
-    # The shared scorer emits prose for its original 13-bin design.
-    (output / "REPORT.md").unlink()
-    if prior_hashes != {path.name: sha(path) for path in prediction_files}:
-        raise ValueError("a saved prediction changed during scoring")
-    original_rows = list(
-        csv.DictReader(
-            (repository / ORIGINAL / "scores.csv").open(encoding="utf-8", newline="")
-        )
-    )
-    new_rows = list(
-        csv.DictReader((output / "scores.csv").open(encoding="utf-8", newline=""))
-    )
-    common = {
-        int(value)
-        for value in json.loads((HERE / "config.json").read_text(encoding="utf-8"))[
-            "common_age_bin_ids"
-        ]
-    }
-    reference = {
-        (r["candidate_id"], r["target_dataset_id"], int(r["bin_id"])): r
-        for r in original_rows
-        if int(r["bin_id"]) in common
-    }
-    if len(reference) != 48 or len(new_rows) != 48:
-        raise ValueError(
-            "paired score denominator differs from four methods x twelve site-bins"
-        )
-    by_method: dict[str, list[dict[str, str]]] = defaultdict(list)
-    for row in new_rows:
-        key = (row["candidate_id"], row["target_dataset_id"], int(row["bin_id"]))
-        if (
-            key not in reference
-            or row["status"] != "scored"
-            or reference[key]["status"] != "scored"
+    inputs = [Path("input-manifest.json"), Path("age-bin-support.csv")] + [
+        Path("prepared") / f"dataset-{dataset}.json" for dataset in direct.DATASETS
+    ]
+    peers = ("scores.csv", "predictions-scored.csv", "summary.json")
+    destination = output / "comparison.json"
+    if not verify and (destination.exists() or destination.is_symlink()):
+        raise ValueError("Swedish score output already exists; use verify to reopen it")
+    for name in (*inputs, *predictions):
+        path = output / name
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(
+                "Swedish interval preparation or prediction source is absent or not regular"
+            )
+    pinned = {name.as_posix(): sha(output / name) for name in (*inputs, *predictions)}
+    historical = read_archived(repository)
+    with TemporaryDirectory(dir=output, prefix=".comparison-") as temporary:
+        stage = Path(temporary)
+        fresh_interval = stage / "interval"
+        prepare(repository, fresh_interval)
+        if any(
+            sha(fresh_interval / name) != pinned[name.as_posix()] for name in inputs
         ):
-            raise ValueError(f"unpaired or unscored prediction: {key}")
-        by_method[row["candidate_id"]].append(row)
-    comparison: dict[str, Any] = {}
-    for method, rows in by_method.items():
-        site_scores: list[dict[str, float]] = []
-        for site in ("19913", "53995", "54001"):
-            selected = [r for r in rows if r["target_dataset_id"] == site]
-            if len(selected) != 4:
-                raise ValueError(f"missing paired site bins: {method}, {site}")
-            site_scores.append(
-                {
-                    name: sum(float(r[name]) for r in selected) / 4
-                    for name in ("mae_fraction", "hellinger_distance")
-                }
+            raise ValueError(
+                "Swedish interval preparation differs from the authorized source replay"
             )
-        old_site_scores = []
-        for site in ("19913", "53995", "54001"):
-            selected = [reference[(method, site, bin_id)] for bin_id in sorted(common)]
-            old_site_scores.append(
-                {
-                    name: sum(float(r[name]) for r in selected) / 4
-                    for name in ("mae_fraction", "hellinger_distance")
-                }
-            )
-        comparison[method] = {
-            "paired_site_bin_targets": 12,
-            "original_same_support_site_macro_mae": sum(
-                x["mae_fraction"] for x in old_site_scores
-            )
-            / 3,
-            "interval_contained_site_macro_mae": sum(
-                x["mae_fraction"] for x in site_scores
-            )
-            / 3,
-            "original_same_support_site_macro_hellinger": sum(
-                x["hellinger_distance"] for x in old_site_scores
-            )
-            / 3,
-            "interval_contained_site_macro_hellinger": sum(
-                x["hellinger_distance"] for x in site_scores
-            )
-            / 3,
+        (fresh_interval / "predictions").mkdir()
+        for path in predictions:
+            (fresh_interval / path).write_bytes((output / path).read_bytes())
+            if sha(fresh_interval / path) != pinned[path.as_posix()]:
+                raise ValueError(
+                    "Swedish interval prediction changed during qualification"
+                )
+        point = stage / "point"
+        with redirect_stdout(StringIO()):
+            direct.prepare(repository / RAW.parent, point, point_config_path)
+            if any(
+                sha(point / "prepared" / f"dataset-{dataset}.json")
+                != historical["point_score_inputs_sha256"][
+                    f"prepared/dataset-{dataset}.json"
+                ]
+                for dataset in direct.DATASETS
+            ):
+                raise ValueError(
+                    "Current Swedish point preparation differs from its fixed source population"
+                )
+            for dataset in direct.DATASETS:
+                direct.predict(dataset, point, point_config_path)
+            direct.score(point)
+            direct.score(fresh_interval)
+        point_epoch = read_epoch(point, point_config, CURRENT)
+        interval_epoch = read_epoch(fresh_interval, interval_config, CURRENT)
+        payload = {
+            "schema_version": "abbo-interval-contained-paired-comparison.v2",
+            "executed_scale_policy": CURRENT,
+            "prior_exposure": "prior_exposed_development_not_confirmatory",
+            "matched_bin_ids": sorted(interval_config["common_age_bin_ids"]),
+            "current_point_config_sha256": sha(point_config_path),
+            "current_interval_config_sha256": sha(interval_config_path),
+            "current_point_manifest_sha256": sha(point / "input-manifest.json"),
+            "current_interval_inputs_sha256": pinned,
+            "current_point_score_inputs_sha256": point_epoch.hashes,
+            "current_interval_score_inputs_sha256": interval_epoch.hashes,
+            "interval_score_peers_sha256": {
+                name: sha(fresh_interval / name) for name in peers
+            },
+            "methods": compare_epochs(
+                point_epoch, interval_epoch, set(interval_config["common_age_bin_ids"])
+            ),
+            "historical": historical,
+            "interpretation": "Prior-exposed direct-pollen sensitivity on the same support within each executed scale policy. S5 bounds select ABBO samples, with no joint chronology posterior or LRA claim.",
         }
-        comparison[method]["delta_mae"] = (
-            comparison[method]["interval_contained_site_macro_mae"]
-            - comparison[method]["original_same_support_site_macro_mae"]
-        )
-        comparison[method]["delta_hellinger"] = (
-            comparison[method]["interval_contained_site_macro_hellinger"]
-            - comparison[method]["original_same_support_site_macro_hellinger"]
-        )
-    dump(
-        output / "comparison.json",
-        {
-            "schema_version": "abbo-interval-contained-paired-comparison.v1",
-            "prediction_sha256_before_target_scoring": prior_hashes,
-            "methods": comparison,
-            "interpretation": "prior-exposed development sensitivity; S5 bounds select ABBO samples; no joint chronology posterior or LRA",
-        },
-    )
+        if {name: sha(output / name) for name in pinned} != pinned:
+            raise ValueError(
+                "Swedish interval inputs changed before comparison publication"
+            )
+        if verify:
+            expected = (
+                json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            ).encode()
+            if destination.read_bytes() != expected or any(
+                sha(output / name) != sha(fresh_interval / name) for name in peers
+            ):
+                raise ValueError(
+                    "Saved Swedish comparison or score peers differ from the reopened evidence"
+                )
+            return
+        for name in peers:
+            target = output / name
+            if target.is_symlink() or (
+                target.exists()
+                and (not target.is_file() or sha(target) != sha(fresh_interval / name))
+            ):
+                raise ValueError(
+                    "Existing Swedish score peer differs from the verified replay"
+                )
+        for name in peers:
+            target = output / name
+            if not target.exists():
+                target.hardlink_to(fresh_interval / name)
+        publish_json_outputs([(destination, payload)])
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("prepare", "predict", "score"))
+    parser.add_argument("stage", choices=("prepare", "predict", "score", "verify"))
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target-dataset-id", choices=("19913", "53995", "54001"))
@@ -361,7 +376,7 @@ def main() -> None:
             parser.error("predict requires --target-dataset-id")
         direct.predict(args.target_dataset_id, output, HERE / "config.json")
     else:
-        score(repository, output)
+        score(repository, output, verify=args.stage == "verify")
 
 
 if __name__ == "__main__":

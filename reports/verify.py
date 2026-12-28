@@ -633,6 +633,15 @@ def verify_source_lock(root: Path, lock: dict[str, object]) -> tuple[int, int]:
         raise ValueError("Research report inventory changed; review its source lock")
     for relative in reports:
         _source_file(root, relative)
+    if (
+        "docs/report/pollen-reconstruction/age-interval-sensitivity/comparison.json"
+        in sources
+    ):
+        from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_scale_epochs import (
+            read_archived,
+        )
+
+        read_archived(root)
     return len(sources), len(maintained)
 
 
