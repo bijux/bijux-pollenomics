@@ -2,10 +2,193 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Any
 
+from .swedish_site_identity import point_geometry
+
 SCHEMA = "swedish-direct-pollen-owner-roster.v1"
+_DESIGN_SITE_FIELDS = ("site_id", "record_id", "group_id", "latitude", "longitude")
+_CALIBRATED_BP = "Calibrated radiocarbon years BP"
+
+
+def _selected_chronology(
+    collection: dict[str, Any], dataset_id: str
+) -> tuple[int, str]:
+    selected = collection.get("defaultchronology")
+    wrappers = collection.get("chronologies")
+    if not isinstance(wrappers, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get("chronology"), dict)
+        for row in wrappers
+    ):
+        raise ValueError(
+            f"Swedish dataset {dataset_id} has invalid native chronologies"
+        )
+    models = [row["chronology"] for row in wrappers]
+    matches = [row for row in models if row.get("chronologyid") == selected]
+    if (
+        type(selected) is not int
+        or selected <= 0
+        or len(matches) != 1
+        or type(matches[0]["chronologyid"]) is not int
+        or not isinstance(matches[0].get("chronology"), dict)
+    ):
+        raise ValueError(
+            f"Swedish dataset {dataset_id} has no unique native chronology owner"
+        )
+    model = matches[0]["chronology"]
+    name = model.get("chronologyname")
+    if (
+        not isinstance(name, str)
+        or not name.strip()
+        or model.get("modelagetype") != _CALIBRATED_BP
+        or model.get("isdefault") is not True
+        or any(
+            isinstance(other.get("chronology"), dict)
+            and other["chronology"].get("isdefault") is True
+            for other in models
+            if other is not matches[0]
+        )
+    ):
+        raise ValueError(
+            f"Swedish dataset {dataset_id} has an ambiguous or unqualified chronology"
+        )
+    return selected, name
+
+
+def _design_site(
+    design: dict[str, Any], captured: dict[str, Any], dataset: str
+) -> None:
+    if (
+        not isinstance(design, dict)
+        or any(design.get(key) != captured.get(key) for key in _DESIGN_SITE_FIELDS)
+        or any(
+            type(design.get(key)) not in (int, float)
+            for key in ("latitude", "longitude")
+        )
+    ):
+        raise ValueError(
+            f"Swedish dataset {dataset} design differs from its native owner or coordinate"
+        )
+
+
+def _require_prepared_design(
+    config: dict[str, Any], manifest: dict[str, Any], config_raw: bytes
+) -> None:
+    metadata = manifest.get("source_site_metadata")
+    sites = config["sites"]
+    prepared = manifest.get("prepared_profile_sha256")
+    if (
+        manifest.get("config_sha256") != hashlib.sha256(config_raw).hexdigest()
+        or not isinstance(metadata, dict)
+        or set(sites) != set(metadata)
+        or not isinstance(prepared, dict)
+        or set(sites) != set(prepared)
+    ):
+        raise ValueError("Swedish prepared design or source site census differs")
+    for dataset, site in sites.items():
+        captured = metadata[dataset]
+        if not isinstance(captured, dict):
+            raise ValueError(
+                f"Swedish dataset {dataset} source site metadata is invalid"
+            )
+        _design_site(site, captured, dataset)
+
+
+def _require_owner_design(config: dict[str, Any], roster: dict[str, Any]) -> None:
+    sites = config["sites"]
+    if roster.get("schema_version") != SCHEMA or not isinstance(
+        roster.get("sites"), dict
+    ):
+        raise ValueError("Swedish owner roster schema differs")
+    if roster.get("common_bins") != [
+        str(value) for value in sorted(config["common_age_bin_ids"])
+    ]:
+        raise ValueError("Swedish declared common bins differ")
+    represented = set()
+    for owner, site in roster["sites"].items():
+        for dataset in site["datasets"]:
+            if dataset not in sites or dataset in represented:
+                raise ValueError("Swedish physical-site fold roster differs")
+            represented.add(dataset)
+            _design_site(
+                sites[dataset],
+                {
+                    "site_id": owner,
+                    "record_id": f"neotoma-dataset:{dataset}",
+                    "group_id": site["group_id"],
+                    "latitude": site["latitude"],
+                    "longitude": site["longitude"],
+                },
+                dataset,
+            )
+    if represented != set(sites):
+        raise ValueError("Swedish physical-site fold roster differs")
+
+
+def native_site_metadata(
+    dataset_id: str, spec: dict[str, str], site: dict[str, Any]
+) -> dict[str, Any]:
+    """Read count-free point and chronology identities from the selected source."""
+    point = point_geometry(site)
+    if point is None:
+        raise ValueError(f"Swedish dataset {dataset_id} has no source WGS84 point")
+    longitude, latitude = point
+    chronology_id, chronology_name = _selected_chronology(
+        site["collectionunit"], dataset_id
+    )
+    return {
+        "site_id": spec["site_id"],
+        "record_id": f"neotoma-dataset:{dataset_id}",
+        "group_id": f"neotoma-site:{spec['site_id']}",
+        "latitude": latitude,
+        "longitude": longitude,
+        "collection_unit_id": spec["collection_unit_id"],
+        "chronology_id": str(chronology_id),
+        "chronology_name": chronology_name,
+    }
+
+
+def validate_source_sample_roster(
+    roster: dict[str, Any], profiles: dict[str, dict[str, Any]]
+) -> None:
+    """Reconcile distinct native contributors with their prepared dataset and bin."""
+    if not isinstance(roster, dict) or set(roster) != set(profiles):
+        raise ValueError("Swedish source sample dataset roster differs")
+    seen_samples: set[int] = set()
+    seen_units: set[int] = set()
+    for dataset, profile in profiles.items():
+        bins = roster[dataset]
+        if not isinstance(bins, dict) or not set(profile["bins"]).issubset(bins):
+            raise ValueError("Swedish source sample bin roster differs")
+        sample_count = 0
+        for bin_id, owners in bins.items():
+            if not isinstance(owners, list) or not owners:
+                raise ValueError("Swedish source sample bin has no native owners")
+            for owner in owners:
+                if (
+                    not isinstance(owner, list)
+                    or len(owner) != 2
+                    or any(type(value) is not int or value <= 0 for value in owner)
+                    or owner[0] in seen_samples
+                    or owner[1] in seen_units
+                ):
+                    raise ValueError(
+                        "Swedish source sample or analysis-unit roster overlaps"
+                    )
+                seen_samples.add(owner[0])
+                seen_units.add(owner[1])
+            sample_count += len(owners)
+            prepared = profile["bins"].get(bin_id)
+            if prepared is not None and len(owners) != prepared["sample_count"]:
+                raise ValueError(
+                    "Swedish prepared effort differs from source sample owners"
+                )
+        if sample_count != profile["sample_count"]:
+            raise ValueError(
+                "Swedish prepared dataset effort differs from source sample owners"
+            )
 
 
 def owner_roster(profiles: dict[str, dict[str, Any]], bins: set[str]) -> dict[str, Any]:

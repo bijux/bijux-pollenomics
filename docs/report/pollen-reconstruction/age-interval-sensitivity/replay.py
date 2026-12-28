@@ -22,6 +22,9 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_scale
 from bijux_pollenomics_dev.source_completion.publication.json_outputs import (
     publish_json_outputs,
 )
+from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
+    native_site_metadata,
+)
 
 HERE = Path(__file__).resolve().parent
 ORIGINAL = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
@@ -32,6 +35,9 @@ RAW = Path("data/neotoma/raw/neotoma_pollen_dataset_downloads/part-004.json")
 SOURCE_HASHES = {
     str(JOIN): "00fb70fc6201b07873d2ec13ea59ec6018c656ae5f680f881c055d1a0a4b4ac6",
     str(RAW): "d96046c88b497ba07082120e446fecacad0d9b5533d8960bdbc03811976ea435",
+    str(
+        RAW.with_name("part-008.json")
+    ): "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134",
     str(
         ORIGINAL / "prepared/dataset-19913.json"
     ): "fad881f64fae9fcf632854068274375f4f842398cfe2255ba71b68e9a6335d79",
@@ -73,7 +79,7 @@ def dump(path: Path, value: Any) -> None:
     )
 
 
-def prepare(repository: Path, output: Path) -> None:
+def prepare(repository: Path, output: Path) -> str:
     """Prepare outcomes without mixing an ABBO target into any prediction fold."""
     if output.exists():
         raise ValueError(f"output must be absent: {output}")
@@ -98,15 +104,17 @@ def prepare(repository: Path, output: Path) -> None:
     join_rows = {row["sample_id"]: row for row in source_rows}
     if len(source_rows) != 107 or len(join_rows) != 107:
         raise ValueError("ABBO LegacyAge join is incomplete or duplicated")
-    raw = json.loads((repository / RAW).read_text(encoding="utf-8"))
-    matched_sites = [
-        row["site"]
-        for row in raw["rows"]
-        if str(row["site"].get("dataset", {}).get("datasetid")) == "19913"
-    ]
-    if len(matched_sites) != 1 or str(matched_sites[0]["siteid"]) != "13338":
-        raise ValueError("ABBO raw dataset/site identity changed")
-    samples = matched_sites[0]["collectionunit"]["dataset"]["samples"]
+    records, source_hashes = direct._records(repository / RAW.parent)
+    if any(
+        source_hashes[part] != SOURCE_HASHES[str(RAW.with_name(part))]
+        for part in source_hashes
+    ):
+        raise ValueError("Swedish interval raw source edition differs")
+    source_metadata = {
+        dataset: native_site_metadata(dataset, direct.DATASETS[dataset], record["site"])
+        for dataset, record in records.items()
+    }
+    samples = records["19913"]["site"]["collectionunit"]["dataset"]["samples"]
     prior = json.loads(
         (repository / ORIGINAL / "prepared/dataset-19913.json").read_text(
             encoding="utf-8"
@@ -236,6 +244,11 @@ def prepare(repository: Path, output: Path) -> None:
             "schema_version": "abbo-interval-contained-pollen.v1",
             "source_sha256": SOURCE_HASHES,
             "config_sha256": sha(HERE / "config.json"),
+            "source_site_metadata": source_metadata,
+            "prepared_profile_sha256": {
+                dataset: sha(output / "prepared" / f"dataset-{dataset}.json")
+                for dataset in direct.DATASETS
+            },
             "producer_sha256": sha(HERE / "replay.py"),
             "age_source": "LegacyAge 1.0 S5 reported 95% bounds, DOI 10.1594/PANGAEA.933132",
             "admitted_abbo_samples": sum(
@@ -246,6 +259,7 @@ def prepare(repository: Path, output: Path) -> None:
             },
         },
     )
+    return sha(output / "input-manifest.json")
 
 
 def score(repository: Path, output: Path, *, verify: bool = False) -> None:
@@ -292,7 +306,9 @@ def score(repository: Path, output: Path, *, verify: bool = False) -> None:
                 )
         point = stage / "point"
         with redirect_stdout(StringIO()):
-            direct.prepare(repository / RAW.parent, point, point_config_path)
+            point_manifest_sha256 = direct.prepare(
+                repository / RAW.parent, point, point_config_path
+            )
             if any(
                 sha(point / "prepared" / f"dataset-{dataset}.json")
                 != historical["point_score_inputs_sha256"][
@@ -304,11 +320,17 @@ def score(repository: Path, output: Path, *, verify: bool = False) -> None:
                     "Current Swedish point preparation differs from its fixed source population"
                 )
             for dataset in direct.DATASETS:
-                direct.predict(dataset, point, point_config_path)
+                direct.predict(
+                    dataset,
+                    point,
+                    point_config_path,
+                    manifest_sha256=point_manifest_sha256,
+                )
             direct.score(point, repository=repository)
             direct.score(
                 fresh_interval,
                 repository=repository,
+                config_path=interval_config_path,
                 pins=direct.ScoreInputPins(
                     pinned["input-manifest.json"],
                     {
@@ -380,15 +402,23 @@ def main() -> None:
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--target-dataset-id", choices=("19913", "53995", "54001"))
+    parser.add_argument("--expected-manifest-sha256")
     args = parser.parse_args()
     repository = args.repository.resolve()
     output = args.output.resolve()
     if args.stage == "prepare":
-        prepare(repository, output)
+        print(prepare(repository, output))
     elif args.stage == "predict":
-        if args.target_dataset_id is None:
-            parser.error("predict requires --target-dataset-id")
-        direct.predict(args.target_dataset_id, output, HERE / "config.json")
+        if args.target_dataset_id is None or args.expected_manifest_sha256 is None:
+            parser.error(
+                "predict requires --target-dataset-id and --expected-manifest-sha256"
+            )
+        direct.predict(
+            args.target_dataset_id,
+            output,
+            HERE / "config.json",
+            manifest_sha256=args.expected_manifest_sha256,
+        )
     else:
         score(repository, output, verify=args.stage == "verify")
 

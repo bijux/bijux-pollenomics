@@ -23,10 +23,11 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
     raw_part = raw / "part-001.json"
     family = repository / outer.FAMILY
     family.mkdir(parents=True)
-    for path in (outer.ORIGINAL, outer.OWNER_SOURCE):
+    for path in (outer.ORIGINAL, *outer.ADMISSION_SOURCES):
         target = repository / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(producer.__file__).parent / path.name, target)
+        source_root = Path(producer.__file__).parent
+        shutil.copyfile(source_root / path.relative_to(outer.ORIGINAL.parent), target)
     (repository / "artifacts/control/producer-output").mkdir(parents=True)
     taxa = [f"T{index:02d}" for index in range(16)]
     identities = [
@@ -99,10 +100,29 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
         records[dataset] = {
             "site": {
                 "siteid": int(site),
-                "geography": json.dumps({"coordinates": [15.0, latitude]}),
+                "geography": json.dumps(
+                    {
+                        "type": "Point",
+                        "coordinates": [15.0, latitude],
+                        "crs": {"properties": {"name": "EPSG:4326"}},
+                    }
+                ),
                 "dataset": dataset_metadata,
                 "collectionunit": {
                     "collectionunitid": int(dataset),
+                    "defaultchronology": 1,
+                    "chronologies": [
+                        {
+                            "chronology": {
+                                "chronologyid": 1,
+                                "chronology": {
+                                    "isdefault": True,
+                                    "chronologyname": "selected",
+                                    "modelagetype": "Calibrated radiocarbon years BP",
+                                },
+                            }
+                        }
+                    ],
                     "dataset": {**dataset_metadata, "samples": samples},
                 },
             },
@@ -123,14 +143,18 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
     observed: list[tuple[str, tuple[str, ...]]] = []
 
     def run_stage(
-        repo: Path, stage: Path, command: str, target: str | None = None
+        repo: Path,
+        stage: Path,
+        command: str,
+        target: str | None = None,
+        manifest_sha256: str | None = None,
     ) -> None:
         if command == "prepare":
             producer.prepare(
                 repo / outer.RAW, stage, repo / outer.FAMILY / "config.json"
             )
         elif command == "predict":
-            assert target is not None
+            assert target is not None and manifest_sha256 is not None
             withheld = tuple(
                 dataset
                 for dataset, spec in sites.items()
@@ -141,9 +165,15 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
                 for dataset in withheld
             )
             observed.append((target, withheld))
-            producer.predict(target, stage, repo / outer.FAMILY / "config.json")
+            producer.predict(
+                target,
+                stage,
+                repo / outer.FAMILY / "config.json",
+                manifest_sha256=manifest_sha256,
+            )
         else:
-            producer.score(stage, repository=repo)
+            assert manifest_sha256 is not None
+            producer.score(stage, repository=repo, manifest_sha256=manifest_sha256)
 
     monkeypatch.setattr(outer, "_run", run_stage)
     destination = repository / "artifacts/control/producer-output/source-products"

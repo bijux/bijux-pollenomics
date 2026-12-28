@@ -121,6 +121,9 @@ def _run(
         relative: _hash(repository / relative)
         for relative in (
             scorer_source,
+            scorer_source.with_name("swedish_site_identity.py"),
+            scorer_source.with_name("swedish_owner_roster.py"),
+            scorer_source.parent / "pollen_reconstruction/swedish_score_review.py",
             Path(__file__).resolve().relative_to(repository),
             Path(__file__).resolve().with_name("sources.py").relative_to(repository),
             Path(swedish_scale_epochs.__file__).resolve().relative_to(repository),
@@ -190,7 +193,12 @@ def _run(
                         stage / f".withheld-{identity}.json"
                     )
             try:
-                scorer.predict(dataset, stage, config)
+                scorer.predict(
+                    dataset,
+                    stage,
+                    config,
+                    manifest_sha256=sha256(manifest_raw).hexdigest(),
+                )
                 if any(
                     profile.exists() or profile.is_symlink() for profile in withheld
                 ):

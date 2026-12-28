@@ -94,16 +94,16 @@ def test_training_scale_rejects_ambiguous_or_wrong_source(mutation: str) -> None
 def test_prediction_replays_correct_scale_and_refuses_substitution(
     tmp_path: Path,
 ) -> None:
-    config, training = _inputs()
-    config["common_age_bin_ids"] = [3]
-    config_path = tmp_path / "config.json"
-    config_path.write_text(json.dumps(config))
-    (tmp_path / "prepared").mkdir()
-    for key, value in training.items():
-        (tmp_path / "prepared" / f"dataset-{key}.json").write_text(json.dumps(value))
+    _, training = _inputs()
+    config_path = FAMILY / "config.json"
+    manifest = subject.prepare(
+        ROOT / "data/neotoma/raw/neotoma_pollen_dataset_downloads",
+        tmp_path,
+        config_path,
+    )
     target = tmp_path / "prepared/dataset-19913.json"
-    assert not target.exists()
-    subject.predict("19913", tmp_path, config_path)
+    target.unlink()
+    subject.predict("19913", tmp_path, config_path, manifest_sha256=manifest)
     assert not target.exists()
     saved = json.loads((tmp_path / "predictions/site-13338.json").read_text())
     assert saved["schema_version"] == "swedish-direct-pollen-held-out-predictions.v2"
@@ -138,7 +138,7 @@ def test_prediction_refuses_noncanonical_declared_taxa(tmp_path: Path) -> None:
     for key, value in training.items():
         (tmp_path / "prepared" / f"dataset-{key}.json").write_text(json.dumps(value))
     with pytest.raises(ValueError, match="canonical order"):
-        subject.predict("19913", tmp_path, config_path)
+        subject.predict("19913", tmp_path, config_path, manifest_sha256="unused")
     assert not (tmp_path / "predictions").exists()
 
 
@@ -163,14 +163,15 @@ def test_scoring_refuses_historical_prediction_without_training_scale_provenance
 @pytest.fixture(scope="module")
 def complete_predictions(tmp_path_factory: pytest.TempPathFactory) -> Path:
     workdir = tmp_path_factory.mktemp("swedish-predictions")
-    (workdir / "prepared").mkdir()
+    manifest = subject.prepare(
+        ROOT / "data/neotoma/raw/neotoma_pollen_dataset_downloads",
+        workdir,
+        FAMILY / "config.json",
+    )
     for dataset in subject.DATASETS:
-        shutil.copyfile(
-            FAMILY / "prepared" / f"dataset-{dataset}.json",
-            workdir / "prepared" / f"dataset-{dataset}.json",
+        subject.predict(
+            dataset, workdir, FAMILY / "config.json", manifest_sha256=manifest
         )
-    for dataset in subject.DATASETS:
-        subject.predict(dataset, workdir, FAMILY / "config.json")
     return workdir
 
 
@@ -239,7 +240,7 @@ def test_scoring_refuses_incomplete_or_substituted_predictions(
         baseline["predicted_fractions"] = nearest["predicted_fractions"]
     path.write_text(json.dumps(saved))
     with pytest.raises(
-        ValueError, match="roster differs|baseline differs|taxon denominator differs"
+        ValueError, match="roster differs|baseline differs|training complement differs"
     ):
         subject.score(tmp_path)
     assert not (tmp_path / "scores.csv").exists()

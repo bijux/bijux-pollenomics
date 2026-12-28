@@ -213,6 +213,7 @@ def test_prediction_excludes_all_target_owner_datasets(tmp_path: Path) -> None:
         json.dumps(
             {
                 "owner_roster_sha256": sha256(roster_path.read_bytes()).hexdigest(),
+                "source_site_metadata": config["sites"],
                 "config_sha256": sha256(config_path.read_bytes()).hexdigest(),
                 "prepared_profile_sha256": {
                     dataset: sha256(json.dumps(profile).encode()).hexdigest()
@@ -221,7 +222,8 @@ def test_prediction_excludes_all_target_owner_datasets(tmp_path: Path) -> None:
             }
         )
     )
-    _predict_owner_site("d1", tmp_path, config)
+    manifest = json.loads((tmp_path / "input-manifest.json").read_bytes())
+    _predict_owner_site("d1", tmp_path, config, manifest)
     result = json.loads((tmp_path / "predictions/dataset-d1.json").read_bytes())
     assert result["withheld_dataset_ids"] == ["d1", "d2"]
     assert len(result["predictions"]) == 4
@@ -233,7 +235,7 @@ def test_prediction_excludes_all_target_owner_datasets(tmp_path: Path) -> None:
             json.dumps(values[dataset])
         )
     (tmp_path / "prepared/dataset-d3.json").unlink()
-    _predict_owner_site("d3", tmp_path, config)
+    _predict_owner_site("d3", tmp_path, config, manifest)
     result = json.loads((tmp_path / "predictions/dataset-d3.json").read_bytes())
     assert result["withheld_dataset_ids"] == ["d3"]
     assert all(
@@ -270,6 +272,7 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
     values["d4"]["bins"]["0"]["native_analysis_unit_ids"] = [1014]
     for index, (dataset, profile) in enumerate(values.items(), 1):
         profile["site"] = "alias" if dataset == "d2" else "shared label"
+        profile["record_id"] = f"neotoma-dataset:{dataset}"
         profile["bins"]["0"].update(
             counts={"A": index, "B": 10 - index},
             closed_nisp_count=10,
@@ -304,6 +307,7 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
         json.dumps(
             {
                 "owner_roster_sha256": sha256(roster_path.read_bytes()).hexdigest(),
+                "source_site_metadata": config["sites"],
                 "config_sha256": sha256(config_path.read_bytes()).hexdigest(),
                 "prepared_profile_sha256": {
                     dataset: sha256(json.dumps(profile).encode()).hexdigest()
@@ -318,7 +322,14 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
             json.dumps(profile)
         )
     for dataset in values:
-        scorer._predict_owner_site(dataset, tmp_path, config)
+        scorer.predict(
+            dataset,
+            tmp_path,
+            config_path,
+            manifest_sha256=sha256(
+                (tmp_path / "input-manifest.json").read_bytes()
+            ).hexdigest(),
+        )
     manifest_path = tmp_path / "input-manifest.json"
     manifest_bytes = manifest_path.read_bytes()
     profiles_before = {
@@ -353,7 +364,8 @@ def test_multiple_dataset_owner_runs_scoring_and_independent_review(
         return read_regular_file(path, max_bytes=max_bytes)
 
     monkeypatch.setattr(scorer, "read_regular_file", exchange_training_profile)
-    scorer.score(tmp_path, pins=pins)
+    with pytest.raises(ValueError, match="prepared profile identity differs"):
+        scorer.score(tmp_path, pins=pins)
     assert raced and (tmp_path / "scores.csv").read_bytes() == baseline
     (tmp_path / "prepared/dataset-d3.json").write_bytes(profiles_before["d3"])
     manifest_path.write_bytes(manifest_bytes)
