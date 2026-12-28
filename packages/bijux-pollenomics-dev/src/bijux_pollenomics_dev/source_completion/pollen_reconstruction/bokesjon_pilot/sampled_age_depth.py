@@ -158,6 +158,7 @@ def summarize(document: dict[str, Any]) -> dict[str, Any]:
         "equal_age_pairs": equal_age_pairs,
         "order_status": status,
         "negative_age_owner_ids": negative,
+        "continuous_monotonicity": "unverified",
         "depth_orientation": "increasing source-native depth treated as deeper for this comparison",
         "depth_unit": "source-native depth; unit not independently qualified here",
         "scope": "Reported selected point ages only; not an uncertainty law, age-depth fit, calibration, historical input proof or scientific admission.",

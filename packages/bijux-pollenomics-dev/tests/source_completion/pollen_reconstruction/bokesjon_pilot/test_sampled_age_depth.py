@@ -99,6 +99,19 @@ def test_sampled_curve_detects_inversion_and_ambiguous_depth() -> None:
     assert len(changed["owners"]) == 2
 
 
+def test_ordered_samples_allow_an_overshooting_interpolant() -> None:
+    result = sampled_age_depth.summarize(_document())
+    start, end = [Decimal(owner["point_age_bp"]) for owner in result["owners"]]
+
+    def interpolant(fraction: Decimal) -> Decimal:
+        return start + (end - start) * fraction + 40 * fraction * (1 - fraction)
+
+    assert interpolant(Decimal(0)) == start < end == interpolant(Decimal(1))
+    assert interpolant(Decimal("0.5")) > end
+    assert result["order_status"] == "nondecreasing"
+    assert result["continuous_monotonicity"] == "unverified"
+
+
 def test_sampled_curve_keeps_negative_age_when_depth_unknown() -> None:
     document = _document()
     document["rows"][0]["site"]["collectionunit"]["dataset"]["samples"][0]["depth"] = (

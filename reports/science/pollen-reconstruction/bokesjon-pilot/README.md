@@ -221,6 +221,41 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages
   --repository . --age-membership
 ```
 
+The KRAG chronology account follows all 96 sample and analysis-unit owners
+in the public Neotoma deposit [10.21233/d642-mk20](https://doi.org/10.21233/d642-mk20).
+Chronology 13366 supplies calibrated years relative to 1950. Chronology
+13365 remains a separate radiocarbon-age assertion. Each reported decimal
+point is assigned to at most one of the 25 LandClim windows with a closed
+lower and open upper endpoint. The retained rows give 95 assignments and
+one value beyond the 11,700 BP upper limit.
+
+The four point-selected owners contribute 3,973 literal pollen NISP. The
+maintained conditional regional model uses 542 of these counts, 506 Betula
+and 36 Ulmus. The account reconciles those four physical owners and 3,431
+other literal pollen counts against the regional model's source projection.
+It also retains non-pollen rows and the eight additional owners whose
+marginal bounds overlap. The model panel establishes finite source support
+for that declared comparison. Terrestrial admission and the count of unique
+PPE-excluded grains remain unestablished.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.sample_contributions \
+  --repository . --krageholm-chronology \
+  --krageholm-point-checker "$FORMAL_BUILD/bin/age-window-checker" \
+  --krageholm-marginal-checker "$FORMAL_BUILD/bin/marginal-window-checker"
+```
+
+Use the compiled binaries from a trusted Lean build. On macOS, set
+`DYLD_LIBRARY_PATH` to the Lean toolchain's `lib/lean` directory. On Linux,
+use `LD_LIBRARY_PATH` when the dynamic loader requires the toolchain directory.
+The point checker verifies all 2,400 represented owner/window comparisons.
+The marginal checker verifies all 96 decisions under the declared convention
+that reported ordered marginal bounds are closed. No retained interval bound
+equals a window edge, so open or closed treatment of the reported bounds gives
+the same 12 overlaps here. Missing or invalid bounds remain unresolved.
+Continuous monotonicity between sampled depths is unverified.
+
 The retained BOKE owners can also be used as a conditional regional REVEALS
 scenario for the literal Betula–Ulmus panel. The source-bound reader runs a
 pooled request and one request per owner, reopens each host product, and checks
