@@ -35,8 +35,6 @@ from .candidates import (
     _build_lake_token,
     _clean_lake_name_display,
     _lake_name_key,
-    _normalize_note_text,
-    _note_signals_position_uncertainty,
 )
 from .models import (
     _DensityCell,
@@ -395,6 +393,7 @@ def _load_sweden_svar_lakes(
 
 
 def _load_sweden_neotoma_position_notes(context_root: Path) -> dict[str, str]:
+    """Read reported notes under each authenticated native site identity."""
     path = context_root / "neotoma" / "raw" / "neotoma_pollen_sites.json"
     if not path.exists():
         return {}
@@ -409,8 +408,8 @@ def _load_sweden_neotoma_position_notes(context_root: Path) -> dict[str, str]:
         if not isinstance(row, dict):
             continue
         site_id = str(row.get("siteid", "")).strip()
-        note = _normalize_note_text(str(row.get("notes", "")))
-        if site_id and note and _note_signals_position_uncertainty(note):
+        note = row.get("notes")
+        if site_id and isinstance(note, str) and note.strip():
             notes[site_id] = note
     return notes
 

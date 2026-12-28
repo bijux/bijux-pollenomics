@@ -9,6 +9,7 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness.candidates.matching 
     _registry_pollen_match_role,
 )
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+    _load_sweden_neotoma_position_notes,
     _load_sweden_pollen_points,
     _load_sweden_svar_lakes,
 )
@@ -79,7 +80,7 @@ def test_registry_keeps_name_only_support_and_its_warnings_separate(
             _pollen("103", "Lake Unrelated", 57.049),
         ],
     )
-    note = "Another lake also called Bergsjön is nearby."
+    note = "Coordinates are approximate and location is uncertain."
     _write_json(
         tmp_path / "neotoma/raw/neotoma_pollen_sites.json",
         {
@@ -89,6 +90,10 @@ def test_registry_keeps_name_only_support_and_its_warnings_separate(
             ]
         },
     )
+    assert _load_sweden_neotoma_position_notes(tmp_path) == {
+        "101": "Ordinary source description.",
+        "102": note,
+    }
     report = build_sweden_lake_evidence_richness_report(
         context_root=tmp_path,
         human_localities=(_locality("Human", 57, 14, sample_count=1),),

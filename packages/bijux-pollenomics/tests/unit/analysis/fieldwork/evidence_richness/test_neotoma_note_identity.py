@@ -89,6 +89,29 @@ def test_exact_site_notes_reach_matching_lake_candidates(tmp_path: Path) -> None
     assert notes["Birch"] == "Another possibility: second"
 
 
+def test_fallback_preserves_coordinate_warning_without_flagging_unrelated_note(
+    tmp_path: Path,
+) -> None:
+    note = "Coordinates are approximate and location is uncertain."
+    raw = (
+        '{"rows":[{"siteid":1,"notes":"' + note + '"},'
+        '{"siteid":2,"notes":"Coordinates are not approximate. Coring took place in May."}]}'
+    )
+    _context(tmp_path, raw, ("1", "2"))
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path, human_localities=(), animal_localities=()
+    )
+    candidates = {row.candidate.lake_name: row.candidate for row in report.assessments}
+    warning = candidates["Alder"]
+    assert warning.supporting_source_points[0].position_note == note
+    assert "source_position_note" in warning.ambiguity_flags
+    assert warning.ambiguity_note == note
+    other = candidates["Birch"]
+    assert other.supporting_source_points[0].position_note is None
+    assert "source_position_note" not in other.ambiguity_flags
+    assert not other.ambiguity_note
+
+
 @pytest.mark.parametrize(
     ("token", "record_id"),
     [("1e23", "1e+23"), ("9007199254740993", "9007199254740993"), ('"1"', "1")],

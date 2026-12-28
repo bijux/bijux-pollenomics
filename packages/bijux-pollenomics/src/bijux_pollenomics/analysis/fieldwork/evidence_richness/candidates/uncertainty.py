@@ -84,3 +84,10 @@ def _normalize_note_text(value: str) -> str:
 
 def _note_signals_position_uncertainty(note: str) -> bool:
     return any(pattern.search(note) for pattern in _POSITION_NOTE_PATTERNS)
+
+
+def _reported_position_warning(note: str | None) -> str | None:
+    if note is None:
+        return None
+    normalized = _normalize_note_text(note)
+    return normalized if _note_signals_position_uncertainty(normalized) else None

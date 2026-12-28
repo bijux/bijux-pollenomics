@@ -35,6 +35,7 @@ from .uncertainty import (
     _base_ambiguity_flags,
     _build_ambiguity_note,
     _build_lake_label,
+    _reported_position_warning,
 )
 
 __all__ = []
@@ -100,7 +101,7 @@ def _derive_lake_candidates(
         if not name_key:
             continue
         position_note = (
-            neotoma_position_notes.get(point.record_id)
+            _reported_position_warning(neotoma_position_notes.get(point.record_id))
             if point.layer_key == "neotoma-pollen"
             else None
         )

@@ -26,7 +26,11 @@ from .matching import _registry_pollen_match_role
 from .naming import _clean_lake_name_display, _resolve_basin_posture
 from .pollen import _LakeCandidateDraft, _pollen_source_anchor
 from .sampling import _classify_sampling_lake, _lake_sampling_fit
-from .uncertainty import _build_ambiguity_note, _build_lake_label
+from .uncertainty import (
+    _build_ambiguity_note,
+    _build_lake_label,
+    _reported_position_warning,
+)
 
 __all__ = []
 
@@ -98,7 +102,7 @@ def _derive_svar_lake_candidates(
             if role is None:
                 continue
             position_note = (
-                neotoma_position_notes.get(point.record_id)
+                _reported_position_warning(neotoma_position_notes.get(point.record_id))
                 if point.layer_key == "neotoma-pollen"
                 else None
             )

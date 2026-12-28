@@ -37,6 +37,11 @@ _ENGINEERED_WATER_TERMS = (
     "renings",
 )
 _POSITION_NOTE_PATTERNS = (
+    re.compile(
+        r"\b(?:coordinates?|position|location)\s+(?:is\s+|are\s+)?"
+        r"(?:approximate|estimated|uncertain|ambiguous|imprecise|unknown)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"another lake also called", re.IGNORECASE),
     re.compile(r"position is not clear", re.IGNORECASE),
     re.compile(r"could also be the likely site", re.IGNORECASE),
