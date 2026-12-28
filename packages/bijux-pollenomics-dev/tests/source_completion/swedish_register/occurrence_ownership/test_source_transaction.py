@@ -412,3 +412,147 @@ def test_public_publisher_preserves_authenticated_denial(
     else:
         assert result["source_scopes"][0]["country_status"] == "refused"
         assert result["surfaces"]["site"][0]["country_code"] == "UNASSIGNED"
+
+
+def test_shared_site_with_mixed_country_authority_retains_both_datasets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+    from bijux_pollenomics.evidence.source_use.decisions import (
+        DecisionRecord,
+        SourceIdentity,
+        UseRequest,
+    )
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit,
+        reader,
+    )
+
+    path, _, response = _fixture(tmp_path, monkeypatch)
+    config = json.loads(path.read_bytes())
+    second = json.loads(response.read_bytes())
+    second_dataset = second["data"][0]["site"]["collectionunit"]["dataset"]
+    second_dataset["datasetid"] = 12
+    second_dataset["samples"] = [{"sampleid": 4}]
+    second_raw = json.dumps(second).encode()
+    (response.parent / "12.json").write_bytes(second_raw)
+    capture_path = Path(config["captures"][0]["receipt"])
+    capture = json.loads(capture_path.read_bytes())
+    capture["results"][1] = {
+        "dataset_id": 12,
+        "url": "https://api.neotomadb.org/v2.0/data/downloads/12",
+        "http_status": 200,
+        "retrieved_utc": "2026-01-01T00:00:00+00:00",
+        "response_sha256": sha256(second_raw).hexdigest(),
+    }
+    capture_raw = json.dumps(capture).encode()
+    capture_path.write_bytes(capture_raw)
+    config["captures"][0]["receipt_sha256"] = sha256(capture_raw).hexdigest()
+    raw = json.dumps(config).encode()
+    path.write_bytes(raw)
+    pin = sha256(raw).hexdigest()
+    source = SourceIdentity(
+        "neotoma:dataset:12",
+        sha256(capture_raw).hexdigest(),
+        sha256(second_raw).hexdigest(),
+    )
+    denial = DecisionRecord(
+        "deny-country",
+        UseRequest(source, "coordinates", "analysis", public_scopes.COUNTRY_PURPOSE),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "synthetic-evidence",
+    )
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(
+        audit, "_runtime_sources", lambda _: {"controlled-owner": b"unchanged"}
+    )
+    monkeypatch.setattr(
+        vars(audit)["subprocess"],
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40),
+    )
+    output = tmp_path / "artifacts" / "mixed-country"
+    manifest_sha = audit.publish(
+        tmp_path,
+        path,
+        pin,
+        output,
+        reviewer_records=[denial],
+        verify_reviewer=lambda _: True,
+        alias_hypotheses={
+            "neotoma:dataset:11": ("resolved", "controlled-owner"),
+            "neotoma:dataset:12": ("resolved", "controlled-owner"),
+        },
+    )
+    result = reader.read_audit(output, manifest_sha)
+    assert len(result["surfaces"]["dataset"]) == len(result["surfaces"]["sample"]) == 2
+    assert result["surfaces"]["site"][0]["country_code"] == "UNASSIGNED"
+    assert (
+        result["surfaces"]["site"][0]["country_decision_status"]
+        == "mixed_country_evidence"
+    )
+    assert [row["country_status"] for row in result["source_scopes"]] == [
+        "permitted_for_private_derivation",
+        "refused",
+    ]
+    assert (
+        result["source_scopes"][0]["country_projection"]["final_country_code"] == "SE"
+    )
+    assert result["source_scopes"][1]["country_projection"] is None
+    first_manifest = json.loads(Path(config["source_manifest"]).read_bytes())
+    first_manifest.update(
+        requested_dataset_ids=[11],
+        requested_dataset_count=1,
+        downloaded_dataset_ids=[11],
+        downloaded_dataset_count=1,
+        row_count=1,
+    )
+    first_manifest["parts"][0].update(
+        row_count=1, downloaded_dataset_count=1, downloaded_dataset_ids=[11]
+    )
+    first_manifest_raw = json.dumps(first_manifest).encode()
+    first_manifest_path = tmp_path / "single-manifest.json"
+    first_manifest_path.write_bytes(first_manifest_raw)
+    first_capture = dict(capture)
+    first_capture["results"] = [capture["results"][0]]
+    first_capture_raw = json.dumps(first_capture).encode()
+    first_capture_path = tmp_path / "single-capture.json"
+    first_capture_path.write_bytes(first_capture_raw)
+    first_config = dict(config)
+    first_config["source_manifest"] = str(first_manifest_path)
+    first_config["source_manifest_sha256"] = sha256(first_manifest_raw).hexdigest()
+    first_config["captures"] = [
+        {
+            "receipt": str(first_capture_path),
+            "receipt_sha256": sha256(first_capture_raw).hexdigest(),
+            "responses": str(response.parent),
+        }
+    ]
+    first_config_raw = json.dumps(first_config).encode()
+    first_config_path = tmp_path / "single-configuration.json"
+    first_config_path.write_bytes(first_config_raw)
+    first_output = tmp_path / "artifacts" / "single-export"
+    first_pin = audit.publish(
+        tmp_path,
+        first_config_path,
+        sha256(first_config_raw).hexdigest(),
+        first_output,
+        alias_hypotheses={"neotoma:dataset:11": ("resolved", "controlled-owner")},
+    )
+    first_aliases = reader.read_audit(first_output, first_pin)["alias_hypotheses"]
+    second_aliases = result["alias_hypotheses"]
+    assert (
+        first_aliases["summary"]["resolved_independent_owners"]
+        == second_aliases["summary"]["resolved_independent_owners"]
+        == 1
+    )
+    assert first_aliases["summary"]["source_occurrences"] == 1
+    assert second_aliases["summary"]["source_occurrences"] == 2
+    assert len({row["source_occurrence"] for row in second_aliases["occurrences"]}) == 2
+    assert all(
+        row["source_manifest_sha256"] == result["source_manifest_sha256"]
+        for row in second_aliases["occurrences"]
+    )

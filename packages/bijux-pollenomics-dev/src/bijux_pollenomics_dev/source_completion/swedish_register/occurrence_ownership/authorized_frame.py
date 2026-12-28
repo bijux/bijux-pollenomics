@@ -223,14 +223,34 @@ def _project_authorized_frame(
             ),
             "boundary_version": country_details.get("boundary_version"),
         }
-        insert_unique(sites, site_id, site)
+        prior_site = sites.get(site_id)
+        if prior_site is None or prior_site == site:
+            sites[site_id] = site
+        else:
+            if any(
+                prior_site.get(key) != site.get(key)
+                for key in ("site_id", "source_site_id", "source_geopolitical")
+            ):
+                raise ValueError("Native source site identity or labels conflict")
+            sites[site_id] = {
+                **site,
+                "country_code": "UNASSIGNED",
+                "country_decision_status": "mixed_country_evidence",
+                "country_decision_method": None,
+                "country_ambiguity_reason": None,
+                "country_refusal_reason": None,
+                "boundary_artifact_digest": None,
+                "boundary_authority_id": None,
+                "source_vs_derived_comparison": None,
+                "boundary_version": None,
+            }
         insert_unique(
             units,
             unit_id,
             {
                 "site_id": site_id,
                 "collection_unit_id": unit_id,
-                "country_code": country_code,
+                "country_code": "UNASSIGNED",
             },
         )
         if dataset_id in datasets:
@@ -252,6 +272,11 @@ def _project_authorized_frame(
                 "sample_id": sample_id,
                 "country_code": country_code,
             }
+    # Each child retains its own identity; shared site classification is
+    # deliberately unresolved when its source editions disagree on country use.
+    for table in (units, datasets, samples):
+        for row in table.values():
+            row["country_code"] = sites[row["site_id"]]["country_code"]
     available_sites = {int(row["source_site_id"]) for row in sites.values()}
     return AuthorizedFrame(
         {

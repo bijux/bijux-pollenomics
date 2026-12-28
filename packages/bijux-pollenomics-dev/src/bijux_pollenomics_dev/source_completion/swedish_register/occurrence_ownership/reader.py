@@ -104,6 +104,18 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Source-use disposition roster differs")
     sites_by_id = {row["site_id"]: row for row in surfaces["site"]}
     datasets_by_id = {row["dataset_id"]: row for row in surfaces["dataset"]}
+    site_evidence: dict[str, set[str]] = {}
+    fields = {
+        "final_country_code": "country_code",
+        "decision_status": "country_decision_status",
+        "decision_method": "country_decision_method",
+        "ambiguity_reason": "country_ambiguity_reason",
+        "refusal_reason": "country_refusal_reason",
+        "boundary_artifact_digest": "boundary_artifact_digest",
+        "boundary_authority_id": "boundary_authority_id",
+        "source_vs_derived_comparison": "source_vs_derived_comparison",
+        "boundary_version": "boundary_version",
+    }
     for item, scope in zip(frame.occurrences, scopes, strict=True):
         if not isinstance(scope, dict) or scope.get("dataset_id") != item.dataset_id:
             raise ValueError("Source-use dataset identity differs")
@@ -129,8 +141,14 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("Refused country scope retains a projection")
         if metadata_status == "permitted":
             site = sites_by_id[datasets_by_id[native_key]["site_id"]]
+            mixed = site.get("country_decision_status") == "mixed_country_evidence"
             if country_status != "permitted_for_private_derivation":
-                if (
+                candidate: dict[str, Any] = {key: None for key in fields.values()}
+                candidate.update(
+                    country_code="UNASSIGNED",
+                    country_decision_status="country_authority_unavailable",
+                )
+                if not mixed and (
                     site.get("country_code") != "UNASSIGNED"
                     or site.get("country_decision_status")
                     != "country_authority_unavailable"
@@ -138,30 +156,26 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
                     raise ValueError("Country disposition lacks its dataset authority")
             elif scope.get("country_source") != scope.get("metadata_source"):
                 raise ValueError("Country and metadata source editions differ")
-            elif site.get("boundary_authority_id") != value.get(
-                "boundary_authority_id"
-            ):
-                raise ValueError("Country disposition lacks its boundary authority")
             else:
                 country_projection = scope.get("country_projection")
-                fields = {
-                    "final_country_code": "country_code",
-                    "decision_status": "country_decision_status",
-                    "decision_method": "country_decision_method",
-                    "ambiguity_reason": "country_ambiguity_reason",
-                    "refusal_reason": "country_refusal_reason",
-                    "boundary_artifact_digest": "boundary_artifact_digest",
-                    "boundary_authority_id": "boundary_authority_id",
-                    "source_vs_derived_comparison": "source_vs_derived_comparison",
-                    "boundary_version": "boundary_version",
-                }
-                if not isinstance(country_projection, dict) or any(
-                    country_projection.get(source) != site.get(target)
+                if not isinstance(country_projection, dict) or country_projection.get(
+                    "boundary_authority_id"
+                ) != value.get("boundary_authority_id"):
+                    raise ValueError("Country disposition lacks its boundary authority")
+                candidate = {
+                    target: country_projection.get(source)
                     for source, target in fields.items()
+                }
+                if not mixed and any(
+                    candidate.get(target) != site.get(target)
+                    for target in fields.values()
                 ):
                     raise ValueError(
                         "Country disposition differs from source projection"
                     )
+            site_evidence.setdefault(site["site_id"], set()).add(
+                native_json_text(candidate)
+            )
         for field, active in (
             ("metadata_source", metadata_status == "permitted"),
             ("country_source", country_status == "permitted_for_private_derivation"),
@@ -188,6 +202,23 @@ def validate_payload(value: dict[str, Any]) -> dict[str, Any]:
                 or match["country_status"] != country_status
             ):
                 raise ValueError("Withheld source-use disposition differs")
+    for site_id, evidence in site_evidence.items():
+        site = sites_by_id[site_id]
+        if site.get("country_decision_status") == "mixed_country_evidence":
+            if (
+                len(evidence) < 2
+                or site.get("country_code") != "UNASSIGNED"
+                or any(
+                    site.get(key) is not None
+                    for key in fields.values()
+                    if key not in {"country_code", "country_decision_status"}
+                )
+            ):
+                raise ValueError(
+                    "Mixed country evidence is not conservatively represented"
+                )
+        elif len(evidence) != 1:
+            raise ValueError("Conflicting country evidence was not withheld")
     query_source = value.get("query_source")
     if (
         not isinstance(query_source, dict)

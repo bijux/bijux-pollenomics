@@ -281,6 +281,10 @@ def test_occurrence_audit_rejects_foreign_or_replaced_callable(
         changed.setattr(vars(module)["check"], "__file__", str(replacement))
         with pytest.raises(ValueError, match="selected checkout"):
             module._runtime_sources(root)
+    with monkeypatch.context() as changed:
+        changed.setattr(vars(module)["policy_time"], "__file__", str(replacement))
+        with pytest.raises(ValueError, match="selected checkout"):
+            module._runtime_sources(root)
     monkeypatch.setattr(module, "expected_occurrences", lambda *_: [])
     with pytest.raises(ValueError, match="callable owner"):
         module._runtime_sources(root)
@@ -319,4 +323,32 @@ def test_occurrence_audit_refuses_replaced_published_file(
 
     monkeypatch.setattr(vars(module)["OwnedTreeWriter"], "write_bytes", replace)
     with pytest.raises(ValueError, match="identity"):
+        module.publish(tmp_path, tmp_path, "0" * 64, destination)
+
+
+def test_occurrence_audit_refuses_changed_policy_owner_during_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit as module,
+    )
+
+    (tmp_path / "artifacts").mkdir()
+    destination = tmp_path / "artifacts/receipt"
+    snapshots = iter(({"policy_time.py": b"before"}, {"policy_time.py": b"after"}))
+    monkeypatch.setattr(module, "_runtime_sources", lambda _: next(snapshots))
+    monkeypatch.setattr(
+        module,
+        "audit",
+        lambda *_args, **_kwargs: (
+            {"summary": {}},
+            SimpleNamespace(assert_unchanged=lambda: None),
+        ),
+    )
+    monkeypatch.setattr(
+        vars(module)["subprocess"],
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40),
+    )
+    with pytest.raises(ValueError, match="Runtime source owners changed"):
         module.publish(tmp_path, tmp_path, "0" * 64, destination)
