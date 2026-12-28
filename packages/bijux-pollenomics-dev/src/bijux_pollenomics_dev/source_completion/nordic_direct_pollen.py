@@ -312,6 +312,16 @@ def _screened_age_selection(
 
 def _site_coordinate(geography: str) -> SiteCoordinate:
     geometry = json.loads(geography) if isinstance(geography, str) else geography
+    crs = geometry.get("crs", "EPSG:4326")
+    if isinstance(crs, dict) and crs.get("type") == "name":
+        crs = crs.get("properties", {}).get("name")
+    if crs not in (
+        "EPSG:4326",
+        "OGC:CRS84",
+        "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "urn:ogc:def:crs:EPSG::4326",
+    ):
+        raise ValueError("Neotoma site geometry must declare WGS84")
     kind = geometry.get("type")
     coordinates = geometry.get("coordinates")
     if kind == "Point" and isinstance(coordinates, list) and len(coordinates) >= 2:
@@ -327,6 +337,7 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
                 centroid_x = 0.0
                 centroid_y = 0.0
                 for current, following in zip(ring, ring[1:] + ring[:1], strict=True):
+                    SiteCoordinate(latitude=current[1], longitude=current[0])
                     cross = current[0] * following[1] - following[0] * current[1]
                     area_twice += cross
                     centroid_x += (current[0] + following[0]) * cross
@@ -346,9 +357,7 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
         latitude = weighted_latitude / weighted_area
     else:
         raise ValueError(f"unsupported Neotoma site geometry type: {kind}")
-    if not (math.isfinite(float(longitude)) and math.isfinite(float(latitude))):
-        raise ValueError("Neotoma site geometry has no finite centroid")
-    return SiteCoordinate(latitude=float(latitude), longitude=float(longitude))
+    return SiteCoordinate(latitude=latitude, longitude=longitude)
 
 
 def _swedish_sample_age_bin(

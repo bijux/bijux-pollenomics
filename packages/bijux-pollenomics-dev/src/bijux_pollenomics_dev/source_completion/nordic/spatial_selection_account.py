@@ -68,7 +68,7 @@ PINS = {
 # fitted folds and scoring never invoke the current country predictor.
 CURRENT_REPLAY_IMPORT_PINS = {
     DEV
-    + "nordic_direct_pollen.py": "8f81b54c6e27e73fd5957d5d8352601728ee3da1cc61c8fff66068e1598142fd",
+    + "nordic_direct_pollen.py": "eeab9d11563bf689060ae9f3d2668c0b2b2befa43da34b76f1b3ee4a1ba59891",
     DEV
     + "nordic/prediction_scope.py": "56a71bf1891b7b5577f05abbcf3a53d335ce88727012e0391e5ccbd4008801bf",
 }
