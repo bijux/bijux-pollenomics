@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 import re
 
 import numpy as np
@@ -11,12 +10,13 @@ import numpy as np
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
-    ppe_jacobian as checked_ppe_jacobian,
-)
-from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    closure_matrix,
     propagate_block,
     sum_blocks,
     validate_block,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
 )
 from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import _covariance
 
@@ -88,8 +88,7 @@ def joint_aliquot_covariance(
     cannot disappear solely through numerical underflow.
     Vanished nonzero count derivatives are retried with division first and
     refused if that evaluation cannot represent the derivative.
-    A closure diagonal rounded to zero is recovered from the other positive
-    shares when they remain representable.
+    Dominant closure diagonals use the sum of the complementary shares.
     Propagated components use the conditional computed-Jacobian precision
     policy in ``reconstruction.covariance_precision``, including separate
     input-asymmetry allowance and a midpoint-only PSD diagnostic. Near-zero
@@ -240,12 +239,7 @@ def joint_aliquot_covariance(
                 raise ValidationError(
                     "Joint aliquot positive cover is not representable"
                 )
-            B = np.eye(size) - q[:, None]
-            for axis in range(size):
-                if B[axis, axis] == 0:
-                    B[axis, axis] = math.fsum(
-                        float(q[other]) for other in range(size) if other != axis
-                    )
+            B = closure_matrix(q)
             product = B * a[None, :]
             derivative = product / W
             vanished = (B != 0) & (derivative == 0)

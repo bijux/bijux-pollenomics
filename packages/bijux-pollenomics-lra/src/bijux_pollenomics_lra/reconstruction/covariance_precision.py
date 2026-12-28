@@ -289,6 +289,22 @@ def validate_block(block: PropagatedBlock) -> None:
             raise ValidationError("Covariance PSD precision is unresolved")
 
 
+def closure_matrix(cover: FloatArray) -> FloatArray:
+    """Differentiate closure with a stable complement for a dominant share."""
+    closure = np.eye(len(cover)) - cover[:, None]
+    if len(cover) == 2:
+        # Complementary output rows share each represented column magnitude.
+        closure[0, 0], closure[1, 1] = cover[1], cover[0]
+    else:
+        for axis in np.flatnonzero(cover > 0.5):
+            # Summing the other nonnegative shares avoids subtracting a
+            # rounded dominant share. At most one share exceeds one half.
+            closure[axis, axis] = math.fsum(
+                float(share) for index, share in enumerate(cover) if index != axis
+            )
+    return closure
+
+
 def ppe_jacobian(closure: FloatArray, cover: FloatArray, ppe: FloatArray) -> FloatArray:
     """Preserve PPE derivatives while refusing unsupported lost intermediates."""
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):

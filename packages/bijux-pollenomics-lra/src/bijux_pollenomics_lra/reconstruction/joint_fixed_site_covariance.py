@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 import re
 
 import numpy as np
@@ -12,12 +11,13 @@ from bijux_pollenomics_lra.models.covariance import covariance_validation_error
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
-    ppe_jacobian as checked_ppe_jacobian,
-)
-from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    closure_matrix,
     propagate_block,
     sum_blocks,
     validate_block,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
 )
 
 PROFILE = "reveals-joint-fixed-site-delta-covariance"
@@ -226,15 +226,10 @@ def joint_fixed_site_covariance(
             cover = w / W
         if np.any((w > 0) & (cover == 0)):
             raise ValidationError("Joint positive cover is not representable")
-        B = np.eye(size) - cover[:, None]
+        B = closure_matrix(cover)
         with np.errstate(
             over="ignore", under="ignore", divide="ignore", invalid="ignore"
         ):
-            for axis in range(size):
-                if B[axis, axis] == 0:
-                    B[axis, axis] = math.fsum(
-                        float(cover[other]) for other in range(size) if other != axis
-                    )
             J = B * a[None, :] / W
             vanished = (B != 0) & (J == 0)
             if np.any(vanished):

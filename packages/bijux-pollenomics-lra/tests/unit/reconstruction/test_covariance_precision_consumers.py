@@ -31,7 +31,7 @@ def _consumers(
     axes = tuple("abc"[i] for i in order)
     counts, deposition, ppe = counts[index], deposition[index], ppe[index]
     covariance = covariance[np.ix_(index, index)]
-    measured = np.ones(3, dtype=bool)
+    measured = np.ones(len(axes), dtype=bool)
     observation = api.AliquotCountInput(
         "sample", 1, 2, 1, "a" * 64, axes, counts, measured
     )
@@ -108,6 +108,34 @@ def test_actual_consumers_preserve_supported_and_refuse_unsupported_precision(
     for consume in _consumers(*stress, order):
         with pytest.raises(ValidationError, match="precision"):
             consume()
+
+
+@pytest.mark.parametrize("order", tuple(permutations(range(2))))
+def test_dominant_share_uses_the_positive_complement(order: tuple[int, ...]) -> None:
+    ppe = np.array([1.5e-16, 1.0])
+    variance = 1e-34
+    ratio = Fraction.from_float(float(ppe[0]))
+    derivative = -1 / (1 + ratio) ** 2
+    exact_variance = derivative**2 * Fraction.from_float(variance)
+    exact_count_variance = Fraction(1, 2) * (2 * ratio * derivative) ** 2
+    for consume in _consumers(
+        np.array([1, 1]), np.ones(2), ppe, np.diag([variance, 0.0]), order
+    ):
+        result = consume()
+        np.testing.assert_allclose(
+            result.ppe_covariance,
+            float(exact_variance) * np.array([[1.0, -1.0], [-1.0, 1.0]]),
+            rtol=2e-15,
+            atol=0,
+        )
+        np.testing.assert_allclose(
+            result.counting_covariance,
+            float(exact_count_variance) * np.array([[1.0, -1.0], [-1.0, 1.0]]),
+            rtol=2e-15,
+            atol=0,
+        )
+        for covariance in (result.counting_covariance, result.ppe_covariance):
+            np.testing.assert_array_equal(covariance[0, :], -covariance[1, :])
 
 
 def test_unequal_scale_cross_covariance_has_nonzero_exact_reference() -> None:
