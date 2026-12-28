@@ -18,6 +18,11 @@ def main() -> None:
     )
     parser.add_argument("--author-lookup", type=Path)
     parser.add_argument(
+        "--common-panel",
+        action="store_true",
+        help="Assess the shared native Bökesjön and Krageholm panel",
+    )
+    parser.add_argument(
         "--legacyvegetation-2025",
         action="store_true",
         help="Include pinned 2025 parameter metadata as unadmitted reference candidates",
@@ -31,6 +36,7 @@ def main() -> None:
             workbook_sha256=args.workbook_sha256,
             author_lookup=args.author_lookup,
             include_legacyvegetation_2025=args.legacyvegetation_2025,
+            include_common_panel=args.common_panel,
         )
     )
 

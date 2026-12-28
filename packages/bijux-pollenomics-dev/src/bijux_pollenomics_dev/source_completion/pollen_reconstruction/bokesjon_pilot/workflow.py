@@ -15,6 +15,7 @@ from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
 
+from . import common_panel
 from .metadata import assess_metadata
 from .source_reading import read_dataset
 from .taxa import audit_native_window, audit_workbook_window, parameter_coverage
@@ -127,12 +128,15 @@ def run(
     workbook_sha256: str | None = None,
     author_lookup: Path | None = None,
     include_legacyvegetation_2025: bool = False,
+    include_common_panel: bool = False,
 ) -> Path:
     """Read committed inputs once, retain all dispositions and guard consumed bytes."""
     repository = repository.resolve(strict=True)
     output = require_absent_artifact_output(repository, output)
     if type(include_legacyvegetation_2025) is not bool:
         raise ValueError("An explicit boolean 2025 reference opt-in is required")
+    if type(include_common_panel) is not bool:
+        raise ValueError("An explicit boolean common-panel opt-in is required")
     legacy = (
         read_reference(repository / DIRECTORY, expected_source_sha256=SOURCE_SHA256)
         if include_legacyvegetation_2025
@@ -196,9 +200,19 @@ def run(
     )
     if workbook is not None:
         code += sorted(cells.glob("*.py"))
+    review_request = (
+        common_panel.exploratory_request(repository) if include_common_panel else None
+    )
+    if review_request is not None:
+        code.extend([package / "common_panel.py", review_request.authority_path])
+        inputs.append(review_request.path)
     guards = inputs + code + [repository / PROTOCOL]
     before = [_pin(p) for p in guards]
     relative = [str(p.relative_to(repository)) for p in code] + [PROTOCOL]
+    if review_request is not None:
+        relative.append(str(review_request.path.relative_to(repository)))
+        if before[inputs.index(review_request.path)]["sha256"] != review_request.digest:
+            raise ValueError("Exploratory regional request identity differs")
     git = ["git", "-C", str(repository)]
     subprocess.run(
         [*git, "ls-files", "--error-unmatch", "--", *relative],
@@ -268,6 +282,17 @@ def run(
         )
         for name, value in native.items()
     }
+    wider_panel = (
+        common_panel.assess(
+            native,
+            parameters,
+            {"BOKE": raw_boke, "KRAG": raw_krag},
+            review_request,
+            repository,
+        )
+        if review_request is not None
+        else None
+    )
     if (
         reference_changed()
         or before != [_pin(p) for p in guards]
@@ -294,6 +319,7 @@ def run(
             "scientific_admission": False,
             "independent_measured_pairs": 0,
             "engine_calls": 0,
+            **({"common_panel_review": wider_panel} if wider_panel is not None else {}),
             **(
                 {"workbook_binding": workbook_binding}
                 if workbook_binding is not None

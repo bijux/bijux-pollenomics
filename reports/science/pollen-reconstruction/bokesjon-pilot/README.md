@@ -328,6 +328,40 @@ the executable. Source parsing and identity, the numerical comparison against
 rounded CSV output, floating-point rounding, physical deposition accuracy and
 ecological interpretation are outside that theorem.
 
+### Shared Bökesjön–Krageholm panel
+
+The source audit can assess the common panel for the same half-open
+`[2700,3200)` cal BP window. It keeps taxa with the same native ID and
+literal LandClim parameter label and an observed count for every selected
+sample. The seven candidates are Artemisia, Betula, Cyperaceae, Plantago
+lanceolata, Tilia, Ulmus and Fraxinus. They account for 882 of 2,553
+reported pollen NISP in Bökesjön and 935 of 3,973 in Krageholm. The
+remaining 1,671 and 3,038 counts stay outside this panel. Every retained
+count is linked to its sample, analysis unit and selected chronology.
+Unreported cells remain unavailable in the native source audit.
+
+```sh
+PYTHONPATH=packages/bijux-pollenomics-dev/src:packages/bijux-pollenomics/src \
+  python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot \
+  --repository . --output artifacts/bokesjon-krageholm-common-panel --common-panel
+```
+
+The audit writes its decision to `common_panel_review` in `result.json`.
+The existing Krageholm request uses two taxa, an exploratory static lake,
+and explicit geometry and spatial-model omissions. A qualified decision
+on Krageholm's regional donor role, basin and deposition support for the
+selected chronologies is required before that background can inform a
+wider Bökesjön LOVE result. The audit withholds that reconstruction and
+preserves the Bökesjön-only three-taxon numerical baseline above. Literal
+parameter matches and reported pollen counts do not establish a
+terrestrial denominator, vegetation cover or empirical accuracy.
+
+The audit uses the public Neotoma/European Pollen Database source editions.
+The [Bökesjön source notice](../../../../data/neotoma/raw/bokesjon-core-sources/README.md)
+and [Krageholm source account](../krageholm-regional-source-support/README.md)
+record the applicable attribution and scope. No private workbook counts
+enter the common panel.
+
 ### Review the three-taxon count after evidence withdrawal
 
 The [claim review](claim-review.md) links the 769-grain total to the exact
