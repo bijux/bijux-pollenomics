@@ -28,6 +28,8 @@ from bijux_pollenomics_dev.source_completion.nordic.positive_panel_source import
     retained_samples,
 )
 
+from ..neotoma.test_nordic_baseline_contributors import pin_request
+
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "configs").is_dir())
 
 
@@ -312,45 +314,58 @@ def test_real_direct_scorer_selects_pooled_bins_not_individual_samples(
     monkeypatch.setattr(direct, "_csv_write", lambda *args: None)
     captured: dict[str, Any] = {}
 
-    def capture(*args: Any) -> None:
+    def capture(*args: Any, **kwargs: Any) -> None:
         captured["scores"] = args[5]
         captured["coverage"] = args[3]
 
     monkeypatch.setattr(direct, "_publish_results", capture)
     workdir = tmp_path / "work"
     (workdir / "inputs").mkdir(parents=True)
-    (workdir / "input-manifest.json").write_text("{}")
     metadata = {
         "DK": {
+            "country": "DK",
             "sites": [
                 {
                     "site_id": "site",
                     "site_name": "example",
+                    "group_id": "target",
+                    "coordinate": {"latitude": 55.0, "longitude": 10.0},
                     "candidate_bin_ids": ["0"],
                     "candidate_sample_ids": ["outside-only", "panel-positive"],
                     "dataset_details": {},
                 }
-            ]
+            ],
         }
     }
     (workdir / "target-metadata.json").write_text(json.dumps(metadata))
-    prediction = {
-        "country": "DK",
-        "predictions": [
-            {
-                "target_site_id": "site",
-                "target_site_name": "example",
-                "bin_id": 0,
-                "method": "training_mean",
-                "prediction_fractions": {
-                    name: float(i == 0) for i, name in enumerate(direct.TAXA)
+    (workdir / "inputs/metadata-DK.json").write_text(json.dumps(metadata["DK"]))
+    training = {
+        donor: {
+            "country": "SE",
+            "group_id": donor,
+            "site_id": f"site:{donor}",
+            "site_name": donor,
+            "record_id": f"record:{donor}",
+            "dataset_id": f"dataset:{donor}",
+            "dataset_name": donor,
+            "source_dois": [],
+            "contributors": [],
+            "sample_count": 1,
+            "coordinate": {"latitude": latitude, "longitude": 10.0},
+            "bins": {
+                "0": {
+                    "closed_nisp": 1,
+                    "counts": {
+                        name: int(name == direct.TAXA[0]) for name in direct.TAXA
+                    },
                 },
-                "training_site_ids": ["donor"],
-            }
-        ],
+            },
+        }
+        for donor, latitude in (("donor-a", 56.0), ("donor-b", 57.0))
     }
-    (workdir / "predictions-DK.json").write_text(json.dumps(prediction))
-    (workdir / "inputs/training-DK.json").write_text("{}")
+    (workdir / "inputs/training-DK.json").write_text(json.dumps(training))
+    pin_request(workdir)
+    direct.predict_country(workdir, "DK")
     direct.score(tmp_path, workdir, tmp_path / "published")
     assert captured["scores"][0]["target_sample_count"] == 2
     assert captured["coverage"][0]["positive_closed_taxon_bins"] == 1
