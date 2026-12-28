@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import importlib.util
+import os
 from pathlib import Path
 import runpy
 import sys
@@ -18,6 +19,9 @@ from bijux_pollenomics_dev.ci.report_rebuild.qualified_sources import (
 )
 from bijux_pollenomics_dev.source_completion.essd import (
     author_example_correspondence as subject,
+)
+from bijux_pollenomics_dev.source_completion.essd import (
+    replay_support,
 )
 
 
@@ -77,6 +81,19 @@ def case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Case:
             (produced / name).write_bytes(name.encode())
 
     monkeypatch.setattr(runpy, "run_module", writer)
+
+    def support(
+        source_repository: Path,
+        source_author: Path,
+        source_reference: Path,
+        products: Path,
+    ) -> None:
+        assert source_repository == repository
+        assert source_author == source_root / subject.REFERENCE.parent / "author"
+        assert source_reference == author.parent
+        assert {peer.name for peer in products.iterdir()} == set(subject.OUTPUTS)
+
+    monkeypatch.setattr(subject, "verify_support", support)
     return Case(
         repository,
         source_root,
@@ -88,12 +105,13 @@ def case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Case:
     )
 
 
-def invoke(case: Case, *, output: Path | None = None) -> None:
+def invoke(case: Case, *, output: Path | None = None, verify: bool = False) -> None:
     subject.run(
         case.repository,
         case.source_root,
         subject.DESCRIPTOR,
         case.output if output is None else output,
+        verify=verify,
     )
 
 
@@ -101,7 +119,86 @@ def test_exact_outputs_and_restored_argv(case: Case) -> None:
     original_argv = sys.argv
     invoke(case)
     assert {path.name for path in case.output.iterdir()} == set(subject.OUTPUTS)
+    invoke(case, verify=True)
     assert sys.argv is original_argv
+
+
+@pytest.mark.parametrize("peer", subject.OUTPUTS)
+def test_readback_refuses_a_changed_peer(case: Case, peer: str) -> None:
+    invoke(case)
+    (case.output / peer).write_bytes(b"changed peer")
+    with pytest.raises(ValueError, match="correspondence peer differs"):
+        invoke(case, verify=True)
+
+
+def test_actual_retained_replay_reopens_all_qualified_products(tmp_path: Path) -> None:
+    """Rebuild and reopen the paired values from the actual retained effort and masks."""
+    location = os.environ.get("BIJUX_LANDCLIM_AUTHOR_REFERENCE")
+    if not location:
+        pytest.skip("author-reference capsule not provided")
+    root = Path(__file__).resolve().parents[5]
+    source_root = Path(location).resolve(strict=True).parents[1]
+    output = tmp_path / "replay-products"
+    subject.run(root, source_root, subject.DESCRIPTOR, output)
+    subject.run(root, source_root, subject.DESCRIPTOR, output, verify=True)
+    csv = output / "paper-correspondence.csv"
+    body = csv.read_bytes()
+    assert len(body.splitlines()) == 14075
+    csv.write_bytes(body + body.splitlines(keepends=True)[1])
+    with pytest.raises(ValueError, match="correspondence peer differs"):
+        subject.run(root, source_root, subject.DESCRIPTOR, output, verify=True)
+
+
+@pytest.mark.parametrize(
+    ("drift", "message"),
+    [
+        ("window_width", "recorded time-window correspondence differs"),
+        ("archive_values", "archive correspondence values differ"),
+        ("archive_units", "archive correspondence identity differs"),
+        ("archive_edition", "published archive edition differs"),
+    ],
+)
+def test_actual_support_refuses_stale_public_companions(
+    drift: str, message: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep the original public archive independent of altered companion data."""
+    location = os.environ.get("BIJUX_LANDCLIM_AUTHOR_REFERENCE")
+    if not location:
+        pytest.skip("author-reference capsule not provided")
+    root = Path(__file__).resolve().parents[5]
+    source = Path(location).resolve(strict=True)
+    original_rows = replay_support._rows
+    original_bytes = Path.read_bytes
+
+    def altered_rows(path: Path) -> list[dict[str, str]]:
+        rows = original_rows(path)
+        if drift == "window_width" and path == root / replay_support._ALIGNMENT:
+            rows[1]["author_end_bp"] = "351"
+        if path == root / replay_support._PROVENANCE / "paper-correspondence.csv":
+            if drift == "archive_values":
+                rows[0]["archive"], rows[2]["archive"] = (
+                    rows[2]["archive"],
+                    rows[0]["archive"],
+                )
+            if drift == "archive_units":
+                rows[0]["unit"] = "fraction"
+        return rows
+
+    def altered_bytes(path: Path) -> bytes:
+        body = original_bytes(path)
+        return body + b"!" if path == root / replay_support._ARCHIVE else body
+
+    monkeypatch.setattr(replay_support, "_rows", altered_rows)
+    if drift == "archive_edition":
+        monkeypatch.setattr(Path, "read_bytes", altered_bytes)
+    with pytest.raises(ValueError, match=message):
+        replay_support.verify_support(
+            root,
+            source / "author",
+            source / "reference",
+            root
+            / "docs/report/publication-replay/landclim-author-example-correspondence",
+        )
 
 
 def test_wrong_descriptor_refused(case: Case) -> None:
