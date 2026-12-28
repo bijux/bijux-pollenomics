@@ -70,6 +70,7 @@ def test_exact_members_use_their_report_consumer(
     capsule: SourceCapsule, name: str
 ) -> None:
     logical, historical = retained_row(capsule, name)
+    result: dict[str, object] | None
     if capsule.prefix == _ATLAS:
         original = capsule.read_source(logical)
         chronology._validate_current_source(
@@ -89,7 +90,7 @@ def test_exact_members_use_their_report_consumer(
         result = validated_current_scientific_source(
             capsule.repository, historical, logical, capsule
         )
-        assert result is not None
+    assert result is not None
     assert result["classification"] == "neotoma_country_claim_historical_transport"
     assert result["historical"] == capsule.descriptor.members[logical]
     assert result["current_execution_claimed"] is False
