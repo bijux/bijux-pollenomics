@@ -65,11 +65,30 @@ def _entry(receipt: Mapping[str, Any], identity: int) -> dict[str, Any] | None:
     return next((row for row in rows if row["dataset_id"] == identity), None)
 
 
-def _check_restrictions(site: dict[str, Any], dataset: dict[str, Any]) -> None:
+def _check_restrictions(
+    public: bytes, site: dict[str, Any], dataset: dict[str, Any]
+) -> None:
     unit = site.get("collectionunit")
     if not isinstance(unit, dict):
         raise ValueError("Public source collection unit is missing")
-    for owner in (site, unit, dataset):
+    document = decode_neotoma_source(public)
+    entries = document.get("data")
+    if (
+        not isinstance(entries, list)
+        or len(entries) != 1
+        or not isinstance(entries[0], dict)
+    ):
+        raise ValueError("Public source envelope is malformed")
+    samples = dataset.get("samples")
+    if not isinstance(samples, list) or any(
+        not isinstance(row, dict) for row in samples
+    ):
+        raise ValueError("Public sample roster is malformed")
+    outer_dataset = site.get("dataset")
+    owners = [document, entries[0], site, unit, dataset, *samples]
+    if isinstance(outer_dataset, dict):
+        owners.append(outer_dataset)
+    for owner in owners:
         for key, value in owner.items():
             if (
                 key.casefold() in _RESTRICTION_FIELDS
@@ -195,7 +214,7 @@ def assess_public_scopes(
     ):
         raise SourceUseRefusal("Current source database or DOI is unresolved")
     try:
-        _check_restrictions(site, dataset)
+        _check_restrictions(public, site, dataset)
     except SourceUseRefusal:
         return PublicScopes(
             dataset_id, "refused", None, "refused", None, trusted_capture_sha256

@@ -212,12 +212,30 @@ def test_wrong_capture_or_policy_refuses_before_source_read(
     assert not calls
 
 
+@pytest.mark.parametrize(
+    "level", ["envelope", "entry", "site", "outer_dataset", "unit", "dataset", "sample"]
+)
 def test_explicit_restriction_refuses_and_never_emits_fields(
     monkeypatch: pytest.MonkeyPatch,
+    level: str,
 ) -> None:
     policy, response, capture, manifest = fixture(monkeypatch)
     document: dict[str, Any] = json.loads(response)
-    document["data"][0]["site"]["restricted"] = True
+    entry = document["data"][0]
+    site = entry["site"]
+    unit = site["collectionunit"]
+    dataset = unit["dataset"]
+    site["dataset"] = {}
+    owner = {
+        "envelope": document,
+        "entry": entry,
+        "site": site,
+        "outer_dataset": site["dataset"],
+        "unit": unit,
+        "dataset": dataset,
+        "sample": dataset["samples"][0],
+    }[level]
+    owner["restricted"] = True
     response = json.dumps(document).encode()
     record = json.loads(capture)
     record["results"][0]["response_sha256"] = sha256(response).hexdigest()
