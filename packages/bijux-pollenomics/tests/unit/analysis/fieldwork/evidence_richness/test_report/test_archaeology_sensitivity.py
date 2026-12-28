@@ -165,6 +165,46 @@ def test_pollen_nondefault_baseline_and_stale_inputs(
         )
 
 
+def test_zero_weight_radius_cannot_produce_a_sensitivity_rank(
+    pollen_report: LakeEvidenceRichnessReport, tmp_path: Path
+) -> None:
+    """Refuse zero-information aggregates while retaining mixed-radius baselines."""
+    assert pollen_report.candidate_count > 0
+
+    def report_for(radii: tuple[int, ...]) -> LakeEvidenceRichnessReport:
+        return build_sweden_lake_evidence_richness_report(
+            context_root=tmp_path,
+            human_localities=(),
+            animal_localities=(),
+            radii_km=radii,
+        )
+
+    unweighted = report_for((15,))
+    assert unweighted.candidate_count > 0
+    assert unweighted.methodology["aggregate_radius_weights"] == {"15": 0.0}
+    assert all(
+        assessment.aggregate_score == 0.0 for assessment in unweighted.assessments
+    )
+    with pytest.raises(ValueError, match="positively weighted radius"):
+        build_lake_archaeology_sensitivity_payload(unweighted)
+
+    mixed = report_for((10, 15))
+    baseline = build_lake_archaeology_sensitivity_payload(mixed)
+    rows = {
+        row["lake_token"]: row
+        for row in baseline["rows"]
+        if row["profile_key"] == "baseline"
+    }
+    assert baseline["radius_weights"] == {10: 0.30, 15: 0.0}
+    for assessment in mixed.assessments:
+        row = rows[assessment.candidate.lake_token]
+        assert row["aggregate_score"] == assessment.aggregate_score
+        assert row["band_scores"] == [
+            {"radius_km": band.radius_km, "total_score": band.total_score}
+            for band in assessment.band_scores
+        ]
+
+
 def test_svar_review_subset_remains_unavailable(tmp_path: Path) -> None:
     """The historical public source posture produces no comparative ranks."""
     _write_json(
