@@ -16,8 +16,7 @@ The [governed result table](results.csv), [scientific scope](scope.json) and
 preserves earlier website citations.
 
 The [frozen Swedish source-register account](../source-relations/neotoma/swedish-source-register/README.md) describes the bounded input frame and private reproduction route.
-The [Swedish chronology recovery review](../source-relations/neotoma/swedish-chronology-recovery/README.md) describes screened age gaps, retained counts and unresolved evidence.
-The [private chronology decision recipe](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/README.md#swedish-chronology-decision-records) records which near-100 BP sample comparisons each native model supports and preserves unresolved selections.
+The [Swedish chronology recovery review](../source-relations/neotoma/swedish-chronology-recovery/README.md) records screened age gaps, unresolved evidence, and which near-100 BP sample comparisons each native model supports.
 
 The [Swedish source-use account](../source-relations/neotoma/swedish-source-use/README.md) records bounded internal-use authority and unresolved release decisions.
 

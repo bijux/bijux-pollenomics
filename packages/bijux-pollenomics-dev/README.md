@@ -220,34 +220,4 @@ with literal row identity, uncertainty labels and unresolved physical units.
 
 ## Swedish Chronology Decision Records
 
-Use the `source-register` extra. Supply the governed Swedish native and
-normalized source roots, the registered Parquet and its trusted digest, the
-matching retained pollen screen, and the authorized policy, capture and DOI
-records. The authority directory uses the layout of the Swedish source-use
-review. Run from the repository root with an absent destination under
-`artifacts/`.
-
-```bash
-chronology_inputs=(
-  --raw-root "$chronology_raw"
-  --normalized-root "$chronology_normalized"
-  --register "$chronology_register"
-  --register-sha256 "$chronology_register_sha256"
-  --screen docs/report/source-relations/neotoma/pollen-screen/report.json
-  --authority "$chronology_authority"
-  --capture-sha256 "$chronology_capture_sha256"
-  --output artifacts/swedish-chronology-decision-records
-)
-python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review.publication publish "${chronology_inputs[@]}"
-python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review.publication verify "${chronology_inputs[@]}" \
-  --trusted-manifest-sha256 "$chronology_manifest_sha256"
-```
-
-The private decision table and figure retain model alternatives for nine
-registered dataset sequences. The endpoint ledger holds sample-level point
-support within `[0,100)` and `[100,350)` calendar BP and records where uniform
-whole-model assignments lose support. The separate historical comparison
-reapplies the retained candidate-screen rule to seven datasets and traces
-point-slot changes. Verification reopens the authorized source evidence and
-recomputes each peer. Chronology selection, a joint age distribution, and
-mixing remain unresolved. Keep the emitted peers within the source-use boundary.
+Follow the [private chronology decision recipe](../../docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md#whole-model-chronology-decisions) to produce and reopen the sample-level decision records.
