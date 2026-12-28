@@ -2324,6 +2324,11 @@ AUDITS = (
         "three-taxon-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/SourcePanelCompositionAudit.lean",
+        "Pollenomics.SourcePanel.checked_composition",
+        "source-panel-composition-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/PPEBoxAudit.lean",
         "Pollenomics.ppeBoxCheck_sound",
         "ppe-box-axioms.txt",
