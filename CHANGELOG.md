@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2432](https://github.com/bijux/bijux-pollenomics/pull/2432) — Preserve fieldwork match rules and source warnings
+
+- Distinguish direct proximity, name context and source-owned coordinate notes in Swedish lake fieldwork reports ([#1542](https://github.com/bijux/bijux-pollenomics/issues/1542)).
+- Retain dated neighboring support with its source and separate distinct archaeology windows from layer–window observations and source records.
+- Preserve the fieldwork registry-authority refusal and previously captured report outputs.
+
 ### [#2431](https://github.com/bijux/bijux-pollenomics/pull/2431) — Make SVAR polygon screening encoding invariant
 
 - Screen polygon footprints consistently under [#1678](https://github.com/bijux/bijux-pollenomics/issues/1678), independent of ring encoding.
