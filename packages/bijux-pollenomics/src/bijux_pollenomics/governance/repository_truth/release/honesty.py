@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
-from ..metrics import SCORE_MAX, _load_json_or_default
+from ..metrics import SCORE_MAX
 from .credibility import build_repository_credibility_dashboard
 from .extensibility import build_repository_extension_review
 from .sustainability import build_repository_output_sustainability_review
@@ -33,62 +33,32 @@ def build_repository_brutal_honesty_review(
         docs_root=docs_root,
         report_root=report_root,
     )
-    sample_review = _load_json_or_default(
-        report_root / "animal_sample_database_review.json", {}
+    extension_rows = {
+        row["dimension_key"]: row
+        for row in cast(list[dict[str, object]], extension["rows"])
+    }
+    credibility_rows = {
+        row["dimension_key"]: row
+        for row in cast(list[dict[str, object]], credibility["rows"])
+    }
+    checks = (
+        ("more_elegant", credibility_rows["architecture_clarity"]),
+        ("more_trustworthy", credibility_rows["extraction_completeness"]),
+        ("more_extensible", extension_rows["global_extensibility"]),
+        ("more_readable", credibility_rows["docs_usability"]),
+        (
+            "visible_publication_refusal",
+            extension_rows["scientific_misread_resistance"],
+        ),
     )
-    extension_rows = cast(list[dict[str, object]], extension["rows"])
     rows: list[dict[str, object]] = [
         {
-            "question_key": "more_elegant",
-            "score": 4,
-            "answer": "yes, because the repository now explains one product model and one generated-output policy instead of relying on accidental sprawl",
-            "evidence_anchors": [
-                "docs/report/repository_product_model.json",
-                "docs/report/repository_generated_output_policy.json",
-                "docs/report/repository_output_sustainability_review.json",
-            ],
-        },
-        {
-            "question_key": "more_trustworthy",
-            "score": 3,
-            "answer": "partly: the honesty surfaces are stronger, but animal extraction depth still materially lags the broader product story",
-            "evidence_anchors": [
-                "docs/report/repository_credibility_dashboard.json",
-                "docs/report/animal_sample_database_review.json",
-            ],
-        },
-        {
-            "question_key": "more_extensible",
-            "score": cast(int, extension_rows[0]["score"]),
-            "answer": "yes, because world, region, and country publication are now explicitly contract-driven",
-            "evidence_anchors": [
-                "docs/report/publication_country_onboarding_contract.json",
-                "docs/report/repository_extension_review.json",
-            ],
-        },
-        {
-            "question_key": "more_readable",
-            "score": 4
-            if credibility["overall_posture"] == "credible_but_still_recovery_bound"
-            else 3,
-            "answer": "yes, because the public mission and report portal now teach the product shape instead of assuming the reader already knows the file tree",
-            "evidence_anchors": [
-                "README.md",
-                "docs/report/index.md",
-                "docs/report/report_narrative_quality_review.json",
-            ],
-        },
-        {
-            "question_key": "only_more_impressive_looking",
-            "score": 1
-            if bool(sample_review.get("region_agnostic_contract_ready"))
-            else 2,
-            "answer": "no, but only because the repo now carries explicit refusal and credibility surfaces that stop the machinery from pretending it equals final readiness",
-            "evidence_anchors": [
-                "docs/report/repository_final_release_refusal.json",
-                "docs/report/repository_output_sustainability_review.json",
-            ],
-        },
+            "question_key": key,
+            "score": row["score"],
+            "answer": row["finding"],
+            "evidence_anchors": row["evidence_anchors"],
+        }
+        for key, row in checks
     ]
     average_score = round(sum(cast(int, row["score"]) for row in rows) / len(rows), 2)
     sustainability_rows = cast(list[dict[str, object]], sustainability["rows"])
@@ -100,6 +70,7 @@ def build_repository_brutal_honesty_review(
             else "still_too_easy_to_hide_behind_machinery"
         ),
         "average_score": average_score,
+        "score_policy": "Higher editorial scores describe better-supported questions. This average confers no publication decision.",
         "rows": rows,
         "governance_note": sustainability_rows[1]["finding"],
     }
@@ -111,6 +82,7 @@ def render_repository_brutal_honesty_review_markdown(payload: dict[str, object])
         "",
         f"- Overall posture: `{payload['overall_posture']}`",
         f"- Average score: `{payload['average_score']}` / `{SCORE_MAX}`",
+        f"- {payload.get('score_policy', 'This receipt predates the current evidence scoring policy.')}",
         f"- Governance note: {payload['governance_note']}",
         "",
         "| Question | Score | Answer |",

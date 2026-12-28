@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import cast
 
 from ..documentation import build_repository_docs_scope_validation
+from .evidence.geography import assess_geography
+from .evidence.records import EvidenceFiles
 from .refusal import build_repository_final_release_refusal
 
 
@@ -27,19 +29,20 @@ def build_repository_extension_review(
         report_root=report_root,
     )
     refusal_rows = cast(list[dict[str, object]], refusal.get("rows", []))
+    hold = cast(dict[str, object], refusal["publication_policy_hold"])
     refusal_contract_ready = (
-        refusal.get("schema_version") == "repository-final-release-refusal.v1"
+        hold.get("active") is True
+        and refusal.get("schema_version") == "repository-final-release-refusal.v1"
         and refusal.get("final_release_language_allowed") is False
         and {row.get("dimension_key") for row in refusal_rows}
         >= {"data_recovery", "sead_treatment", "geographic_extensibility"}
     )
+    geography = assess_geography(EvidenceFiles(report_root))
     rows: list[dict[str, object]] = [
         {
             "dimension_key": "global_extensibility",
-            "score": 4
-            if (report_root / "publication_country_onboarding_contract.json").exists()
-            else 2,
-            "finding": "adding Germany or another country is governed as roster, evidence, publication, documentation, and verification work instead of renderer surgery",
+            "score": 4 if geography.supported else 2,
+            "finding": geography.finding,
             "evidence_anchors": [
                 "docs/report/publication_country_onboarding_contract.json",
                 "docs/internal/pollenomics-dev/country-publication-onboarding.md",
@@ -57,7 +60,11 @@ def build_repository_extension_review(
         {
             "dimension_key": "scientific_misread_resistance",
             "score": 4 if refusal_contract_ready else 2,
-            "finding": "release-facing wording is now anchored to explicit refusal criteria instead of optimistic prose alone",
+            "finding": (
+                "The standing publication hold is visible alongside the required evidence dimensions."
+                if refusal_contract_ready
+                else "The assessed wording lacks an explicit publication hold or required evidence dimensions."
+            ),
             "evidence_anchors": [
                 "docs/report/repository_final_release_refusal.json",
                 "docs/report/repository_claim_audit.json",

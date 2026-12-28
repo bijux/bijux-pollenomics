@@ -22,7 +22,7 @@ __all__ = ["ReleaseReadinessReport", "build_release_readiness_report"]
 
 @dataclass(frozen=True)
 class ReleaseReadinessReport:
-    """Medium-weight cross-surface gate for scientific and publication readiness."""
+    """A component check and synthetic artifact-contract smoke diagnostic."""
 
     schema_version: str
     species_latin_name: str
@@ -37,6 +37,8 @@ class ReleaseReadinessReport:
     def as_dict(self) -> dict[str, object]:
         return {
             "schema_version": self.schema_version,
+            "assessment_scope": "component_checks_and_artifact_contract_smoke",
+            "publication_evidence_status": "unassessed",
             "species_latin_name": self.species_latin_name,
             "source_identity_ok": self.source_identity_ok,
             "curation_integrity_ok": self.curation_integrity_ok,
@@ -49,7 +51,7 @@ class ReleaseReadinessReport:
 
 
 def build_release_readiness_report(species_name: str) -> ReleaseReadinessReport:
-    """Build one medium-weight readiness gate across archive, runtime, and publication surfaces."""
+    """Check source components and smoke-test the empty atlas and ranking contracts."""
     manifest = build_species_manifest(species_name)
     dataset_review = build_species_dataset_review(species_name)
     integrity = build_archive_integrity_report(species_name=species_name)
@@ -89,7 +91,7 @@ def build_release_readiness_report(species_name: str) -> ReleaseReadinessReport:
 def _source_identity_ok(species_name: str) -> bool:
     if species_name == "Homo sapiens":
         runtime_manifest = build_species_runtime_manifest("Homo sapiens", version="v66")
-        return all(
+        return bool(runtime_manifest.source_bundles) and all(
             bundle.source_family == "AADR"
             and bundle.release_manifest_path.endswith("release_manifest.json")
             for bundle in runtime_manifest.source_bundles

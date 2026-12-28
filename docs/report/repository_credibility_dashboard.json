@@ -1,15 +1,43 @@
 {
   "schema_version": "repository-credibility-dashboard.v1",
   "overall_posture": "credible_but_still_recovery_bound",
-  "average_score": 3.75,
+  "score_policy": "Editorial indicators use a fixed roster. Four indicates supported evidence, two indicates a reviewed refusal or limitation, and zero indicates unavailable or invalid evidence. The average is descriptive and conveys no publication approval.",
+  "average_score": 3.25,
+  "report_evidence_sha256": {
+    "animal_sample_chronology_review.json": "ef276713fc1c70caab66e4281ebc1f62409a7b48706bd1785c67150d516bdede",
+    "animal_sample_database_review.json": "2ccfbe1b1c17555e341378d3b4582d14e9447145f2a5f5da20a4544e3f80a610",
+    "animal_temporal_comparison_review.json": "664d0b5b67d60cfa83d8548711f6a4fbd11f345578214b6bb74a78000be8c625",
+    "publication_country_onboarding_contract.json": "baf80c60a7fb25a499c860349d4182a7885b62678dc30ea90adac8c62b70b3ce",
+    "publication_geography_registry.json": "02b20f2e6e11b5d9cde28075d8687a7d997a0ef690f116ab1f2a14b217a6e7f2",
+    "publication_geography_subset_validation.json": "57140e5085bb565ff2f1f43398164088eafd5b02db4fc03a4a6c0ca2e4e9c112",
+    "regions/europe-plus/europe-plus_bundle.json": "442cdf5466967a13ef04025088c4b9a0853ea2ca55699b2900bcfb41be1df1f4",
+    "regions/europe-plus/europe-plus_map.atlas-evidence-tools.19778c51517063e7.js": "19778c51517063e705ecec0e8497c4268b42ec77f5a5b16222bd2eaa5c643035",
+    "regions/europe-plus/europe-plus_map.atlas-index-transport.debbabe66a2595fc.js": "debbabe66a2595fcded8870394aacd74b90547a768869f2943080dcc40b49b27",
+    "regions/europe-plus/europe-plus_map.atlas-runtime.dadb878bc50bbc62.js": "dadb878bc50bbc6295a542f16f2792c9acc2c88db6e9823832361f919cfcce93",
+    "regions/europe-plus/europe-plus_map.html": "f68427e50c4f7812546f7385c7ea4b72cae7c9893b9c395b4a42a7b6237e73bc",
+    "regions/europe-plus/europe-plus_map_assets.json": "387edea8f7b4987c6ecf4e94e1f61f01e189acd249ebd876e44b412e243f00a9",
+    "regions/europe-plus/europe-plus_summary.json": "493634c266a23ad0431e0f62f39315d26ee2f3f3c277342790348e8afe3630ff",
+    "regions/nordic/nordic_bundle.json": "fb16398c7cf9929cddc43fd723052e77073cca2ff74df86908313806236b4abe",
+    "regions/nordic/nordic_map.html": "cbc86c7c069eafe963f347aafbb0f196f823b10dbdffa6696ff3c08cb77ad89d",
+    "regions/nordic/nordic_map_assets.json": "925faff2988d8e0fb8f8e297dbe3b2ff4b9a258062ec1bc71158d46bc965e542",
+    "regions/nordic/nordic_summary.json": "ff7366dd66f25f04351910939d98df024c13f6cbc2e9466bfa44f5868ad23034",
+    "report_narrative_quality_review.json": "b5ed53c5c85c12deaeb1cb157e1b1e6bfd697f07d1e71d1b8672a6f460c3b8b5",
+    "world/world_bundle.json": "bc948839e059f1ab31a601d07d6e766a91a07b37a9488470f2740c1af33be5cb",
+    "world/world_map.atlas-evidence-tools.19778c51517063e7.js": "19778c51517063e705ecec0e8497c4268b42ec77f5a5b16222bd2eaa5c643035",
+    "world/world_map.atlas-index-transport.debbabe66a2595fc.js": "debbabe66a2595fcded8870394aacd74b90547a768869f2943080dcc40b49b27",
+    "world/world_map.atlas-runtime.b3cec3d1b8eb49c3.js": "b3cec3d1b8eb49c3b17df8eefb1fc02a469eeb9bf57bcc9e84e2f4c2d682628d",
+    "world/world_map.html": "aa1e7e6aef66ab3988fab1fea6704bae4fa9628b4aecb7394fa7e8d9666bb3b2",
+    "world/world_map_assets.json": "daef429f9d4e93e57df1e02092c8e82d4e06e1021ba8139f1269901181058737",
+    "world/world_summary.json": "b4a4fc0b25b96866d7abe982680b00f11d0cca5b5f9a72fb754b7ceee6e5a36b"
+  },
   "rows": [
     {
       "dimension_key": "architecture_clarity",
       "display_name": "Architecture clarity",
       "score": 4,
-      "finding": "repository architecture and product-model surfaces now name the world-to-country publication model directly",
+      "evidence_status": "supported",
+      "finding": "The publication scope contract describes lineage, responsibilities, and release gates.",
       "evidence_anchors": [
-        "docs/report/repository_product_model.json",
         "docs/public/pollenomics/foundation/publication-scope-model.md"
       ]
     },
@@ -17,19 +45,19 @@
       "dimension_key": "naming_quality",
       "display_name": "Naming quality",
       "score": 4,
-      "finding": "root landings now use the governed world, region, and country publication vocabulary",
+      "evidence_status": "supported",
+      "finding": "No legacy publication path was found on the root landing.",
       "evidence_anchors": [
-        "README.md",
-        "docs/report/index.md"
+        "README.md"
       ]
     },
     {
       "dimension_key": "source_family_coverage",
       "display_name": "Source-family coverage",
       "score": 4,
-      "finding": "22 directly explainable source-family pages keep the repository broader than one aDNA recovery story",
+      "evidence_status": "supported",
+      "finding": "6 of 6 required source-family explainers passed their content checks.",
       "evidence_anchors": [
-        "docs/report/repository_source_family_matrix.json",
         "docs/report/repository_source_explainer_audit.json"
       ]
     },
@@ -37,48 +65,53 @@
       "dimension_key": "extraction_completeness",
       "display_name": "Extraction completeness",
       "score": 2,
-      "finding": "animal sample extraction remains the weakest credibility dimension and still blocks stronger release language",
+      "evidence_status": "refused",
+      "finding": "The animal extraction review still refuses the region-agnostic contract.",
       "evidence_anchors": [
-        "docs/report/animal_sample_database_review.json",
-        "docs/report/animal_intake_recovery_review.json"
+        "docs/report/animal_sample_database_review.json"
       ]
     },
     {
       "dimension_key": "chronology_integrity",
       "display_name": "Chronology integrity",
       "score": 4,
-      "finding": "chronology now has explicit provenance and cross-family comparison surfaces instead of living only in downstream date fields",
+      "evidence_status": "supported",
+      "finding": "The chronology and temporal reviews reconcile and report no publication guard findings.",
       "evidence_anchors": [
-        "docs/report/animal_sample_chronology_review.json",
-        "docs/report/animal_temporal_comparison_review.json"
+        "docs/report/animal_temporal_comparison_review.json",
+        "docs/report/animal_sample_chronology_review.json"
       ]
     },
     {
       "dimension_key": "geographic_extensibility",
       "display_name": "Geographic extensibility",
       "score": 4,
-      "finding": "world, Europe-plus, Nordic, and country publication now share one lineage plus one onboarding contract",
+      "evidence_status": "supported",
+      "finding": "The country onboarding roster and subset review agree with the geography registry.",
       "evidence_anchors": [
         "docs/report/publication_geography_registry.json",
-        "docs/report/publication_country_onboarding_contract.json"
+        "docs/report/publication_country_onboarding_contract.json",
+        "docs/report/publication_geography_subset_validation.json"
       ]
     },
     {
       "dimension_key": "map_coherence",
       "display_name": "Map coherence",
-      "score": 4,
-      "finding": "world, Europe-plus, and Nordic maps now exist as sibling scopes instead of one Nordic-first artifact with broad afterthoughts",
+      "score": 0,
+      "evidence_status": "invalid",
+      "finding": "The nordic map failed validation (static atlas nodes:6 node chronology selection differs).",
       "evidence_anchors": [
-        "docs/report/world/world_map.html",
-        "docs/report/regions/europe-plus/europe-plus_map.html",
-        "docs/report/regions/nordic/nordic_map.html"
+        "docs/report/world/world_bundle.json",
+        "docs/report/regions/europe-plus/europe-plus_bundle.json",
+        "docs/report/regions/nordic/nordic_bundle.json"
       ]
     },
     {
       "dimension_key": "docs_usability",
       "display_name": "Docs usability",
       "score": 4,
-      "finding": "handbook breadth holds and the report tree no longer carries link-farm pages at the root",
+      "evidence_status": "supported",
+      "finding": "Live handbook coverage and the reviewed page postures support this assessment.",
       "evidence_anchors": [
         "docs/report/report_narrative_quality_review.json",
         "docs/report/repository_docs_scope_validation.json"

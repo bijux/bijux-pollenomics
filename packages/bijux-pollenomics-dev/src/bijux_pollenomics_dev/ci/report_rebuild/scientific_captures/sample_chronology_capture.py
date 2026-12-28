@@ -54,6 +54,10 @@ from .source_roles.propagation_qualification import (
     PROPAGATION_QUALIFICATION_SOURCE,
     validated_propagation_qualification_source,
 )
+from .source_roles.release_diagnostics import (
+    ATLAS_RELEASE_DIAGNOSTIC_SOURCES,
+    validated_release_diagnostic_source,
+)
 from .source_roles.sample_age_context import (
     SAMPLE_AGE_CONTEXT_SOURCES,
     validated_sample_age_context_source,
@@ -484,6 +488,14 @@ def _validate_current_source(
                         source_buffer,
                     ).get("classification")
                     == "atlas_evidence_selection_extension"
+                )
+                or (
+                    source_buffer is not None
+                    and name in ATLAS_RELEASE_DIAGNOSTIC_SOURCES
+                    and validated_release_diagnostic_source(
+                        repository, name, logical, source_buffer
+                    ).get("classification")
+                    == "release_diagnostic_historical_transport"
                 )
                 or (
                     source_buffer is not None

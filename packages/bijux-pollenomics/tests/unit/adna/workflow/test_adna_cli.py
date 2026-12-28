@@ -194,6 +194,28 @@ class AdnaCliUnitTests(unittest.TestCase):
         self.assertTrue(payload["atlas_bundle_contract_ok"])
         self.assertTrue(payload["ranking_provenance_ok"])
 
+    def test_adna_readiness_reports_failed_checks_as_diagnostic_failure(self) -> None:
+        for as_json in (False, True):
+            with (
+                self.subTest(as_json=as_json),
+                patch("sys.stdout", io.StringIO()) as stdout,
+            ):
+                exit_code = run_adna_release_readiness(
+                    type("Args", (), {"json": as_json, "species": "Bos taurus"})()
+                )
+                self.assertEqual(exit_code, 1)
+                if as_json:
+                    payload = json.loads(stdout.getvalue())
+                    self.assertFalse(payload["overall_ok"])
+                    self.assertEqual(
+                        payload["publication_evidence_status"], "unassessed"
+                    )
+                else:
+                    self.assertIn(
+                        "publication_evidence_status=unassessed", stdout.getvalue()
+                    )
+                    self.assertIn("overall_ok=false", stdout.getvalue())
+
     def test_adna_release_bar_json_output_exposes_platform_posture(self) -> None:
         stdout = io.StringIO()
         with patch("sys.stdout", stdout):

@@ -129,6 +129,11 @@ from .source_roles.reference_vector_precision import (
     REFERENCE_VECTOR_PRECISION_SOURCES,
     validated_reference_vector_precision_source,
 )
+from .source_roles.release_diagnostics import (
+    RELEASE_DIAGNOSTIC_CAPSULES,
+    RELEASE_DIAGNOSTIC_SOURCES,
+    validated_release_diagnostic_source,
+)
 from .source_roles.replay_acceptance import SOURCES as REPLAY_ACCEPTANCE_SOURCES
 from .source_roles.replay_acceptance import validated_replay_acceptance
 from .source_roles.sample_age_context import (
@@ -721,6 +726,13 @@ def validated_current_scientific_source(
     if name in PUBLIC_IMPORT_FACADE_SOURCES:
         return validated_import_facade_source(
             repository, historical, logical, source_buffer
+        )
+    if (
+        name in RELEASE_DIAGNOSTIC_SOURCES
+        and source_buffer.prefix in RELEASE_DIAGNOSTIC_CAPSULES
+    ):
+        return validated_release_diagnostic_source(
+            repository, name, logical, source_buffer
         )
     if name in SAMPLE_AGE_CONTEXT_SOURCES:
         return validated_sample_age_context_source(

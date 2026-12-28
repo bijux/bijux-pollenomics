@@ -2,43 +2,83 @@
   "schema_version": "repository-final-release-refusal.v1",
   "final_release_language_allowed": false,
   "overall_posture": "final_release_language_refused",
-  "blocking_dimension_count": 2,
+  "publication_policy_hold": {
+    "active": true,
+    "reason": "Final-release wording requires a separately reviewed publication decision.",
+    "required_review": "Approve the exact claim and release revision against the current scoped evidence, remaining refusals, and accountable publication policy."
+  },
+  "blocking_dimension_count": 3,
   "blocking_dimensions": [
     "data_recovery",
+    "map_scope",
     "sead_treatment"
   ],
+  "report_evidence_sha256": {
+    "animal_sample_chronology_review.json": "ef276713fc1c70caab66e4281ebc1f62409a7b48706bd1785c67150d516bdede",
+    "animal_sample_database_review.json": "2ccfbe1b1c17555e341378d3b4582d14e9447145f2a5f5da20a4544e3f80a610",
+    "animal_temporal_comparison_review.json": "664d0b5b67d60cfa83d8548711f6a4fbd11f345578214b6bb74a78000be8c625",
+    "publication_country_onboarding_contract.json": "baf80c60a7fb25a499c860349d4182a7885b62678dc30ea90adac8c62b70b3ce",
+    "publication_geography_registry.json": "02b20f2e6e11b5d9cde28075d8687a7d997a0ef690f116ab1f2a14b217a6e7f2",
+    "publication_geography_subset_validation.json": "57140e5085bb565ff2f1f43398164088eafd5b02db4fc03a4a6c0ca2e4e9c112",
+    "regions/europe-plus/europe-plus_bundle.json": "442cdf5466967a13ef04025088c4b9a0853ea2ca55699b2900bcfb41be1df1f4",
+    "regions/europe-plus/europe-plus_map.atlas-evidence-tools.19778c51517063e7.js": "19778c51517063e705ecec0e8497c4268b42ec77f5a5b16222bd2eaa5c643035",
+    "regions/europe-plus/europe-plus_map.atlas-index-transport.debbabe66a2595fc.js": "debbabe66a2595fcded8870394aacd74b90547a768869f2943080dcc40b49b27",
+    "regions/europe-plus/europe-plus_map.atlas-runtime.dadb878bc50bbc62.js": "dadb878bc50bbc6295a542f16f2792c9acc2c88db6e9823832361f919cfcce93",
+    "regions/europe-plus/europe-plus_map.html": "f68427e50c4f7812546f7385c7ea4b72cae7c9893b9c395b4a42a7b6237e73bc",
+    "regions/europe-plus/europe-plus_map_assets.json": "387edea8f7b4987c6ecf4e94e1f61f01e189acd249ebd876e44b412e243f00a9",
+    "regions/europe-plus/europe-plus_summary.json": "493634c266a23ad0431e0f62f39315d26ee2f3f3c277342790348e8afe3630ff",
+    "regions/nordic/nordic_bundle.json": "fb16398c7cf9929cddc43fd723052e77073cca2ff74df86908313806236b4abe",
+    "regions/nordic/nordic_map.html": "cbc86c7c069eafe963f347aafbb0f196f823b10dbdffa6696ff3c08cb77ad89d",
+    "regions/nordic/nordic_map_assets.json": "925faff2988d8e0fb8f8e297dbe3b2ff4b9a258062ec1bc71158d46bc965e542",
+    "regions/nordic/nordic_summary.json": "ff7366dd66f25f04351910939d98df024c13f6cbc2e9466bfa44f5868ad23034",
+    "report_narrative_quality_review.json": "b5ed53c5c85c12deaeb1cb157e1b1e6bfd697f07d1e71d1b8672a6f460c3b8b5",
+    "repository_sead_legibility_review.json": "5f90df63fd617c6f8be2156338070c3dd5632f45f0e4498e6e39973406f4d073",
+    "world/world_bundle.json": "bc948839e059f1ab31a601d07d6e766a91a07b37a9488470f2740c1af33be5cb",
+    "world/world_map.atlas-evidence-tools.19778c51517063e7.js": "19778c51517063e705ecec0e8497c4268b42ec77f5a5b16222bd2eaa5c643035",
+    "world/world_map.atlas-index-transport.debbabe66a2595fc.js": "debbabe66a2595fcded8870394aacd74b90547a768869f2943080dcc40b49b27",
+    "world/world_map.atlas-runtime.b3cec3d1b8eb49c3.js": "b3cec3d1b8eb49c3b17df8eefb1fc02a469eeb9bf57bcc9e84e2f4c2d682628d",
+    "world/world_map.html": "aa1e7e6aef66ab3988fab1fea6704bae4fa9628b4aecb7394fa7e8d9666bb3b2",
+    "world/world_map_assets.json": "daef429f9d4e93e57df1e02092c8e82d4e06e1021ba8139f1269901181058737",
+    "world/world_summary.json": "b4a4fc0b25b96866d7abe982680b00f11d0cca5b5f9a72fb754b7ceee6e5a36b"
+  },
+  "data_evidence_sha256": {
+    "sead/review/temporal_review.json": "32196020f7eb83c400e1c801f3023383fcefabcae6add392d8955e7e766e9247"
+  },
   "rows": [
     {
       "dimension_key": "architecture",
       "ready_for_final_release_language": true,
-      "finding": "the repository now has explicit architecture and product-model surfaces",
+      "evidence_status": "supported",
+      "finding": "The publication scope contract describes lineage, responsibilities, and release gates.",
       "evidence_anchors": [
-        "docs/report/repository_product_model.json",
         "docs/public/pollenomics/foundation/publication-scope-model.md"
       ]
     },
     {
       "dimension_key": "data_recovery",
       "ready_for_final_release_language": false,
-      "finding": "animal data recovery is still not region-agnostic enough for final release wording",
+      "evidence_status": "refused",
+      "finding": "The animal extraction review still refuses the region-agnostic contract.",
       "evidence_anchors": [
-        "docs/report/animal_sample_database_review.json",
-        "docs/report/animal_intake_recovery_review.json"
+        "docs/report/animal_sample_database_review.json"
       ]
     },
     {
       "dimension_key": "map_scope",
-      "ready_for_final_release_language": true,
-      "finding": "world, Europe-plus, and Nordic scope surfaces are present and governed as one lineage",
+      "ready_for_final_release_language": false,
+      "evidence_status": "invalid",
+      "finding": "The nordic map failed validation (static atlas nodes:6 node chronology selection differs).",
       "evidence_anchors": [
-        "docs/report/publication_geography_registry.json",
-        "docs/report/publication_geography_subset_validation.json"
+        "docs/report/world/world_bundle.json",
+        "docs/report/regions/europe-plus/europe-plus_bundle.json",
+        "docs/report/regions/nordic/nordic_bundle.json"
       ]
     },
     {
       "dimension_key": "temporal_semantics",
       "ready_for_final_release_language": true,
-      "finding": "temporal semantics are governed and published across sample and contextual families",
+      "evidence_status": "supported",
+      "finding": "The chronology and temporal reviews reconcile and report no publication guard findings.",
       "evidence_anchors": [
         "docs/report/animal_temporal_comparison_review.json",
         "docs/report/animal_sample_chronology_review.json"
@@ -47,16 +87,18 @@
     {
       "dimension_key": "sead_treatment",
       "ready_for_final_release_language": false,
-      "finding": "SEAD still carries unresolved comparability posture and therefore blocks final release language",
+      "evidence_status": "refused",
+      "finding": "1217 of 2069 SEAD review rows have unresolved comparability.",
       "evidence_anchors": [
-        "docs/report/repository_sead_legibility_review.json",
-        "docs/public/pollenomics-data/sources/sead.md"
+        "data/sead/review/temporal_review.json",
+        "docs/report/repository_sead_legibility_review.json"
       ]
     },
     {
       "dimension_key": "docs_clarity",
       "ready_for_final_release_language": true,
-      "finding": "docs breadth holds and the report tree now routes readers through explanation-first pages",
+      "evidence_status": "supported",
+      "finding": "Live handbook coverage and the reviewed page postures support this assessment.",
       "evidence_anchors": [
         "docs/report/repository_docs_scope_validation.json",
         "docs/report/report_narrative_quality_review.json"
@@ -65,10 +107,12 @@
     {
       "dimension_key": "geographic_extensibility",
       "ready_for_final_release_language": true,
-      "finding": "country publication onboarding is a governed contract instead of tribal knowledge",
+      "evidence_status": "supported",
+      "finding": "The country onboarding roster and subset review agree with the geography registry.",
       "evidence_anchors": [
         "docs/report/publication_country_onboarding_contract.json",
-        "docs/internal/pollenomics-dev/country-publication-onboarding.md"
+        "docs/report/publication_geography_registry.json",
+        "docs/report/publication_geography_subset_validation.json"
       ]
     }
   ]

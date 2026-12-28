@@ -198,11 +198,13 @@ def run_adna_runtime_manifest(args: argparse.Namespace) -> int:
 
 
 def run_adna_release_readiness(args: argparse.Namespace) -> int:
-    """Print the medium-weight release readiness gate for one species."""
+    """Report species checks and the status of their artifact-contract smoke tests."""
     report = build_release_readiness_report(args.species)
     if args.json:
         print(json.dumps(report.as_dict(), indent=2, sort_keys=True))
-        return 0
+        return 0 if report.overall_ok else 1
+    print("assessment_scope=component_checks_and_artifact_contract_smoke")
+    print("publication_evidence_status=unassessed")
     print(f"species={report.species_latin_name}")
     print(f"source_identity_ok={str(report.source_identity_ok).lower()}")
     print(f"curation_integrity_ok={str(report.curation_integrity_ok).lower()}")
@@ -214,7 +216,7 @@ def run_adna_release_readiness(args: argparse.Namespace) -> int:
     print(f"overall_ok={str(report.overall_ok).lower()}")
     if report.findings:
         print("findings=" + ", ".join(report.findings))
-    return 0
+    return 0 if report.overall_ok else 1
 
 
 def run_adna_release_bar(args: argparse.Namespace) -> int:

@@ -5,7 +5,7 @@
     {
       "dimension_key": "global_extensibility",
       "score": 4,
-      "finding": "adding Germany or another country is governed as roster, evidence, publication, documentation, and verification work instead of renderer surgery",
+      "finding": "The country onboarding roster and subset review agree with the geography registry.",
       "evidence_anchors": [
         "docs/report/publication_country_onboarding_contract.json",
         "docs/internal/pollenomics-dev/country-publication-onboarding.md"
@@ -23,7 +23,7 @@
     {
       "dimension_key": "scientific_misread_resistance",
       "score": 4,
-      "finding": "release-facing wording is now anchored to explicit refusal criteria instead of optimistic prose alone",
+      "finding": "The standing publication hold is visible alongside the required evidence dimensions.",
       "evidence_anchors": [
         "docs/report/repository_final_release_refusal.json",
         "docs/report/repository_claim_audit.json"

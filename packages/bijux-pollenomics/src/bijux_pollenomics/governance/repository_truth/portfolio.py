@@ -243,27 +243,25 @@ def build_repository_claim_audit(
             (
                 str(sample_database_review.get("public_posture", "")).strip()
                 == "partial_sample_owned_animal_evidence_surface"
-                and not bool(
-                    sample_database_review.get("region_agnostic_contract_ready")
-                )
+                and sample_database_review.get("region_agnostic_contract_ready")
+                is False
             ),
             "The public animal sample review keeps the stronger Nordic sample-owned view separate from any broader region-agnostic readiness claim.",
             []
             if (
                 str(sample_database_review.get("public_posture", "")).strip()
                 == "partial_sample_owned_animal_evidence_surface"
-                and not bool(
-                    sample_database_review.get("region_agnostic_contract_ready")
-                )
+                and sample_database_review.get("region_agnostic_contract_ready")
+                is False
             )
             else ["animal_sample_database_review_overclaims_current_depth"],
         ),
         _claim_check(
             "animal_release_gate_blocks_strongest_claim",
-            not bool(release_gate.get("reference_grade_claim_allowed")),
+            release_gate.get("reference_grade_claim_allowed") is False,
             "The current release gate still freezes the strongest public claim.",
             []
-            if not bool(release_gate.get("reference_grade_claim_allowed"))
+            if release_gate.get("reference_grade_claim_allowed") is False
             else ["strongest_claim_not_frozen"],
         ),
         _claim_check(
