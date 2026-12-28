@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2407](https://github.com/bijux/bijux-pollenomics/pull/2407) — Compare Swedish prediction scales within each epoch
+
+- Compare current Swedish point and interval predictions on the same training-pair scale and 12 matched site-bins under [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388).
+- Preserve and independently verify the archived point and interval score epochs and their original configuration discrepancy.
+- Validate score and spatial support against the producer before exporting the current comparison.
+
 ### [#2406](https://github.com/bijux/bijux-pollenomics/pull/2406) — Verify Swedish figure lineage
 
 - Link selected Swedish figure marks and refusals to verified publisher cells and authorized native samples under [#2165](https://github.com/bijux/bijux-pollenomics/issues/2165).
