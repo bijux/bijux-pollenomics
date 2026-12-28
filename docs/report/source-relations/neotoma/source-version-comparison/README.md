@@ -75,3 +75,77 @@ including zero, so consumers that require an exact field set need to allow the
 additional field. Current-source null wrappers remain outside this comparator's
 admitted profile. The checker validates reported-ID partitions, not the meaning
 or source custody of unresolved rows.
+
+## Storasjö source provenance
+
+The Storasjö review compares European Pollen Database datasets 54004 and 54005
+at Neotoma site 28874 and collection unit 39243. On 20 December 2026 the live
+download and chronology routes succeeded with empty lists for both datasets.
+The provider-frozen route returned one record for each dataset. The private
+account identifies all six responses by route, time, and recorded header and
+body identities. The independently dated responses do not establish a common
+provider snapshot. The empty results leave current access, provider
+replacement and the reason for nonavailability unresolved.
+
+The Swedish source register retains **154 native samples** from these two
+datasets. The provider-frozen records and the historical holdout pair the
+same 77 reported depth labels and analysis-unit IDs, with distinct sample IDs
+on both sides. Each of these label pairs has equal represented age arrays and
+datum multisets in the frozen records. The chronology records both report ID
+38424, with 42 control occurrences and 21 distinct control IDs apiece.
+A repeated control occurrence is retained. The represented chronology
+metadata and control multisets agree. The physical sample identity, full
+chronology equivalence and independent-core status remain unresolved.
+
+The [historical holdout](../../../regions/nordic/swedish-neotoma-holdout/README.md)
+retains its one selected 77-sample response from dataset 54004. [Schild et al.
+(2025), Supplement S1](https://essd.copernicus.org/articles/17/2007/2025/essd-17-2007-2025-supplement.pdf)
+lists 54004 as event STORA. This is a publication inventory and supplies no
+replacement decision or independent vegetation validation. The paired
+[repeat-dataset review](../swedish-repeat-datasets/README.md) retains five
+candidate splice controls with exact sample owners and reported centimetre
+depths. Physical core mapping, offsets and hiatus evidence remain unresolved
+for these controls. The national independent-record denominator stays with
+that review.
+
+The archived DataCite records separately identify dataset 54004
+([2022 DOI](https://doi.org/10.21233/39XJ-8455), [2025 DOI](https://doi.org/10.21233/M6HP-EF52))
+and dataset 54005
+([2022 DOI](https://doi.org/10.21233/SZVG-S812), [2025 DOI](https://doi.org/10.21233/4S4M-ZY81)).
+Each record declares version 1.0 and CC BY 4.0. The 2025 records also display
+the Local Contexts Open to Collaboration notice. None of these four records
+states a version or obsoletion relation. The archived DOI bodies have no
+individual HTTP capture timestamps. A separate DataCite readback on 28
+December 2026 at 12:21:30 UTC returned all four bodies byte-for-byte and
+retains its own response dates. That readback concerns registry metadata.
+The April 2026 historical archive manifest identifies both datasets and
+the scope of the earlier private repeat-dataset review. Its generation date
+does not establish the original HTTP acquisition. Provider-frozen payload
+editions and any further data use remain separate decisions.
+
+### Reproduce the private account
+
+Set `RESPONSES` to the reviewed six endpoint bodies and their matching header
+files, `LICENCE_ROOT` to the directory with the four reviewed DataCite responses,
+`REPEAT_REVIEW` to the identified repeat-dataset review's
+`source-comparison.json`, and `REGISTRY_READBACK` to the 28 December DataCite
+receipt directory containing the four bodies and headers. Run the producer
+and reader from a complete checkout with its locked developer environment:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.neotoma.storasjo_provenance.delivery publish \
+  --repository . --output artifacts/storasjo-source-provenance \
+  --responses "$RESPONSES" --licence-root "$LICENCE_ROOT" --repeat-review "$REPEAT_REVIEW" \
+  --registry-readback "$REGISTRY_READBACK"
+python -m bijux_pollenomics_dev.source_completion.neotoma.storasjo_provenance.delivery verify \
+  --repository . --output artifacts/storasjo-source-provenance \
+  --responses "$RESPONSES" --licence-root "$LICENCE_ROOT" --repeat-review "$REPEAT_REVIEW" \
+  --registry-readback "$REGISTRY_READBACK"
+```
+
+The output directory must be absent before publishing. The reader replays the
+exact source projection and refuses changed input bytes or a changed account.
+A changed edition requires reopening the repeat decision before reusing the
+historical selection. The owner-only output records source-level identities,
+access and comparison results for review. Raw endpoint bodies, observations
+and age values stay in their retained source custody.
