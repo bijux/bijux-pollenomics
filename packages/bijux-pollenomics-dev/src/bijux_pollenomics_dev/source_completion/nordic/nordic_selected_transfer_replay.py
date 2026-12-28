@@ -23,7 +23,7 @@ CURRENT_SOURCE_SHA = "0c5bb86a1ede6602a6fdadabd9acb41473ae4ae3d93bf6c4c338780349
 CURRENT_COMPANION_SHA256 = {
     "nordic/transfer_decisions.py": "7f5016f748ffff250deca8a9f7f52c3160e8dcf03480de151975fa91f20d4e51",
     "nordic/transfer_folds.py": "72ebfa1f080e0589bb4d3359078223b50f36e4194222e90986e42aeff5676e5f",
-    "nordic/transfer_inputs.py": "a3089c119d61ca5c2cc413929e6290ec40a28cc3e61fff21f69bc5141e523b4a",
+    "nordic/transfer_inputs.py": "8f13552efa1370f195631bac4829a0f1708194a3d1f5ff9125ce5825dfb35aa7",
     "nordic_direct_pollen.py": "eeab9d11563bf689060ae9f3d2668c0b2b2befa43da34b76f1b3ee4a1ba59891",
     "nordic_pollen_development.py": "b6eea0761a3fec377886c58c3813df9840b9cfbfd1a7d2d093f72461e1de9235",
 }

@@ -9,15 +9,22 @@ from functools import cached_property
 from hashlib import sha256
 from io import StringIO
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.spatial import SiteCoordinate
 from bijux_pollenomics.core.filesystem import read_regular_file
 
+from ..nordic_direct_pollen import (
+    RELATIONAL_BUILD,
+    SOURCE_SNAPSHOT,
+    SWEDISH_DATASETS,
+    _site_coordinate,
+)
 from .nordic_selected_transfer_replay import (
     HISTORICAL_MANIFEST_SHA,
     HISTORICAL_PREPARED,
+    RELATIONAL,
 )
 from .prediction_scope import METHODS
 
@@ -223,6 +230,80 @@ class TransferInputs:
         }
 
 
+def _native_sites(
+    repository: Path, prepared: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    pins = prepared.get("relational_file_sha256")
+    if not isinstance(pins, dict):
+        raise ValueError("Nordic preparation lacks native geometry source pins")
+    relational = repository / RELATIONAL
+    manifest = document(
+        read_pinned(relational / "manifest.json", pins.get("manifest.json"))
+    )
+    if (
+        manifest.get("source_snapshot_id") != SOURCE_SNAPSHOT
+        or manifest.get("build_id") != RELATIONAL_BUILD
+    ):
+        raise ValueError("Nordic native geometry source edition differs")
+    surface = manifest["surfaces"]["sites"]
+    rows = []
+    for part in surface["parts"]:
+        name, expected = part["path"], part["sha256"]
+        path = PurePosixPath(name)
+        if (
+            path.parent != PurePosixPath("surfaces/sites")
+            or path.suffix != ".json"
+            or pins.get(name) != expected
+        ):
+            raise ValueError("Nordic preparation has no matching native site part pin")
+        payload = document(read_pinned(relational / name, expected))
+        part_rows = payload["rows"]
+        if (
+            payload.get("surface") != "sites"
+            or payload.get("source_snapshot_id") != SOURCE_SNAPSHOT
+            or payload.get("build_id") != RELATIONAL_BUILD
+            or len(part_rows) != part["row_count"]
+        ):
+            raise ValueError("Nordic native site part changes its source or census")
+        rows.extend(part_rows)
+    if not rows or len(rows) != surface["row_count"]:
+        raise ValueError("Nordic native site census is incomplete")
+    return indexed(rows, "site_id")
+
+
+def _verify_native_geometry(
+    prepared: PreparedCountry, native_sites: dict[str, dict[str, Any]]
+) -> None:
+    bound_sites: set[str] = set()
+    for profile in (*prepared.targets.values(), *prepared.training.values()):
+        site_id = profile["site_id"]
+        if profile["country"] == "SE":
+            dataset = profile.get("dataset_id")
+            declaration = (
+                SWEDISH_DATASETS.get(dataset) if isinstance(dataset, str) else None
+            )
+            if (
+                declaration is None
+                or site_id != declaration["site_id"]
+                or profile["group_id"] != f"neotoma-site:{site_id}"
+                or profile["record_id"] != f"neotoma-dataset:{dataset}"
+            ):
+                raise ValueError("Nordic Swedish contributor native identity differs")
+            site_id = f"neotoma:site:{site_id}"
+        source = native_sites.get(site_id)
+        if (
+            source is None
+            or site_id in bound_sites
+            or source["country_code"] != profile["country"]
+            or _site_coordinate(source["source_payload"]["geography"])
+            != coordinate(profile["coordinate"])
+        ):
+            raise ValueError(
+                "Nordic prepared coordinates differ from native site geometry"
+            )
+        bound_sites.add(site_id)
+
+
 def admit_inputs(
     repository: Path, inputs: Path, countries: tuple[str, ...]
 ) -> TransferInputs:
@@ -239,7 +320,11 @@ def admit_inputs(
         (DIRECT / "manifest.json").as_posix(): digest(published_body),
         "input-manifest.json": digest(prepared_body),
     }
-    if digest(published_body) == HISTORICAL_MANIFEST_SHA:
+    native_sites = None
+    if (
+        manifest_digests[(DIRECT / "manifest.json").as_posix()]
+        == HISTORICAL_MANIFEST_SHA
+    ):
         pins = HISTORICAL_PREPARED
         if digest(prepared_body) != pins["input-manifest.json"]:
             raise ValueError("Nordic historical preparation identity changed")
@@ -249,6 +334,7 @@ def admit_inputs(
             for name, pin in prepared.get("prepared_file_sha256", {}).items()
             if name.startswith("inputs/")
         }
+        native_sites = _native_sites(repository, prepared)
     cohort_body = read_pinned(
         repository / DIRECT / "cohort.csv", published["cohort_sha256"]
     )
@@ -301,5 +387,7 @@ def admit_inputs(
             fixed,
         )
         _admit_fixed_geometry(country, fold)
+        if native_sites is not None:
+            _verify_native_geometry(fold, native_sites)
         admitted[country] = fold
     return TransferInputs(published, prepared, manifest_digests, admitted)

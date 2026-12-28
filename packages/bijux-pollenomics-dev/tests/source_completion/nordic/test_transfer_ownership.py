@@ -62,6 +62,13 @@ def sources(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, Path]
         copies[development / "prepared/inputs" / name] = inputs / "inputs" / name
         name = f"predictions-{code}.json"
         copies[ROOT / TRANSFER / name] = frozen / name
+    relational = ROOT / replay.RELATIONAL
+    relational_manifest = document((relational / "manifest.json").read_bytes())
+    for name in (
+        "manifest.json",
+        *(part["path"] for part in relational_manifest["surfaces"]["sites"]["parts"]),
+    ):
+        copies[relational / name] = repository / replay.RELATIONAL / name
     for source, destination in copies.items():
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
@@ -167,12 +174,20 @@ def test_prepared_transfer_inputs_validate_coordinate_and_multiplicity(
 
 
 @pytest.mark.parametrize(
-    "control", ["unchanged", "foreign-coordinate", "missing-method"]
+    "control",
+    [
+        "unchanged",
+        "foreign-coordinate",
+        "coordinated-coordinate",
+        "foreign-donor-coordinate",
+        "missing-method",
+    ],
 )
 def test_predict_admits_the_fixed_geometry_before_fitting(
     sources: tuple[Path, Path, Path],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    outcomes: dict[str, dict[str, Any]],
     control: str,
 ) -> None:
     source_repository, source_inputs, source_frozen = sources
@@ -183,11 +198,26 @@ def test_predict_admits_the_fixed_geometry_before_fitting(
     prepared = document(prepared_path.read_bytes())
     published_path = repository / replay.DIRECT / "manifest.json"
     published = document(published_path.read_bytes())
-    if control == "foreign-coordinate":
+    if control in {"foreign-coordinate", "coordinated-coordinate"}:
         metadata_path = inputs / "inputs/metadata-DK.json"
         metadata = document(metadata_path.read_bytes())
-        metadata["sites"][0]["coordinate"]["longitude"] += 10
+        relocated = metadata["sites"][0]["coordinate"]
+        relocated["longitude"] += 10
         metadata_path.write_bytes(transfer._encoded(metadata))
+        if control == "coordinated-coordinate":
+            prediction_path = repository / replay.DIRECT / "predictions-DK.json"
+            fixed = document(prediction_path.read_bytes())
+            for row in fixed["predictions"]:
+                row["target_coordinate_input"] = relocated
+            prediction_body = transfer._encoded(fixed)
+            prediction_path.write_bytes(prediction_body)
+            published["prediction_sha256"]["DK"] = digest(prediction_body)
+    elif control == "foreign-donor-coordinate":
+        training_path = inputs / "inputs/training-DK.json"
+        training = document(training_path.read_bytes())
+        donor = next(iter(training.values()))
+        donor["coordinate"]["longitude"] += 10
+        training_path.write_bytes(transfer._encoded(training))
     elif control == "missing-method":
         prediction_path = repository / replay.DIRECT / "predictions-DK.json"
         fixed = document(prediction_path.read_bytes())
@@ -217,7 +247,8 @@ def test_predict_admits_the_fixed_geometry_before_fitting(
     for source in development["inputs"]:
         if source["path"] in envelopes:
             source["sha256"] = envelopes[source["path"]]
-    development_path.write_bytes(transfer._encoded(development))
+    development_body = transfer._encoded(development)
+    development_path.write_bytes(development_body)
     output = tmp_path / "forecast"
 
     if control == "unchanged":
@@ -226,6 +257,23 @@ def test_predict_admits_the_fixed_geometry_before_fitting(
         assert (output / "predictions-DK.json").read_bytes() == (
             source_frozen / "predictions-DK.json"
         ).read_bytes()
+        monkeypatch.setattr(
+            transfer,
+            "_nordic_target_outcomes",
+            lambda _root, country, _metadata, **_kwargs: outcomes[country],
+        )
+        score = transfer.score(
+            repository,
+            inputs,
+            output,
+            digest((output / "freeze.json").read_bytes()),
+            tmp_path / "scores",
+        )
+        assert [row["scored_site_bins"] for row in score["countries"]] == [
+            24,
+            435,
+            1084,
+        ]
         return
 
     def forbid_fit(*_args: Any, **_kwargs: Any) -> Any:
@@ -233,11 +281,46 @@ def test_predict_admits_the_fixed_geometry_before_fitting(
 
     monkeypatch.setattr(transfer, "predict_spatial_baseline", forbid_fit)
     monkeypatch.setattr(transfer, "fit_spatial_model", forbid_fit)
-    with pytest.raises(
-        ValueError, match="prepared target geometry|fixed prediction coverage"
-    ):
+    expected = {
+        "foreign-coordinate": "prepared target geometry",
+        "coordinated-coordinate": "differ from native site geometry",
+        "foreign-donor-coordinate": "differ from native site geometry",
+        "missing-method": "fixed prediction coverage",
+    }[control]
+    with pytest.raises(ValueError, match=expected):
         transfer.predict(repository, inputs, output)
     assert not output.exists()
+
+    if control == "coordinated-coordinate":
+        frozen = tmp_path / "resealed-forecasts"
+        shutil.copytree(source_frozen, frozen)
+        freeze_path = frozen / "freeze.json"
+        freeze = document(freeze_path.read_bytes())
+        freeze.update(
+            selection_report_sha256=digest(development_body),
+            published_fixed_manifest_sha256=digest(published_body),
+            prepared_manifest_sha256=digest(prepared_body),
+            prepared_file_sha256={
+                country: {
+                    kind: prepared["prepared_file_sha256"][
+                        f"inputs/{kind}-{country}.json"
+                    ]
+                    for kind in ("metadata", "training")
+                }
+                for country in replay.COUNTRIES
+            },
+        )
+        freeze_body = transfer._encoded(freeze)
+        freeze_path.write_bytes(freeze_body)
+
+        def forbid_outcomes(*_args: Any, **_kwargs: Any) -> Any:
+            pytest.fail("A coordinated geometry replacement reached native outcomes")
+
+        monkeypatch.setattr(transfer, "_nordic_target_outcomes", forbid_outcomes)
+        scores = tmp_path / "scores"
+        with pytest.raises(ValueError, match=expected):
+            transfer.score(repository, inputs, frozen, digest(freeze_body), scores)
+        assert not scores.exists()
 
 
 @pytest.mark.parametrize(

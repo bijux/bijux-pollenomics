@@ -50,7 +50,9 @@ settings, then checks the three country decisions using the published ranking
 rule. It stages the original fixed predictions, training profiles and blind
 target metadata under `artifacts/`. The current predictor checks each
 eligible target's coordinates against all four fixed forecasts before
-fitting. Both the current predictor and the exact
+fitting. For a regenerated preparation, prediction and scoring also compare
+the target and training coordinates with the pinned native site records
+before fitting or reading outcomes. Both the current predictor and the exact
 retained historical source run on those inputs in the same runtime. Their
 country forecasts must match byte for byte. This comparison is separate from
 the published forecasts, whose bytes are tied to their original run.
