@@ -20,7 +20,7 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
     repository = tmp_path / "repository"
     raw = repository / outer.RAW
     raw.mkdir(parents=True)
-    (raw / "part-001.json").write_text('{"rows": []}\n')
+    raw_part = raw / "part-001.json"
     family = repository / outer.FAMILY
     family.mkdir(parents=True)
     for path in (outer.ORIGINAL, outer.OWNER_SOURCE):
@@ -89,19 +89,25 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
                     "datum": datum,
                 }
             )
+        dataset_metadata = {
+            "datasetid": int(dataset),
+            "datasettype": "pollen",
+            "database": "European Pollen Database",
+            "doi": [],
+            "datasetpi": [],
+        }
         records[dataset] = {
             "site": {
                 "siteid": int(site),
                 "geography": json.dumps({"coordinates": [15.0, latitude]}),
-                "collectionunit": {"dataset": {"samples": samples}},
-            },
-            "dataset": {
-                "datasettype": "pollen",
-                "database": "European Pollen Database",
-                "doi": [],
-                "datasetpi": [],
+                "dataset": dataset_metadata,
+                "collectionunit": {
+                    "collectionunitid": int(dataset),
+                    "dataset": {**dataset_metadata, "samples": samples},
+                },
             },
         }
+    raw_part.write_text(json.dumps({"rows": list(records.values())}))
     config = {
         "owner_roster_schema": SCHEMA,
         "sites": sites,
@@ -114,7 +120,6 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
         },
     }
     (family / "config.json").write_text(json.dumps(config))
-    monkeypatch.setattr(producer, "_records", lambda _root, _specs: records)
     observed: list[tuple[str, tuple[str, ...]]] = []
 
     def run_stage(
@@ -138,7 +143,7 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
             observed.append((target, withheld))
             producer.predict(target, stage, repo / outer.FAMILY / "config.json")
         else:
-            producer.score(stage)
+            producer.score(stage, repository=repo)
 
     monkeypatch.setattr(outer, "_run", run_stage)
     destination = repository / "artifacts/control/producer-output/source-products"
@@ -149,18 +154,16 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
     assert summary["training_mean"]["physical_sites"] == 3
     assert summary["training_mean"]["site_bins"] == 39
     assert summary["training_mean"]["per_site"]["1"]["scored_dataset_bins"] == 26
-    records["102"]["site"]["collectionunit"]["dataset"]["samples"][0]["sampleid"] = (
-        10100
-    )
-    with pytest.raises(ValueError, match="overlaps"):
-        producer.prepare(raw, tmp_path / "overlap", family / "config.json")
-    records["102"]["site"]["collectionunit"]["dataset"]["samples"][0]["sampleid"] = (
-        10200
-    )
-    records["102"]["site"]["collectionunit"]["dataset"]["samples"][0][
-        "analysisunitid"
-    ] = 101000
-    with pytest.raises(ValueError, match="analysis-unit roster overlaps"):
-        producer.prepare(
-            raw, tmp_path / "analysis-unit-overlap", family / "config.json"
-        )
+    first = records["101"]["site"]["collectionunit"]["dataset"]["samples"][0]
+    second = records["102"]["site"]["collectionunit"]["dataset"]["samples"][0]
+    for field in ("sampleid", "analysisunitid"):
+        original = second[field]
+        second[field] = first[field]
+        raw_part.write_text(json.dumps({"rows": list(records.values())}))
+        with pytest.raises(
+            ValueError, match="Swedish native sample or analysis-unit identity repeats"
+        ):
+            producer.prepare(
+                raw, tmp_path / f"repeated-{field}", family / "config.json"
+            )
+        second[field] = original
