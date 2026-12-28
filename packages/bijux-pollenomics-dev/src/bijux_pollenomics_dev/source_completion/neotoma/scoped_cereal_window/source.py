@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -222,7 +223,7 @@ def acquire(
                 capture_receipt_bytes=capture,
                 trusted_capture_sha256=CAPTURE_SHA256,
                 public_responses={dataset: response},
-                compute=lambda fields, counts: _join(owner, roster, fields, counts),
+                compute=partial(_join, owner, roster),
             )
         except SourceUseRefusal:
             result[dataset] = WithheldProfile(len(roster), "joint_source_use_refused")

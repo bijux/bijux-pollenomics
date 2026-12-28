@@ -27,8 +27,8 @@ from .requests import (
     PLAN_SHA256,
     POLICY,
     canonical,
-    decode,
     declared_plan,
+    decode,
 )
 from .source import WithheldProfile, acquire
 
@@ -140,22 +140,22 @@ def publish(repository: Path, authority: Path, checker: Checker, output: Path) -
     report, manifest = _expected(repository, authority, checker)
     target.parent.mkdir(parents=True, exist_ok=True)
     staged = target.with_name("." + target.name + ".pending-" + secrets.token_hex(8))
-    with DirectoryAnchor(target.parent) as parent:
-        with OwnedTreeWriter(
+    with (
+        DirectoryAnchor(target.parent) as parent,
+        OwnedTreeWriter(
             staged,
             max_files=2,
             max_bytes=_MAX_BYTES,
             private=True,
             expected_parent=parent.identity[:2],
-        ) as writer:
-            writer.write_bytes("witnesses.json", report)
-            writer.write_bytes("manifest.json", manifest)
-            writer.validate_publication_attachment(staged)
-            parent.check()
-            publish_new_output_tree(
-                final_output_root=target, staging_output_root=staged
-            )
-            writer.validate_publication_attachment(target)
+        ) as writer,
+    ):
+        writer.write_bytes("witnesses.json", report)
+        writer.write_bytes("manifest.json", manifest)
+        writer.validate_publication_attachment(staged)
+        parent.check()
+        publish_new_output_tree(final_output_root=target, staging_output_root=staged)
+        writer.validate_publication_attachment(target)
     return sha256(manifest).hexdigest()
 
 
