@@ -27,6 +27,7 @@ METHODS = BASELINE_METHODS + ("clr_rbf_ridge",)
 COUNTRIES = ("DK", "FI", "NO")
 CURRENT_ORIGIN = "captured_current_execution"
 HISTORICAL_ORIGIN = "frozen_historical_predictions"
+SUPPLIED_ORIGIN = "validated_supplied_predictions"
 TAXA = (
     "Alnus",
     "Amaranthaceae",

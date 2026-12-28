@@ -42,6 +42,7 @@ from .nordic.prediction_scope import (
     CURRENT_ORIGIN,
     HISTORICAL_ORIGIN,
     PREPARED_FILES,
+    SUPPLIED_ORIGIN,
     baseline_predictions,
     fold_identity,
     prepared_input,
@@ -1048,6 +1049,13 @@ def score(
     stage_custody: Mapping[str, Any] | None = None,
 ) -> None:
     """Score frozen Nordic predictions on paired country support."""
+    if retained_correspondence is not None and stage_custody is not None:
+        raise ValueError("Nordic scoring requires one prediction custody route")
+    origin = SUPPLIED_ORIGIN
+    if retained_correspondence is not None:
+        origin = HISTORICAL_ORIGIN
+    elif stage_custody is not None:
+        origin = CURRENT_ORIGIN
     request_body = (workdir / "input-manifest.json").read_bytes()
     if stage_custody is not None and (
         stage_custody.get("prepared_manifest_sha256")
@@ -1367,9 +1375,7 @@ def score(
         prediction_hashes,
         input_manifest,
         target_metadata,
-        prediction_capture_origin=(
-            HISTORICAL_ORIGIN if retained_correspondence is not None else CURRENT_ORIGIN
-        ),
+        prediction_capture_origin=origin,
     )
     print(
         json.dumps(

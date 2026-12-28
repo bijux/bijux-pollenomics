@@ -43,6 +43,8 @@ that underflow to zero have separate identities. Each input and output vector
 must close on the declared pollen axis before the scalar mixture certificates
 are interpreted. Ridge retains a prediction and no mixture witness. Every
 required target has a result for all four methods or a named support refusal.
+Running the scoring command directly without the staged identity records yields
+a validated supplied prediction account with no claim about capture order.
 
 The last line of the log records the completed replay. An earlier replay
 produced manifest SHA-256

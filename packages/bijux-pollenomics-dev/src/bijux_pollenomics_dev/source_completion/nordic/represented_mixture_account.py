@@ -21,6 +21,7 @@ from .prediction_scope import (
     CURRENT_ORIGIN,
     HISTORICAL_ORIGIN,
     METHODS,
+    SUPPLIED_ORIGIN,
     prepared_input,
     validate_country_predictions,
 )
@@ -87,7 +88,7 @@ def check_captured_mixtures(
     roundoff_profile: RoundoffProfile = "left-fold-binary64-v1",
     target: tuple[str, str, int] | None = None,
 ) -> dict[str, object]:
-    """Check captured baseline rows against manifest-bound roster and values.
+    """Check baseline rows against the manifest-bound roster and values.
 
     A pinned manifest identifies selected bytes, not the producer or source
     authenticity. The caller supplies the country scope and checker identity.
@@ -124,8 +125,8 @@ def check_captured_mixtures(
     )
     request = manifest.get("input_identity")
     origin = manifest.get("prediction_capture_origin")
-    current_scope = origin == CURRENT_ORIGIN
-    if origin not in (None, CURRENT_ORIGIN, HISTORICAL_ORIGIN) or (
+    scoped_request = origin in (CURRENT_ORIGIN, SUPPLIED_ORIGIN)
+    if origin not in (None, CURRENT_ORIGIN, HISTORICAL_ORIGIN, SUPPLIED_ORIGIN) or (
         origin is None
         and isinstance(request, dict)
         and "prepared_file_sha256" in request
@@ -135,9 +136,9 @@ def check_captured_mixtures(
         raise ValueError(
             "Nordic historical predictions did not capture native contributors"
         )
-    if current_scope != (prepared_root is not None):
+    if scoped_request != (prepared_root is not None):
         raise ValueError(
-            "Current Nordic contributor capture requires its prepared request"
+            "Scoped Nordic contributor verification requires its prepared request"
         )
     if prepared_root is not None:
         supplied = _object(
@@ -373,9 +374,9 @@ def check_captured_mixtures(
         "manifest_sha256": expected_manifest_sha256,
         "tolerance": str(tolerance),
         "countries": result,
-        "scope": "represented captured values; source and checker identity require independent custody",
-        "prepared_native_operands_checked": current_scope,
-        "capture_origin": origin if current_scope else "legacy_capture",
+        "scope": "represented input values; source and checker identity require independent custody",
+        "prepared_native_operands_checked": scoped_request,
+        "capture_origin": origin if scoped_request else "legacy_capture",
     }
     if include_roundoff:
         account["roundoff_scope"] = (

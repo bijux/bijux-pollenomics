@@ -323,6 +323,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_observed_roundoff_checker.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_roundoff.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_roundoff.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/prediction_scope.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture_account.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_represented_mixture.py'

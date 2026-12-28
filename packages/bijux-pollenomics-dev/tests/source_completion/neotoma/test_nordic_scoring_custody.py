@@ -13,6 +13,10 @@ import pytest
 
 from bijux_pollenomics.analysis.lra_validation.metrics import score_pollen
 from bijux_pollenomics_dev.source_completion import nordic_direct_pollen as nordic
+from bijux_pollenomics_dev.source_completion.nordic.prediction_scope import (
+    CURRENT_ORIGIN,
+    SUPPLIED_ORIGIN,
+)
 
 from .test_nordic_baseline_contributors import pin_request
 from .test_point_age_consumers import normalized_claim, normalized_sources
@@ -145,11 +149,30 @@ def scoring_sources(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, Any]]:
     return root, work, published, metadata
 
 
+@pytest.mark.parametrize("with_custody", [False, True])
 def test_unchanged_scoring_keeps_both_hand_counted_source_bins(
     scoring_sources: tuple[Path, Path, Path, dict[str, Any]],
+    with_custody: bool,
 ) -> None:
     root, work, published, _ = scoring_sources
-    nordic.score(root, work, published)
+    custody = None
+    if with_custody:
+        custody = {
+            "prepared_manifest_sha256": hashlib.sha256(
+                (work / "input-manifest.json").read_bytes()
+            ).hexdigest(),
+            "prediction_sha256": {
+                country: hashlib.sha256(
+                    (work / f"predictions-{country}.json").read_bytes()
+                ).hexdigest()
+                for country in nordic.COUNTRIES
+            },
+        }
+    nordic.score(root, work, published, stage_custody=custody)
+    manifest = json.loads((published / "manifest.json").read_bytes())
+    assert manifest["prediction_capture_origin"] == (
+        CURRENT_ORIGIN if with_custody else SUPPLIED_ORIGIN
+    )
     with (published / "scores.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [
