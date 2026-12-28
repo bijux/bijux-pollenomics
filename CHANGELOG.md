@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2398](https://github.com/bijux/bijux-pollenomics/pull/2398) — Bind Nordic predictions to declared folds
+
+- Close [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504) by verifying every declared target and method against its prepared native request, including explicit refusals.
+- Check staged digests, native donor identities and vector closure while preserving all 6,172 numerical predictions and scores.
+- Distinguish current stage capture, supplied predictions and frozen historical evidence.
+
 ### [#2397](https://github.com/bijux/bijux-pollenomics/pull/2397) — Assess the shared Bökesjön–Krageholm pollen panel
 
 - Close [#1015](https://github.com/bijux/bijux-pollenomics/issues/1015) by assessing seven shared taxa against the exact seven native samples and their reported pollen denominators.

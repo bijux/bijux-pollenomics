@@ -175,8 +175,11 @@ def test_selected_owner_bytes_are_pinned(
         _snapshots(root)
 
 
+@pytest.mark.parametrize(
+    "relative", ["nordic_direct_pollen.py", "nordic/prediction_scope.py"]
+)
 def test_current_direct_pollen_producer_bytes_are_pinned(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, relative: str
 ) -> None:
     """A changed current producer cannot inherit a previous source receipt."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
@@ -185,7 +188,7 @@ def test_current_direct_pollen_producer_bytes_are_pinned(
     )
 
     root = Path(__file__).resolve().parents[5]
-    target = (root / DEV / "nordic_direct_pollen.py").resolve()
+    target = (root / DEV / relative).resolve()
     original = Path.read_bytes
 
     def changed(path: Path) -> bytes:

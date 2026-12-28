@@ -73,7 +73,7 @@ def test_selected_and_unused_donor_removals_have_distinct_effects() -> None:
 
 def test_changed_recorded_prediction_is_refused() -> None:
     rows = captured()
-    rows["nearest_site"]["prediction_fractions"]["A"] = 0.6
+    rows["nearest_site"]["prediction_fractions"] = {"A": 0.6, "B": 0.4}
     with pytest.raises(ValueError, match="reconstructed original"):
         list(donor_removal_counterfactuals(rows))
 

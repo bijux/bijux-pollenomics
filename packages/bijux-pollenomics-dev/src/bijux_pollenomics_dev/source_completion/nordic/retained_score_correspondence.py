@@ -11,6 +11,8 @@ import platform
 import sys
 from typing import Any
 
+from .prediction_scope import HISTORICAL_ORIGIN
+
 HISTORICAL = Path("docs/report/regions/nordic/direct-pollen/source-correspondence.json")
 PRODUCER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
@@ -76,8 +78,12 @@ def qualify(
         or new_manifest["input_identity"] != inputs
     ):
         raise ValueError("Rescore input identities differ")
-    if {k: v for k, v in old_manifest.items() if k != "results_sha256"} != {
-        k: v for k, v in new_manifest.items() if k != "results_sha256"
+    if new_manifest.get("prediction_capture_origin") != HISTORICAL_ORIGIN or {
+        k: v for k, v in old_manifest.items() if k != "results_sha256"
+    } != {
+        k: v
+        for k, v in new_manifest.items()
+        if k not in {"results_sha256", "prediction_capture_origin"}
     }:
         raise ValueError("Rescore manifests differ beyond the reader")
     if (

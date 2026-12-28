@@ -13,6 +13,8 @@ from bijux_pollenomics_dev.source_completion.nordic.represented_roundoff import 
     summarize_observed_roundoff,
 )
 
+from ..neotoma.test_nordic_baseline_contributors import pin_request
+
 
 def row() -> dict[str, object]:
     values = (0.1, 0.2, 0.3)
@@ -99,6 +101,7 @@ def test_left_fold_country_writer_and_certificate(tmp_path: Path) -> None:
             ("c", "a", "b"), coordinates, (3, 1, 2), strict=True
         ):
             training[f"group:{group}"] = {
+                "country": "SE",
                 "group_id": f"group:{group}",
                 "site_id": f"site:{group}",
                 "record_id": f"record:{group}",
@@ -121,6 +124,7 @@ def test_left_fold_country_writer_and_certificate(tmp_path: Path) -> None:
         (inputs / "metadata-DK.json").write_text(
             json.dumps(
                 {
+                    "country": "DK",
                     "sites": [
                         {
                             "site_id": "target",
@@ -129,10 +133,11 @@ def test_left_fold_country_writer_and_certificate(tmp_path: Path) -> None:
                             "coordinate": {"latitude": 55.0, "longitude": 10.0},
                             "candidate_bin_ids": ["0"],
                         }
-                    ]
+                    ],
                 }
             )
         )
+        pin_request(tmp_path)
         nordic.predict_country(tmp_path, "DK")
         payload = json.loads((tmp_path / "predictions-DK.json").read_text())
         rows = [

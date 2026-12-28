@@ -31,13 +31,23 @@ python -m bijux_pollenomics_dev.source_completion.nordic.captured_contributor_re
   --repository "$PWD" \
   --output "$PWD/artifacts/nordic-contributor-replay" \
   --checker "$REPRESENTED_MIXTURE_CHECKER" \
-  --tolerance 1/1000000000000
+  --tolerance 1/1000000000000 > artifacts/nordic-contributor-replay.log
 ```
 
 The command runs preparation, country-held-out prediction and scoring before
-checking the output manifest, roster, recorded method selections and mixture
-certificates. It prints an account only after the checks succeed. The replay
-above produced manifest SHA-256
+checking the output against the independently prepared country, physical site,
+age bin and method roster. The reader matches the selected donor's source
+record, group and site to the prepared training counts. Eligible unselected
+groups, selected groups with represented positive weights and selected weights
+that underflow to zero have separate identities. Each input and output vector
+must close on the declared pollen axis before the scalar mixture certificates
+are interpreted. Ridge retains a prediction and no mixture witness. Every
+required target has a result for all four methods or a named support refusal.
+Running the scoring command directly without the staged identity records yields
+a validated supplied prediction account with no claim about capture order.
+
+The last line of the log records the completed replay. An earlier replay
+produced manifest SHA-256
 `5e248f67325faf979da4a0ffe09d79c5dd40f135cce310bac49350f5c1e8c8f4`;
 that digest identifies this run and is not a promise of cross-platform bitwise
 reproducibility. The supplied checker and source acquisition are not
@@ -61,8 +71,10 @@ using the manifest from the completed replay:
 
 ```sh
 MANIFEST_SHA=$(shasum -a 256 "$PWD/artifacts/nordic-contributor-replay/manifest.json" | cut -d ' ' -f 1)
+PREPARED_ROOT="$(tail -n 1 artifacts/nordic-contributor-replay.log | jq -r '.replay.complete_stage_path')/workdir"
 python -m bijux_pollenomics_dev.source_completion.nordic.represented_mixture_account \
   --source "$PWD/artifacts/nordic-contributor-replay" \
+  --prepared-root "$PREPARED_ROOT" \
   --manifest-sha256 "$MANIFEST_SHA" --country DK --country FI --country NO \
   --checker "$REPRESENTED_MIXTURE_CHECKER" --tolerance 1/1000000000000 \
   --include-removal --target-country DK --target-site neotoma:site:3432 --target-bin 0

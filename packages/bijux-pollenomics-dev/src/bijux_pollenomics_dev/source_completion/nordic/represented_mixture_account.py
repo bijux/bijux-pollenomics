@@ -17,14 +17,20 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 from .baseline_donor_removal import donor_removal_counterfactuals
 from .baseline_method_consistency import check_method_consistency
 from .captured_target_trace import select_captured_target
+from .prediction_scope import (
+    CURRENT_ORIGIN,
+    HISTORICAL_ORIGIN,
+    METHODS,
+    SUPPLIED_ORIGIN,
+    prepared_input,
+    validate_country_predictions,
+)
 from .represented_mixture import (
     BASELINE_METHODS,
     check_represented_mixtures,
     validate_tolerance,
 )
 from .represented_roundoff import RoundoffProfile, summarize_observed_roundoff
-
-_METHODS = BASELINE_METHODS | {"clr_rbf_ridge"}
 
 
 def _object(content: bytes) -> dict[str, Any]:
@@ -75,13 +81,14 @@ def check_captured_mixtures(
     expected_countries: tuple[str, ...],
     checker: Path,
     tolerance: Fraction,
+    prepared_root: Path | None = None,
     include_removal: bool = False,
     include_roundoff: bool = False,
     roundoff_checker: Path | None = None,
     roundoff_profile: RoundoffProfile = "left-fold-binary64-v1",
     target: tuple[str, str, int] | None = None,
 ) -> dict[str, object]:
-    """Check captured baseline rows against manifest-bound roster and values.
+    """Check baseline rows against the manifest-bound roster and values.
 
     A pinned manifest identifies selected bytes, not the producer or source
     authenticity. The caller supplies the country scope and checker identity.
@@ -116,6 +123,31 @@ def check_captured_mixtures(
     manifest = _object(
         _pinned(root / "manifest.json", expected_manifest_sha256, 8 * 1024 * 1024)
     )
+    request = manifest.get("input_identity")
+    origin = manifest.get("prediction_capture_origin")
+    scoped_request = origin in (CURRENT_ORIGIN, SUPPLIED_ORIGIN)
+    if origin not in (None, CURRENT_ORIGIN, HISTORICAL_ORIGIN, SUPPLIED_ORIGIN) or (
+        origin is None
+        and isinstance(request, dict)
+        and "prepared_file_sha256" in request
+    ):
+        raise ValueError("Nordic prediction capture origin differs")
+    if origin == HISTORICAL_ORIGIN:
+        raise ValueError(
+            "Nordic historical predictions did not capture native contributors"
+        )
+    if scoped_request != (prepared_root is not None):
+        raise ValueError(
+            "Scoped Nordic contributor verification requires its prepared request"
+        )
+    if prepared_root is not None:
+        supplied = _object(
+            read_regular_file(
+                prepared_root / "input-manifest.json", max_bytes=8 * 1024 * 1024
+            )
+        )
+        if supplied != request:
+            raise ValueError("Nordic captured request identity differs")
     hashes, counts = (
         manifest.get("prediction_sha256"),
         manifest.get("prediction_counts"),
@@ -182,7 +214,7 @@ def check_captured_mixtures(
             or not bin_text.isascii()
             or not bin_text.isdecimal()
             or str(int(bin_text)) != bin_text
-            or table_method not in _METHODS
+            or table_method not in METHODS
             or table_row["prediction_sha256"] != hashes[country]
         ):
             raise ValueError("Represented mixture prediction table identity differs")
@@ -198,6 +230,18 @@ def check_captured_mixtures(
             root / f"predictions-{country}.json", hashes[country], 128 * 1024 * 1024
         )
         document = _object(content)
+        if prepared_root is not None:
+            assert isinstance(request, dict)
+            validate_country_predictions(
+                document,
+                country,
+                prepared_input(
+                    prepared_root, request, f"inputs/metadata-{country}.json"
+                ),
+                prepared_input(
+                    prepared_root, request, f"inputs/training-{country}.json"
+                ),
+            )
         rows, refused = document.get("predictions"), document.get("refused_targets")
         if (
             document.get("schema_version") != "nordic-direct-pollen-country-held-out.v1"
@@ -226,7 +270,7 @@ def check_captured_mixtures(
                 or not prediction_site
                 or type(bin_id) is not int
                 or bin_id < 0
-                or prediction_method not in _METHODS
+                or prediction_method not in METHODS
             ):
                 raise ValueError("Represented mixture prediction identity differs")
             prediction_identity = (prediction_site, bin_id, prediction_method)
@@ -274,9 +318,7 @@ def check_captured_mixtures(
             or targets | refused_ids != expected[country]
             or observed
             != {
-                (site, bin_id, method)
-                for site, bin_id in targets
-                for method in _METHODS
+                (site, bin_id, method) for site, bin_id in targets for method in METHODS
             }
         ):
             raise ValueError("Represented mixture target or method roster differs")
@@ -332,7 +374,9 @@ def check_captured_mixtures(
         "manifest_sha256": expected_manifest_sha256,
         "tolerance": str(tolerance),
         "countries": result,
-        "scope": "represented captured values; source and checker identity require independent custody",
+        "scope": "represented input values; source and checker identity require independent custody",
+        "prepared_native_operands_checked": scoped_request,
+        "capture_origin": origin if scoped_request else "legacy_capture",
     }
     if include_roundoff:
         account["roundoff_scope"] = (
@@ -357,6 +401,7 @@ def main() -> None:
     parser.add_argument("--country", action="append", required=True)
     parser.add_argument("--checker", required=True, type=Path)
     parser.add_argument("--tolerance", required=True, type=Fraction)
+    parser.add_argument("--prepared-root", type=Path)
     parser.add_argument("--include-removal", action="store_true")
     parser.add_argument("--include-roundoff", action="store_true")
     parser.add_argument("--roundoff-checker", type=Path)
@@ -381,6 +426,7 @@ def main() -> None:
         expected_countries=tuple(args.country),
         checker=args.checker,
         tolerance=args.tolerance,
+        prepared_root=args.prepared_root,
         include_removal=args.include_removal,
         include_roundoff=args.include_roundoff,
         roundoff_checker=args.roundoff_checker,

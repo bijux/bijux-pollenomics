@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion.nordic.prediction_scope import (
+    HISTORICAL_ORIGIN,
+)
 from bijux_pollenomics_dev.source_completion.nordic.retained_score_correspondence import (
     HISTORICAL,
     PRODUCER,
@@ -63,8 +66,11 @@ def test_correspondence_rejects_changed_products_and_source(tmp_path: Path) -> N
         "training_sources_sha256": digest(previous / "training-sources.csv"),
     }
     for output in (previous, candidate):
+        publication = dict(common)
+        if output == candidate:
+            publication["prediction_capture_origin"] = HISTORICAL_ORIGIN
         (output / "manifest.json").write_text(
-            json.dumps({**common, "results_sha256": digest(output / "RESULTS.md")})
+            json.dumps({**publication, "results_sha256": digest(output / "RESULTS.md")})
         )
     history = {
         "qualified_current_preparation_and_scoring_producer": {
@@ -108,7 +114,13 @@ def test_correspondence_rejects_changed_products_and_source(tmp_path: Path) -> N
         )
     )
     (candidate / "manifest.json").write_text(
-        json.dumps({**common, "results_sha256": digest(candidate / "RESULTS.md")})
+        json.dumps(
+            {
+                **common,
+                "prediction_capture_origin": HISTORICAL_ORIGIN,
+                "results_sha256": digest(candidate / "RESULTS.md"),
+            }
+        )
     )
     with pytest.raises(ValueError, match="Candidate reader differs"):
         qualify(repository, old_source, prepared, previous, candidate)

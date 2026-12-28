@@ -14,6 +14,11 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics_dev.source_completion.nordic import nordic_direct_study as study
+from bijux_pollenomics_dev.source_completion.nordic.prediction_scope import (
+    CURRENT_ORIGIN,
+    METHODS,
+    PREPARED_FILES,
+)
 
 
 def sha(path: Path) -> str:
@@ -45,10 +50,13 @@ def fake_source(
         workdir.mkdir(parents=True, exist_ok=False)
         inputs = workdir / "inputs"
         inputs.mkdir()
-        for country in study.COUNTRIES:
-            for kind in ("metadata", "training"):
-                write_json(inputs / f"{kind}-{country}.json", {})
-        write_json(workdir / "target-metadata.json", {})
+        targets = {
+            country: {"country": country, "sites": []} for country in study.COUNTRIES
+        }
+        for country, metadata in targets.items():
+            write_json(inputs / f"metadata-{country}.json", metadata)
+            write_json(inputs / f"training-{country}.json", {})
+        write_json(workdir / "target-metadata.json", targets)
         write_json(
             workdir / "input-manifest.json",
             {
@@ -56,6 +64,10 @@ def fake_source(
                 "target_outcomes_in_prediction_inputs": False,
                 "country_candidate_samples": {"DK": 91, "FI": 1797, "NO": 3544},
                 "age_bin_width_bp": 500,
+                "declared_prediction_methods": list(METHODS),
+                "prepared_file_sha256": {
+                    name: sha(workdir / name) for name in PREPARED_FILES
+                },
             },
         )
     elif command == "predict":
@@ -94,6 +106,7 @@ def fake_source(
             output / "manifest.json",
             {
                 "schema_version": "nordic-direct-pollen-results.v1",
+                "prediction_capture_origin": CURRENT_ORIGIN,
                 "prediction_counts": study.EXPECTED_PREDICTIONS,
                 "scored_rows": 6172,
                 "input_identity": json.loads(
@@ -134,11 +147,18 @@ def test_fixed_stage_order_and_complete_retained_tree(
         fake_source(sys.argv)
 
     monkeypatch.setattr(runpy, "run_module", fake_run)
+    examined: list[str] = []
+    monkeypatch.setattr(
+        study,
+        "validate_country_predictions",
+        lambda readback, country, metadata, training: examined.append(country),
+    )
     original = sys.argv
     output = repository / "artifacts/source-products"
     assert study.main(["--repository", str(repository), "--output", str(output)]) == 0
     assert sys.argv is original
     assert seen == ["prepare", "predict", "predict", "predict", "score"]
+    assert examined == list(study.COUNTRIES)
     assert {path.name for path in output.iterdir()} == study.PUBLISHED
     roots = list(
         (
@@ -192,7 +212,9 @@ def test_output_confinement_and_absence(tmp_path: Path, relative: str) -> None:
         study.main(["--repository", str(repository), "--output", str(output)])
 
 
-@pytest.mark.parametrize("defect", ("crossed_country", "extra_output"))
+@pytest.mark.parametrize(
+    "defect", ("crossed_country", "extra_output", "resealed_prediction")
+)
 def test_country_or_output_drift_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str
 ) -> None:
@@ -209,11 +231,24 @@ def test_country_or_output_drift_refused(
             wrong_country=defect == "crossed_country" and sys.argv[1] == "predict",
             extra=defect == "extra_output" and sys.argv[1] == "score",
         )
+        if defect == "resealed_prediction" and sys.argv[1] == "score":
+            workdir = Path(sys.argv[sys.argv.index("--workdir") + 1])
+            output = Path(sys.argv[sys.argv.index("--publish-dir") + 1])
+            name = "predictions-DK.json"
+            payload = json.loads((workdir / name).read_bytes())
+            payload["predictions"][0]["prediction_fractions"] = {"Alnus": 1.0}
+            for root in (workdir, output):
+                write_json(root / name, payload)
+            manifest = output / "manifest.json"
+            claimed = json.loads(manifest.read_bytes())
+            claimed["prediction_sha256"]["DK"] = sha(output / name)
+            write_json(manifest, claimed)
 
     monkeypatch.setattr(runpy, "run_module", fake_run)
     original = sys.argv
     with pytest.raises(
-        ValueError, match="prediction identity differs|file population differs"
+        ValueError,
+        match="prediction identity differs|file population differs|country prediction hash differs",
     ):
         study.main(
             [
