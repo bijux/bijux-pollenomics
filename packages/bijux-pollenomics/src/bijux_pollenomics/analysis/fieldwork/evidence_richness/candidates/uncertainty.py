@@ -7,6 +7,7 @@ import re
 
 from ..models import (
     _COORDINATE_SPREAD_FLAG_KM,
+    _LAKE_MATCH_DISTANCE_KM,
     _POSITION_NOTE_PATTERNS,
     _LakeSourcePoint,
 )
@@ -22,6 +23,8 @@ def _base_ambiguity_flags(
         flags.add("source_name_variants")
     if coordinate_spread_km >= _COORDINATE_SPREAD_FLAG_KM:
         flags.add("source_coordinate_spread")
+    if coordinate_spread_km > _LAKE_MATCH_DISTANCE_KM:
+        flags.add("linked_coordinates_span_beyond_match_distance")
     if any(source_point.position_note for source_point in points):
         flags.add("source_position_note")
     return tuple(sorted(flags))
@@ -57,6 +60,10 @@ def _build_ambiguity_note(
         parts.append(
             f"Source coordinates span {coordinate_spread_km:.2f} km inside this candidate."
         )
+    if "linked_coordinates_span_beyond_match_distance" in ambiguity_flags:
+        parts.append(
+            f"The {_LAKE_MATCH_DISTANCE_KM:g} km limit applies to each link between same-name records."
+        )
     if "source_name_variants" in ambiguity_flags:
         parts.append(
             "Source records use more than one lake name form for this candidate."
@@ -67,7 +74,7 @@ def _build_ambiguity_note(
             f"({lake_name_status})."
         )
     if "source_position_note" in ambiguity_flags and position_notes:
-        parts.append(position_notes[0])
+        parts.extend(position_notes)
     return " ".join(parts)
 
 

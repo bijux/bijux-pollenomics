@@ -65,6 +65,27 @@ class _LakeCandidateDraft(TypedDict):
     direct_pollen_signal: float
 
 
+def _pollen_source_anchor(
+    point: ContextPointRecord, *, position_note: str | None, evidence_role: str
+) -> LakeEvidenceSourceAnchor:
+    return LakeEvidenceSourceAnchor(
+        source_record=f"{point.layer_key}:{point.record_id}",
+        source_name=_clean_lake_name_display(point.name),
+        source_layer_key=point.layer_key,
+        latitude=point.latitude,
+        longitude=point.longitude,
+        source_url=point.source_url,
+        time_start_bp=point.time_start_bp,
+        time_end_bp=point.time_end_bp,
+        time_mean_bp=point.time_mean_bp,
+        time_label=point.time_label,
+        temporal_semantics=point.temporal_semantics,
+        evidence_role=evidence_role,
+        position_note=position_note,
+        occurrence_supports=point.occurrence_supports,
+    )
+
+
 def _derive_lake_candidates(
     pollen_points: Iterable[ContextPointRecord],
     *,
@@ -113,18 +134,10 @@ def _derive_lake_candidates(
         supporting_source_points = tuple(
             sorted(
                 (
-                    LakeEvidenceSourceAnchor(
-                        source_record=source_point.source_record,
-                        source_name=source_point.cleaned_name,
-                        source_layer_key=source_point.point.layer_key,
-                        latitude=source_point.point.latitude,
-                        longitude=source_point.point.longitude,
-                        source_url=source_point.point.source_url,
-                        time_start_bp=source_point.point.time_start_bp,
-                        time_end_bp=source_point.point.time_end_bp,
-                        time_mean_bp=source_point.point.time_mean_bp,
-                        time_label=source_point.point.time_label,
-                        temporal_semantics=source_point.point.temporal_semantics,
+                    _pollen_source_anchor(
+                        source_point.point,
+                        position_note=source_point.position_note,
+                        evidence_role="direct_lake_evidence",
                     )
                     for source_point in points
                 ),

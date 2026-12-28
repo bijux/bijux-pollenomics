@@ -23,6 +23,7 @@ from bijux_pollenomics.core.temporal_semantics import (
 from .models import (
     _COORDINATE_SPREAD_FLAG_KM,
     _LAKE_MATCH_DISTANCE_KM,
+    _REGISTRY_NAME_CONTEXT_DISTANCE_KM,
     LakeEvidenceCandidate,
     LakeEvidenceRichnessReport,
 )
@@ -114,8 +115,8 @@ def _build_methodology(
         payload = {
             "candidate_derivation": (
                 "Candidates come from the Sweden lake registry published through "
-                "SMHI SVAR. Each candidate uses a representative point derived "
-                "from the official lake polygon instead of a pollen-point centroid. "
+                "SMHI SVAR. Each candidate uses a declared registry point or "
+                "an interior point derived from a qualified water polygon. "
                 "Only lakes with at least one human aDNA locality within 50 km "
                 "remain in the ranked set. Registry names that clearly describe "
                 "engineered water bodies or wetlands instead of sampling lakes are "
@@ -136,13 +137,16 @@ def _build_methodology(
             ),
             "identity_diagnostics": {
                 "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,
-                "name_match_distance_km": _LAKE_MATCH_DISTANCE_KM,
+                "pollen_proximity_limit_km": _LAKE_MATCH_DISTANCE_KM,
+                "pollen_name_context_limit_km": _REGISTRY_NAME_CONTEXT_DISTANCE_KM,
                 "coordinate_resolution_methods": [
+                    "svar_source_point",
                     "svar_polygon_representative_point",
                 ],
                 "ambiguity_flags": [
                     "duplicate_sweden_name",
                     "non_official_registry_name",
+                    "source_position_note",
                 ],
             },
             "pollen_note": (
@@ -187,13 +191,11 @@ def _build_methodology(
         "candidate_derivation": (
             "Candidates come from Sweden-scoped Neotoma and LandClim pollen "
             "points whose names or site descriptions identify lake-like basins. "
-            "Points merge only when their cleaned lake names match and their "
-            "coordinates stay within 2 km, so nearby but differently named lakes "
-            "remain distinct. Each candidate keeps one source-backed "
-            "representative coordinate chosen from the supporting points instead "
-            "of a synthetic arithmetic centroid. Duplicate names, coordinate "
-            "spread, and source position notes remain explicit as ambiguity "
-            "diagnostics."
+            f"Same-name records are joined by links of at most {_LAKE_MATCH_DISTANCE_KM:g} km. "
+            "A chain can span a greater distance, and the candidate records that span. "
+            "The most frequent source coordinate is chosen at six decimal places; ties "
+            "favour the smallest total distance to the source records. This records "
+            "a display anchor without establishing lake or core identity."
         ),
         **score_declaration,
         "identity_diagnostics": {
@@ -201,13 +203,14 @@ def _build_methodology(
             "name_match_distance_km": _LAKE_MATCH_DISTANCE_KM,
             "coordinate_resolution_methods": [
                 "shared_source_coordinate",
-                "source_coordinate_medoid",
+                "modal_source_coordinate_with_distance_tiebreak",
             ],
             "ambiguity_flags": [
                 "duplicate_sweden_name",
                 "source_coordinate_spread",
                 "source_name_variants",
                 "source_position_note",
+                "linked_coordinates_span_beyond_match_distance",
             ],
         },
         "archaeology_note": (

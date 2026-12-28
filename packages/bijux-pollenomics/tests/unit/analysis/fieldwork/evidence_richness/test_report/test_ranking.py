@@ -253,7 +253,10 @@ def test_build_sweden_lake_evidence_richness_report_ranks_multi_signal_lakes() -
         )
         assert top.candidate.lake_label == "Alpha"
         assert top.candidate.ambiguity_flags == ()
-        assert top.candidate.coordinate_resolution_method == "source_coordinate_medoid"
+        assert (
+            top.candidate.coordinate_resolution_method
+            == "modal_source_coordinate_with_distance_tiebreak"
+        )
         assert top.candidate.latitude == 57.0005
         assert top.candidate.longitude == 14.0005
         assert top.candidate.representative_source_record == "landclim-sites:l1"

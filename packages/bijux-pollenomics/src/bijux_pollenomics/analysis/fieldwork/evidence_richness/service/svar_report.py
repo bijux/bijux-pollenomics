@@ -12,7 +12,7 @@ from ...svar_ownership import (
     reconcile_svar_owners,
 )
 from ..candidates import _derive_svar_lake_candidates
-from ..candidates.matching import _is_direct_lake_pollen_match
+from ..candidates.matching import _registry_pollen_match_role
 from ..inputs import _load_sweden_svar_lakes
 from ..methodology import _build_empty_report, _build_methodology
 from ..models import _SVAR_AGGREGATE_RADIUS_WEIGHTS, LakeEvidenceRichnessReport
@@ -83,7 +83,9 @@ def _build_svar_lake_report(
         point
         for point in context.pollen_points
         if not coordinate_refusals
-        and not any(_is_direct_lake_pollen_match(lake, point) for lake in quarantined)
+        and not any(
+            _registry_pollen_match_role(lake, point) is not None for lake in quarantined
+        )
     )
     owner_review["withheld_pollen_point_count"] = len(context.pollen_points) - len(
         admitted_pollen

@@ -422,11 +422,15 @@ def _human_context_overlap_ratio(
 
 
 def _context_point_overlaps_any_human(
-    point: ContextPointRecord,
+    point: ContextPointRecord | LakeEvidenceSourceAnchor,
     human_points: Sequence[_PointEvidence],
 ) -> bool:
     intervals = occurrence_support_intervals(
-        source_layer_key=point.layer_key,
+        source_layer_key=(
+            point.layer_key
+            if isinstance(point, ContextPointRecord)
+            else point.source_layer_key
+        ),
         temporal_semantics=point.temporal_semantics,
         time_start_bp=point.time_start_bp,
         time_end_bp=point.time_end_bp,

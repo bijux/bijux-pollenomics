@@ -290,7 +290,7 @@ def _load_sweden_svar_lakes(
         representative_point = geometry_to_representative_point(geometry)
         if representative_point is None:
             continue
-        longitude, latitude, _geometry_type = representative_point
+        longitude, latitude, geometry_type = representative_point
         lake_name = next(
             (
                 value.strip()
@@ -332,6 +332,11 @@ def _load_sweden_svar_lakes(
                 lake_name_status=str(properties.get("lake_name_status", "")).strip(),
                 lake_area_km2=area_km2,
                 lake_area_status=area_status,
+                coordinate_resolution_method=(
+                    "svar_source_point"
+                    if geometry_type == "Point"
+                    else "svar_polygon_representative_point"
+                ),
                 lake_sampling_readiness_posture=str(
                     properties.get("sampling_readiness_posture", "site_review_required")
                 ).strip(),

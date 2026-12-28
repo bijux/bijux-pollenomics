@@ -22,9 +22,9 @@ from ..temporal import (
     _human_context_overlap_ratio,
     _time_aware_ratio,
 )
-from .matching import _is_direct_lake_pollen_match
+from .matching import _registry_pollen_match_role
 from .naming import _clean_lake_name_display, _resolve_basin_posture
-from .pollen import _LakeCandidateDraft
+from .pollen import _LakeCandidateDraft, _pollen_source_anchor
 from .sampling import _classify_sampling_lake, _lake_sampling_fit
 from .uncertainty import _build_ambiguity_note, _build_lake_label
 
@@ -32,6 +32,7 @@ __all__ = []
 
 
 class _SvarLakeCandidateDraft(_LakeCandidateDraft):
+    name_matched_pollen_context: tuple[LakeEvidenceSourceAnchor, ...]
     lake_registry_id: str
     lake_registry_uuid: str
     lake_water_identity: str
@@ -53,7 +54,6 @@ def _derive_svar_lake_candidates(
 ) -> tuple[LakeEvidenceCandidate, ...]:
     if any(not lake.lake_registry_id for lake in svar_lakes):
         raise ValueError("SVAR candidates require a qualified registry ID")
-    del neotoma_position_notes
     lake_basin_pollen_points = tuple(
         point
         for point in pollen_points
@@ -91,10 +91,40 @@ def _derive_svar_lake_candidates(
         )
         if nearest_human_distance is None or nearest_human_distance > 50:
             continue
-        direct_pollen_points = tuple(
-            point
-            for point in lake_basin_pollen_points
-            if _is_direct_lake_pollen_match(lake, point)
+        direct_pollen_points = []
+        matched_anchors: list[LakeEvidenceSourceAnchor] = []
+        for point in lake_basin_pollen_points:
+            role = _registry_pollen_match_role(lake, point)
+            if role is None:
+                continue
+            position_note = (
+                neotoma_position_notes.get(point.record_id)
+                if point.layer_key == "neotoma-pollen"
+                else None
+            )
+            matched_anchors.append(
+                _pollen_source_anchor(
+                    point, position_note=position_note, evidence_role=role
+                )
+            )
+            if role == "direct_lake_evidence":
+                direct_pollen_points.append(point)
+        matched_anchors.sort(
+            key=lambda anchor: (anchor.source_name, anchor.source_record)
+        )
+        name_context = tuple(
+            anchor
+            for anchor in matched_anchors
+            if anchor.evidence_role == "name_matched_pollen_context"
+        )
+        position_notes = tuple(
+            sorted(
+                {
+                    anchor.position_note
+                    for anchor in matched_anchors
+                    if anchor.position_note
+                }
+            )
         )
         pollen_sources = tuple(
             sorted({point.layer_key for point in direct_pollen_points})
@@ -126,31 +156,15 @@ def _derive_svar_lake_candidates(
                 longitude=lake.longitude,
                 source_url=lake.source_url,
             ),
-            *sorted(
-                (
-                    LakeEvidenceSourceAnchor(
-                        source_record=f"{point.layer_key}:{point.record_id}",
-                        source_name=_clean_lake_name_display(point.name),
-                        source_layer_key=point.layer_key,
-                        latitude=point.latitude,
-                        longitude=point.longitude,
-                        source_url=point.source_url,
-                        time_start_bp=point.time_start_bp,
-                        time_end_bp=point.time_end_bp,
-                        time_mean_bp=point.time_mean_bp,
-                        time_label=point.time_label,
-                        temporal_semantics=point.temporal_semantics,
-                    )
-                    for point in direct_pollen_points
-                ),
-                key=lambda source_point: (
-                    source_point.source_name,
-                    source_point.source_layer_key,
-                    source_point.source_record,
-                ),
+            *(
+                anchor
+                for anchor in matched_anchors
+                if anchor.evidence_role == "direct_lake_evidence"
             ),
         )
         ambiguity_flags: list[str] = []
+        if position_notes:
+            ambiguity_flags.append("source_position_note")
         if lake.lake_name_status and lake.lake_name_status not in {
             "official_register_name",
             "water_surface_name",
@@ -216,16 +230,17 @@ def _derive_svar_lake_candidates(
                 "supporting_pollen_names": supporting_pollen_names,
                 "supporting_source_records": supporting_source_records,
                 "supporting_source_points": supporting_source_points,
+                "name_matched_pollen_context": name_context,
                 "representative_source_record": (
                     f"svar-lakes:{lake.lake_registry_id or lake.lake_registry_uuid or lake.lake_token}"
                 ),
                 "representative_source_layer_key": "svar-lakes",
                 "representative_source_name": lake.lake_name,
                 "representative_source_url": lake.source_url,
-                "coordinate_resolution_method": "svar_polygon_representative_point",
+                "coordinate_resolution_method": lake.coordinate_resolution_method,
                 "coordinate_spread_km": 0.0,
                 "ambiguity_flags": ambiguity_flags,
-                "position_notes": (),
+                "position_notes": position_notes,
                 "direct_pollen_signal": direct_pollen_signal,
                 "lake_registry_id": lake.lake_registry_id,
                 "lake_registry_uuid": lake.lake_registry_uuid,
@@ -279,6 +294,7 @@ def _derive_svar_lake_candidates(
                 supporting_pollen_names=candidate["supporting_pollen_names"],
                 supporting_source_records=candidate["supporting_source_records"],
                 supporting_source_points=candidate["supporting_source_points"],
+                name_matched_pollen_context=candidate["name_matched_pollen_context"],
                 representative_source_record=str(
                     candidate["representative_source_record"]
                 ),
