@@ -49,8 +49,8 @@ def test_duplicate_or_coerced_native_rows_refuse(field: str, value: object) -> N
 
 
 def test_control_comparison_preserves_duplicate_and_missing_rows() -> None:
-    dated = {"chroncontrolid": 4, "age": 130}
-    null = {"chroncontrolid": 5, "age": None}
+    dated: dict[str, int | None] = {"chroncontrolid": 4, "age": 130}
+    null: dict[str, int | None] = {"chroncontrolid": 5, "age": None}
     rows = [dated, null, dated]
     assert account._multiset(rows) == account._multiset(list(reversed(rows)))
     assert account._multiset(rows) != account._multiset([dated, null])
