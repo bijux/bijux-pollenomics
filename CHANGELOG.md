@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2433](https://github.com/bijux/bijux-pollenomics/pull/2433) — Reconcile retained Neotoma conflict variants
+
+- Check retained native conflict variants against their exact subject and generation, and preserve repeated age and observation rows in the Neotoma roundtrip audit.
+- Refuse missing, reassigned, and changed conflict evidence. The retained 209-download report reproduced byte-for-byte.
+
 ### [#2432](https://github.com/bijux/bijux-pollenomics/pull/2432) — Preserve fieldwork match rules and source warnings
 
 - Distinguish direct proximity, name context and source-owned coordinate notes in Swedish lake fieldwork reports ([#1542](https://github.com/bijux/bijux-pollenomics/issues/1542)).
