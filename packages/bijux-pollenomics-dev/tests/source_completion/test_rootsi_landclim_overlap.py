@@ -181,7 +181,10 @@ def test_source_replay_refuses_one_byte_changes(
     data = changed.read_bytes()
     changed.write_bytes(bytes((data[0] ^ 1,)) + data[1:])
     output = source_repository / "overlap"
-    with pytest.raises(ValueError, match="receipt|[Ss]ource|[Aa]sset"):
+    with pytest.raises(
+        ValueError,
+        match=r"LandClim (?:predecessor receipt|current (?:receipt|asset)) digest differs",
+    ):
         build(source_repository, output)
     assert not output.exists()
 
