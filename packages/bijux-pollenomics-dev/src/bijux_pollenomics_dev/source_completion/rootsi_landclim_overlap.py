@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import csv
+from dataclasses import dataclass
 import hashlib
 import io
 import json
@@ -457,14 +458,20 @@ def reconcile(
     return rows
 
 
-def build(
-    repository: Path, output: Path, *, neotoma_dependence: bool = False
-) -> dict[str, object]:
-    """Write a deterministic source-bound review at an explicit destination."""
-    repository = repository.resolve()
-    output = output.resolve()
-    if output.exists():
-        raise ValueError("Absent destination required")
+@dataclass(frozen=True)
+class ReconciledMetadata:
+    """The same exact source epoch used by the historical overlap products."""
+
+    sites: list[dict[str, str]]
+    rows: list[dict[str, object]]
+    candidate_files: dict[str, bytes]
+    matching_profile: str
+    workbook: bytes
+    predecessor: bytes
+
+
+def read_reconciled_metadata(repository: Path) -> ReconciledMetadata:
+    """Reconcile published site metadata and the retained candidate files in memory."""
     manifest, candidates = _capture_candidate_inputs(repository / ROOTSI)
     inventory = read_landclim_study_inventory(
         repository / RAW_METADATA.parent,
@@ -519,6 +526,21 @@ def build(
         matching_profile,
     )
     rows = reconcile(publication, crosswalk, sites)
+    return ReconciledMetadata(
+        sites, rows, candidates, matching_profile, workbook, predecessor
+    )
+
+
+def build(
+    repository: Path, output: Path, *, neotoma_dependence: bool = False
+) -> dict[str, object]:
+    """Write a deterministic source-bound review at an explicit destination."""
+    repository = repository.resolve()
+    output = output.resolve()
+    if output.exists():
+        raise ValueError("Absent destination required")
+    metadata = read_reconciled_metadata(repository)
+    rows = metadata.rows
     dependence = None
     if neotoma_dependence:
         from .neotoma.rootsi_dependence import dependence_rows, load_witnesses
@@ -532,7 +554,7 @@ def build(
     report: dict[str, object] = {
         "schema_version": "rootsi-landclim-overlap.v1",
         "source": DOI,
-        "matching_profile": matching_profile,
+        "matching_profile": metadata.matching_profile,
         "candidate_pair_identity_sha256": EXPECTED_PAIR_SHA,
         "denominators": {
             "publication_metadata_rows": 1128,
@@ -587,11 +609,14 @@ def build(
             "Only 35 site coverage intervals remain numerically comparable; 36 negative-BP and 8 partial source intervals are refused.",
         ],
         "inputs": [
-            *[_identity(ROOTSI / name, data) for name, data in candidates.items()],
-            _identity(RAW_METADATA, workbook),
+            *[
+                _identity(ROOTSI / name, data)
+                for name, data in metadata.candidate_files.items()
+            ],
+            _identity(RAW_METADATA, metadata.workbook),
             # Keep the receipt's logical path in the historical result. Its exact bytes
             # now come from the retained predecessor rather than the live raw path.
-            _identity(HISTORICAL_RECEIPT_PATH, predecessor),
+            _identity(HISTORICAL_RECEIPT_PATH, metadata.predecessor),
             HISTORICAL_SITE_INPUT,
         ],
         "overlap_csv": {
