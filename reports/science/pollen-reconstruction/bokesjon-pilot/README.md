@@ -312,7 +312,9 @@ python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon
 
 For a new run with an already built and audited Lean workspace, use `publish`
 with an absent artifact directory and supply `--formal-build PATH`. Pass the
-same build when verifying that run. For certification, load the developer
+same build when verifying that run. Set `DYLD_LIBRARY_PATH` on macOS or
+`LD_LIBRARY_PATH` on Linux to `PATH/.lake/build/lib/lean`, with any other loader
+overrides unset. For certification, load the developer
 package from the source checkout so the receipt can identify its consumer
 files. The maintained
 `lean-prepare`, `lean-build` and `lean-audits` targets prepare a build under
