@@ -18,6 +18,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Land-use source ancestry](../pollen-reconstruction/swedish-land-use-lineage/README.md), with shared-input decisions and unresolved provenance.
 - [Published-window contrast calendar](../swedish-landscape-history/contrast-calendar/README.md), including fixed and changing support, missing windows and a bounded point-age screen.
 - [Recent cereal and non-cereal component changes](../swedish-landscape-history/component-change/README.md), including matched cells, missing bands and leave-one-cell sensitivity.
+- [Bussjösjön pollen panel eligibility](../pollen-reconstruction/bussjosjon-panel-eligibility/README.md), linking native counts, unavailable cells and conditional parameter coverage.
 - [Source-qualified regional operator comparison](../pollen-reconstruction/swedish-regional-comparison/README.md), with independent arithmetic and physical limitations.
 - [Swedish repeat-dataset source review](../../../docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md), including source identities and unresolved physical overlap.
 - [Swedish pollen counting protocols and controlled detection](../pollen-reconstruction/swedish-counting-protocol/README.md), with private source dispositions and explicit stopping-rule assumptions.
