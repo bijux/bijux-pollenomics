@@ -55,7 +55,7 @@ from .source_roles.propagation_qualification import (
     validated_propagation_qualification_source,
 )
 from .source_roles.release_diagnostics import (
-    RELEASE_DIAGNOSTIC_SOURCES,
+    ATLAS_RELEASE_DIAGNOSTIC_SOURCES,
     validated_release_diagnostic_source,
 )
 from .source_roles.sample_age_context import (
@@ -491,7 +491,7 @@ def _validate_current_source(
                 )
                 or (
                     source_buffer is not None
-                    and name in RELEASE_DIAGNOSTIC_SOURCES
+                    and name in ATLAS_RELEASE_DIAGNOSTIC_SOURCES
                     and validated_release_diagnostic_source(
                         repository, name, logical, source_buffer
                     ).get("classification")

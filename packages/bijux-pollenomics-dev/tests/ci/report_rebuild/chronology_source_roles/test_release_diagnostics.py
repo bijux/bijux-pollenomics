@@ -23,6 +23,7 @@ from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_correspo
     validated_current_scientific_source,
 )
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles.release_diagnostics import (
+    ATLAS_RELEASE_DIAGNOSTIC_SOURCES,
     RELEASE_DIAGNOSTIC_SOURCES,
     validated_release_diagnostic_source,
 )
@@ -64,6 +65,15 @@ def test_real_diagnostic_members_refuse_changed_current_source_or_unrelated_pack
 ) -> None:
     root, packet, capsule, atlas = actual_packet
     if atlas:
+        if name not in ATLAS_RELEASE_DIAGNOSTIC_SOURCES:
+            with pytest.raises(
+                ReportRebuildError,
+                match="Unlisted release diagnostic source or retained packet",
+            ):
+                validated_release_diagnostic_source(
+                    root, name, "source/" + name, capsule
+                )
+            return
         logical = packet["source_members"][name]
         original = capsule.read_source(logical)
         historical = {

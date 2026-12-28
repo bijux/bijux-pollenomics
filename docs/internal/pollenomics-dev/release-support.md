@@ -110,7 +110,8 @@ unassessed, including when its component checks pass.
 
 The retained atlas chronology and author optimizer diagnostic captures
 preserve six named release assessment files with distinct historical and
-current byte identities. The historical source comes from each declared
+current byte identities. The optimizer capture also records the two
+command-line diagnostic files. The historical source comes from each declared
 retained Git revision. The current source is checked against its reviewed
 bytes. Reading these products provides no current execution or numerical
 reproduction evidence.

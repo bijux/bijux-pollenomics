@@ -10,6 +10,9 @@ from ...ownership import _regular_confined_file
 from ...retained_source import SourceCapsule
 
 _ROOT = "packages/bijux-pollenomics/src/bijux_pollenomics/"
+OPTIMIZER_RELEASE_DIAGNOSTIC_CAPSULE = (
+    "data/method-certification/author-optimizer-diagnostic-source-capture"
+)
 _CAPTURE_CONTEXTS = {
     "data/atlas/sample-chronology-source-view-capture": (
         "2491a59a0d5cde5dffd05397c4a7dcc95ab98ba922019863e5ea2662681dba62",
@@ -17,7 +20,7 @@ _CAPTURE_CONTEXTS = {
         "63fe7e57c597d6a0a0b8b80befa8331950b231cd",
         "1286cd6b74e3cbe87a2cc94851a11cc8f941375c",
     ),
-    "data/method-certification/author-optimizer-diagnostic-source-capture": (
+    OPTIMIZER_RELEASE_DIAGNOSTIC_CAPSULE: (
         "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
         "executions/optimizer-diagnostics/first-party-inputs/",
         "f5ab77edcd3affee65723074d21b83161b4bf542",
@@ -63,7 +66,24 @@ _SOURCE_PAIRS: dict[str, tuple[int, str, int, str]] = {
         "b892834fe26a32ba248207c19411e7db813667b7df8caaba7c7f0f4ac4781c81",
     ),
 }
-RELEASE_DIAGNOSTIC_SOURCES = frozenset(_SOURCE_PAIRS)
+_OPTIMIZER_CLI_PAIRS: dict[str, tuple[int, str, int, str]] = {
+    _ROOT + "command_line/parsing/subcommands/adna_assurance.py": (
+        4244,
+        "938406418fff561b77a47d4c43ec1a22b9ef3f21c68bfd92d0634f28cabf1fd3",
+        4206,
+        "1385073058fc761ddc4112f213aa3eb3b1d22f1e333a7f90dc72777a558248cb",
+    ),
+    _ROOT + "command_line/runtime/handlers.py": (
+        17669,
+        "925947609cb5a9bd490064d4cbe81f322b669ff22368bda8aa3d8cfd5473b863",
+        17865,
+        "59b9322d6bb8fbdd121bbd8f1e0e223416f6070ef894b083373380903b703b97",
+    ),
+}
+ATLAS_RELEASE_DIAGNOSTIC_SOURCES = frozenset(_SOURCE_PAIRS)
+RELEASE_DIAGNOSTIC_SOURCES = (
+    ATLAS_RELEASE_DIAGNOSTIC_SOURCES | _OPTIMIZER_CLI_PAIRS.keys()
+)
 
 
 def validated_release_diagnostic_source(
@@ -71,6 +91,8 @@ def validated_release_diagnostic_source(
 ) -> JsonObject:
     """Authenticate the two byte identities without extending historical execution."""
     pair = _SOURCE_PAIRS.get(name)
+    if pair is None and source_buffer.prefix == OPTIMIZER_RELEASE_DIAGNOSTIC_CAPSULE:
+        pair = _OPTIMIZER_CLI_PAIRS.get(name)
     context = _CAPTURE_CONTEXTS.get(source_buffer.prefix)
     if pair is None or context is None:
         raise ReportRebuildError(
