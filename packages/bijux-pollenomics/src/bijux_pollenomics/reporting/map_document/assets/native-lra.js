@@ -151,6 +151,20 @@ function nativeLraMethodContextHtml(view) {
   return `<h4>Method and declared uncertainty</h4><p>Method profile: ${profile}</p>${compatibility}${coverAssumption}${settings(method.configuration, 'Declared configuration')}${settings(method.versions, 'Declared versions')}<h5>Declared uncertainty omissions</h5>${uncertainty}<p>These are declarations from the bound result, not validated assumptions or scientific approval. Display filters do not refit the model. Method summaries do not establish total uncertainty or held-out predictive coverage.</p>`;
 }
 
+function nativeLraEstimateRadialSupport(row) {
+  const support = row.spatial_support;
+  if (row.role === 'regional' && support?.kind === 'regional_basin_context') return 'Regional basin';
+  if (row.role !== 'local' || support?.kind !== 'local_radial_support_not_geographic_tessellation') {
+    return 'Support unavailable';
+  }
+  const {ring_index: index, ring} = support;
+  const inner = ring?.inner_m;
+  const outer = ring?.outer_m;
+  if (!Number.isSafeInteger(index) || index < 0 || !Number.isFinite(inner)
+      || !Number.isFinite(outer) || inner < 0 || inner >= outer) return 'Support unavailable';
+  return `Ring index ${index} · ${inner}–${outer} m`;
+}
+
 function createNativeLraController(view, viewSha256, adapters) {
   'use strict';
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -224,6 +238,10 @@ function createNativeLraController(view, viewSha256, adapters) {
         td.textContent = row[key] === null ? 'N/A (source statistic unavailable)' : String(row[key]);
         tr.append(td);
       });
+      const support = document.createElement('td');
+      support.setAttribute('data-estimate-support', '');
+      support.textContent = nativeLraEstimateRadialSupport(row);
+      tr.append(support);
       body.append(tr);
     });
     Object.entries({roles: 'lra-role', site_ids: 'lra-site', taxa: 'lra-taxon', bin_ids: 'lra-bin'}).forEach(([key, id]) => {

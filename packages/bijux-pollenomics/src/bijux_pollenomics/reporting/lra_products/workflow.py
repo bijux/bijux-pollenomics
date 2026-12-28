@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from html import escape
 from importlib.resources import files
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -39,6 +40,35 @@ from .downloads import capture_product, write_downloads
 from .geometry import validate_geometry
 from .projection import project_sites
 from .tables import input_rows, model_rows, numerical_tables
+
+
+def _estimate_radial_support(row: dict[str, Any]) -> str:
+    support = row.get("spatial_support")
+    if not isinstance(support, dict):
+        return "Support unavailable"
+    if row["role"] == "regional" and support.get("kind") == "regional_basin_context":
+        return "Regional basin"
+    if (
+        row["role"] != "local"
+        or support.get("kind") != "local_radial_support_not_geographic_tessellation"
+    ):
+        return "Support unavailable"
+    ring = support.get("ring")
+    index = support.get("ring_index")
+    if not isinstance(ring, dict) or type(index) is not int or index < 0:
+        return "Support unavailable"
+    inner, outer = ring.get("inner_m"), ring.get("outer_m")
+    if (
+        not isinstance(inner, (int, float))
+        or not isinstance(outer, (int, float))
+        or isinstance(inner, bool)
+        or isinstance(outer, bool)
+        or not math.isfinite(inner)
+        or not math.isfinite(outer)
+        or not 0 <= inner < outer
+    ):
+        return "Support unavailable"
+    return f"Ring index {index} · {str(inner).removesuffix('.0')}–{str(outer).removesuffix('.0')} m"
 
 
 def _report(
@@ -103,7 +133,7 @@ def _report(
             "This assumption does not establish true taxon absence or field accuracy.</p>"
         )
     estimates = "".join(
-        "<tr>"
+        f'<tr data-row-id="{text(row["row_id"])}">'
         + "".join(
             f"<td>{text(row[key] if row[key] is not None else 'N/A')}</td>"
             for key in (
@@ -115,7 +145,7 @@ def _report(
                 "native_unit",
             )
         )
-        + "</tr>"
+        + f"<td data-estimate-support>{text(_estimate_radial_support(row))}</td></tr>"
         for row in rows
     )
     statuses = "".join(
@@ -167,8 +197,11 @@ def _report(
             )
             + "<h2>Native estimates</h2>"
             + estimate_scope
-            + "<table><thead><tr><th>Role</th><th>Site</th><th>Taxon</th><th>Statistic</th>"
-            "<th>Value</th><th>Native unit</th></tr></thead><tbody>"
+            + "<p>Local support lists the zero-based ring index and radial bounds in metres.</p>"
+            + '<table><thead><tr><th scope="col">Role</th><th scope="col">Site</th>'
+            '<th scope="col">Taxon</th><th scope="col">Statistic</th>'
+            '<th scope="col">Value</th><th scope="col">Native unit</th>'
+            '<th scope="col">Radial or basin support</th></tr></thead><tbody>'
             + estimates
             + "</tbody></table>"
             "<h2>Map accounting</h2><ul>" + statuses + "</ul>"

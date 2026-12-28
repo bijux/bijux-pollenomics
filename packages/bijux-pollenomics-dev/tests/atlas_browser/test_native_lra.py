@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from importlib.resources import files
 import json
 from pathlib import Path
 import subprocess
@@ -33,6 +34,106 @@ def test_native_python_and_javascript_required_assertions_agree() -> None:
     names = json.loads(result.stdout)
     assert len(names) == len(set(names))
     assert frozenset(names) == NATIVE_LRA_REQUIRED_ASSERTIONS
+
+
+def test_native_estimate_cells_keep_reordered_radial_support() -> None:
+    """Exercise the maintained controller's selected-row rendering in a controlled DOM."""
+    asset = (
+        files("bijux_pollenomics.reporting.map_document")
+        .joinpath("assets/native-lra.js")
+        .read_text(encoding="utf-8")
+    )
+    script = """
+import {runInNewContext} from 'node:vm';
+const rows = [];
+const body = {
+  replaceChildren(){rows.length=0;},
+  append(row){rows.push([row.dataset.rowId,...row.cells.map(cell=>cell.textContent)]);},
+};
+const document = {
+  createElement(){return {cells:[],dataset:{},append(cell){this.cells.push(cell);},setAttribute(){}};},
+  getElementById(id){return id==='lra-estimates'?{tBodies:[body]}:{options:[],setAttribute(){}};},
+};
+const source=CONTROLLER;
+const context={document};
+runInNewContext(source,context);
+const local = {role:'local',site_id:'lake',taxon:'Alnus',statistic:'mean',bin_id:'one',
+  declared_bin:{younger_bp:0,older_bp:100},native_unit:'fraction'};
+const support=(ring_index,inner_m,outer_m)=>({
+  kind:'local_radial_support_not_geographic_tessellation',ring_index,ring:{inner_m,outer_m},
+});
+const view = {schema_version:'lra-atlas-view.v1',rows:[
+  {...local,row_id:'second',native_value:'0.8',spatial_support:support(1,10,20)},
+  {...local,row_id:'first',native_value:'0.2',spatial_support:support(0,0,10)},
+  {...local,row_id:'quantile',statistic:'q90',native_value:null,spatial_support:support(1,10,20)},
+  {...local,row_id:'no-support',statistic:'sd',native_value:'0'},
+  {...local,row_id:'regional',role:'regional',native_unit:'percent',native_value:'25',
+    spatial_support:{kind:'regional_basin_context',basin:{diameter_m:300}}},
+],sites:[{model_row_ids:['second','first','quantile','no-support','regional'],map_status:'refused'}]};
+context.createNativeLraController(view,'controlled',{
+  globalContext:()=>({time_window_bp:[0,100],active_layer_keys:[]}),
+}).render();
+console.log(JSON.stringify(rows));
+""".replace("CONTROLLER", json.dumps(asset))
+    result = subprocess.run(
+        ["node", "--input-type=module", "--eval", script],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [
+        [
+            "second",
+            "local",
+            "lake",
+            "Alnus",
+            "mean",
+            "0.8",
+            "fraction",
+            "Ring index 1 · 10–20 m",
+        ],
+        [
+            "first",
+            "local",
+            "lake",
+            "Alnus",
+            "mean",
+            "0.2",
+            "fraction",
+            "Ring index 0 · 0–10 m",
+        ],
+        [
+            "quantile",
+            "local",
+            "lake",
+            "Alnus",
+            "q90",
+            "N/A (source statistic unavailable)",
+            "fraction",
+            "Ring index 1 · 10–20 m",
+        ],
+        [
+            "no-support",
+            "local",
+            "lake",
+            "Alnus",
+            "sd",
+            "0",
+            "fraction",
+            "Support unavailable",
+        ],
+        [
+            "regional",
+            "regional",
+            "lake",
+            "Alnus",
+            "mean",
+            "25",
+            "percent",
+            "Regional basin",
+        ],
+    ]
 
 
 @pytest.mark.parametrize(

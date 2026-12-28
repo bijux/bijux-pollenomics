@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import re
 from typing import Any
 
 import pytest
@@ -99,6 +100,24 @@ def test_valid_values_use_each_taxon_and_ring_without_joint_closure(
     assert local_estimates[(1, "Betula", "q10")] == ("0.5", 3)
     assert local_estimates[(1, "Betula", "median")] == ("0.5", 3)
     assert local_estimates[(1, "Betula", "q90")] == ("1", 3)
+    overview = (presentation.directory / "index.html").read_text()
+    assert '<th scope="col">Radial or basin support</th>' in overview
+    labels = dict(
+        re.findall(
+            r'<tr data-row-id="([^"]+)">[^\n]*?<td data-estimate-support>([^<]+)</td></tr>',
+            overview,
+        )
+    )
+    assert labels == {
+        row["row_id"]: (
+            "Regional basin"
+            if row["role"] == "regional"
+            else ("Ring index 0 · 20–200 m", "Ring index 1 · 200–400 m")[
+                row["spatial_support"]["ring_index"]
+            ]
+        )
+        for row in typed
+    }
 
 
 def test_signed_raw_and_missing_median_stay_visible(tmp_path: Path) -> None:
@@ -125,6 +144,20 @@ def test_signed_raw_and_missing_median_stay_visible(tmp_path: Path) -> None:
     assert estimates["Alnus", "q10"] == ("-0.5", None)
     assert estimates["Betula", "q90"] == ("1.4", None)
     assert estimates["Alnus", "median"] == (None, "source_statistic_unavailable")
+    overview = (report.directory / "index.html").read_text()
+    missing = next(
+        row
+        for row in rows
+        if row["role"] == "local"
+        and row["taxon"] == "Alnus"
+        and row["statistic"] == "median"
+        and row["native_value"] is None
+    )
+    assert (
+        f'<tr data-row-id="{missing["row_id"]}"><td>local</td><td>local-site</td>'
+        "<td>Alnus</td><td>median</td><td>N/A</td><td>fraction</td>"
+        "<td data-estimate-support>Ring index 0 · 20–200 m</td></tr>"
+    ) in overview
 
 
 @pytest.mark.parametrize(
