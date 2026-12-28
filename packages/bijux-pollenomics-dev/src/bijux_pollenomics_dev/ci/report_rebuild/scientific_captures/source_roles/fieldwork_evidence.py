@@ -31,7 +31,7 @@ _IDENTITIES: dict[str, tuple[tuple[int, str], tuple[int, str]]] = {
     ),
     "fieldwork/evidence_richness/candidates/uncertainty.py": (
         (2470, "034fa0c160d5d2f692e778781a8578d742352141f9991da33e68a3a38a40507a"),
-        (3504, "4a4dbffca738473a86295dc10a487b77cb43bd43db2ff771adccc068cb68115c"),
+        (3504, "ef1c2724c507dc1a8defdf4b09dd88ffd2100ec3d53bfb2509936ec3fc38af75"),
     ),
     "fieldwork/evidence_richness/inputs.py": (
         (10232, "dd1c6a9df751e9343b22c611add7b10c5b4c642821676bfae7dc6cfdc9ef7845"),

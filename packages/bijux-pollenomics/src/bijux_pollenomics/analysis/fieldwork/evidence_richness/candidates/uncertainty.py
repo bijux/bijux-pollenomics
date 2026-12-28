@@ -6,10 +6,10 @@ from collections.abc import Sequence
 import re
 
 from ..models import (
-    LakeEvidenceSourceAnchor,
     _COORDINATE_SPREAD_FLAG_KM,
     _LAKE_MATCH_DISTANCE_KM,
     _POSITION_NOTE_PATTERNS,
+    LakeEvidenceSourceAnchor,
     _LakeSourcePoint,
 )
 
