@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2416](https://github.com/bijux/bijux-pollenomics/pull/2416) — Show radial support in LOVE estimate tables
+
+- Display the bound native ring index and radial limits in metres in both LOVE estimate tables under [#1556](https://github.com/bijux/bijux-pollenomics/issues/1556).
+- Display regional basin and unavailable support explicitly alongside unchanged estimates and row identities.
+- Verify both presentations in a real browser and exercise the historical and ordered analytical shore controls.
+
 ### [#2415](https://github.com/bijux/bijux-pollenomics/pull/2415) — Use positive donor distances for Nordic ridge scales
 
 - Share one median positive target-to-donor distance across the Nordic writer and reader under [#1831](https://github.com/bijux/bijux-pollenomics/issues/1831).
