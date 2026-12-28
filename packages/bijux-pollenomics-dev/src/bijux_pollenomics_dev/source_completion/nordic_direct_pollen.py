@@ -44,6 +44,7 @@ from .nordic.prediction_scope import (
     PREPARED_FILES,
     SUPPLIED_ORIGIN,
     baseline_predictions,
+    coordinate,
     fold_identity,
     prepared_input,
     profiles_for_bin,
@@ -57,11 +58,10 @@ from .nordic.prediction_scope import (
 from .nordic.prediction_scope import (
     TAXA as TAXA,
 )
-from .nordic.prediction_scope import (
-    coordinate as _coordinate,
-)
 from .nordic.represented_mixture import require_closed_vector
 from .swedish_direct_pollen import DATASETS as SWEDISH_SOURCE_DATASETS
+
+_coordinate = coordinate
 
 SWEDISH_DATASETS = {
     dataset_id: dict(spec) for dataset_id, spec in SWEDISH_SOURCE_DATASETS.items()
