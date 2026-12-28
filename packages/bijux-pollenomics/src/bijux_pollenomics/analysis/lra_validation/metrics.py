@@ -200,8 +200,14 @@ def score_vegetation(
     return _score("vegetation_cover", predicted, observed)
 
 
+PollenDevianceProfile = Literal["bounded-decimal", "source-compatible-f2c3fd6d"]
+
+
 def score_pollen(
-    predicted: Mapping[str, float], observed_counts: Mapping[str, int | None]
+    predicted: Mapping[str, float],
+    observed_counts: Mapping[str, int | None],
+    *,
+    deviance_profile: PollenDevianceProfile = "bounded-decimal",
 ) -> CompositionScore:
     """Score raw counts against frozen predicted composition, conditioning on total.
 
@@ -209,7 +215,11 @@ def score_pollen(
     counts contribute zero, without pseudocounts. A positive count predicted with
     zero probability has infinite deviance, represented by an explicit failure
     flag and null numeric field so persisted JSON remains standards-compliant.
+    The default encloses the likelihood ratio before rounding. The historical
+    profile preserves the log-difference arithmetic of the recorded source.
     """
+    if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):
+        raise ValueError("Unknown pollen deviance arithmetic profile")
     prediction = closed_composition(predicted)
     if set(prediction) != set(observed_counts):
         raise ValidationRefusal(
@@ -266,19 +276,29 @@ def score_pollen(
     impossible = any(
         count > 0 and prediction[key] == 0 for key, count in counts.items()
     )
-    deviance = (
-        None
-        if impossible
-        else max(
-            0.0,
-            2
-            * sum(
-                count * (log(count / total) - log(prediction[key]))
-                for key, count in counts.items()
-                if count > 0
-            ),
-        )
-    )
+    deviance: float | None = None
+    if not impossible:
+        if deviance_profile == "source-compatible-f2c3fd6d":
+            deviance = max(
+                0.0,
+                2
+                * sum(
+                    count * (log(count / total) - log(prediction[key]))
+                    for key, count in counts.items()
+                    if count > 0
+                ),
+            )
+        else:
+            from .pollen_deviance import certified_pollen_deviance
+
+            deviance = certified_pollen_deviance(
+                [
+                    (counts[key], prediction[key])
+                    for key in sorted(counts)
+                    if counts[key]
+                ],
+                total,
+            )
     return replace(
         score,
         count_conditioned_deviance=deviance,

@@ -1,5 +1,6 @@
 """Separate vegetation/pollen denominators, zeros and invalid analytical outputs."""
 
+from decimal import Decimal, localcontext
 import json
 from math import log, sqrt
 from typing import Any
@@ -8,8 +9,12 @@ import pytest
 
 from bijux_pollenomics.analysis.lra_validation import (
     ValidationRefusal,
+    pollen_deviance,
     score_pollen,
     score_vegetation,
+)
+from bijux_pollenomics.analysis.lra_validation.metrics import (
+    score_pollen as direct_score_pollen,
 )
 
 
@@ -374,3 +379,92 @@ def test_rmse_adjacent_normal_guard_edge_has_bounded_fraction_error(
     result = score_vegetation(predicted, observed)
     assert result.rmse_fraction is not None
     assert abs(result.rmse_fraction - expected) <= 2 * ulp(expected)
+
+
+def _independent_deviance(
+    prediction: dict[str, float], counts: dict[str, int]
+) -> float:
+    with localcontext() as context:
+        context.prec = 150
+        total = Decimal(sum(counts.values()))
+        return float(
+            max(
+                Decimal(0),
+                2
+                * sum(
+                    Decimal(count)
+                    * (
+                        Decimal(count) / (total * Decimal.from_float(prediction[taxon]))
+                    ).ln()
+                    for taxon, count in counts.items()
+                    if count
+                ),
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    ("size", "offset"),
+    [
+        (2**52, 2**-28),
+        (2**52, 2**-23),
+        (2**52, 2**-24),
+        (2**52, 2**-53),
+        (500, 0.500000001 - 0.5),
+        (500, 2**-16),
+        (500, 0.0),
+    ],
+)
+def test_pollen_deviance_preserves_small_supported_differences(
+    size: int, offset: float
+) -> None:
+    prediction = {"tree": 0.5 + offset, "grass": 0.5 - offset}
+    counts = dict.fromkeys(prediction, size)
+    expected = _independent_deviance(prediction, counts)
+    assert (expected > 0) == (offset > 0)
+    assert score_pollen(prediction, counts).count_conditioned_deviance == expected
+    assert (
+        direct_score_pollen(prediction, counts).count_conditioned_deviance == expected
+    )
+    reversed_prediction = dict(reversed(list(prediction.items())))
+    assert (
+        score_pollen(reversed_prediction, counts).count_conditioned_deviance == expected
+    )
+
+
+def test_retained_deviance_profile_preserves_log_difference_rounding() -> None:
+    prediction = {"tree": 0.5 + 2**-28, "grass": 0.5 - 2**-28}
+    counts = dict.fromkeys(prediction, 2**52)
+    historical = score_pollen(
+        prediction, counts, deviance_profile="source-compatible-f2c3fd6d"
+    )
+    assert historical.count_conditioned_deviance == 0.0
+    assert score_pollen(prediction, counts).count_conditioned_deviance == 0.5
+
+
+@pytest.mark.parametrize("equal", [False, True])
+def test_pollen_deviance_resolves_500_distinct_taxa_at_the_count_limit(
+    equal: bool,
+) -> None:
+    terms = [2**44 + index for index in range(499)]
+    terms.append(2**53 - sum(terms))
+    counts = {str(index): term for index, term in enumerate(terms)}
+    shifted = list(terms)
+    if not equal:
+        shifted[0] += 256
+        shifted[1] -= 256
+    prediction = {str(index): term / 2**53 for index, term in enumerate(shifted)}
+    expected = _independent_deviance(prediction, counts)
+    assert (expected > 0) == (not equal)
+    assert score_pollen(prediction, counts).count_conditioned_deviance == expected
+
+
+def test_pollen_deviance_refuses_when_enclosure_cannot_determine_rounding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(pollen_deviance, "_PRECISIONS", (2,))
+    with pytest.raises(ValidationRefusal) as refused:
+        score_pollen(
+            {"tree": 0.5 + 2**-28, "grass": 0.5 - 2**-28}, {"tree": 500, "grass": 500}
+        )
+    assert refused.value.reason_code == "pollen_deviance_uncertified"
