@@ -53484,9 +53484,19 @@
       "paths": [
         "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md"
       ],
-      "producer_paths": [],
-      "producer_inputs": [],
-      "verification": "Maintain the source-qualified laboratory evidence account against separately assessed private source use. Distinguish source notes and conditional model witnesses from independent laboratory verification, taxonomy admission and public-release permission."
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_laboratory/publication.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_count_balance/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_taxonomy/krageholm_crosswalk/archive.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_taxonomy/krageholm_crosswalk/contracts.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_taxonomy/krageholm_crosswalk/correspondence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_taxonomy/krageholm_crosswalk/native.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_taxonomy/krageholm_crosswalk/products.py"
+      ],
+      "producer_inputs": [
+        "docs/report/source-relations/neotoma/author-taxonomy-candidates/report.json"
+      ],
+      "verification": "Maintain the source-qualified laboratory account and two-core Krageholm channel comparison against separately assessed private source use. Exact count and source correspondence do not establish channel disjointness, preferred taxonomy, a terrestrial denominator or public release."
     },
     {
       "owner_id": "pollen-reconstruction/swedish-temporal-pooling/reader-account",

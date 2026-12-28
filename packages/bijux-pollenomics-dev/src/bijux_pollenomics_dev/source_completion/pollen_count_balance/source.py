@@ -23,7 +23,11 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 )
 
 from ..swedish_source_use.neotoma_json import native_json_text
-from ..swedish_source_use.purposes import OBSERVED_PROFILES
+from ..swedish_source_use.purposes import (
+    CEREAL_CROSSWALK_DATASETS,
+    CEREAL_SOURCE_CROSSWALK,
+    OBSERVED_PROFILES,
+)
 from .access import capture_access
 from .denominators import dataset_constraints
 from .licensed_native import materialize_count_details
@@ -86,6 +90,19 @@ def collect(
     datasets = {
         r["dataset_id"]: r for r in register_rows if r["entity_kind"] == "dataset"
     }
+    crosswalk_scope = purpose == CEREAL_SOURCE_CROSSWALK
+    if crosswalk_scope:
+        selected = {
+            f"neotoma:dataset:{identity}" for identity in CEREAL_CROSSWALK_DATASETS
+        }
+        if not selected.issubset(datasets):
+            raise ValueError("Krageholm crosswalk requires both registered datasets")
+        datasets = {key: value for key, value in datasets.items() if key in selected}
+        samples = {
+            key: value
+            for key, value in samples.items()
+            if value["dataset_id"] in selected
+        }
     screen_bytes = read_regular_file(retained_screen, max_bytes=128 * 1024 * 1024)
     retained = json.loads(screen_bytes)
     evidence = read_neotoma_evidence(raw_root, normalized_root)
@@ -353,9 +370,13 @@ def collect(
         "retained_screen_sha256": sha256(screen_bytes).hexdigest(),
         "current_screen_status": "not_reassessed_for_observed_counts",
         "source_use": access.receipt(),
-        "historical_full_frame_numeric_replay": "all_registered_sources_authorized"
-        if not access.refusals
-        else "not_reproduced; sources without effective authority retain metadata-only blocked rows",
+        "historical_full_frame_numeric_replay": (
+            "out_of_scope_for_krageholm_crosswalk"
+            if crosswalk_scope
+            else "all_registered_sources_authorized"
+            if not access.refusals
+            else "not_reproduced; sources without effective authority retain metadata-only blocked rows"
+        ),
         "register_coverage": register_coverage,
         "counts": {
             "samples": len(sample_rows),
@@ -368,7 +389,7 @@ def collect(
             "permitted_observations": len(seen),
             "blocked_observation_metadata_rows": len(observations) - len(seen),
         },
-        "outside_register_scope": {
+        ("outside_selected_scope" if crosswalk_scope else "outside_register_scope"): {
             "materialized_samples": manifest["surfaces"]["samples"]["row_count"]
             - len(samples),
             "materialized_observations": manifest["surfaces"]["observations"][

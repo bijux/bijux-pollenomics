@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2403](https://github.com/bijux/bijux-pollenomics/pull/2403) — Verify Krageholm cereal source channels
+
+- Add the private source crosswalk for the two distinct Krageholm pollen count archives under [#2118](https://github.com/bijux/bijux-pollenomics/issues/2118).
+- Reconcile native sample depths, count identities and exact observations while retaining archive zeros and native nonreports separately.
+- Document the observed challenge to an inclusive broad cereal channel and keep overlap and terrestrial fractions unresolved.
+
 ### [#2402](https://github.com/bijux/bijux-pollenomics/pull/2402) — Qualify Swedish receiver geometry before fitting
 
 - Add the private receiver history and pre-fit geometry record under [#2168](https://github.com/bijux/bijux-pollenomics/issues/2168), separating foreign basin candidates and unknown time validity.
