@@ -106,6 +106,10 @@ from .source_roles.numerical_precision import (
     METRICS_SOURCE,
     validated_hellinger_precision_source,
 )
+from .source_roles.openland_intake import (
+    INTAKE_PRODUCER,
+    validated_optimizer_openland_intake,
+)
 from .source_roles.project_manifest_diff import (
     PROJECT_MANIFEST_DIFF_SOURCE,
     validated_project_manifest_diff_source,
@@ -871,6 +875,10 @@ def validated_current_scientific_source(
         )
     if name == INTAKE_SOURCE:
         return _intake_guard_correspondence(historical, captured, body)
+    if name == INTAKE_PRODUCER and source_buffer.prefix == OPTIMIZER_CAPTURE:
+        return validated_optimizer_openland_intake(
+            repository, historical, logical, source_buffer, captured, body
+        )
     if name == NORDIC_SOURCE:
         return _nordic_owner_correction_correspondence(historical, captured, body)
     raise ReportRebuildError(

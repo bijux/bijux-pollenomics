@@ -349,6 +349,7 @@ def _optimizer_projection_accounting(
         in {
             "historical_private_control_current_absence",
             "historical_generated_version_metadata",
+            "openland_byte_count_guard_historical_transport",
         }
         or (
             item.get("classification")

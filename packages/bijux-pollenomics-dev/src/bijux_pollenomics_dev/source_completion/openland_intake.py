@@ -93,7 +93,7 @@ def validate_upstream_tree(payload: dict[str, Any]) -> dict[str, dict[str, Any]]
         raise ValueError("OpenLand upstream blob inventory changed")
     if any(
         not re.fullmatch(r"[0-9a-f]{40}", str(entry.get("sha", "")))
-        or not isinstance(entry.get("size"), int)
+        or type(entry.get("size")) is not int
         or entry["size"] < 0
         for entry in blobs.values()
     ):
