@@ -111,8 +111,8 @@ contrast subtraction. Each count covariance cell has at most one nonzero
 count-owner block. The two two-term contractions, component addition and
 four-term paired contrast leave the operation depth below 64 under the
 declared binary64 arithmetic model. The exact reference comparison also
-checks these bounds on the retained inputs. A result inside its numerical
-allowance has unresolved sign.
+checks these bounds on the retained inputs. A result whose error interval
+includes zero has unresolved sign.
 
 Run the developer environment's Python from the repository root with the
 authorized staged input root.

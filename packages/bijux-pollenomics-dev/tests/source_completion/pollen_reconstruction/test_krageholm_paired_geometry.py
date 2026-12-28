@@ -101,7 +101,9 @@ def test_numerical_qualification_keeps_full_archival_guard(
     assert not output.exists()
 
 
-@pytest.mark.parametrize("defect", ["contrast", "count_jacobian", "cross_window_ppe"])
+@pytest.mark.parametrize(
+    "defect", ["contrast", "count_jacobian", "cross_window_ppe", "matrix_axis"]
+)
 def test_reference_detects_numeric_and_signed_axis_changes(defect: str) -> None:
     axis = ("Betula", "Poaceae")
     ppe = np.array([5.106, 1.0])
@@ -147,11 +149,19 @@ def test_reference_detects_numeric_and_signed_axis_changes(defect: str) -> None:
         gradient = joint.count_jacobian.copy()
         gradient[0, 0], gradient[0, 1] = gradient[0, 1], gradient[0, 0]
         joint = replace(joint, count_jacobian=gradient)
+    elif defect == "matrix_axis":
+        joint = replace(joint, ppe_covariance=joint.ppe_covariance[:-1, :-1])
     else:
         ppe_covariance = joint.ppe_covariance.copy()
         ppe_covariance[0, 4] = ppe_covariance[4, 0] = 0
         joint = replace(joint, ppe_covariance=ppe_covariance)
-    with pytest.raises(ValueError, match="differs"):
+    message = {
+        "contrast": "signed contrast order",
+        "count_jacobian": "count Jacobian differs",
+        "cross_window_ppe": "ppe differs",
+        "matrix_axis": "dimensions differ",
+    }[defect]
+    with pytest.raises(ValueError, match=message):
         krageholm_covariance_reference.verify_source_arithmetic(
             requests, ppe, covariance, joint, contrast
         )

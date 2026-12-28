@@ -177,7 +177,7 @@ def verify_source_arithmetic(
 ) -> dict[str, dict[str, int | float]]:
     """Compare marginal, joint, and signed paired output to an exact oracle."""
     if (
-        len(ppe_values) != 2
+        ppe_values.shape != (2,)
         or ppe_covariance.shape != (2, 2)
         or tuple(row.result_id for row in requests) != joint.result_ids
         or any(tuple(row.parameter_ids) != joint.parameter_ids for row in requests)
@@ -212,6 +212,16 @@ def verify_source_arithmetic(
         joint.count_jacobian.shape != (dimension, 2 * len(support_columns))
         or joint.ppe_jacobian.shape != (dimension, 2)
         or contrast.shape != (len(rows), dimension)
+        or len(joint.result_slices) != len(rows)
+        or joint.cover.shape != (dimension,)
+        or any(
+            block.shape != (dimension, dimension)
+            for block in (
+                joint.counting_covariance,
+                joint.ppe_covariance,
+                joint.total_covariance,
+            )
+        )
         or joint.distinct_count_supports != len(support_columns)
     ):
         raise ValueError("Krageholm derivative or signed contrast dimensions differ")
