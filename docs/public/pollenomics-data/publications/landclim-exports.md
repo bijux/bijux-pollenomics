@@ -20,8 +20,8 @@ The checked-in normalized state contains:
 
 | Surface | Count | Observation unit |
 | --- | ---: | --- |
-| pollen site-sequence rows | 490 | dataset-specific site sequence |
-| rows with supported numeric time bounds | 314 | site sequence with canonical numeric BP posture |
+| pollen site-sequence rows | 492 | dataset-specific site sequence |
+| rows with supported numeric time bounds | 316 | site sequence with canonical numeric BP posture |
 | rows without numeric time bounds | 176 | 54 unresolved Marquer sequences, plus 112 negative-BP and 10 partial intervals refused without canonical bounds |
 | aggregate REVEALS grid cells | 77 | discovery summary of reconstructed vegetation coverage |
 | temporal REVEALS grid features | 2,515 | one dataset, cell, and published window |
@@ -29,10 +29,11 @@ The checked-in normalized state contains:
 
 The normalized artifacts are:
 
-- `data/landclim/normalized/nordic_pollen_site_sequences.csv` for tabular
+- `data/landclim/normalized/nordic_pollen_site_inventory.csv` for tabular
   reuse;
-- `data/landclim/normalized/nordic_pollen_site_sequences.geojson` for site
-  locations;
+- `data/landclim/normalized/nordic_pollen_site_inventory.geojson` for site
+  locations and workbook-row ownership;
+- `data/landclim/review/site_inventory.json` for coordinate dispositions;
 - `data/landclim/normalized/nordic_reveals_grid_cells.geojson` for
   aggregate reconstruction discovery;
 - `data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson` for
@@ -44,6 +45,13 @@ The normalized artifacts are:
 - `data/landclim/normalized/landclim_summary.json` for layer identities and
   counts.
 
+The 490-row `nordic_pollen_site_sequences.csv` and
+`nordic_pollen_site_sequences.geojson` remain pinned inputs to the retained
+atlas and publication replays. The current inventory retains all 490 identities
+and adds Stentjärn and Stormaren. The site-only materializer
+`bijux_pollenomics.collection.sources.landclim.collection.materialize_landclim_site_inventory`
+rebuilds the current companions from the governed raw receipt and boundary data.
+
 These paths identify the normalized family authority. Scope-specific copies in
 report bundles remain product members whose lineage leads back to these
 records; copying a feature into a map directory does not transfer ownership of
@@ -51,9 +59,9 @@ its sequence identity or temporal posture.
 
 ```mermaid
 flowchart LR
-    Datasets["3 cited PANGAEA datasets"] --> Sites["490 site-sequence rows"]
+    Datasets["3 cited PANGAEA datasets"] --> Sites["492 site-sequence rows"]
     Datasets --> Grids["2,515 dataset-cell-window features"]
-    Sites --> Time["314 rows with canonical numeric BP bounds"]
+    Sites --> Time["316 rows with canonical numeric BP bounds"]
     Sites --> Unresolved["176 rows without numeric BP bounds"]
     Sites --> Context["pollen-site context layer"]
     Grids --> Filter["atlas time filter"]
@@ -75,10 +83,11 @@ sequences by display label alone.
 
 ## Temporal Reading
 
-Numeric `time_start_bp` and `time_end_bp` values support interval-aware
-filtering for the 314 qualified rows. They do not guarantee equal dating
-resolution, identical sampling intervals, or event-level contemporaneity with
-an aDNA sample. The remaining 176 rows are not zero-dated: 54 Marquer site
+Numeric `time_start_bp` and `time_end_bp` values summarize the age extent of 316
+rows. For LandClim I the bounds enclose the marked workbook windows. The original
+labels, columns, and physical rows identify the reported support, which may have
+gaps inside the extent. Site-sequence points remain contextual in the atlas time
+filter. Of the 176 rows without numeric bounds, 54 Marquer site
 metadata rows have no numeric bounds, while the canonical projection refuses
 112 negative-BP intervals and 10 partial intervals.
 
@@ -131,7 +140,7 @@ flowchart LR
 Keep record identity, source DOI, geometry type, observation unit, dataset,
 time bounds and label, record count, and popup/source details with each row.
 When aggregating, keep site sequences, aggregate discovery cells, and temporal
-grid features separate. State whether the denominator is 490 site rows, 314
+grid features separate. State whether the denominator is 492 current site rows, 316
 numerically qualified site rows, 77 aggregate cells, or 2,515
 dataset-cell-window features. Preserve `dataset_id`, `parent_grid_record_id`,
 numeric BP bounds, reconstruction values, uncertainty, and bibliography keys

@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2417](https://github.com/bijux/bijux-pollenomics/pull/2417) — Preserve LandClim workbook row and window ownership
+
+- Bind LandClim site sequences and marked time windows to physical workbook rows under [#1532](https://github.com/bijux/bijux-pollenomics/issues/1532).
+- Reproduce the current 492-record site inventory through map staging and boundary review, preserving distinct Storasjö records and explicit coordinate refusals.
+- Keep the archived 490-record publication exact and verify the recorded historical source relationships.
+
 ### [#2416](https://github.com/bijux/bijux-pollenomics/pull/2416) — Show radial support in LOVE estimate tables
 
 - Display the bound native ring index and radial limits in metres in both LOVE estimate tables under [#1556](https://github.com/bijux/bijux-pollenomics/issues/1556).

@@ -153,7 +153,7 @@ coverage of the collection.
 
 | Source family | Records | Numeric intervals | Time-aware use |
 | --- | ---: | ---: | --- |
-| LandClim | 490 site sequences | 314 | supporting pollen context at the sequence interval; 176 lack numeric bounds, including 54 unresolved Marquer rows, 112 negative-BP and 10 partial interval refusals |
+| LandClim | 492 current site sequences | 316 | contextual age extents. LandClim I's marked windows can be separated by gaps. 176 lack numeric bounds, including 54 unresolved Marquer rows, 112 negative-BP and 10 partial interval refusals. The retained atlas has 490 sequences and 314 age extents. |
 | Neotoma | 200 source sites; 193 projected points | 0 | 169 contextual-only and 24 unresolved points; 7 excluded pending country review; sample-owned chronology has separate eligibility |
 | SEAD | 2,069 assigned four-country sites; 25,109 chronology claims | 13,170 claims | comparison is claim-specific; 11,238 context-only, 60 explicitly refused, and 641 unresolved claims remain ineligible |
 | RAÄ | unavailable; authority refused | not applicable | retained density files are excluded from governed evidence |

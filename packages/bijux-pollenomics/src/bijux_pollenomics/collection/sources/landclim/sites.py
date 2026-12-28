@@ -1,6 +1,9 @@
+"""Project site-context points from physical LandClim worksheet rows."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from decimal import Decimal, InvalidOperation
 import math
 from pathlib import Path
@@ -23,6 +26,13 @@ from ...contracts.models import ContextPointRecord
 from ...intake.workbooks import read_xlsx_sheet_rows
 from ...spatial import classify_country, point_in_bbox
 from .catalog import LANDCLIM_DATASET_METADATA
+from .site_worksheet import (
+    SiteWorksheet,
+    marquer_grid_group,
+    read_site_worksheet,
+    site_row_digest,
+    site_windows,
+)
 
 __all__ = [
     "LANDCLIM_BASIN_TYPE_LABELS",
@@ -61,6 +71,8 @@ def build_landclim_site_records(
     raw_paths: dict[str, Path],
     bbox: tuple[float, float, float, float],
     country_boundaries: Mapping[str, Mapping[str, object]],
+    *,
+    coordinate_dispositions: list[dict[str, object]] | None = None,
 ) -> list[ContextPointRecord]:
     """Build all Nordic LandClim pollen-site point records."""
     records_by_id: dict[str, ContextPointRecord] = {}
@@ -71,21 +83,67 @@ def build_landclim_site_records(
             country_boundaries,
         ),
         *landclim_i_site_records(
-            raw_paths["landclim_i_land_cover_types.xlsx"], bbox, country_boundaries
+            raw_paths["landclim_i_land_cover_types.xlsx"],
+            bbox,
+            country_boundaries,
+            coordinate_dispositions=coordinate_dispositions,
         ),
         *landclim_i_site_records(
             raw_paths["landclim_i_plant_functional_types.xlsx"],
             bbox,
             country_boundaries,
+            coordinate_dispositions=coordinate_dispositions,
         ),
         *landclim_ii_site_records(
             raw_paths["landclim_ii_site_metadata.xlsx"], bbox, country_boundaries
         ),
     ]:
-        records_by_id.setdefault(record.record_id, record)
+        previous = records_by_id.get(record.record_id)
+        if previous is None:
+            records_by_id[record.record_id] = record
+        else:
+            records_by_id[record.record_id] = _merge_mirrored_site(previous, record)
     return sorted(
         records_by_id.values(),
         key=lambda record: (record.name.casefold(), record.record_id),
+    )
+
+
+def _merge_mirrored_site(
+    previous: ContextPointRecord, record: ContextPointRecord
+) -> ContextPointRecord:
+    # The LCT workbook supplies the deterministic primary locator only after
+    # the two distinct workbook owners agree on the literal site evidence.
+    left = previous.source_record or {}
+    right = record.source_record or {}
+    left_rows = left.get("landclim_workbook_rows")
+    right_rows = right.get("landclim_workbook_rows")
+    if (
+        not record.record_id.startswith("897303:")
+        or not isinstance(left_rows, list)
+        or not isinstance(right_rows, list)
+        or len(left_rows) != 1
+        or len(right_rows) != 1
+        or {Path(left_rows[0]["path"]).name, Path(right_rows[0]["path"]).name}
+        != {
+            "landclim_i_land_cover_types.xlsx",
+            "landclim_i_plant_functional_types.xlsx",
+        }
+        or left["landclim_source_row_sha256"] != right["landclim_source_row_sha256"]
+    ):
+        raise ValueError(
+            f"Conflicting LandClim sequence rows: {record.record_id}: {left_rows}, {right_rows}"
+        )
+    primary = (
+        previous
+        if left_rows[0]["path"].endswith("/landclim_i_land_cover_types.xlsx")
+        else record
+    )
+    assert primary.source_record is not None
+    owners = sorted([*left_rows, *right_rows], key=lambda owner: owner["path"])
+    return replace(
+        primary,
+        source_record={**primary.source_record, "landclim_workbook_rows": owners},
     )
 
 
@@ -95,14 +153,23 @@ def marquer_site_records(
     country_boundaries: Mapping[str, Mapping[str, object]],
 ) -> list[ContextPointRecord]:
     """Parse Marquer sites; omit missing coordinates and refuse unsupported ones."""
-    rows = read_xlsx_sheet_rows(path, "Metadata")
+    worksheet = read_site_worksheet(path, ("Metadata",))
     records: list[ContextPointRecord] = []
     current_grid_group = ""
-    for row in rows[1:]:
-        if len(row) < 8:
+    for number, cells in worksheet.rows:
+        if number <= 1:
             continue
-        if row[0]:
-            current_grid_group = row[0].replace("-", "").strip()
+        heading = clean_optional_text(cells.get("A", ""))
+        if heading:
+            current_grid_group = marquer_grid_group(heading, worksheet.locator(number))
+        site_name = clean_optional_text(cells.get("B", ""))
+        if not site_name:
+            continue
+        if not current_grid_group:
+            raise ValueError(
+                f"Marquer site has no grid group: {worksheet.locator(number)}"
+            )
+        row = [cells.get(column, "") for column in "ABCDEFGHIJ"]
         latitude = _parse_marquer_coordinate(row[3], axis="latitude")
         longitude = _parse_marquer_coordinate(row[4], axis="longitude")
         if (
@@ -114,7 +181,6 @@ def marquer_site_records(
         country = classify_country(longitude, latitude, country_boundaries)
         if not country:
             continue
-        site_name = clean_optional_text(row[1])
         basin_type = clean_optional_text(row[7])
         popup_rows = [
             ("Dataset", LANDCLIM_DATASET_METADATA["900966"]["label"]),
@@ -155,8 +221,10 @@ def marquer_site_records(
                     dataset_id="900966",
                     interval=None,
                     summary_label="",
-                    provenance_locator=f"Metadata:{site_name}",
+                    provenance_locator=f"{worksheet.sheet}!{number}",
+                    provenance_path=f"data/landclim/raw/{worksheet.workbook}",
                 ),
+                source_record={"landclim_workbook_rows": [worksheet.owner(number)]},
                 popup_rows=tuple(popup_rows),
             )
         )
@@ -167,87 +235,84 @@ def landclim_i_site_records(
     path: Path,
     bbox: tuple[float, float, float, float],
     country_boundaries: Mapping[str, Mapping[str, object]],
+    *,
+    coordinate_dispositions: list[dict[str, object]] | None = None,
+    sheet_names: tuple[str, ...] = ("SiteData", "Site Data"),
 ) -> list[ContextPointRecord]:
-    """Parse the LandClim I site metadata sheet into context points."""
-    rows = read_landclim_i_site_rows(path)
-    boundary_label = "No. of dates for model (*incl. top)"
-    boundaries = [
-        index
-        for index, value in enumerate(rows[0])
-        if index > 7 and clean_optional_text(value) == boundary_label
-    ]
-    if len(boundaries) > 1:
-        raise ValueError("LandClim I site window boundary is ambiguous")
-    time_windows = [
-        clean_optional_text(value).replace(" cal ", " ")
-        for value in rows[1][7 : boundaries[0] if boundaries else None]
-    ]
-    if boundaries:
-        time_windows.extend([""] * (boundaries[0] - 7 - len(time_windows)))
-    else:
-        while time_windows and not time_windows[-1]:
-            time_windows.pop()
+    """Resolve the native LandClim I rows and retain only their marked support."""
+    worksheet = read_site_worksheet(path, sheet_names)
+    windows, columns = site_windows(worksheet)
     records: list[ContextPointRecord] = []
-    for row in rows[2:]:
-        if len(row) < 8 or not clean_optional_text(row[1]):
+    for number, cells in worksheet.rows:
+        site_name = clean_optional_text(cells.get("B", ""))
+        if number <= 2 or not site_name:
             continue
-        latitude = parse_coordinate(row[3], axis="latitude")
-        longitude = parse_coordinate(row[4], axis="longitude")
-        if (
-            latitude is None
-            or longitude is None
-            or not point_in_bbox(longitude, latitude, bbox)
-        ):
+        coordinate = _landclim_i_coordinate(
+            worksheet, number, cells, bbox, coordinate_dispositions
+        )
+        if coordinate is None:
             continue
+        latitude, longitude = coordinate
         country = resolve_landclim_country(
             longitude=longitude,
             latitude=latitude,
             country_boundaries=country_boundaries,
-            reported_country=row[0],
+            reported_country=cells.get("A", ""),
         )
         if not country:
             continue
-        available_windows = []
-        for label, marker in zip(
-            time_windows, row[7 : 7 + len(time_windows)], strict=False
+        if any(
+            clean_optional_text(cells.get(column, ""))
+            for column in columns - windows.keys()
         ):
-            if clean_optional_text(marker):
-                if not label:
-                    raise ValueError(
-                        f"LandClim I site {row[1]} has an unlabeled time window"
-                    )
-                available_windows.append(label)
-        time_interval = landclim_time_windows_interval(available_windows)
-        site_name = clean_optional_text(row[1])
+            raise ValueError(
+                f"LandClim I site has an unlabeled time window: {worksheet.locator(number)}"
+            )
+        marked = [
+            window
+            for column, window in windows.items()
+            if clean_optional_text(cells.get(column, ""))
+        ]
+        for window in marked:
+            if (
+                clean_optional_text(cells[window.column])
+                not in LANDCLIM_BASIN_TYPE_LABELS
+            ):
+                raise ValueError(
+                    f"Invalid LandClim I marked window at {worksheet.locator(number)} "
+                    f"column {window.column}: {cells[window.column]!r}"
+                )
+        available_windows = [
+            build_bp_interval_label(window.younger_bp, window.older_bp)
+            for window in marked
+        ]
+        time_interval = merge_bp_intervals(
+            *((window.younger_bp, window.older_bp) for window in marked)
+        )
+        time_label = summarize_time_windows(available_windows)
         popup_rows = [
             ("Dataset", LANDCLIM_DATASET_METADATA["897303"]["label"]),
             ("DOI", LANDCLIM_DATASET_METADATA["897303"]["doi"]),
             ("Country", country),
         ]
         basin_windows = []
-        for column, label in enumerate(time_windows, start=7):
-            if not label:
-                continue
-            code = row[column] if column < len(row) else ""
+        for column, window in windows.items():
+            label = build_bp_interval_label(window.younger_bp, window.older_bp)
+            code = clean_optional_text(cells.get(column, ""))
             category = LANDCLIM_BASIN_TYPE_LABELS.get(code)
-            value = (
-                "blank"
-                if not code
-                else f"{code} ({category})"
-                if category
-                else f"{code} (unrecognized code)"
-            )
+            value = f"{code} ({category})" if code else "blank"
             basin_windows.append(f"{label}: {value}")
         if basin_windows:
             popup_rows.append(("Basin type by time window", "; ".join(basin_windows)))
-        if clean_optional_text(row[0]):
-            popup_rows.append(("Reported country", clean_optional_text(row[0])))
-        if clean_optional_text(row[2]):
-            popup_rows.append(("Source archive", clean_optional_text(row[2])))
-        if clean_optional_text(row[5]):
-            popup_rows.append(("Elevation", clean_optional_text(row[5])))
-        if clean_optional_text(row[6]):
-            popup_rows.append(("Site area (ha)", clean_optional_text(row[6])))
+        for column, label in (
+            ("A", "Reported country"),
+            ("C", "Source archive"),
+            ("F", "Elevation"),
+            ("G", "Site area (ha)"),
+        ):
+            value = clean_optional_text(cells.get(column, ""))
+            if value:
+                popup_rows.append((label, value))
         if available_windows:
             popup_rows.append(("Time windows", ", ".join(available_windows)))
         records.append(
@@ -269,15 +334,24 @@ def landclim_i_site_records(
                 time_start_bp=time_interval[0] if time_interval else None,
                 time_end_bp=time_interval[1] if time_interval else None,
                 time_mean_bp=mean_bp_year_from_interval(time_interval),
-                time_label=summarize_time_windows(available_windows)
-                if available_windows
-                else "",
+                time_label=time_label,
                 temporal_semantics=landclim_site_temporal_semantics(
                     dataset_id="897303",
                     interval=time_interval,
-                    summary_label=summarize_time_windows(available_windows),
-                    provenance_locator=f"SiteData:{site_name}",
+                    summary_label=time_label,
+                    provenance_locator=f"{worksheet.sheet}!{number}",
+                    provenance_path=f"data/landclim/raw/{worksheet.workbook}",
+                    original_labels=tuple(window.label for window in marked),
+                    normalized_labels=tuple(available_windows),
+                    comparison_note="The displayed age extent encloses the marked source windows. Gaps are not sequence support.",
                 ),
+                source_record={
+                    "landclim_workbook_rows": [worksheet.owner(number)],
+                    "landclim_source_row_sha256": site_row_digest(cells, windows),
+                    "landclim_marked_windows": [
+                        window.support(cells[window.column]) for window in marked
+                    ],
+                },
                 popup_rows=tuple(
                     (label, value) for label, value in popup_rows if value
                 ),
@@ -286,17 +360,71 @@ def landclim_i_site_records(
     return records
 
 
+def _landclim_i_coordinate(
+    worksheet: SiteWorksheet,
+    number: int,
+    cells: Mapping[str, str],
+    bbox: tuple[float, float, float, float],
+    dispositions: list[dict[str, object]] | None,
+) -> tuple[float, float] | None:
+    latitude = longitude = None
+    errors: dict[str, str] = {}
+    raw_latitude, raw_longitude = cells.get("D", ""), cells.get("E", "")
+    try:
+        latitude = parse_coordinate(raw_latitude, axis="latitude")
+        if latitude is None and clean_optional_text(raw_latitude):
+            errors["latitude"] = "unsupported coordinate"
+    except ValueError as error:
+        errors["latitude"] = str(error)
+    try:
+        longitude = parse_coordinate(raw_longitude, axis="longitude")
+        if longitude is None and clean_optional_text(raw_longitude):
+            errors["longitude"] = "unsupported coordinate"
+    except ValueError as error:
+        errors["longitude"] = str(error)
+    outside = (latitude is not None and not bbox[1] <= latitude <= bbox[3]) or (
+        longitude is not None and not bbox[0] <= longitude <= bbox[2]
+    )
+    if errors:
+        if dispositions is not None:
+            dispositions.append(
+                {
+                    "owner": worksheet.owner(number),
+                    "site": cells["B"],
+                    "reported_country": cells.get("A", ""),
+                    "latitude": raw_latitude,
+                    "longitude": raw_longitude,
+                    "errors": errors,
+                    "disposition": "outside_declared_bbox"
+                    if outside
+                    else "refused_invalid_coordinates",
+                }
+            )
+        elif not outside:
+            raise ValueError(
+                f"Invalid LandClim I site coordinates at {worksheet.locator(number)}: {errors}"
+            )
+    if outside or latitude is None or longitude is None:
+        return None
+    return latitude, longitude
+
+
 def landclim_ii_site_records(
     path: Path,
     bbox: tuple[float, float, float, float],
     country_boundaries: Mapping[str, Mapping[str, object]],
 ) -> list[ContextPointRecord]:
     """Parse the LandClim II site metadata workbook into context points."""
-    rows = read_xlsx_sheet_rows(path, "LANDCLIMII metadata file")
-    header = rows[0]
-    index = {name: position for position, name in enumerate(header)}
+    worksheet = read_site_worksheet(path, ("LANDCLIMII metadata file",))
+    header = dict(worksheet.rows).get(1)
+    if header is None:
+        raise ValueError(f"LandClim II site header is missing: {worksheet.locator(1)}")
+    index = {name: position for position, name in enumerate(header.values())}
     records: list[ContextPointRecord] = []
-    for row in rows[1:]:
+    for number, cells in worksheet.rows:
+        if number <= 1:
+            continue
+        row = [cells.get(column, "") for column in header]
         latitude = parse_decimal(row, index, "latdd")
         longitude = parse_decimal(row, index, "londd")
         if (
@@ -380,13 +508,12 @@ def landclim_ii_site_records(
                     )
                     if time_interval is not None
                     else "",
-                    provenance_locator=(
-                        "LANDCLIMII metadata file:"
-                        f"{value_from_row(row, index, 'csvfilename')}"
-                    ),
+                    provenance_locator=f"{worksheet.sheet}!{number}",
+                    provenance_path=f"data/landclim/raw/{worksheet.workbook}",
                     refusal_reason_code=time_admission.refusal_reason_code,
                     original_labels=source_interval_labels,
                 ),
+                source_record={"landclim_workbook_rows": [worksheet.owner(number)]},
                 popup_rows=tuple(
                     (label, value) for label, value in popup_rows if value
                 ),
@@ -626,8 +753,11 @@ def landclim_site_temporal_semantics(
     interval: tuple[int, int] | None,
     summary_label: str,
     provenance_locator: str,
+    provenance_path: str = "",
     refusal_reason_code: str = "",
     original_labels: tuple[str, ...] = (),
+    normalized_labels: tuple[str, ...] = (),
+    comparison_note: str = "",
 ) -> dict[str, object]:
     """Build explicit temporal posture for one LandClim site sequence."""
     return build_temporal_semantics(
@@ -647,13 +777,15 @@ def landclim_site_temporal_semantics(
         time_end_bp=interval[1] if interval is not None else None,
         summary_label=summary_label,
         refusal_reason_code=refusal_reason_code,
-        comparison_note=(
+        comparison_note=comparison_note
+        or (
             "This interval describes sequence coverage, not a single pollen observation "
             "or an event date."
             if interval is not None
             else "The source row remains spatial pollen context until numeric sequence bounds are available."
         ),
-        provenance_path=(
+        provenance_path=provenance_path
+        or (
             "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx"
             if dataset_id == "900966"
             else "data/landclim/raw/landclim_i_land_cover_types.xlsx"
@@ -662,7 +794,8 @@ def landclim_site_temporal_semantics(
         ),
         provenance_locator=provenance_locator,
         original_labels=original_labels or ((summary_label,) if summary_label else ()),
-        normalized_labels=(summary_label,) if summary_label else (),
+        normalized_labels=normalized_labels
+        or ((summary_label,) if summary_label else ()),
     ).as_dict()
 
 

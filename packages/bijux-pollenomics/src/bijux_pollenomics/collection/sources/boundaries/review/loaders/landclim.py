@@ -13,6 +13,13 @@ from ......core.geospatial.geojson import feature_list
 from ......core.text import clean_optional_text
 from .....contracts.models import ContextPointRecord
 from .....intake.workbooks import read_xlsx_sheet_rows
+from ....landclim.collection.site_inventory import read_repository_site_inventory
+from ....landclim.publication_rows import WORKSHEETS
+from ....landclim.site_artifacts import (
+    LANDCLIM_SITE_INVENTORY_GEOJSON,
+    LANDCLIM_SITE_INVENTORY_REVIEW,
+    has_current_site_inventory,
+)
 from ....landclim.sites import (
     landclim_i_site_records,
     landclim_ii_site_records,
@@ -79,8 +86,12 @@ def _source_identity_counts(dataset: str, path: Path) -> tuple[Counter[str], str
         for row in rows[2:]:
             if len(row) < 8 or not clean_optional_text(row[1]):
                 continue
-            latitude = parse_coordinate(row[3], axis="latitude")
-            longitude = parse_coordinate(row[4], axis="longitude")
+            try:
+                latitude = parse_coordinate(row[3], axis="latitude")
+                longitude = parse_coordinate(row[4], axis="longitude")
+            except ValueError:
+                # An unusable coordinate cannot witness a retained mapped identity.
+                continue
             if latitude is not None and longitude is not None:
                 identities[
                     f"897303:{clean_optional_text(row[1])}:{latitude:.6f}:{longitude:.6f}"
@@ -95,6 +106,59 @@ def _source_identity_counts(dataset: str, path: Path) -> tuple[Counter[str], str
 
 
 def _load_landclim_points(
+    root: Path,
+) -> tuple[str, list[PointEvidence], list[JsonObject]]:
+    path = LANDCLIM_SITE_INVENTORY_GEOJSON.path_under(Path("data"))
+    if has_current_site_inventory(root / "data"):
+        return _load_source_owned_landclim_points(root, path)
+    return _load_retained_landclim_points(root)
+
+
+def _load_source_owned_landclim_points(
+    root: Path, path: Path
+) -> tuple[str, list[PointEvidence], list[JsonObject]]:
+    """Reopen the current records and refusal roster against their native workbooks."""
+    raw = Path("data/landclim/raw")
+    review = LANDCLIM_SITE_INVENTORY_REVIEW.path_under(Path("data"))
+    workbooks = {filename: raw / filename for _, filename, _, _ in WORKSHEETS}
+    paths = (path, review, raw / "landclim_sources.json", *workbooks.values())
+    artifacts = _artifact_records(root, paths)
+    inventory = read_repository_site_inventory(root / "data")
+    if _artifact_records(root, paths) != artifacts:
+        raise ValueError("LandClim source bytes changed during inventory review")
+    points = []
+    for index, record in enumerate(inventory.records):
+        assert record.source_record is not None
+        owners = record.source_record["landclim_workbook_rows"]
+        assert isinstance(owners, list)
+        points.append(
+            PointEvidence(
+                source_family="landclim",
+                source_scope="four_country_expected",
+                source_record_id=f"landclim:site-sequence:{record.record_id}",
+                longitude=record.longitude,
+                latitude=record.latitude,
+                raw_country=_optional_text(
+                    dict(record.popup_rows).get("Reported country")
+                ),
+                published_country=record.country,
+                lineage=(
+                    _lineage(path, f"features[{index}]", "point_record"),
+                    *(
+                        _lineage(
+                            Path(owner["path"]),
+                            f"{owner['sheet']}!{owner['row']}",
+                            "source_native_workbook",
+                        )
+                        for owner in owners
+                    ),
+                ),
+            )
+        )
+    return "landclim", points, artifacts
+
+
+def _load_retained_landclim_points(
     root: Path,
 ) -> tuple[str, list[PointEvidence], list[JsonObject]]:
     normalized_path = Path(
@@ -129,7 +193,11 @@ def _load_landclim_points(
                     )
                 elif dataset == "897303":
                     source_records = landclim_i_site_records(
-                        root / raw_path, NORDIC_BBOX, boundaries
+                        root / raw_path,
+                        NORDIC_BBOX,
+                        boundaries,
+                        coordinate_dispositions=[],
+                        sheet_names=(source_sheets[dataset],),
                     )
                 else:
                     source_records = landclim_ii_site_records(

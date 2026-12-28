@@ -17,6 +17,13 @@ from ...collection.contracts.artifacts import (
     SEAD_ARCHAEOLOGY_DISCOVERY_JSON,
     SEAD_ARCHAEOLOGY_DISCOVERY_MARKDOWN,
 )
+from ...collection.sources.landclim.collection.site_inventory import (
+    read_repository_site_inventory,
+)
+from ...collection.sources.landclim.site_artifacts import (
+    LANDCLIM_SITE_INVENTORY_GEOJSON,
+    has_current_site_inventory,
+)
 from ...collection.sources.raa.inventory import decode_source_object
 from ...core.geospatial.geojson import as_mapping
 from ..map_publication import map_allows_context_layer
@@ -74,6 +81,12 @@ def stage_context_point_layers(
                 raise ValueError("Nordic selected point layer differs")
             destination_path = nordic_point_inputs.stage(layer_key, output_dir)
             geojson = nordic_point_inputs.decode(layer_key)
+        elif layer_key == "landclim-sites" and has_current_site_inventory(context_root):
+            contract = LANDCLIM_SITE_INVENTORY_GEOJSON
+            inventory = read_repository_site_inventory(context_root)
+            destination_path = output_dir / contract.filename
+            destination_path.write_bytes(inventory.geojson_bytes)
+            geojson = inventory.geojson
         else:
             if not source_path.exists():
                 continue

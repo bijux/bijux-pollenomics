@@ -18,9 +18,6 @@ from ...intake.workbooks import (
     load_shared_strings,
     load_sheet_targets,
 )
-from .collection.receipt.predecessor import capture_receipt_views
-from .collection.receipt.validation import validate_landclim_raw_receipt
-from .study_inventory import read_landclim_study_successor_inventory
 
 RECEIPT_SHA256 = "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e"
 WORKSHEETS = (
@@ -51,7 +48,7 @@ class PublicationRow:
 
 
 def native_sheet(
-    payload: bytes, sheet: str
+    payload: bytes, sheet: str, *, include_formats: bool = True
 ) -> tuple[tuple[int, dict[str, str], dict[str, str]], ...]:
     """Read exact cell addresses and display formats from identified bytes.
 
@@ -63,15 +60,16 @@ def native_sheet(
         if target is None:
             raise ValueError(f"Publication worksheet is absent: {sheet}")
         shared = load_shared_strings(archive)
-        styles = ET.fromstring(archive.read("xl/styles.xml"))
-        custom = {
-            item.get("numFmtId"): item.get("formatCode", "")
-            for item in styles.findall("main:numFmts/main:numFmt", SPREADSHEET_NS)
-        }
-        formats = [
-            custom.get(item.get("numFmtId"), f"builtin:{item.get('numFmtId')}")
-            for item in styles.findall("main:cellXfs/main:xf", SPREADSHEET_NS)
-        ]
+        if include_formats:
+            styles = ET.fromstring(archive.read("xl/styles.xml"))
+            custom = {
+                item.get("numFmtId"): item.get("formatCode", "")
+                for item in styles.findall("main:numFmts/main:numFmt", SPREADSHEET_NS)
+            }
+            formats = [
+                custom.get(item.get("numFmtId"), f"builtin:{item.get('numFmtId')}")
+                for item in styles.findall("main:cellXfs/main:xf", SPREADSHEET_NS)
+            ]
         document = ET.fromstring(archive.read(target))
         rows = []
         seen: set[int] = set()
@@ -92,11 +90,12 @@ def native_sheet(
                 column = match.group(1)
                 if column in values or cell.find("main:f", SPREADSHEET_NS) is not None:
                     raise ValueError("Publication cell is repeated or formula-derived")
-                style = cell.get("s", "0")
-                if not style.isdigit() or int(style) >= len(formats):
-                    raise ValueError("Publication display format is invalid")
                 values[column] = cell_value(cell, shared)
-                display[column] = formats[int(style)]
+                if include_formats:
+                    style = cell.get("s", "0")
+                    if not style.isdigit() or int(style) >= len(formats):
+                        raise ValueError("Publication display format is invalid")
+                    display[column] = formats[int(style)]
             rows.append((number, values, display))
     return tuple(rows)
 
@@ -105,6 +104,10 @@ def read_publication_rows(
     raw_directory: Path, predecessor_receipt: Path
 ) -> tuple[PublicationRow, ...]:
     """Read all retained edition rows through the pinned raw receipt contract."""
+    from .collection.receipt.predecessor import capture_receipt_views
+    from .collection.receipt.validation import validate_landclim_raw_receipt
+    from .study_inventory import read_landclim_study_successor_inventory
+
     receipt = (raw_directory / "landclim_sources.json").read_bytes()
     if hashlib.sha256(receipt).hexdigest() != RECEIPT_SHA256:
         raise ValueError("Publication source edition changed; review its denominator")

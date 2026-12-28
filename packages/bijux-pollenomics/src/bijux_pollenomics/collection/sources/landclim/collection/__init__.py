@@ -81,6 +81,9 @@ from .receipt.validation import (
 from .receipt.validation import (
     validate_landclim_raw_receipt as _validate_raw_receipt,
 )
+from .site_inventory import (
+    materialize_landclim_site_inventory as materialize_landclim_site_inventory,
+)
 from .surfaces import (
     collect_landclim_data as _collect_landclim_data,
 )
@@ -186,6 +189,7 @@ __all__ = [  # noqa: RUF022
     "landclim_i_site_records",
     "landclim_ii_site_records",
     "materialize_landclim_repository_surfaces",
+    "materialize_landclim_site_inventory",
     "parse_coordinate",
     "resolve_landclim_asset_urls",
     "resolve_landclim_marquer_asset_urls",

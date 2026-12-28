@@ -16,6 +16,11 @@ from bijux_pollenomics.collection.sources.landclim.collection import (
     parse_coordinate,
 )
 
+# Formal collection loads the core and developer test packages in one process.
+write_xlsx = runpy.run_path(
+    str(Path(__file__).resolve().parents[5] / "support/workbooks.py")
+)["write_xlsx"]
+
 
 class LandClimCoordinateNormalizationTests(unittest.TestCase):
     def test_landclim_grid_keys_match_between_workbook_and_csv_cells(self) -> None:
@@ -73,54 +78,50 @@ def test_source_conventions_fractional_seconds_and_missing_values() -> None:
     "invalid",
     ["10.30.00X", "10.30.0..1E", "10..30.00E", "13.99.59E", "13.45.61E", "13.-1.59E"],
 )
-def test_malformed_coordinate_refuses_marquer_points_and_grid(invalid: str) -> None:
-    from bijux_pollenomics.collection.sources.landclim import sites, time_windows
+def test_malformed_coordinate_refuses_marquer_points_and_grid(
+    tmp_path: Path, invalid: str
+) -> None:
+    from bijux_pollenomics.collection.sources.landclim import sites
     from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
         _marquer_cell_geometries,
     )
 
     rows = [
         ["header"],
-        ["Grid 1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
+        ["GC-1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
         ["", "site 2", "", "59.30.00N", invalid, "", "", "L"],
     ]
+    workbook = tmp_path / "synthetic.xlsx"
+    write_xlsx(workbook, {"Metadata": rows})
+    with pytest.raises(ValueError, match="coordinate"):
+        _marquer_cell_geometries(workbook)
     with (
-        patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows),
-        pytest.raises(ValueError, match="coordinate"),
-    ):
-        _marquer_cell_geometries(Path("synthetic.xlsx"))
-    with (
-        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
         patch.object(sites, "classify_country", return_value="Denmark"),
         pytest.raises(ValueError, match="coordinate"),
     ):
-        sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {})
+        sites.marquer_site_records(workbook, (0, 50, 20, 70), {})
 
 
-def test_fractional_seconds_reach_marquer_site_and_grid() -> None:
-    from bijux_pollenomics.collection.sources.landclim import sites, time_windows
+def test_fractional_seconds_reach_marquer_site_and_grid(tmp_path: Path) -> None:
+    from bijux_pollenomics.collection.sources.landclim import sites
     from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
         _marquer_cell_geometries,
     )
 
     rows = [
         ["header"],
-        ["Grid 1", "site", "", "59.30.00.5N", "10.30.00.5E", "", "", "L"],
+        ["GC-1", "site", "", "59.30.00.5N", "10.30.00.5E", "", "", "L"],
     ]
-    with patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows):
-        assert set(_marquer_cell_geometries(Path("synthetic.xlsx"))) == {"1"}
-    with (
-        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
-        patch.object(sites, "classify_country", return_value="Denmark"),
-    ):
-        record = sites.marquer_site_records(
-            Path("synthetic.xlsx"), (0, 50, 20, 70), {}
-        )[0]
+    workbook = tmp_path / "synthetic.xlsx"
+    write_xlsx(workbook, {"Metadata": rows})
+    assert set(_marquer_cell_geometries(workbook)) == {"1"}
+    with patch.object(sites, "classify_country", return_value="Denmark"):
+        record = sites.marquer_site_records(workbook, (0, 50, 20, 70), {})[0]
     assert record.latitude == pytest.approx(59.5 + 0.5 / 3600)
     assert record.longitude == pytest.approx(10.5 + 0.5 / 3600)
 
 
-def test_retained_marquer_longitude_refuses_mutated_minutes() -> None:
+def test_retained_marquer_longitude_refuses_mutated_minutes(tmp_path: Path) -> None:
     from hashlib import sha256
 
     from bijux_pollenomics.collection.intake.workbooks import read_xlsx_sheet_rows
@@ -139,36 +140,34 @@ def test_retained_marquer_longitude_refuses_mutated_minutes() -> None:
         13.766388888888889
     )
     targets[0][4] = "13.99.59E"
+    modified = tmp_path / workbook.name
+    write_xlsx(modified, {"Metadata": rows})
     with (
-        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
         patch.object(sites, "classify_country", return_value="Sweden"),
         pytest.raises(ValueError, match="coordinate minutes or seconds"),
     ):
-        sites.marquer_site_records(workbook, (-180, -90, 180, 90), {})
+        sites.marquer_site_records(modified, (-180, -90, 180, 90), {})
 
 
 @pytest.mark.parametrize("missing", ["", "null", "None"])
-def test_missing_marquer_coordinate_retains_existing_omission(missing: str) -> None:
-    from bijux_pollenomics.collection.sources.landclim import sites, time_windows
+def test_missing_marquer_coordinate_retains_existing_omission(
+    tmp_path: Path, missing: str
+) -> None:
+    from bijux_pollenomics.collection.sources.landclim import sites
     from bijux_pollenomics.collection.sources.landclim.time_windows.marquer import (
         _marquer_cell_geometries,
     )
 
     rows = [
         ["header"],
-        ["Grid 1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
+        ["GC-1", "site", "", "59.30.00N", "10.30.00E", "", "", "L"],
         ["", "site 2", "", "59.30.00N", missing, "", "", "L"],
     ]
-    with patch.object(time_windows, "read_xlsx_sheet_rows", return_value=rows):
-        assert set(_marquer_cell_geometries(Path("synthetic.xlsx"))) == {"1"}
-    with (
-        patch.object(sites, "read_xlsx_sheet_rows", return_value=rows),
-        patch.object(sites, "classify_country", return_value="Denmark"),
-    ):
-        assert (
-            len(sites.marquer_site_records(Path("synthetic.xlsx"), (0, 50, 20, 70), {}))
-            == 1
-        )
+    workbook = tmp_path / "synthetic.xlsx"
+    write_xlsx(workbook, {"Metadata": rows})
+    assert set(_marquer_cell_geometries(workbook)) == {"1"}
+    with patch.object(sites, "classify_country", return_value="Denmark"):
+        assert len(sites.marquer_site_records(workbook, (0, 50, 20, 70), {})) == 1
 
 
 @pytest.mark.parametrize(
@@ -195,10 +194,6 @@ def test_native_signed_longitude_is_preserved_in_site_projection(
     from bijux_pollenomics.collection.sources.landclim.collection import (
         landclim_i_site_records,
     )
-
-    write_xlsx = runpy.run_path(
-        str(Path(__file__).resolve().parents[5] / "support/workbooks.py")
-    )["write_xlsx"]
 
     path = tmp_path / "native-signed-coordinate.xlsx"
     write_xlsx(

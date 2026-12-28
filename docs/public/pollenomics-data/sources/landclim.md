@@ -20,8 +20,8 @@ The current governed summary records:
 
 | Surface | Count | Meaning |
 | --- | ---: | --- |
-| normalized site sequences | 490 | pollen-context points retained after family-specific normalization |
-| sequences with numeric BP intervals | 314 | records eligible for bounded temporal comparison at site-sequence level |
+| normalized site sequences | 492 | pollen-context points linked to physical workbook rows |
+| sequences with numeric BP intervals | 316 | contextual age extents at site-sequence level |
 | sequences without numeric BP intervals | 176 | 54 unresolved Marquer sequences, plus 112 negative-BP and 10 partial source intervals refused without canonical numeric bounds |
 | aggregate REVEALS grid cells | 77 | discovery summaries across the captured reconstruction windows |
 | temporal REVEALS grid features | 2,515 | dataset-specific cell and modeled time-window combinations |
@@ -38,10 +38,10 @@ stage matrix as review, and regional pollen layers as publication.
 | Boundary | Governing material | Decision preserved |
 | --- | --- | --- |
 | source capture | `raw/landclim_sources.json` and the checked-in workbooks or archive | which LandClim release material entered the repository |
-| sequence normalization | `normalized/nordic_pollen_site_sequences.geojson` | stable site geometry, source identity, and site-level temporal fields |
+| sequence normalization | `normalized/nordic_pollen_site_inventory.geojson` | stable site geometry, workbook edition, physical sheet row, and temporal support |
 | model normalization | `normalized/nordic_reveals_temporal_grid_cells.geojson` | one dataset, grid cell, and published time window remain a separately filterable areal model feature |
 | bibliography normalization | `normalized/landclim_bibliography.json` | dataset citations, method papers, and feature-level reference keys remain connected |
-| family summary | `normalized/landclim_summary.json` | denominators for sequence, interval, and grid-cell claims |
+| retained family summary | `normalized/landclim_summary.json` | denominators for the retained 490-site release and its grid products |
 | source review | `review/spatiotemporal_review.json` | dataset-by-dataset temporal coverage, unresolved intervals, and bibliography linkage |
 | cross-family review | `data/source_spatiotemporal_posture_registry.json` | whether the family can participate in spatial or temporal comparison |
 
@@ -404,8 +404,11 @@ when the rendered map looks unchanged.
 
 - `data/landclim/raw/landclim_sources.json` records source capture context;
 - `data/landclim/normalized/landclim_summary.json` records family counts;
-- `data/landclim/normalized/nordic_pollen_site_sequences.geojson` governs
-  normalized sequence points;
+- `data/landclim/normalized/nordic_pollen_site_inventory.geojson` governs the
+  current sequence points and preserves marked LandClim I windows separately
+  from the displayed age extent;
+- `data/landclim/normalized/nordic_pollen_site_sequences.geojson` preserves the
+  490-site sequence capture used by the retained atlas;
 - `data/landclim/normalized/nordic_reveals_grid_cells.geojson` governs
   aggregate grid discovery;
 - `data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson`

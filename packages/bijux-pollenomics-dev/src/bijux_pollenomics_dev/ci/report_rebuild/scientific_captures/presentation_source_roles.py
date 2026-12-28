@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import copy
+from hashlib import sha256
 
 HISTORICAL_RENDERING_SOURCES = frozenset(
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/map_document/" + name
@@ -20,6 +21,29 @@ HISTORICAL_RENDERING_SOURCES = frozenset(
         "static_assets/writer.py",
     )
 )
+
+_LANDCLIM_PRESENTATION_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/"
+# The capture continues to use the original 490 site rows. These exact current
+# owners add a separate workbook-qualified inventory and keep the pinned atlas
+# input on its retained publication role.
+_LANDCLIM_SOURCE_ROLES = {
+    "collection/sources/landclim/collection/__init__.py": (
+        "fc13304cb918272b27fa641a69ad48966562b5aee51be980ac30fb085dca7875",
+        "968d1c3ccb2a499132b959889fdb97ef82794f545203ee2b07d877d1daf4ec7c",
+    ),
+    "collection/sources/landclim/collection/surfaces.py": (
+        "fd7a12217bb0dafe036811884cc890389726236f2c98ec388888159b4e217dcd",
+        "6f5515c0cae8719199c7e71bf7e61a43ee205f7843b5f13b8975e24baa0482d7",
+    ),
+    "collection/sources/landclim/sites.py": (
+        "d5a1ea1c0073412d1ec28c82121e65d0d4a3090401f5f3693ecc71558e316735",
+        "3ddcb7b011c9e434f6ce2cded534f632668af9693ec41985377f694e6009a3b9",
+    ),
+    "reporting/context/artifacts.py": (
+        "e66a7a8efb8e79a853840b68eb8e3fa09a0da2dc377cbe6df7eef7a3619be3a5",
+        "8bd4c01b7442bb25e5b6abbcb56d359461b05d496158bdf2df1f6804139ad10a",
+    ),
+}
 
 
 WORKFLOW = "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/lra_products/workflow.py"
@@ -139,6 +163,12 @@ def atlas_extension_matches(name: str, captured: bytes, current: bytes) -> bool:
     current regular/single-link ownership. This predicate grants no current
     renderer, browser, native-model or provider-matrix qualification.
     """
+    if name.startswith(_LANDCLIM_PRESENTATION_SOURCE):
+        role = _LANDCLIM_SOURCE_ROLES.get(
+            name.removeprefix(_LANDCLIM_PRESENTATION_SOURCE)
+        )
+        if role is not None:
+            return role == (sha256(captured).hexdigest(), sha256(current).hexdigest())
     try:
         old = captured.decode("utf-8")
         body = current.decode("utf-8")

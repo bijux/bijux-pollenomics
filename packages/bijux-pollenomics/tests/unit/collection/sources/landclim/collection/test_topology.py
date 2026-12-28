@@ -13,6 +13,7 @@ EXPECTED_MODULES = {
     "authority.py",
     "dataset_authority.py",
     "model.py",
+    "site_inventory.py",
     "surface_summary.py",
     "surfaces.py",
 }
