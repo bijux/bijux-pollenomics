@@ -38,9 +38,8 @@ PRODUCER = (
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
     "essd_reproduction/observed_pollen_baseline.py"
 )
-# The original replay manifest bound this exact producer, even though its
-# current manifest role is maintained source rather than retained evidence.
-PRODUCER_SHA256 = "b351802269ba2a74f74845c549dc2f6e5650f235c596bdb859f9826e0d05f690"
+# The maintained producer explicitly selects the archived score arithmetic.
+PRODUCER_SHA256 = "86de353f5387ce170d72804d5fadacbfb5c30309e81d6e8bcab7556921df859e"
 FILES = {"REPORT.md", "report.json", "scores.csv", "predictions.csv"}
 
 

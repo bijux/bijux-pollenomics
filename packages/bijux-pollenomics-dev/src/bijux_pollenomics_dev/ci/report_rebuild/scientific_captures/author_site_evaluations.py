@@ -23,8 +23,15 @@ from ..retained_source.descriptor import normalize_members
 from ..retained_source.generated import reconstruct
 from ..retained_source.index import SourceCapsule, validated_descriptor
 from .controlled_numerical.author_evaluations import (
+    HOLDOUT_ACTOR,
+    HOLDOUT_ACTOR_SHA256,
     validated_author_score_qualification,
     validated_consumed_source_pair,
+    validated_holdout_actor_source,
+)
+from .source_roles.pollen_score_envelopes import (
+    POLLEN_SCORE_ENVELOPE_SOURCES,
+    validated_pollen_score_envelope_source,
 )
 from .spatial_source_exports import (
     SPATIAL_EXPORT_SOURCE,
@@ -42,9 +49,8 @@ HOLDOUT_REPLAY_SHA256 = (
 HOLDOUT_REPLAY_CHANGES = (
     (
         b')\nFILES = {"REPORT.md", "report.json", "scores.csv", "predictions.csv"}',
-        b")\n# The original replay manifest bound this exact producer, even though its\n"
-        b"# current manifest role is maintained source rather than retained evidence.\n"
-        b'PRODUCER_SHA256 = "b351802269ba2a74f74845c549dc2f6e5650f235c596bdb859f9826e0d05f690"\n'
+        b")\n# The maintained producer explicitly selects the archived score arithmetic.\n"
+        b'PRODUCER_SHA256 = "' + HOLDOUT_ACTOR_SHA256.encode("ascii") + b'"\n'
         b'FILES = {"REPORT.md", "report.json", "scores.csv", "predictions.csv"}',
     ),
     (
@@ -487,9 +493,11 @@ def validated_author_site_evaluation_captures(
     historical_generated = 0
     spatial_export_role_applied = False
     holdout_replay_correspondence = False
+    holdout_actor_correspondence: JsonObject | None = None
     consumed_correspondences: list[JsonObject] = []
     counting_correspondences: list[JsonObject] = []
     bootstrap_correspondences: list[JsonObject] = []
+    score_envelope_correspondences: list[JsonObject] = []
     for raw in projection:
         row = _object(raw)
         name = _member_name(row.get("path"))
@@ -531,6 +539,18 @@ def validated_author_site_evaluation_captures(
                             "Author holdout replay correspondence differs"
                         )
                     holdout_replay_correspondence = True
+                    continue
+                if name == HOLDOUT_ACTOR:
+                    holdout_actor_correspondence = validated_holdout_actor_source(
+                        repository, row, historical_member, source_buffer
+                    )
+                    continue
+                if name in POLLEN_SCORE_ENVELOPE_SOURCES:
+                    score_envelope_correspondences.append(
+                        validated_pollen_score_envelope_source(
+                            repository, row, historical_member, source_buffer
+                        )
+                    )
                     continue
                 if name in {
                     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/api.py",
@@ -691,9 +711,23 @@ def validated_author_site_evaluation_captures(
         - len(consumed_correspondences)
         - len(counting_correspondences)
         - len(bootstrap_correspondences)
-        - int(holdout_replay_correspondence),
+        - len(score_envelope_correspondences)
+        - int(holdout_replay_correspondence)
+        - int(holdout_actor_correspondence is not None),
         "holdout_replay_identity_correspondence": holdout_replay_correspondence,
+        **(
+            {
+                "holdout_archived_scoring_actor_correspondence": holdout_actor_correspondence
+            }
+            if holdout_actor_correspondence is not None
+            else {}
+        ),
         "finite_counting_api_correspondences": counting_correspondences,
+        **(
+            {"pollen_score_envelope_correspondences": score_envelope_correspondences}
+            if score_envelope_correspondences
+            else {}
+        ),
         **(
             {"bootstrap_writer_correspondences": bootstrap_correspondences}
             if bootstrap_correspondences

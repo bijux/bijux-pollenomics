@@ -12,12 +12,20 @@ from bijux_pollenomics_dev.ci.rebuild_reports import InventoryEntry
 from ..contracts import JsonObject, ReportRebuildError, canonical_json_sha256
 from ..ownership import ReportOwnershipError, _regular_confined_file
 from ..retained_source import SourceCapsule, validated_descriptor
+from .controlled_numerical.author_evaluations import (
+    HOLDOUT_ACTOR,
+    validated_holdout_actor_source,
+)
 from .optimizer_inputs.baseline import validated_optimizer_input_reference
 from .presentation_source_roles import atlas_extension_matches
 from .source_correspondence import validated_current_scientific_source
 from .source_roles.atlas_relation_context import validated_atlas_relation_context_source
 from .source_roles.atlas_runtime_transport import (
     validated_atlas_runtime_transport_source,
+)
+from .source_roles.pollen_score_envelopes import (
+    POLLEN_SCORE_ENVELOPE_SOURCES,
+    validated_pollen_score_envelope_source,
 )
 
 CAPTURE = (
@@ -474,6 +482,14 @@ def validated_author_optimizer_diagnostic_capture(
             raise ReportRebuildError("Retained scientific source is unbound")
         if name in _OPTIMIZER_ATLAS_SOURCES or name in _OPTIMIZER_SEAD_SOURCES:
             correspondence = _optimizer_source_input_correspondence(
+                repository, row, retained_candidates[0], resolver
+            )
+        elif name == HOLDOUT_ACTOR:
+            correspondence = validated_holdout_actor_source(
+                repository, row, retained_candidates[0], resolver
+            )
+        elif name in POLLEN_SCORE_ENVELOPE_SOURCES:
+            correspondence = validated_pollen_score_envelope_source(
                 repository, row, retained_candidates[0], resolver
             )
         else:
