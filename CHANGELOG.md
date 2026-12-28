@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2393](https://github.com/bijux/bijux-pollenomics/pull/2393) — Reconcile LandClim replay correspondence
+
+- Close [#1075](https://github.com/bijux/bijux-pollenomics/issues/1075) by binding all 14,074 retained comparisons to their exact grid, temporal, taxon, and availability support.
+- Reopen the qualified report peers against the same source assets, the independent TW2 archive, and the historical input inventory.
+- Keep the two-grid comparison separate from authentication of historical production inputs.
+
 ### [#2392](https://github.com/bijux/bijux-pollenomics/pull/2392) — Validate Swedish parameter coverage counts
 
 - Advance [#1855](https://github.com/bijux/bijux-pollenomics/issues/1855) by checking the source owner, panel, age-bin bounds, and integer count partition before publishing coverage.
