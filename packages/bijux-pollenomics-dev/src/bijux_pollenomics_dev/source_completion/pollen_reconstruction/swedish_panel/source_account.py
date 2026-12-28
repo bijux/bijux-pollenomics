@@ -10,6 +10,7 @@ from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.spatial import SiteCoordinate
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
+from bijux_pollenomics.core.filesystem import read_regular_file
 
 from .sensitivity import maximal_retention_reversals, score_panel
 
@@ -33,9 +34,14 @@ class RetainedPanel:
     site_ids: tuple[str, ...]
 
 
-def load_retained(source: Path) -> RetainedPanel:
-    """Capture represented source inputs; the pins do not establish source truth."""
-    snapshots = {name: (source / name).read_bytes() for name in SOURCE_SHA256}
+def load_retained(
+    source: Path, *, native_profiles: dict[str, dict[str, Any]] | None = None
+) -> RetainedPanel:
+    """Capture the prepared peers and reconcile them with supplied native profiles."""
+    snapshots = {
+        name: read_regular_file(source / name, max_bytes=2_000_000)
+        for name in SOURCE_SHA256
+    }
     if any(
         hashlib.sha256(snapshots[name]).hexdigest() != digest
         for name, digest in SOURCE_SHA256.items()
@@ -47,10 +53,16 @@ def load_retained(source: Path) -> RetainedPanel:
     bins = [str(value) for value in design["common_age_bin_ids"]]
     if len(ids) != 3 or len(axes) != len(set(axes)) or len(bins) != len(set(bins)):
         raise ValueError("retained panel design is ambiguous")
+    if native_profiles is not None and set(native_profiles) != set(ids):
+        raise ValueError(
+            "native Swedish prepared roster differs from the retained design"
+        )
     counts = []
     coordinates = []
     for site in ids:
         profile = json.loads(snapshots[f"prepared/dataset-{site}.json"])
+        if native_profiles is not None and profile != native_profiles[site]:
+            raise ValueError("retained Swedish profile differs from native preparation")
         declared = design["sites"][site]
         if profile["dataset_id"] != site or any(
             profile[field] != declared[field]
@@ -87,9 +99,20 @@ def load_retained(source: Path) -> RetainedPanel:
     )
 
 
-def assess_retained(source: Path) -> dict[str, Any]:
-    """Return a fresh, conditional exact panel account, not a governed report."""
-    inputs = load_retained(source)
+def named_panels(axes: tuple[str, ...]) -> dict[str, tuple[int, ...]]:
+    """Select the full roster and the two declared single-taxon deletions."""
+    panels = {"full": tuple(range(len(axes)))}
+    for name in ("Quercus", "Betula"):
+        if name not in axes:
+            raise ValueError("named deletion taxon is absent")
+        panels[f"without_{name}"] = tuple(
+            i for i, axis in enumerate(axes) if axis != name
+        )
+    return panels
+
+
+def describe_panels(inputs: RetainedPanel) -> dict[str, Any]:
+    """Report exact selected and full counts for every scored target and bin."""
     ids, axes, bins, counts, nearest = (
         inputs.ids,
         inputs.taxa,
@@ -98,15 +121,8 @@ def assess_retained(source: Path) -> dict[str, Any]:
         inputs.nearest,
     )
     site_ids = dict(zip(ids, inputs.site_ids, strict=True))
-    panels = {"full": tuple(range(len(axes)))}
-    for name in ("Quercus", "Betula"):
-        if name not in axes:
-            raise ValueError("named deletion taxon is absent")
-        panels[f"without_{name}"] = tuple(
-            i for i, axis in enumerate(axes) if axis != name
-        )
     results: dict[str, Any] = {}
-    for name, panel in panels.items():
+    for name, panel in named_panels(axes).items():
         score = score_panel(counts, nearest, panel)
         results[name] = {
             "taxa": [axes[i] for i in panel],
@@ -125,13 +141,23 @@ def assess_retained(source: Path) -> dict[str, Any]:
                 for b, bin_id in enumerate(bins)
             ],
         }
-    maximum, winners = maximal_retention_reversals(counts, nearest)
+    return results
+
+
+def assess_retained(source: Path) -> dict[str, Any]:
+    """Return a fresh, conditional account of the retained prepared peers."""
+    inputs = load_retained(source)
+    maximum, winners = maximal_retention_reversals(inputs.counts, inputs.nearest)
     return {
         "schema_version": "swedish-common-panel-account.v1",
         "input_sha256": SOURCE_SHA256.copy(),
         "scope": "represented retained counts and named site/bin donors; not source authentication",
-        "nearest_donors": {site: ids[nearest[s]] for s, site in enumerate(ids)},
-        "panels": results,
+        "nearest_donors": {
+            site: inputs.ids[inputs.nearest[s]] for s, site in enumerate(inputs.ids)
+        },
+        "panels": describe_panels(inputs),
         "maximum_retained_grains": maximum,
-        "maximal_reversal_panels": [[axes[i] for i in panel] for panel in winners],
+        "maximal_reversal_panels": [
+            [inputs.taxa[i] for i in panel] for panel in winners
+        ],
     }
