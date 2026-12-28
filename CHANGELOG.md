@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2412](https://github.com/bijux/bijux-pollenomics/pull/2412) — Validate saved LOVE cover quantiles
+
+- Refuse reversed saved LOVE quantiles on the same ring and taxon under [#2386](https://github.com/bijux/bijux-pollenomics/issues/2386).
+- Preserve signed raw cover, ties and documented missing estimates. Display a median when the saved product supplies one.
+- Recheck ordered, reversed and stale-digest cases through the saved-product reader and typed report.
+
 ### [#2411](https://github.com/bijux/bijux-pollenomics/pull/2411) — Bind Swedish scores to frozen predictions and outcomes
 
 - Verify Swedish model scores against frozen predictions and native sample outcomes, including counting effort and the shared pollen denominator under [#1847](https://github.com/bijux/bijux-pollenomics/issues/1847).
