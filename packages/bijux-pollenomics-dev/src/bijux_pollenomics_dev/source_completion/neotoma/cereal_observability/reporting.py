@@ -33,6 +33,7 @@ class ReportingConvention:
     reported_limit: str | None = None
 
     def __post_init__(self) -> None:
+        """Validate the evidence and effort required by a declared convention."""
         if any(
             not isinstance(v, str) or not v.strip()
             for v in (self.reference, self.group)

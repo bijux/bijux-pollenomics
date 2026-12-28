@@ -46,6 +46,7 @@ class OriginalReportingSource:
     files: tuple[tuple[Path, bytes], ...]
 
     def __post_init__(self) -> None:
+        """Bind the captured result to its exact reviewed source and purpose."""
         expected = SourceIdentity(
             "pangaea:dataset:738429", ORIGINAL_SHA256, ORIGINAL_SHA256
         )
