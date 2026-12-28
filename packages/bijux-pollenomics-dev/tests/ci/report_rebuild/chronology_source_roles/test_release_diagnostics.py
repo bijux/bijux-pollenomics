@@ -109,6 +109,33 @@ def test_real_diagnostic_members_refuse_changed_current_source_or_unrelated_pack
 
     verify()
     role = validated_release_diagnostic_source(root, name, logical, capsule)
+    if atlas:
+        assert (
+            role["historical_source_epoch"]
+            == "63fe7e57c597d6a0a0b8b80befa8331950b231cd"
+        )
+        assert (
+            role["retained_source_revision"]
+            == "1286cd6b74e3cbe87a2cc94851a11cc8f941375c"
+        )
+    else:
+        governance_group = name.removeprefix(
+            "packages/bijux-pollenomics/src/bijux_pollenomics/"
+        ) in {
+            "governance/release_readiness.py",
+            "governance/repository_truth/portfolio.py",
+            "governance/repository_truth/release/extensibility.py",
+        }
+        expected_epoch = (
+            "484fd110a3a0785c264a26a4d84bcccf12a8439e"
+            if governance_group
+            else "f5ab77edcd3affee65723074d21b83161b4bf542"
+        )
+        assert (
+            role["historical_source_epoch"]
+            == role["retained_source_revision"]
+            == expected_epoch
+        )
     assert role["current_execution_claimed"] is False
     assert role["historical_callable_execution_claimed"] is False
     assert role["numerical_equivalence_claimed"] is False
