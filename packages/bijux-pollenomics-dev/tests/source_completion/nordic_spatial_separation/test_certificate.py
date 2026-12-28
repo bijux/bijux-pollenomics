@@ -1,6 +1,8 @@
 """Check the represented fold graph against the actual Lean checker."""
 
+from concurrent.futures import ProcessPoolExecutor
 import copy
+from multiprocessing import active_children, get_context
 import os
 from pathlib import Path
 
@@ -104,7 +106,7 @@ def test_retained_source_with_compiled_checker() -> None:
     if not checker:
         pytest.skip("BIJUX_LRA_SPATIAL_SEPARATION_CHECKER is not configured")
     root = Path(__file__).resolve().parents[5]
-    result = inspect_source(root, Path(checker))
+    result = inspect_source(root, Path(checker), parallel_replay=True)
     countries = result["countries"]
     assert sum(value["trials"] for value in countries.values()) == 40932
     for country in ("DK", "FI", "NO"):
@@ -119,6 +121,23 @@ def test_retained_source_with_compiled_checker() -> None:
     assert min(panel["old_scores"], key=panel["old_scores"].get) != min(
         panel["new_scores"], key=panel["new_scores"].get
     )
+
+
+def test_replay_processes_exit_after_worker_refusal() -> None:
+    """A refused fold must propagate without leaving either replay worker active."""
+    from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
+        _replay_pair,
+    )
+
+    previous_children = set(active_children())
+    with (
+        pytest.raises(
+            ValueError, match="target physical site remains in its training fold"
+        ),
+        ProcessPoolExecutor(max_workers=2, mp_context=get_context("spawn")) as executor,
+    ):
+        _replay_pair("DK", [], {}, {}, executor=executor)
+    assert set(active_children()) <= previous_children
 
 
 def test_wrong_checkout_is_refused(tmp_path: Path) -> None:
