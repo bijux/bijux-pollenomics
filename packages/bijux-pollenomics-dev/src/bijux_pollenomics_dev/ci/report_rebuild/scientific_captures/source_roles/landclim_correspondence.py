@@ -20,8 +20,8 @@ _REVISION = "484fd110a3a0785c264a26a4d84bcccf12a8439e"
 _MEMBER_PREFIX = "executions/optimizer-diagnostics/first-party-inputs/"
 _SUPPORT = (
     _DEV + "source_completion/essd/replay_support.py",
-    5934,
-    "5e2ae6f8b90dc3bb7e8754d39942756db3031632f27b030bd95c21d022065db8",
+    7210,
+    "3780cd2647bf51e9b1c74e1891a52ef1297a187ae634ea8044401b45caa02040",
 )
 
 # Only these two comparison readers have reviewed current counterparts.

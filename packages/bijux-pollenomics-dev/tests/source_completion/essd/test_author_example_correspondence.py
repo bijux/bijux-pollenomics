@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
+from decimal import Decimal
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import runpy
@@ -16,6 +19,12 @@ import pytest
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.ci.report_rebuild.qualified_sources import (
     QualifiedReportSources,
+)
+from bijux_pollenomics_dev.essd_reproduction.published_window_provenance import (
+    compare_window,
+)
+from bijux_pollenomics_dev.essd_reproduction.published_window_uncertainty import (
+    compare_envelopes,
 )
 from bijux_pollenomics_dev.source_completion.essd import (
     author_example_correspondence as subject,
@@ -223,6 +232,128 @@ def test_actual_support_refuses_stale_public_companions(
             source / "reference",
             root
             / "docs/report/publication-replay/landclim-author-example-correspondence",
+        )
+
+
+@pytest.fixture(scope="module")
+def qualified_tw2_products(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> tuple[Path, Path, Path]:
+    location = os.environ.get("BIJUX_LANDCLIM_AUTHOR_REFERENCE")
+    if not location:
+        pytest.skip("author-reference capsule not provided")
+    root = Path(__file__).resolve().parents[5]
+    source = Path(location).resolve(strict=True)
+    output = tmp_path_factory.mktemp("qualified-tw2") / "author-products"
+    subject.run(root, source.parents[1], subject.DESCRIPTOR, output)
+    return root, source, output
+
+
+def _write_rows(path: Path, rows: list[dict[str, str]]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+@pytest.mark.parametrize(
+    ("quantity", "message"),
+    [
+        ("author_r", "TW2 values or signed differences differ"),
+        ("installed_lra", "TW2 values or signed differences differ"),
+        ("signed_difference", "TW2 values or signed differences differ"),
+        ("summary", "TW2 provenance report differs"),
+        ("nonfinite", "TW2 correspondence value is nonfinite"),
+        ("malformed", "TW2 correspondence value is malformed"),
+    ],
+)
+def test_actual_support_refuses_consistent_stale_tw2_products(
+    qualified_tw2_products: tuple[Path, Path, Path],
+    quantity: str,
+    message: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root, source, current = qualified_tw2_products
+    crosswalk = source / "reference/taxon-name-crosswalk.csv"
+    published = root / replay_support._PUBLISHED
+    author_rows = replay_support._rows(current / "paper-correspondence.csv")
+    published_rows = replay_support._rows(published / "paper-correspondence.csv")
+    selected = published_rows[0]
+    source_taxon = next(
+        row["source"]
+        for row in replay_support._rows(crosswalk)
+        if row["prepared"] == selected["taxon"]
+    )
+    author_error = next(
+        row
+        for row in author_rows
+        if row["scope"] == "regional"
+        and row["bin_id_bp"] == selected["author_bin_id_bp"]
+        and row["grid_id"] == selected["grid_id"]
+        and row["taxon"] == source_taxon
+        and row["metric"] == "standard_error"
+    )
+    if quantity == "author_r":
+        author_error["author_reference"] = str(
+            Decimal(author_error["author_reference"]) + Decimal("0.00001")
+        )
+    if quantity == "installed_lra":
+        author_error["installed_lra"] = str(
+            Decimal(author_error["installed_lra"]) + Decimal("0.00001")
+        )
+        selected["recomputed_standard_error"] = str(
+            Decimal(selected["recomputed_standard_error"]) + Decimal("0.001")
+        )
+    author_input = current / "paper-correspondence.csv"
+    published_input = published / "paper-correspondence.csv"
+    if quantity in {"author_r", "installed_lra"}:
+        author_input = tmp_path / "altered-author.csv"
+        _write_rows(author_input, author_rows)
+    if quantity == "installed_lra":
+        published_input = tmp_path / "altered-published.csv"
+        _write_rows(published_input, published_rows)
+    rows, summary = compare_window(
+        author_input,
+        current / "report.json",
+        published_input,
+        published / "report.json",
+        crosswalk,
+    )
+    if quantity == "signed_difference":
+        rows[1]["installed_minus_author_r"] = "0.001"
+    if quantity == "summary":
+        summary["summaries"] = []
+    if quantity == "nonfinite":
+        rows[1]["installed_lra"] = "NaN"
+    if quantity == "malformed":
+        rows[1]["installed_minus_author_r"] = "missing"
+
+    provenance = tmp_path / "provenance"
+    provenance.mkdir()
+    correspondence = provenance / "paper-correspondence.csv"
+    report = provenance / "report.json"
+    _write_rows(correspondence, rows)
+    report.write_text(json.dumps(summary))
+    manifest = json.loads(
+        (root / replay_support._PROVENANCE / "manifest.json").read_text()
+    )
+    for path in (correspondence, report):
+        body = path.read_bytes()
+        manifest["outputs"][path.name] = {
+            "bytes": len(body),
+            "sha256": hashlib.sha256(body).hexdigest(),
+        }
+    (provenance / "manifest.json").write_text(json.dumps(manifest))
+    envelopes, _ = compare_envelopes(correspondence, report)
+    envelope_peer = tmp_path / "taxon-envelopes.csv"
+    _write_rows(envelope_peer, envelopes)
+
+    monkeypatch.setattr(replay_support, "_PROVENANCE", provenance)
+    monkeypatch.setattr(replay_support, "_UNCERTAINTY", envelope_peer)
+    with pytest.raises(ValueError, match=message):
+        replay_support.verify_support(
+            root, source / "author", source / "reference", current
         )
 
 
