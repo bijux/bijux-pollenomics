@@ -75,6 +75,13 @@ CURRENT_REPLAY_IMPORT_PINS = {
 _REPLAY_DECLARATIONS_SHA256 = (
     "08f156537d45de08357703e3925b9b99a7170b3d4d169eb239efa18965008e62"
 )
+# This executed owner keeps the original scoring routine under an explicit profile.
+CURRENT_REPLAY_SCORE_PINS = {
+    ANALYSIS
+    + "metrics.py": "d78c21139d920a782301765c03fea2de1dc033bd6953c57dbcb05f66c24b0915"
+}
+_RETAINED_DEVIANCE_PROFILE = "source-compatible-f2c3fd6d"
+
 # Fold labels are aligned with the lexicographically ordered, pinned 84-site roster.
 SPATIAL_FOLDS = "012211012012002112112022022012022211112010000100122021201201012101210001010220012200"
 
@@ -93,7 +100,7 @@ def _verify_source_pins(actual: Mapping[str, str]) -> None:
         or live_imports not in (historical_imports, CURRENT_REPLAY_IMPORT_PINS)
         or any(
             actual.get(name) != digest
-            for name, digest in PINS.items()
+            for name, digest in (PINS | CURRENT_REPLAY_SCORE_PINS).items()
             if name not in CURRENT_REPLAY_IMPORT_PINS
         )
     ):
@@ -280,7 +287,9 @@ def _run(
         return fold
 
     def score(prediction: dict[str, float], counts: dict[str, int]) -> Any:
-        result = original_score(prediction, counts)
+        result = original_score(
+            prediction, counts, deviance_profile=_RETAINED_DEVIANCE_PROFILE
+        )
         if result.status != "scored" or result.mae_fraction is None:
             raise ValueError("maintained scorer refused a prediction")
         if set(prediction) != set(counts) or any(
@@ -547,6 +556,11 @@ def _inspect_source(
             name: hashlib.sha256(data[name]).hexdigest()
             for name in CURRENT_REPLAY_IMPORT_PINS
         },
+        "live_replay_score_pins": {
+            name: hashlib.sha256(data[name]).hexdigest()
+            for name in CURRENT_REPLAY_SCORE_PINS
+        },
+        "retained_pollen_deviance_profile": _RETAINED_DEVIANCE_PROFILE,
         "scope": "represented WGS84 centre distances and fixed source groups; endpoint checks are non-atomic",
     }
 
