@@ -16,6 +16,8 @@ Required evidence is the Bökesjön site/dataset mapping, retained taxon observa
 
 The controls replay only the indicated change on a copy. The original observations and published record remain available. Unresolved eligibility requires reassessment of the complete claim even when the three selected IDs happen to be unchanged.
 
+Birch majority is a separate claim about at least one eligible sample. Each named sample with Betula exceeding half of its three-taxon count is sufficient on its own. All witnesses share the same chronology. The 769-grain claim requires the entire original selection.
+
 | Control | Original claim | Named eligible rows | Grains of named rows | Birch majority support |
 | --- | --- | --- | ---: | --- |
 | Remove the Krageholm contextual citation | rechecked | 552419, 552422, 552421 | 769 | supported (552419, 552422, 552421) |

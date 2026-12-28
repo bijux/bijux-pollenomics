@@ -142,6 +142,11 @@ def render_review(review: dict[str, Any]) -> str:
             "eligibility requires reassessment of the complete claim even when "
             "the three selected IDs happen to be unchanged.",
             "",
+            "Birch majority is a separate claim about at least one eligible sample. "
+            "Each named sample with Betula exceeding half of its three-taxon count "
+            "is sufficient on its own. All witnesses share the same chronology. "
+            "The 769-grain claim requires the entire original selection.",
+            "",
             "| Control | Original claim | Named eligible rows | Grains of named rows | Birch majority support |",
             "| --- | --- | --- | ---: | --- |",
         ]
