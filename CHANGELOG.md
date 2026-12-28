@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2405](https://github.com/bijux/bijux-pollenomics/pull/2405) — Qualify Swedish pollen productivity reference conversions
+
+- Re-express the retained Bussjösjön profile with its full shared-reference covariance under [#2174](https://github.com/bijux/bijux-pollenomics/issues/2174).
+- Verify each of the 105 conditional source cases against the maintained response and an independent calculation.
+- Reproduce the two separately attributed historical printed ratios and retain the limits on historical uncertainty and regional transfer.
+
 ### [#2404](https://github.com/bijux/bijux-pollenomics/pull/2404) — Record Swedish whole-model chronology decisions
 
 - Record native sample ages, model support, and unresolved chronology decisions for nine Swedish sequences under [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116).
