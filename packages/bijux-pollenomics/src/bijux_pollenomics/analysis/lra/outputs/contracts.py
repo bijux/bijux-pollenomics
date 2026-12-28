@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import csv
+from decimal import Decimal
 import hashlib
+from itertools import pairwise
 import json
 import math
 from pathlib import Path
@@ -139,6 +142,11 @@ def _json(path: Path) -> Any:
     return value
 
 
+def _ordered_quantiles(values: Iterable[float | Decimal | None]) -> bool:
+    available = (value for value in values if value is not None)
+    return all(lower <= higher for lower, higher in pairwise(available))
+
+
 def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> None:
     taxa = payload["taxa"]
     weighting = normalized_engine_enum(
@@ -171,20 +179,25 @@ def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> 
             ):
                 raise ValueError("Regional percentage or standard deviation is invalid")
         for taxon in taxa:
-            q10, median, q90 = (
+            if not _ordered_quantiles(
                 values[f"{taxon}.{stat}"] for stat in ("q10", "median", "q90")
-            )
-            if q10 is not None and median is not None and q10 > median:
-                raise ValueError("Regional quantiles are not ordered")
-            if median is not None and q90 is not None and median > q90:
-                raise ValueError("Regional quantiles are not ordered")
-            if q10 is not None and q90 is not None and q10 > q90:
+            ):
                 raise ValueError("Regional quantiles are not ordered")
     header, rows = _table(root / "deposition_factors.csv")
     if header != ["index", "K"] or [row[0] for row in rows] != taxa:
         raise ValueError("Deposition table differs from retained taxa")
     if any(float(row[1]) <= 0 or _number(row[1]) is None for row in rows):
         raise ValueError("Invalid deposition factor")
+
+
+_LOVE_COVER_QUANTILES = {
+    "cover": ("cover_q10.csv", "cover_median.csv", "cover_q90.csv"),
+    "raw cover": (
+        "aux_raw_cover_q10.csv",
+        "aux_raw_cover_median.csv",
+        "aux_raw_cover_q90.csv",
+    ),
+}
 
 
 def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
@@ -236,8 +249,7 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
             "aux_raw_outlier_draw_accounting.csv",
             "aux_raw_mean_cell_status.csv",
             "aux_raw_cover_mean.csv",
-            "aux_raw_cover_q10.csv",
-            "aux_raw_cover_q90.csv",
+            *_LOVE_COVER_QUANTILES["raw cover"],
             "aux_raw_cover_sd.csv",
             "outliers.csv",
             "outliers_quantiles.csv",
@@ -341,9 +353,16 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
     coordinates = [row[0] if identified else _number(row[0]) for row in rows]
     if coordinates != expected:
         raise ValueError("Local cover table differs from declared ring support")
+    quantile_names = {
+        name for members in _LOVE_COVER_QUANTILES.values() for name in members
+    }
+    quantiles: dict[str, list[list[Decimal | None]]] = {}
     for path in sorted(root.glob("*.csv")):
         header, rows = _table(path)
-        if path.name.startswith(("cover_", "pollen_percentages_")):
+        if (
+            path.name.startswith(("cover_", "pollen_percentages_"))
+            or path.name in quantile_names
+        ):
             if (
                 header != [axis_header, *payload["taxa"]]
                 or [row[0] if identified else _number(row[0]) for row in rows]
@@ -373,6 +392,25 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
                         sum(finite), 1.0, rel_tol=0, abs_tol=1e-12
                     ):
                         raise ValueError("Adjusted LOVE mean cover is not closed")
+            if path.name in quantile_names:
+                # The report retains original CSV text. Compare its exact decimal
+                # order even when two distinct tokens round to the same binary64.
+                quantiles[path.name] = [
+                    [Decimal(value) if value != "" else None for value in row[1:]]
+                    for row in rows
+                ]
+    for label, names in _LOVE_COVER_QUANTILES.items():
+        tables = [quantiles[name] for name in names if name in quantiles]
+        if len(tables) < 2:
+            continue
+        for ring, row_tables in zip(expected, zip(*tables, strict=True), strict=True):
+            for taxon, values in zip(
+                payload["taxa"], zip(*row_tables, strict=True), strict=True
+            ):
+                if not _ordered_quantiles(values):
+                    raise ValueError(
+                        f"Saved LOVE {label} quantiles are not ordered for ring {ring}, taxon {taxon}"
+                    )
 
 
 def _equal_json_values(actual: Any, expected: Any) -> bool:

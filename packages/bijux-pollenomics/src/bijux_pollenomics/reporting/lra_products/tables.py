@@ -67,7 +67,7 @@ def model_rows(
         )
         local = request["operation"] == "lra" and member in {
             f"numerical/local_love/cover_{statistic}.csv"
-            for statistic in ("mean", "sd", "q10", "q90")
+            for statistic in ("mean", "sd", "q10", "median", "q90")
         }
         if not regional and not local:
             continue
