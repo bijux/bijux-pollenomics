@@ -172,7 +172,8 @@ def test_wrapper_withholds_all_site_datasets_and_rejects_overlap(
                 manifest_sha256=manifest_sha256,
             )
         else:
-            producer.score(stage, repository=repo)
+            assert manifest_sha256 is not None
+            producer.score(stage, repository=repo, manifest_sha256=manifest_sha256)
 
     monkeypatch.setattr(outer, "_run", run_stage)
     destination = repository / "artifacts/control/producer-output/source-products"

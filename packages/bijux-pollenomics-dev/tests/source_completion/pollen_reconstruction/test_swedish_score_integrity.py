@@ -8,6 +8,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copytree
+import sys
 from typing import Any
 
 import pytest
@@ -839,6 +840,92 @@ def test_expanded_training_pair_identity_refuses_before_outcomes_and_at_readback
         review_scored_products(
             files, frozen, targets, consumer.METHODS, BINS, TAXA, prepared
         )
+
+
+@pytest.mark.parametrize("owner_mode, expected_rows", [(False, 156), (True, 208)])
+def test_score_cli_preserves_point_and_source_pinned_owner_workflows(
+    tmp_path: Path,
+    admitted_current_stage: Path,
+    admitted_four_site_stage: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    owner_mode: bool,
+    expected_rows: int,
+) -> None:
+    work = tmp_path / "score-stage"
+    copytree(admitted_four_site_stage if owner_mode else admitted_current_stage, work)
+    args = ["swedish_direct_pollen", "score", "--workdir", str(work)]
+    if owner_mode:
+        manifest = sha256((work / "input-manifest.json").read_bytes()).hexdigest()
+        args.extend(["--expected-manifest-sha256", manifest])
+    monkeypatch.setattr(sys, "argv", args)
+    scorer.main()
+    with (work / "scores.csv").open(newline="") as stream:
+        assert len(list(csv.DictReader(stream))) == expected_rows
+    if owner_mode:
+        assert (work / "scores.csv").read_bytes() == (
+            admitted_four_site_stage / "scores.csv"
+        ).read_bytes()
+        assert "`--expected-manifest-sha256`" in (work / "REPORT.md").read_text()
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("unrecorded-pin", "independent preparation pin"),
+        ("resealed-config-and-roster", "input manifest differs from its stage pin"),
+        ("conflicting-roster", "differs from its native owner or coordinate"),
+    ],
+)
+def test_owner_score_cli_refuses_unanchored_geometry_before_reading_outcomes(
+    tmp_path: Path,
+    admitted_four_site_stage: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    defect: str,
+    message: str,
+) -> None:
+    work = tmp_path / "owner-score"
+    copytree(admitted_four_site_stage, work)
+    manifest_path = work / "input-manifest.json"
+    config_path = work / "owner-config.json"
+    roster_path = work / "owner-roster.json"
+    original_pin = sha256(manifest_path.read_bytes()).hexdigest()
+    manifest = json.loads(manifest_path.read_bytes())
+    config = json.loads(config_path.read_bytes())
+    roster = json.loads(roster_path.read_bytes())
+    path = work / "predictions/dataset-19913.json"
+    prediction = json.loads(path.read_bytes())
+    for axis in ("latitude", "longitude"):
+        relocated = config["sites"]["53995"][axis]
+        config["sites"]["19913"][axis] = relocated
+        manifest["source_site_metadata"]["19913"][axis] = relocated
+        if defect != "conflicting-roster":
+            roster["sites"]["13338"][axis] = relocated
+        for row in prediction["predictions"]:
+            row["target_coordinate_used"][axis] = relocated
+    path.write_text(json.dumps(prediction), encoding="utf-8")
+    roster_path.write_text(json.dumps(roster), encoding="utf-8")
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    manifest["owner_roster_sha256"] = sha256(roster_path.read_bytes()).hexdigest()
+    manifest["config_sha256"] = sha256(config_path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    (work / "scores.csv").unlink()
+
+    def refuse_outcomes(*args: object, **kwargs: object) -> None:
+        pytest.fail("Outcomes were opened before physical-site geometry was admitted")
+
+    monkeypatch.setattr(scorer, "_scoring_inputs", refuse_outcomes)
+    args = ["swedish_direct_pollen", "score", "--workdir", str(work)]
+    if defect != "unrecorded-pin":
+        supplied_pin = (
+            sha256(manifest_path.read_bytes()).hexdigest()
+            if defect == "conflicting-roster"
+            else original_pin
+        )
+        args.extend(["--expected-manifest-sha256", supplied_pin])
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(ValueError, match=message):
+        scorer.main()
+    assert not (work / "scores.csv").exists()
 
 
 def test_complete_reordered_folds_keep_the_scored_population(

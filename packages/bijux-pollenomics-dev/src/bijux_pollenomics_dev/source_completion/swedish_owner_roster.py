@@ -96,6 +96,37 @@ def _require_prepared_design(
         _design_site(site, captured, dataset)
 
 
+def _require_owner_design(config: dict[str, Any], roster: dict[str, Any]) -> None:
+    sites = config["sites"]
+    if roster.get("schema_version") != SCHEMA or not isinstance(
+        roster.get("sites"), dict
+    ):
+        raise ValueError("Swedish owner roster schema differs")
+    if roster.get("common_bins") != [
+        str(value) for value in sorted(config["common_age_bin_ids"])
+    ]:
+        raise ValueError("Swedish declared common bins differ")
+    represented = set()
+    for owner, site in roster["sites"].items():
+        for dataset in site["datasets"]:
+            if dataset not in sites or dataset in represented:
+                raise ValueError("Swedish physical-site fold roster differs")
+            represented.add(dataset)
+            _design_site(
+                sites[dataset],
+                {
+                    "site_id": owner,
+                    "record_id": f"neotoma-dataset:{dataset}",
+                    "group_id": site["group_id"],
+                    "latitude": site["latitude"],
+                    "longitude": site["longitude"],
+                },
+                dataset,
+            )
+    if represented != set(sites):
+        raise ValueError("Swedish physical-site fold roster differs")
+
+
 def native_site_metadata(
     dataset_id: str, spec: dict[str, str], site: dict[str, Any]
 ) -> dict[str, Any]:

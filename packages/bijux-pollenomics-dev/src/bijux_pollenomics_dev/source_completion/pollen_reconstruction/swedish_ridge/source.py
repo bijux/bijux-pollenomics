@@ -39,7 +39,7 @@ SOURCE_HASHES = {
 PRODUCER = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_direct_pollen.py"
 )
-PRODUCER_SHA = "5d012f10696097ec33230b11ed95eda08030a15ee68fc65bf7ed894a4e5bec2c"
+PRODUCER_SHA = "fab9122bd0a9c8cee7feca60d4d407818fa1556eeb2e08893f4b05709d4fc8c2"
 MODEL = Path(
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py"
 )

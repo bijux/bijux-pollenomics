@@ -119,8 +119,13 @@ def _run(
             "--expected-manifest-sha256",
             manifest_sha256,
         ]
-    elif command == "score":
-        argv += ["--workdir", str(stage)]
+    elif command == "score" and manifest_sha256 is not None:
+        argv += [
+            "--workdir",
+            str(stage),
+            "--expected-manifest-sha256",
+            manifest_sha256,
+        ]
     else:
         raise ValueError("Swedish direct-pollen original route differs")
     print(
@@ -418,6 +423,9 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         name: _regular_path(stage / name).read_bytes() for name in prepared_names
     }
     _review_prepared(repository, prepared_snapshot)
+    manifest_sha256 = hashlib.sha256(
+        prepared_snapshot["input-manifest.json"]
+    ).hexdigest()
     prepared = {
         dataset_id: hashlib.sha256(
             prepared_snapshot[f"prepared/dataset-{dataset_id}.json"]
@@ -446,7 +454,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
                 stage,
                 "predict",
                 dataset_id,
-                hashlib.sha256(prepared_snapshot["input-manifest.json"]).hexdigest(),
+                manifest_sha256,
             )
             if any(
                 target.exists() or target.is_symlink() or _sha(withheld) != target_sha
@@ -468,7 +476,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         )
         prediction = _regular_path(stage / "predictions" / prediction_name)
         frozen[dataset_id] = _sha(prediction)
-    _run(repository, stage, "score")
+    _run(repository, stage, "score", manifest_sha256=manifest_sha256)
     if prepared != {
         dataset_id: _sha(_regular_path(stage / f"prepared/dataset-{dataset_id}.json"))
         for dataset_id in targets

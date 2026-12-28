@@ -46,6 +46,7 @@ from .swedish_owner_roster import (
 )
 from .swedish_owner_roster import (
     _design_site,
+    _require_owner_design,
     _require_prepared_design,
     held_out_site,
     native_site_metadata,
@@ -886,17 +887,6 @@ def _owner_prediction_payload(
     sites = config["sites"]
     if set(sites) != all_datasets or len(training) < 2:
         raise ValueError("Swedish physical-site fold roster differs")
-    for site, entry in roster["sites"].items():
-        for dataset in entry["datasets"]:
-            declared = sites[dataset]
-            if (
-                declared.get("site_id") != site
-                or declared.get("group_id") != entry["group_id"]
-                or declared.get("record_id") != f"neotoma-dataset:{dataset}"
-                or declared.get("latitude") != entry["latitude"]
-                or declared.get("longitude") != entry["longitude"]
-            ):
-                raise ValueError("Swedish declared owner or coordinate differs")
     declaration = config["fixed_clr_rbf"]
     if (
         declaration.get("distance_scale") not in _TRAINING_DISTANCE_DECLARATIONS
@@ -912,10 +902,6 @@ def _owner_prediction_payload(
     ):
         raise ValueError("Swedish training-scale declaration differs")
     train_ids = sorted(profiles)
-    if roster["common_bins"] != [
-        str(value) for value in sorted(config["common_age_bin_ids"])
-    ]:
-        raise ValueError("Swedish declared common bins differ")
     locations = {
         site: SiteCoordinate(item["latitude"], item["longitude"])
         for site, item in training.items()
@@ -1055,6 +1041,7 @@ def _predict_owner_site(
         raise ValueError("Swedish owner roster or configuration identity differs")
     _require_prepared_design(config, manifest, config_raw)
     roster = _json_unique(roster_raw)
+    _require_owner_design(config, roster)
     _, _, assignments = held_out_site(roster, target_dataset_id)
     profiles = {}
     for dataset in sorted(
@@ -1310,7 +1297,7 @@ class ScoreInputPins:
 def _scoring_design(
     workdir: Path,
     repository: Path,
-    pins: ScoreInputPins | None,
+    manifest_sha256: str | None,
     config_path: Path | None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any] | None]:
     manifest_path = workdir / "input-manifest.json"
@@ -1319,12 +1306,17 @@ def _scoring_design(
         if manifest_path.exists() or manifest_path.is_symlink()
         else b"{}"
     )
-    if pins is not None and hashlib.sha256(manifest_raw).hexdigest() != pins.manifest:
+    if (
+        manifest_sha256 is not None
+        and hashlib.sha256(manifest_raw).hexdigest() != manifest_sha256
+    ):
         raise ValueError("Swedish score input manifest differs from its stage pin")
     manifest = _json_unique(manifest_raw)
     owner_mode = "owner_roster_sha256" in manifest
     roster = None
     if owner_mode:
+        if manifest_sha256 is None:
+            raise ValueError("Swedish owner score needs an independent preparation pin")
         roster_raw = read_regular_file(
             workdir / "owner-roster.json", max_bytes=2_000_000
         )
@@ -1351,6 +1343,8 @@ def _scoring_design(
         raise ValueError("Swedish score configuration differs from preparation")
     if "source_site_metadata" in manifest or owner_mode:
         _require_prepared_design(config, manifest, config_raw)
+    if roster is not None:
+        _require_owner_design(config, roster)
     return config, manifest, roster
 
 
@@ -1421,6 +1415,7 @@ def score(
     repository: Path | None = None,
     pins: ScoreInputPins | None = None,
     config_path: Path | None = None,
+    manifest_sha256: str | None = None,
 ) -> None:
     """Score captured predictions on independently admitted Swedish observations."""
     repository = repository or Path(__file__).resolve().parents[5]
@@ -1428,7 +1423,13 @@ def score(
         raise ValueError(
             "An alternate Swedish score design needs independent stage pins"
         )
-    config, manifest, roster = _scoring_design(workdir, repository, pins, config_path)
+    if pins is not None:
+        if manifest_sha256 is not None and manifest_sha256 != pins.manifest:
+            raise ValueError("Swedish score preparation pins differ")
+        manifest_sha256 = pins.manifest
+    config, manifest, roster = _scoring_design(
+        workdir, repository, manifest_sha256, config_path
+    )
     owner_mode = roster is not None
     if pins is not None and set(pins.prepared) != set(config["sites"]):
         raise ValueError("Swedish score stage owner census differs")
@@ -1626,7 +1627,11 @@ def score(
     )
     if owner_mode:
         lines[-1] = (
-            "Run `prepare`, then `predict --target-dataset-id ID` for each admitted dataset, then `score`. The input manifest pins the source, configuration and metadata-only owner roster."
+            "Run `prepare` and save its printed `input_manifest_sha256`. "
+            "Pass it as `--expected-manifest-sha256` to each "
+            "`predict --target-dataset-id ID` call and to `score`. "
+            "The preparation manifest binds the source, configuration and "
+            "metadata-only owner roster."
         )
     (workdir / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
@@ -1656,6 +1661,10 @@ def main() -> None:
     predict_parser.add_argument("--expected-manifest-sha256", required=True)
     score_parser = commands.add_parser("score")
     score_parser.add_argument("--workdir", type=Path, required=True)
+    score_parser.add_argument(
+        "--expected-manifest-sha256",
+        help="Use the digest printed by prepare for physical-site scoring.",
+    )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.data_root, args.workdir, args.config)
@@ -1667,7 +1676,7 @@ def main() -> None:
             manifest_sha256=args.expected_manifest_sha256,
         )
     else:
-        score(args.workdir)
+        score(args.workdir, manifest_sha256=args.expected_manifest_sha256)
 
 
 if __name__ == "__main__":
