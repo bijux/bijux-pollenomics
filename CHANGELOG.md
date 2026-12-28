@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2430](https://github.com/bijux/bijux-pollenomics/pull/2430) — Reject underflow in SVAR source values
+
+- Refuse nonzero area and elevation values that would underflow to zero under [#1691](https://github.com/bijux/bijux-pollenomics/issues/1691).
+- Preserve true zero, representable subnormal and missing source values distinctly.
+- Keep historical capture actors separate from current verification code.
+
 ### [#2429](https://github.com/bijux/bijux-pollenomics/pull/2429) — Certify conditional Rootsi grid support
 
 - Bind Nordic sequence rosters and Swedish modeled windows to conditional support evidence under [#1427](https://github.com/bijux/bijux-pollenomics/issues/1427).
