@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2422](https://github.com/bijux/bijux-pollenomics/pull/2422) — Bind Swedish prediction folds to native sample ownership
+
+- Bind Swedish source samples, coordinates and chronology to prediction folds under [#1396](https://github.com/bijux/bijux-pollenomics/issues/1396).
+- Validate the full frozen prediction population before accessing held-out outcomes.
+- Preserve the historical point and interval products and verify the four-site score replay.
+
 ### [#2421](https://github.com/bijux/bijux-pollenomics/pull/2421) — Validate Swedish parameter coverage in an authorized source window
 
 - Validate reported, matched and excluded native counts through the common parameter coverage boundary under [#1855](https://github.com/bijux/bijux-pollenomics/issues/1855).
