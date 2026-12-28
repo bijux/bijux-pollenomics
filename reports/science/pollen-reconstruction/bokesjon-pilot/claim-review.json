@@ -1,0 +1,438 @@
+{
+  "context": {
+    "krageholm": "The source protocol lists Krageholm as a comparison site."
+  },
+  "controls": {
+    "all_selected_assignments_withdrawn": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "no_remaining_support",
+        "supporting_sample_ids": []
+      },
+      "eligible_sample_rows": [],
+      "named_subset_grains": null,
+      "original_count": "needs_reassessment",
+      "selected_sample_ids": [],
+      "selection_status": "some_eligibility_unresolved",
+      "unresolved_sample_ids": [
+        552419,
+        552422,
+        552421
+      ],
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "krageholm_context_withdrawn": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "supported",
+        "supporting_sample_ids": [
+          552419,
+          552422,
+          552421
+        ]
+      },
+      "context": {},
+      "eligible_sample_rows": [
+        {
+          "counts": {
+            "Betula": 207,
+            "Fraxinus": 43,
+            "Ulmus": 41
+          },
+          "grains": 291,
+          "point_age_cal_bp": 2723.3,
+          "sample_id": 552419
+        },
+        {
+          "counts": {
+            "Betula": 119,
+            "Fraxinus": 24,
+            "Ulmus": 17
+          },
+          "grains": 160,
+          "point_age_cal_bp": 2960.6,
+          "sample_id": 552422
+        },
+        {
+          "counts": {
+            "Betula": 244,
+            "Fraxinus": 27,
+            "Ulmus": 47
+          },
+          "grains": 318,
+          "point_age_cal_bp": 3078.1,
+          "sample_id": 552421
+        }
+      ],
+      "named_subset_grains": 769,
+      "original_count": "rechecked",
+      "selected_sample_ids": [
+        552419,
+        552422,
+        552421
+      ],
+      "selection_status": "assessed_nonempty",
+      "unresolved_sample_ids": [],
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "outside_assignment_withdrawn": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "supported",
+        "supporting_sample_ids": [
+          552419,
+          552422,
+          552421
+        ]
+      },
+      "eligible_sample_rows": [
+        {
+          "counts": {
+            "Betula": 207,
+            "Fraxinus": 43,
+            "Ulmus": 41
+          },
+          "grains": 291,
+          "point_age_cal_bp": 2723.3,
+          "sample_id": 552419
+        },
+        {
+          "counts": {
+            "Betula": 119,
+            "Fraxinus": 24,
+            "Ulmus": 17
+          },
+          "grains": 160,
+          "point_age_cal_bp": 2960.6,
+          "sample_id": 552422
+        },
+        {
+          "counts": {
+            "Betula": 244,
+            "Fraxinus": 27,
+            "Ulmus": 47
+          },
+          "grains": 318,
+          "point_age_cal_bp": 3078.1,
+          "sample_id": 552421
+        }
+      ],
+      "named_subset_grains": 769,
+      "original_count": "needs_reassessment",
+      "selected_sample_ids": [
+        552419,
+        552422,
+        552421
+      ],
+      "selection_status": "some_eligibility_unresolved",
+      "unresolved_sample_ids": [
+        552418
+      ],
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "selected_assignment_withdrawn": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "weakened",
+        "supporting_sample_ids": [
+          552422,
+          552421
+        ]
+      },
+      "eligible_sample_rows": [
+        {
+          "counts": {
+            "Betula": 119,
+            "Fraxinus": 24,
+            "Ulmus": 17
+          },
+          "grains": 160,
+          "point_age_cal_bp": 2960.6,
+          "sample_id": 552422
+        },
+        {
+          "counts": {
+            "Betula": 244,
+            "Fraxinus": 27,
+            "Ulmus": 47
+          },
+          "grains": 318,
+          "point_age_cal_bp": 3078.1,
+          "sample_id": 552421
+        }
+      ],
+      "named_subset_grains": 478,
+      "original_count": "needs_reassessment",
+      "selected_sample_ids": [
+        552422,
+        552421
+      ],
+      "selection_status": "some_eligibility_unresolved",
+      "unresolved_sample_ids": [
+        552419
+      ],
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "shared_chronology_withdrawn": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "chronology_unavailable",
+        "supporting_sample_ids": null
+      },
+      "eligible_sample_rows": null,
+      "named_subset_grains": null,
+      "original_count": "chronology_unavailable",
+      "selected_sample_ids": null,
+      "selection_status": "chronology_unavailable",
+      "unresolved_sample_ids": null,
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "two_assignments_withdrawn": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "weakened",
+        "supporting_sample_ids": [
+          552421
+        ]
+      },
+      "eligible_sample_rows": [
+        {
+          "counts": {
+            "Betula": 244,
+            "Fraxinus": 27,
+            "Ulmus": 47
+          },
+          "grains": 318,
+          "point_age_cal_bp": 3078.1,
+          "sample_id": 552421
+        }
+      ],
+      "named_subset_grains": 318,
+      "original_count": "needs_reassessment",
+      "selected_sample_ids": [
+        552421
+      ],
+      "selection_status": "some_eligibility_unresolved",
+      "unresolved_sample_ids": [
+        552419,
+        552422
+      ],
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "valid_model_empty_selection": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "no_remaining_support",
+        "supporting_sample_ids": []
+      },
+      "eligible_sample_rows": [],
+      "named_subset_grains": null,
+      "original_count": "needs_reassessment",
+      "selected_sample_ids": [],
+      "selection_status": "assessed_empty",
+      "unresolved_sample_ids": [],
+      "window_cal_bp_half_open": [
+        2700,
+        3200
+      ]
+    },
+    "window_changed": {
+      "birch_majority_in_at_least_one_eligible_sample": {
+        "status": "incomparable_window",
+        "supporting_sample_ids": [
+          552419,
+          552422,
+          552421
+        ]
+      },
+      "eligible_sample_rows": [
+        {
+          "counts": {
+            "Betula": 207,
+            "Fraxinus": 43,
+            "Ulmus": 41
+          },
+          "grains": 291,
+          "point_age_cal_bp": 2723.3,
+          "sample_id": 552419
+        },
+        {
+          "counts": {
+            "Betula": 119,
+            "Fraxinus": 24,
+            "Ulmus": 17
+          },
+          "grains": 160,
+          "point_age_cal_bp": 2960.6,
+          "sample_id": 552422
+        },
+        {
+          "counts": {
+            "Betula": 244,
+            "Fraxinus": 27,
+            "Ulmus": 47
+          },
+          "grains": 318,
+          "point_age_cal_bp": 3078.1,
+          "sample_id": 552421
+        }
+      ],
+      "named_subset_grains": 769,
+      "original_count": "incomparable_window",
+      "selected_sample_ids": [
+        552419,
+        552422,
+        552421
+      ],
+      "selection_status": "assessed_nonempty",
+      "unresolved_sample_ids": [],
+      "window_cal_bp_half_open": [
+        2699,
+        3200
+      ]
+    }
+  },
+  "current": {
+    "birch_majority_in_at_least_one_eligible_sample": {
+      "status": "supported",
+      "supporting_sample_ids": [
+        552419,
+        552422,
+        552421
+      ]
+    },
+    "eligible_sample_rows": [
+      {
+        "counts": {
+          "Betula": 207,
+          "Fraxinus": 43,
+          "Ulmus": 41
+        },
+        "grains": 291,
+        "point_age_cal_bp": 2723.3,
+        "sample_id": 552419
+      },
+      {
+        "counts": {
+          "Betula": 119,
+          "Fraxinus": 24,
+          "Ulmus": 17
+        },
+        "grains": 160,
+        "point_age_cal_bp": 2960.6,
+        "sample_id": 552422
+      },
+      {
+        "counts": {
+          "Betula": 244,
+          "Fraxinus": 27,
+          "Ulmus": 47
+        },
+        "grains": 318,
+        "point_age_cal_bp": 3078.1,
+        "sample_id": 552421
+      }
+    ],
+    "named_subset_grains": 769,
+    "original_count": "rechecked",
+    "selected_sample_ids": [
+      552419,
+      552422,
+      552421
+    ],
+    "selection_status": "assessed_nonempty",
+    "unresolved_sample_ids": [],
+    "window_cal_bp_half_open": [
+      2700,
+      3200
+    ]
+  },
+  "formal": {
+    "execution": "not_run",
+    "scope": "For every accepted canonical witness, the represented rational has a positive denominator, the interval is ordered, and selection holds exactly when its point is inside the half-open interval. Exclusion holds exactly outside it.",
+    "selection_sha256": "dd631b0ef60bdaeb4aacd832cf7bf55483e65bb4e63a9ca0c35988ab545ae8b4",
+    "theorem": "Pollenomics.PointWindowCommand.canonicalBatchCheck_sound"
+  },
+  "historical_result": {
+    "grains": 769,
+    "publication": "README.md#per-sample-contributions-to-the-pooled-window",
+    "rows": [
+      {
+        "counts": {
+          "Betula": 207,
+          "Fraxinus": 43,
+          "Ulmus": 41
+        },
+        "grains": 291,
+        "point_age_cal_bp": 2723.3,
+        "sample_id": 552419
+      },
+      {
+        "counts": {
+          "Betula": 119,
+          "Fraxinus": 24,
+          "Ulmus": 17
+        },
+        "grains": 160,
+        "point_age_cal_bp": 2960.6,
+        "sample_id": 552422
+      },
+      {
+        "counts": {
+          "Betula": 244,
+          "Fraxinus": 27,
+          "Ulmus": 47
+        },
+        "grains": 318,
+        "point_age_cal_bp": 3078.1,
+        "sample_id": 552421
+      }
+    ],
+    "sample_ids": [
+      552419,
+      552422,
+      552421
+    ],
+    "taxon_counts": {
+      "Betula": 570,
+      "Fraxinus": 94,
+      "Ulmus": 105
+    }
+  },
+  "schema_version": "bokesjon-three-taxon-claim-review.v1",
+  "scope": {
+    "chronology_id": 38422,
+    "collection_unit_id": 39241,
+    "dataset_id": 54001,
+    "point_age_window_cal_bp_half_open": [
+      2700,
+      3200
+    ],
+    "selection_protocol": {
+      "path": "reports/science/pollen-reconstruction/bokesjon-pilot/protocol.json",
+      "sha256": "42a19572a595459d10008579d8ab6aec2aeeecf55005605871c5c51bc569bbf2"
+    },
+    "site_id": 28872,
+    "source": {
+      "path": "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+      "sha256": "9cdcb2d394bc8ef23bf2b4b5e3f1f3ae5916aae16db71542c58f4b80a2dd1134",
+      "size": 24477671
+    },
+    "taxon_ids": {
+      "Betula": 29,
+      "Fraxinus": 369,
+      "Ulmus": 310
+    }
+  }
+}

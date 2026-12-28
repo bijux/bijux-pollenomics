@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2390](https://github.com/bijux/bijux-pollenomics/pull/2390) — Bökesjön claim withdrawal evidence
+
+- Address [#1879](https://github.com/bijux/bijux-pollenomics/issues/1879) with an inspectable three-taxon count, exact source and sample ownership, and replayed withdrawal outcomes.
+- Preserve the original count, qualify the named subset and expose the scope and execution status of the conditional point-window certificate.
+
 ### [#2389](https://github.com/bijux/bijux-pollenomics/pull/2389) — Neotoma source country evidence
 
 - Address [#1659](https://github.com/bijux/bijux-pollenomics/issues/1659) by preserving the complete source claim set and distinguishing absent, unrecognized and conflicting country evidence across map and relational decisions.
