@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections import Counter
-import math
 from typing import Any
+
+from ..observed_parameter_mass import partition_reported_counts
 
 
 def source_to_parameter_map(
@@ -51,9 +52,8 @@ def scenario_input(
             "parameter axis must equal the targets of declared source routes"
         )
     counts = sample["counts"]
-    for _name, value in counts.items():
-        if type(value) is not int or value < 0 or not math.isfinite(value):
-            raise ValueError("source NISP count must be a nonnegative integer")
+    reported = sample["reported_pollen_NISP_sum"]
+    included, residual = partition_reported_counts(counts, mapping, reported)
     for parent, child in ambiguous_parent_child_pairs:
         if parent in counts and child in counts:
             raise ValueError(
@@ -61,11 +61,9 @@ def scenario_input(
             )
     mapped: Counter[str] = Counter()
     explicit = dict.fromkeys(targets, False)
-    residual = 0
     actual_zero_rows = 0
     for name, value in counts.items():
         if name not in mapping:
-            residual += value
             continue
         target = mapping[name]
         if target not in explicit:
@@ -76,8 +74,7 @@ def scenario_input(
         explicit[target] = True
         actual_zero_rows += value == 0
     ordered = [mapped[target] for target in targets]
-    reported = sample["reported_pollen_NISP_sum"]
-    if sum(counts.values()) != reported or sum(ordered) + residual != reported:
+    if sum(ordered) != included:
         raise ValueError(
             "mapped plus residual mass does not conserve reported source NISP"
         )

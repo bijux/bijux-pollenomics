@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2421](https://github.com/bijux/bijux-pollenomics/pull/2421) — Validate Swedish parameter coverage in an authorized source window
+
+- Validate reported, matched and excluded native counts through the common parameter coverage boundary under [#1855](https://github.com/bijux/bijux-pollenomics/issues/1855).
+- Reconcile 139 matched and 1,699 excluded grains in an authorized Bussjösjön window.
+- Preserve the historic 39-bin report and private panel products.
+
 ### [#2420](https://github.com/bijux/bijux-pollenomics/pull/2420) — Establish source provenance for the two Storasjö datasets
 
 - Bind dated current and provider-frozen Storasjö responses, catalogue records and the historical selection under [#1712](https://github.com/bijux/bijux-pollenomics/issues/1712).

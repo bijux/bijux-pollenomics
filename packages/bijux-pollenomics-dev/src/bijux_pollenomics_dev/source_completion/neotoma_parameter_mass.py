@@ -13,6 +13,7 @@ from typing import Any
 
 from .nordic_direct_pollen import TAXA
 from .parameter_source_capture import capture
+from .pollen_reconstruction.observed_parameter_mass import partition_reported_counts
 from .pollen_reconstruction.swedish_score_review import _json_unique
 from .swedish_direct_pollen import AGE_WIDTH
 from .swedish_direct_pollen import DATASETS as PREPARED_DATASETS
@@ -267,8 +268,8 @@ def publish(repository: Path, output: Path) -> dict[str, object]:
             native: Counter[str] = Counter(bin_row["counts"])
             native.update(excluded[(dataset, index)])
             denominator = bin_row["all_nisp_count"]
-            candidate_count = sum(
-                count for name, count in native.items() if name in literal_names
+            candidate_count, unmatched_count = partition_reported_counts(
+                native, literal_names, denominator
             )
             shared_count = bin_row["closed_nisp_count"]
             unmatched.update(
@@ -288,7 +289,7 @@ def publish(repository: Path, output: Path) -> dict[str, object]:
                     "older_cal_bp_exclusive": (index + 1) * width,
                     "all_native_nisp": denominator,
                     "literal_parameter_name_nisp": candidate_count,
-                    "unmatched_name_nisp": denominator - candidate_count,
+                    "unmatched_name_nisp": unmatched_count,
                     "literal_parameter_name_fraction": round(
                         candidate_count / denominator, 6
                     ),
