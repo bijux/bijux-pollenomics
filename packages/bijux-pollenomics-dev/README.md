@@ -217,3 +217,7 @@ maintainer helper does not become a parallel source of scientific meaning.
 The [LegacyVegetation 2025 coverage guide](docs/parameter-references/legacyvegetation.md)
 connects attributed parameter metadata to the optional BOKE coverage consumer,
 with literal row identity, uncertainty labels and unresolved physical units.
+
+## Swedish Chronology Decision Records
+
+Follow the [private chronology decision recipe](../../docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md#whole-model-chronology-decisions) to produce and reopen the sample-level decision records.

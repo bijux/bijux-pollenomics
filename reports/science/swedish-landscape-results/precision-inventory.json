@@ -1196,7 +1196,7 @@
   "schema": "swedish-result-precision-catalog.v1",
   "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
   "source_sha256": {
-    "docs/report/pollen-reconstruction/README.md": "7c8605850b61b45dd29f2084458803d4937b0597325d58c77009e6cad27eb75e",
+    "docs/report/pollen-reconstruction/README.md": "98edb413a9914b287ee76250de4172998a633071b4ed590cb935ce701197a887",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
     "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
     "docs/report/pollen-reconstruction/swedish-conditional-love/report.json": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60",
@@ -1234,7 +1234,7 @@
     "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "3395a166777c53cceb049fd6d0886f0169516fd09560b12bab42c1f61b231013",
     "docs/report/source-relations/neotoma/cereal-observability/README.md": "acf3af90e8daf154a52f450bb4ae0bfe1e1c28441e436ecf6f3c0a9c6be2d0ac",
     "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "f8b3376deede14da39ee2c3d0db32417346a3f2bb1bcb9db22b3d889a3eef2f8",
-    "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "fe8160a2f133ffb649da85aea9032921ddcaaa774da50cc62bfb5417e19c2032",
+    "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "4ad18f1c61ec587d0f359c68baf9ee4ffc6bd15e9351222bfef54606de77cbeb",
     "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "59bc960f1c0fa6f343355bb48105da34970f732e141a1f4a35c93129dd3118a9",
     "docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md": "2b2dd88ded422a392d679699449931402ecd48bbee84f0f8c64d4a49e9f45506",
     "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md": "270587008610a78892641a0809470860b8d94f8c0853b0a011470924bfa77e5e",

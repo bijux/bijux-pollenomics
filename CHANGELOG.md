@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2404](https://github.com/bijux/bijux-pollenomics/pull/2404) — Record Swedish whole-model chronology decisions
+
+- Record native sample ages, model support, and unresolved chronology decisions for nine Swedish sequences under [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116).
+- Reproduce the seven-dataset historical comparison and keep its denominator separate from the decision roster.
+- Test the source-bound reader and retain whole-model alternatives without selecting a chronology for reconstruction.
+
 ### [#2403](https://github.com/bijux/bijux-pollenomics/pull/2403) — Verify Krageholm cereal source channels
 
 - Add the private source crosswalk for the two distinct Krageholm pollen count archives under [#2118](https://github.com/bijux/bijux-pollenomics/issues/2118).
