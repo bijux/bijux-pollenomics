@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2408](https://github.com/bijux/bijux-pollenomics/pull/2408) — Verify Bussjösjön panel eligibility
+
+- Record native taxon support and the four declared panel scopes for all 25 Bussjösjön windows under [#2137](https://github.com/bijux/bijux-pollenomics/issues/2137).
+- Preserve empty windows, unknown reporting and original source owners in the private eligibility table and figure.
+- Reopen source counts and ages before accepting the archived panel routes and verify the effect of operation order on the conditional components.
+
 ### [#2407](https://github.com/bijux/bijux-pollenomics/pull/2407) — Compare Swedish prediction scales within each epoch
 
 - Compare current Swedish point and interval predictions on the same training-pair scale and 12 matched site-bins under [#1388](https://github.com/bijux/bijux-pollenomics/issues/1388).
