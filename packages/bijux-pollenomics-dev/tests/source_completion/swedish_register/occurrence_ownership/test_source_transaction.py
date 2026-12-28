@@ -171,3 +171,77 @@ def test_configuration_pin_is_checked_before_capture(
     path, _, _ = _fixture(tmp_path, monkeypatch)
     with pytest.raises(ValueError, match="trusted pin"):
         capture_sources(path, "0" * 64)
+
+
+@pytest.mark.parametrize("data_class", ["metadata", "coordinates"])
+def test_explicit_denial_reaches_each_dataset_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, data_class: str
+) -> None:
+    from bijux_pollenomics.evidence.source_use.decisions import (
+        DecisionRecord,
+        SourceIdentity,
+        UseRequest,
+    )
+
+    path, pin, response = _fixture(tmp_path, monkeypatch)
+    config = json.loads(path.read_bytes())
+    source = SourceIdentity(
+        "neotoma:dataset:11",
+        config["captures"][0]["receipt_sha256"],
+        sha256(response.read_bytes()).hexdigest(),
+    )
+    purpose = (
+        public_scopes.METADATA_PURPOSE
+        if data_class == "metadata"
+        else public_scopes.COUNTRY_PURPOSE
+    )
+    record = DecisionRecord(
+        "deny",
+        UseRequest(source, data_class, "analysis", purpose),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "synthetic-evidence",
+    )
+    capture = capture_sources(
+        path, pin, reviewer_records=[record], verify_reviewer=lambda _: True
+    )
+    assessed = capture.scopes[0]
+    assert (assessed.metadata_status == "refused") == (data_class == "metadata")
+    assert (assessed.country_status == "refused") == (data_class == "coordinates")
+    assert capture.response_loads == (11,)
+    assert capture.scopes[1].metadata_status == "unavailable"
+
+
+def test_explicit_query_denial_reaches_transaction_before_loading_query(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.evidence.source_use.decisions import (
+        DecisionRecord,
+        SourceIdentity,
+        UseRequest,
+    )
+    from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefusal
+
+    path, pin, _ = _fixture(tmp_path, monkeypatch)
+    config = json.loads(path.read_bytes())
+    source = SourceIdentity(
+        "neotoma:query:sweden-pollen:gpid:5392",
+        config["query_manifest_sha256"],
+        config["query_sha256"],
+    )
+    record = DecisionRecord(
+        "deny-query",
+        UseRequest(source, "metadata", "analysis", query_scope.QUERY_PURPOSE),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "synthetic-evidence",
+    )
+    Path(config["query"]).unlink()
+    with pytest.raises(SourceUseRefusal):
+        capture_sources(
+            path, pin, reviewer_records=[record], verify_reviewer=lambda _: True
+        )

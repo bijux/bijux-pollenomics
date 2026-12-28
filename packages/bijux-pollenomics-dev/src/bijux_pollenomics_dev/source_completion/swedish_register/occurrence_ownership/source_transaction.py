@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import re
 
 from bijux_pollenomics.core.filesystem import read_regular_file
+from bijux_pollenomics.evidence.source_use.decisions import (
+    DecisionRecord,
+    DecisionVerifier,
+)
 from bijux_pollenomics.evidence.source_use.materialization import InternalResult
 
 from ...swedish_source_use.neotoma_json import decode_neotoma_source
@@ -55,13 +61,18 @@ def _digest(value: object) -> str:
 
 
 def capture_sources(
-    configuration: Path, trusted_configuration_sha256: str
+    configuration: Path,
+    trusted_configuration_sha256: str,
+    *,
+    reviewer_records: Sequence[DecisionRecord] = (),
+    verify_reviewer: DecisionVerifier | None = None,
 ) -> SourceTransaction:
     """Assess each declared source under independently supplied input pins.
 
     The caller-supplied pins bind bytes but do not authenticate network origin.
     Empty or refused public responses remain opaque and are not opened here.
     """
+    records = tuple(deepcopy(reviewer_records))
     config_path = _path(str(configuration))
     expected_config = _digest(trusted_configuration_sha256)
     config_raw = read_regular_file(config_path, max_bytes=1024 * 1024)
@@ -109,6 +120,8 @@ def capture_sources(
         trusted_manifest_sha256=query_manifest_sha,
         trusted_query_sha256=query_sha,
         load_query=lambda: read(config["query"], query_sha),
+        reviewer_records=records,
+        verify_reviewer=verify_reviewer,
     )
     boundary_root = _path(config["boundary_root"])
     authority_id = config["boundary_authority_id"]
@@ -169,6 +182,8 @@ def capture_sources(
                 capture_receipt=receipt,
                 trusted_capture_sha256=pin,
                 load_public_response=load,
+                reviewer_records=records,
+                verify_reviewer=verify_reviewer,
                 boundary=boundary,
             )
         )
