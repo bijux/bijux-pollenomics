@@ -6,9 +6,12 @@ validated nine-part Neotoma download archive. The comparison includes sites,
 collection units, datasets, chronologies, controls, samples, ages and
 observations. For repeated parent records it compares distinct source payloads;
 for ages and observations it also
-compares multiplicity. Control payloads retained as conflict variants count as
-preserved evidence. The materialization reader separately validates surface
-hashes, row counts, ownership and referential integrity before this comparison.
+compares multiplicity. A native conflict variant counts as preserved when its
+conflict identity, source generation and accepted subject agree and the
+parent-scoped payload matches the raw archive. The audit counts the selected
+variant once and preserves distinct alternatives without adjudicating them.
+The materialization reader validates surface hashes, counts, ownership and
+references. The audit compares only bytes matching those validated part hashes.
 
 The pinned source snapshot has 209 downloads and 200 distinct site payloads.
 The audit finds zero missing or unexpected parent-scoped payloads in all eight

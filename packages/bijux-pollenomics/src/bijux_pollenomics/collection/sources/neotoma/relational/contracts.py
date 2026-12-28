@@ -15,6 +15,17 @@ TABLE_ID_FIELDS = {
     table_name: SURFACE_ID_FIELDS[table_name] for table_name in TABLE_NAMES
 }
 
+NATIVE_CONFLICT_SURFACES = {
+    "site_payload_conflict": "sites",
+    "collection_unit_payload_conflict": "collection_units",
+    "dataset_payload_conflict": "datasets",
+    "chronology_payload_conflict": "chronologies",
+    "chronology_control_payload_conflict": "chronology_controls",
+    "sample_payload_conflict": "samples",
+    "age_claim_identity_conflict": "age_claims",
+    "observation_identity_conflict": "observations",
+}
+
 COUNTRY_COUNT_FIELDS = (
     "site_rows",
     "sites",
