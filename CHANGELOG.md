@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2394](https://github.com/bijux/bijux-pollenomics/pull/2394) — Check Krageholm chronology window membership
+
+- Close [#1049](https://github.com/bijux/bijux-pollenomics/issues/1049) with exact point and marginal checks on the full retained 96-owner Krageholm source.
+- Reconcile the four point-selected owners and the 542 literal pollen counts used by the named conditional model.
+- Keep sampled Bökesjön ordering, marginal interval overlap, and scientific model admission as separate evidence.
+
 ### [#2393](https://github.com/bijux/bijux-pollenomics/pull/2393) — Reconcile LandClim replay correspondence
 
 - Close [#1075](https://github.com/bijux/bijux-pollenomics/issues/1075) by binding all 14,074 retained comparisons to their exact grid, temporal, taxon, and availability support.
