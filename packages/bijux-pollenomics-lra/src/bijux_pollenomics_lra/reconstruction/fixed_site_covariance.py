@@ -6,7 +6,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bijux_pollenomics_lra.models.covariance import covariance_validation_error
+from bijux_pollenomics_lra.models.covariance import (
+    covariance_validation_error,
+    narrow_binary64_covariance,
+)
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
@@ -100,7 +103,7 @@ def fixed_site_cover_covariance(
         )
     k = np.asarray(deposition, dtype=float)
     p = np.asarray(ppe, dtype=float)
-    cp = np.asarray(ppe_covariance, dtype=float)
+    cp = narrow_binary64_covariance(np.asarray(ppe_covariance))
     if (
         n.ndim != 2
         or n.shape[0] < 1

@@ -10,6 +10,7 @@ import pytest
 
 from bijux_pollenomics_lra import api
 from bijux_pollenomics_lra.models.errors import ValidationError
+from bijux_pollenomics_lra.reconstruction.covariance_precision import propagate_block
 from bijux_pollenomics_lra.reconstruction.fixed_site_covariance import (
     fixed_site_cover_covariance,
 )
@@ -136,6 +137,64 @@ def test_dominant_share_uses_the_positive_complement(order: tuple[int, ...]) -> 
         )
         for covariance in (result.counting_covariance, result.ppe_covariance):
             np.testing.assert_array_equal(covariance[0, :], -covariance[1, :])
+
+
+def test_common_ppe_scale_has_zero_source_sensitivity_with_roundoff_enclosed() -> None:
+    ppe = np.array([1.0, 3.0])
+    covariance = np.outer(ppe, ppe) / 64
+    exact_cover = Fraction(23, 52)
+    slope = exact_cover * (1 - exact_cover)
+    exact_ppe_sensitivity = -slope + (slope / 3) * 3
+    assert exact_ppe_sensitivity == 0
+    aliquot, fixed, joint = (
+        consume()
+        for consume in _consumers(
+            np.array([23, 87]), np.ones(2), ppe, covariance, (0, 1)
+        )
+    )
+    for product in (aliquot, joint):
+        represented = sum(
+            (
+                Fraction.from_float(float(value)) * weight
+                for value, weight in zip(product.ppe_jacobian[0], (1, 3), strict=True)
+            ),
+            start=Fraction(),
+        )
+        represented_variance = represented**2 / 64
+        block = propagate_block(product.ppe_jacobian, covariance)
+        center = Fraction.from_float(float(product.ppe_covariance[0, 0]))
+        radius = Fraction.from_float(float(block.arithmetic[0, 0]))
+        assert abs(center - represented_variance) <= radius
+        assert abs(center) <= radius + represented_variance
+    np.testing.assert_array_equal(fixed.ppe_covariance, joint.ppe_covariance)
+
+
+def test_ppe_covariance_distinguishes_admitted_zero_and_invalid_negative() -> None:
+    counts, deposition, ppe = np.array([23, 87]), np.ones(2), np.ones(2)
+    for consume in _consumers(counts, deposition, ppe, np.zeros((2, 2)), (0, 1)):
+        np.testing.assert_array_equal(consume().ppe_covariance, 0)
+    small_negative = -np.finfo(np.float64).smallest_subnormal
+    for consume in _consumers(
+        counts, deposition, ppe, np.diag([small_negative, 0]), (0, 1)
+    ):
+        with pytest.raises(ValidationError, match="covariance"):
+            consume()
+
+
+@pytest.mark.parametrize("sign", (-1, 1))
+def test_ppe_covariance_refuses_nonzero_lost_on_narrowing(sign: int) -> None:
+    wide_tiny = np.finfo(np.longdouble).smallest_subnormal
+    if not wide_tiny < np.finfo(np.float64).smallest_subnormal:
+        pytest.skip("NumPy longdouble has no wider exponent range")
+    covariance = np.diag(np.array([sign * wide_tiny, 0], dtype=np.longdouble))
+    assert covariance[0, 0] != 0
+    for consume in _consumers(
+        np.array([1, 1]), np.ones(2), np.array([1e-200, 3e-200]), covariance, (0, 1)
+    ):
+        with pytest.raises(
+            ValidationError, match="precision lost at binary64 admission"
+        ):
+            consume()
 
 
 def test_unequal_scale_cross_covariance_has_nonzero_exact_reference() -> None:

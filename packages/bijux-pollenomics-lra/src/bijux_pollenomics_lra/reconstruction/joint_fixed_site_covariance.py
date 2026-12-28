@@ -7,7 +7,10 @@ import re
 
 import numpy as np
 
-from bijux_pollenomics_lra.models.covariance import covariance_validation_error
+from bijux_pollenomics_lra.models.covariance import (
+    covariance_validation_error,
+    narrow_binary64_covariance,
+)
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
@@ -93,7 +96,7 @@ def _covariance(value: np.ndarray, size: int) -> np.ndarray:
     raw = np.asarray(value)
     if raw.dtype.kind not in "iuf" or raw.shape != (size, size):
         raise ValidationError("Joint PPE covariance axes/type differ")
-    cov = np.asarray(raw, dtype=float)
+    cov = narrow_binary64_covariance(raw)
     if not np.isfinite(cov).all():
         raise ValidationError("Joint PPE covariance is not finite")
     if covariance_validation_error(cov) is not None:
