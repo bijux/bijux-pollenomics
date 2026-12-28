@@ -216,6 +216,9 @@ def test_source_cereal_witness_refuses_duplicate_native_occurrences_and_unpinned
 ):
     checker = _configured_checker("BIJUX_LRA_CEREAL_WINDOW_ROSTER_CHECKER")
     source = _profile(REQUEST)
+    admitted = check_source_request(checker, REQUEST, source)
+    assert admitted["status"] == "accepted" and admitted["witnesses"] == [1, 3]
+
     sample = source.samples[1]
     duplicate = replace(
         source,
