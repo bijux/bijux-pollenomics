@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2406](https://github.com/bijux/bijux-pollenomics/pull/2406) — Verify Swedish figure lineage
+
+- Link selected Swedish figure marks and refusals to verified publisher cells and authorized native samples under [#2165](https://github.com/bijux/bijux-pollenomics/issues/2165).
+- Add a private lineage download and reader that reject changed source owners and stale figure peers.
+- Keep unsupported comparisons and unreported native cells visible without assigning estimates to them.
+
 ### [#2405](https://github.com/bijux/bijux-pollenomics/pull/2405) — Qualify Swedish pollen productivity reference conversions
 
 - Re-express the retained Bussjösjön profile with its full shared-reference covariance under [#2174](https://github.com/bijux/bijux-pollenomics/issues/2174).

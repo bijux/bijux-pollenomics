@@ -1,0 +1,205 @@
+"""Publish and independently verify the private Swedish figure lineage bundle."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+import hashlib
+from html import escape
+import json
+from pathlib import Path
+import subprocess
+
+from bijux_pollenomics.core.filesystem import BoundedInputTree, OwnedTreeWriter
+from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
+    require_absent_artifact_output,
+)
+
+from .owners import LAND_USE, LocalSources, collect
+from .records import Record
+
+_SCHEMA = "swedish-figure-lineage.v1"
+_PUBLICATION_LIMIT = 4 * 1024 * 1024
+
+
+def _json(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+def _view(records: list[Record]) -> str:
+    nav = []
+    details = []
+    for record in records:
+        result_id = escape(record.result_id, quote=True)
+        link = escape(record.mark_id or record.result_id, quote=True)
+        nav.append(f'<li><a href="#{link}">{escape(record.label)}</a>.</li>')
+        value = (
+            f'<output id="{link}">{escape(record.value)} {escape(record.unit.replace("_", " "))}</output>'
+            if record.value is not None
+            else "No numeric mark."
+        )
+        details.append(
+            f'<article id="{result_id}"><h2>{escape(record.label)}</h2>'
+            f"<p>{escape(record.layer)} · {escape(record.status)} · {value}</p>"
+            f"<p>{escape(record.scope)}</p><details><summary>Source and ownership</summary>"
+            f"<pre>{escape(json.dumps(record.lineage, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False))}</pre>"
+            "</details></article>"
+        )
+    return "\n".join(
+        (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            "<title>Swedish figure lineage</title><style>body{font:1rem/1.5 system-ui;max-width:76rem;margin:auto;padding:1.5rem} pre{white-space:pre-wrap;overflow-wrap:anywhere} article{border-top:1px solid;padding-block:0.5rem}</style></head>",
+            "<body><main><h1>Swedish figure lineage</h1>",
+            "<p>Private review bundle for the listed results. Published grid cells, native counts and conditional reconstruction values retain their own units and evidence boundaries.</p>",
+            '<nav aria-label="Results"><ul>',
+            *nav,
+            "</ul></nav>",
+            *details,
+            "</main></body></html>",
+            "",
+        )
+    )
+
+
+def _revision(repository: Path) -> str:
+    return subprocess.check_output(
+        ["git", "-C", str(repository), "rev-parse", "HEAD"], text=True
+    ).strip()
+
+
+def _products(
+    repository: Path, peers: Path, local_sources: LocalSources | None
+) -> dict[str, bytes]:
+    revision = _revision(repository)
+    records = collect(repository, peers, local_sources)
+    if len({record.result_id for record in records}) != len(records):
+        raise ValueError("Duplicate figure lineage result identity")
+    if any(
+        (record.value is None) != (record.status in {"unavailable", "refused"})
+        for record in records
+    ):
+        raise ValueError("Lineage mark does not agree with result availability")
+    if _revision(repository) != revision:
+        raise ValueError("Lineage source checkout changed during replay")
+    products = {
+        "lineage.jsonl": "".join(
+            _json({**asdict(record), "mark_id": record.mark_id}) + "\n"
+            for record in records
+        ).encode(),
+        "trace-view.html": _view(records).encode(),
+    }
+    manifest = {
+        "schema": _SCHEMA,
+        "repository_revision": revision,
+        "scope": "private_selected_result_lineage",
+        "local_operator_authority_supplied": local_sources is not None,
+        "result_count": len(records),
+        "products_sha256": {
+            name: hashlib.sha256(body).hexdigest() for name, body in products.items()
+        },
+    }
+    products["manifest.json"] = (_json(manifest) + "\n").encode()
+    return products
+
+
+def publish(
+    repository: Path,
+    directory: Path,
+    *,
+    land_use_peers: Path | None = None,
+    local_sources: LocalSources | None = None,
+) -> None:
+    """Write a fresh private bundle only after all selected owners replay."""
+    root = repository.resolve(strict=True)
+    output = require_absent_artifact_output(root, directory)
+    parent = output.parent.stat(follow_symlinks=False)
+    products = _products(root, land_use_peers or root / LAND_USE, local_sources)
+    with OwnedTreeWriter(
+        output,
+        max_bytes=_PUBLICATION_LIMIT,
+        max_files=len(products),
+        private=True,
+        expected_parent=(parent.st_dev, parent.st_ino),
+    ) as writer:
+        for name, body in products.items():
+            writer.write_bytes(name, body)
+        writer.validate_publication_attachment(output)
+
+
+def verify(
+    repository: Path,
+    directory: Path,
+    *,
+    land_use_peers: Path | None = None,
+    local_sources: LocalSources | None = None,
+) -> dict[str, object]:
+    """Replay independent owners and compare the manifest, exact rows and view."""
+    root = repository.resolve(strict=True)
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("Figure lineage bundle must be a real directory")
+    expected = _products(root, land_use_peers or root / LAND_USE, local_sources)
+    with BoundedInputTree(
+        directory, max_bytes=_PUBLICATION_LIMIT, max_files=len(expected)
+    ) as tree:
+        if tree.files.keys() != expected.keys() or set(tree.directories) != {""}:
+            raise ValueError("Figure lineage bundle inventory differs")
+        for name, body in expected.items():
+            if tree.read(directory / name) != body:
+                raise ValueError(f"Figure lineage differs from source replay: {name}")
+        tree.validate()
+    manifest: dict[str, object] = json.loads(expected["manifest.json"])
+    return manifest
+
+
+def main() -> None:
+    """Write or independently verify the selected private figure lineage."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("publish", "verify"))
+    parser.add_argument("--repository", type=Path, required=True)
+    parser.add_argument("--bundle", type=Path, required=True)
+    parser.add_argument("--land-use-peers", type=Path)
+    parser.add_argument("--raw-root", type=Path)
+    parser.add_argument("--normalized-root", type=Path)
+    parser.add_argument("--policy", type=Path)
+    parser.add_argument("--capture-receipt", type=Path)
+    parser.add_argument("--trusted-capture-sha256")
+    parser.add_argument("--public-responses", type=Path)
+    args = parser.parse_args()
+    local_args = {
+        name: getattr(args, name)
+        for name in (
+            "raw_root",
+            "normalized_root",
+            "policy",
+            "capture_receipt",
+            "trusted_capture_sha256",
+            "public_responses",
+        )
+    }
+    present = [value is not None for value in local_args.values()]
+    if any(present) and not all(present):
+        parser.error("The private local comparison requires all six source arguments")
+    local = LocalSources(**local_args) if all(present) else None
+    if args.action == "publish":
+        publish(
+            args.repository,
+            args.bundle,
+            land_use_peers=args.land_use_peers,
+            local_sources=local,
+        )
+    else:
+        print(
+            _json(
+                verify(
+                    args.repository,
+                    args.bundle,
+                    land_use_peers=args.land_use_peers,
+                    local_sources=local,
+                )
+            )
+        )
+
+
+if __name__ == "__main__":
+    main()
