@@ -74,6 +74,10 @@ from .source_roles.svar_numeric_admission import (
     SVAR_COLLECTION_SOURCE,
     validated_svar_numeric_source,
 )
+from .source_roles.svar_surface_screen import (
+    SVAR_CANDIDATE_SOURCE,
+    validated_svar_surface_source,
+)
 
 CURRENT_CAPTURE_PATH = "data/atlas/sample-chronology-source-view-capture/capture.json"
 CURRENT_CAPTURE_SHA256 = (
@@ -551,6 +555,17 @@ def _validate_current_source(
                 )
                 or _counting_api_source_extension(
                     repository, name, logical, captured, expected, source_buffer
+                )
+                or (
+                    source_buffer is not None
+                    and name == SVAR_CANDIDATE_SOURCE
+                    and validated_svar_surface_source(
+                        repository,
+                        {"path": name, "sha256": expected, "bytes": len(captured)},
+                        logical,
+                        source_buffer,
+                    ).get("classification")
+                    == "historical_svar_candidate_actor"
                 )
                 or _neotoma_qualifier_source_correspondence(
                     repository,

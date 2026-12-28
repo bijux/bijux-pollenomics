@@ -228,6 +228,7 @@ dependencies = [
     { name = "defusedxml" },
     { name = "jsonschema" },
     { name = "pyproj" },
+    { name = "shapely" },
 ]
 
 [package.optional-dependencies]
@@ -273,6 +274,7 @@ requires-dist = [
     { name = "pymdown-extensions", marker = "extra == 'dev'", specifier = ">=11.0.1" },
     { name = "pyproj", specifier = ">=3.7.1" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.13.0,<1.0" },
+    { name = "shapely", specifier = ">=2.1.2,<2.3" },
     { name = "twine", marker = "extra == 'dev'", specifier = ">=7.0.0,<8.0" },
     { name = "types-jsonschema", marker = "extra == 'dev'", specifier = ">=4.24,<5" },
     { name = "xlrd", marker = "extra == 'rootsi-review'", specifier = "==2.0.2" },

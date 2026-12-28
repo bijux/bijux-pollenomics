@@ -166,6 +166,10 @@ from .source_roles.svar_numeric_admission import (
     SVAR_COLLECTION_SOURCE,
     validated_svar_numeric_source,
 )
+from .source_roles.svar_surface_screen import (
+    SVAR_CANDIDATE_SOURCE,
+    validated_svar_surface_source,
+)
 from .source_roles.swedish_comparison_admission import (
     SOURCES as SWEDISH_COMPARISON_ADMISSION_SOURCES,
 )
@@ -875,6 +879,10 @@ def validated_current_scientific_source(
         )
     if name in _COLLECTOR_SOURCE_IDENTITIES:
         return _collector_source_extension_correspondence(
+            repository, historical, logical, source_buffer
+        )
+    if name == SVAR_CANDIDATE_SOURCE:
+        return validated_svar_surface_source(
             repository, historical, logical, source_buffer
         )
     if name == AUTHOR_DEFAULT_SOURCE:
