@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Sequence
+from typing import Literal
 
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.core import haversine_km
 
 from ..models import (
     _LAKE_MATCH_DISTANCE_KM,
+    _REGISTRY_NAME_CONTEXT_DISTANCE_KM,
     _LakeSourcePoint,
     _SvarLakeRecord,
 )
@@ -148,7 +150,7 @@ def _coordinate_resolution_method(points: Sequence[_LakeSourcePoint]) -> str:
     }
     if len(unique_coordinates) == 1:
         return "shared_source_coordinate"
-    return "source_coordinate_medoid"
+    return "modal_source_coordinate_with_distance_tiebreak"
 
 
 def _max_pair_distance(points: Sequence[_LakeSourcePoint]) -> float:
@@ -167,17 +169,22 @@ def _max_pair_distance(points: Sequence[_LakeSourcePoint]) -> float:
     return maximum
 
 
-def _is_direct_lake_pollen_match(
+def _registry_pollen_match_role(
     lake: _SvarLakeRecord,
     point: ContextPointRecord,
-) -> bool:
+) -> Literal["direct_lake_evidence", "name_matched_pollen_context"] | None:
     distance_km = haversine_km(
         latitude_a=lake.latitude,
         longitude_a=lake.longitude,
         latitude_b=point.latitude,
         longitude_b=point.longitude,
     )
-    point_name_key = _lake_name_key(point.name)
-    if point_name_key and point_name_key == lake.name_key and distance_km <= 10:
-        return True
-    return distance_km <= _LAKE_MATCH_DISTANCE_KM
+    if distance_km <= _LAKE_MATCH_DISTANCE_KM:
+        return "direct_lake_evidence"
+    if (
+        distance_km <= _REGISTRY_NAME_CONTEXT_DISTANCE_KM
+        and lake.name_key
+        and _lake_name_key(point.name) == lake.name_key
+    ):
+        return "name_matched_pollen_context"
+    return None

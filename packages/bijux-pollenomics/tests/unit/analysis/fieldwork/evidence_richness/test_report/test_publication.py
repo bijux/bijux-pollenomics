@@ -188,7 +188,7 @@ def test_lake_evidence_richness_packets_write_reviewable_outputs() -> None:
         assert "A numeric zero requires admitted RAÄ density evidence" in markdown
         assert empty_markdown.count("No eligible lake candidates") == 8
         assert "| 0.0000 |" not in empty_markdown
-        assert "cleaned-name matching within not recorded km" in fallback_markdown
+        assert "cleaned-name link limit not recorded" in fallback_markdown
         assert len(band_rows) == len(report.radii_km)
         assert len(registry_rows) == 1
         assert len(scenario_rows) == len(report.radii_km) + 2

@@ -35,6 +35,7 @@ from .uncertainty import (
     _base_ambiguity_flags,
     _build_ambiguity_note,
     _build_lake_label,
+    _reported_position_warning,
 )
 
 __all__ = []
@@ -61,8 +62,33 @@ class _LakeCandidateDraft(TypedDict):
     coordinate_resolution_method: str
     coordinate_spread_km: float
     ambiguity_flags: list[str]
-    position_notes: tuple[str, ...]
     direct_pollen_signal: float
+
+
+def _pollen_source_anchor(
+    point: ContextPointRecord,
+    *,
+    source_note: str | None,
+    position_note: str | None,
+    evidence_role: str,
+) -> LakeEvidenceSourceAnchor:
+    return LakeEvidenceSourceAnchor(
+        source_record=f"{point.layer_key}:{point.record_id}",
+        source_name=_clean_lake_name_display(point.name),
+        source_layer_key=point.layer_key,
+        latitude=point.latitude,
+        longitude=point.longitude,
+        source_url=point.source_url,
+        time_start_bp=point.time_start_bp,
+        time_end_bp=point.time_end_bp,
+        time_mean_bp=point.time_mean_bp,
+        time_label=point.time_label,
+        temporal_semantics=point.temporal_semantics,
+        evidence_role=evidence_role,
+        position_note=position_note,
+        occurrence_supports=point.occurrence_supports,
+        source_note=source_note,
+    )
 
 
 def _derive_lake_candidates(
@@ -78,7 +104,7 @@ def _derive_lake_candidates(
         name_key = _lake_name_key(point.name)
         if not name_key:
             continue
-        position_note = (
+        source_note = (
             neotoma_position_notes.get(point.record_id)
             if point.layer_key == "neotoma-pollen"
             else None
@@ -89,7 +115,8 @@ def _derive_lake_candidates(
                 name_key=name_key,
                 cleaned_name=_clean_lake_name_display(point.name),
                 source_record=f"{point.layer_key}:{point.record_id}",
-                position_note=position_note,
+                position_note=_reported_position_warning(source_note),
+                source_note=source_note,
             )
         )
 
@@ -113,18 +140,11 @@ def _derive_lake_candidates(
         supporting_source_points = tuple(
             sorted(
                 (
-                    LakeEvidenceSourceAnchor(
-                        source_record=source_point.source_record,
-                        source_name=source_point.cleaned_name,
-                        source_layer_key=source_point.point.layer_key,
-                        latitude=source_point.point.latitude,
-                        longitude=source_point.point.longitude,
-                        source_url=source_point.point.source_url,
-                        time_start_bp=source_point.point.time_start_bp,
-                        time_end_bp=source_point.point.time_end_bp,
-                        time_mean_bp=source_point.point.time_mean_bp,
-                        time_label=source_point.point.time_label,
-                        temporal_semantics=source_point.point.temporal_semantics,
+                    _pollen_source_anchor(
+                        source_point.point,
+                        source_note=source_point.source_note,
+                        position_note=source_point.position_note,
+                        evidence_role="direct_lake_evidence",
                     )
                     for source_point in points
                 ),
@@ -137,15 +157,6 @@ def _derive_lake_candidates(
         )
         coordinate_spread_km = round(_max_pair_distance(points), 4)
         ambiguity_flags = list(_base_ambiguity_flags(points, coordinate_spread_km))
-        position_notes = tuple(
-            sorted(
-                {
-                    source_point.position_note
-                    for source_point in points
-                    if source_point.position_note
-                }
-            )
-        )
         direct_pollen_signal = round(
             _weighted_average(
                 (
@@ -205,7 +216,6 @@ def _derive_lake_candidates(
                 "coordinate_resolution_method": _coordinate_resolution_method(points),
                 "coordinate_spread_km": coordinate_spread_km,
                 "ambiguity_flags": ambiguity_flags,
-                "position_notes": position_notes,
                 "direct_pollen_signal": direct_pollen_signal,
             }
         )
@@ -267,7 +277,7 @@ def _derive_lake_candidates(
                     duplicate_name_count=duplicate_name_count,
                     coordinate_spread_km=float(candidate["coordinate_spread_km"]),
                     ambiguity_flags=tuple(ambiguity_flags),
-                    position_notes=candidate["position_notes"],
+                    source_anchors=candidate["supporting_source_points"],
                 ),
                 direct_pollen_signal=float(candidate["direct_pollen_signal"]),
             )

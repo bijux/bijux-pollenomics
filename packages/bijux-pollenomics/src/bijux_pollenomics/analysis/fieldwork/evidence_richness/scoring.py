@@ -47,14 +47,23 @@ def _build_raw_band_metrics(
         <= radius_km
     )
     if pollen_points is None:
-        nearby_pollen_lake_count = sum(
-            1
+        nearby_candidates = tuple(
+            other
             for other in candidates
             if other.lake_token != candidate.lake_token
             and _distance_between_candidates(candidate, other) <= radius_km
         )
-        time_aware_pollen_site_count = 0
-        human_overlap_pollen_site_count = 0
+        nearby_pollen_lake_count = len(nearby_candidates)
+        time_aware_pollen_site_count = sum(
+            other.time_aware_direct_pollen_records > 0 for other in nearby_candidates
+        )
+        human_overlap_pollen_site_count = sum(
+            any(
+                _context_point_overlaps_any_human(point, nearby_human_points)
+                for point in other.supporting_source_points
+            )
+            for other in nearby_candidates
+        )
     else:
         nearby_pollen_points = tuple(
             point

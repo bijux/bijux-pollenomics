@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import csv
 import json
 from pathlib import Path
@@ -10,6 +11,7 @@ from typing import Any
 from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessAssessment,
     LakeEvidenceRichnessReport,
+    LakeEvidenceSourceAnchor,
 )
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.score_policy import (
     LakeBandSignals,
@@ -95,6 +97,18 @@ def _band_inputs(
     return effective
 
 
+def _distinct_window_keys(points: Iterable[LakeEvidenceSourceAnchor]) -> list[str]:
+    keys = [
+        normalize_temporal_semantics_payload(point.temporal_semantics).get(
+            "temporal_window_key"
+        )
+        for point in points
+    ]
+    return sorted(
+        {key for key in keys if isinstance(key, str) and key and key != "unresolved"}
+    )
+
+
 def build_lake_archaeology_sensitivity_payload(
     report: LakeEvidenceRichnessReport,
 ) -> dict[str, Any]:
@@ -143,6 +157,8 @@ def build_lake_archaeology_sensitivity_payload(
             for point in temporal_context
             if point.source_layer_key.startswith("sead")
         )
+        distinct_windows = _distinct_window_keys(temporal_context)
+        sead_windows = _distinct_window_keys(sead_temporal_context)
         context = {
             "lake_token": assessment.candidate.lake_token,
             "lake_label": assessment.candidate.lake_label,
@@ -155,20 +171,12 @@ def build_lake_archaeology_sensitivity_payload(
                 ),
                 None,
             ),
-            "temporal_context_window_count": len(temporal_context),
-            "temporal_context_windows": "; ".join(
-                sorted(
-                    {
-                        str(
-                            normalize_temporal_semantics_payload(
-                                point.temporal_semantics
-                            ).get("temporal_window_key", "unresolved")
-                        )
-                        for point in temporal_context
-                    }
-                )
-            ),
-            "sead_temporal_context_window_count": len(sead_temporal_context),
+            "temporal_context_window_count": len(distinct_windows),
+            "temporal_context_windows": "; ".join(distinct_windows),
+            "temporal_context_layer_window_count": len(temporal_context),
+            "sead_temporal_context_window_count": len(sead_windows),
+            "sead_temporal_context_windows": "; ".join(sead_windows),
+            "sead_temporal_context_layer_window_count": len(sead_temporal_context),
             "sead_temporal_context_record_count": sum(
                 point.record_count for point in sead_temporal_context
             ),
@@ -312,6 +320,9 @@ def write_lake_archaeology_sensitivity_csv(
         "temporal_context_windows",
         "sead_temporal_context_window_count",
         "sead_temporal_context_record_count",
+        "temporal_context_layer_window_count",
+        "sead_temporal_context_windows",
+        "sead_temporal_context_layer_window_count",
     )
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(
@@ -339,6 +350,7 @@ def render_lake_archaeology_sensitivity_markdown(
         f"| {row['sensitivity_rank']} | {row['lake_label']} | "
         f"{row['aggregate_score']:.4f} | {display_archaeology(row)} | "
         f"{row['sead_temporal_context_window_count']} | "
+        f"{row['sead_temporal_context_layer_window_count']} | "
         f"{row['sead_temporal_context_record_count']} | "
         f"{int(row['rank_shift_from_baseline']):+d} |"
         for row in emphasized
@@ -375,6 +387,6 @@ The maximum absolute movement across the tested profiles is
 
 ## Archaeology-Emphasis Top 20
 
-| Rank | Lake | Score | Archaeology signal at 20 km | SEAD time windows | Numeric SEAD records | Shift from baseline |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Rank | Lake | Score | Archaeology signal at 20 km | Distinct SEAD windows | SEAD layer–window observations | Numeric SEAD records | Shift from baseline |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 {table_rows}"""

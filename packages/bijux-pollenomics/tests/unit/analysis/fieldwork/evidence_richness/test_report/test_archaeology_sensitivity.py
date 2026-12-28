@@ -16,7 +16,9 @@ from bijux_pollenomics.analysis import (
 )
 from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessReport,
+    LakeEvidenceSourceAnchor,
 )
+from bijux_pollenomics.core import build_temporal_semantics
 
 from .support import _locality, _point_feature, _write_json
 
@@ -127,6 +129,7 @@ def test_pollen_nondefault_baseline_and_stale_inputs(
         csv_row = next(
             row for row in csv.DictReader(stream) if row["profile_key"] == "baseline"
         )
+
     assert csv_row["archaeology_signal_20km"] == ""
     assert float(csv_row["aggregate_score"]) == assessment.aggregate_score
     for broken, message in (
@@ -163,6 +166,74 @@ def test_pollen_nondefault_baseline_and_stale_inputs(
                 },
             )
         )
+
+
+def test_archaeology_exports_separate_windows_layers_and_source_records(
+    pollen_report: LakeEvidenceRichnessReport, tmp_path: Path
+) -> None:
+    assessment = pollen_report.assessments[0]
+    semantics = build_temporal_semantics(
+        source_family="controlled_sead",
+        evidence_class="sead_dating_range",
+        precision_posture="linked_record_interval",
+        comparability_posture="numeric_interval",
+        time_start_bp=1400,
+        time_end_bp=1500,
+    ).as_dict()
+    first = LakeEvidenceSourceAnchor(
+        source_record="owner-a",
+        source_name="First layer",
+        source_layer_key="sead-a",
+        latitude=57,
+        longitude=14,
+        source_url="https://example.test/first",
+        time_start_bp=1400,
+        time_end_bp=1500,
+        temporal_semantics=semantics,
+        record_count=2,
+    )
+    second = replace(
+        first, source_record="owner-b", source_layer_key="sead-b", record_count=4
+    )
+    controlled = replace(
+        pollen_report,
+        assessments=(
+            replace(
+                assessment,
+                candidate=replace(
+                    assessment.candidate, temporal_context_points=(first, second)
+                ),
+            ),
+        ),
+    )
+    payload = build_lake_archaeology_sensitivity_payload(controlled)
+    csv_path, json_path = tmp_path / "archaeology.csv", tmp_path / "archaeology.json"
+    write_lake_archaeology_sensitivity_csv(csv_path, payload)
+    write_lake_archaeology_sensitivity_json(json_path, payload)
+    row = json.loads(json_path.read_bytes())["rows"][0]
+    assert (
+        row["temporal_context_window_count"]
+        == row["sead_temporal_context_window_count"]
+        == 1
+    )
+    assert (
+        row["temporal_context_layer_window_count"]
+        == row["sead_temporal_context_layer_window_count"]
+        == 2
+    )
+    assert row["sead_temporal_context_record_count"] == 6
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        record = next(csv.DictReader(stream))
+    assert (
+        record["sead_temporal_context_windows"] == row["sead_temporal_context_windows"]
+    )
+    assert record["sead_temporal_context_layer_window_count"] == "2"
+    markdown = render_lake_archaeology_sensitivity_markdown(payload)
+    assert (
+        "Distinct SEAD windows | SEAD layer–window observations | Numeric SEAD records"
+        in markdown
+    )
+    assert "| 1 | 2 | 6 |" in markdown
 
 
 def test_zero_weight_radius_cannot_produce_a_sensitivity_rank(

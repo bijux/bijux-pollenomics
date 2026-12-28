@@ -1,5 +1,6 @@
 """Position notes remain attached to the native Neotoma site identity."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -87,6 +88,42 @@ def test_exact_site_notes_reach_matching_lake_candidates(tmp_path: Path) -> None
     }
     assert notes["Alder"] == "Position is not clear: first"
     assert notes["Birch"] == "Another possibility: second"
+
+
+@pytest.mark.parametrize(
+    "other_note",
+    [
+        "Coordinates are not approximate. Coring took place in May.",
+        "  Geographic coordinates may be wrong.\nCheck the field notebook.  ",
+        "The exact site location could not be determined.",
+    ],
+)
+def test_fallback_retains_verbatim_notes_separately_from_curated_warnings(
+    tmp_path: Path,
+    other_note: str,
+) -> None:
+    note = "Coordinates are approximate and location is uncertain."
+    raw = json.dumps(
+        {"rows": [{"siteid": 1, "notes": note}, {"siteid": 2, "notes": other_note}]}
+    )
+    _context(tmp_path, raw, ("1", "2"))
+    report = build_sweden_lake_evidence_richness_report(
+        context_root=tmp_path, human_localities=(), animal_localities=()
+    )
+    candidates = {row.candidate.lake_name: row.candidate for row in report.assessments}
+    warning = candidates["Alder"]
+    assert warning.supporting_source_points[0].position_note == note
+    assert warning.supporting_source_points[0].source_note == note
+    assert "source_position_note" in warning.ambiguity_flags
+    assert warning.ambiguity_note == note
+    other = candidates["Birch"]
+    assert other.supporting_source_points[0].position_note is None
+    assert other.supporting_source_points[0].as_dict()["source_note"] == other_note
+    assert "source_position_note" not in other.ambiguity_flags
+    assert (
+        other.ambiguity_note
+        == "Unclassified site notes are retained in the source evidence."
+    )
 
 
 @pytest.mark.parametrize(

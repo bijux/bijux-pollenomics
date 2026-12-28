@@ -73,9 +73,6 @@ from .matching import (
     _coordinate_resolution_method as _coordinate_resolution_method,
 )
 from .matching import (
-    _is_direct_lake_pollen_match as _is_direct_lake_pollen_match,
-)
-from .matching import (
     _lake_points_match as _lake_points_match,
 )
 from .matching import (

@@ -42,6 +42,10 @@ from .source_roles.atlas_runtime_transport import (
     ATLAS_RUNTIME_TRANSPORT_SOURCES,
     validated_atlas_runtime_transport_source,
 )
+from .source_roles.fieldwork_evidence import (
+    FIELDWORK_EVIDENCE_SOURCES,
+    validated_fieldwork_evidence_source,
+)
 from .source_roles.import_facades import (
     PUBLIC_IMPORT_FACADE_SOURCES,
     validated_import_facade_source,
@@ -555,6 +559,17 @@ def _validate_current_source(
                 )
                 or _counting_api_source_extension(
                     repository, name, logical, captured, expected, source_buffer
+                )
+                or (
+                    source_buffer is not None
+                    and name in FIELDWORK_EVIDENCE_SOURCES
+                    and validated_fieldwork_evidence_source(
+                        repository,
+                        {"path": name, "sha256": expected, "bytes": len(captured)},
+                        logical,
+                        source_buffer,
+                    ).get("classification")
+                    == "historical_fieldwork_evidence_actor"
                 )
                 or (
                     source_buffer is not None
