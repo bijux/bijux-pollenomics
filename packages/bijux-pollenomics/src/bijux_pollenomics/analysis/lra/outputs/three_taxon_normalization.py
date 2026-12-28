@@ -12,7 +12,7 @@ from ..inputs.validation import validate_request
 from .normalization import _decimal_bound_payload
 
 
-def _derive(
+def derive_three_taxon_witness(
     directory: Path, request: dict[str, Any], source_root: Path
 ) -> dict[str, Any]:
     """Derive exact represented weights and compare every reported decimal axis."""
@@ -96,7 +96,7 @@ def verify_three_taxon_product(
     directory: Path, request: dict[str, Any], source_root: Path, checker: Path
 ) -> None:
     """Check a reopened product and repeat source and output checks after the call."""
-    before = _derive(directory, request, source_root)
+    before = derive_three_taxon_witness(directory, request, source_root)
     result = subprocess.run(
         [str(checker)],
         input=json.dumps(before["checker_request"]).encode(),
@@ -106,5 +106,5 @@ def verify_three_taxon_product(
     )
     if result.returncode != 0 or result.stdout != b"three-taxon-accepted\n":
         raise ValueError("Three-taxon normalization checker did not accept the product")
-    if _derive(directory, request, source_root) != before:
+    if derive_three_taxon_witness(directory, request, source_root) != before:
         raise ValueError("Three-taxon source or product changed during checking")

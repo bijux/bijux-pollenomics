@@ -803,6 +803,53 @@ prove the decimal tolerance, floating-point implementation, source truth,
 deposition physics or scientific applicability. It does not authenticate the
 supplied binary or confer a verified scientific status.
 
+## Governed Bökesjön three-taxon panel
+
+The existing Bökesjön certificate command can issue and reopen a governed
+certificate for the public-only ancient three-taxon product. Generate that
+product with the maintained sample-weighting command and its
+`--three-taxon-panel` option. Use a current same-checkout formal gate build
+and audit receipt. Set the platform's checker library path to the selected
+build's `.lake/build/lib/lean`.
+
+```sh
+python -B -m bijux_pollenomics_dev.ci.formal.bokesjon_certificate issue-panel \
+  --repository . --build "$formal_build" --product "$panel_directory" \
+  --product-sha256 "$retained_manifest_sha256" --receipt "$receipt"
+
+python -B -m bijux_pollenomics_dev.ci.formal.bokesjon_certificate verify-panel \
+  --repository . --build "$formal_build" --product "$panel_directory" \
+  --product-sha256 "$retained_manifest_sha256" --receipt "$receipt" \
+  --expected-sha256 "$retained_receipt_sha256"
+```
+
+The published Neotoma part supplies 52 sample and analysis-unit identities.
+The half-open interval `[2700, 3200)` selects 552419, 552422 and 552421 under
+both exact decimal and represented binary64 ages. For a common additive
+shift, the connected interval preserving all 52 decisions in both
+representations is `[-23.3, 121.9)` cal BP. Its closed lower endpoint keeps
+the youngest selected age in the window. At the open upper endpoint, the
+oldest selected exact decimal age reaches 3200 and leaves the window.
+
+The consumer reopens the product, verifies its retained manifest, and
+reconstructs the declared request from the approved native source and
+retained method policy. Lean checks the source roster cardinality, equality of
+the selected owner keys and count owners, pooled panel observations, total
+reported pollen and the represented factors and shares. The source supplies
+570 Betula, 94 Fraxinus and 105 Ulmus grains within the reported total of
+2,553. The emitted decimal panel values, 37.077%, 28.626% and 34.297%, must
+match the exact represented-input shares within 0.0005000001 percentage
+points. The named audit records the theorem's allowed transitive axioms. The
+consumer fingerprints its fully elaborated type and scoped predicate
+definitions for review when those propositions change.
+
+The certificate is a conditional statement about the represented inputs
+and reopened product. Acquisition and source interpretation, host parsing,
+toolchain and operating-system behavior, age accuracy, deposition physics
+and ecological validity remain outside its verification boundary. The
+prior caller-trusted checker and historical evidence retain their original
+scope. The panel uses the retained public Bökesjön Neotoma/EPD attribution.
+
 ## Bökesjön point-age membership
 
 The point checker compares a supplied exact rational age with integer window

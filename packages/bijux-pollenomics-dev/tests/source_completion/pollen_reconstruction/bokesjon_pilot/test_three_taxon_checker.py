@@ -139,3 +139,165 @@ def test_actual_source_and_compiled_checker(
             check=False,
         )
         assert response.returncode == 1 and response.stdout == b"rejected\n"
+
+    build = checker.parents[3]
+    if (build / ".formal-gate-audits.json").is_file():
+        _check_governed_reader(
+            Path(root),
+            build,
+            tmp_path / "output/three-taxon",
+            panel["manifest_sha256"],
+            checker,
+        )
+    elif os.environ.get("BIJUX_LRA_REQUIRE_THREE_TAXON") == "1":
+        pytest.fail("The governed formal consumer requires its audit receipt")
+
+
+def _check_governed_reader(
+    repository: Path, build: Path, product: Path, manifest: str, checker: Path
+) -> None:
+    from copy import deepcopy
+    from hashlib import sha256
+
+    from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
+    from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
+    from bijux_pollenomics_dev.ci.formal import bokesjon_panel_certificate as governed
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
+        panel_witness,
+    )
+
+    certificate = governed.issue(repository, build, product, manifest)
+    encoded = governed.encode(certificate)
+    governed.verify(
+        repository, build, product, manifest, encoded, sha256(encoded).hexdigest()
+    )
+    assert certificate["execution"] == "consumed"
+    assert certificate["scientific_acceptance"] == "not_evaluated"
+    assert certificate["statement_sha256"] == governed.STATEMENT_SHA256
+    assert certificate["checker_output"] == "source-panel-accepted"
+    projection = certificate["projection"]
+    witness = projection["witness"]
+    assert projection["product"]["reported_decimals"] == ["37.077", "28.626", "34.297"]
+    assert projection["common_point_shift_ranges_bp_half_open"]["common"] == [
+        "-233/10",
+        "1219/10",
+    ]
+    assert len(witness["ages"]) == 52
+    assert [(row["sample"], row["unit"]) for row in witness["counts"]] == [
+        (552419, 429186),
+        (552422, 429187),
+        (552421, 429188),
+    ]
+    assert witness["observed"] == 2553
+
+    altered_witnesses = []
+    omitted = deepcopy(witness)
+    omitted["ages"].pop()
+    altered_witnesses.append(omitted)
+    empty = deepcopy(witness)
+    empty["ages"] = []
+    empty["counts"] = []
+    altered_witnesses.append(empty)
+    substituted = deepcopy(witness)
+    substituted["counts"][0]["unit"] += 1
+    altered_witnesses.append(substituted)
+    shifted = deepcopy(witness)
+    shifted["window"]["shiftUpper"] += 1
+    altered_witnesses.append(shifted)
+    above = deepcopy(witness)
+    above["reported"][0] = {"num": 99, "den": 1}
+    altered_witnesses.append(above)
+    below = deepcopy(witness)
+    below["reported"][0] = {"num": 1, "den": 1}
+    altered_witnesses.append(below)
+    for changed in altered_witnesses:
+        response = subprocess.run(
+            [str(checker)],
+            input=governed.encode({"source_panel": changed}),
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        assert response.returncode == 1 and response.stdout == b"rejected\n"
+
+    unexpected_checker = deepcopy(certificate)
+    unexpected_checker["governed_build"]["checker_sha256"] = "0" * 64
+    wrong_edition = deepcopy(certificate)
+    wrong_edition["projection"]["source"]["sha256"] = "0" * 64
+    wrong_owner = deepcopy(certificate)
+    outside = next(
+        row
+        for row in wrong_owner["projection"]["witness"]["ages"]
+        if not row["selected"]
+    )
+    outside["sample"] += 1
+    wrong_product = deepcopy(certificate)
+    wrong_product["projection"]["product"]["reconstruction_sha256"] = "0" * 64
+    stale_audit = deepcopy(certificate)
+    stale_audit["governed_build"]["audit_receipt_sha256"] = "0" * 64
+    for changed in (
+        unexpected_checker,
+        wrong_edition,
+        wrong_owner,
+        wrong_product,
+        stale_audit,
+    ):
+        incorrect = governed.encode(changed)
+        with pytest.raises(ValueError, match="differs from the reopened result"):
+            governed.verify(
+                repository,
+                build,
+                product,
+                manifest,
+                incorrect,
+                sha256(incorrect).hexdigest(),
+            )
+
+    for changed in (
+        certificate["governed_build"],
+        {**certificate, "schema_version": "unsupported"},
+        {**certificate, "scope": "source authenticity proved"},
+    ):
+        incorrect = governed.encode(changed)
+        with pytest.raises(ValueError, match="lacks the reviewed consumer scope"):
+            governed.verify(
+                repository,
+                build,
+                product,
+                manifest,
+                incorrect,
+                sha256(incorrect).hexdigest(),
+            )
+
+    request = json.loads((product / "request.json").read_bytes())
+    request["parameters"][0]["ppe"] = 8.0
+    sensitivity = run_lra_request(
+        request, input_root=repository, destination=product.parent / "different-ppe"
+    )
+    with pytest.raises(
+        ValueError, match="differs from its approved three-taxon request"
+    ):
+        panel_witness.reopen_panel(
+            repository, sensitivity.directory, sensitivity.manifest_sha256
+        )
+
+    result_csv = product / "numerical/reconstruction.csv"
+    original = result_csv.read_bytes()
+    result_csv.write_bytes(original.replace(b"37.077", b"37.078"))
+    try:
+        with pytest.raises(LRARefusal, match="Product inventory differs"):
+            panel_witness.reopen_panel(repository, product, manifest)
+    finally:
+        result_csv.write_bytes(original)
+
+
+def test_decimal_binary64_boundary_disagreement_is_refused() -> None:
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.panel_witness import (
+        _owned_ages,
+    )
+
+    exact = Fraction("3199.999999999999999999")
+    with pytest.raises(
+        ValueError, match="Decimal and binary64 Bokesjon membership differ"
+    ):
+        _owned_ages([(1, 2, exact, Fraction(float(exact)))])
