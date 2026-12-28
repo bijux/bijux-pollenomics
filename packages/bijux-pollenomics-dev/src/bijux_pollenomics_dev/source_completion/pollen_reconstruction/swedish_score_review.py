@@ -7,6 +7,7 @@ from collections.abc import Callable
 import csv
 import hashlib
 import io
+from itertools import combinations
 import json
 import math
 from typing import Any
@@ -162,6 +163,11 @@ def _verify_scale_owners(
     training_sites: list[str],
 ) -> None:
     training_groups = [f"neotoma-site:{owner}" for owner in training_sites]
+    training_pairs = (
+        [list(pair) for pair in combinations(training_sites, 2)]
+        if len(training_sites) > 2
+        else None
+    )
     for fit in fits:
         if fit["method"] != "clr_rbf_ridge":
             continue
@@ -173,6 +179,8 @@ def _verify_scale_owners(
             or provenance.get("training_dataset_ids") != training_datasets
             or provenance.get("training_site_ids") != training_sites
             or provenance.get("training_group_ids") != training_groups
+            or ("training_pairs" in provenance) != (training_pairs is not None)
+            or provenance.get("training_pairs") != training_pairs
         ):
             raise ValueError(
                 "Swedish fitted scale provenance differs from its training complement"

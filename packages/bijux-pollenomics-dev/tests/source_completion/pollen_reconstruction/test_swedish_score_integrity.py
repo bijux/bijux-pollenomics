@@ -22,6 +22,12 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_direc
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_score_review import (
     review_scored_products,
 )
+from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
+    SCHEMA as OWNER_ROSTER_SCHEMA,
+)
+from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
+    native_site_metadata,
+)
 
 ROOT = next(
     parent
@@ -721,6 +727,117 @@ def test_result_reader_refuses_resealed_inconsistent_fit_identity(
     with pytest.raises(ValueError, match=message):
         review_scored_products(
             files, frozen, consumer.TARGETS, consumer.METHODS, BINS, TAXA, prepared
+        )
+
+
+@pytest.fixture(scope="module")
+def admitted_four_site_stage(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    stage = tmp_path_factory.mktemp("admitted-four-site-stage")
+    source = ROOT / consumer.RAW
+    dataset = "54020"
+    spec = {
+        "site_id": "28887",
+        "collection_unit_id": "39256",
+        "part": "part-008.json",
+        "database": "European Pollen Database",
+        "dataset_type": "pollen",
+    }
+    records, _ = scorer._records(source, {dataset: spec})
+    site = records[dataset]["site"]
+    config = deepcopy(CONFIG)
+    config["owner_roster_schema"] = OWNER_ROSTER_SCHEMA
+    config["fixed_clr_rbf"]["distance_scale"] = (
+        "median positive pairwise training distance"
+    )
+    config["sites"][dataset] = native_site_metadata(dataset, spec, site) | {
+        "label": site["sitename"],
+        "source": spec,
+    }
+    design = stage / "design.json"
+    design.write_text(json.dumps(config), encoding="utf-8")
+    manifest = scorer.prepare(source, stage, design)
+    for target in config["sites"]:
+        scorer.predict(target, stage, design, manifest_sha256=manifest)
+    prepared = {
+        target: sha256(
+            (stage / f"prepared/dataset-{target}.json").read_bytes()
+        ).hexdigest()
+        for target in config["sites"]
+    }
+    frozen = {
+        target: sha256(
+            (stage / f"predictions/dataset-{target}.json").read_bytes()
+        ).hexdigest()
+        for target in config["sites"]
+    }
+    scorer.score(stage, pins=scorer.ScoreInputPins(manifest, prepared, frozen))
+    return stage
+
+
+@pytest.mark.parametrize(
+    "defect", ["held-out-owner", "duplicate-pair", "missing-pairs"]
+)
+def test_expanded_training_pair_identity_refuses_before_outcomes_and_at_readback(
+    tmp_path: Path,
+    admitted_four_site_stage: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    defect: str,
+) -> None:
+    work = tmp_path / "fit-audit"
+    copytree(admitted_four_site_stage, work)
+    config = json.loads((work / "owner-config.json").read_bytes())
+    targets = {dataset: site["site_id"] for dataset, site in config["sites"].items()}
+    files = {
+        name: (work / name).read_bytes()
+        for name in ("scores.csv", "predictions-scored.csv", "summary.json")
+    }
+    prepared, frozen = {}, {}
+    for dataset in targets:
+        profile = f"prepared/dataset-{dataset}.json"
+        prediction = f"predictions/dataset-{dataset}.json"
+        files[profile] = (work / profile).read_bytes()
+        files[prediction] = (work / prediction).read_bytes()
+        prepared[dataset] = sha256(files[profile]).hexdigest()
+        frozen[dataset] = sha256(files[prediction]).hexdigest()
+    review_scored_products(
+        files, frozen, targets, consumer.METHODS, BINS, TAXA, prepared
+    )
+
+    dataset = "19913"
+    name = f"predictions/dataset-{dataset}.json"
+    altered = json.loads(files[name])
+    fit = next(
+        fit for fit in altered["fit_records"] if fit["method"] == "clr_rbf_ridge"
+    )
+    provenance = fit["length_scale_provenance"]
+    pairs = provenance["training_pairs"]
+    assert len(pairs) == 3 and all(targets[dataset] not in pair for pair in pairs)
+    if defect == "held-out-owner":
+        pairs[0][0] = targets[dataset]
+    elif defect == "duplicate-pair":
+        pairs[0] = pairs[1]
+    else:
+        del provenance["training_pairs"]
+    files[name] = json.dumps(altered).encode()
+    (work / name).write_bytes(files[name])
+    digest = sha256(files[name]).hexdigest()
+    files["scores.csv"] = files["scores.csv"].replace(
+        frozen[dataset].encode(), digest.encode()
+    )
+    frozen[dataset] = digest
+    (work / "scores.csv").unlink()
+
+    def refuse_outcomes(*args: object, **kwargs: object) -> None:
+        pytest.fail("Outcomes were opened before the training pairs were admitted")
+
+    monkeypatch.setattr(scorer, "_scoring_inputs", refuse_outcomes)
+    manifest = sha256((work / "input-manifest.json").read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="scale provenance differs"):
+        scorer.score(work, pins=scorer.ScoreInputPins(manifest, prepared, frozen))
+    assert not (work / "scores.csv").exists()
+    with pytest.raises(ValueError, match="scale provenance differs"):
+        review_scored_products(
+            files, frozen, targets, consumer.METHODS, BINS, TAXA, prepared
         )
 
 
