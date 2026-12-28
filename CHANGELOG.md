@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2419](https://github.com/bijux/bijux-pollenomics/pull/2419) — Compare native pollen panel provenance symmetrically
+
+- Respect compact and full source-variable provenance in either panel anchor order under [#2383](https://github.com/bijux/bijux-pollenomics/issues/2383).
+- Keep separately owned observations and make malformed provenance an explicit plotted omission.
+- Verify both anchor orders and the retained native group keys through the source-table producer and actual Chrome.
+
 ### [#2418](https://github.com/bijux/bijux-pollenomics/pull/2418) — Preserve count-conditioned pollen deviance
 
 - Enclose the count-conditioned pollen likelihood ratio until its binary64 deviance is determined, with a distinct precision refusal under [#1222](https://github.com/bijux/bijux-pollenomics/issues/1222).
