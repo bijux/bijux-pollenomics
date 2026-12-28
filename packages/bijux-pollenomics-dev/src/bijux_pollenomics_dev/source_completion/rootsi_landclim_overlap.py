@@ -11,10 +11,25 @@ import json
 from pathlib import Path
 from typing import Any, cast
 
+from bijux_pollenomics.collection.sources.landclim.study_inventory import (
+    LandClimStudyMetadataInventory,
+    read_landclim_study_inventory,
+)
+from bijux_pollenomics.core.filesystem import BoundedInputTree, read_regular_file
+
 ROOTSI = Path("data/landclim/review/rootsi-candidate-inputs")
 SITES = Path("data/landclim/normalized/nordic_pollen_site_sequences.csv")
+HISTORICAL_SITE_INPUT = {
+    "path": SITES.as_posix(),
+    "bytes": 831329,
+    "sha256": "3f0bbc4978d54ee9bff164594e1f358c4adee544de5c198ef970699511cc9b9e",
+}
+LANDCLIM_II_SITES_SHA256 = (
+    "618f75210119d181d068344ce28ae27483f11350324d40ed77ae53195f548ac7"
+)
 RAW_METADATA = Path("data/landclim/raw/landclim_ii_site_metadata.xlsx")
-SOURCE_RECEIPT = Path("data/landclim/raw/landclim_sources.json")
+HISTORICAL_RECEIPT_PATH = Path("data/landclim/raw/landclim_sources.json")
+PREDECESSOR_RECEIPT = Path("data/landclim/provenance/landclim-raw-predecessor.json")
 EXPECTED_PAIR_SHA = "ca94f04342f5c54212dc3ef9acfa0cbeea6e92419878f951ec23b2a0acf5cfd6"
 EXPECTED_CANDIDATE_SHA256 = {
     "manifest.json": "714f60289143e38f38a9e6acb75d4a150be79ba6637f6c222d89998c291b5ffe",
@@ -66,10 +81,9 @@ def _read_csv(data: bytes) -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
 
 
-def _identity(path: Path, root: Path) -> dict[str, object]:
-    data = path.read_bytes()
+def _identity(path: Path, data: bytes) -> dict[str, object]:
     return {
-        "path": path.relative_to(root).as_posix(),
+        "path": path.as_posix(),
         "bytes": len(data),
         "sha256": _sha(data),
     }
@@ -77,6 +91,13 @@ def _identity(path: Path, root: Path) -> dict[str, object]:
 
 def verify_candidate_inputs(candidate_dir: Path) -> dict[str, Any]:
     """Require the complete byte-identical derived candidate closure."""
+    manifest, _ = _capture_candidate_inputs(candidate_dir)
+    return manifest
+
+
+def _capture_candidate_inputs(
+    candidate_dir: Path,
+) -> tuple[dict[str, Any], dict[str, bytes]]:
     if (
         candidate_dir.is_symlink()
         or not candidate_dir.is_dir()
@@ -84,15 +105,17 @@ def verify_candidate_inputs(candidate_dir: Path) -> dict[str, Any]:
         != set(EXPECTED_CANDIDATE_SHA256)
     ):
         raise ValueError("Rootsi review input set changed")
-    for name, expected_sha in EXPECTED_CANDIDATE_SHA256.items():
-        path = candidate_dir / name
-        if (
-            path.is_symlink()
-            or not path.is_file()
-            or _sha(path.read_bytes()) != expected_sha
-        ):
-            raise ValueError(f"Rootsi review input digest changed: {name}")
-    manifest = json.loads((candidate_dir / "manifest.json").read_bytes())
+    with BoundedInputTree(candidate_dir, max_bytes=3_000_000, max_files=5) as tree:
+        if set(tree.files) != set(EXPECTED_CANDIDATE_SHA256):
+            raise ValueError("Rootsi review input set changed")
+        files = {}
+        for name, expected_sha in EXPECTED_CANDIDATE_SHA256.items():
+            data = tree.read(tree.root / name)
+            if _sha(data) != expected_sha:
+                raise ValueError(f"Rootsi review input digest changed: {name}")
+            files[name] = data
+        tree.check()
+    manifest = json.loads(files["manifest.json"])
     if (
         manifest["output_contract"]["candidate_pair_identity_sha256"]
         != EXPECTED_PAIR_SHA
@@ -107,11 +130,158 @@ def verify_candidate_inputs(candidate_dir: Path) -> dict[str, Any]:
     ):
         raise ValueError("Rootsi manifest artifact set changed")
     for artifact in manifest["artifacts"]:
-        path = candidate_dir / artifact["path"]
-        data = path.read_bytes()
+        name = artifact["path"]
+        data = files[name]
         if _sha(data) != artifact["sha256"] or len(data) != artifact["byte_count"]:
-            raise ValueError(f"Rootsi candidate artifact changed: {path.name}")
-    return cast(dict[str, Any], manifest)
+            raise ValueError(f"Rootsi candidate artifact changed: {name}")
+    return cast(dict[str, Any], manifest), files
+
+
+_PUBLICATION_COLUMNS = {
+    "publication_site_name_raw": "SiteName",
+    "publication_sequence_raw": "csvfilename",
+    "publication_country_raw": "Country",
+    "publication_sample_count_raw": "nPollenSamples",
+    "publication_access_marker_raw": "DataRestricted/NotRestriced",
+    "publication_source_credit_raw": "Database/Authorname and/or data collector",
+    "publication_chronology_source_raw": "chronologySource",
+}
+
+
+def _verify_candidate_rosters(
+    inventory: LandClimStudyMetadataInventory,
+    publication: list[dict[str, Any]],
+    crosswalk: list[dict[str, str]],
+    requirements: list[dict[str, str]],
+    matching_profile: str,
+) -> None:
+    accepted: list[dict[str, Any]] = []
+    rejected: list[dict[str, Any]] = []
+    accepted_by_rootsi: dict[int, list[dict[str, Any]]] = {}
+    rejected_by_rootsi: dict[int, list[int]] = {}
+    statuses = {}
+    for source, record in zip(publication, inventory.records, strict=True):
+        values = {value.column: value.raw for value in record.values}
+        number = record.worksheet_row
+        matches = source["metadata_candidates"]
+        status = (
+            "unique_rootsi_metadata_candidate"
+            if matches
+            else "no_rootsi_metadata_candidate"
+        )
+        if (
+            source["publication_worksheet_row"] != number
+            or source["publication_source_locator"] != record.source_locator
+            or any(
+                source[key] != values[column]
+                for key, column in _PUBLICATION_COLUMNS.items()
+            )
+            or len(matches) > 1
+            or source["candidate_status"] != status
+            or source["reproduction_ready"] is not False
+            or source["authenticated_historical_primary_input"] is not None
+        ):
+            raise ValueError(
+                f"Rootsi publication roster differs at worksheet row {number}"
+            )
+        statuses[number] = (record.source_locator, status)
+        for key, route in (
+            ("metadata_candidates", accepted),
+            ("country_disagreeing_candidates", rejected),
+        ):
+            for candidate in source[key]:
+                root = candidate["rootsi_source_row"]
+                is_match = key == "metadata_candidates"
+                if candidate["reported_country_agrees"] is not is_match:
+                    raise ValueError("Rootsi candidate country disposition changed")
+                pair = {
+                    "publication_worksheet_row": number,
+                    "rootsi_source_row": root,
+                    "match_reasons": candidate["match_reasons"],
+                    "sample_count_agrees": candidate["sample_count_agrees"],
+                }
+                route.append(pair)
+                if is_match:
+                    accepted_by_rootsi.setdefault(root, []).append(pair)
+                else:
+                    rejected_by_rootsi.setdefault(root, []).append(number)
+
+    def pair_key(pair: dict[str, Any]) -> tuple[int, int]:
+        return int(pair["publication_worksheet_row"]), int(pair["rootsi_source_row"])
+
+    pair_identity = (
+        json.dumps(
+            {
+                "matching_profile": matching_profile,
+                "accepted_pairs": sorted(accepted, key=pair_key),
+                "country_rejected_pairs": sorted(rejected, key=pair_key),
+            },
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+        + "\n"
+    )
+    if _sha(pair_identity.encode("utf-8")) != EXPECTED_PAIR_SHA:
+        raise ValueError("Rootsi candidate pair or country refusal identity changed")
+
+    owners: set[int] = set()
+    for row in crosswalk:
+        number = int(row["rootsi_source_row"])
+        matches = accepted_by_rootsi.get(number, [])
+        status = (
+            "unique_rootsi_metadata_candidate"
+            if matches
+            else "no_rootsi_metadata_candidate"
+        )
+        if (
+            number in owners
+            or row["publication_candidate_status"] != status
+            or row["historical_primary_input_identity_status"] != "not_authenticated"
+            or row["reproduction_ready"] != "false"
+            or json.loads(row["publication_candidate_rows_json"])
+            != [pair["publication_worksheet_row"] for pair in matches]
+            or json.loads(row["match_reasons_json"])
+            != [pair["match_reasons"] for pair in matches]
+            or json.loads(row["sample_count_agrees_json"])
+            != [pair["sample_count_agrees"] for pair in matches]
+            or json.loads(row["country_disagreeing_publication_rows_json"])
+            != rejected_by_rootsi.get(number, [])
+        ):
+            raise ValueError(
+                f"Rootsi crosswalk disposition changed at metadata row {number}"
+            )
+        owners.add(number)
+    if (
+        owners != set(range(2, 83))
+        or not (set(accepted_by_rootsi) | set(rejected_by_rootsi)) <= owners
+    ):
+        raise ValueError("Rootsi crosswalk does not cover its complete source roster")
+
+    reasons: dict[int, set[str]] = {}
+    for row in requirements:
+        number = int(row["publication_worksheet_row"])
+        locator, status = statuses[number]
+        fields = reasons.setdefault(number, set())
+        absent = status == "no_rootsi_metadata_candidate"
+        if (
+            row["publication_source_locator"] != locator
+            or row["metadata_candidate_status"] != status
+            or row["requirement"] in fields
+            or (row["state"] == "not_applicable") != absent
+            or (row["reason_code"] == "no_rootsi_metadata_candidate") != absent
+        ):
+            raise ValueError(
+                f"Rootsi requirement disposition changed at worksheet row {number}"
+            )
+        fields.add(row["requirement"])
+    if set(reasons) != set(statuses) or any(
+        len(fields) != 6 for fields in reasons.values()
+    ):
+        raise ValueError(
+            "Rootsi requirement dispositions do not cover the publication roster"
+        )
 
 
 def reconcile(
@@ -295,39 +465,60 @@ def build(
     output = output.resolve()
     if output.exists():
         raise ValueError("Absent destination required")
-    candidate_dir = repository / ROOTSI
-    manifest_path = candidate_dir / "manifest.json"
-    manifest = verify_candidate_inputs(candidate_dir)
-    metadata_path = repository / RAW_METADATA
-    if (
-        _sha(metadata_path.read_bytes())
-        != manifest["sources"]["publication_inventory"]["workbook_sha256"]
-    ):
-        raise ValueError("Publication workbook identity changed")
-    receipt_path = repository / SOURCE_RECEIPT
-    if (
-        _sha(receipt_path.read_bytes())
-        != manifest["sources"]["publication_inventory"]["receipt_sha256"]
-    ):
-        raise ValueError("LandClim source receipt identity changed")
-    receipt = json.loads(receipt_path.read_text())
-    if not any(
-        dataset["dataset_id"] == "937075"
-        and dataset["doi"] == DOI
-        and RAW_METADATA.name in dataset["files"]
-        for dataset in receipt["datasets"]
-    ):
-        raise ValueError("LandClim II source receipt changed")
-    publication_path = candidate_dir / "publication-candidates.jsonl"
-    crosswalk_path = candidate_dir / "rootsi-crosswalk.csv"
-    publication = [
-        json.loads(line) for line in publication_path.read_text().splitlines()
-    ]
-    rows = reconcile(
-        publication,
-        _read_csv(crosswalk_path.read_bytes()),
-        _read_csv((repository / SITES).read_bytes()),
+    manifest, candidates = _capture_candidate_inputs(repository / ROOTSI)
+    inventory = read_landclim_study_inventory(
+        repository / RAW_METADATA.parent,
+        predecessor_receipt=repository / PREDECESSOR_RECEIPT,
     )
+    if (
+        manifest["sources"]["publication_inventory"]
+        != {
+            "schema_version": inventory.schema_version,
+            "canonical_sha256": inventory.sha256,
+            "workbook_sha256": inventory.workbook_sha256,
+            "receipt_sha256": inventory.receipt_sha256,
+            "records": inventory.metadata_record_count,
+        }
+        or inventory.dataset_doi != DOI
+    ):
+        raise ValueError(
+            "Rootsi candidate inventory differs from the LandClim source epoch"
+        )
+    workbook = read_regular_file(repository / RAW_METADATA, max_bytes=1_000_000)
+    predecessor = read_regular_file(repository / PREDECESSOR_RECEIPT, max_bytes=65_536)
+    if (
+        _sha(workbook) != inventory.workbook_sha256
+        or _sha(predecessor) != inventory.receipt_sha256
+    ):
+        raise ValueError(
+            "LandClim historical input changed after reading the study inventory"
+        )
+    sites = [
+        row
+        for row in _read_csv(read_regular_file(repository / SITES, max_bytes=2_000_000))
+        if row["record_id"].startswith("937075:")
+    ]
+    site_projection = json.dumps(
+        sites, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    if _sha(site_projection) != LANDCLIM_II_SITES_SHA256:
+        raise ValueError(
+            "LandClim II site ledger differs from the retained overlap epoch"
+        )
+    publication = [
+        json.loads(line)
+        for line in candidates["publication-candidates.jsonl"].splitlines()
+    ]
+    crosswalk = _read_csv(candidates["rootsi-crosswalk.csv"])
+    matching_profile = manifest["output_contract"]["matching_profile"]
+    _verify_candidate_rosters(
+        inventory,
+        publication,
+        crosswalk,
+        _read_csv(candidates["requirement-status.csv"]),
+        matching_profile,
+    )
+    rows = reconcile(publication, crosswalk, sites)
     dependence = None
     if neotoma_dependence:
         from .neotoma.rootsi_dependence import dependence_rows, load_witnesses
@@ -341,7 +532,7 @@ def build(
     report: dict[str, object] = {
         "schema_version": "rootsi-landclim-overlap.v1",
         "source": DOI,
-        "matching_profile": manifest["output_contract"]["matching_profile"],
+        "matching_profile": matching_profile,
         "candidate_pair_identity_sha256": EXPECTED_PAIR_SHA,
         "denominators": {
             "publication_metadata_rows": 1128,
@@ -396,17 +587,12 @@ def build(
             "Only 35 site coverage intervals remain numerically comparable; 36 negative-BP and 8 partial source intervals are refused.",
         ],
         "inputs": [
-            _identity(path, repository)
-            for path in (
-                manifest_path,
-                publication_path,
-                crosswalk_path,
-                candidate_dir / "requirement-status.csv",
-                candidate_dir / "report.json",
-                metadata_path,
-                receipt_path,
-                repository / SITES,
-            )
+            *[_identity(ROOTSI / name, data) for name, data in candidates.items()],
+            _identity(RAW_METADATA, workbook),
+            # Keep the receipt's logical path in the historical result. Its exact bytes
+            # now come from the retained predecessor rather than the live raw path.
+            _identity(HISTORICAL_RECEIPT_PATH, predecessor),
+            HISTORICAL_SITE_INPUT,
         ],
         "overlap_csv": {
             "bytes": (output / "overlap.csv").stat().st_size,

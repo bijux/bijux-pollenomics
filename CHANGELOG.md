@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2413](https://github.com/bijux/bijux-pollenomics/pull/2413) — Bind Rootsi overlap to its historical source epoch
+
+- Validate the original Rootsi and LandClim raw receipt, workbook and candidate inventory under [#1581](https://github.com/bijux/bijux-pollenomics/issues/1581).
+- Preserve all matched and unmatched metadata identities, including the country disagreement and per-row refusal reasons.
+- Reproduce the governed overlap files and optional Neotoma-dependent report byte-for-byte. The replay qualifies metadata custody.
+
 ### [#2412](https://github.com/bijux/bijux-pollenomics/pull/2412) — Validate saved LOVE cover quantiles
 
 - Refuse reversed saved LOVE quantiles on the same ring and taxon under [#2386](https://github.com/bijux/bijux-pollenomics/issues/2386).

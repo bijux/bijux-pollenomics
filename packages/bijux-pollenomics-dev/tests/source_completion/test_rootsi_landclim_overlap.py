@@ -14,6 +14,9 @@ import pytest
 
 from bijux_pollenomics_dev.source_completion.rootsi_landclim_overlap import (
     EXPECTED_CANDIDATE_SHA256,
+    HISTORICAL_RECEIPT_PATH,
+    PREDECESSOR_RECEIPT,
+    RAW_METADATA,
     ROOTSI,
     SITES,
     build,
@@ -148,3 +151,63 @@ def test_governed_review_is_byte_identical_to_source_replay(tmp_path: Path) -> N
     governed = REPOSITORY / "docs/report/source-relations/rootsi-landclim-overlap"
     for name in ("overlap.csv", "report.json"):
         assert (output / name).read_bytes() == (governed / name).read_bytes()
+
+
+@pytest.fixture
+def source_repository(tmp_path: Path) -> Path:
+    repository = tmp_path / "source"
+    for path in (ROOTSI, RAW_METADATA.parent):
+        shutil.copytree(REPOSITORY / path, repository / path)
+    for path in (PREDECESSOR_RECEIPT, SITES):
+        destination = repository / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPOSITORY / path, destination)
+    return repository
+
+
+@pytest.mark.parametrize(
+    "relative_path",
+    (
+        PREDECESSOR_RECEIPT,
+        HISTORICAL_RECEIPT_PATH,
+        RAW_METADATA,
+        RAW_METADATA.with_name("landclim_i_land_cover_types.xlsx"),
+    ),
+)
+def test_source_replay_refuses_one_byte_changes(
+    source_repository: Path, relative_path: Path
+) -> None:
+    changed = source_repository / relative_path
+    data = changed.read_bytes()
+    changed.write_bytes(bytes((data[0] ^ 1,)) + data[1:])
+    output = source_repository / "overlap"
+    with pytest.raises(
+        ValueError,
+        match=r"LandClim (?:predecessor receipt|current (?:receipt|asset)) digest differs",
+    ):
+        build(source_repository, output)
+    assert not output.exists()
+
+
+def test_source_replay_binds_only_the_consumed_site_projection(
+    source_repository: Path,
+) -> None:
+    sites = source_repository / SITES
+    data = sites.read_bytes()
+    other_dataset = data.replace(b"900966:", b"900967:", 1)
+    assert other_dataset != data
+    sites.write_bytes(other_dataset)
+    output = source_repository / "overlap"
+    build(source_repository, output)
+    governed = REPOSITORY / "docs/report/source-relations/rootsi-landclim-overlap"
+    assert (output / "report.json").read_bytes() == (
+        governed / "report.json"
+    ).read_bytes()
+
+    changed = data.replace(b"937075:", b"937076:", 1)
+    assert changed != data
+    sites.write_bytes(changed)
+    refused = source_repository / "refused"
+    with pytest.raises(ValueError, match="site ledger differs"):
+        build(source_repository, refused)
+    assert not refused.exists()
