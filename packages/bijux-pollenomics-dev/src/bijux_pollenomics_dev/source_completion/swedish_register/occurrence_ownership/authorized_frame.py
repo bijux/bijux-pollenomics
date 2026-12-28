@@ -215,6 +215,12 @@ def _project_authorized_frame(
             "country_decision_status": country_state,
             "country_decision_method": country_details.get("decision_method"),
             "country_ambiguity_reason": country_details.get("ambiguity_reason"),
+            "country_refusal_reason": country_details.get("refusal_reason"),
+            "boundary_artifact_digest": country_details.get("boundary_artifact_digest"),
+            "boundary_authority_id": country_details.get("boundary_authority_id"),
+            "source_vs_derived_comparison": country_details.get(
+                "source_vs_derived_comparison"
+            ),
             "boundary_version": country_details.get("boundary_version"),
         }
         insert_unique(sites, site_id, site)

@@ -170,6 +170,8 @@ def test_withheld_dataset_and_unresolved_query_are_not_converted_to_zero() -> No
         },
     )
     assert len(frame.query_occurrences) == 2
+    assert frame.surfaces["site"][0]["boundary_authority_id"] == "sha256:" + "b" * 64
+    assert "coordinates" not in repr(frame.surfaces)
     rows = select_source_occurrences(
         frame.surfaces["site"],
         frame.surfaces["collection_unit"],
