@@ -97,6 +97,7 @@ def _receipt(raw: bytes) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Publish or verify the Storasjö account against its reviewed sources."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("publish", "verify"))
     parser.add_argument("--repository", type=Path, required=True)
