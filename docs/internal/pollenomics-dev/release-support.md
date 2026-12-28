@@ -98,6 +98,16 @@ Review broad posture, then the narrow gate that owns the proposed statement:
 5. relevant source, animal, atlas, or publication review;
 6. [repository final release refusal](../../report/repository_final_release_refusal.md).
 
+The credibility dashboard records a fixed set of editorial indicators with
+support, refusal, unavailable and invalid outcomes. Its average summarizes
+those dimensions. The final-release refusal includes a standing publication
+hold and the review needed to lift it for a particular claim and release.
+
+`bijux-pollenomics adna-release-readiness --species dog --json` checks species
+components and exercises synthetic atlas and ranking contracts. A failed
+component exits with status 1. The diagnostic leaves publication evidence
+unassessed, including when its component checks pass.
+
 If a refusal still blocks final language, neither README polish nor a passing
 package build closes it. Strengthen the governing evidence or retain the
 qualified claim.

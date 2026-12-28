@@ -14,9 +14,8 @@ def build_adna_release_readiness_parser(
     parser = subparsers.add_parser(
         "adna-release-readiness",
         help=(
-            "Print the medium-weight species release gate across source identity, "
-            "curation integrity, normalized-record contracts, atlas summaries, "
-            "and ranking provenance."
+            "Check species source and curation components, including synthetic atlas "
+            "and ranking contract smoke tests. A failed component exits with status 1."
         ),
     )
     parser.add_argument(
