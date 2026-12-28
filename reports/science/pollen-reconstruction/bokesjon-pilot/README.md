@@ -293,6 +293,34 @@ the executable. Source parsing and identity, the numerical comparison against
 rounded CSV output, floating-point rounding, physical deposition accuracy and
 ecological interpretation are outside that theorem.
 
+### Review the three-taxon count after evidence withdrawal
+
+The [claim review](claim-review.md) links the 769-grain total to the exact
+public source, three selected sample IDs and reported age assignments. Replay the
+review to see how a withdrawal affects the original result, the named two-sample
+count of 478 and the independently supported per-sample birch-majority claim.
+
+From the checkout root, use the maintained developer package to publish a fresh
+review directory or verify the published pair. Use the same source checkout for
+both actions.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot.claim_review \
+  verify --repository "$PWD" \
+  --report-directory reports/science/pollen-reconstruction/bokesjon-pilot
+```
+
+For a new run with an already built and audited Lean workspace, use `publish`
+with an absent artifact directory and supply `--formal-build PATH`. Pass the
+same build when verifying that run. For certification, load the developer
+package from the source checkout so the receipt can identify its consumer
+files. The maintained
+`lean-prepare`, `lean-build` and `lean-audits` targets prepare a build under
+the checkout's artifacts directory. The reading path consumes the actual
+point-window checker and binds its receipt to the original 52-sample audit.
+The checked-in review leaves runtime certification unrun. Its count and
+withdrawal controls are reproducible from the public source without Lean.
+
 ### Three-taxon PPE corner sensitivity
 
 With `--three-taxon-panel --ppe-box`, the source-bound consumer also runs and
