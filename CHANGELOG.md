@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2415](https://github.com/bijux/bijux-pollenomics/pull/2415) — Use positive donor distances for Nordic ridge scales
+
+- Share one median positive target-to-donor distance across the Nordic writer and reader under [#1831](https://github.com/bijux/bijux-pollenomics/issues/1831).
+- Preserve distinct colocated donor groups, exact nearest and IDW ties, and explicit refusal when there is no positive donor distance.
+- Reproduce all 6,172 retained-country scores and preserve the original archived predictions.
+
 ### [#2414](https://github.com/bijux/bijux-pollenomics/pull/2414) — Validate OpenLand source-tree blob byte counts
 
 - Require an integer byte count for every pinned OpenLand tree blob under [#2337](https://github.com/bijux/bijux-pollenomics/issues/2337).
