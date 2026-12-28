@@ -99,6 +99,8 @@ def test_trial_identity_tie_and_prediction_receipts() -> None:
 def test_retained_source_with_compiled_checker() -> None:
     """Replay actual predictions and score identities for both fixed designs."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
+        CURRENT_REPLAY_IMPORT_PINS,
+        PINS,
         inspect_source,
     )
 
@@ -107,6 +109,8 @@ def test_retained_source_with_compiled_checker() -> None:
         pytest.skip("BIJUX_LRA_SPATIAL_SEPARATION_CHECKER is not configured")
     root = Path(__file__).resolve().parents[5]
     result = inspect_source(root, Path(checker), parallel_replay=True)
+    assert result["source_pins"] == PINS
+    assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
     countries = result["countries"]
     assert sum(value["trials"] for value in countries.values()) == 40932
     for country in ("DK", "FI", "NO"):
@@ -198,6 +202,45 @@ def test_current_direct_pollen_producer_bytes_are_pinned(
     monkeypatch.setattr(Path, "read_bytes", changed)
     with pytest.raises(ValueError, match="producer changed"):
         _snapshots(root)
+
+
+def test_replay_refuses_mixed_import_generations() -> None:
+    """Keep the exact historical and qualified current import pairs separate."""
+    from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
+        CURRENT_REPLAY_IMPORT_PINS,
+        PINS,
+        _verify_source_pins,
+    )
+
+    _verify_source_pins(PINS)
+    _verify_source_pins(PINS | CURRENT_REPLAY_IMPORT_PINS)
+    for name, digest in CURRENT_REPLAY_IMPORT_PINS.items():
+        with pytest.raises(ValueError, match="producer changed"):
+            _verify_source_pins(PINS | {name: digest})
+
+
+def test_replay_refuses_changed_runtime_declarations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A source-pinned replay still needs the retained imported taxon axis."""
+    from bijux_pollenomics_dev.source_completion import nordic_direct_pollen
+    from bijux_pollenomics_dev.source_completion import (
+        nordic_pollen_development as study,
+    )
+    from bijux_pollenomics_dev.source_completion.nordic import (
+        prediction_scope,
+    )
+    from bijux_pollenomics_dev.source_completion.nordic import (
+        spatial_selection_account as account,
+    )
+
+    taxa = prediction_scope.TAXA[::-1]
+    for module in (study, nordic_direct_pollen, prediction_scope):
+        monkeypatch.setattr(module, "TAXA", taxa)
+    with pytest.raises(
+        ValueError, match="loaded development replay declarations differ"
+    ):
+        account._check_owners(Path(__file__).resolve().parents[5])
 
 
 def test_alternate_loaded_owner_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
