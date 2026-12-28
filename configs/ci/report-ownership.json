@@ -29204,6 +29204,7 @@
         "docs/report/pollen-reconstruction/krageholm-static-geometry-sensitivity/paired-covariance.json"
       ],
       "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/krageholm_covariance_reference.py",
         "reports/science/krageholm-static-geometry-sensitivity/paired_covariance.py"
       ],
       "producer_inputs": [
@@ -29211,7 +29212,7 @@
         "reports/science/krageholm-static-geometry-sensitivity/paired-covariance-custody.json",
         "reports/science/krageholm-static-geometry-sensitivity/paired-covariance-protocol.json"
       ],
-      "verification": "Actual public joint covariance preserves shared native counts and declared global PPE covariance; 39552 Decimal50 comparisons <=2.43e-15, maintained byte equality, seven custody tests and strict checks. No empirical covariance/coverage, chronology or geometry distribution, historical basin, human/rights admission."
+      "verification": "Actual public joint covariance preserves shared native counts and declared global PPE covariance; 39552 Decimal50 comparisons <=2.43e-15, maintained byte equality, seven custody tests and strict checks. No empirical covariance/coverage, chronology or geometry distribution, historical basin, human/rights admission. The optional current arithmetic mode shares the historical producer's numerical input binding, emits a separate developer receipt, and leaves original archived capture/product identities unchanged."
     },
     {
       "owner_id": "pollen-reconstruction/krageholm-static-geometry-sensitivity/reader",

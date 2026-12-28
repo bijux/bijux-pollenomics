@@ -8,7 +8,7 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -64,19 +64,34 @@ def verify_sources(source_root: Path, custody: JsonMap) -> None:
             raise ValueError("Source custody changed")
 
 
-def qualify(source_root: Path, output_root: Path) -> JsonMap:
-    """Evaluate fixed-source conditional contrasts, retaining every refusal slot."""
-    source_root = source_root.absolute()
-    custody: JsonMap = read(DOMAIN / "paired-covariance-custody.json")
-    verify_sources(source_root, custody)
-    source_root = source_root.resolve(strict=True)
-    if (
-        output_root.exists()
-        or output_root.is_symlink()
-        or output_root.resolve().is_relative_to(source_root)
-        or any(p.is_symlink() for p in output_root.parents)
-    ):
-        raise ValueError("Output must be absent and separate from source")
+class PairedGeometry(NamedTuple):
+    """Keep ordered result requests alongside their native window ownership."""
+
+    protocol: JsonMap
+    prior: JsonMap
+    results: list[api.ConditionalResultInput]
+    windows: list[JsonMap]
+    contexts: list[JsonMap]
+    parameters: tuple[str, ...]
+    ppe: np.ndarray
+    covariance: np.ndarray
+
+
+NUMERICAL_INPUTS = (
+    "inputs/dataset-23013-sample-eligibility.json",
+    "inputs/native-results.json",
+    "inputs/native-terminal.json",
+    "inputs/protocol.json",
+    "inputs/source-terminal.json",
+    "native/geometry-sensitivity.json",
+)
+
+
+def prepare_numerical_inputs(source_root: Path) -> PairedGeometry:
+    """Bind the present numerical inputs without reissuing historical custody."""
+    full_custody = read(DOMAIN / "paired-covariance-custody.json")
+    custody = {name: full_custody[name] for name in NUMERICAL_INPUTS}
+    verify_sources(source_root.absolute(), custody)
     protocol = read(DOMAIN / "paired-covariance-protocol.json")
     old = read(source_root / "native/geometry-sensitivity.json")
     native = read(source_root / "inputs/native-results.json")
@@ -85,13 +100,7 @@ def qualify(source_root: Path, output_root: Path) -> JsonMap:
     for terminal_name in ["source-terminal.json", "native-terminal.json"]:
         t = read(source_root / "inputs" / terminal_name)
         require(t["native_exit_code"] == 0 and t["status"] == "PASS")
-    for name, pin in old["source_pins"].items():
-        path = source_root / name
-        body = path.read_bytes()
-        require(
-            len(body) == pin["bytes"]
-            and hashlib.sha256(body).hexdigest() == pin["sha256"]
-        )
+    require(all(custody.get(name) == pin for name, pin in old["source_pins"].items()))
     require(
         api.joint_fixed_site_covariance.__module__
         == "bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance"
@@ -111,27 +120,17 @@ def qualify(source_root: Path, output_root: Path) -> JsonMap:
         and old["selected_sample_count"] == 95
         and (old["paired_windows"] == 24)
     )
-    prior_terminal = read(source_root / "terminal.json")
-    require(
-        prior_terminal["native_exit_code"] == 0 and prior_terminal["status"] == "passed"
-    )
-    for name in [
-        "native/geometry-sensitivity.json",
-        "native/private-source-support.json",
-        "comparison/independent-audit.json",
-    ]:
-        body = (source_root / name).read_bytes()
-        pin = prior_terminal["outputs"][name]
-        require(
-            len(body) == pin["bytes"]
-            and hashlib.sha256(body).hexdigest() == pin["sha256"]
-        )
     axis = protocol["literal_axis"]
     scenarios = protocol["static_scenarios"]
     edges = selection["age_window_edges_cal_bp"]
     bins: dict[int, list[JsonMap]] = {i: [] for i in range(25)}
     refused: list[int] = []
+    seen_samples: set[tuple[int, int]] = set()
     for sample in samples:
+        owner = (sample["native_sample_id"], sample["native_analysis_unit_id"])
+        require(all(type(value) is int and value > 0 for value in owner))
+        require(owner not in seen_samples)
+        seen_samples.add(owner)
         ages = [
             x
             for x in sample["typed_calibrated_source_ages"]
@@ -162,6 +161,8 @@ def qualify(source_root: Path, output_root: Path) -> JsonMap:
         len(samples) == 96
         and sum(map(len, bins.values())) == 95
         and (len(refused) == 1)
+        and len({sample for sample, _ in seen_samples}) == 96
+        and len({unit for _, unit in seen_samples}) == 96
     )
     factors = {x["scenario"]: x["deposition"] for x in old["physical_factors"]}
     require(set(factors) == set(scenarios))
@@ -261,67 +262,51 @@ def qualify(source_root: Path, output_root: Path) -> JsonMap:
             }
         )
 
-    def evaluate(
-        rows: list[api.ConditionalResultInput], disjoint: bool = True
-    ) -> api.JointFixedSiteCovariance:
-        return api.joint_fixed_site_covariance(
-            tuple(rows),
-            parameter_ids=params,
-            ppe=ppe,
-            ppe_covariance=cp,
-            assume_disjoint_window_count_independence=disjoint,
-            assume_distinct_unit_count_independence=False,
-        )
+    verify_sources(source_root.absolute(), custody)
+    return PairedGeometry(protocol, old, results, windows, contexts, params, ppe, cp)
 
-    joint = evaluate(results)
-    require(
-        len(joint.cover) == 96
-        and joint.distinct_count_supports == 24
-        and (joint.profile == "reveals-joint-fixed-site-delta-covariance")
+
+def _require_output_root(source_root: Path, output_root: Path) -> None:
+    if (
+        output_root.exists()
+        or output_root.is_symlink()
+        or output_root.resolve().is_relative_to(source_root)
+        or any(p.is_symlink() for p in output_root.parents)
+    ):
+        raise ValueError("Output must be absent and separate from source")
+
+
+def evaluate_geometry(
+    prepared: PairedGeometry,
+    rows: list[api.ConditionalResultInput],
+    *,
+    disjoint: bool = True,
+) -> api.JointFixedSiteCovariance:
+    """Use the maintained joint API on the source-owned result axes."""
+    return api.joint_fixed_site_covariance(
+        tuple(rows),
+        parameter_ids=prepared.parameters,
+        ppe=prepared.ppe,
+        ppe_covariance=prepared.covariance,
+        assume_disjoint_window_count_independence=disjoint,
+        assume_distinct_unit_count_independence=False,
     )
-    L = np.zeros((48, 96))
-    occupied = [x for x in windows if x["status"] == "paired_conditional_results"]
-    for c, row in enumerate(occupied):
-        i, j = row["result_indices"]
-        L[2 * c : 2 * c + 2, joint.result_slices[i]] = -np.eye(2)
-        L[2 * c : 2 * c + 2, joint.result_slices[j]] = np.eye(2)
-        for scenario, n in zip(scenarios, [i, j], strict=True):
-            oldsc = old["window_rows"][row["window_index"]]["scenarios"][scenario]
-            sl = joint.result_slices[n]
-            for actual, key in [
-                (joint.cover[sl], "conditional_panel_cover"),
-                (joint.counting_covariance[sl, sl], "counting_covariance"),
-                (joint.ppe_covariance[sl, sl], "shared_ppe_covariance"),
-                (joint.total_covariance[sl, sl], "total_conditional_covariance"),
-            ]:
-                require(np.max(np.abs(actual - np.asarray(oldsc[key]))) <= 2e-13)
-    contrasts = {
-        name: L @ getattr(joint, field) @ L.T
-        for name, field in [
-            ("counting", "counting_covariance"),
-            ("ppe", "ppe_covariance"),
-            ("total", "total_covariance"),
-        ]
-    }
-    require(all(np.diag(x).min() >= -2e-13 for x in contrasts.values()))
-    contrastcover = L @ joint.cover
-    for c, row in enumerate(occupied):
-        i, j = row["result_indices"]
-        sl_i, sl_j = (joint.result_slices[i], joint.result_slices[j])
-        row["alternative_minus_reference_cover"] = contrastcover[
-            2 * c : 2 * c + 2
-        ].tolist()
-        for name in ["counting", "ppe", "total"]:
-            row[name + "_paired_covariance"] = contrasts[name][
-                2 * c : 2 * c + 2, 2 * c : 2 * c + 2
-            ].tolist()
-        row["paired_standard_error"] = np.sqrt(
-            np.maximum(np.diag(contrasts["total"])[2 * c : 2 * c + 2], 0)
-        ).tolist()
-        row["independence_counterfactual_standard_error"] = np.sqrt(
-            np.diag(joint.total_covariance[sl_i, sl_i])
-            + np.diag(joint.total_covariance[sl_j, sl_j])
-        ).tolist()
+
+
+def _contrast_matrix(
+    occupied: list[JsonMap], joint: api.JointFixedSiteCovariance
+) -> np.ndarray:
+    contrasts = np.zeros((2 * len(occupied), len(joint.cover)))
+    for index, row in enumerate(occupied):
+        reference, alternate = row["result_indices"]
+        selection = slice(2 * index, 2 * index + 2)
+        contrasts[selection, joint.result_slices[reference]] = -np.eye(2)
+        contrasts[selection, joint.result_slices[alternate]] = np.eye(2)
+    return contrasts
+
+
+def _geometry_refusals(prepared: PairedGeometry) -> list[JsonMap]:
+    results, params = prepared.results, prepared.parameters
     negative: list[JsonMap] = []
     first, second = (results[0], results[1])
     controls: dict[str, tuple[list[api.ConditionalResultInput], bool]] = {
@@ -388,12 +373,136 @@ def qualify(source_root: Path, output_root: Path) -> JsonMap:
     }
     for name, (rows, disjoint) in controls.items():
         try:
-            evaluate(rows, disjoint)
+            evaluate_geometry(prepared, rows, disjoint=disjoint)
         except api.ValidationError as exc:
             negative.append({"control": name, "status": "refused", "reason": str(exc)})
         else:
             raise AssertionError(name + " was accepted")
-    require(set(controls) == set(protocol["negative_controls"]))
+    require(set(controls) == set(prepared.protocol["negative_controls"]))
+    return negative
+
+
+def qualify_current_arithmetic(source_root: Path, output_root: Path) -> JsonMap:
+    """Check current Jacobians and covariance on the retained numerical inputs."""
+    from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
+        krageholm_covariance_reference,
+    )
+
+    _require_output_root(source_root.absolute(), output_root)
+    prepared = prepare_numerical_inputs(source_root)
+    joint = evaluate_geometry(prepared, prepared.results)
+    occupied = [
+        row for row in prepared.windows if row["status"] == "paired_conditional_results"
+    ]
+    require(len(occupied) == 24 and len(prepared.windows) == 25)
+    contrast = _contrast_matrix(occupied, joint)
+    checked = krageholm_covariance_reference.verify_source_arithmetic(
+        tuple(prepared.results), prepared.ppe, prepared.covariance, joint, contrast
+    )
+    custody = read(DOMAIN / "paired-covariance-custody.json")
+    pins = {name: custody[name] for name in NUMERICAL_INPUTS}
+    verify_sources(source_root.absolute(), pins)
+    result = {
+        "schema_version": "krageholm-paired-covariance-arithmetic.v1",
+        "native_dataset_id": 23013,
+        "native_collection_unit_id": 16622,
+        "native_chronology_id": 13366,
+        "paired_windows": len(occupied),
+        "refused_windows": len(prepared.windows) - len(occupied),
+        "conditional_result_vectors": len(prepared.results),
+        "result_axes": len(joint.cover),
+        "count_supports": joint.distinct_count_supports,
+        "literal_parameter_axes": prepared.protocol["literal_axis"],
+        "numerical_input_custody": pins,
+        "unrechecked_archival_custody": sorted(set(custody) - set(pins)),
+        "historical_replay_verified": False,
+        "scientific_admission": False,
+        "counting_model": prepared.protocol["counting_model"],
+        "ppe_covariance_authority": prepared.protocol["ppe_covariance_authority"],
+        "count_ppe_cross_covariance": prepared.protocol["count_ppe_cross_covariance"],
+        "arithmetic_comparisons": checked,
+        "negative_controls": _geometry_refusals(prepared),
+    }
+    output_root.mkdir(parents=True, exist_ok=False)
+    (output_root / "comparison.json").write_text(
+        json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    return result
+
+
+def qualify(source_root: Path, output_root: Path) -> JsonMap:
+    """Evaluate fixed-source conditional contrasts, retaining every refusal slot."""
+    source_root = source_root.absolute()
+    custody: JsonMap = read(DOMAIN / "paired-covariance-custody.json")
+    verify_sources(source_root, custody)
+    source_root = source_root.resolve(strict=True)
+    _require_output_root(source_root, output_root)
+    prior_terminal = read(source_root / "terminal.json")
+    require(
+        prior_terminal["native_exit_code"] == 0 and prior_terminal["status"] == "passed"
+    )
+    for name in [
+        "native/geometry-sensitivity.json",
+        "native/private-source-support.json",
+        "comparison/independent-audit.json",
+    ]:
+        body = (source_root / name).read_bytes()
+        pin = prior_terminal["outputs"][name]
+        require(
+            len(body) == pin["bytes"]
+            and hashlib.sha256(body).hexdigest() == pin["sha256"]
+        )
+    prepared = prepare_numerical_inputs(source_root)
+    protocol, old, results, windows, contexts, params, ppe, cp = prepared
+    scenarios = protocol["static_scenarios"]
+    joint = evaluate_geometry(prepared, results)
+    require(
+        len(joint.cover) == 96
+        and joint.distinct_count_supports == 24
+        and (joint.profile == "reveals-joint-fixed-site-delta-covariance")
+    )
+    occupied = [x for x in windows if x["status"] == "paired_conditional_results"]
+    L = _contrast_matrix(occupied, joint)
+    for row in occupied:
+        i, j = row["result_indices"]
+        for scenario, n in zip(scenarios, [i, j], strict=True):
+            oldsc = old["window_rows"][row["window_index"]]["scenarios"][scenario]
+            sl = joint.result_slices[n]
+            for actual, key in [
+                (joint.cover[sl], "conditional_panel_cover"),
+                (joint.counting_covariance[sl, sl], "counting_covariance"),
+                (joint.ppe_covariance[sl, sl], "shared_ppe_covariance"),
+                (joint.total_covariance[sl, sl], "total_conditional_covariance"),
+            ]:
+                require(np.max(np.abs(actual - np.asarray(oldsc[key]))) <= 2e-13)
+    contrasts = {
+        name: L @ getattr(joint, field) @ L.T
+        for name, field in [
+            ("counting", "counting_covariance"),
+            ("ppe", "ppe_covariance"),
+            ("total", "total_covariance"),
+        ]
+    }
+    require(all(np.diag(x).min() >= -2e-13 for x in contrasts.values()))
+    contrastcover = L @ joint.cover
+    for c, row in enumerate(occupied):
+        i, j = row["result_indices"]
+        sl_i, sl_j = (joint.result_slices[i], joint.result_slices[j])
+        row["alternative_minus_reference_cover"] = contrastcover[
+            2 * c : 2 * c + 2
+        ].tolist()
+        for name in ["counting", "ppe", "total"]:
+            row[name + "_paired_covariance"] = contrasts[name][
+                2 * c : 2 * c + 2, 2 * c : 2 * c + 2
+            ].tolist()
+        row["paired_standard_error"] = np.sqrt(
+            np.maximum(np.diag(contrasts["total"])[2 * c : 2 * c + 2], 0)
+        ).tolist()
+        row["independence_counterfactual_standard_error"] = np.sqrt(
+            np.diag(joint.total_covariance[sl_i, sl_i])
+            + np.diag(joint.total_covariance[sl_j, sl_j])
+        ).tolist()
+    negative = _geometry_refusals(prepared)
     out = output_root
     out.mkdir(parents=True, exist_ok=False)
     private = {
@@ -456,8 +565,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument(
+        "--verify-current-arithmetic",
+        action="store_true",
+        help="check the current APIs on the retained numerical subset",
+    )
     args = parser.parse_args()
-    result = qualify(args.source_root, args.output_root)
+    if args.verify_current_arithmetic:
+        result = qualify_current_arithmetic(args.source_root, args.output_root)
+    else:
+        result = qualify(args.source_root, args.output_root)
     print(
         json.dumps(
             {
