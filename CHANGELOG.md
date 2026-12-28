@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2410](https://github.com/bijux/bijux-pollenomics/pull/2410) — Trace Swedish source selection losses
+
+- Reconcile Swedish registration, preliminary screening, paired observations and model request populations under [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136).
+- Preserve regional, depositional and unknown denominators and separate ineligible unattempted requests from failed fits.
+- Show the effect of a both-positive endpoint filter on the retained northern pairs.
+
 ### [#2409](https://github.com/bijux/bijux-pollenomics/pull/2409) — Characterize Swedish receptor response support
 
 - Compare lake and peat receptor responses with the same retained Bussjösjön counts and declared transport scenarios under [#2169](https://github.com/bijux/bijux-pollenomics/issues/2169).
