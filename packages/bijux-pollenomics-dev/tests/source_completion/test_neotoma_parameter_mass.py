@@ -5,11 +5,17 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
+import shutil
 from typing import Any, cast
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.neotoma_parameter_mass import publish
+from bijux_pollenomics_dev.source_completion.neotoma_parameter_mass import (
+    DATASETS,
+    PARAMETERS,
+    POLLEN,
+    publish,
+)
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 
@@ -45,6 +51,145 @@ def test_parameter_name_mass_closes_real_pollen_bins_without_lra_admission(
     assert (tmp_path / "report.json").read_bytes() == (
         governed / "report.json"
     ).read_bytes()
+
+
+@pytest.fixture
+def writable_sources(tmp_path: Path) -> Path:
+    """Copy the six real report inputs for controlled changes."""
+    for relative in (
+        PARAMETERS,
+        POLLEN / "config.json",
+        POLLEN / "exclusions.csv",
+        *(POLLEN / "prepared" / f"dataset-{dataset}.json" for dataset in DATASETS),
+    ):
+        target = tmp_path / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPOSITORY / relative, target)
+    return tmp_path
+
+
+def _assert_refused(source: Path, reason: str) -> None:
+    output = source / "output"
+    with pytest.raises(ValueError, match=reason):
+        publish(source, output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("changed_counts", "reason"),
+    [
+        ({"Alnus": -1000, "Betula": 2779}, "nonnegative integers"),
+        ({"Alnus": 284.0}, "nonnegative integers"),
+        ({"Amaranthaceae": False}, "nonnegative integers"),
+        ({"Amaranthaceae": None}, "16-taxon roster"),
+    ],
+    ids=("same-total-negative", "float-count", "boolean-zero", "missing-zero-taxon"),
+)
+def test_retained_panel_requires_exact_native_counts(
+    writable_sources: Path, changed_counts: dict[str, int | float | None], reason: str
+) -> None:
+    path = writable_sources / POLLEN / "prepared/dataset-19913.json"
+    prepared = json.loads(path.read_bytes())
+    counts = prepared["bins"]["0"]["counts"]
+    assert counts["Alnus"] == 284 and counts["Betula"] == 1495
+    for name, count in changed_counts.items():
+        if count is None:
+            del counts[name]
+        else:
+            counts[name] = count
+    path.write_text(json.dumps(prepared), encoding="utf-8")
+    _assert_refused(writable_sources, reason)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("all_nisp_count", 7121.0), ("closed_nisp_count", 1934.0)]
+)
+def test_retained_denominators_require_integers(
+    writable_sources: Path, field: str, value: float
+) -> None:
+    path = writable_sources / POLLEN / "prepared/dataset-19913.json"
+    prepared = json.loads(path.read_bytes())
+    assert prepared["bins"]["0"][field] == value
+    prepared["bins"]["0"][field] = value
+    path.write_text(json.dumps(prepared), encoding="utf-8")
+    _assert_refused(writable_sources, "denominators do not close")
+
+
+def test_duplicate_taxon_key_cannot_replace_a_prepared_count(
+    writable_sources: Path,
+) -> None:
+    path = writable_sources / POLLEN / "prepared/dataset-19913.json"
+    raw = path.read_bytes()
+    target = b'"Betula": 1495'
+    assert target in raw
+    path.write_bytes(raw.replace(target, b'"Betula": 0, ' + target, 1))
+    _assert_refused(writable_sources, "duplicate key: Betula")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("age_bin_width_cal_bp", 250),
+        ("age_bin_width_cal_bp", 500.0),
+        ("closed_taxa", []),
+    ],
+)
+def test_design_cannot_relabel_the_retained_bins(
+    writable_sources: Path, field: str, value: int | float | list[str]
+) -> None:
+    path = writable_sources / POLLEN / "config.json"
+    design = json.loads(path.read_bytes())
+    design[field] = value
+    path.write_text(json.dumps(design), encoding="utf-8")
+    _assert_refused(writable_sources, "design or declared bin width changed")
+
+
+def test_duplicate_parameter_name_is_refused_even_when_unmatched(
+    writable_sources: Path,
+) -> None:
+    path = writable_sources / PARAMETERS
+    parameters = json.loads(path.read_bytes())
+    unmatched = [row for row in parameters["rows"] if not row["source_concepts"]]
+    unmatched[1]["parameter_source_name"] = unmatched[0]["parameter_source_name"]
+    path.write_text(json.dumps(parameters), encoding="utf-8")
+    _assert_refused(writable_sources, "parameter names must be nonblank and unique")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("site_id", "28869", "site or dataset differs"),
+        ("age_bin_upper_cal_bp_exclusive", "6499", "bin or declared bounds differ"),
+        ("taxon_native", "Alnus", "disjoint native roster"),
+        ("excluded_nisp_count", "+1", "require canonical integers"),
+    ],
+    ids=(
+        "other-site",
+        "wrong-bin-bound",
+        "panel-exclusion-overlap",
+        "noncanonical-count",
+    ),
+)
+def test_accounting_qualifies_exclusions_even_outside_common_bins(
+    writable_sources: Path, field: str, value: str, reason: str
+) -> None:
+    path = writable_sources / POLLEN / "exclusions.csv"
+    with path.open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        rows = list(reader)
+        fields = reader.fieldnames
+    assert fields is not None
+    row = next(
+        item
+        for item in rows
+        if item["dataset_id"] == "19913" and item["age_bin_index"] == "12"
+    )
+    row[field] = value
+    with path.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    _assert_refused(writable_sources, reason)
 
 
 def test_coverage_uses_the_bytes_identified_when_source_changes(
