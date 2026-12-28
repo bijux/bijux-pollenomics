@@ -13,6 +13,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Native spatial support](../swedish-landscape-history/spatial-support/README.md), with modeled grid balances and explicit terrestrial and HYDE refusals.
 - [Pollen and land-use comparison support](../swedish-landscape-history/land-use-comparison/README.md), retaining source-specific losses and the pollen-only contrast.
 - [Conditional land-use openness](../swedish-landscape-history/land-use-openness/README.md), with source-bound physical witnesses and unsupported ecological comparisons.
+- [Swedish figure lineage](../pollen-reconstruction/swedish-figure-lineage/README.md), linking selected result marks and explicit refusals to their source cells and eligible native samples.
 - [Land-use source ancestry](../pollen-reconstruction/swedish-land-use-lineage/README.md), with shared-input decisions and unresolved provenance.
 - [Published-window contrast calendar](../swedish-landscape-history/contrast-calendar/README.md), including fixed and changing support, missing windows and a bounded point-age screen.
 - [Recent cereal and non-cereal component changes](../swedish-landscape-history/component-change/README.md), including matched cells, missing bands and leave-one-cell sensitivity.
