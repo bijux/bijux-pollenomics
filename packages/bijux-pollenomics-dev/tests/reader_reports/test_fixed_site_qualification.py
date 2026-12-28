@@ -31,6 +31,7 @@ ISSUED_SHA256 = "bc4de9b4d9287128457598a611dccafa4eba4af4bb9e201488af130a16d4f38
 OWNERS = (
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/covariance_precision.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/fixed_site_covariance.py",
+    "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/covariance.py",
     "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/dispersal/publication.py",
 )
 
@@ -45,53 +46,64 @@ def _numerical_evidence(report: dict[str, Any]) -> str:
     return _json({key: value for key, value in report.items() if key != "source_files"})
 
 
-FRESH_ROUNDOFF_FIELDS = ("ppe_component_covariance", "total_covariance")
+FRESH_ROUNDOFF_FIELDS = (
+    "counting_covariance",
+    "ppe_component_covariance",
+    "total_covariance",
+)
+ISSUED_ROUNDOFF_FIELDS = ("counting_covariance", "total_covariance")
+COUNTING_ERROR = "standard_error_without_ppe_uncertainty"
 
 
-def _assert_fresh_replay(actual: dict[str, Any], expected: dict[str, Any]) -> None:
-    """Allow at most two local binary64 ulps in two computed covariance matrices.
+def _assert_roundoff_values(observed: Any, retained: Any, maximum_ulps: int) -> None:
+    assert type(observed) is list and type(retained) is list
+    assert len(observed) == len(retained)
+    for value, wanted in zip(observed, retained, strict=True):
+        assert type(value) is float and type(wanted) is float
+        assert math.isfinite(value) and math.isfinite(wanted)
+        if wanted == 0.0:
+            assert _json(value) == _json(wanted)
+        else:
+            assert abs(value - wanted) <= maximum_ulps * math.ulp(wanted)
 
-    The retained report and issued fixture still compare exactly. This separate
-    fresh-execution check accommodates the observed Linux/macOS rounding in
-    these matrices only; inputs, owner receipts, flags and all other fields
-    retain their exact primitive types and values. Zero has no tolerance band.
-    """
+
+def _assert_replay(
+    actual: dict[str, Any],
+    expected: dict[str, Any],
+    matrix_fields: tuple[str, ...],
+    maximum_ulps: int,
+    *,
+    issued: bool,
+) -> None:
+    excluded = {*matrix_fields, COUNTING_ERROR}
+    if issued:
+        excluded.add("source_files")
     assert _json(
-        {
-            key: value
-            for key, value in actual.items()
-            if key not in FRESH_ROUNDOFF_FIELDS
-        }
-    ) == _json(
-        {
-            key: value
-            for key, value in expected.items()
-            if key not in FRESH_ROUNDOFF_FIELDS
-        }
-    )
-    for field in FRESH_ROUNDOFF_FIELDS:
+        {key: value for key, value in actual.items() if key not in excluded}
+    ) == (_json({key: value for key, value in expected.items() if key not in excluded}))
+    for field in matrix_fields:
         observed, retained = actual[field], expected[field]
         assert type(observed) is list and type(retained) is list
         assert len(observed) == len(retained)
         for row, reference in zip(observed, retained, strict=True):
-            assert type(row) is list and type(reference) is list
-            assert len(row) == len(reference)
-            for value, wanted in zip(row, reference, strict=True):
-                assert type(value) is float and type(wanted) is float
-                assert math.isfinite(value) and math.isfinite(wanted)
-                if wanted == 0.0:
-                    assert _json(value) == _json(wanted)
-                else:
-                    assert abs(value - wanted) <= 2 * math.ulp(wanted)
+            _assert_roundoff_values(row, reference, maximum_ulps)
+    _assert_roundoff_values(
+        actual[COUNTING_ERROR], expected[COUNTING_ERROR], maximum_ulps
+    )
 
 
-def test_current_replay_preserves_every_issued_field_except_selected_owners() -> None:
+def _assert_fresh_replay(actual: dict[str, Any], expected: dict[str, Any]) -> None:
+    """Allow at most two local binary64 ulps in computed replay fields."""
+    _assert_replay(actual, expected, FRESH_ROUNDOFF_FIELDS, 2, issued=False)
+
+
+def test_current_replay_preserves_issued_inputs_and_bounds_changed_covariance() -> None:
     issued = ISSUED.read_bytes()
     assert len(issued) == 3437
     assert hashlib.sha256(issued).hexdigest() == ISSUED_SHA256
     historical = json.loads(issued)
     current = json.loads((ROOT / REPORT).read_bytes())
-    assert _numerical_evidence(current) == _numerical_evidence(historical)
+    _assert_replay(current, historical, ISSUED_ROUNDOFF_FIELDS, 1, issued=True)
     producer = runpy.run_path(str(ROOT / REPLAY))
     _assert_fresh_replay(producer["replay"](ROOT), current)
     assert current["source_files"] == [
@@ -183,6 +195,17 @@ def test_fresh_replay_keeps_inputs_receipts_and_other_outputs_exact(
         fresh["cover"][0] = math.nextafter(fresh["cover"][0], math.inf)
     with pytest.raises(AssertionError):
         _assert_fresh_replay(fresh, retained)
+
+
+def test_count_only_standard_error_has_a_local_replay_allowance() -> None:
+    current = json.loads((ROOT / REPORT).read_bytes())
+    fresh = deepcopy(current)
+    for _ in range(2):
+        fresh[COUNTING_ERROR][2] = math.nextafter(fresh[COUNTING_ERROR][2], math.inf)
+    _assert_fresh_replay(fresh, current)
+    fresh[COUNTING_ERROR][2] = math.nextafter(fresh[COUNTING_ERROR][2], math.inf)
+    with pytest.raises(AssertionError):
+        _assert_fresh_replay(fresh, current)
 
 
 def test_actual_current_registered_evidence_pins_remain_valid() -> None:

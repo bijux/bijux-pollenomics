@@ -4,6 +4,17 @@ from __future__ import annotations
 
 import numpy as np
 
+from .errors import ValidationError
+
+
+def narrow_binary64_covariance(raw: np.ndarray) -> np.ndarray:
+    """Refuse a nonzero covariance entry that would be interpreted as zero."""
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        narrowed = np.asarray(raw, dtype=np.float64)
+    if np.any((raw != 0) & (narrowed == 0)):
+        raise ValidationError("PPE covariance precision lost at binary64 admission")
+    return narrowed
+
 
 def covariance_validation_error(covariance: np.ndarray) -> str | None:
     """Check dimensionless symmetry and PSD, refusing lost nonzero correlations."""

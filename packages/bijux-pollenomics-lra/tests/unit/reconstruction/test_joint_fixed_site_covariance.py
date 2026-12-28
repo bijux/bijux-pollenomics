@@ -321,6 +321,19 @@ def test_distinct_unit_count_independence_is_explicit() -> None:
     assert out.ppe_covariance[0, 2] > 0
 
 
+def test_one_native_dataset_cannot_supply_two_independent_collection_units() -> None:
+    first = observation()
+    second = observation(
+        "b",
+        support=replace(
+            first.support, collection_unit_id=14989, source_sha256="b" * 64
+        ),
+    )
+    for rows in ((first, second), (second, first)):
+        with pytest.raises(ValidationError, match="conflicting collection units"):
+            evaluate(*rows, units=True)
+
+
 def test_asymmetric_geometry_and_global_parameter_permutation() -> None:
     rows = (observation(), observation("b", deposition=(2.0, 0.7)))
     out = evaluate(*rows)

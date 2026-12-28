@@ -22,6 +22,9 @@ SOURCE_FILES = (
         "reconstruction/fixed_site_covariance.py"
     ),
     Path(
+        "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/models/covariance.py"
+    ),
+    Path(
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/"
         "dispersal/publication.py"
     ),

@@ -204,6 +204,18 @@ def test_aliquot_derivative_preserves_small_diagonal_after_closure_rounding() ->
     assert out.ppe_jacobian[1, 1] == pytest.approx(-expected, rel=1e-12, abs=0)
 
 
+def test_one_native_dataset_cannot_supply_two_independent_collection_units() -> None:
+    first = sample()
+    second = replace(sample("b", sid=2), collection_unit_id=3, source_sha256="b" * 64)
+    results = (result(), result("y", ("b",)))
+    for observations in ((first, second), (second, first)):
+        with pytest.raises(ValidationError, match="conflicting collection units"):
+            evaluate(observations, results)
+    distinct_dataset = replace(second, dataset_id=3)
+    accepted = evaluate((first, distinct_dataset), results)
+    np.testing.assert_array_equal(accepted.counting_covariance[:2, 2:], 0)
+
+
 def test_reused_sample_identical_response_zero_contrast() -> None:
     out = evaluate((sample(),), (result(), result("y")))
     D = np.concatenate([-np.eye(2), np.eye(2)], axis=1)

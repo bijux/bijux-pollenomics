@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 import re
 
 import numpy as np
@@ -11,14 +10,18 @@ import numpy as np
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
-    ppe_jacobian as checked_ppe_jacobian,
-)
-from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    closure_matrix,
     propagate_block,
     sum_blocks,
     validate_block,
 )
-from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import _covariance
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
+)
+from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import (
+    _bind_dataset_parent,
+    _covariance,
+)
 
 PROFILE = "reveals-joint-aliquot-delta-covariance"
 
@@ -88,12 +91,12 @@ def joint_aliquot_covariance(
     cannot disappear solely through numerical underflow.
     Vanished nonzero count derivatives are retried with division first and
     refused if that evaluation cannot represent the derivative.
-    A closure diagonal rounded to zero is recovered from the other positive
-    shares when they remain representable.
+    Dominant closure diagonals use the sum of the complementary shares.
     Propagated components use the conditional computed-Jacobian precision
     policy in ``reconstruction.covariance_precision``, including separate
     input-asymmetry allowance and a midpoint-only PSD diagnostic. Near-zero
     cancellation does not establish the sign or exact source fidelity.
+    Each dataset must bind one collection unit within the request.
     No chronology probability, site bootstrap or interval calibration is fitted.
     """
     if (
@@ -130,6 +133,7 @@ def joint_aliquot_covariance(
     cp = _covariance(ppe_covariance, size)
     observed: dict[str, int] = {}
     native: set[tuple[int, int]] = set()
+    parents: dict[int, int] = {}
     counts = []
     covariances = []
     for i, row in enumerate(observations):
@@ -146,6 +150,7 @@ def joint_aliquot_covariance(
             or tuple(row.parameter_ids) != parameter_ids
         ):
             raise ValidationError("Joint aliquot observation identity/axis differs")
+        _bind_dataset_parent(parents, row.dataset_id, row.collection_unit_id)
         if not isinstance(row.counts, np.ndarray):
             raise ValidationError(
                 "Joint aliquot counts require an explicit numeric array"
@@ -240,12 +245,7 @@ def joint_aliquot_covariance(
                 raise ValidationError(
                     "Joint aliquot positive cover is not representable"
                 )
-            B = np.eye(size) - q[:, None]
-            for axis in range(size):
-                if B[axis, axis] == 0:
-                    B[axis, axis] = math.fsum(
-                        float(q[other]) for other in range(size) if other != axis
-                    )
+            B = closure_matrix(q)
             product = B * a[None, :]
             derivative = product / W
             vanished = (B != 0) & (derivative == 0)

@@ -3,20 +3,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 
 import numpy as np
 
-from bijux_pollenomics_lra.models.covariance import covariance_validation_error
+from bijux_pollenomics_lra.models.covariance import (
+    covariance_validation_error,
+    narrow_binary64_covariance,
+)
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
-    ppe_jacobian as checked_ppe_jacobian,
-)
-from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    closure_matrix,
     propagate_block,
     sum_blocks,
     validate_block,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
 )
 
 PROFILE = "reveals-fixed-site-delta-covariance-v1"
@@ -55,8 +58,8 @@ def fixed_site_cover_covariance(
     Positive corrected counts must remain positive after closure; a taxon
     cannot disappear solely through numerical underflow.
     Vanished nonzero count derivatives are retried with division first and
-    refused if that evaluation cannot represent the derivative. Closure
-    diagonals rounded to zero are recovered from other positive shares.
+    refused if that evaluation cannot represent the derivative. Dominant
+    closure diagonals use the sum of the complementary shares.
     Overflow of the parameter product refuses even when an alternate
     evaluation could represent its reciprocal.
     Site selection, chronology, geometry and transport uncertainty are held
@@ -100,7 +103,7 @@ def fixed_site_cover_covariance(
         )
     k = np.asarray(deposition, dtype=float)
     p = np.asarray(ppe, dtype=float)
-    cp = np.asarray(ppe_covariance, dtype=float)
+    cp = narrow_binary64_covariance(np.asarray(ppe_covariance))
     if (
         n.ndim != 2
         or n.shape[0] < 1
@@ -143,12 +146,7 @@ def fixed_site_cover_covariance(
         cover = weights / total
     if np.any((weights > 0) & (cover == 0)):
         raise ValidationError("Fixed-site positive cover is not representable")
-    closure_jacobian = np.eye(len(p)) - cover[:, None]
-    for axis in range(len(p)):
-        if closure_jacobian[axis, axis] == 0:
-            closure_jacobian[axis, axis] = math.fsum(
-                float(cover[other]) for other in range(len(p)) if other != axis
-            )
+    closure_jacobian = closure_matrix(cover)
     counting_block = None
     with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
         for site_counts, site_factors in zip(n, factors, strict=True):

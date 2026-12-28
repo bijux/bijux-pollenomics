@@ -3,21 +3,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
 import re
 
 import numpy as np
 
-from bijux_pollenomics_lra.models.covariance import covariance_validation_error
+from bijux_pollenomics_lra.models.covariance import (
+    covariance_validation_error,
+    narrow_binary64_covariance,
+)
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
-    ppe_jacobian as checked_ppe_jacobian,
-)
-from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    closure_matrix,
     propagate_block,
     sum_blocks,
     validate_block,
+)
+from bijux_pollenomics_lra.reconstruction.covariance_precision import (
+    ppe_jacobian as checked_ppe_jacobian,
 )
 
 PROFILE = "reveals-joint-fixed-site-delta-covariance"
@@ -81,12 +84,19 @@ def _support(value: CountSupport) -> None:
         raise ValidationError("Joint count support window/source identity is invalid")
 
 
+def _bind_dataset_parent(
+    parents: dict[int, int], dataset_id: int, collection_unit_id: int
+) -> None:
+    if parents.setdefault(dataset_id, collection_unit_id) != collection_unit_id:
+        raise ValidationError("Native dataset has conflicting collection units")
+
+
 def _covariance(value: np.ndarray, size: int) -> np.ndarray:
     _reject_masked_values(value, "ppe_covariance")
     raw = np.asarray(value)
     if raw.dtype.kind not in "iuf" or raw.shape != (size, size):
         raise ValidationError("Joint PPE covariance axes/type differ")
-    cov = np.asarray(raw, dtype=float)
+    cov = narrow_binary64_covariance(raw)
     if not np.isfinite(cov).all():
         raise ValidationError("Joint PPE covariance is not finite")
     if covariance_validation_error(cov) is not None:
@@ -115,8 +125,9 @@ def joint_fixed_site_covariance(
     across geometry alternatives. Same-unit distinct windows are independent
     only under the explicit fixed-point/disjoint-window working assumption.
     Different native units are independent only under their separate declared
-    counting assumption. Neither assumption establishes environmental or
-    temporal independence. Overlapping or alternate-chronology same-unit
+    counting assumption. Each dataset must bind one collection unit within
+    the request. Neither assumption establishes environmental or temporal
+    independence. Overlapping or alternate-chronology same-unit
     observations refuse because their cross-count covariance is unresolved.
     Counts and PPE have zero cross-covariance under an explicit conditional
     working independence assumption; that relationship is not observed.
@@ -161,10 +172,14 @@ def joint_fixed_site_covariance(
     cp = _covariance(ppe_covariance, len(parameter_ids))
     index = {key: column for column, key in enumerate(parameter_ids)}
     groups: dict[CountSupport, list[int]] = {}
+    parents: dict[int, int] = {}
     prepared = []
     offsets = [0]
     for number, item in enumerate(results):
         _support(item.support)
+        _bind_dataset_parent(
+            parents, item.support.dataset_id, item.support.collection_unit_id
+        )
         if (
             not isinstance(item.parameter_ids, (tuple, list))
             or len(item.parameter_ids) < 2
@@ -226,15 +241,10 @@ def joint_fixed_site_covariance(
             cover = w / W
         if np.any((w > 0) & (cover == 0)):
             raise ValidationError("Joint positive cover is not representable")
-        B = np.eye(size) - cover[:, None]
+        B = closure_matrix(cover)
         with np.errstate(
             over="ignore", under="ignore", divide="ignore", invalid="ignore"
         ):
-            for axis in range(size):
-                if B[axis, axis] == 0:
-                    B[axis, axis] = math.fsum(
-                        float(cover[other]) for other in range(size) if other != axis
-                    )
             J = B * a[None, :] / W
             vanished = (B != 0) & (J == 0)
             if np.any(vanished):

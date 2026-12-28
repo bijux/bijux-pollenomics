@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2399](https://github.com/bijux/bijux-pollenomics/pull/2399) — Verify retained REVEALS covariance
+
+- Close [#1073](https://github.com/bijux/bijux-pollenomics/issues/1073) by verifying marginal, joint, and signed contrast covariance against exact inputs for 24 paired Krageholm windows.
+- Preserve complementary count and PPE derivatives and reject conflicting native parents and nonzero covariance lost at binary64 admission.
+- Verify the separate five-core replay and retain the source, numerical, and historical custody limits of both checks.
+
 ### [#2398](https://github.com/bijux/bijux-pollenomics/pull/2398) — Bind Nordic predictions to declared folds
 
 - Close [#1504](https://github.com/bijux/bijux-pollenomics/issues/1504) by verifying every declared target and method against its prepared native request, including explicit refusals.
