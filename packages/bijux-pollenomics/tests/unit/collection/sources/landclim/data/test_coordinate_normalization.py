@@ -15,7 +15,11 @@ from bijux_pollenomics.collection.sources.landclim.collection import (
     grid_geometry_from_nw_cell_label,
     parse_coordinate,
 )
-from tests.support.workbooks import write_xlsx
+
+# Formal collection loads the core and developer test packages in one process.
+write_xlsx = runpy.run_path(
+    str(Path(__file__).resolve().parents[5] / "support/workbooks.py")
+)["write_xlsx"]
 
 
 class LandClimCoordinateNormalizationTests(unittest.TestCase):
@@ -190,10 +194,6 @@ def test_native_signed_longitude_is_preserved_in_site_projection(
     from bijux_pollenomics.collection.sources.landclim.collection import (
         landclim_i_site_records,
     )
-
-    write_xlsx = runpy.run_path(
-        str(Path(__file__).resolve().parents[5] / "support/workbooks.py")
-    )["write_xlsx"]
 
     path = tmp_path / "native-signed-coordinate.xlsx"
     write_xlsx(
