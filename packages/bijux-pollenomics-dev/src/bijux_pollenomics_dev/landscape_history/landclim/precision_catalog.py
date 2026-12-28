@@ -61,6 +61,7 @@ EVIDENCE_INDEX = {
     "docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md": "dating-control provenance without assumed independence",
     "docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md": "conditional private numerical comparison without field validation",
     "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "private native-aliquot diagnostics, synthetic pooling comparison and unassessed source windows",
+    "reports/science/pollen-reconstruction/swedish-receptor-response-support/README.md": "conditional fixed-count receptor and cutoff diagnostics with source-period refusals",
     "reports/science/pollen-reconstruction/swedish-figure-lineage/README.md": "private trace for existing marks and source boundaries; no new numerical result class",
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "source ancestry and independent-validation boundary evidence",
     "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
