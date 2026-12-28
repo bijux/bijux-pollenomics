@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any
 
@@ -16,18 +17,26 @@ from .planning import native_expected_requests, plan_requests
 from .product_requests import (
     depth_requests,
     native_product_reference,
+    receiver_preflight,
     scenario_requests,
 )
+from .receiver_geometry import GeometryAssessment
 from .source_preparation import PreparedObservations
 
 
 def assess_requests(
-    prepared: PreparedObservations, scenarios: dict[str, Any], batch: ObservationBatch
+    prepared: PreparedObservations,
+    scenarios: dict[str, Any],
+    batch: ObservationBatch,
+    *,
+    geometry: Mapping[str, tuple[GeometryAssessment, ...]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Reconcile actual supporting products and explicit non-admission records."""
     top = plan_requests(prepared.frame)
     depth = depth_requests(prepared.frame)
     models = scenario_requests(prepared.frame, scenarios)
+    if geometry is None:
+        geometry = receiver_preflight(prepared.frame)
     planned = (*top, *depth, *models)
     top_set = set(top)
     reference = (
@@ -88,6 +97,11 @@ def assess_requests(
                     )
                 )
         else:
+            receiver_refusals = (
+                tuple(sorted({item.status for item in geometry[key.entity_id]}))
+                if key.method in {"regional_reveals", "local_love"}
+                else ()
+            )
             reason = (
                 "approved_sample_chronology_and_pooling_not_supplied"
                 if key.method in {"observations", "observed_window_profile"}
@@ -106,6 +120,7 @@ def assess_requests(
                         "original_terrestrial_denominator_not_admitted",
                         "source_alternatives_do_not_select_a_scientific_chronology",
                         "model_source_use_not_assessed_by_observation_purpose",
+                        *receiver_refusals,
                     ),
                 )
             )

@@ -13,8 +13,40 @@ from bijux_pollenomics.collection.sources.landclim.published_inventory.reading i
 
 from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
 from .planning import RegisteredFrame
+from .receiver_geometry import (
+    GeometryAssessment,
+    ReceiverOwner,
+    assess_receiver_geometry,
+)
+from .receiver_inventory import ReceiverInventory
 from .scenarios import METHODS, QUANTITIES
 from .source_preparation import PreparedObservations
+
+
+def _entity_id(owner: ReceiverOwner) -> str:
+    return (
+        f"neotoma:site:{owner.site_id}/collection-unit:{owner.collection_unit_id}"
+        f"/dataset:{owner.dataset_id}"
+    )
+
+
+def receiver_preflight(
+    frame: RegisteredFrame, inventory: ReceiverInventory | None = None
+) -> dict[str, tuple[GeometryAssessment, ...]]:
+    """Assess receiver evidence for protected national requests before scheduling.
+
+    The national register presently carries no approved sample-age supports.
+    Source-point window labels cannot supply them. This stage cannot construct a
+    regional fit, a local fit or a donor from the retained static alternatives.
+    """
+    candidates = {} if inventory is None else inventory.candidates()
+    owners = (ReceiverOwner(*owner) for owner in frame.datasets)
+    return {
+        _entity_id(owner): assess_receiver_geometry(
+            owner, None, candidates.get(owner, ())
+        )
+        for owner in owners
+    }
 
 
 def _depth_key(snapshot: str, site: int, digest: str) -> RunKey:
@@ -48,7 +80,7 @@ def _scenario_key(
         snapshot,
         "declared_swedish_register",
         "native_dataset_profile",
-        f"neotoma:site:{site}/collection-unit:{unit}/dataset:{dataset}",
+        _entity_id(ReceiverOwner(site, unit, dataset)),
         digest,
         f"source_header_occurrence:{unit}:{occurrence}"
         if occurrence is not None

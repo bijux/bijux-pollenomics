@@ -53559,6 +53559,8 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/observed_workers.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/planning.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/product_requests.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/receiver_geometry.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/receiver_inventory.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/release_products.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/run.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/scenarios.py",
@@ -53590,8 +53592,10 @@
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/source_use/materialization.py"
       ],
-      "producer_inputs": [],
-      "verification": "Maintain the registered-source execution account against the independently reconciled native/register owners, fresh per-source decisions, native-depth products and exact request conservation. Checkpoints, source chronology occurrences and engineering completion do not establish scientific admission, a national fitted model, physical-core independence, a second source edition or public-release authority."
+      "producer_inputs": [
+        "configs/ci/qualified-report-sources/swedish-observed-lake-panels.json"
+      ],
+      "verification": "Maintain the registered-source execution account against the independently reconciled native/register owners, fresh per-source decisions, native-depth products and exact request conservation. Preserve the private receiver preflight dispositions separately from admission. Checkpoints, source chronology occurrences and engineering completion do not establish scientific admission, a national fitted model, physical-core independence, a second source edition or public-release authority."
     },
     {
       "owner_id": "pollen-reconstruction/swedish-site-plates/reader-account",

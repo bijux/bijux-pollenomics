@@ -7,6 +7,7 @@ from dataclasses import fields
 from hashlib import sha256
 import html
 from pathlib import Path
+import re
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.completeness.audit import (
@@ -159,6 +160,7 @@ def publish_release(
     command: Sequence[str],
     expected_parent: tuple[int, int],
     complete: bool = True,
+    geometry_preflight: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Use a validated parent anchor and retain actual source-use conditions.
 
@@ -213,6 +215,11 @@ def publish_release(
             }
         ).encode(),
     }
+    if geometry_preflight is not None:
+        _validate_receiver_preflight(request_rows, geometry_preflight)
+        peers["receiver-geometry-preflight.json"] = native_json_text(
+            geometry_preflight
+        ).encode()
     for index, receipt in enumerate(rerun_manifest.get("returned_shards", [])):
         if receipt.get("shard_id") != f"shard:{index}":
             raise ValueError("National release shard identities are not canonical")
@@ -286,6 +293,8 @@ def publish_release(
             name: sha256(content).hexdigest() for name, content in sorted(peers.items())
         },
     }
+    if geometry_preflight is not None:
+        metadata["receiver_geometry_preflight"] = "recorded"
     peers["manifest.json"] = native_json_text(metadata).encode()
     with OwnedTreeWriter(
         destination,
@@ -348,6 +357,74 @@ def _validate_site_dispositions(
         or any(outcomes[site] in {"technical_failure", "pending"} for site in succeeded)
     ):
         raise ValueError("National plan outcomes contradict site dispositions")
+
+
+def _validate_receiver_preflight(
+    rows: list[dict[str, Any]], preflight: dict[str, Any]
+) -> None:
+    """Reconcile private static receiver refusals with the protected request roster."""
+    expected = [
+        row for row in rows if row["method"] in {"regional_reveals", "local_love"}
+    ]
+    assessments = preflight.get("dataset_assessments")
+    digest = preflight.get("source_protocol_sha256")
+    if (
+        not isinstance(assessments, dict)
+        or set(assessments) != {row["entity_id"] for row in expected}
+        or digest is not None
+        and (
+            not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None
+        )
+    ):
+        raise ValueError("National receiver preflight differs from the native roster")
+    reasons = {
+        "no_geometry_evidence",
+        "foreign_receiver_owner",
+        "physical_receiver_identity_unverified",
+    }
+    statuses = {}
+    for entity, findings in assessments.items():
+        if not isinstance(findings, list) or not findings:
+            raise ValueError("National receiver preflight lacks a receiver disposition")
+        recorded = set()
+        evidence = []
+        for finding in findings:
+            if not isinstance(finding, dict) or set(finding) != {
+                "status",
+                "evidence_ids",
+            }:
+                raise ValueError(
+                    "National receiver preflight contains unsupported evidence"
+                )
+            status, ids = finding["status"], finding["evidence_ids"]
+            if (
+                not isinstance(status, str)
+                or status not in reasons
+                or not isinstance(ids, list)
+                or (status == "no_geometry_evidence" and (ids or len(findings) != 1))
+                or (
+                    status != "no_geometry_evidence"
+                    and (digest is None or len(ids) != 1)
+                )
+                or any(
+                    not isinstance(i, str)
+                    or re.fullmatch(r"workbook-row:[1-9][0-9]*", i) is None
+                    for i in ids
+                )
+            ):
+                raise ValueError(
+                    "National receiver preflight contains unsupported evidence"
+                )
+            recorded.add(status)
+            evidence.extend(ids)
+        if len(set(evidence)) != len(evidence):
+            raise ValueError("National receiver preflight repeats an evidence identity")
+        statuses[entity] = recorded
+    if any(
+        set(row["secondary_reasons"]) & reasons != statuses[row["entity_id"]]
+        for row in expected
+    ):
+        raise ValueError("National receiver preflight disagrees with request outcomes")
 
 
 def read_release(
@@ -413,6 +490,18 @@ def read_release(
     if set(request_ids) != set(expected) or len(expected) != len(set(expected)):
         raise ValueError("Rendered national plan omits or adds request identities")
     keys = _validate_plan_semantics(rows, complete)
+    if (
+        manifest.get("receiver_geometry_preflight") == "recorded"
+        and "receiver-geometry-preflight.json" not in pins
+    ):
+        raise ValueError("National release is missing its declared receiver preflight")
+    if "receiver-geometry-preflight.json" in pins:
+        preflight = decode_neotoma_source(
+            read_regular_file(
+                output / "receiver-geometry-preflight.json", max_bytes=16 * 1024 * 1024
+            )
+        )
+        _validate_receiver_preflight(rows, preflight)
     if (
         manifest["execution_complete"]
         and not complete["request_audit"]["operationally_complete"]
