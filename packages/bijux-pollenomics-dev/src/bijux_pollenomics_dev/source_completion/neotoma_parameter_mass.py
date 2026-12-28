@@ -68,17 +68,30 @@ def _literal_parameter_names(parameters: dict[str, Any]) -> set[str]:
         raise ValueError("Swedish pollen parameter scope changed")
     names: set[str] = set()
     literal_names: set[str] = set()
+    concept_ids: set[str] = set()
     for parameter in rows:
         name = parameter["parameter_source_name"]
         if not isinstance(name, str) or not name.strip() or name in names:
             raise ValueError("Swedish parameter names must be nonblank and unique")
         names.add(name)
+        concepts = parameter["source_concepts"]
+        for concept in concepts:
+            identity = concept["review_row_id"]
+            if (
+                not isinstance(identity, str)
+                or not identity.strip()
+                or identity in concept_ids
+            ):
+                raise ValueError(
+                    "Swedish source concept review IDs must be nonblank and unique"
+                )
+            concept_ids.add(identity)
         if parameter[
             "literal_name_match_status"
         ] == "exact_unreviewed_candidate" and any(
             concept["source_unit"] == "NISP"
             and concept["review_state"] == "needs_discussion"
-            for concept in parameter["source_concepts"]
+            for concept in concepts
         ):
             literal_names.add(name)
     if len(literal_names) != 20:
@@ -102,20 +115,27 @@ def _validate_design(config: dict[str, Any]) -> int:
         raise ValueError("Swedish pollen design or declared bin width changed")
     for dataset in DATASETS:
         spec = PREPARED_DATASETS[dataset]
+        site_id = spec["site_id"]
+        site = sites[dataset]
         if (
-            sites[dataset]["site_id"] != spec["site_id"]
-            or sites[dataset]["label"] != spec["label"]
+            site["site_id"] != site_id
+            or site["label"] != spec["label"]
+            or site["record_id"] != f"neotoma-dataset:{dataset}"
+            or site["group_id"] != f"neotoma-site:{site_id}"
         ):
             raise ValueError("Swedish design site identity differs from source owner")
     return width
 
 
-def _validate_profile(dataset: str, profile: dict[str, Any]) -> None:
-    spec = PREPARED_DATASETS[dataset]
+def _validate_profile(
+    dataset: str, profile: dict[str, Any], declared_site: dict[str, Any]
+) -> None:
     if (
         profile["dataset_id"] != dataset
-        or profile["site_id"] != spec["site_id"]
-        or profile["site"] != spec["label"]
+        or profile["site_id"] != declared_site["site_id"]
+        or profile["site"] != declared_site["label"]
+        or profile["record_id"] != declared_site["record_id"]
+        or profile["group_id"] != declared_site["group_id"]
     ):
         raise ValueError("Prepared Swedish pollen site identity changed")
     native_taxa = profile["all_taxa_native"]
@@ -222,7 +242,8 @@ def publish(repository: Path, output: Path) -> dict[str, object]:
     config_bytes, config_id = capture(repository, POLLEN / "config.json")
     exclusion_bytes, exclusion_id = capture(repository, POLLEN / "exclusions.csv")
     literal_names = _literal_parameter_names(_json_unique(parameter_bytes))
-    width = _validate_design(_json_unique(config_bytes))
+    config = _json_unique(config_bytes)
+    width = _validate_design(config)
 
     inputs = [parameter_id, config_id, exclusion_id]
     profiles: dict[str, dict[str, Any]] = {}
@@ -232,7 +253,7 @@ def publish(repository: Path, output: Path) -> dict[str, object]:
         )
         inputs.append(prepared_id)
         profile = _json_unique(prepared_bytes)
-        _validate_profile(dataset, profile)
+        _validate_profile(dataset, profile, config["sites"][dataset])
         profiles[dataset] = profile
     excluded = _exclusion_counts(exclusion_bytes, profiles, width)
 

@@ -156,6 +156,39 @@ def test_duplicate_parameter_name_is_refused_even_when_unmatched(
 
 
 @pytest.mark.parametrize(
+    ("field", "wrong_id"),
+    [("record_id", "neotoma-dataset:53995"), ("group_id", "neotoma-site:28869")],
+)
+@pytest.mark.parametrize("configured", (True, False), ids=("configured", "prepared"))
+def test_dataset_cannot_borrow_a_record_or_group_from_another_site(
+    writable_sources: Path, field: str, wrong_id: str, configured: bool
+) -> None:
+    if configured:
+        path = writable_sources / POLLEN / "config.json"
+        candidate = json.loads(path.read_bytes())
+        candidate["sites"]["19913"][field] = wrong_id
+    else:
+        path = writable_sources / POLLEN / "prepared/dataset-19913.json"
+        candidate = json.loads(path.read_bytes())
+        candidate[field] = wrong_id
+    path.write_text(json.dumps(candidate), encoding="utf-8")
+    _assert_refused(writable_sources, "site identity")
+
+
+def test_parameter_rows_cannot_share_a_review_concept(writable_sources: Path) -> None:
+    path = writable_sources / PARAMETERS
+    parameters = json.loads(path.read_bytes())
+    taxa = {row["parameter_source_name"]: row for row in parameters["rows"]}
+    assert taxa["Picea abies"]["source_concepts"]
+    assert taxa["Betula"]["source_concepts"]
+    taxa["Betula"]["source_concepts"].append(taxa["Picea abies"]["source_concepts"][0])
+    path.write_text(json.dumps(parameters), encoding="utf-8")
+    _assert_refused(
+        writable_sources, "source concept review IDs must be nonblank and unique"
+    )
+
+
+@pytest.mark.parametrize(
     ("field", "value", "reason"),
     [
         ("site_id", "28869", "site or dataset differs"),
