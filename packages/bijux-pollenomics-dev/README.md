@@ -185,7 +185,10 @@ is unavailable. The input protocol can be read independently of fitted LOVE
 or REVEALS results. Keep the peers within the source-use boundary.
 
 Supply the same optional `--receiver-archive` to `national_execution.run` to
-record receiver preflight dispositions alongside its private work plan. A
+record receiver preflight dispositions alongside its private work plan. For
+independent readback of a release that carries source-linked receiver
+evidence, pass `--repository` and the authorized `--receiver-archive` to
+`national_execution.release_products` with the trusted manifest digest. A
 protected fit needs verified physical ownership and a qualified geometry whose
 validity covers the entire sample-age support. Recorded static radii and
 reported chronology extents leave that requirement unresolved.

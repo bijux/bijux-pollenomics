@@ -25,6 +25,10 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_exec
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.product_requests import (
     native_product_reference,
+    receiver_preflight,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.receiver_inventory import (
+    load_receiver_inventory,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.release_products import (
     publish_release,
@@ -49,8 +53,10 @@ pa = pytest.importorskip("pyarrow")
 pq = pytest.importorskip("pyarrow.parquet")
 
 
-def publish(root: Path, *, interrupted: bool = False) -> tuple[Path, dict[str, Any]]:
-    (root / "artifacts").mkdir()
+def publish(
+    root: Path, *, interrupted: bool = False, receiver_archive: Path | None = None
+) -> tuple[Path, dict[str, Any]]:
+    (root / "artifacts").mkdir(exist_ok=True)
     output = root / "artifacts/private-release"
     counts, frame = inputs()
     jobs = prepare_observed_jobs(counts, frame, ROOT)
@@ -68,7 +74,17 @@ def publish(root: Path, *, interrupted: bool = False) -> tuple[Path, dict[str, A
         1,
     )
     scenarios = chronology_scenarios(prepared)
-    rows, completeness = assess_requests(prepared, scenarios, batch)
+    inventory = (
+        None
+        if receiver_archive is None
+        else load_receiver_inventory(root, receiver_archive)
+    )
+    rows, completeness = assess_requests(
+        prepared,
+        scenarios,
+        batch,
+        geometry=receiver_preflight(prepared.frame, inventory),
+    )
     declared = declared_shards(
         (
             *native_expected_requests(prepared.native),
@@ -94,6 +110,7 @@ def publish(root: Path, *, interrupted: bool = False) -> tuple[Path, dict[str, A
         command=["synthetic_test"],
         expected_parent=(parent.st_dev, parent.st_ino),
         complete=not interrupted,
+        receiver_inventory=inventory,
     )
     return output, result
 

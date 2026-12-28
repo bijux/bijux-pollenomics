@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from hashlib import sha256
 from typing import Any
 
@@ -39,13 +39,39 @@ def receiver_preflight(
     Source-point window labels cannot supply them. This stage cannot construct a
     regional fit, a local fit or a donor from the retained static alternatives.
     """
+    entities = (_entity_id(ReceiverOwner(*owner)) for owner in frame.datasets)
+    return _receiver_assessments(entities, inventory)
+
+
+def _receiver_assessments(
+    entities: Iterable[str], inventory: ReceiverInventory | None
+) -> dict[str, tuple[GeometryAssessment, ...]]:
     candidates = {} if inventory is None else inventory.candidates()
-    owners = (ReceiverOwner(*owner) for owner in frame.datasets)
+    known = {
+        _entity_id(owner): assess_receiver_geometry(owner, None, alternatives)
+        for owner, alternatives in candidates.items()
+    }
+    missing = (GeometryAssessment("no_geometry_evidence", ()),)
+    return {entity: known.get(entity, missing) for entity in entities}
+
+
+def receiver_preflight_document(
+    entities: Iterable[str], inventory: ReceiverInventory | None
+) -> dict[str, Any]:
+    """Project authenticated candidate links onto the declared native request owners."""
+    geometry = _receiver_assessments(sorted(set(entities)), inventory)
     return {
-        _entity_id(owner): assess_receiver_geometry(
-            owner, None, candidates.get(owner, ())
-        )
-        for owner in owners
+        "source_protocol_sha256": None
+        if inventory is None
+        else inventory.protocol_sha256,
+        "dataset_assessments": {
+            entity: [
+                {"status": item.status, "evidence_ids": list(item.evidence_ids)}
+                for item in values
+            ]
+            for entity, values in geometry.items()
+        },
+        "scope": "retained static candidates only; no historically qualified fit radius or donor",
     }
 
 

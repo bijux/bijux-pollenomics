@@ -276,19 +276,6 @@ def build_run(
     )
     geometry = receiver_preflight(prepared.frame, inventory)
     scenarios = chronology_scenarios(prepared)
-    geometry_preflight = {
-        "source_protocol_sha256": None
-        if inventory is None
-        else inventory.protocol_sha256,
-        "dataset_assessments": {
-            entity: [
-                {"status": item.status, "evidence_ids": list(item.evidence_ids)}
-                for item in values
-            ]
-            for entity, values in geometry.items()
-        },
-        "scope": "retained static candidates only; no historically qualified fit radius or donor",
-    }
     planned = (
         *plan_requests(prepared.frame),
         *depth_requests(prepared.frame),
@@ -492,12 +479,15 @@ def build_run(
         command=command,
         expected_parent=expected_parent,
         complete=complete,
-        geometry_preflight=geometry_preflight,
+        receiver_inventory=inventory,
+        record_receiver_preflight=True,
     )
     readback = read_release(
         destination,
         trusted_manifest_sha256=result["manifest_sha256"],
         require_complete=complete,
+        repository=root if receiver_archive is not None else None,
+        receiver_archive=receiver_archive,
     )
     return {
         "output": str(destination),

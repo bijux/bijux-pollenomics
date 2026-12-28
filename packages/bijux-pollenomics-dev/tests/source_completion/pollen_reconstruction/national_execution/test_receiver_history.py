@@ -19,6 +19,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_exec
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.product_requests import (
     receiver_preflight,
+    receiver_preflight_document,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.receiver_history import (
     publish_receiver_history,
@@ -30,6 +31,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_exec
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.release_products import (
     _validate_receiver_preflight,
+    read_release,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.scenarios import (
     chronology_scenarios,
@@ -47,7 +49,7 @@ def _pin(archive: Path, name: str, content: dict[str, Any]) -> dict[str, Any]:
     return {"path": name, "sha256": digest, "size": len(payload)}
 
 
-def _fixture(root: Path) -> tuple[Path, Path, str]:
+def _fixture(root: Path, *, two_owners: bool = False) -> tuple[Path, Path, str]:
     repository = root / "checkout"
     descriptor = repository / SOURCE_DESCRIPTOR
     descriptor.parent.mkdir(parents=True)
@@ -66,24 +68,43 @@ def _fixture(root: Path) -> tuple[Path, Path, str]:
         "metadata_top_BP": "-40.5",
         "metadata_bottom_BP": "2200",
     }
+    first = {
+        "historical_identity_admitted": False,
+        "source_profile_key": "literal-control",
+        "native_site_id": 1,
+        "native_collection_unit_id": 10,
+        "native_dataset_id": 100,
+        "native_chronology_id": 7,
+        "static_radius_m": 239,
+        "source_site_name": "Recorded basin",
+        "all_original_geometry_protocol_candidates": [workbook],
+    }
+    profiles = [first]
+    if two_owners:
+        profiles.append(
+            {
+                **first,
+                "source_profile_key": "second-literal-control",
+                "native_site_id": 2,
+                "native_collection_unit_id": 20,
+                "native_dataset_id": 200,
+                "native_chronology_id": 8,
+                "source_site_name": "Second basin",
+                "all_original_geometry_protocol_candidates": [
+                    {
+                        **workbook,
+                        "publication_row": 2,
+                        "metadata_site_name": "Second basin",
+                    }
+                ],
+            }
+        )
     protocol = _pin(
         archive,
         "protocol.json",
         {
             "kind": "source-observed-literal-panel-physical-extension",
-            "profiles_by_dataset_chronology_radius": [
-                {
-                    "historical_identity_admitted": False,
-                    "source_profile_key": "literal-control",
-                    "native_site_id": 1,
-                    "native_collection_unit_id": 10,
-                    "native_dataset_id": 100,
-                    "native_chronology_id": 7,
-                    "static_radius_m": 239,
-                    "source_site_name": "Recorded basin",
-                    "all_original_geometry_protocol_candidates": [workbook],
-                }
-            ],
+            "profiles_by_dataset_chronology_radius": profiles,
         },
     )
     schema = "snapshot.v1"
@@ -181,17 +202,9 @@ def test_national_preflight_preserves_observation_and_protected_request_scopes(
         for row in outcomes
         if row["method"] == "observed_window_profile"
     )
-    report = {
-        "source_protocol_sha256": digest,
-        "dataset_assessments": {
-            entity: [
-                {"status": item.status, "evidence_ids": list(item.evidence_ids)}
-                for item in values
-            ]
-            for entity, values in geometry.items()
-        },
-    }
-    _validate_receiver_preflight(outcomes, report)
+    report = receiver_preflight_document(geometry, inventory)
+    assert report["source_protocol_sha256"] == digest
+    _validate_receiver_preflight(outcomes, report, inventory)
     without_geometry, _ = assess_requests(
         prepared,
         chronology_scenarios(prepared),
@@ -209,4 +222,58 @@ def test_national_preflight_preserves_observation_and_protected_request_scopes(
             row["secondary_reasons"].remove("physical_receiver_identity_unverified")
             break
     with pytest.raises(ValueError, match="disagrees with request outcomes"):
-        _validate_receiver_preflight(tampered, report)
+        _validate_receiver_preflight(tampered, report, inventory)
+
+
+@pytest.mark.parametrize("mutation", ["same_status_swap", "unrelated_digest"])
+def test_resealed_receiver_source_claim_must_match_external_archive(
+    tmp_path: Path, mutation: str
+) -> None:
+    from .test_release_products import publish
+
+    repository, archive, _ = _fixture(tmp_path, two_owners=True)
+    output, issued = publish(repository, receiver_archive=archive)
+    with pytest.raises(ValueError, match="requires its authorized source archive"):
+        read_release(output, trusted_manifest_sha256=issued["manifest_sha256"])
+    assert read_release(
+        output,
+        trusted_manifest_sha256=issued["manifest_sha256"],
+        repository=repository,
+        receiver_archive=archive,
+    )["all_peer_hashes_verified"]
+    manifest_path = output / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    name = "receiver-geometry-preflight.json"
+    peer = output / name
+    report = json.loads(peer.read_bytes())
+    first, second = report["dataset_assessments"].values()
+    assert (
+        first[0]["status"]
+        == second[0]["status"]
+        == "physical_receiver_identity_unverified"
+    )
+    assert [first[0]["evidence_ids"], second[0]["evidence_ids"]] == [
+        ["workbook-row:1"],
+        ["workbook-row:2"],
+    ]
+    if mutation == "same_status_swap":
+        first[0]["evidence_ids"], second[0]["evidence_ids"] = (
+            second[0]["evidence_ids"],
+            first[0]["evidence_ids"],
+        )
+    else:
+        report["source_protocol_sha256"] = "0" * 64
+    changed = json.dumps(report, sort_keys=True).encode()
+    peer.write_bytes(changed)
+    manifest["product_sha256"][name] = sha256(changed).hexdigest()
+    resealed = json.dumps(manifest, sort_keys=True).encode()
+    manifest_path.write_bytes(resealed)
+    with pytest.raises(
+        ValueError, match="differs from its authenticated source projection"
+    ):
+        read_release(
+            output,
+            trusted_manifest_sha256=sha256(resealed).hexdigest(),
+            repository=repository,
+            receiver_archive=archive,
+        )
