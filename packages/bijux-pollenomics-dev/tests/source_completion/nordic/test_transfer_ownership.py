@@ -167,6 +167,80 @@ def test_prepared_transfer_inputs_validate_coordinate_and_multiplicity(
 
 
 @pytest.mark.parametrize(
+    "control", ["unchanged", "foreign-coordinate", "missing-method"]
+)
+def test_predict_admits_the_fixed_geometry_before_fitting(
+    sources: tuple[Path, Path, Path],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    control: str,
+) -> None:
+    source_repository, source_inputs, source_frozen = sources
+    repository, inputs = tmp_path / "repository", tmp_path / "prepared"
+    shutil.copytree(source_repository, repository)
+    shutil.copytree(source_inputs, inputs)
+    prepared_path = inputs / "input-manifest.json"
+    prepared = document(prepared_path.read_bytes())
+    published_path = repository / replay.DIRECT / "manifest.json"
+    published = document(published_path.read_bytes())
+    if control == "foreign-coordinate":
+        metadata_path = inputs / "inputs/metadata-DK.json"
+        metadata = document(metadata_path.read_bytes())
+        metadata["sites"][0]["coordinate"]["longitude"] += 10
+        metadata_path.write_bytes(transfer._encoded(metadata))
+    elif control == "missing-method":
+        prediction_path = repository / replay.DIRECT / "predictions-DK.json"
+        fixed = document(prediction_path.read_bytes())
+        fixed["predictions"].pop()
+        prediction_body = transfer._encoded(fixed)
+        prediction_path.write_bytes(prediction_body)
+        published["prediction_sha256"]["DK"] = digest(prediction_body)
+
+    member_names = [
+        f"inputs/{kind}-{country}.json"
+        for country in replay.COUNTRIES
+        for kind in ("training", "metadata")
+    ]
+    prepared["prepared_file_sha256"] = {
+        name: digest((inputs / name).read_bytes()) for name in member_names
+    }
+    prepared_body = transfer._encoded(prepared)
+    prepared_path.write_bytes(prepared_body)
+    published_body = transfer._encoded({**published, "input_identity": prepared})
+    published_path.write_bytes(published_body)
+    development_path = repository / replay.DEVELOPMENT
+    development = document(development_path.read_bytes())
+    envelopes = {
+        "input-manifest.json": digest(prepared_body),
+        (replay.DIRECT / "manifest.json").as_posix(): digest(published_body),
+    }
+    for source in development["inputs"]:
+        if source["path"] in envelopes:
+            source["sha256"] = envelopes[source["path"]]
+    development_path.write_bytes(transfer._encoded(development))
+    output = tmp_path / "forecast"
+
+    if control == "unchanged":
+        result = transfer.predict(repository, inputs, output)
+        assert result["countries"]["DK"]["predicted_site_bins"] == 24
+        assert (output / "predictions-DK.json").read_bytes() == (
+            source_frozen / "predictions-DK.json"
+        ).read_bytes()
+        return
+
+    def forbid_fit(*_args: Any, **_kwargs: Any) -> Any:
+        pytest.fail("Unqualified fixed geometry reached a prediction method")
+
+    monkeypatch.setattr(transfer, "predict_spatial_baseline", forbid_fit)
+    monkeypatch.setattr(transfer, "fit_spatial_model", forbid_fit)
+    with pytest.raises(
+        ValueError, match="prepared target geometry|fixed prediction coverage"
+    ):
+        transfer.predict(repository, inputs, output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
     "coordinates,crs", [([True, 55], "EPSG:4326"), ([14, 55], "EPSG:3857")]
 )
 def test_raw_direct_site_geometry_refuses_invalid_declared_coordinates(
@@ -247,6 +321,8 @@ def test_resealed_fold_change_fails_before_any_outcome_access(
         pytest.fail("An invalid prediction reached the protected outcome reader")
 
     monkeypatch.setattr(transfer, "read_pinned", replace_member)
+    if control == "fixed-geometry":
+        monkeypatch.setattr(transfer_inputs, "read_pinned", replace_member)
     monkeypatch.setattr(transfer, "_nordic_target_outcomes", forbid_read)
     output = tmp_path / "scored"
     with pytest.raises(ValueError, match="Nordic"):

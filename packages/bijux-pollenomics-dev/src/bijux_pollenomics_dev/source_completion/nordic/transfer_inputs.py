@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import csv
 from dataclasses import dataclass
+from functools import cached_property
 from hashlib import sha256
 from io import StringIO
 import json
@@ -17,9 +19,11 @@ from .nordic_selected_transfer_replay import (
     HISTORICAL_MANIFEST_SHA,
     HISTORICAL_PREPARED,
 )
+from .prediction_scope import METHODS
 
 DIRECT = Path("docs/report/regions/nordic/direct-pollen")
 REFUSAL = "fewer_than_two_training_site_groups_with_positive_closed_counts"
+SiteBin = tuple[str, int]
 
 
 def digest(body: bytes) -> str:
@@ -80,6 +84,14 @@ def coordinate(value: dict[str, Any]) -> SiteCoordinate:
     return SiteCoordinate(latitude=value["latitude"], longitude=value["longitude"])
 
 
+def site_bin_key(row: dict[str, Any], field: str = "target_site_id") -> SiteBin:
+    """Read a native site and integer bin without coercing its identity."""
+    site, bin_id = row[field], row["bin_id"]
+    if not isinstance(site, str) or type(bin_id) is not int:
+        raise ValueError("Nordic transfer requires a native site and integer bin")
+    return site, bin_id
+
+
 def _samples(metadata: dict[str, Any], targets: dict[str, dict[str, Any]]) -> None:
     samples = [
         sample for site in targets.values() for sample in site["candidate_sample_ids"]
@@ -127,14 +139,68 @@ class PreparedCountry:
     metadata: dict[str, Any]
     targets: dict[str, dict[str, Any]]
     digests: dict[str, str]
+    fixed_predictions: dict[str, Any]
 
-    def available(self, bin_id: str) -> list[dict[str, Any]]:
-        """Return the original fold's ordered positive physical donors."""
-        return [
-            profile
-            for profile in self.training.values()
-            if bin_id in profile["bins"] and profile["bins"][bin_id]["closed_nisp"] > 0
-        ]
+    @cached_property
+    def roster(self) -> dict[SiteBin, dict[str, Any]]:
+        """Return the complete prepared target population by native site and bin."""
+        return {
+            (site_id, int(bin_id)): site
+            for site_id, site in self.targets.items()
+            for bin_id in site["candidate_bin_ids"]
+        }
+
+    @cached_property
+    def donors_by_bin(self) -> dict[int, list[dict[str, Any]]]:
+        """Retain the original order of positive physical donors in each bin."""
+        return {
+            int(bin_id): [
+                profile
+                for profile in self.training.values()
+                if bin_id in profile["bins"]
+                and profile["bins"][bin_id]["closed_nisp"] > 0
+            ]
+            for bin_id in {str(bin_id) for _, bin_id in self.roster}
+        }
+
+    @cached_property
+    def predicted_keys(self) -> set[SiteBin]:
+        """Identify the targets with enough independent donors for a prediction."""
+        return {key for key in self.roster if len(self.donors_by_bin[key[1]]) >= 2}
+
+
+def _admit_fixed_geometry(country: str, prepared: PreparedCountry) -> None:
+    fixed = prepared.fixed_predictions
+    if (
+        fixed["schema_version"] != "nordic-direct-pollen-country-held-out.v1"
+        or fixed["country"] != country
+        or fixed["target_outcome_use"]
+        != "No target pollen count profile is present in this process input."
+    ):
+        raise ValueError(
+            "Nordic fixed predictions declare an inconsistent fold or blind role"
+        )
+    rows = fixed["predictions"]
+    if Counter((*site_bin_key(row), row["method"]) for row in rows) != Counter(
+        (site, bin_id, method)
+        for site, bin_id in prepared.predicted_keys
+        for method in METHODS
+    ):
+        raise ValueError(
+            "Nordic fixed prediction coverage differs from the prepared fold"
+        )
+    for row in rows:
+        site = prepared.roster[site_bin_key(row)]
+        if (
+            row["country"] != country
+            or row["target_site_name"] != site["site_name"]
+            or row["target_pollen_counts_read"] is not False
+            or coordinate(row["target_coordinate_input"])
+            != coordinate(site["coordinate"])
+        ):
+            raise ValueError(
+                "Nordic fixed prediction disagrees with prepared target geometry or blind ownership"
+            )
 
 
 @dataclass(frozen=True)
@@ -221,10 +287,19 @@ def admit_inputs(
             raise ValueError(
                 "Nordic prepared transfer folds overlap or change the sample census"
             )
-        admitted[country] = PreparedCountry(
+        fixed = document(
+            read_pinned(
+                repository / DIRECT / f"predictions-{country}.json",
+                published["prediction_sha256"][country],
+            )
+        )
+        fold = PreparedCountry(
             training,
             metadata,
             targets,
             {kind: digest(body) for kind, body in bodies.items()},
+            fixed,
         )
+        _admit_fixed_geometry(country, fold)
+        admitted[country] = fold
     return TransferInputs(published, prepared, manifest_digests, admitted)

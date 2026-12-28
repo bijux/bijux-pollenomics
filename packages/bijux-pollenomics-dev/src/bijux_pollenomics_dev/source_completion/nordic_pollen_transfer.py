@@ -148,7 +148,7 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
                 for site in target_sites.values()
                 if bin_id in site["candidate_bin_ids"]
             ]
-            available = prepared.available(bin_id)
+            available = prepared.donors_by_bin[int(bin_id)]
             if len(available) < 2:
                 refusals.extend(
                     {
@@ -352,17 +352,11 @@ def score(
         payload = document(
             read_pinned(frozen / name, freeze["prediction_sha256"][country])
         )
-        fixed_predictions = document(
-            read_pinned(
-                repository / DIRECT / name, published["prediction_sha256"][country]
-            )
-        )
         rosters[country] = verify_fold(
             country,
             prepared,
             selected[country],
             payload,
-            fixed_predictions,
             freeze["countries"][country],
         )
         payloads[country] = payload

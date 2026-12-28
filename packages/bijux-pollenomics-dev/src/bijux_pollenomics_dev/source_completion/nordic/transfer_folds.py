@@ -5,18 +5,9 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from .prediction_scope import METHODS, TAXA
+from .prediction_scope import TAXA
 from .represented_mixture import require_closed_vector
-from .transfer_inputs import REFUSAL, PreparedCountry, coordinate
-
-SiteBin = tuple[str, int]
-
-
-def _key(row: dict[str, Any], field: str = "target_site_id") -> SiteBin:
-    site, bin_id = row[field], row["bin_id"]
-    if not isinstance(site, str) or type(bin_id) is not int:
-        raise ValueError("Nordic transfer requires a native site and integer bin")
-    return site, bin_id
+from .transfer_inputs import REFUSAL, PreparedCountry, SiteBin, coordinate, site_bin_key
 
 
 def verify_fold(
@@ -24,7 +15,6 @@ def verify_fold(
     prepared: PreparedCountry,
     candidate: dict[str, Any],
     selected: dict[str, Any],
-    fixed: dict[str, Any],
     census: dict[str, Any],
 ) -> dict[SiteBin, dict[str, Any]]:
     """Reconcile every method and refusal against the independently admitted fold."""
@@ -33,28 +23,20 @@ def verify_fold(
         or selected["country"] != country
         or selected["selection"] != candidate
         or selected["target_outcomes_read"] is not False
-        or fixed["schema_version"] != "nordic-direct-pollen-country-held-out.v1"
-        or fixed["country"] != country
-        or fixed["target_outcome_use"]
-        != "No target pollen count profile is present in this process input."
     ):
         raise ValueError(
             "Nordic frozen predictions declare an inconsistent model or source role"
         )
-    roster = {
-        (site_id, int(bin_id)): site
-        for site_id, site in prepared.targets.items()
-        for bin_id in site["candidate_bin_ids"]
-    }
-    donors = {bin_id: prepared.available(str(bin_id)) for _, bin_id in roster}
+    roster = prepared.roster
+    fixed = prepared.fixed_predictions
     support = {
         bin_id: (
             sorted(p["site_id"] for p in profiles),
             sorted(p["group_id"] for p in profiles),
         )
-        for bin_id, profiles in donors.items()
+        for bin_id, profiles in prepared.donors_by_bin.items()
     }
-    predicted = {key for key in roster if len(support[key[1]][0]) >= 2}
+    predicted = prepared.predicted_keys
     refused = roster.keys() - predicted
     if census != {
         "candidate_site_bins": len(roster),
@@ -63,14 +45,12 @@ def verify_fold(
     } or any(type(value) is not int for value in census.values()):
         raise ValueError("Frozen Nordic country candidate census changed")
     if (
-        Counter(_key(row) for row in selected["predictions"]) != Counter(predicted)
-        or Counter(_key(row) for row in selected["refusals"]) != Counter(refused)
-        or Counter(_key(row, "site_id") for row in fixed["refused_targets"])
+        Counter(site_bin_key(row) for row in selected["predictions"])
+        != Counter(predicted)
+        or Counter(site_bin_key(row) for row in selected["refusals"])
         != Counter(refused)
-        or Counter((*_key(row), row["method"]) for row in fixed["predictions"])
-        != Counter(
-            (site, bin_id, method) for site, bin_id in predicted for method in METHODS
-        )
+        or Counter(site_bin_key(row, "site_id") for row in fixed["refused_targets"])
+        != Counter(refused)
     ):
         raise ValueError(
             "Nordic frozen prediction/refusal ownership or multiplicity changed"
@@ -78,13 +58,13 @@ def verify_fold(
     if any(row["reason"] != REFUSAL for row in selected["refusals"]) or any(
         row["country"] != country
         or row["reason"] != REFUSAL
-        or row["training_groups"] != support[_key(row, "site_id")[1]][1]
+        or row["training_groups"] != support[site_bin_key(row, "site_id")[1]][1]
         for row in fixed["refused_targets"]
     ):
         raise ValueError("Nordic frozen refusal does not describe its owned fold")
     for is_fixed, body in ((True, fixed), (False, selected)):
         for row in body["predictions"]:
-            key = _key(row)
+            key = site_bin_key(row)
             site, (training_sites, training_groups) = roster[key], support[key[1]]
             if (
                 row["country"] != country
@@ -98,13 +78,11 @@ def verify_fold(
             require_closed_vector(row["prediction_fractions"], TAXA)
             if is_fixed:
                 if (
-                    coordinate(row["target_coordinate_input"])
-                    != coordinate(site["coordinate"])
-                    or row["training_group_ids"] != training_groups
+                    row["training_group_ids"] != training_groups
                     or tuple(row["taxon_axis"]) != TAXA
                 ):
                     raise ValueError(
-                        "Nordic fixed method disagrees with prepared target geometry or donors"
+                        "Nordic fixed method disagrees with its donors or taxon axis"
                     )
             elif (
                 row["candidate"] != candidate["id"]

@@ -19,11 +19,11 @@ from bijux_pollenomics.core.owned_tree import publish_new_output_tree
 SOURCE = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_pollen_transfer.py"
 )
-CURRENT_SOURCE_SHA = "7c6d58e38153cd8eca0a125cd0f59e77008cf7b43fa80bdc8a8b3ffccfafb9d5"
+CURRENT_SOURCE_SHA = "0c5bb86a1ede6602a6fdadabd9acb41473ae4ae3d93bf6c4c3387803492277f7"
 CURRENT_COMPANION_SHA256 = {
     "nordic/transfer_decisions.py": "7f5016f748ffff250deca8a9f7f52c3160e8dcf03480de151975fa91f20d4e51",
-    "nordic/transfer_folds.py": "4f6ac59f6907c113626137bbfef6b952a1974284c4319b036a70c0c0770be78f",
-    "nordic/transfer_inputs.py": "d3292594b1b9a79816bc6f1532293ed7551ffb1d8f549e63fbde08266b162a0b",
+    "nordic/transfer_folds.py": "72ebfa1f080e0589bb4d3359078223b50f36e4194222e90986e42aeff5676e5f",
+    "nordic/transfer_inputs.py": "a3089c119d61ca5c2cc413929e6290ec40a28cc3e61fff21f69bc5141e523b4a",
     "nordic_direct_pollen.py": "eeab9d11563bf689060ae9f3d2668c0b2b2befa43da34b76f1b3ee4a1ba59891",
     "nordic_pollen_development.py": "b6eea0761a3fec377886c58c3813df9840b9cfbfd1a7d2d093f72461e1de9235",
 }

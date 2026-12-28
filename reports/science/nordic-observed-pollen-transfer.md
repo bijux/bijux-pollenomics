@@ -48,7 +48,9 @@ and [transfer metadata](../../data/neotoma/selected-pollen-transfer/custody.json
 The replay verifies the original training-only trial ledger for all 12 model
 settings, then checks the three country decisions using the published ranking
 rule. It stages the original fixed predictions, training profiles and blind
-target metadata under `artifacts/`. Both the current predictor and the exact
+target metadata under `artifacts/`. The current predictor checks each
+eligible target's coordinates against all four fixed forecasts before
+fitting. Both the current predictor and the exact
 retained historical source run on those inputs in the same runtime. Their
 country forecasts must match byte for byte. This comparison is separate from
 the published forecasts, whose bytes are tied to their original run.
