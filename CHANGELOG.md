@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2391](https://github.com/bijux/bijux-pollenomics/pull/2391) — Nordic formal consumer replay latency
+
+- Advance [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485) by running each country's two independent numerical designs in a bounded worker pool and retaining ordered certificate and trial verification.
+- Reproduce the same 40,932 paired trial receipts locally while reducing wall time from 145.1 to 73.2 seconds. Hosted timing and the remaining gate coverage work are tracked in the issue.
+
 ### [#2390](https://github.com/bijux/bijux-pollenomics/pull/2390) — Bökesjön claim withdrawal evidence
 
 - Address [#1879](https://github.com/bijux/bijux-pollenomics/issues/1879) with an inspectable three-taxon count, exact source and sample ownership, and replayed withdrawal outcomes.
