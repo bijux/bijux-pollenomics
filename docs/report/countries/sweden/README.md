@@ -96,6 +96,13 @@ The report deduplicates samples by `genetic_id` across datasets. Dataset row cou
 
 ## Lake Archaeology-Weight Sensitivity
 
+The retained v66 bundle has no evaluated lake candidates. Its governing SVAR
+registry was unavailable and RAÄ density lacked source approval. The JSON,
+CSV and Markdown preserve that historical outcome, including the design
+profiles that were never evaluated. A new sensitivity run requires a qualified
+candidate report and verifies its baseline scores before comparing weights.
+Fieldwork publication reconciliation is tracked in [#2275](https://github.com/bijux/bijux-pollenomics/issues/2275).
+
 - Sensitivity JSON: [`sweden_lake_archaeology_sensitivity_v66.json`](./sweden_lake_archaeology_sensitivity_v66.json)
 - Sensitivity CSV: [`sweden_lake_archaeology_sensitivity_v66.csv`](./sweden_lake_archaeology_sensitivity_v66.csv)
 - Reader explanation: [`sweden_lake_archaeology_sensitivity_v66.md`](./sweden_lake_archaeology_sensitivity_v66.md)
