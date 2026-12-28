@@ -40729,8 +40729,8 @@
         "data/neotoma/selected-pollen-transfer/metadata-DK.json",
         "data/neotoma/selected-pollen-transfer/metadata-FI.json",
         "data/neotoma/selected-pollen-transfer/metadata-NO.json",
-        "docs/report/regions/nordic/direct-pollen/cohort.csv",
         "data/neotoma/selected-pollen-transfer/source/nordic_pollen_transfer.py.txt",
+        "docs/report/regions/nordic/direct-pollen/cohort.csv",
         "docs/report/regions/nordic/direct-pollen/predictions-DK.json",
         "docs/report/regions/nordic/direct-pollen/predictions-FI.json",
         "docs/report/regions/nordic/direct-pollen/predictions-NO.json",
@@ -40769,7 +40769,8 @@
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/support.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/splits.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/__init__.py",
-        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py"
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py"
       ],
       "role": "generated_owner",
       "verification": "Replay the current and SHA256-identified original producer on the exact same development and blind preparation inputs. Demand identical same-runtime forecast bytes. Separately open and re-score the authenticated original forecasts with the named historical arithmetic before reproducing the six previously published products exactly, without changing their producer or report identity. Validate every trial's physical owner and every prediction, refusal and sealed outcome, including unscored bins. Country outcomes were previously exposed; this is development evidence."
