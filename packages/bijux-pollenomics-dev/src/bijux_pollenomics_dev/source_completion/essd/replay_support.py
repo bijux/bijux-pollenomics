@@ -9,6 +9,10 @@ import json
 from pathlib import Path
 from zipfile import ZipFile
 
+from bijux_pollenomics.collection.sources.landclim.collection.authority import (
+    LANDCLIM_ARCHIVE_FILENAME,
+    LANDCLIM_ASSET_DATASET_IDS,
+)
 from bijux_pollenomics_dev.essd_reproduction.published_window_alignment import (
     align_windows,
 )
@@ -33,7 +37,7 @@ _REPLAY = Path("docs/report/publication-replay")
 _RAW = Path("data/landclim/raw")
 _PARITY = _REPLAY / "landclim-method-profile/reference/report.json"
 _ALIGNMENT = _REPLAY / "landclim-window-alignment/window-correspondence.csv"
-_ARCHIVE = _RAW / "landclim_ii_reveals_results.zip"
+_ARCHIVE = _RAW / LANDCLIM_ARCHIVE_FILENAME
 _PUBLISHED = _REPLAY / "landclim-published-window-correspondence"
 _PROVENANCE = _REPLAY / "landclim-published-window-provenance"
 _UNCERTAINTY = _REPLAY / "landclim-published-window-uncertainty/taxon-envelopes.csv"
@@ -43,11 +47,13 @@ _PREDECESSOR_RECEIPT = Path("data/landclim/provenance/landclim-raw-predecessor.j
 PUBLIC_INPUTS = (
     _PARITY,
     _ALIGNMENT,
-    _ARCHIVE,
+    _RAW / "landclim_sources.json",
+    *(_RAW / name for name in sorted(LANDCLIM_ASSET_DATASET_IDS)),
     _PUBLISHED / "paper-correspondence.csv",
     _PUBLISHED / "report.json",
     _PROVENANCE / "paper-correspondence.csv",
     _PROVENANCE / "report.json",
+    _PROVENANCE / "manifest.json",
     _UNCERTAINTY,
     _PREDECESSOR_RECEIPT,
     *(

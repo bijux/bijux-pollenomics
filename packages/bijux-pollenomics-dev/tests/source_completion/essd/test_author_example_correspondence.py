@@ -123,6 +123,31 @@ def test_exact_outputs_and_restored_argv(case: Case) -> None:
     assert sys.argv is original_argv
 
 
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        "data/landclim/raw/landclim_sources.json",
+        "data/landclim/raw/landclim_ii_contributors.xlsx",
+        "docs/report/publication-replay/landclim-published-window-provenance/manifest.json",
+    ],
+)
+def test_changed_public_dependency_after_support_check_refuses_publication(
+    case: Case, relative: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def replace_after_check(
+        repository: Path, _author: Path, _reference: Path, products: Path
+    ) -> None:
+        assert {peer.name for peer in products.iterdir()} == set(subject.OUTPUTS)
+        path = repository / relative
+        path.write_bytes(path.read_bytes() + b"changed after support check")
+
+    monkeypatch.setattr(subject, "verify_support", replace_after_check)
+    with pytest.raises(ValueError, match="inputs changed during publication"):
+        invoke(case)
+    assert not case.output.exists()
+
+
 @pytest.mark.parametrize("peer", subject.OUTPUTS)
 def test_readback_refuses_a_changed_peer(case: Case, peer: str) -> None:
     invoke(case)

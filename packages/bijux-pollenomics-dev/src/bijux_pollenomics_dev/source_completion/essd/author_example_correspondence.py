@@ -34,7 +34,6 @@ RUN = Path("landclim/two-grid-process/run/run001")
 REFERENCE = Path("landclim/author-reference/reference")
 PARITY = Path("docs/report/publication-replay/landclim-method-profile/reference")
 REPOSITORY_INPUTS = (
-    PARITY / "report.json",
     PARITY / "512/run-manifest.json",
     PARITY / "562/run-manifest.json",
     *PUBLIC_INPUTS,

@@ -20,8 +20,8 @@ _REVISION = "484fd110a3a0785c264a26a4d84bcccf12a8439e"
 _MEMBER_PREFIX = "executions/optimizer-diagnostics/first-party-inputs/"
 _SUPPORT = (
     _DEV + "source_completion/essd/replay_support.py",
-    5672,
-    "9a7ddc623246ca8c16bf09b6ae1138647729b11b5c83de0690aefff815b08ebe",
+    5934,
+    "5e2ae6f8b90dc3bb7e8754d39942756db3031632f27b030bd95c21d022065db8",
 )
 
 # Only these two comparison readers have reviewed current counterparts.
@@ -35,8 +35,8 @@ _SOURCE_PAIRS = {
     _DEV + "source_completion/essd/author_example_correspondence.py": (
         5626,
         "71c0f5194559bd2da6bc5fb1a12dd77b4482d34bc3b0f9d4b40adc39190a0099",
-        6702,
-        "578d4bc3f6a8b6e602b7a34cb6ca7129ae9eefb546eba4cd8d15918037bedbc4",
+        6674,
+        "d4bf56a223fee4df09c0a75ef6b21e41a6369551298635e74f06a276a6fda7c0",
     ),
 }
 LANDCLIM_CORRESPONDENCE_SOURCES = frozenset(_SOURCE_PAIRS)
