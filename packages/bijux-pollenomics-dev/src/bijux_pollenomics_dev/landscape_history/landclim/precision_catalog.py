@@ -59,7 +59,7 @@ EVIDENCE_INDEX = {
     "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "source notes and conditional laboratory-evidence witnesses",
     "docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md": "dating-control provenance without assumed independence",
     "docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md": "conditional private numerical comparison without field validation",
-    "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "synthetic pooling comparison and unassessed source windows",
+    "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "private native-aliquot diagnostics, synthetic pooling comparison and unassessed source windows",
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "source ancestry and independent-validation boundary evidence",
     "docs/report/source-relations/neotoma/swedish-repeat-datasets/README.md": "repeat-source identity and comparison evidence",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "conditional counting-protocol evidence",

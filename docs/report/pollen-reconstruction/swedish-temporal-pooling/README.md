@@ -60,15 +60,56 @@ decisions exist. Where decisions exist, use the programmatic source-use boundary
 with its verifier before calculation. Source identity and a clean checkout do
 not establish original acquisition or scientific admission.
 
+## Internal native-aliquot pooling diagnostics
+
+The [retained five-core chronology account](../swedish-native-chronology-contrast/README.md)
+supplies paired named point chronologies and literal Betula and Poaceae
+counts. The diagnostics reconcile each retained aliquot and chronology
+membership against a fresh temporal-pooling source-use assessment. They
+keep the count pool, equal-aliquot average and dominant-aliquot removal
+on the same native core, chronology, window and two-taxon panel. The
+products include a count-weighted effective age and the effective number
+of aliquots, defined as the squared sum of the panel counts divided by
+the sum of their squares. A single contributor exceeding half the panel
+counts is flagged. If largest counts tie, the lowest native sample ID
+defines the removal and all tied IDs remain visible.
+
+An empty panel or removal of the only contributor leaves the associated
+fraction unavailable. The [count balance](../../source-relations/neotoma/swedish-count-balance/README.md)
+retains the unresolved original terrestrial pollen sum and supplementary
+scan conventions. The two-taxon fractions have no terrestrial or cereal
+interpretation. Count-weighted ages retain the named point support and
+give no time-duration weighting. The national window allocation and the
+regional and local model requests have separate requirements.
+
+Use the same source-register, screen and authority inputs as above. Set
+`CHRONOLOGY_SOURCE` to the authorized ten-file packet from the retained
+chronology account. The producer writes `pooled-counts.parquet`,
+`sample-dispositions.parquet`, `dominance.svg` and a manifest. Run the
+same command with `verify` in place of `publish` to reopen the products
+and compare their content with the source. These peers stay private.
+
+```sh
+uv run --frozen --package bijux-pollenomics-dev --extra source-register \
+  python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.temporal_pooling.aliquots.products publish \
+  --repository . --output artifacts/swedish-native-aliquot-pooling \
+  --chronology-source "$CHRONOLOGY_SOURCE" \
+  --raw "$RAW_ROOT" --relational "$NORMALIZED_ROOT" \
+  --register "$REGISTER" --register-sha256 "$REGISTER_SHA256" \
+  --screen "$SCREEN" --policy "$NEOTOMA_POLICY" \
+  --capture-receipt "$PUBLIC_CAPTURE" --capture-sha256 "$PUBLIC_CAPTURE_SHA256" \
+  --responses "$PUBLIC_RESPONSES" --historical-records "$HISTORICAL_RECORDS"
+```
+
 
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
-**Supported claim.** Under the declared synthetic inputs, pooling counts before LOVE and averaging separate results agree for constant composition and differ in the stated changing-composition control.
+**Supported claim.** Under the declared synthetic inputs, pooling counts before LOVE and averaging separate results agree for constant composition and differ in the stated changing-composition control. The internal native-aliquot diagnostic estimates the influence of sample count effort inside the retained two-taxon windows.
 
 **Unsupported claim.** The synthetic example does not establish a real Swedish open-land definition, a qualified chronology, a pooled observation or field validation.
 
-**Actual verification performed.** The private producer records scoped source-use decisions and identities and evaluates the declared synthetic pooling comparison and source-window dispositions.
+**Actual verification performed.** The synthetic producer records scoped source-use decisions and evaluates the declared comparison. The native producer reopens the retained chronology support and checks the matched count and age owners in its purpose-specific source review.
 
 **Remaining input or review.** Approved chronology, compatible pooled counts, denominator, regional input and shared LOVE parameters are not supplied. Resolver: chronology, source and model reviewers. Reopen when: those inputs are qualified for a common target and temporal support.
 
