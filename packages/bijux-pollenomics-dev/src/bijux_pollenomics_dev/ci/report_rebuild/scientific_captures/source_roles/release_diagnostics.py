@@ -28,6 +28,15 @@ _CAPTURE_CONTEXTS = {
     ),
 }
 RELEASE_DIAGNOSTIC_CAPSULES = frozenset(_CAPTURE_CONTEXTS)
+_OPTIMIZER_LEGACY_GOVERNANCE_EPOCH = "484fd110a3a0785c264a26a4d84bcccf12a8439e"
+_OPTIMIZER_LEGACY_GOVERNANCE_SOURCES = frozenset(
+    _ROOT + path
+    for path in (
+        "governance/release_readiness.py",
+        "governance/repository_truth/portfolio.py",
+        "governance/repository_truth/release/extensibility.py",
+    )
+)
 _SOURCE_PAIRS: dict[str, tuple[int, str, int, str]] = {
     _ROOT + "governance/release_readiness.py": (
         13183,
@@ -99,6 +108,11 @@ def validated_release_diagnostic_source(
             "Unlisted release diagnostic source or retained packet"
         )
     capture_sha256, member_prefix, historical_epoch, retained_revision = context
+    if (
+        source_buffer.prefix == OPTIMIZER_RELEASE_DIAGNOSTIC_CAPSULE
+        and name in _OPTIMIZER_LEGACY_GOVERNANCE_SOURCES
+    ):
+        historical_epoch = retained_revision = _OPTIMIZER_LEGACY_GOVERNANCE_EPOCH
     original_count, original_sha, current_count, current_sha = pair
     original_identity = {"bytes": original_count, "sha256": original_sha}
     capsule = source_buffer.descriptor
