@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import ProcessPoolExecutor
 import csv
 from functools import partial
@@ -20,7 +20,9 @@ from statistics import mean
 from types import FunctionType
 from typing import Any
 
+from bijux_pollenomics_dev.source_completion import nordic_direct_pollen
 from bijux_pollenomics_dev.source_completion import nordic_pollen_development as study
+from bijux_pollenomics_dev.source_completion.nordic import prediction_scope
 from bijux_pollenomics_dev.source_completion.nordic.spatial_separation import (
     certificate,
     checked_certificate,
@@ -62,6 +64,17 @@ PINS = {
     + "metrics.py": "f2c3fd6df3c63a12bd43d76b8e903f5c88b1654c3abad45e5ae8ed7e567e8aa2",
     "reports/science/nordic-observed-pollen-selection.md": "978b83ef79304b898de58d559136bfe58b9b0d95eec686ec299f07cf0bb47489",
 }
+# These owners supply declarations to the retained development replay. Its
+# fitted folds and scoring never invoke the current country predictor.
+CURRENT_REPLAY_IMPORT_PINS = {
+    DEV
+    + "nordic_direct_pollen.py": "8f81b54c6e27e73fd5957d5d8352601728ee3da1cc61c8fff66068e1598142fd",
+    DEV
+    + "nordic/prediction_scope.py": "56a71bf1891b7b5577f05abbcf3a53d335ce88727012e0391e5ccbd4008801bf",
+}
+_REPLAY_DECLARATIONS_SHA256 = (
+    "08f156537d45de08357703e3925b9b99a7170b3d4d169eb239efa18965008e62"
+)
 # Fold labels are aligned with the lexicographically ordered, pinned 84-site roster.
 SPATIAL_FOLDS = "012211012012002112112022022012022211112010000100122021201201012101210001010220012200"
 
@@ -72,18 +85,33 @@ ReplayPair = Callable[
 ]
 
 
-def _snapshots(root: Path) -> dict[str, bytes]:
-    data = {name: (root / name).read_bytes() for name in PINS}
-    if any(
-        hashlib.sha256(data[name]).hexdigest() != digest
-        for name, digest in PINS.items()
+def _verify_source_pins(actual: Mapping[str, str]) -> None:
+    live_imports = {name: actual.get(name) for name in CURRENT_REPLAY_IMPORT_PINS}
+    historical_imports = {name: PINS[name] for name in CURRENT_REPLAY_IMPORT_PINS}
+    if (
+        set(actual) != set(PINS)
+        or live_imports not in (historical_imports, CURRENT_REPLAY_IMPORT_PINS)
+        or any(
+            actual.get(name) != digest
+            for name, digest in PINS.items()
+            if name not in CURRENT_REPLAY_IMPORT_PINS
+        )
     ):
         raise ValueError("pinned source or producer changed")
+
+
+def _snapshots(root: Path) -> dict[str, bytes]:
+    data = {name: (root / name).read_bytes() for name in PINS}
+    _verify_source_pins(
+        {name: hashlib.sha256(body).hexdigest() for name, body in data.items()}
+    )
     return data
 
 
 def _check_owners(root: Path) -> None:
     owners: dict[Any, str] = {
+        nordic_direct_pollen: DEV + "nordic_direct_pollen.py",
+        prediction_scope: DEV + "nordic/prediction_scope.py",
         study._train_country: DEV + "nordic_pollen_development.py",
         study._quantile: DEV + "nordic_pollen_development.py",
         runtime.Fold: ANALYSIS + "contracts.py",
@@ -103,6 +131,21 @@ def _check_owners(root: Path) -> None:
         actual = inspect.getsourcefile(function)
         if actual is None or Path(actual).resolve() != (root / relative).resolve():
             raise ValueError("loaded consumer owner is not the selected source")
+    declarations = {
+        name: getattr(study, name) for name in ("BASELINE_METHODS", "COUNTRIES", "TAXA")
+    }
+    if (
+        any(
+            value != getattr(nordic_direct_pollen, name)
+            or value != getattr(prediction_scope, name)
+            for name, value in declarations.items()
+        )
+        or hashlib.sha256(
+            json.dumps(declarations, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        != _REPLAY_DECLARATIONS_SHA256
+    ):
+        raise ValueError("loaded development replay declarations differ")
 
 
 def _index(rows: list[dict[str, Any]]) -> dict[tuple[str, int, str], dict[str, Any]]:
@@ -500,6 +543,10 @@ def _inspect_source(
         "roster_sha256": roster_sha256,
         "fold_labels_in_sorted_site_order": SPATIAL_FOLDS,
         "source_pins": PINS,
+        "live_replay_import_pins": {
+            name: hashlib.sha256(data[name]).hexdigest()
+            for name in CURRENT_REPLAY_IMPORT_PINS
+        },
         "scope": "represented WGS84 centre distances and fixed source groups; endpoint checks are non-atomic",
     }
 

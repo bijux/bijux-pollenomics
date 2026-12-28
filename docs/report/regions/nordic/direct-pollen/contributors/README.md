@@ -23,6 +23,22 @@ with `neotoma:site:26220`. The inverse-distance-squared baseline used all 63.
 These are computational contributors, not ecological influence or an effective
 sample size. The ridge model is not a weighted-mixture claim.
 
+The ridge scale is the median of strictly positive WGS84 distances from the
+held-out target to the eligible donor sites in its age bin. Distinct physical
+sites at the same declared WGS84 point retain separate donor records. Exact
+coordinate coincidence contributes zero distance, including equivalent
+antimeridian and polar coordinates. Nearest-site and inverse-distance-squared
+average all coincident donors when present. Training mean still uses every
+eligible donor. With no positive distance, the common fold cannot supply all
+four methods and the writer records a support refusal. A small positive
+distance between distinct points remains positive without a rounding threshold.
+
+The pinned Denmark, Finland and Norway preparation has 44,994 strictly
+positive target-to-donor distances across 1,543 computed folds. Including or
+excluding coincident distances therefore gives the same scale in each of those
+folds. The 94 existing insufficient-donor refusals are separate from the
+coincidence control.
+
 To reproduce the complete account, select a trusted compiled
 `represented-mixture-checker` and a new output path under `artifacts/`:
 
@@ -80,9 +96,12 @@ python -m bijux_pollenomics_dev.source_completion.nordic.represented_mixture_acc
   --include-removal --target-country DK --target-site neotoma:site:3432 --target-bin 0
 ```
 
-A removal is refused where fewer than two training groups would remain. In the
-replay above, 52 Norwegian removal scenarios have that refusal for each baseline
-method; these are distinct from the 94 source-writer target/bin refusals.
+A removal is refused where fewer than two training groups would remain or no
+strictly positive target-to-donor distance would remain. The account recomputes
+the three baselines only when the remaining groups support the common fold. In
+the replay above, 52 Norwegian removal scenarios have the first refusal for
+each baseline method. These are separate from the 94 source-writer target/bin
+refusals.
 
 ## Observed floating-point roundoff
 

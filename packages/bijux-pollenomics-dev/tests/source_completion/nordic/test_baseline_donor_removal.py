@@ -8,6 +8,9 @@ import pytest
 from bijux_pollenomics_dev.source_completion.nordic.baseline_donor_removal import (
     donor_removal_counterfactuals,
 )
+from bijux_pollenomics_dev.source_completion.nordic.prediction_scope import (
+    NO_POSITIVE_DISTANCE,
+)
 
 
 def captured() -> dict[str, dict[str, Any]]:
@@ -95,6 +98,32 @@ def test_two_group_removals_preserve_source_refusal() -> None:
     assert all(
         row["reason"] == "fewer_than_two_remaining_training_groups" for row in outcomes
     )
+
+
+def test_removing_the_only_remote_donor_refuses_the_joint_fold() -> None:
+    rows = captured()
+    for row in rows.values():
+        for donor in row["baseline_contributors"]["contributors"]:
+            if donor["group_id"] in {"a", "b"}:
+                donor["distance_km"] = 0.0
+    rows["inverse_distance_squared"] = {
+        **deepcopy(rows["nearest_site"]),
+        "method": "inverse_distance_squared",
+    }
+    outcomes = {
+        (row["method"], row["removed_group_id"]): row
+        for row in donor_removal_counterfactuals(rows)
+    }
+    for method in rows:
+        removed_remote = outcomes[(method, "c")]
+        assert removed_remote["selected_before"] is (method == "training_mean")
+        assert removed_remote["status"] == "refused"
+        assert removed_remote["reason"] == NO_POSITIVE_DISTANCE
+        assert "changed" not in removed_remote
+    for method in ("nearest_site", "inverse_distance_squared"):
+        removed_local = outcomes[(method, "a")]
+        assert removed_local["selected_before"] is True
+        assert removed_local["changed"] is True
 
 
 def test_selected_zero_weight_donor_can_have_no_effect() -> None:

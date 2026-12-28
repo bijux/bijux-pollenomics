@@ -1,5 +1,5 @@
 {
-  "candidate_producer_sha256": "fbfbc48435c8d4d52260d31b7267b8514a5bc823014fc3384b126a9252f68f99",
+  "candidate_producer_sha256": "8f81b54c6e27e73fd5957d5d8352601728ee3da1cc61c8fff66068e1598142fd",
   "candidate_reader_sha256": "c2d1566b418b6f7fa8bc24a0103e59ebdffcad453083724a38bcaf33688a22a5",
   "comparison_generator_sha256": "b9909cad5c67ac146db30e6b4dd5f0903cf81e8698197cc1787b6ae49aae7686",
   "comparison_runtime": {
@@ -20,7 +20,7 @@
   ],
   "historical_correspondence_sha256": "6918782578b1ab62808464ca43fae6796bd276d366c23e24e439aed3c8a0bd14",
   "limits": "Comparison of supplied same-runtime outputs; process execution and source authenticity are not independently authenticated. Historical byte matches are listed separately. No independent scientific review, ecological validity or numerical error bound is established.",
-  "prepared_input_manifest_sha256": "44aaa06a1f1109414dc5b680b37b3e9d595a892d87c90d1df431d8412857c547",
+  "prepared_input_manifest_sha256": "6708540ef7569acb510090308b0a9d9a1317974fc63e1631640e4f18f694f357",
   "previous_producer_sha256": "7a814e97338ae4f66d32e5052662b49a77449bc1ea1619a60674e31d6589a1a3",
   "previous_reader_sha256": "be05e7fdaf846dfb1f049964cd72e64975b7e04f7d40858c75d876bcb4adcff4",
   "reader_change": "Only the contributor-coverage section was added.",
