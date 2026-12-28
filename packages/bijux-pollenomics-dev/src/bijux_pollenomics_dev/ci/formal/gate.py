@@ -1861,6 +1861,11 @@ AUDITS = (
         "support-sign-reversal-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/SupportSignEnclosureAudit.lean",
+        "Pollenomics.SupportSignReversal.check_enclosures_sound",
+        "support-sign-enclosure-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/HellingerPanelShareAudit.lean",
         "Pollenomics.HellingerPanel.checkShare_sound",
         "hellinger-panel-share-axioms.txt",

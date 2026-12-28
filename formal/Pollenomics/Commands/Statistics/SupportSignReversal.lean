@@ -4,6 +4,7 @@ open Lean Pollenomics.SupportSignReversal
 
 structure Request where
   rows : List Comparison
+  enclosures : Option (List EnclosedComparison) := none
   deriving FromJson
 
 def main : IO UInt32 := do
@@ -13,7 +14,7 @@ def main : IO UInt32 := do
     fromJson? json
   match decoded with
   | .ok request =>
-    if check request.rows then
+    if check request.rows && (request.enclosures.map checkEnclosures).getD true then
       IO.println "accepted"
       return 0
     else

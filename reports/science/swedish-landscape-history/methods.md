@@ -1272,6 +1272,45 @@ Omit `--csv` for JSON including source and calculation hashes. The reader
 reconciles the published mean, standard-error and quality records before
 calculation.
 
+### Spherical area and sign enclosures
+
+The geometry certificate checks all 650 exact source centres against the
+published archive and the normalized one-degree rectangles. Each whole-cell
+spherical area equals the cosine of centre latitude multiplied by the common
+area factor for a sphere of radius 6,371.0088 km. That factor cancels in each
+normalized mean. Rational bounds on π, sine and cosine enclose both the
+normalized weights and the absolute spherical-model area. Covers retain the
+calculation's existing represented values. These are arithmetic bounds for
+the declared spherical surface and do not quantify land fraction, shoreline
+uncertainty or field accuracy.
+
+The certificate encloses the four means and all available support terms.
+Where both dates use the same latitude weights, common coefficients cancel
+before division. A strict sign reversal requires opposite signs throughout
+the two relevant intervals. There are 41 strict reversals across the 1,150
+comparable metric rows and 50 rows with an empty intersection. The compiled
+checker verifies the signed interval verdicts. The source reader establishes
+the cell ownership and geometric premises, including the distinct 64–67°N
+pairwise and fixed supports.
+
+The translated 58–61°N band has two memberships on the declared closed
+±0.5° shift domain. The six-cell membership occurs at −0.5° alone. The other
+five cells form the membership for every larger shift through +0.5°. The
+certificate records each endpoint and open interval separately.
+
+Use the compiled support-sign checker from the matching formal source and
+record its executable SHA-256. The ordinary support-decomposition command
+issues the certificate and can reopen it against the exact source archive:
+
+```sh
+python -m bijux_pollenomics_dev.landscape_history.landclim.support_decomposition \
+  --repository . --geometry-certificate --checker "$SUPPORT_CHECKER" \
+  --checker-sha256 "$SUPPORT_CHECKER_SHA256" > artifacts/support-geometry.json
+python -m bijux_pollenomics_dev.landscape_history.landclim.support_decomposition \
+  --repository . --verify-geometry artifacts/support-geometry.json \
+  --checker "$SUPPORT_CHECKER" --checker-sha256 "$SUPPORT_CHECKER_SHA256"
+```
+
 ## What high-quality support permits
 
 The public LandClim II release's quality class selects a subset of the eligible

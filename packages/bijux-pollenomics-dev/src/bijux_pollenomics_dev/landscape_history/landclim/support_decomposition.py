@@ -126,14 +126,32 @@ def main() -> None:
     import json
     from pathlib import Path
 
+    from bijux_pollenomics.core.filesystem import read_regular_file
+
     from .inputs import SOURCE_PATHS, load_cells
     from .source_correspondence import PREDECESSOR_RECEIPT, reconcile_published_cells
+    from .support_geometry_certificate import certificate_pins, certified_support
+    from .support_geometry_source import reconcile_published_geometry
     from .turnover import calculation_pins
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True, type=Path)
-    parser.add_argument("--csv", action="store_true", help="write the reader table")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--csv", action="store_true", help="write the reader table")
+    mode.add_argument(
+        "--geometry-certificate", action="store_true", help="write spherical enclosures"
+    )
+    mode.add_argument(
+        "--verify-geometry", type=Path, help="reconcile a saved geometry certificate"
+    )
+    parser.add_argument("--checker", type=Path)
+    parser.add_argument("--checker-sha256")
     args = parser.parse_args()
+    geometry = args.geometry_certificate or args.verify_geometry is not None
+    if geometry and (args.checker is None or args.checker_sha256 is None):
+        parser.error("geometry modes require an exact support-sign checker and SHA-256")
+    if not geometry and (args.checker is not None or args.checker_sha256 is not None):
+        parser.error("checker arguments apply only to geometry modes")
     root = args.repository.resolve()
     paths = (*SOURCE_PATHS, PREDECESSOR_RECEIPT)
     own = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/support_decomposition.py"
@@ -146,11 +164,15 @@ def main() -> None:
 
     source = pins()
     code = calculation_pins(root)
+    geometry_code = certificate_pins(root) if geometry else {}
     digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     if hashlib.sha256((root / own).read_bytes()).hexdigest() != digest:
         raise ValueError("Runtime decomposition source differs from repository")
     cells = load_cells(root)
-    reconcile_published_cells(root, cells)
+    if geometry:
+        reconcile_published_geometry(root, cells)
+    else:
+        reconcile_published_cells(root, cells)
     transitions: list[dict[str, Any]] = [
         {
             "older_bp": WINDOWS[i + 1],
@@ -159,12 +181,47 @@ def main() -> None:
         }
         for i in range(len(WINDOWS) - 1)
     ]
+    certificate = (
+        certified_support(
+            cells, transitions, checker=args.checker, checker_sha256=args.checker_sha256
+        )
+        if geometry
+        else None
+    )
     if (
         source != pins()
         or code != calculation_pins(root)
+        or (geometry and geometry_code != certificate_pins(root))
         or hashlib.sha256((root / own).read_bytes()).hexdigest() != digest
     ):
         raise ValueError("Source bytes changed during execution")
+    if certificate is not None:
+        document = (
+            json.dumps(
+                {
+                    **certificate,
+                    "source": "10.1594/PANGAEA.937075",
+                    "source_sha256": source,
+                    "calculation_sha256": {**code, **geometry_code, own: digest},
+                },
+                indent=2,
+                allow_nan=False,
+                sort_keys=True,
+            )
+            + "\n"
+        )
+        if args.verify_geometry is None:
+            print(document, end="")
+        elif (
+            read_regular_file(args.verify_geometry, max_bytes=16 * 1024**2)
+            != document.encode()
+        ):
+            raise ValueError(
+                "Retained geometry certificate differs from the exact source replay"
+            )
+        else:
+            print(hashlib.sha256(document.encode()).hexdigest())
+        return
     if args.csv:
         import csv
         import sys
