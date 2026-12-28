@@ -277,6 +277,33 @@ def test_changed_response_or_duplicate_receipt_refuses(
         assess((policy, response, json.dumps(document).encode(), manifest))
 
 
+def test_generic_allow_cannot_authorize_unbound_metadata_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = fixture(monkeypatch)
+    source = SourceIdentity(
+        "neotoma:dataset:11", sha256(data[2]).hexdigest(), sha256(data[1]).hexdigest()
+    )
+    broad = DecisionRecord(
+        "broad",
+        UseRequest(source, "metadata", "analysis", scopes.METADATA_PURPOSE),
+        "allow",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "controlled-evidence",
+    )
+
+    def forbidden(*_: Any) -> dict[str, Any]:
+        raise AssertionError("unbound metadata was projected")
+
+    monkeypatch.setattr(scopes, "_source_fields", forbidden)
+    result = assess(data, records=(broad,))
+    assert result.metadata_status == "refused"
+    assert result.metadata is None
+    assert result.country_status == "permitted_for_private_derivation"
+
+
 def test_country_projection_distinguishes_permission_from_geometry(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

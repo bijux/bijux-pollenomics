@@ -37,6 +37,7 @@ class CountryBoundary:
     def __init__(
         self, root: Path, authority: _BoundaryAuthority, *, _token: object
     ) -> None:
+        """Keep only a boundary loaded through the validated capture owner."""
         if _token is not _TOKEN:
             raise ValueError(
                 "Boundary context must come from validated source evidence"

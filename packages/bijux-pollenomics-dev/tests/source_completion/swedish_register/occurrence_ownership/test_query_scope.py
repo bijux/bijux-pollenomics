@@ -109,6 +109,40 @@ def test_explicit_denial_refuses_before_loading_query(
         )
 
 
+def test_generic_allow_does_not_authorize_query_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    policy, query, manifest = fixture(monkeypatch)
+    source = SourceIdentity(
+        "neotoma:query:sweden-pollen:gpid:5392",
+        sha256(manifest).hexdigest(),
+        sha256(query).hexdigest(),
+    )
+    broad = DecisionRecord(
+        "broad",
+        UseRequest(source, "metadata", "analysis", query_scope.QUERY_PURPOSE),
+        "allow",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "controlled-evidence",
+    )
+
+    def forbidden() -> bytes:
+        raise AssertionError("query was opened under an unbound authority")
+
+    with pytest.raises(SourceUseRefusal, match="field scope"):
+        query_scope.assess_query_membership(
+            policy=policy,
+            source_manifest=manifest,
+            trusted_manifest_sha256=sha256(manifest).hexdigest(),
+            trusted_query_sha256=sha256(query).hexdigest(),
+            load_query=forbidden,
+            reviewer_records=(broad,),
+            verify_reviewer=lambda _: True,
+        )
+
+
 def test_foreign_query_source_or_changed_bytes_refuses(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

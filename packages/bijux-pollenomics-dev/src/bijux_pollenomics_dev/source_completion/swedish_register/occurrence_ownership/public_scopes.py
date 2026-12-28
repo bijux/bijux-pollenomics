@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
 from hashlib import sha256
 import re
 from typing import Any
@@ -33,6 +32,7 @@ from ...swedish_source_use.neotoma_public import (
     _dataset_response_with_site,
 )
 from .country_boundary import CountryBoundary
+from .policy_time import require_reviewed_policy_time
 from .source_frame import declare_source_frame
 
 METADATA_PURPOSE = "swedish-source-occurrence-metadata-review"
@@ -197,12 +197,7 @@ def assess_public_scopes(
         or re.fullmatch(r"[0-9a-f]{64}", entry["response_sha256"]) is None
     ):
         raise ValueError("Public response capture identity differs")
-    try:
-        stamp = datetime.fromisoformat(entry["retrieved_utc"].replace("Z", "+00:00"))
-        if stamp.utcoffset() is None:
-            raise ValueError("Capture time lacks an offset")
-    except (AttributeError, KeyError, TypeError, ValueError) as error:
-        raise ValueError("Public capture time is invalid") from error
+    require_reviewed_policy_time(entry.get("retrieved_utc"))
     public = load_public_response(dataset_id)
     if (
         not isinstance(public, bytes)
@@ -256,6 +251,21 @@ def assess_public_scopes(
         ]
         if data_class == "coordinates":
             requirements.append(("coordinates", "coordinate"))
+        requested_series = {
+            UseRequest(source, kind, use, purpose).series for kind, use in requirements
+        }
+        if any(
+            record.state == "allow"
+            and record.request.series in requested_series
+            and any(
+                dict(record.conditions).get(key) != value
+                for key, value in context.items()
+            )
+            for record in reviewer_records
+        ):
+            raise SourceUseRefusal(
+                "Authority does not bind the exact field and output scope"
+            )
         conditions = tuple(sorted(context.items()))
         grants = tuple(
             PublishedLicenseGrant(
@@ -271,7 +281,7 @@ def assess_public_scopes(
         )
         plan = MaterializationPlan((source,), (data_class,), purpose)
         extras = tuple(requirements[2:])
-        return materialize_internal(
+        result = materialize_internal(
             plan,
             tuple(reviewer_records),
             context=context,
@@ -282,6 +292,17 @@ def assess_public_scopes(
             load_source=lambda _: public,
             compute=compute,
         )
+        if any(
+            any(
+                dict(authority.conditions).get(key) != value
+                for key, value in context.items()
+            )
+            for authority in result.authorities
+        ):
+            raise SourceUseRefusal(
+                "Authority does not bind the exact field and output scope"
+            )
+        return result
 
     try:
 

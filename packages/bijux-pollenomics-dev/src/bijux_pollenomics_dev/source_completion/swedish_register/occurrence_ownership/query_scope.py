@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime
 from hashlib import sha256
 import re
 from typing import Any
@@ -18,6 +17,7 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 from bijux_pollenomics.evidence.source_use.materialization import (
     InternalResult,
     MaterializationPlan,
+    SourceUseRefusal,
     materialize_internal,
 )
 from bijux_pollenomics.evidence.source_use.published_license import (
@@ -26,6 +26,7 @@ from bijux_pollenomics.evidence.source_use.published_license import (
 
 from ...swedish_source_use.neotoma_json import decode_neotoma_source, native_json_text
 from ...swedish_source_use.neotoma_public import _POLICY_SHA256, _POLICY_URL
+from .policy_time import require_reviewed_policy_time
 
 QUERY_PURPOSE = "swedish-source-occurrence-query-membership"
 QUERY_URL = "https://api.neotomadb.org/v2.0/data/datasets?gpid=5392&datasettype=pollen&limit=500"
@@ -77,14 +78,7 @@ def assess_query_membership(
         or matches[0]["bytes"] <= 0
     ):
         raise ValueError("Query source capture or edition differs")
-    try:
-        captured_at = datetime.fromisoformat(
-            manifest["captured_at_utc"].replace("Z", "+00:00")
-        )
-        if captured_at.utcoffset() is None:
-            raise ValueError("Query capture time lacks an offset")
-    except (AttributeError, KeyError, TypeError, ValueError) as error:
-        raise ValueError("Query capture time is invalid") from error
+    require_reviewed_policy_time(manifest.get("captured_at_utc"))
     source = SourceIdentity(
         "neotoma:query:sweden-pollen:gpid:5392",
         trusted_manifest_sha256,
@@ -104,6 +98,19 @@ def assess_query_membership(
         ("metadata", "derivative"),
         ("exports", "internal"),
     )
+    requested_series = {
+        UseRequest(source, kind, use, QUERY_PURPOSE).series
+        for kind, use in requirements
+    }
+    if any(
+        record.state == "allow"
+        and record.request.series in requested_series
+        and any(
+            dict(record.conditions).get(key) != value for key, value in context.items()
+        )
+        for record in reviewer_records
+    ):
+        raise SourceUseRefusal("Authority does not bind the exact query field scope")
     grants = tuple(
         PublishedLicenseGrant(
             f"neotoma-query:{kind}:{use}:{QUERY_PURPOSE}",
