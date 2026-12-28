@@ -81,6 +81,13 @@ def _support(value: CountSupport) -> None:
         raise ValidationError("Joint count support window/source identity is invalid")
 
 
+def _bind_dataset_parent(
+    parents: dict[int, int], dataset_id: int, collection_unit_id: int
+) -> None:
+    if parents.setdefault(dataset_id, collection_unit_id) != collection_unit_id:
+        raise ValidationError("Native dataset has conflicting collection units")
+
+
 def _covariance(value: np.ndarray, size: int) -> np.ndarray:
     _reject_masked_values(value, "ppe_covariance")
     raw = np.asarray(value)
@@ -115,8 +122,9 @@ def joint_fixed_site_covariance(
     across geometry alternatives. Same-unit distinct windows are independent
     only under the explicit fixed-point/disjoint-window working assumption.
     Different native units are independent only under their separate declared
-    counting assumption. Neither assumption establishes environmental or
-    temporal independence. Overlapping or alternate-chronology same-unit
+    counting assumption. Each dataset must bind one collection unit within
+    the request. Neither assumption establishes environmental or temporal
+    independence. Overlapping or alternate-chronology same-unit
     observations refuse because their cross-count covariance is unresolved.
     Counts and PPE have zero cross-covariance under an explicit conditional
     working independence assumption; that relationship is not observed.
@@ -161,10 +169,14 @@ def joint_fixed_site_covariance(
     cp = _covariance(ppe_covariance, len(parameter_ids))
     index = {key: column for column, key in enumerate(parameter_ids)}
     groups: dict[CountSupport, list[int]] = {}
+    parents: dict[int, int] = {}
     prepared = []
     offsets = [0]
     for number, item in enumerate(results):
         _support(item.support)
+        _bind_dataset_parent(
+            parents, item.support.dataset_id, item.support.collection_unit_id
+        )
         if (
             not isinstance(item.parameter_ids, (tuple, list))
             or len(item.parameter_ids) < 2

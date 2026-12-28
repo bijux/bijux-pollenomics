@@ -18,7 +18,10 @@ from bijux_pollenomics_lra.reconstruction.covariance_precision import (
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
     ppe_jacobian as checked_ppe_jacobian,
 )
-from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import _covariance
+from bijux_pollenomics_lra.reconstruction.joint_fixed_site_covariance import (
+    _bind_dataset_parent,
+    _covariance,
+)
 
 PROFILE = "reveals-joint-aliquot-delta-covariance"
 
@@ -93,6 +96,7 @@ def joint_aliquot_covariance(
     policy in ``reconstruction.covariance_precision``, including separate
     input-asymmetry allowance and a midpoint-only PSD diagnostic. Near-zero
     cancellation does not establish the sign or exact source fidelity.
+    Each dataset must bind one collection unit within the request.
     No chronology probability, site bootstrap or interval calibration is fitted.
     """
     if (
@@ -129,6 +133,7 @@ def joint_aliquot_covariance(
     cp = _covariance(ppe_covariance, size)
     observed: dict[str, int] = {}
     native: set[tuple[int, int]] = set()
+    parents: dict[int, int] = {}
     counts = []
     covariances = []
     for i, row in enumerate(observations):
@@ -145,6 +150,7 @@ def joint_aliquot_covariance(
             or tuple(row.parameter_ids) != parameter_ids
         ):
             raise ValidationError("Joint aliquot observation identity/axis differs")
+        _bind_dataset_parent(parents, row.dataset_id, row.collection_unit_id)
         if not isinstance(row.counts, np.ndarray):
             raise ValidationError(
                 "Joint aliquot counts require an explicit numeric array"
