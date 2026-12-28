@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2385](https://github.com/bijux/bijux-pollenomics/pull/2385) — release-readiness evidence
+
+- Address [#1871](https://github.com/bijux/bijux-pollenomics/issues/1871) with typed evidence checks, a fixed editorial rubric and distinct species smoke-test and publication statuses.
+- Preserve the standing publication hold, report the existing extraction, SEAD and Nordic map refusals, and maintain the historical atlas and optimizer source identities.
+
 ### [#2381](https://github.com/bijux/bijux-pollenomics/pull/2381) — Swedish source occurrence ownership
 
 - Address [#2182](https://github.com/bijux/bijux-pollenomics/issues/2182) by checking native site, collection-unit, dataset and sample ownership before register publication.
