@@ -8,22 +8,47 @@ import importlib.util
 import json
 from pathlib import Path
 import runpy
+import secrets
 import shutil
 import stat
 import sys
 from typing import Any
 
+from bijux_pollenomics.core.owned_tree import publish_new_output_tree
+
 SOURCE = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_pollen_transfer.py"
 )
-CURRENT_SOURCE_SHA = "3d74eb864b08304a7a5d0cdcb59a2049260e504459b4982d32f8c1e8c89fb166"
+CURRENT_SOURCE_SHA = "480b87a729fa5c0d5438e0d839fe1a6730c746a04084d0382d91444ea1a0ff9e"
+CURRENT_COMPANION_SHA256 = {
+    "nordic/transfer_decisions.py": "d805467a219a3d198fe0981380d89638abf863bc289d95173211e63057af38c6",
+    "nordic/transfer_folds.py": "4f6ac59f6907c113626137bbfef6b952a1974284c4319b036a70c0c0770be78f",
+    "nordic/transfer_inputs.py": "d3292594b1b9a79816bc6f1532293ed7551ffb1d8f549e63fbde08266b162a0b",
+    "nordic_direct_pollen.py": "eeab9d11563bf689060ae9f3d2668c0b2b2befa43da34b76f1b3ee4a1ba59891",
+    "nordic_pollen_development.py": "b6eea0761a3fec377886c58c3813df9840b9cfbfd1a7d2d093f72461e1de9235",
+}
 HISTORICAL_SOURCE_SHA = (
     "6c39a1e50f385c540e27ba3eebcae064041a01c77d21f3d75faa0c8b02f55cb6"
 )
 DEVELOPMENT_PACKET = Path("data/neotoma/pollen-development")
 TRANSFER_PACKET = Path("data/neotoma/selected-pollen-transfer")
+RETAINED_SOURCE = TRANSFER_PACKET / "source/nordic_pollen_transfer.py.txt"
+PUBLISHED = Path("docs/report/regions/nordic/selected-pollen-transfer")
+PUBLISHED_REPLAY_SOURCE_SHA = (
+    "3d74eb864b08304a7a5d0cdcb59a2049260e504459b4982d32f8c1e8c89fb166"
+)
+PUBLISHED_FREEZE_SHA = (
+    "f345d4be0da805bf605326103a26cb1fd73481409d4f7836913a13f854237eea"
+)
+PUBLISHED_REPORT_SHA = (
+    "dfef25d4e6d491dab6060e8a42a4772ffe27241559d25c8adee20d9afa4b7488"
+)
 DIRECT = Path("docs/report/regions/nordic/direct-pollen")
 DEVELOPMENT = Path("docs/report/regions/nordic/pollen-development/report.json")
+TRIALS = DEVELOPMENT.with_name("trial-scores.csv.gz")
+HISTORICAL_TRIALS_SHA = (
+    "377a467844c34ea6f6ceab6f9d786f750621ae69a9e3deb0a7dfe51c5da2db1c"
+)
 RELATIONAL = Path("data/neotoma/relational")
 COUNTRIES = ("DK", "FI", "NO")
 HISTORICAL_PREPARED = {
@@ -124,11 +149,12 @@ def _packet(repository: Path) -> tuple[Path, Path, dict[str, Any], dict[str, Any
         "custody.json",
         "historical-freeze.json",
         "historical-report.json",
+        RETAINED_SOURCE.relative_to(TRANSFER_PACKET).as_posix(),
         *(f"metadata-{country}.json" for country in COUNTRIES),
     }
     for root, names, expected_dirs in (
         (development, expected_dev, {"prepared", "prepared/inputs"}),
-        (transfer, expected_transfer, set()),
+        (transfer, expected_transfer, {"source"}),
     ):
         files = {
             path.relative_to(root).as_posix()
@@ -186,6 +212,7 @@ def _packet(repository: Path) -> tuple[Path, Path, dict[str, Any], dict[str, Any
         _sha(development / "publication-manifest.json") != HISTORICAL_MANIFEST_SHA
         or _sha(transfer / "historical-freeze.json") != HISTORICAL_FREEZE_SHA
         or _sha(transfer / "historical-report.json") != HISTORICAL_REPORT_SHA
+        or _sha(repository / RETAINED_SOURCE) != HISTORICAL_SOURCE_SHA
     ):
         raise ValueError("historical publication/result receipt differs")
     if dev_custody.get("files_sha256") != {
@@ -251,6 +278,21 @@ def _source_module(repository: Path) -> str:
     spec = importlib.util.find_spec(module)
     if spec is None or spec.origin is None or Path(spec.origin).resolve() != source:
         raise ValueError("current selected-transfer module origin differs")
+    for relative, expected in CURRENT_COMPANION_SHA256.items():
+        companion = _regular(source.parent / relative, repository)
+        companion_module = (
+            module.rpartition(".")[0]
+            + "."
+            + relative.removesuffix(".py").replace("/", ".")
+        )
+        companion_spec = importlib.util.find_spec(companion_module)
+        if (
+            _sha(companion) != expected
+            or companion_spec is None
+            or companion_spec.origin is None
+            or Path(companion_spec.origin).resolve() != companion
+        ):
+            raise ValueError(f"Current transfer companion source differs: {relative}")
     return module
 
 
@@ -261,6 +303,22 @@ def _invoke(module: str, source: Path, args: list[str]) -> None:
         runpy.run_module(module, run_name="__main__")
     finally:
         sys.argv = original
+
+
+def _retained_predict(
+    repository: Path, data_root: Path, inputs: Path, output: Path
+) -> None:
+    source = _regular(repository / RETAINED_SOURCE, repository)
+    body = source.read_bytes()
+    if hashlib.sha256(body).hexdigest() != HISTORICAL_SOURCE_SHA:
+        raise ValueError("Retained transfer predictor source differs")
+    namespace: dict[str, Any] = {
+        "__file__": str(source),
+        "__package__": "bijux_pollenomics_dev.source_completion",
+        "__name__": "bijux_pollenomics_dev.source_completion.retained_transfer_predictor",
+    }
+    exec(compile(body, str(source), "exec"), namespace)
+    namespace["predict"](data_root, inputs, output)
 
 
 def _copy_file(
@@ -325,7 +383,11 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     stage_id = hashlib.sha256(
         output.relative_to(artifacts).as_posix().encode()
     ).hexdigest()
-    stage = artifacts / "jobs/retained-pollen-transfer/historical-inputs" / stage_id
+    stage = (
+        artifacts
+        / "jobs/retained-pollen-transfer/historical-inputs"
+        / f"{stage_id}-{secrets.token_hex(8)}"
+    )
     if stage.exists() or stage.is_symlink() or stage.resolve() != stage:
         raise ValueError("retained transfer stage must be absent")
     stage.mkdir(parents=True, exist_ok=False)
@@ -336,6 +398,17 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         data_root / DIRECT / "manifest.json",
         repository,
         HISTORICAL_MANIFEST_SHA,
+    )
+    for country in COUNTRIES:
+        name = f"predictions-{country}.json"
+        _copy_file(
+            repository / DIRECT / name,
+            data_root / DIRECT / name,
+            repository,
+            published["prediction_sha256"][country],
+        )
+    _copy_file(
+        repository / TRIALS, data_root / TRIALS, repository, HISTORICAL_TRIALS_SHA
     )
     for name in ("cohort.csv", "scores.csv"):
         _copy_file(
@@ -386,21 +459,60 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         "freeze.json",
         *(f"predictions-{country}.json" for country in COUNTRIES),
     }
-    if {path.name for path in frozen.iterdir()} != expected_frozen:
+    same_runtime = stage / "retained-predictor-current-runtime"
+    _retained_predict(repository, data_root, inputs, same_runtime)
+    if any(
+        {path.name for path in root.iterdir()} != expected_frozen
+        for root in (frozen, same_runtime)
+    ):
         raise ValueError("selected-transfer frozen output population differs")
     freeze = json.loads(_regular(frozen / "freeze.json", repository).read_bytes())
-    expected_freeze = {**old_freeze, "producer_sha256": CURRENT_SOURCE_SHA}
-    if freeze != expected_freeze or freeze["producer_sha256"] == HISTORICAL_SOURCE_SHA:
-        raise ValueError("current freeze differs beyond producer identity")
+    reference_freeze = json.loads(
+        _regular(same_runtime / "freeze.json", repository).read_bytes()
+    )
+    if (
+        freeze != {**reference_freeze, "producer_sha256": CURRENT_SOURCE_SHA}
+        or reference_freeze["producer_sha256"] != HISTORICAL_SOURCE_SHA
+        or {
+            key: value
+            for key, value in reference_freeze.items()
+            if key != "prediction_sha256"
+        }
+        != {
+            key: value
+            for key, value in old_freeze.items()
+            if key != "prediction_sha256"
+        }
+    ):
+        raise ValueError(
+            "current freeze differs from the same-runtime retained producer"
+        )
     for country in COUNTRIES:
+        name = f"predictions-{country}.json"
         if (
-            _sha(_regular(frozen / f"predictions-{country}.json", repository))
-            != old_freeze["prediction_sha256"][country]
+            _sha(_regular(frozen / name, repository))
+            != _sha(_regular(same_runtime / name, repository))
+            or _sha(frozen / name) != freeze["prediction_sha256"][country]
         ):
             raise ValueError(
-                "selected-transfer prediction differs from historical receipt"
+                "current predictions differ from the same-runtime retained producer"
             )
-    freeze_sha = _sha(frozen / "freeze.json")
+
+    archive = stage / "archived-forecasts"
+    _copy_file(
+        transfer / "historical-freeze.json",
+        archive / "freeze.json",
+        repository,
+        HISTORICAL_FREEZE_SHA,
+    )
+    for country in COUNTRIES:
+        name = f"predictions-{country}.json"
+        _copy_file(
+            repository / PUBLISHED / name,
+            archive / name,
+            repository,
+            old_freeze["prediction_sha256"][country],
+        )
     _invoke(
         module,
         repository / SOURCE,
@@ -411,9 +523,9 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
             "--inputs",
             str(inputs),
             "--frozen",
-            str(frozen),
+            str(archive),
             "--freeze-sha256",
-            freeze_sha,
+            HISTORICAL_FREEZE_SHA,
             "--output",
             str(scored),
         ],
@@ -425,36 +537,86 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         != old_report["paired_scores_sha256"]
     ):
         raise ValueError("selected-transfer paired score bytes differ")
-    report = json.loads(_regular(scored / "report.json", repository).read_bytes())
-    if report != {**old_report, "freeze_sha256": freeze_sha}:
+    if _sha(_regular(scored / "report.json", repository)) != HISTORICAL_REPORT_SHA:
+        raise ValueError("selected-transfer archived score report differs")
+
+    published_freeze_path = _regular(repository / PUBLISHED / "freeze.json", repository)
+    published_freeze = published_freeze_path.read_bytes()
+    published_freeze_sha = hashlib.sha256(published_freeze).hexdigest()
+    published_report_path = _regular(repository / PUBLISHED / "report.json", repository)
+    published_report = published_report_path.read_bytes()
+    published_report_sha = hashlib.sha256(published_report).hexdigest()
+    if json.loads(published_freeze) != {
+        **old_freeze,
+        "producer_sha256": PUBLISHED_REPLAY_SOURCE_SHA,
+    } or json.loads(published_report) != {
+        **old_report,
+        "freeze_sha256": published_freeze_sha,
+    }:
         raise ValueError(
-            "selected-transfer score report differs beyond freeze identity"
+            "published transfer differs from its recorded historical reproduction"
         )
-    output.mkdir(parents=True, exist_ok=False)
-    for name in expected_frozen:
-        _copy_file(frozen / name, output / name, repository)
-    for name in ("paired-scores.csv", "report.json"):
-        _copy_file(scored / name, output / name, repository)
-    if {path.name for path in output.iterdir()} != OUTPUTS:
-        raise ValueError("selected-transfer final output population differs")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    publication = output.parent / f".{output.name}.pending-{secrets.token_hex(8)}"
+    publication.mkdir(exist_ok=False)
+    try:
+        _copy_file(
+            published_freeze_path,
+            publication / "freeze.json",
+            repository,
+            published_freeze_sha,
+        )
+        _copy_file(
+            published_report_path,
+            publication / "report.json",
+            repository,
+            published_report_sha,
+        )
+        for country in COUNTRIES:
+            name = f"predictions-{country}.json"
+            _copy_file(
+                archive / name,
+                publication / name,
+                repository,
+                old_freeze["prediction_sha256"][country],
+            )
+        _copy_file(
+            scored / "paired-scores.csv",
+            publication / "paired-scores.csv",
+            repository,
+            old_report["paired_scores_sha256"],
+        )
+        if {path.name for path in publication.iterdir()} != OUTPUTS:
+            raise ValueError("selected-transfer final output population differs")
+        publish_new_output_tree(
+            final_output_root=output, staging_output_root=publication
+        )
+    finally:
+        if publication.is_dir():
+            shutil.rmtree(publication)
     result: dict[str, Any] = {
-        "schema_version": "nordic-selected-transfer-current-source-replay.v1",
+        "schema_version": "nordic-selected-transfer-source-correspondence.v1",
+        "current_companion_source_sha256": CURRENT_COMPANION_SHA256,
         "retained_stage_path": stage.relative_to(repository).as_posix(),
         "current_module": module,
         "historical_freeze_sha256": HISTORICAL_FREEZE_SHA,
-        "current_freeze_sha256": freeze_sha,
+        "current_freeze_sha256": _sha(frozen / "freeze.json"),
+        "same_runtime_retained_freeze_sha256": _sha(same_runtime / "freeze.json"),
+        "same_runtime_prediction_sha256": freeze["prediction_sha256"],
+        "current_producer_sha256": CURRENT_SOURCE_SHA,
+        "published_freeze_sha256": published_freeze_sha,
+        "published_report_sha256": published_report_sha,
         "historical_report_sha256": HISTORICAL_REPORT_SHA,
-        "current_report_sha256": _sha(output / "report.json"),
         "unchanged_numeric_output_sha256": {
             name: _sha(output / name)
             for name in sorted(OUTPUTS - {"freeze.json", "report.json"})
         },
         "relational_source_files": {str(path): digest for path, digest in relational},
-        "metadata_differences": [
-            "freeze.json:producer_sha256",
-            "report.json:freeze_sha256",
-        ],
-        "scope": "current original producer on retained historical preparation and publication; development evidence only",
+        "scope": (
+            "Same-runtime prediction bytes agree on the retained inputs. The exact archived forecast "
+            "and score ledger are validated separately from the refit. Development evidence only."
+        ),
     }
     print(json.dumps(result, sort_keys=True), flush=True)
     return result

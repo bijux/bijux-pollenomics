@@ -5,9 +5,12 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import csv
+from io import StringIO
 import json
+import os
 from pathlib import Path
 from statistics import mean
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.baselines import (
@@ -15,17 +18,37 @@ from bijux_pollenomics.analysis.lra_validation.baselines import (
 )
 from bijux_pollenomics.analysis.lra_validation.contracts import Fold
 from bijux_pollenomics.analysis.lra_validation.metrics import (
+    HellingerArithmeticProfile,
     hellinger_distance,
     score_pollen,
 )
 from bijux_pollenomics.analysis.lra_validation.spatial import (
-    SiteCoordinate,
     SpatialConfig,
     fit_spatial_model,
     half_count_composition,
 )
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
 
+from bijux_pollenomics.core.owned_tree import publish_new_output_tree
+
+from .nordic.nordic_selected_transfer_replay import (
+    HISTORICAL_FREEZE_SHA,
+    HISTORICAL_MANIFEST_SHA,
+    HISTORICAL_SOURCE_SHA,
+)
+from .nordic.prediction_scope import METHODS
+from .nordic.transfer_decisions import select_candidates
+from .nordic.transfer_folds import verify_fold, verify_outcomes
+from .nordic.transfer_inputs import (
+    DIRECT,
+    REFUSAL,
+    TransferInputs,
+    admit_inputs,
+    coordinate,
+    digest,
+    document,
+    read_pinned,
+)
 from .nordic_direct_pollen import (
     COUNTRIES,
     TAXA,
@@ -34,8 +57,6 @@ from .nordic_direct_pollen import (
 )
 from .nordic_pollen_development import _quantile
 
-DIRECT = Path("docs/report/regions/nordic/direct-pollen")
-DEVELOPMENT = Path("docs/report/regions/nordic/pollen-development/report.json")
 SCORE_FIELDS = (
     "country",
     "target_site_id",
@@ -63,38 +84,37 @@ def _site_macro(rows_by_site: dict[str, list[dict[str, Any]]], field: str) -> fl
     )
 
 
-def _coordinate(profile: dict[str, Any]) -> SiteCoordinate:
-    return SiteCoordinate(
-        latitude=float(profile["coordinate"]["latitude"]),
-        longitude=float(profile["coordinate"]["longitude"]),
+def _encoded(value: object) -> bytes:
+    return (
+        json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    ).encode()
+
+
+def _destination(output: Path) -> Path:
+    destination = output.parent.resolve() / output.name
+    if os.path.lexists(destination):
+        raise ValueError("Nordic transfer output must be absent before publication")
+    return destination
+
+
+def _publish(output: Path, members: dict[str, bytes]) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent, prefix=f".{output.name}.") as staging:
+        candidate = Path(staging) / "result"
+        candidate.mkdir()
+        for name, contents in members.items():
+            (candidate / name).write_bytes(contents)
+        publish_new_output_tree(final_output_root=output, staging_output_root=candidate)
+
+
+def _selection(
+    repository: Path, sources: TransferInputs
+) -> tuple[dict[str, dict[str, Any]], str]:
+    return select_candidates(
+        repository,
+        sources.development_pins(),
+        {country: prepared.training for country, prepared in sources.countries.items()},
     )
-
-
-def _write_json(path: Path, value: object) -> None:
-    path.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-
-
-def _selection(repository: Path) -> tuple[dict[str, dict[str, Any]], str]:
-    path = repository / DEVELOPMENT
-    report = json.loads(path.read_text(encoding="utf-8"))
-    if report["schema_version"] != "nordic-observed-pollen-development.v1":
-        raise ValueError("Nordic development result version changed")
-    selected: dict[str, dict[str, Any]] = {}
-    for country in report["countries"]:
-        code = country["outer_country"]
-        chosen = [
-            candidate
-            for candidate in report["candidates"]
-            if candidate["id"] == country["selected_candidate"]
-        ]
-        if code not in COUNTRIES or len(chosen) != 1:
-            raise ValueError("Nordic development selection changed")
-        selected[code] = chosen[0]
-    if set(selected) != set(COUNTRIES):
-        raise ValueError("Nordic development countries changed")
-    return selected, _sha(path)
 
 
 def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
@@ -102,45 +122,16 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
     repository, inputs, output = (
         repository.resolve(),
         inputs.resolve(),
-        output.resolve(),
+        _destination(output),
     )
-    if output.exists():
-        raise ValueError("Selected-prediction output must be absent before freeze")
-    input_path = inputs / "input-manifest.json"
-    published = json.loads((repository / DIRECT / "manifest.json").read_text())
-    if json.loads(input_path.read_text()) != published["input_identity"]:
-        raise ValueError("Nordic prepared source identity changed")
-    selected, development_hash = _selection(repository)
-    output.mkdir(parents=True)
+    sources = admit_inputs(repository, inputs, COUNTRIES)
+    selected, development_hash = _selection(repository, sources)
     prediction_hashes: dict[str, str] = {}
     prepared_hashes: dict[str, dict[str, str]] = {}
     counts_by_country: dict[str, dict[str, int]] = {}
-    with (repository / DIRECT / "cohort.csv").open(
-        newline="", encoding="utf-8"
-    ) as stream:
-        cohort = list(csv.DictReader(stream))
-    if _sha(repository / DIRECT / "cohort.csv") != published["cohort_sha256"]:
-        raise ValueError("Published Nordic site cohort changed")
-    for country in COUNTRIES:
-        training_path = inputs / "inputs" / f"training-{country}.json"
-        metadata_path = inputs / "inputs" / f"metadata-{country}.json"
-        training = json.loads(training_path.read_text(encoding="utf-8"))
-        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-        if any(profile["country"] == country for profile in training.values()):
-            raise ValueError("Outer target country leaked into training profiles")
-        cohort_sites = {
-            row["site_id"]: row for row in cohort if row["country"] == country
-        }
-        target_sites = {site["site_id"]: site for site in metadata["sites"]}
-        if set(cohort_sites) != set(target_sites):
-            raise ValueError("Prepared target site identities changed")
-        for site_id, site in target_sites.items():
-            row = cohort_sites[site_id]
-            if (
-                len(site["candidate_sample_ids"]) != int(row["candidate_samples"])
-                or ";".join(site["candidate_bin_ids"]) != row["candidate_age_bins"]
-            ):
-                raise ValueError("Prepared target site denominator changed")
+    members: dict[str, bytes] = {}
+    for country, prepared in sources.countries.items():
+        target_sites = prepared.targets
         candidate = selected[country]
         rows: list[dict[str, Any]] = []
         refusals: list[dict[str, Any]] = []
@@ -158,18 +149,13 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
                 for site in target_sites.values()
                 if bin_id in site["candidate_bin_ids"]
             ]
-            available = [
-                profile
-                for profile in training.values()
-                if bin_id in profile["bins"]
-                and profile["bins"][bin_id]["closed_nisp"] > 0
-            ]
+            available = prepared.available(bin_id)
             if len(available) < 2:
                 refusals.extend(
                     {
                         "target_site_id": target["site_id"],
                         "bin_id": int(bin_id),
-                        "reason": "fewer_than_two_training_site_groups_with_positive_closed_counts",
+                        "reason": REFUSAL,
                     }
                     for target in targets
                 )
@@ -184,7 +170,8 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
             )
             graph = dict.fromkeys(fold.train_record_ids, ())
             coordinates = {
-                profile["group_id"]: _coordinate(profile) for profile in available
+                profile["group_id"]: coordinate(profile["coordinate"])
+                for profile in available
             }
             compositions = {
                 profile["group_id"]: {
@@ -224,7 +211,7 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
                     predictor_group_ids=train_groups,
                 )
             for target in targets:
-                point = _coordinate(target)
+                point = coordinate(target["coordinate"])
                 if model is None:
                     distances = {
                         group: distance_km(coordinate, point)
@@ -266,9 +253,8 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
         expected = sum(len(site["candidate_bin_ids"]) for site in target_sites.values())
         if len(rows) + len(refusals) != expected:
             raise ValueError("Selected country prediction denominator does not close")
-        prediction_path = output / f"predictions-{country}.json"
-        _write_json(
-            prediction_path,
+        name = f"predictions-{country}.json"
+        members[name] = _encoded(
             {
                 "schema_version": "nordic-selected-pollen-predictions.v1",
                 "country": country,
@@ -276,13 +262,10 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
                 "target_outcomes_read": False,
                 "predictions": rows,
                 "refusals": refusals,
-            },
+            }
         )
-        prediction_hashes[country] = _sha(prediction_path)
-        prepared_hashes[country] = {
-            "training": _sha(training_path),
-            "metadata": _sha(metadata_path),
-        }
+        prediction_hashes[country] = digest(members[name])
+        prepared_hashes[country] = prepared.digests
         counts_by_country[country] = {
             "candidate_site_bins": expected,
             "predicted_site_bins": len(rows),
@@ -292,14 +275,17 @@ def predict(repository: Path, inputs: Path, output: Path) -> dict[str, Any]:
         "schema_version": "nordic-selected-pollen-freeze.v1",
         "producer_sha256": _sha(Path(__file__).resolve()),
         "selection_report_sha256": development_hash,
-        "published_fixed_manifest_sha256": _sha(repository / DIRECT / "manifest.json"),
-        "prepared_manifest_sha256": _sha(input_path),
+        "published_fixed_manifest_sha256": sources.manifest_digests[
+            (DIRECT / "manifest.json").as_posix()
+        ],
+        "prepared_manifest_sha256": sources.manifest_digests["input-manifest.json"],
         "prepared_file_sha256": prepared_hashes,
         "prediction_sha256": prediction_hashes,
         "countries": counts_by_country,
         "target_outcomes_read": False,
     }
-    _write_json(output / "freeze.json", freeze)
+    members["freeze.json"] = _encoded(freeze)
+    _publish(output, members)
     return freeze
 
 
@@ -311,63 +297,98 @@ def score(
         repository.resolve(),
         inputs.resolve(),
         frozen.resolve(),
-        output.resolve(),
+        _destination(output),
     )
-    if output.exists() or _sha(frozen / "freeze.json") != freeze_sha256:
-        raise ValueError("Selected predictions are not frozen at the supplied digest")
-    freeze = json.loads((frozen / "freeze.json").read_text(encoding="utf-8"))
+    freeze = document(read_pinned(frozen / "freeze.json", freeze_sha256))
+    sources = admit_inputs(repository, inputs, COUNTRIES)
+    selected, development_hash = _selection(repository, sources)
+    published_manifest_hash = sources.manifest_digests[
+        (DIRECT / "manifest.json").as_posix()
+    ]
+    retained = (
+        freeze_sha256 == HISTORICAL_FREEZE_SHA
+        and published_manifest_hash == HISTORICAL_MANIFEST_SHA
+    )
+    expected_producer = (
+        HISTORICAL_SOURCE_SHA if retained else _sha(Path(__file__).resolve())
+    )
     if (
         freeze["schema_version"] != "nordic-selected-pollen-freeze.v1"
         or freeze["target_outcomes_read"] is not False
-        or freeze["producer_sha256"] != _sha(Path(__file__).resolve())
-        or freeze["selection_report_sha256"] != _sha(repository / DEVELOPMENT)
+        or freeze["producer_sha256"] != expected_producer
+        or freeze["selection_report_sha256"] != development_hash
         or freeze["published_fixed_manifest_sha256"]
-        != _sha(repository / DIRECT / "manifest.json")
-        or freeze["prepared_manifest_sha256"] != _sha(inputs / "input-manifest.json")
+        != sources.manifest_digests[(DIRECT / "manifest.json").as_posix()]
+        or freeze["prepared_manifest_sha256"]
+        != sources.manifest_digests["input-manifest.json"]
+        or freeze["prepared_file_sha256"]
+        != {code: prepared.digests for code, prepared in sources.countries.items()}
+        or set(freeze["prediction_sha256"]) != set(COUNTRIES)
+        or set(freeze["countries"]) != set(COUNTRIES)
     ):
         raise ValueError("Selected prediction freeze dependencies changed")
-    published = json.loads((repository / DIRECT / "manifest.json").read_text())
-    fixed_scores_path = repository / DIRECT / "scores.csv"
-    if _sha(fixed_scores_path) != published["scores_sha256"]:
-        raise ValueError("Published fixed score identity changed")
-    with fixed_scores_path.open(newline="", encoding="utf-8") as stream:
-        fixed_rows = list(csv.DictReader(stream))
+    published = sources.published
+    arithmetic_profile: HellingerArithmeticProfile = (
+        "source-compatible-22c6e480"
+        if published_manifest_hash == HISTORICAL_MANIFEST_SHA
+        else "stable"
+    )
+    fixed_body = read_pinned(
+        repository / DIRECT / "scores.csv", published["scores_sha256"]
+    )
+    fixed_rows = list(csv.DictReader(StringIO(fixed_body.decode("utf-8"), newline="")))
     fixed = {
         (row["country"], row["target_site_id"], int(row["bin_id"]), row["method"]): row
         for row in fixed_rows
     }
-    if len(fixed) != len(fixed_rows):
-        raise ValueError("Published fixed score keys are not unique")
-    output.mkdir(parents=True)
+    if len(fixed) != len(fixed_rows) or {key[0] for key in fixed} - set(COUNTRIES):
+        raise ValueError(
+            "Published fixed score keys are duplicate or outside the cohort"
+        )
     score_rows: list[dict[str, Any]] = []
     summaries: list[dict[str, Any]] = []
-    for country in COUNTRIES:
-        prediction_path = frozen / f"predictions-{country}.json"
-        if _sha(prediction_path) != freeze["prediction_sha256"][country]:
-            raise ValueError("Selected prediction bytes changed after freeze")
-        for kind in ("training", "metadata"):
-            path = inputs / "inputs" / f"{kind}-{country}.json"
-            if _sha(path) != freeze["prepared_file_sha256"][country][kind]:
-                raise ValueError("Prepared prediction input changed after freeze")
-    for country in COUNTRIES:
-        prediction_path = frozen / f"predictions-{country}.json"
-        payload = json.loads(prediction_path.read_text(encoding="utf-8"))
-        if (
-            payload["country"] != country
-            or payload["target_outcomes_read"] is not False
-        ):
-            raise ValueError("Selected prediction source role changed")
-        metadata = json.loads(
-            (inputs / "inputs" / f"metadata-{country}.json").read_text(encoding="utf-8")
+    payloads, rosters = {}, {}
+    for country, prepared in sources.countries.items():
+        name = f"predictions-{country}.json"
+        payload = document(
+            read_pinned(frozen / name, freeze["prediction_sha256"][country])
         )
-        outcomes = _nordic_target_outcomes(
-            repository / "data/neotoma/relational", country, metadata
-        )["sites"]
-        candidates = {
-            (site["site_id"], int(bin_id))
-            for site in metadata["sites"]
-            for bin_id in site["candidate_bin_ids"]
-        }
+        fixed_predictions = document(
+            read_pinned(
+                repository / DIRECT / name, published["prediction_sha256"][country]
+            )
+        )
+        rosters[country] = verify_fold(
+            country,
+            prepared,
+            selected[country],
+            payload,
+            fixed_predictions,
+            freeze["countries"][country],
+        )
+        payloads[country] = payload
+
+    relational = repository / "data/neotoma/relational"
+    relational_pins = sources.prepared["relational_file_sha256"]
+    if not isinstance(relational_pins, dict) or not isinstance(
+        relational_pins.get("manifest.json"), str
+    ):
+        raise ValueError(
+            "Nordic sealed outcomes require the prepared relational manifest pin"
+        )
+    for country, prepared in sources.countries.items():
+        payload = payloads[country]
+        candidates = rosters[country]
+        outcomes = verify_outcomes(
+            country,
+            candidates,
+            _nordic_target_outcomes(
+                relational,
+                country,
+                prepared.metadata,
+                prepared_file_sha256=relational_pins,
+            ),
+        )
         positive = {
             (key.rsplit(":", 1)[0], int(key.rsplit(":", 1)[1]))
             for key, cell in outcomes.items()
@@ -378,17 +399,11 @@ def score(
         for prediction in payload["predictions"]:
             site_id, bin_id = prediction["target_site_id"], prediction["bin_id"]
             key = (site_id, bin_id)
-            if key in predicted_keys or key not in candidates:
-                raise ValueError(
-                    "Selected prediction target is duplicate or outside cohort"
-                )
             predicted_keys.add(key)
             if key not in positive:
                 continue
             observed = outcomes[f"{site_id}:{bin_id}"]
             fractions = prediction["prediction_fractions"]
-            if set(fractions) != set(TAXA):
-                raise ValueError("Selected prediction taxon axis changed")
             selected_score = score_pollen(fractions, observed["counts"])
             if selected_score.status != "scored" or selected_score.mae_fraction is None:
                 raise ValueError("Selected prediction cannot be scored")
@@ -404,6 +419,11 @@ def score(
                 if (
                     int(row["target_closed_nisp"]) != observed["closed_nisp"]
                     or int(row["target_all_pollen_nisp"]) != observed["all_pollen_nisp"]
+                    or int(row["target_sample_count"])
+                    != len(set(observed["sample_ids"]))
+                    or row["target_site_name"] != prediction["target_site_name"]
+                    or row["prediction_sha256"]
+                    != published["prediction_sha256"][country]
                     or row["training_site_ids"]
                     != ";".join(prediction["training_site_ids"])
                 ):
@@ -425,7 +445,11 @@ def score(
                 "fixed_rbf_mae_fraction": float(
                     fixed_pair["clr_rbf_ridge"]["mae_fraction"]
                 ),
-                "selected_hellinger": hellinger_distance(fractions, normalized),
+                "selected_hellinger": hellinger_distance(
+                    fractions,
+                    normalized,
+                    arithmetic_profile=arithmetic_profile,
+                ),
                 "idw_hellinger": float(
                     fixed_pair["inverse_distance_squared"]["hellinger_distance"]
                 ),
@@ -440,23 +464,19 @@ def score(
             }
             country_rows.append(score_row)
             score_rows.append(score_row)
-        if len(predicted_keys) != freeze["countries"][country]["predicted_site_bins"]:
-            raise ValueError("Frozen country prediction denominator changed")
-        refused_keys = {
-            (row["target_site_id"], row["bin_id"]) for row in payload["refusals"]
-        }
-        if (
-            len(refused_keys) != len(payload["refusals"])
-            or predicted_keys & refused_keys
-            or predicted_keys | refused_keys != candidates
-            or len(refused_keys) != freeze["countries"][country]["refused_site_bins"]
-        ):
-            raise ValueError("Frozen country prediction/refusal support changed")
         by_site: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for row in country_rows:
             by_site[row["target_site_id"]].append(row)
         if not by_site:
             raise ValueError("Selected country has no scored sites")
+        if {key[1:] for key in fixed if key[0] == country} != {
+            (site_id, bin_id, method)
+            for site_id, bin_id in positive & predicted_keys
+            for method in METHODS
+        }:
+            raise ValueError(
+                "Fixed scores differ from the complete matched country support"
+            )
 
         summaries.append(
             {
@@ -490,22 +510,24 @@ def score(
                 ),
             }
         )
-    scores_path = output / "paired-scores.csv"
-    with scores_path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=SCORE_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(score_rows)
+    stream = StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=SCORE_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(score_rows)
+    scores_body = stream.getvalue().encode()
     report: dict[str, Any] = {
         "schema_version": "nordic-selected-pollen-transfer.v1",
         "prior_exposure": "Country outcomes were inspected before this protocol; paired country results are development evidence, not independent confirmation.",
         "response": "exact 16-label observed-pollen subcomposition",
         "freeze_sha256": freeze_sha256,
         "prediction_sha256": freeze["prediction_sha256"],
-        "paired_scores_sha256": _sha(scores_path),
+        "paired_scores_sha256": digest(scores_body),
         "countries": summaries,
         "lra_or_vegetation_validation": False,
     }
-    _write_json(output / "report.json", report)
+    _publish(
+        output, {"paired-scores.csv": scores_body, "report.json": _encoded(report)}
+    )
     return report
 
 

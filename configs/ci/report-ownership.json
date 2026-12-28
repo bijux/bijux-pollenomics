@@ -40730,8 +40730,13 @@
         "data/neotoma/selected-pollen-transfer/metadata-FI.json",
         "data/neotoma/selected-pollen-transfer/metadata-NO.json",
         "docs/report/regions/nordic/direct-pollen/cohort.csv",
+        "data/neotoma/selected-pollen-transfer/source/nordic_pollen_transfer.py.txt",
+        "docs/report/regions/nordic/direct-pollen/predictions-DK.json",
+        "docs/report/regions/nordic/direct-pollen/predictions-FI.json",
+        "docs/report/regions/nordic/direct-pollen/predictions-NO.json",
         "docs/report/regions/nordic/direct-pollen/scores.csv",
-        "docs/report/regions/nordic/pollen-development/report.json"
+        "docs/report/regions/nordic/pollen-development/report.json",
+        "docs/report/regions/nordic/pollen-development/trial-scores.csv.gz"
       ],
       "producer_paths": [
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/__init__.py",
@@ -40742,6 +40747,11 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/manifests.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/__init__.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/nordic_selected_transfer_replay.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/prediction_scope.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/transfer_decisions.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/transfer_folds.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/transfer_inputs.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_pollen_development.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_pollen_transfer.py",
@@ -40762,7 +40772,7 @@
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py"
       ],
       "role": "generated_owner",
-      "verification": "On a clean candidate, run the unchanged current original selected-pollen predict then score against the exact historical publication, seven prepared inputs, retained development selection and confined Neotoma score source. Compare three predictions and paired scores byte-for-byte with historical outputs; separately review and accept only the current producer_sha256 in freeze and resulting freeze_sha256 in report before binding new oracles. Country outcomes were previously exposed; this is not independent confirmation."
+      "verification": "Replay the current and SHA256-identified original producer on the exact same development and blind preparation inputs. Demand identical same-runtime forecast bytes. Separately open and re-score the authenticated original forecasts with the named historical arithmetic before reproducing the six previously published products exactly, without changing their producer or report identity. Validate every trial's physical owner and every prediction, refusal and sealed outcome, including unscored bins. Country outcomes were previously exposed; this is development evidence."
     },
     {
       "owner_id": "regions/nordic/source-capability/derived-products",
