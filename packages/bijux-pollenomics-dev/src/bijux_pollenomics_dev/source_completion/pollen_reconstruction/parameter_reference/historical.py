@@ -37,8 +37,10 @@ def compare_historical(table_a1: Path, table_a2: Path, hellman: Path) -> dict[st
     study = read_xlsx_sheet_rows_bytes(
         checked_bytes(table_a1, TABLE_A1_SHA256), "Table A1 Compilation"
     )
+    # Preserve the publisher’s literal worksheet name.
     population = read_xlsx_sheet_rows_bytes(
-        checked_bytes(table_a2, TABLE_A2_SHA256), "Tablle A2 studies"
+        checked_bytes(table_a2, TABLE_A2_SHA256),
+        "Tablle A2 studies",  # codespell:ignore tablle
     )
     page = (
         pypdf.PdfReader(BytesIO(checked_bytes(hellman, HELLMAN_SHA256)))
