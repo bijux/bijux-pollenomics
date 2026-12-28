@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+
+### [#2381](https://github.com/bijux/bijux-pollenomics/pull/2381) — Swedish source occurrence ownership
+
+- Address [#2182](https://github.com/bijux/bijux-pollenomics/issues/2182) by checking native site, collection-unit, dataset and sample ownership before register publication.
+- Add a private source audit with reversible occurrence identities, explicit withheld-source dispositions and conditional alias controls.
+
 ### [#2380](https://github.com/bijux/bijux-pollenomics/pull/2380) — cereal-source reporting observability
 
 - Advance [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) with private source-qualified reporting tables, readable status figures, synthetic effort controls and guarded reader traces.
