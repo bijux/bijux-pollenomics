@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from .catalog import LANDCLIM_DATASET_METADATA
 from .sites import landclim_site_temporal_semantics
 
@@ -20,6 +22,38 @@ _MARQUER_POPUP_LABELS = {
 }
 
 
+def _marquer_source_locator(
+    source_record: object, historical: str, expected_path: str
+) -> str | None:
+    if source_record is None:
+        return historical
+    if not isinstance(source_record, dict) or set(source_record) != {
+        "landclim_workbook_rows"
+    }:
+        return None
+    owners = source_record["landclim_workbook_rows"]
+    if (
+        not isinstance(owners, list)
+        or len(owners) != 1
+        or not isinstance(owners[0], dict)
+    ):
+        return None
+    owner = owners[0]
+    row = owner.get("row")
+    digest = owner.get("sha256")
+    if (
+        set(owner) != {"path", "sha256", "sheet", "row"}
+        or owner.get("path") != expected_path
+        or owner.get("sheet") != "Metadata"
+        or type(row) is not int
+        or row < 2
+        or not isinstance(digest, str)
+        or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+    ):
+        return None
+    return f"Metadata!{row}"
+
+
 def validate_marquer_site_map_record(
     properties: dict[str, object], *, layer_key: str
 ) -> None:
@@ -31,11 +65,14 @@ def validate_marquer_site_map_record(
     record_id = properties.get("record_id")
     name = properties.get("name")
     semantics = properties.get("temporal_semantics")
+    historical = f"Metadata:{name}"
+    path = "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx"
+    locator = _marquer_source_locator(properties.get("source_record"), historical, path)
     expected = landclim_site_temporal_semantics(
         dataset_id="900966",
         interval=None,
         summary_label="",
-        provenance_locator=f"Metadata:{name}",
+        provenance_locator=locator or historical,
     )
     rows = properties.get("popup_rows")
     raw_rows = rows
@@ -79,7 +116,8 @@ def validate_marquer_site_map_record(
     parts = record_id.split(":", 2) if isinstance(record_id, str) else []
     grid = parts[1] if len(parts) == 3 else None
     valid = (
-        isinstance(name, str)
+        locator is not None
+        and isinstance(name, str)
         and bool(name.strip())
         and len(parts) == 3
         and parts[0] == "900966"

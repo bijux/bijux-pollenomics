@@ -8,6 +8,8 @@ import tempfile
 from typing import cast
 import unittest
 
+import pytest
+
 from bijux_pollenomics.collection.exports.context_points import (
     write_context_points_csv,
     write_context_points_geojson,
@@ -240,7 +242,7 @@ class LandClimSiteProjectionTests(unittest.TestCase):
                     path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
                 )
 
-    def test_duplicate_window_labels_and_missing_cells_keep_existing_semantics(
+    def test_duplicate_window_labels_refuse_ambiguous_columns(
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -295,11 +297,12 @@ class LandClimSiteProjectionTests(unittest.TestCase):
                     ]
                 },
             )
-            records = landclim_i_site_records(
-                path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
-            )
-            self.assertEqual([record.record_count for record in records], [2, 1])
-            self.assertEqual([record.time_end_bp for record in records], [100, 100])
+            with self.assertRaisesRegex(
+                ValueError, r"Duplicate LandClim I site window.*SiteData!2 column I"
+            ):
+                landclim_i_site_records(
+                    path, NORDIC_TEST_BBOX, cast(CountryBoundaries, SWEDEN_BOUNDARIES)
+                )
 
     def test_landclim_i_site_records_keep_basin_type_separate_from_time_windows(
         self,
@@ -391,9 +394,10 @@ class LandClimSiteProjectionTests(unittest.TestCase):
             tmp_path = Path(tmp)
             raw_paths = {
                 "marquer_2017_reveals_taxa_grid_cells.xlsx": tmp_path / "marquer.xlsx",
-                "landclim_i_land_cover_types.xlsx": tmp_path / "landclim_i_lct.xlsx",
+                "landclim_i_land_cover_types.xlsx": tmp_path
+                / "landclim_i_land_cover_types.xlsx",
                 "landclim_i_plant_functional_types.xlsx": tmp_path
-                / "landclim_i_pft.xlsx",
+                / "landclim_i_plant_functional_types.xlsx",
                 "landclim_ii_site_metadata.xlsx": tmp_path / "landclim_ii.xlsx",
             }
             write_xlsx(
@@ -435,7 +439,22 @@ class LandClimSiteProjectionTests(unittest.TestCase):
             )
             write_xlsx(
                 raw_paths["landclim_i_plant_functional_types.xlsx"],
-                {"Site Data": landclim_i_rows},
+                {
+                    "Site Data": [
+                        *landclim_i_rows,
+                        [
+                            "FIN",
+                            "PFT-only Site",
+                            "EPD",
+                            "60.10.00N",
+                            "20.10.00E",
+                            "14",
+                            "4",
+                            "B",
+                            "",
+                        ],
+                    ]
+                },
             )
             write_xlsx(
                 raw_paths["landclim_ii_site_metadata.xlsx"],
@@ -460,11 +479,44 @@ class LandClimSiteProjectionTests(unittest.TestCase):
                 country_boundaries=cast(CountryBoundaries, SWEDEN_BOUNDARIES),
             )
 
-            self.assertEqual(len(records), 1)
-            self.assertEqual(records[0].country, "Finland")
-            self.assertEqual(records[0].name, "Fallback Site")
-            self.assertEqual(records[0].time_start_bp, 0)
-            self.assertEqual(records[0].time_end_bp, 100)
+            mirror, pft_only = records
+            self.assertEqual(mirror.country, "Finland")
+            self.assertEqual(mirror.name, "Fallback Site")
+            self.assertEqual(mirror.time_start_bp, 0)
+            self.assertEqual(mirror.time_end_bp, 100)
+            assert mirror.source_record is not None
+            self.assertEqual(
+                [
+                    (owner["sheet"], owner["row"])
+                    for owner in mirror.source_record["landclim_workbook_rows"]
+                ],
+                [("SiteData", 3), ("Site Data", 3)],
+            )
+            self.assertEqual(pft_only.name, "PFT-only Site")
+            assert pft_only.temporal_semantics is not None
+            self.assertEqual(
+                pft_only.temporal_semantics["provenance_locator"], "Site Data!4"
+            )
+            self.assertTrue(
+                str(pft_only.temporal_semantics["provenance_path"]).endswith(
+                    "plant_functional_types.xlsx"
+                )
+            )
+
+            conflicting_row = [*landclim_i_rows[2]]
+            conflicting_row[7] = "B"
+            write_xlsx(
+                raw_paths["landclim_i_plant_functional_types.xlsx"],
+                {"Site Data": [*landclim_i_rows[:2], conflicting_row]},
+            )
+            with self.assertRaisesRegex(
+                ValueError, "Conflicting LandClim sequence rows"
+            ):
+                build_landclim_site_records(
+                    raw_paths,
+                    NORDIC_TEST_BBOX,
+                    cast(CountryBoundaries, SWEDEN_BOUNDARIES),
+                )
 
     def test_landclim_ii_site_records_use_top_and_bottom_bp_as_interval(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -582,7 +634,6 @@ if __name__ == "__main__":
 
 def test_landclim_ii_exact_source_bounds_remain_unrounded(tmp_path: Path) -> None:
     import json
-    from unittest.mock import patch
 
     from bijux_pollenomics.collection.exports.context_points import (
         write_context_points_geojson,
@@ -626,13 +677,9 @@ def test_landclim_ii_exact_source_bounds_remain_unrounded(tmp_path: Path) -> Non
     ]
     for top, bottom, reason, expected in cases:
         row = ["Lake", "lake.csv", "17.5", "59.5", "Sweden", "1", top, bottom]
-        with patch(
-            "bijux_pollenomics.collection.sources.landclim.sites.read_xlsx_sheet_rows",
-            return_value=[header, row],
-        ):
-            [record] = landclim_ii_site_records(
-                Path("synthetic.xlsx"), NORDIC_TEST_BBOX, {}
-            )
+        source = tmp_path / "synthetic.xlsx"
+        write_xlsx(source, {"LANDCLIMII metadata file": [header, row]})
+        [record] = landclim_ii_site_records(source, NORDIC_TEST_BBOX, {})
         actual = (
             (record.time_start_bp, record.time_end_bp)
             if record.time_start_bp is not None
@@ -703,7 +750,6 @@ def test_landclim_i_basin_codes_remain_attached_to_source_windows(
                 labels,
                 row("Mixed", ["B", "B", "", "L", ""]),
                 row("Missing", ["", "B", "L", "", ""]),
-                row("Unknown", ["L", "X", "null", "", ""]),
             ]
         },
     )
@@ -723,12 +769,6 @@ def test_landclim_i_basin_codes_remain_attached_to_source_windows(
     assert missing["Basin type by time window"].startswith(
         "0-100 BP: blank; 100-350 BP: B (Bog); 350-700 BP: L (Lake)"
     )
-    unknown = dict(records["Unknown"].popup_rows)
-    assert "100-350 BP: X (unrecognized code)" in unknown["Basin type by time window"]
-    assert (
-        "350-700 BP: null (unrecognized code)" in unknown["Basin type by time window"]
-    )
-    assert unknown["Time windows"] == "0-100 BP, 100-350 BP"
     assert all(
         "Site type" not in dict(record.popup_rows) for record in records.values()
     )
@@ -736,8 +776,26 @@ def test_landclim_i_basin_codes_remain_attached_to_source_windows(
     write_context_points_geojson(destination, records.values())
     features = json.loads(destination.read_text())["features"]
     mapped = next(
-        f["properties"] for f in features if f["properties"]["name"] == "Unknown"
+        f["properties"] for f in features if f["properties"]["name"] == "Mixed"
     )
     assert {row["label"]: row["value"] for row in mapped["popup_rows"]}[
         "Basin type by time window"
-    ] == unknown["Basin type by time window"]
+    ] == mixed["Basin type by time window"]
+    from bijux_pollenomics.reporting.map_document.temporal_admission import (
+        feature_occurrence_intervals,
+        feature_temporal_admission,
+    )
+
+    assert feature_temporal_admission(mapped) == ("contextual", None)
+    assert feature_occurrence_intervals(mapped) == ()
+    assert [
+        (source["column"], source["source_label"])
+        for source in mapped["source_record"]["landclim_marked_windows"]
+    ] == [("H", "0-100 cal BP"), ("I", "100-350 cal BP"), ("K", "2700-3200 cal BP")]
+    write_xlsx(
+        path, {"SiteData": [header, labels, row("Invalid", ["L", "X", "", "", ""])]}
+    )
+    with pytest.raises(
+        ValueError, match=r"Invalid LandClim I marked window.*SiteData!3 column I"
+    ):
+        landclim_i_site_records(path, NORDIC_TEST_BBOX, SWEDEN_BOUNDARIES)

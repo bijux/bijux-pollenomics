@@ -13,13 +13,7 @@ from .....core.geospatial.geojson import feature_list
 from ....contracts.artifacts import (
     LANDCLIM_BIBLIOGRAPHY_JSON,
     LANDCLIM_GRID_GEOJSON,
-    LANDCLIM_SITE_CSV,
-    LANDCLIM_SITE_GEOJSON,
     LANDCLIM_TEMPORAL_GRID_GEOJSON,
-)
-from ....exports.context_points import (
-    write_context_points_csv,
-    write_context_points_geojson,
 )
 from ...boundaries.store import load_repository_country_boundaries
 from ..catalog import LandClimRawAssets, build_landclim_bibliography
@@ -29,6 +23,7 @@ from ..review import write_landclim_review_outputs
 from ..sites import build_landclim_site_records
 from ..time_windows import build_landclim_temporal_grid_geojson
 from .model import LandClimDataReport
+from .site_inventory import publish_site_inventory
 from .surface_summary import build_surface_summary
 
 RawAssetCollector = Callable[[Path], LandClimRawAssets]
@@ -132,8 +127,12 @@ def _publish_surfaces(
     generated_on: GeneratedOn,
     before_publication: Callable[[], None],
 ) -> LandClimDataReport:
+    coordinate_dispositions: list[dict[str, object]] = []
     site_records = build_landclim_site_records(
-        raw_paths, bbox=bbox, country_boundaries=country_boundaries
+        raw_paths,
+        bbox=bbox,
+        country_boundaries=country_boundaries,
+        coordinate_dispositions=coordinate_dispositions,
     )
     grid_geojson = build_landclim_grid_geojson(
         raw_paths, bbox=bbox, country_boundaries=country_boundaries
@@ -145,24 +144,21 @@ def _publish_surfaces(
     data_root = output_root.parent
     paths = (
         (
-            LANDCLIM_SITE_CSV.path_under(data_root),
-            LANDCLIM_SITE_GEOJSON.path_under(data_root),
             LANDCLIM_GRID_GEOJSON.path_under(data_root),
             LANDCLIM_TEMPORAL_GRID_GEOJSON.path_under(data_root),
             LANDCLIM_BIBLIOGRAPHY_JSON.path_under(data_root),
         )
         if repository_paths
         else (
-            LANDCLIM_SITE_CSV.source_path_under(output_root),
-            LANDCLIM_SITE_GEOJSON.source_path_under(output_root),
             LANDCLIM_GRID_GEOJSON.source_path_under(output_root),
             LANDCLIM_TEMPORAL_GRID_GEOJSON.source_path_under(output_root),
             LANDCLIM_BIBLIOGRAPHY_JSON.source_path_under(output_root),
         )
     )
-    sites_csv, sites_geojson, grid_path, temporal_path, bibliography_path = paths
-    write_context_points_csv(sites_csv, site_records)
-    write_context_points_geojson(sites_geojson, site_records)
+    grid_path, temporal_path, bibliography_path = paths
+    sites_csv, sites_geojson, _ = publish_site_inventory(
+        output_root, site_records, bbox, coordinate_dispositions
+    )
     write_json(grid_path, grid_geojson)
     write_json(temporal_path, temporal_grid_geojson)
     bibliography = build_landclim_bibliography()

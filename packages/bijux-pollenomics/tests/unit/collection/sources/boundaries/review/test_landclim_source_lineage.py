@@ -223,7 +223,7 @@ def test_landclim_i_site_refuses_absence_from_selected_lct_workbook(
         landclim, "load_repository_country_boundaries", lambda _root: {}, raising=False
     )
     monkeypatch.setattr(
-        landclim, "landclim_i_site_records", lambda *_args: [], raising=False
+        landclim, "landclim_i_site_records", lambda *_args, **_kwargs: [], raising=False
     )
     with pytest.raises(ValueError, match="LandClim I.*selected.*workbook"):
         _load_landclim_points(tmp_path)

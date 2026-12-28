@@ -119,15 +119,17 @@ class LandClimTemporalEvidenceTests(unittest.TestCase):
         )
 
 
-def test_marquer_site_metadata_does_not_imply_sequence_chronology(monkeypatch) -> None:
+def test_marquer_site_metadata_does_not_imply_sequence_chronology(
+    monkeypatch, tmp_path
+) -> None:
     from dataclasses import asdict
-    from pathlib import Path
 
     from bijux_pollenomics.collection.sources.landclim import sites
     from bijux_pollenomics.reporting.map_document.temporal_admission import (
         feature_occurrence_intervals,
         feature_temporal_admission,
     )
+    from tests.support.workbooks import write_xlsx
 
     rows = [
         [
@@ -142,8 +144,9 @@ def test_marquer_site_metadata_does_not_imply_sequence_chronology(monkeypatch) -
             "Age/depth model",
             "Ages for age/depth model",
         ],
+        ["GC-18"],
         [
-            "GC-18",
+            "",
             "Krageholmssjön",
             "EPD",
             "55.30.00N",
@@ -155,9 +158,10 @@ def test_marquer_site_metadata_does_not_imply_sequence_chronology(monkeypatch) -
             "4",
         ],
     ]
-    monkeypatch.setattr(sites, "read_xlsx_sheet_rows", lambda *_args: rows)
+    source = tmp_path / "source.xlsx"
+    write_xlsx(source, {"Metadata": rows})
     monkeypatch.setattr(sites, "classify_country", lambda *_args: "Sweden")
-    record = sites.marquer_site_records(Path("source.xlsx"), (10, 50, 20, 60), {})[0]
+    [record] = sites.marquer_site_records(source, (10, 50, 20, 60), {})
 
     assert record.record_id == "900966:GC18:Krageholmssjön"
     assert record.record_count == 1

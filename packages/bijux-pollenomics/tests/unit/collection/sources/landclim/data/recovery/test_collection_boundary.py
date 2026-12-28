@@ -103,9 +103,7 @@ def test_nested_collector_retains_recovery_outside_final_collection(
     ):
         if fail_writer:
             with (
-                patch.object(
-                    surfaces, "write_context_points_geojson", side_effect=original
-                ),
+                patch.object(surfaces, "publish_site_inventory", side_effect=original),
                 pytest.raises(OSError) as caught,
             ):
                 collection.collect_landclim_data(public, {}, (0, 0, 1, 1))
