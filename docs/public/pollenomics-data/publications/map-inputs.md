@@ -21,7 +21,7 @@ precision, publication member, and product scope.
 
 | Input | Role in the atlas | Governing evidence surface | Interpretation limit |
 | --- | --- | --- | --- |
-| LandClim | primary pollen context | `data/landclim/normalized/nordic_pollen_site_sequences.geojson` | pollen sequences and grids, not direct human or animal evidence |
+| LandClim | primary pollen context | `data/landclim/normalized/nordic_pollen_site_inventory.geojson` | workbook-owned pollen sequences and separate modeled grids |
 | Neotoma | primary pollen context | `data/neotoma/normalized/nordic_pollen_sites.geojson` | separate pollen inventory with uneven temporal support |
 | SEAD | contextual archaeology | `data/sead/normalized/nordic_environmental_sites.geojson` | environmental archaeology context, not uniformly dated evidence |
 | RAÄ | contextual archaeology | `data/raa/normalized/sweden_archaeology_layer.json` | Sweden-scoped density context, not Nordic-wide site coverage |
@@ -167,7 +167,9 @@ This rule prevents a downstream map layer from being treated as a convenient
 backup of its own source. Recovery begins at the governing input or review
 surface and then regenerates the scoped export and bundle.
 
-The current input scale is intentionally heterogeneous: 490 LandClim site
+The retained Nordic atlas uses its pinned 490-row
+`data/landclim/normalized/nordic_pollen_site_sequences.geojson`. Current map
+staging validates the source-owned inventory of 492 LandClim site
 sequences, 193 projected Neotoma points from 200 source sites, 2,069 assigned
 four-country SEAD sites, four Nordic boundary polygons, and 165 reviewed animal
 publication localities representing 322 distinct admitted samples. RAÄ is withheld because its source authority is
