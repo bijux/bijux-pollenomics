@@ -190,12 +190,11 @@ def test_build_sweden_lake_evidence_richness_report_ranks_multi_signal_lakes() -
             ]
             is False
         )
-        assert (
-            "missing_density_membership"
-            in require_mapping(refused_report.methodology["raa_density_authority"])[
-                "reason_codes"
-            ]
-        )
+        reason_codes = require_mapping(
+            refused_report.methodology["raa_density_authority"]
+        )["reason_codes"]
+        assert isinstance(reason_codes, list)
+        assert "missing_density_membership" in reason_codes
         assert "RAÄ density is excluded" in require_string(
             refused_report.methodology["archaeology_note"]
         )
@@ -259,6 +258,11 @@ def test_build_sweden_lake_evidence_richness_report_ranks_multi_signal_lakes() -
         assert top.candidate.longitude == 14.0005
         assert top.candidate.representative_source_record == "landclim-sites:l1"
         sensitivity = build_lake_archaeology_sensitivity_payload(report)
+        assert "RAÄ density alone" in sensitivity["methodology"]["decision_rule"]
+        assert (
+            "coarse RAÄ density 0.20"
+            in sensitivity["methodology"]["archaeology_signal_contract"]
+        )
         alpha_baseline = next(
             row
             for row in sensitivity["rows"]
@@ -448,6 +452,54 @@ def test_build_sweden_lake_evidence_richness_report_prefers_svar_lakes() -> None
             == 0.59
         )
         assert "ranking_decision_rule" in report.methodology
+        narrow = build_sweden_lake_evidence_richness_report(
+            context_root=root,
+            human_localities=(
+                _locality("Alpha human cluster", 57.02, 14.02, sample_count=8),
+            ),
+            animal_localities=(),
+            radii_km=(10, 30),
+        )
+        narrow_result = build_lake_archaeology_sensitivity_payload(narrow)
+        assert narrow_result["radius_weights"] == {10: 0.35, 30: 0.18}
+        narrow_baseline = next(
+            row for row in narrow_result["rows"] if row["profile_key"] == "baseline"
+        )
+        assert (
+            narrow_baseline["aggregate_score"] == narrow.assessments[0].aggregate_score
+        )
+        assert narrow_baseline["archaeology_signal_20km"] is None
+        sensitivity = build_lake_archaeology_sensitivity_payload(report)
+        assert sensitivity["candidate_source"] == "svar_lake_registry"
+        assert [
+            profile["archaeology_weight"] for profile in sensitivity["profiles"]
+        ] == [0.03, 0.07, 0.15]
+        baseline = {
+            row["lake_token"]: row
+            for row in sensitivity["rows"]
+            if row["profile_key"] == "baseline"
+        }
+        for assessment in report.assessments:
+            row = baseline[assessment.candidate.lake_token]
+            assert row["aggregate_score"] == assessment.aggregate_score
+            assert [band["total_score"] for band in row["band_scores"]] == [
+                band.total_score for band in assessment.band_scores
+            ]
+        candidate, band = top.candidate, top.band_scores[0]
+        blended = 0.65 * candidate.direct_pollen_signal + 0.35 * min(
+            1.0, candidate.direct_pollen_source_count / 2
+        )
+        expected = (
+            0.59 * band.human_signal
+            + 0.14 * blended
+            + 0.07 * band.nearby_pollen_signal
+            + 0.07 * band.archaeology_signal
+            + 0.04 * band.animal_signal
+            + 0.02 * band.diversity_signal
+            + 0.07 * candidate.lake_sampling_fit
+        )
+        assert blended != candidate.direct_pollen_signal
+        assert band.total_score == round(expected, 4)
 
         registry_csv_path = root / "sweden_lake_evidence_registry.csv"
         geojson_path = root / "sweden_lake_evidence.geojson"

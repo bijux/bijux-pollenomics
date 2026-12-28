@@ -1,3 +1,5 @@
+"""Review lake archaeology weight changes against the owning score policy."""
+
 from __future__ import annotations
 
 import csv
@@ -6,8 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
-    LakeEvidenceBandScore,
+    LakeEvidenceRichnessAssessment,
     LakeEvidenceRichnessReport,
+)
+from bijux_pollenomics.analysis.fieldwork.evidence_richness.score_policy import (
+    LakeBandSignals,
+    LakeScorePolicy,
+    score_aggregate,
+    score_band,
+    score_policy,
 )
 from bijux_pollenomics.core.temporal_semantics import (
     normalize_temporal_semantics_payload,
@@ -21,145 +30,219 @@ __all__ = [
     "write_lake_archaeology_sensitivity_json",
 ]
 
-_BASELINE_WEIGHTS = {
-    "human": 0.59,
-    "direct_pollen": 0.14,
-    "nearby_pollen": 0.07,
-    "sampling": 0.07,
-    "archaeology": 0.07,
-    "animal": 0.04,
-    "diversity": 0.02,
-}
 _ARCHAEOLOGY_PROFILES = (
-    ("context_conservative", 0.03),
-    ("baseline", 0.07),
-    ("context_emphasis", 0.15),
+    ("context_conservative", -0.04),
+    ("baseline", 0.0),
+    ("context_emphasis", 0.08),
 )
-_RADIUS_WEIGHTS = {10: 0.35, 20: 0.27, 30: 0.18, 40: 0.12, 50: 0.08}
+_BLOCKED_CANDIDATE_SOURCES = frozenset(
+    {"svar_registry_authority_unavailable", "svar_registry_invalid"}
+)
+_ARCHAEOLOGY = "archaeology_signal"
+
+
+def _profile_weights(
+    policy: LakeScorePolicy, offset: float
+) -> tuple[tuple[str, float], ...]:
+    baseline = dict(policy.components)[_ARCHAEOLOGY]
+    if offset == 0:
+        return policy.components
+    weight = round(baseline + offset, 2)
+    scale = (1.0 - weight) / (1.0 - baseline)
+    return tuple(
+        (name, weight if name == _ARCHAEOLOGY else original * scale)
+        for name, original in policy.components
+    )
+
+
+def _band_inputs(
+    assessment: LakeEvidenceRichnessAssessment,
+    policy: LakeScorePolicy,
+    weights: dict[int, float],
+    *,
+    raa_admitted: bool,
+) -> tuple[dict[str, float], ...]:
+    bands = assessment.band_scores
+    if tuple(band.radius_km for band in bands) != tuple(weights):
+        raise ValueError("Lake sensitivity band roster differs from the report radii")
+    if any((band.raa_density_site_count is not None) != raa_admitted for band in bands):
+        raise ValueError("Lake sensitivity RAÄ counts differ from the report authority")
+    effective = tuple(
+        policy.signals(
+            assessment.candidate,
+            LakeBandSignals(
+                nearby_pollen=band.nearby_pollen_signal,
+                human=band.human_signal,
+                animal=band.animal_signal,
+                archaeology=band.archaeology_signal,
+                diversity=band.diversity_signal,
+            ),
+        )
+        for band in bands
+    )
+    totals = tuple(score_band(signals, policy.components) for signals in effective)
+    if totals != tuple(band.total_score for band in bands):
+        raise ValueError(
+            "Lake sensitivity baseline does not reproduce the producer bands"
+        )
+    if (
+        score_aggregate(zip(weights, totals, strict=True), weights)
+        != assessment.aggregate_score
+    ):
+        raise ValueError(
+            "Lake sensitivity baseline does not reproduce the producer aggregate"
+        )
+    return effective
 
 
 def build_lake_archaeology_sensitivity_payload(
     report: LakeEvidenceRichnessReport,
 ) -> dict[str, Any]:
-    """Re-rank lakes under bounded archaeology-context weight profiles."""
+    """Compare archaeology weights after reproducing the declared producer scores."""
+    source = report.methodology.get("candidate_source")
+    tokens = {assessment.candidate.lake_token for assessment in report.assessments}
+    if len(tokens) != len(report.assessments) or report.candidate_count != len(tokens):
+        raise ValueError("Lake sensitivity candidate roster differs from the report")
+    blocked = isinstance(source, str) and source in _BLOCKED_CANDIDATE_SOURCES
+    policy = None if blocked and not tokens else score_policy(source)
+    radius_weights = policy.weights_at(report.radii_km) if policy else {}
+    if policy and (
+        report.methodology.get("score_components") != dict(policy.components)
+        or report.methodology.get("aggregate_radius_weights")
+        != {str(radius): weight for radius, weight in radius_weights.items()}
+    ):
+        raise ValueError(
+            "Lake sensitivity weights differ from the declared scoring policy"
+        )
+    if tokens and not any(radius_weights.values()):
+        raise ValueError("Lake sensitivity requires a positively weighted radius")
     raa_authority = report.methodology.get("raa_density_authority")
     raa_admitted = (
         isinstance(raa_authority, dict) and raa_authority.get("admitted") is True
     )
-    profile_rows: dict[str, list[dict[str, Any]]] = {}
-    for profile_key, archaeology_weight in _ARCHAEOLOGY_PROFILES:
-        weights = _profile_weights(archaeology_weight)
-        rows: list[dict[str, Any]] = []
-        for assessment in report.assessments:
-            temporal_context = tuple(
-                point
-                for point in assessment.candidate.temporal_context_points
-                if temporal_semantics_has_numeric_interval(
-                    normalize_temporal_semantics_payload(point.temporal_semantics)
-                )
+    profiles = (
+        {key: _profile_weights(policy, offset) for key, offset in _ARCHAEOLOGY_PROFILES}
+        if policy
+        else {}
+    )
+    profile_rows: dict[str, list[dict[str, Any]]] = {key: [] for key in profiles}
+    for assessment in report.assessments:
+        assert policy is not None
+        inputs = _band_inputs(
+            assessment, policy, radius_weights, raa_admitted=raa_admitted
+        )
+        temporal_context = tuple(
+            point
+            for point in assessment.candidate.temporal_context_points
+            if temporal_semantics_has_numeric_interval(
+                normalize_temporal_semantics_payload(point.temporal_semantics)
             )
-            sead_temporal_context = tuple(
-                point
-                for point in temporal_context
-                if point.source_layer_key.startswith("sead")
-            )
-            band_scores = [
-                _reweighted_band_score(
-                    band=band,
-                    sampling_fit=assessment.candidate.lake_sampling_fit,
-                    weights=weights,
-                )
-                for band in assessment.band_scores
-            ]
-            aggregate_score = round(
-                sum(
-                    score * _RADIUS_WEIGHTS.get(band.radius_km, 0.0)
-                    for band, score in zip(
-                        assessment.band_scores, band_scores, strict=True
-                    )
+        )
+        sead_temporal_context = tuple(
+            point
+            for point in temporal_context
+            if point.source_layer_key.startswith("sead")
+        )
+        context = {
+            "lake_token": assessment.candidate.lake_token,
+            "lake_label": assessment.candidate.lake_label,
+            "baseline_engine_rank": assessment.aggregate_rank,
+            "archaeology_signal_20km": next(
+                (
+                    band.archaeology_signal
+                    for band in assessment.band_scores
+                    if band.radius_km == 20
                 ),
-                4,
-            )
-            rows.append(
-                {
-                    "lake_token": assessment.candidate.lake_token,
-                    "lake_label": assessment.candidate.lake_label,
-                    "baseline_engine_rank": assessment.aggregate_rank,
-                    "aggregate_score": aggregate_score,
-                    "archaeology_weight": archaeology_weight,
-                    "archaeology_signal_20km": _band_20(
-                        assessment.band_scores
-                    ).archaeology_signal,
-                    "temporal_context_window_count": len(temporal_context),
-                    "temporal_context_windows": "; ".join(
-                        sorted(
-                            {
-                                str(
-                                    normalize_temporal_semantics_payload(
-                                        point.temporal_semantics
-                                    ).get("temporal_window_key", "unresolved")
-                                )
-                                for point in temporal_context
-                            }
+                None,
+            ),
+            "temporal_context_window_count": len(temporal_context),
+            "temporal_context_windows": "; ".join(
+                sorted(
+                    {
+                        str(
+                            normalize_temporal_semantics_payload(
+                                point.temporal_semantics
+                            ).get("temporal_window_key", "unresolved")
                         )
-                    ),
-                    "sead_temporal_context_window_count": len(sead_temporal_context),
-                    "sead_temporal_context_record_count": sum(
-                        point.record_count for point in sead_temporal_context
-                    ),
+                        for point in temporal_context
+                    }
+                )
+            ),
+            "sead_temporal_context_window_count": len(sead_temporal_context),
+            "sead_temporal_context_record_count": sum(
+                point.record_count for point in sead_temporal_context
+            ),
+        }
+        for key, components in profiles.items():
+            bands = tuple(
+                (radius, score_band(signals, components))
+                for radius, signals in zip(radius_weights, inputs, strict=True)
+            )
+            profile_rows[key].append(
+                {
+                    **context,
+                    "aggregate_score": score_aggregate(bands, radius_weights),
+                    "band_scores": [
+                        {"radius_km": radius, "total_score": total}
+                        for radius, total in bands
+                    ],
+                    "archaeology_weight": dict(components)[_ARCHAEOLOGY],
                 }
             )
-        rows.sort(key=lambda row: (-float(row["aggregate_score"]), row["lake_label"]))
+
+    for rows in profile_rows.values():
+        rows.sort(
+            key=lambda row: (
+                -row["aggregate_score"],
+                row["lake_label"],
+                row["lake_token"],
+            )
+        )
         for rank, row in enumerate(rows, start=1):
             row["sensitivity_rank"] = rank
-        profile_rows[profile_key] = rows
-
     baseline_ranks = {
-        str(row["lake_token"]): int(row["sensitivity_rank"])
-        for row in profile_rows["baseline"]
+        row["lake_token"]: row["sensitivity_rank"]
+        for row in profile_rows.get("baseline", [])
     }
-    output_rows: list[dict[str, Any]] = []
-    for profile_key, _archaeology_weight in _ARCHAEOLOGY_PROFILES:
-        for row in profile_rows[profile_key]:
-            baseline_rank = baseline_ranks[str(row["lake_token"])]
-            output_rows.append(
-                {
-                    "profile_key": profile_key,
-                    **row,
-                    "baseline_sensitivity_rank": baseline_rank,
-                    "rank_shift_from_baseline": baseline_rank
-                    - int(row["sensitivity_rank"]),
-                }
-            )
-
-    maximum_shift = (
-        max(abs(int(row["rank_shift_from_baseline"])) for row in output_rows)
-        if output_rows
-        else None
-    )
+    output_rows = [
+        {
+            "profile_key": key,
+            **row,
+            "baseline_sensitivity_rank": baseline_ranks[row["lake_token"]],
+            "rank_shift_from_baseline": baseline_ranks[row["lake_token"]]
+            - row["sensitivity_rank"],
+        }
+        for key, rows in profile_rows.items()
+        for row in rows
+    ]
+    baseline = dict(policy.components)[_ARCHAEOLOGY] if policy else None
     return {
-        "schema_version": "sweden-lake-archaeology-sensitivity.v1",
+        "schema_version": "sweden-lake-archaeology-sensitivity.v2",
         "country": report.country,
         "candidate_count": report.candidate_count,
+        "candidate_source": source,
+        "radius_weights": radius_weights,
         "evaluation_status": (
-            "evaluated" if output_rows else "not_evaluated_no_eligible_candidates"
+            "not_evaluated_source_unavailable"
+            if blocked
+            else "evaluated"
+            if output_rows
+            else "not_evaluated_no_eligible_candidates"
         ),
+        "refusal_reason": report.methodology.get("refusal_reason") if blocked else None,
         "profiles": [
             {
-                "profile_key": profile_key,
-                "archaeology_weight": archaeology_weight,
-                "weights": _profile_weights(archaeology_weight),
+                "profile_key": key,
+                "archaeology_weight": dict(components)[_ARCHAEOLOGY],
+                "weights": dict(components),
             }
-            for profile_key, archaeology_weight in _ARCHAEOLOGY_PROFILES
+            for key, components in profiles.items()
         ],
         "methodology": {
             "baseline_justification": (
-                "Archaeology receives 0.07 because it is contextual rather than direct "
-                "lake or sampling evidence. It equals nearby-pollen and area-screen "
-                "weight, remains below direct pollen, and remains far below human aDNA."
-                if output_rows
-                else "The 0.07 archaeology weight is a declared design profile; no "
-                "eligible lake candidates were available to evaluate it."
+                f"The {policy.candidate_source} producer declares a baseline archaeology weight of {baseline:.2f}."
+                if policy
+                else "The governing SVAR registry did not qualify. No archaeology profile or sensitivity rank was evaluated."
             ),
             "archaeology_signal_contract": (
                 "SEAD site density contributes 0.40 inside the archaeology signal, "
@@ -172,13 +255,13 @@ def build_lake_archaeology_sensitivity_payload(
                 "nearby human aDNA 0.25. No missing RAÄ value is scored as zero."
             ),
             "renormalization_rule": (
-                "When archaeology weight changes, every non-archaeology component is "
-                "scaled proportionally so profile weights continue to sum to 1.00."
+                "The alternatives subtract four or add eight percentage points to the declared "
+                "baseline. Non-archaeology weights scale in proportion. The producer rounds "
+                "each band and then the weighted aggregate to four decimal places."
             ),
             "decision_rule": (
-                "A lake should move upward on archaeology grounds only when linked SEAD "
-                "records are inspected and temporally compatible. RAÄ density alone is "
-                "a discovery prompt, never sufficient promotion evidence."
+                "A rank shift alone does not establish lake suitability. Check nearby SEAD "
+                "records for temporal compatibility. RAÄ density alone is a discovery prompt."
                 if raa_admitted
                 else "RAÄ density is display-only while source authority is refused; "
                 "it cannot promote a lake or support candidate ranking."
@@ -190,11 +273,13 @@ def build_lake_archaeology_sensitivity_payload(
                 "a particular period requires a matching SEAD context window."
             ),
             "ranking_note": (
-                "Sensitivity rank is score-ordered for isolating weight effects; the "
-                "published engine rank separately applies direct-evidence tie-breakers."
+                "Sensitivity ranks describe score order under each weight profile. The "
+                "producer rank is shown separately."
             ),
         },
-        "maximum_absolute_rank_shift": maximum_shift,
+        "maximum_absolute_rank_shift": max(
+            (abs(row["rank_shift_from_baseline"]) for row in output_rows), default=None
+        ),
         "rows": output_rows,
     }
 
@@ -203,6 +288,7 @@ def write_lake_archaeology_sensitivity_json(
     path: Path,
     payload: dict[str, Any],
 ) -> None:
+    """Write the complete source-policy comparison, including its band results."""
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
@@ -210,6 +296,7 @@ def write_lake_archaeology_sensitivity_csv(
     path: Path,
     payload: dict[str, Any],
 ) -> None:
+    """Write the comparable lake summaries for each sensitivity profile."""
     fieldnames = (
         "profile_key",
         "archaeology_weight",
@@ -227,7 +314,9 @@ def write_lake_archaeology_sensitivity_csv(
         "sead_temporal_context_record_count",
     )
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
+        writer = csv.DictWriter(
+            handle, fieldnames=fieldnames, extrasaction="ignore", lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(payload["rows"])
 
@@ -235,14 +324,20 @@ def write_lake_archaeology_sensitivity_csv(
 def render_lake_archaeology_sensitivity_markdown(
     payload: dict[str, Any],
 ) -> str:
+    """Render the descriptive score comparison and its authority limits."""
     methodology = payload["methodology"]
     emphasized = sorted(
         (row for row in payload["rows"] if row["profile_key"] == "context_emphasis"),
         key=lambda row: int(row["sensitivity_rank"]),
     )[:20]
+
+    def display_archaeology(row: dict[str, Any]) -> str:
+        value = row["archaeology_signal_20km"]
+        return "—" if value is None else f"{value:.4f}"
+
     rows = "\n".join(
         f"| {row['sensitivity_rank']} | {row['lake_label']} | "
-        f"{row['aggregate_score']:.4f} | {row['archaeology_signal_20km']:.4f} | "
+        f"{row['aggregate_score']:.4f} | {display_archaeology(row)} | "
         f"{row['sead_temporal_context_window_count']} | "
         f"{row['sead_temporal_context_record_count']} | "
         f"{int(row['rank_shift_from_baseline']):+d} |"
@@ -260,7 +355,7 @@ This report isolates how much the lake shortlist changes when archaeology is
 treated conservatively, at the published baseline, or with added contextual
 emphasis. It does not turn nearby archaeology into proof of lake suitability.
 
-## Why The Baseline Is 0.07
+## Baseline archaeology weight
 
 {methodology["baseline_justification"]}
 
@@ -283,59 +378,3 @@ The maximum absolute movement across the tested profiles is
 | Rank | Lake | Score | Archaeology signal at 20 km | SEAD time windows | Numeric SEAD records | Shift from baseline |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
 {table_rows}"""
-
-
-def _profile_weights(archaeology_weight: float) -> dict[str, float]:
-    non_archaeology_scale = (1.0 - archaeology_weight) / (
-        1.0 - _BASELINE_WEIGHTS["archaeology"]
-    )
-    return {
-        key: (
-            archaeology_weight
-            if key == "archaeology"
-            else round(weight * non_archaeology_scale, 8)
-        )
-        for key, weight in _BASELINE_WEIGHTS.items()
-    }
-
-
-def _reweighted_band_score(
-    *,
-    band: LakeEvidenceBandScore,
-    sampling_fit: float,
-    weights: dict[str, float],
-) -> float:
-    return round(
-        band.human_signal * weights["human"]
-        + band.nearby_pollen_signal * weights["nearby_pollen"]
-        + band.archaeology_signal * weights["archaeology"]
-        + band.animal_signal * weights["animal"]
-        + band.diversity_signal * weights["diversity"]
-        + sampling_fit * weights["sampling"]
-        + _direct_pollen_signal_from_band(band, sampling_fit=sampling_fit)
-        * weights["direct_pollen"],
-        4,
-    )
-
-
-def _direct_pollen_signal_from_band(
-    band: LakeEvidenceBandScore,
-    *,
-    sampling_fit: float,
-) -> float:
-    total_weighted = (
-        band.total_score
-        - band.human_signal * _BASELINE_WEIGHTS["human"]
-        - band.nearby_pollen_signal * _BASELINE_WEIGHTS["nearby_pollen"]
-        - band.archaeology_signal * _BASELINE_WEIGHTS["archaeology"]
-        - band.animal_signal * _BASELINE_WEIGHTS["animal"]
-        - band.diversity_signal * _BASELINE_WEIGHTS["diversity"]
-        - sampling_fit * _BASELINE_WEIGHTS["sampling"]
-    )
-    return max(0.0, total_weighted / _BASELINE_WEIGHTS["direct_pollen"])
-
-
-def _band_20(
-    bands: tuple[LakeEvidenceBandScore, ...],
-) -> LakeEvidenceBandScore:
-    return next(band for band in bands if band.radius_km == 20)

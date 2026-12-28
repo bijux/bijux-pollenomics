@@ -3,21 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 
 from ..metrics import _normalized_ratio, _weighted_average
 from ..models import LakeEvidenceBandScore, LakeEvidenceCandidate
+from ..score_policy import LakeBandSignals as _BandSignals
 
 __all__: list[str] = []
-
-
-@dataclass(frozen=True)
-class _BandSignals:
-    nearby_pollen: float
-    human: float
-    animal: float
-    archaeology: float
-    diversity: float
 
 
 _TotalScorePolicy = Callable[[LakeEvidenceCandidate, _BandSignals], float]
