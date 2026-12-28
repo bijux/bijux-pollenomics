@@ -16,6 +16,10 @@ from bijux_pollenomics_dev.ci.rebuild_reports import InventoryEntry
 from ...contracts import JsonObject, ReportRebuildError
 from ...ownership import ReportOwnershipError, _regular_confined_file
 from ...retained_source import read_member, validate_capsule
+from ..source_roles.openland_intake import (
+    INTAKE_PRODUCER,
+    intake_byte_count_guard_matches,
+)
 
 CAPTURE: Any = "data/surface-reference/openland-member-source-capture/capture.json"
 CAPTURE_SHA256: Any = "43d2ddca92c24ea37204c4f584ec5382db2af9c968fdbf0e8bdc64f69da57106"
@@ -24,7 +28,6 @@ MEMBER_COUNT: Any = 2209
 MEMBERS_SHA256: Any = "658d4236f0f35d9db12278b2fb3e209eda083f907d5b1859d3325c004f6aba07"
 ORIGINAL_CANDIDATE: Any = "5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87"
 OWNER: Any = "source-relations/openland-intake/report-products"
-INTAKE_PRODUCER = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py"
 INTAKE_REPORT = "docs/report/source-relations/openland-intake/report.json"
 LANDCLIM_RECEIPT = "data/landclim/raw/landclim_sources.json"
 LANDCLIM_PREDECESSOR_RECEIPT = "data/landclim/provenance/landclim-raw-predecessor.json"
@@ -278,16 +281,10 @@ def _validate_current_intake_report(
     captured_report: JsonObject,
 ) -> bytes:
     """Derive current report bytes from the two reviewed input changes."""
-    previous_check = b'        or not isinstance(entry.get("size"), int)\n'
-    current_check = b'        or type(entry.get("size")) is not int\n'
     current_producer = _file(repository, INTAKE_PRODUCER).read_bytes()
     _require(
-        captured_producer.count(previous_check) == 1
-        and current_producer
-        in (
-            captured_producer,
-            captured_producer.replace(previous_check, current_check, 1),
-        ),
+        current_producer == captured_producer
+        or intake_byte_count_guard_matches(captured_producer, current_producer),
         "Current intake producer differs beyond the reviewed byte-count check",
     )
     receipt = _file(repository, LANDCLIM_RECEIPT)

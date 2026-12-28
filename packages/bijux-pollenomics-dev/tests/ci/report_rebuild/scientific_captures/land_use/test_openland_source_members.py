@@ -13,6 +13,9 @@ from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
 from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.land_use import (
     openland_members as subject,
 )
+from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles.openland_intake import (
+    INTAKE_PRODUCER,
+)
 
 PREFIX = "data/surface-reference/openland-member-source-capture"
 EXTRAS = frozenset(
@@ -132,7 +135,7 @@ def retained_intake_inputs(tmp_path: Path) -> tuple[bytes, bytes, dict[str, Any]
     producer = b'        or not isinstance(entry.get("size"), int)\n'
     receipt = b'{"datasets":[{"dataset_id":"937075"}]}\n'
     for relative, content in (
-        (subject.INTAKE_PRODUCER, producer),
+        (INTAKE_PRODUCER, producer),
         (subject.LANDCLIM_RECEIPT, receipt),
         (subject.LANDCLIM_PREDECESSOR_RECEIPT, receipt),
     ):
@@ -143,7 +146,7 @@ def retained_intake_inputs(tmp_path: Path) -> tuple[bytes, bytes, dict[str, Any]
         "public_member_admissions": 0,
         "rights": {"public_map_or_export_authorized": False},
         "inputs": {
-            subject.INTAKE_PRODUCER: hashlib.sha256(producer).hexdigest(),
+            INTAKE_PRODUCER: hashlib.sha256(producer).hexdigest(),
             subject.LANDCLIM_RECEIPT: hashlib.sha256(receipt).hexdigest(),
         },
     }
@@ -159,7 +162,7 @@ def test_current_report_changes_only_the_verified_producer_pin(
     )
     assert json.loads(observed) == retained_report
     corrected = b'        or type(entry.get("size")) is not int\n'
-    (tmp_path / subject.INTAKE_PRODUCER).write_bytes(corrected)
+    (tmp_path / INTAKE_PRODUCER).write_bytes(corrected)
     observed = subject._validate_current_intake_report(
         tmp_path, producer, receipt, retained_report
     )
@@ -167,7 +170,7 @@ def test_current_report_changes_only_the_verified_producer_pin(
         **retained_report,
         "inputs": {
             **retained_report["inputs"],
-            subject.INTAKE_PRODUCER: hashlib.sha256(corrected).hexdigest(),
+            INTAKE_PRODUCER: hashlib.sha256(corrected).hexdigest(),
         },
     }
     assert json.loads(observed) == expected
@@ -177,7 +180,7 @@ def test_unrelated_current_producer_bytes_refuse(
     tmp_path: Path, retained_intake_inputs: tuple[bytes, bytes, dict[str, Any]]
 ) -> None:
     producer, receipt, retained_report = retained_intake_inputs
-    (tmp_path / subject.INTAKE_PRODUCER).write_bytes(
+    (tmp_path / INTAKE_PRODUCER).write_bytes(
         b'        or type(entry.get("size")) is int\n'
     )
 
