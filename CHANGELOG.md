@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2431](https://github.com/bijux/bijux-pollenomics/pull/2431) — Make SVAR polygon screening encoding invariant
+
+- Screen polygon footprints consistently under [#1678](https://github.com/bijux/bijux-pollenomics/issues/1678), independent of ring encoding.
+- Preserve point-distance behavior and leave mixed-metric comparisons unresolved.
+- Distinguish grid-distance screening and interior display points from physical location evidence.
+
 ### [#2430](https://github.com/bijux/bijux-pollenomics/pull/2430) — Reject underflow in SVAR source values
 
 - Refuse nonzero area and elevation values that would underflow to zero under [#1691](https://github.com/bijux/bijux-pollenomics/issues/1691).
