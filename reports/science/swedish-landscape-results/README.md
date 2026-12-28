@@ -30,7 +30,7 @@ These accounts describe modeled vegetation on published Swedish-centred grid cel
 - [Swedish cereal laboratory evidence](../../../docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md), distinguishing source notes and conditional witnesses from laboratory verification.
 - [Swedish dating-control lineage](../../../docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md), without treating reused determinations as independent.
 - [Conditional Swedish local-operator comparison](../../../docs/report/pollen-reconstruction/swedish-local-operator-comparison/README.md), with internal numerical scope and no field-validation claim.
-- [Swedish temporal-pooling comparison](../../../docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md), with synthetic controls and unassessed source windows.
+- [Swedish temporal-pooling comparison](../../../docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md), with internal native-aliquot diagnostics, synthetic inversion controls and unassessed source windows.
 - [Swedish native-depth observations](../../../docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md), retaining missing and unresolved source distinctions.
 - [Swedish registered-source execution](../../../docs/report/pollen-reconstruction/swedish-national-execution/README.md), with complete source-owner/request accounting, private native-depth products and explicit unavailable scientific requests.
 - [Early Swedish source observation plates](../../../docs/report/pollen-reconstruction/swedish-site-plates/README.md), a private presentation account with unavailable reconstruction panels, not an additional numerical result class.
