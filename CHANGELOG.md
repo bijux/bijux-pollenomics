@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2395](https://github.com/bijux/bijux-pollenomics/pull/2395) — Bind pooled pollen counts to native occurrences
+
+- Advance [#1048](https://github.com/bijux/bijux-pollenomics/issues/1048) with an exact native observation roster for the retained Bökesjön and Krageholm pooled-count windows.
+- Check owner identities, source elements, original count tokens, omitted cells and measured zeros. Refuse equal-mass swaps before pooling.
+- Keep unavailable original terrestrial sums, scan conventions and missing-count limits unresolved.
+
 ### [#2394](https://github.com/bijux/bijux-pollenomics/pull/2394) — Check Krageholm chronology window membership
 
 - Close [#1049](https://github.com/bijux/bijux-pollenomics/issues/1049) with exact point and marginal checks on the full retained 96-owner Krageholm source.
