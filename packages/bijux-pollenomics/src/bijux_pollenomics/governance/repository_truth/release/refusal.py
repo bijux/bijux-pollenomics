@@ -5,7 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
-from .evidence import EvidenceOutcome, ReleaseEvidence, assess_architecture
+from .evidence.chronology import assess_extraction, assess_sead, assess_temporal
+from .evidence.documentation import assess_architecture, assess_documentation
+from .evidence.geography import assess_geography, assess_maps
+from .evidence.records import EvidenceFiles, EvidenceOutcome
 
 _POLICY_HOLD = {
     "active": True,
@@ -36,8 +39,8 @@ def build_repository_final_release_refusal(
     report_root: Path,
 ) -> dict[str, object]:
     """Assess evidence dimensions separately from the standing publication hold."""
-    evidence = ReleaseEvidence(report_root)
-    sources = ReleaseEvidence(data_root)
+    evidence = EvidenceFiles(report_root)
+    sources = EvidenceFiles(data_root)
     rows = [
         _release_refusal_row(
             "architecture",
@@ -46,12 +49,12 @@ def build_repository_final_release_refusal(
         ),
         _release_refusal_row(
             "data_recovery",
-            evidence.extraction(),
+            assess_extraction(evidence),
             ["docs/report/animal_sample_database_review.json"],
         ),
         _release_refusal_row(
             "map_scope",
-            evidence.maps(),
+            assess_maps(evidence),
             [
                 "docs/report/world/world_bundle.json",
                 "docs/report/regions/europe-plus/europe-plus_bundle.json",
@@ -60,7 +63,7 @@ def build_repository_final_release_refusal(
         ),
         _release_refusal_row(
             "temporal_semantics",
-            evidence.temporal(),
+            assess_temporal(evidence),
             [
                 "docs/report/animal_temporal_comparison_review.json",
                 "docs/report/animal_sample_chronology_review.json",
@@ -68,7 +71,7 @@ def build_repository_final_release_refusal(
         ),
         _release_refusal_row(
             "sead_treatment",
-            evidence.sead(sources),
+            assess_sead(evidence, sources),
             [
                 "data/sead/review/temporal_review.json",
                 "docs/report/repository_sead_legibility_review.json",
@@ -76,7 +79,7 @@ def build_repository_final_release_refusal(
         ),
         _release_refusal_row(
             "docs_clarity",
-            evidence.documentation(data_root=data_root, docs_root=docs_root),
+            assess_documentation(evidence, data_root=data_root, docs_root=docs_root),
             [
                 "docs/report/repository_docs_scope_validation.json",
                 "docs/report/report_narrative_quality_review.json",
@@ -84,7 +87,7 @@ def build_repository_final_release_refusal(
         ),
         _release_refusal_row(
             "geographic_extensibility",
-            evidence.geography(),
+            assess_geography(evidence),
             [
                 "docs/report/publication_country_onboarding_contract.json",
                 "docs/report/publication_geography_registry.json",

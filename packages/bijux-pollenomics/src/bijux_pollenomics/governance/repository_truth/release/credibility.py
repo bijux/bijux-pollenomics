@@ -7,7 +7,10 @@ from typing import cast
 
 from ..metrics import SCORE_MAX
 from ..sources.explainers import build_repository_source_explainer_audit
-from .evidence import EvidenceOutcome, ReleaseEvidence, assess_architecture
+from .evidence.chronology import assess_extraction, assess_temporal
+from .evidence.documentation import assess_architecture, assess_documentation
+from .evidence.geography import assess_geography, assess_maps
+from .evidence.records import EvidenceFiles, EvidenceOutcome
 
 _SCORE_POLICY = (
     "Editorial indicators use a fixed roster. Four indicates supported evidence, "
@@ -82,7 +85,7 @@ def build_repository_credibility_dashboard(
     explainer_audit = build_repository_source_explainer_audit(
         data_root=data_root, docs_root=docs_root, report_root=report_root
     )
-    evidence = ReleaseEvidence(report_root)
+    evidence = EvidenceFiles(report_root)
     rows = [
         _credibility_row(
             "architecture_clarity",
@@ -105,13 +108,13 @@ def build_repository_credibility_dashboard(
         _credibility_row(
             "extraction_completeness",
             "Extraction completeness",
-            evidence.extraction(),
+            assess_extraction(evidence),
             ["docs/report/animal_sample_database_review.json"],
         ),
         _credibility_row(
             "chronology_integrity",
             "Chronology integrity",
-            evidence.temporal(),
+            assess_temporal(evidence),
             [
                 "docs/report/animal_temporal_comparison_review.json",
                 "docs/report/animal_sample_chronology_review.json",
@@ -120,7 +123,7 @@ def build_repository_credibility_dashboard(
         _credibility_row(
             "geographic_extensibility",
             "Geographic extensibility",
-            evidence.geography(),
+            assess_geography(evidence),
             [
                 "docs/report/publication_geography_registry.json",
                 "docs/report/publication_country_onboarding_contract.json",
@@ -130,7 +133,7 @@ def build_repository_credibility_dashboard(
         _credibility_row(
             "map_coherence",
             "Map coherence",
-            evidence.maps(),
+            assess_maps(evidence),
             [
                 "docs/report/world/world_bundle.json",
                 "docs/report/regions/europe-plus/europe-plus_bundle.json",
@@ -140,7 +143,7 @@ def build_repository_credibility_dashboard(
         _credibility_row(
             "docs_usability",
             "Docs usability",
-            evidence.documentation(data_root=data_root, docs_root=docs_root),
+            assess_documentation(evidence, data_root=data_root, docs_root=docs_root),
             [
                 "docs/report/report_narrative_quality_review.json",
                 "docs/report/repository_docs_scope_validation.json",

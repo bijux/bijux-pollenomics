@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import cast
 
 from ..documentation import build_repository_docs_scope_validation
-from .evidence import ReleaseEvidence
+from .evidence.geography import assess_geography
+from .evidence.records import EvidenceFiles
 from .refusal import build_repository_final_release_refusal
 
 
@@ -36,7 +37,7 @@ def build_repository_extension_review(
         and {row.get("dimension_key") for row in refusal_rows}
         >= {"data_recovery", "sead_treatment", "geographic_extensibility"}
     )
-    geography = ReleaseEvidence(report_root).geography()
+    geography = assess_geography(EvidenceFiles(report_root))
     rows: list[dict[str, object]] = [
         {
             "dimension_key": "global_extensibility",

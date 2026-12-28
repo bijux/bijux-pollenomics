@@ -98,7 +98,15 @@ def test_release_package_has_bounded_cohesive_modules() -> None:
         "refusal",
         "sustainability",
     }
+    evidence_modules = sorted((package_root / "evidence").glob("*.py"))
+    assert {path.stem for path in evidence_modules} == {
+        "__init__",
+        "chronology",
+        "documentation",
+        "geography",
+        "records",
+    }
     assert all(
         len(path.read_text(encoding="utf-8").splitlines()) <= 220
-        for path in direct_modules
+        for path in [*direct_modules, *evidence_modules]
     )
