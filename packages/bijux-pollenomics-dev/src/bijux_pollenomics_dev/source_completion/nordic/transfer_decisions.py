@@ -132,27 +132,27 @@ def select_candidates(
     ):
         raise ValueError("Historical development trial identity changed")
     trial_body = read_pinned(repository / TRIALS, trial_pin)
-    with gzip.GzipFile(fileobj=BytesIO(trial_body)) as zipped:
-        with TextIOWrapper(zipped, encoding="utf-8", newline="") as stream:
-            rows = csv.DictReader(stream)
-            if tuple(rows.fieldnames or ()) != SCORE_FIELDS:
-                raise ValueError("Development trial score fields changed")
-            for row in rows:
-                country, candidate = row["outer_country"], row["candidate"]
-                key = int(row["inner_fold"]), row["target_site_id"], row["bin_id"]
-                bucket = attempts.get((country, candidate))
-                if (
-                    bucket is None
-                    or key in bucket
-                    or None in row
-                    or None in row.values()
-                    or positive_and_roster[country][1].get(key)
-                    != (row["target_country"], int(row["training_sites"]))
-                ):
-                    raise ValueError(
-                        "Development trial ownership or multiplicity changed"
-                    )
-                bucket[key] = _losses(row)
+    with (
+        gzip.GzipFile(fileobj=BytesIO(trial_body)) as zipped,
+        TextIOWrapper(zipped, encoding="utf-8", newline="") as stream,
+    ):
+        rows = csv.DictReader(stream)
+        if tuple(rows.fieldnames or ()) != SCORE_FIELDS:
+            raise ValueError("Development trial score fields changed")
+        for row in rows:
+            country, candidate = row["outer_country"], row["candidate"]
+            key = int(row["inner_fold"]), row["target_site_id"], row["bin_id"]
+            bucket = attempts.get((country, candidate))
+            if (
+                bucket is None
+                or key in bucket
+                or None in row
+                or None in row.values()
+                or positive_and_roster[country][1].get(key)
+                != (row["target_country"], int(row["training_sites"]))
+            ):
+                raise ValueError("Development trial ownership or multiplicity changed")
+            bucket[key] = _losses(row)
     if report["trial_score_rows"] != sum(map(len, attempts.values())):
         raise ValueError("Development trial score census changed")
 

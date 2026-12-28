@@ -13,6 +13,8 @@ import pytest
 from bijux_pollenomics_dev.source_completion import nordic_pollen_transfer as transfer
 from bijux_pollenomics_dev.source_completion.nordic import (
     nordic_selected_transfer_replay as replay,
+)
+from bijux_pollenomics_dev.source_completion.nordic import (
     transfer_decisions,
     transfer_inputs,
 )

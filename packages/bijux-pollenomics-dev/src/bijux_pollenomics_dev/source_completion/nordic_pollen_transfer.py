@@ -28,7 +28,6 @@ from bijux_pollenomics.analysis.lra_validation.spatial import (
     half_count_composition,
 )
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
-
 from bijux_pollenomics.core.owned_tree import publish_new_output_tree
 
 from .nordic.nordic_selected_transfer_replay import (
