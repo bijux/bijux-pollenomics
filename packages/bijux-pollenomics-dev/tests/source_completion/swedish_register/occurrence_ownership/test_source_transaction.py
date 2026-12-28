@@ -245,3 +245,142 @@ def test_explicit_query_denial_reaches_transaction_before_loading_query(
         capture_sources(
             path, pin, reviewer_records=[record], verify_reviewer=lambda _: True
         )
+
+
+def test_public_publisher_and_reader_preserve_conditional_alias_occurrences(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit,
+        reader,
+    )
+
+    path, pin, _ = _fixture(tmp_path, monkeypatch)
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(
+        audit, "_runtime_sources", lambda _: {"controlled-owner": b"unchanged"}
+    )
+    monkeypatch.setattr(
+        vars(audit)["subprocess"],
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40),
+    )
+    hypotheses = {
+        "neotoma:dataset:11": ("resolved", "conditional-owner"),
+        "neotoma:dataset:12": ("resolved", "conditional-owner"),
+    }
+    output = tmp_path / "artifacts" / "audit"
+    manifest_sha = audit.publish(
+        tmp_path, path, pin, output, alias_hypotheses=hypotheses
+    )
+    result = reader.read_audit(output, manifest_sha)
+    report = result["alias_hypotheses"]
+    assert report["summary"] == {
+        "source_occurrences": 2,
+        "resolved_independent_owners": 1,
+        "unresolved_occurrences": 0,
+    }
+    assert [row["source_occurrence"] for row in report["occurrences"]] == list(
+        hypotheses
+    )
+    assert all(
+        row["source_manifest_sha256"] == result["source_manifest_sha256"]
+        for row in report["occurrences"]
+    )
+    assert (
+        report["interpretation"]
+        == "conditional_hypotheses_not_verified_physical_identity"
+    )
+    assert result["withheld"][0]["sample_support"] == "unknown"
+    assert all(
+        row["scientific_screen_status"] == "not_assessed"
+        for row in result["selected_occurrences"]
+    )
+    first_only = {
+        "neotoma:dataset:11": ("resolved", "conditional-owner"),
+        "neotoma:dataset:12": ("unresolved", None),
+    }
+    baseline_output = tmp_path / "artifacts" / "one-resolved"
+    baseline_sha = audit.publish(
+        tmp_path, path, pin, baseline_output, alias_hypotheses=first_only
+    )
+    baseline = reader.read_audit(baseline_output, baseline_sha)["alias_hypotheses"]
+    assert (
+        baseline["summary"]["resolved_independent_owners"]
+        == report["summary"]["resolved_independent_owners"]
+        == 1
+    )
+    assert baseline["summary"]["unresolved_occurrences"] == 1
+    assert len(baseline["occurrences"]) == len(report["occurrences"]) == 2
+    payload_path = output / "occurrences.json"
+    payload = json.loads(payload_path.read_bytes())
+    payload["summary"]["source_occurrences"] += 1
+    payload_bytes = (
+        json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode()
+    payload_path.write_bytes(payload_bytes)
+    manifest_path = output / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["occurrences_sha256"] = sha256(payload_bytes).hexdigest()
+    manifest_bytes = (
+        json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n"
+    ).encode()
+    manifest_path.write_bytes(manifest_bytes)
+    with pytest.raises(ValueError, match="summary"):
+        reader.read_audit(output, sha256(manifest_bytes).hexdigest())
+
+
+def test_public_publisher_preserves_authenticated_metadata_denial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+    from bijux_pollenomics.evidence.source_use.decisions import (
+        DecisionRecord,
+        SourceIdentity,
+        UseRequest,
+    )
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        audit,
+        reader,
+    )
+
+    path, pin, response = _fixture(tmp_path, monkeypatch)
+    config = json.loads(path.read_bytes())
+    source = SourceIdentity(
+        "neotoma:dataset:11",
+        config["captures"][0]["receipt_sha256"],
+        sha256(response.read_bytes()).hexdigest(),
+    )
+    denial = DecisionRecord(
+        "deny",
+        UseRequest(source, "metadata", "analysis", public_scopes.METADATA_PURPOSE),
+        "deny",
+        "preparer",
+        "reviewer",
+        "independent_reviewer",
+        "synthetic-evidence",
+    )
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(
+        audit, "_runtime_sources", lambda _: {"controlled-owner": b"unchanged"}
+    )
+    monkeypatch.setattr(
+        vars(audit)["subprocess"],
+        "run",
+        lambda *_args, **_kwargs: SimpleNamespace(stdout="a" * 40),
+    )
+    output = tmp_path / "artifacts" / "denial"
+    manifest_sha = audit.publish(
+        tmp_path,
+        path,
+        pin,
+        output,
+        reviewer_records=[denial],
+        verify_reviewer=lambda _: True,
+    )
+    result = reader.read_audit(output, manifest_sha)
+    assert result["reviewer_context"] == "supplied_records_assessed"
+    assert result["source_scopes"][0]["metadata_status"] == "refused"
+    assert result["withheld"][0]["sample_support"] == "unknown"
+    assert not result["surfaces"]["dataset"]

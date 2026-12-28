@@ -226,7 +226,6 @@ def test_capture_refuses_conflicting_query_vintage(tmp_path: Path) -> None:
 def test_occurrence_audit_refuses_without_reading_inputs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from bijux_pollenomics.evidence.source_use.materialization import SourceUseRefusal
     from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
         audit as module,
     )
@@ -234,11 +233,13 @@ def test_occurrence_audit_refuses_without_reading_inputs(
     def unexpected_read(*_args: object, **_kwargs: object) -> bytes:
         raise AssertionError("refused audit opened a source")
 
-    monkeypatch.setattr(module, "read_regular_file", unexpected_read)
-    with pytest.raises(
-        SourceUseRefusal, match="verified metadata and geometry-derived"
-    ):
-        module.audit(tmp_path, tmp_path, tmp_path, "0" * 64)
+    from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+        source_transaction,
+    )
+
+    monkeypatch.setattr(source_transaction, "read_regular_file", unexpected_read)
+    with pytest.raises(ValueError, match="source pin"):
+        module.audit(tmp_path, "invalid")
 
 
 def test_query_rejects_boolean_site_identity_before_deduplication(
@@ -295,7 +296,14 @@ def test_occurrence_audit_refuses_replaced_published_file(
     (tmp_path / "artifacts").mkdir()
     destination = tmp_path / "artifacts/receipt"
     monkeypatch.setattr(module, "_runtime_sources", lambda _: {"owner": b"same"})
-    monkeypatch.setattr(module, "audit", lambda *_: {"summary": {}})
+    monkeypatch.setattr(
+        module,
+        "audit",
+        lambda *_args, **_kwargs: (
+            {"summary": {}},
+            SimpleNamespace(assert_unchanged=lambda: None),
+        ),
+    )
     monkeypatch.setattr(
         vars(module)["subprocess"],
         "run",
@@ -311,4 +319,4 @@ def test_occurrence_audit_refuses_replaced_published_file(
 
     monkeypatch.setattr(vars(module)["OwnedTreeWriter"], "write_bytes", replace)
     with pytest.raises(ValueError, match="identity"):
-        module.publish(tmp_path, tmp_path, tmp_path, tmp_path, "0" * 64, destination)
+        module.publish(tmp_path, tmp_path, "0" * 64, destination)
