@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2401](https://github.com/bijux/bijux-pollenomics/pull/2401) — Diagnose sample influence in Swedish count pools
+
+- Add private count-pooling and sample influence results for five retained Swedish cores under [#2139](https://github.com/bijux/bijux-pollenomics/issues/2139).
+- Compare count-weighted and equal-aliquot fractions and show how removing the largest contributor changes the fraction and effective point age.
+- Preserve unavailable samples and windows and keep national allocation, terrestrial pollen denominators, and measured time weighting open.
+
 ### [#2400](https://github.com/bijux/bijux-pollenomics/pull/2400) — Certify crossed author-site REVEALS variance
 
 - Close [#1336](https://github.com/bijux/bijux-pollenomics/issues/1336) by binding all 1,024 retained count/PPE pairs and the exact six-site bootstrap weights to the governed Lean consumer.
