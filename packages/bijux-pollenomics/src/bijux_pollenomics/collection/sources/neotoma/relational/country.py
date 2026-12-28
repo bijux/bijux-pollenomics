@@ -9,13 +9,15 @@ from typing import TypeAlias
 
 from .....core.text import clean_optional_text
 from ....spatial import CountryAttributionDecision
-from .contracts import COUNTRY_NAMES_TO_CODES
+from ..country.claims import COUNTRY_NAMES_TO_CODES, country_claims
 
 CountryAttributionInput: TypeAlias = CountryAttributionDecision | str
 
 
 @dataclass(frozen=True)
 class NeotomaCountryAttribution:
+    """Country evidence and propagation status for one relational record."""
+
     raw_country: str | None
     derived_country: str | None
     final_country_code: str
@@ -31,6 +33,7 @@ class NeotomaCountryAttribution:
 
 
 def country_code(value: str) -> str:
+    """Return a canonical Nordic code or an unassigned disposition."""
     cleaned = clean_optional_text(value)
     normalized_code = cleaned.upper()
     if normalized_code in {"SE", "DK", "NO", "FI"}:
@@ -47,6 +50,7 @@ def country_code(value: str) -> str:
 
 
 def country_attribution(value: CountryAttributionInput) -> NeotomaCountryAttribution:
+    """Convert a boundary decision or retain an unsupported legacy label."""
     if isinstance(value, str):
         legacy_country = clean_optional_text(value)
         return NeotomaCountryAttribution(
@@ -93,6 +97,7 @@ def country_attribution(value: CountryAttributionInput) -> NeotomaCountryAttribu
 def missing_country_attribution(
     site: Mapping[str, object],
 ) -> NeotomaCountryAttribution:
+    """Retain source evidence where a parent boundary decision is absent."""
     return NeotomaCountryAttribution(
         raw_country=source_country(site),
         derived_country=None,
@@ -112,37 +117,56 @@ def missing_country_attribution(
 def with_source_country(
     attribution: NeotomaCountryAttribution,
     site: Mapping[str, object],
+    *,
+    aliases: Mapping[str, str] | None = None,
 ) -> NeotomaCountryAttribution:
-    observed_country = source_country(site)
-    if observed_country is None:
-        return attribution
+    """Recheck the source claims before propagating a country assignment."""
+    claims = country_claims(site, aliases=aliases)
+    if claims.state != "unique":
+        return replace(
+            attribution,
+            raw_country=None,
+            final_country_code="UNASSIGNED",
+            decision_status=(
+                "review"
+                if attribution.decision_status == "assigned"
+                else attribution.decision_status
+            ),
+            ambiguity_reason=attribution.ambiguity_reason
+            or f"source_country_{claims.state}",
+            source_vs_derived_comparison=claims.compare(attribution.derived_country),
+            propagation_eligible=False,
+        )
+    observed_country = claims.recognized[0]
     if attribution.raw_country is not None and country_code(
         attribution.raw_country
     ) != country_code(observed_country):
         raise ValueError("Country decision raw country conflicts with Neotoma source")
+    if attribution.propagation_eligible and country_code(
+        attribution.derived_country or ""
+    ) != country_code(observed_country):
+        return replace(
+            attribution,
+            raw_country=observed_country,
+            final_country_code="UNASSIGNED",
+            decision_status="review",
+            ambiguity_reason="raw_country_conflict",
+            source_vs_derived_comparison="conflicts",
+            propagation_eligible=False,
+        )
     return replace(attribution, raw_country=observed_country)
 
 
 def source_country(site: Mapping[str, object]) -> str | None:
-    geopolitical = site.get("geopolitical")
-    if not isinstance(geopolitical, list):
-        return None
-    candidates: set[str] = set()
-    for value in geopolitical:
-        if isinstance(value, Mapping):
-            candidate = clean_optional_text(value.get("country"))
-        else:
-            candidate = clean_optional_text(value)
-        if country_code(candidate) != "UNASSIGNED":
-            candidates.add(candidate)
-    if len(candidates) != 1:
-        return None
-    return candidates.pop()
+    """Return the canonical source country when the claim is unique."""
+    claims = country_claims(site)
+    return claims.recognized[0] if claims.state == "unique" else None
 
 
 def country_attribution_counts(
     sites: list[dict[str, object]],
 ) -> dict[str, dict[str, int]]:
+    """Summarize decisions separately from labels and propagation eligibility."""
     raw_country_values: Counter[str] = Counter()
     derived_country_values: Counter[str] = Counter()
     raw_countries: Counter[str] = Counter()

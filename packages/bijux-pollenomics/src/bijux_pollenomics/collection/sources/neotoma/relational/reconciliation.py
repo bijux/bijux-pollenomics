@@ -10,13 +10,14 @@ from bijux_pollenomics.evidence.sources.neotoma.contract import (
     accumulate_source_occurrence_refusals,
 )
 
-from .contracts import COUNTRY_COUNT_FIELDS, TABLE_ID_FIELDS
+from .contracts import COUNTRY_COUNT_FIELDS, COUNTRY_NAMES_TO_CODES, TABLE_ID_FIELDS
 from .country import country_attribution_counts
 from .state import RelationalBuildState
 from .variables import finalize_variables
 
 
 def build_snapshot_payload(state: RelationalBuildState) -> dict[str, object]:
+    """Summarize the normalized population and its source occurrences."""
     normalized_tables = {
         name: sorted(
             records.values(),
@@ -211,8 +212,16 @@ def _source_occurrence_accounting(
 
 
 def parent_country(record: Mapping[str, object], sites: list[dict[str, object]]) -> str:
+    """Return the parent assignment or preserve the unassigned state."""
     site_id = record.get("site_id")
     for site in sites:
         if site.get("site_id") == site_id:
-            return str(site.get("country_code", "UNASSIGNED"))
+            code = site.get("country_code")
+            if code is None:
+                return "UNASSIGNED"
+            if not isinstance(code, str) or (
+                code != "UNASSIGNED" and code not in COUNTRY_NAMES_TO_CODES.values()
+            ):
+                raise ValueError("Invalid country code on matched Neotoma site")
+            return code
     return "UNASSIGNED"
