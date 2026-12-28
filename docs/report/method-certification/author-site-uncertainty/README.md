@@ -56,6 +56,71 @@ for name in report.json draws.json cover-draws.csv; do
 done
 ```
 
+### PPE moment qualification
+
+Run the current qualification against the same author release. It checks all
+13 source members and the ten labelled PPE moments before the maintained
+replay runs. The resulting 1,024 draw rows and cover rows must match the
+retained files byte for byte. The command writes a separate qualification
+under `artifacts/`.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  MKL_NUM_THREADS=1 .venv/bin/python -m \
+  bijux_pollenomics_dev.source_completion.method_certification.author_site_ppe_qualification \
+  --source-root "$AUTHOR_REFERENCE" --repository . \
+  --output artifacts/author-site-ppe-qualification
+```
+
+For a Gaussian vector $Z$ with mean $m$ and positive semidefinite covariance
+$G$, write $Z=m+LU$ with $LL^\mathsf{T}=G$ and independent standard normal
+coordinates in $U$. Completing the square in each normal integral gives
+$\mathbb E[e^{t^\mathsf{T}Z}]=e^{t^\mathsf{T}m+t^\mathsf{T}Gt/2}$. Taking
+$t=e_i$ and $t=e_i+e_j$ derives the candidate transform from PPE means
+$\mu_i$ and covariance $C_{ij}$,
+$G_{ij}=\log(1+C_{ij}/(\mu_i\mu_j))$ and
+$m_i=\log\mu_i-G_{ii}/2$. Each logarithm needs a positive argument and the
+transformed Gaussian covariance must itself be positive semidefinite.
+For example, unit means and unit variances with covariance $-3/4$ give a valid
+PPE covariance matrix and positive log arguments. The Gaussian matrix has
+diagonal $\log 2$ and off-diagonal $-\log 4$, so one eigenvalue is $-\log 2$.
+
+The retained author covariance is diagonal on this panel. Every transform
+argument is at least one. Poaceae is the unit reference in this table and
+remains exactly one in every replayed draw. Each replicate uses one PPE vector
+across all selected sites, including repeated site selections. A common positive
+scale cancels in normalized cover when it multiplies every PPE on the same axis.
+That identity leaves relative PPE covariance and the shared-vector draw rule
+intact. For coupled inputs the qualifier encloses each exact log
+and verifies the active covariance block using rational pivots after allowing
+for the maximum row error. Equal Gaussian factors retain their shared null
+directions. Unresolved covariance boundaries are refused.
+
+For the first retained BROADOWN draw, hold the count draw, deposition and
+the other nine PPE means fixed. Betula cover has the form $a/(a+bX)$ for
+positive $a$ and $b$. With Betula mean $\mu$, variance $v>0$ and
+$d=\mu/2$, the two-atom law puts mass at $\mu-d$ and $\mu+v/d$ with
+weights $v/(v+d^2)$ and $d^2/(v+d^2)$. These weights give mean $\mu$
+and variance $v$. A second law assigns half its mass to $\mu$ and half to
+the same construction with variance $2v$. Its mean and variance are also
+$\mu$ and $v$. The qualification evaluates both expectations by rational
+arithmetic from the represented source numbers. They are approximately
+0.0030686423 and 0.0030684954. The range describes these two declared laws on
+one fixed author draw. Empirical law selection and Swedish parameter
+qualification remain separate.
+
+For the positive-normal rejection model, a nondegenerate normal coordinate
+conditioned to exceed zero has a continuous density with a positive limit
+at zero. Its density is bounded below by some $c>0$ on $(0,\epsilon)$,
+so its reciprocal expectation is at least
+$c\int_0^\epsilon x^{-1}\,dx=\infty$. This also holds under whole-vector
+positive rejection for a full-rank Gaussian. On a compact box with all
+other coordinates strictly positive, the joint density stays bounded
+below as the focal coordinate approaches zero. A deterministic positive
+coordinate instead has a finite reciprocal. With finite positive PPE and
+nonnegative corrected count terms, at least one of them positive, each
+normalized cover fraction lies in $[0,1]$ and is integrable. The author
+replay above uses the explicitly qualified lognormal law.
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
