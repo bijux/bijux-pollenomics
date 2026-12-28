@@ -32,6 +32,7 @@ from ...swedish_source_use.neotoma_public import (
     _POLICY_URL,
     _dataset_response_with_site,
 )
+from .country_boundary import CountryBoundary
 from .source_frame import declare_source_frame
 
 METADATA_PURPOSE = "swedish-source-occurrence-metadata-review"
@@ -139,15 +140,19 @@ def assess_public_scopes(
     load_public_response: Callable[[int], bytes],
     reviewer_records: Sequence[DecisionRecord] = (),
     verify_reviewer: DecisionVerifier | None = None,
+    boundary: CountryBoundary | None = None,
 ) -> PublicScopes:
     """Evaluate an exact public edition without accessing unavailable datasets.
 
     The externally pinned HTTPS capture is acquisition evidence, not a network
     signature. Country access is a separate coordinate-class decision, restricted
     to a private derived country field; this function returns no raw coordinates
-    and does not itself assert a country assignment or source equivalence.
+    Country is computed only when a separately validated boundary and metadata
+    permission are both available. A result does not prove source equivalence.
     """
     frame = declare_source_frame(source_manifest, trusted_manifest_sha256)
+    if boundary is not None and not isinstance(boundary, CountryBoundary):
+        raise ValueError("Country boundary must be separately validated")
     if (
         type(dataset_id) is not int
         or dataset_id <= 0
@@ -241,6 +246,8 @@ def assess_public_scopes(
                 else "source-geometry-for-boundary-derived-country-only"
             ),
         }
+        if data_class == "coordinates" and boundary is not None:
+            context["boundary_authority_id"] = boundary.authority_id
         requirements = [
             (data_class, "analysis"),
             (data_class, "internal"),
@@ -298,7 +305,7 @@ def assess_public_scopes(
                 captured[source.native_key], dataset_id
             )
             geometry = current_site.get("geography")
-            return {
+            result: dict[str, Any] = {
                 "dataset_id": dataset_id,
                 "source_frame_sha256": frame.manifest_sha256,
                 "source_geography_sha256": sha256(
@@ -306,6 +313,9 @@ def assess_public_scopes(
                 ).hexdigest(),
                 "scope": "private_country_derivation_only",
             }
+            if boundary is not None and metadata_status == "permitted":
+                result["boundary_country"] = boundary.project(current_site)
+            return result
 
         country = assess(
             "coordinates",

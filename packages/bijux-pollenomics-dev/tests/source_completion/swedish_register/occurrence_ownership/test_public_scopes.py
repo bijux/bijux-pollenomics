@@ -2,14 +2,21 @@
 
 from hashlib import sha256
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from bijux_pollenomics.collection.sources.neotoma.production.models import (
+    _BoundaryAuthority,
+)
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
     SourceIdentity,
     UseRequest,
+)
+from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
+    country_boundary,
 )
 from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership import (
     public_scopes as scopes,
@@ -90,6 +97,7 @@ def assess(
     identity: int = 11,
     *,
     records: tuple[DecisionRecord, ...] = (),
+    boundary: country_boundary.CountryBoundary | None = None,
 ) -> scopes.PublicScopes:
     policy, response, capture, manifest = data
     return scopes.assess_public_scopes(
@@ -102,6 +110,7 @@ def assess(
         load_public_response=lambda _: response,
         reviewer_records=records,
         verify_reviewer=lambda _: True,
+        boundary=boundary,
     )
 
 
@@ -266,3 +275,79 @@ def test_changed_response_or_duplicate_receipt_refuses(
     document["results"].append(dict(document["results"][0]))
     with pytest.raises(ValueError, match="duplicated"):
         assess((policy, response, json.dumps(document).encode(), manifest))
+
+
+def test_country_projection_distinguishes_permission_from_geometry(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    geometry: dict[str, dict[str, object]] = {
+        "Sweden": {
+            "features": [
+                {
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [[10, 10], [13, 10], [13, 13], [10, 13], [10, 10]]
+                        ],
+                    }
+                }
+            ]
+        }
+    }
+    authority = _BoundaryAuthority(
+        geometry, "sha256:" + "a" * 64, "fixture", "sha256:" + "b" * 64
+    )
+    monkeypatch.setattr(
+        country_boundary, "_load_validated_boundary_authority", lambda _: authority
+    )
+    boundary = country_boundary.CountryBoundary.capture(
+        tmp_path, authority.authority_id
+    )
+    data = fixture(monkeypatch)
+    result = assess(data, boundary=boundary)
+    assert result.country is not None
+    assert result.country.value["boundary_country"]["final_country_code"] == "SE"
+    assert all(
+        dict(record.conditions)["boundary_authority_id"] == authority.authority_id
+        for record in result.country.authorities
+    )
+    assert "coordinates" not in repr(result.country.value)
+    boundary.assert_unchanged()
+
+    policy, response, capture, manifest = data
+    document = json.loads(response)
+    document["data"][0]["site"].pop("geography")
+    response = json.dumps(document).encode()
+    capture_document = json.loads(capture)
+    capture_document["results"][0]["response_sha256"] = sha256(response).hexdigest()
+    capture = json.dumps(capture_document).encode()
+    missing = assess((policy, response, capture, manifest), boundary=boundary)
+    assert missing.country_status == "permitted_for_private_derivation"
+    assert missing.country is not None
+    assert (
+        missing.country.value["boundary_country"]["final_country_code"] == "UNASSIGNED"
+    )
+    assert (
+        missing.country.value["boundary_country"]["refusal_reason"]
+        == "missing_site_geometry"
+    )
+
+    document["data"][0]["site"]["geography"] = "not-geometry"
+    response = json.dumps(document).encode()
+    capture_document["results"][0]["response_sha256"] = sha256(response).hexdigest()
+    capture = json.dumps(capture_document).encode()
+    malformed = assess((policy, response, capture, manifest), boundary=boundary)
+    assert malformed.country is not None
+    assert (
+        malformed.country.value["boundary_country"]["final_country_code"]
+        == "UNASSIGNED"
+    )
+    assert (
+        malformed.country.value["boundary_country"]["refusal_reason"]
+        == "invalid_site_geometry"
+    )
+
+    geometry["Sweden"]["features"] = []
+    with pytest.raises(ValueError, match="boundary"):
+        boundary.project(document["data"][0]["site"])
