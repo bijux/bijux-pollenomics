@@ -8,6 +8,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.sources.landclim.collection.receipt.predecessor import (
+    capture_receipt_views,
+)
 from bijux_pollenomics_dev.ci.rebuild_reports import InventoryEntry
 
 from ...contracts import JsonObject, ReportRebuildError
@@ -21,6 +24,10 @@ MEMBER_COUNT: Any = 2209
 MEMBERS_SHA256: Any = "658d4236f0f35d9db12278b2fb3e209eda083f907d5b1859d3325c004f6aba07"
 ORIGINAL_CANDIDATE: Any = "5c120dcb67d31b50d9da6d7bf5efb41dcb0ddf87"
 OWNER: Any = "source-relations/openland-intake/report-products"
+INTAKE_PRODUCER = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py"
+INTAKE_REPORT = "docs/report/source-relations/openland-intake/report.json"
+LANDCLIM_RECEIPT = "data/landclim/raw/landclim_sources.json"
+LANDCLIM_PREDECESSOR_RECEIPT = "data/landclim/provenance/landclim-raw-predecessor.json"
 
 ORIGINAL_OWNER: JsonObject = {
     "owner_id": "source-relations/openland-intake/report-products",
@@ -262,6 +269,56 @@ def validate_source_pair(
         ),
         "Attribution binding became a numerical input",
     )
+
+
+def _validate_current_intake_report(
+    repository: Path,
+    captured_producer: bytes,
+    captured_landclim: bytes,
+    captured_report: JsonObject,
+) -> bytes:
+    """Derive current report bytes from the two reviewed input changes."""
+    previous_check = b'        or not isinstance(entry.get("size"), int)\n'
+    current_check = b'        or type(entry.get("size")) is not int\n'
+    current_producer = _file(repository, INTAKE_PRODUCER).read_bytes()
+    _require(
+        captured_producer.count(previous_check) == 1
+        and current_producer
+        in (
+            captured_producer,
+            captured_producer.replace(previous_check, current_check, 1),
+        ),
+        "Current intake producer differs beyond the reviewed byte-count check",
+    )
+    receipt = _file(repository, LANDCLIM_RECEIPT)
+    current_landclim = receipt.read_bytes()
+    historical_receipt_sha = hashlib.sha256(captured_landclim).hexdigest()
+    current_receipt_sha = hashlib.sha256(current_landclim).hexdigest()
+    if current_landclim != captured_landclim:
+        predecessor = _file(repository, LANDCLIM_PREDECESSOR_RECEIPT)
+        try:
+            views = capture_receipt_views(receipt.parent, predecessor)
+        except (OSError, ValueError) as error:
+            raise ReportRebuildError(
+                "OpenLand member source custody: LandClim receipt epochs differ"
+            ) from error
+        _exact(views.predecessor.receipt_sha256, historical_receipt_sha)
+        _exact(views.successor.receipt_sha256, current_receipt_sha)
+    captured_inputs = _object(captured_report["inputs"])
+    _exact(captured_inputs[LANDCLIM_RECEIPT], historical_receipt_sha)
+    _exact(
+        captured_inputs[INTAKE_PRODUCER],
+        hashlib.sha256(captured_producer).hexdigest(),
+    )
+    current_report = {
+        **captured_report,
+        "inputs": {
+            **captured_inputs,
+            INTAKE_PRODUCER: hashlib.sha256(current_producer).hexdigest(),
+            LANDCLIM_RECEIPT: current_receipt_sha,
+        },
+    }
+    return (json.dumps(current_report, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
 def validate_native_records(
@@ -552,38 +609,37 @@ def validated_openland_member_capture(
 
     old_authority = source_bytes("historical-source/open-land-authority.py")
     authority = source_bytes("source-code/" + bridge["path"])
-    producer_name = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/openland_intake.py"
-    producer_bytes = source_bytes("source-code/" + producer_name)
+    producer_bytes = source_bytes("source-code/" + INTAKE_PRODUCER)
     validate_source_pair(old_authority, authority, producer_bytes, bridge)
+    retained_report = record("publication/report.json")
     validate_report_correspondence(
         record("historical-publications/report.json"),
-        record("publication/report.json"),
+        retained_report,
         bridge,
     )
-    for name in (
-        producer_name,
-        bridge["path"],
-        "data/landclim/raw/landclim_sources.json",
-    ):
-        current = _file(repository, name)
-        _exact(
-            {
-                "sha256": hashlib.sha256(current.read_bytes()).hexdigest(),
-                "bytes": current.stat().st_size,
-            },
-            members["source-code/" + name],
-        )
+    _exact(_file(repository, bridge["path"]).read_bytes(), authority)
+    current_report = _validate_current_intake_report(
+        repository,
+        producer_bytes,
+        source_bytes("source-code/" + LANDCLIM_RECEIPT),
+        retained_report,
+    )
     entries = []
     for name in PUBLICATIONS:
-        public, retained = (
-            _file(repository, name),
-            _file(repository, prefix + "/publication/" + Path(name).name),
-        )
-        _exact(public.read_bytes(), retained.read_bytes())
+        public = _file(repository, name)
+        if name == INTAKE_REPORT:
+            _exact(public.read_bytes(), current_report)
+            expected = {
+                "sha256": hashlib.sha256(current_report).hexdigest(),
+                "bytes": len(current_report),
+            }
+        else:
+            retained = _file(repository, prefix + "/publication/" + Path(name).name)
+            _exact(public.read_bytes(), retained.read_bytes())
+            expected = members["publication/" + Path(name).name]
         entry = tracked_by_path.get(name)
         _require(entry is not None, "Tracked public output/input-copy required")
         assert entry is not None
-        expected = members["publication/" + Path(name).name]
         for actual, value in [
             (entry.path, name.removeprefix("docs/report/")),
             (entry.kind, "file"),
