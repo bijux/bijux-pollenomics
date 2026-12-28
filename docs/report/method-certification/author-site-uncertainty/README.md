@@ -122,6 +122,43 @@ nonnegative corrected count terms, at least one of them positive, each
 normalized cover fraction lies in $[0,1]$ and is integrable. The author
 replay above uses the explicitly qualified lognormal law.
 
+### Crossed site-roster and paired-draw variance
+
+The crossed account uses every six-slot bootstrap roster from the same
+six author sites. Its 462 multisets carry their exact ordered-slot
+multiplicities, which sum to $6^6$. Each roster is paired with all 1,024
+saved count/PPE events at equal empirical weight. The shared PPE vector
+and all native site count draws stay together within an event. Repeated
+roster slots reuse their original site's geometry and count draw. The
+maintained calculation sums deposition-corrected counts before applying
+the shared PPE and closing the ten-taxon vector.
+
+The exact finite-product decomposition accounts for the variation due
+to the roster, the paired draw and their interaction. The roster
+component is **98.56%** for Cyperaceae and **26.12%** for Cerealia.t.
+The archived 1,024-row paired replay is preserved separately. If its
+observed roster frequencies are used as the site marginal of a second
+cross, the roster shares are **98.59%** and **27.07%**. That is a
+sensitivity to changing the roster law for this author example. Both
+accounts remain conditional on grid 512, the 225 BP window, the retained
+site IDs and static geometry. The count/PPE coupling within each saved
+event, regional contributor independence and the applicability to other
+sites have separate scientific requirements.
+
+Build the governed `crossed-variance-checker` in the formal workspace.
+Then run the source qualification and crossed account with the
+authorized author-reference input. The output under `artifacts/` retains
+the pair identities, roster weights, exact represented variance
+components and checker identity.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  MKL_NUM_THREADS=1 .venv/bin/python -m \
+  bijux_pollenomics_dev.source_completion.method_certification.author_site_crossed_variance \
+  --source-root "$AUTHOR_REFERENCE" --repository . \
+  --checker "$CROSSED_VARIANCE_CHECKER" --output artifacts/author-site-crossed-variance
+```
+
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
 
