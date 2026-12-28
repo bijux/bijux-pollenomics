@@ -65,3 +65,28 @@ sample, chronology or NISP effort denominator fails source correspondence.
 Substituting the old first-pair distance in a four-site fit fails the retained
 training-only model check. The independent validations do not authorize a new
 production or LRA population.
+
+<!-- scientific-verification-and-limits:begin -->
+## Scientific verification and limits
+
+**Supported claim.** The four named physical sites have a reproducible held-out direct-pollen score comparison. Its native census, executed scale and ranking are distinct from the retained three-site scopes.
+
+**Unsupported claim.** The prior-exposed scores establish no independent vegetation accuracy, LRA eligibility, terrestrial pollen fraction or representative Swedish trend.
+
+**Actual verification performed.** Independent native replay checked all 208 scores and 3,328 predicted fractions. The historical archive reader verified the original predictor and inputs, and the current three-site point and interval replays preserved the 12 prediction and score files. Source-manifest and post-review score substitutions were exercised at the publication boundary.
+
+**Remaining input or review.** Scientific interpretation beyond the named study requires prospective validation and source-appropriate coverage and rights decisions.
+
+**Cause category.** scope|data|scientific uncertainty
+
+**Consequence.** Use the rankings within their recorded population and scale. The table cannot compare model skill across historical and expanded populations.
+
+**Precise next acceptance route.** Qualify source support and predeclare comparisons before evaluating an independent reconstruction cohort.
+
+**Negative or refused result.** A wrong source edition, changed scoring denominator, mismatched training scale or altered archived score peer does not yield an admitted ranking.
+
+**Matched denominator.** Four distinct physical sites, 291 native samples, 13 common age bins and 16 named pollen taxa underpin 208 held-out score rows.
+
+Retained evidence: [Archived and current prediction-scale epochs](../swedish-prediction-scale-epochs/README.md).
+
+<!-- scientific-verification-and-limits:end -->
