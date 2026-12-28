@@ -40,20 +40,48 @@ def _pollen(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def literal_pollen_dispositions(rows: list[dict[str, Any]]) -> dict[int, str]:
+    """Classify literal pollen candidates by their first native count refusal."""
+    pollen = {
+        index: row
+        for index, row in enumerate(rows)
+        if row.get("element") == "pollen" or row.get("elementtype") == "pollen"
+    }
+    ids = Counter(row.get("taxonid") for row in pollen.values())
+    labels = Counter(row.get("variablename") for row in pollen.values())
+    dispositions = {}
+    for index, row in pollen.items():
+        if ids[row.get("taxonid")] != 1 or labels[row.get("variablename")] != 1:
+            status = "duplicate_or_conflicting_native_taxon"
+        elif not _metadata(row):
+            status = "incompatible_native_metadata"
+        elif "value" not in row:
+            status = "missing_native_value"
+        elif row["value"] is None:
+            status = "null_native_value"
+        elif not _integer(row["value"]):
+            status = "invalid_native_count"
+        else:
+            status = "reported_literal_nisp"
+        dispositions[index] = status
+    return dispositions
+
+
+def literal_pollen_positions(rows: list[dict[str, Any]]) -> tuple[set[int], set[int]]:
+    """Return source pollen positions and the subset eligible as literal NISP."""
+    dispositions = literal_pollen_dispositions(rows)
+    return set(dispositions), {
+        index
+        for index, status in dispositions.items()
+        if status == "reported_literal_nisp"
+    }
+
+
 def literal_pollen_denominator(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Account for reported native rows before any taxon or model admission."""
-    pollen = _pollen(rows)
-    ids = Counter(row.get("taxonid") for row in pollen)
-    labels = Counter(row.get("variablename") for row in pollen)
-    valid = [
-        row
-        for row in pollen
-        if _metadata(row)
-        and _integer(row.get("value"))
-        and ids[row["taxonid"]] == labels[row["variablename"]] == 1
-    ]
-    known = sum(row["value"] for row in valid)
-    complete = bool(pollen) and len(valid) == len(pollen)
+    pollen, qualified_positions = literal_pollen_positions(rows)
+    known = sum(rows[index]["value"] for index in qualified_positions)
+    complete = bool(pollen) and qualified_positions == pollen
     return {
         "pollen_row_count": len(pollen),
         "non_pollen_row_count": len(rows) - len(pollen),

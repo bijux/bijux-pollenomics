@@ -2556,6 +2556,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_paired_gain_audit.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_source_chronology.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_count_dispositions.py::test_checked_native_window_dispositions_use_retained_sources",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_swedish_owner_roster.py",
@@ -4083,6 +4084,10 @@ CHECKERS = (
         "Pollenomics.Commands.Data.Disposition",
         "BIJUX_LRA_AUTHOR_DISPOSITION_CHECKER",
         (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.bokesjon_pilot.test_count_dispositions",
+                "test_checked_native_window_dispositions_use_retained_sources",
+            ),
             (
                 "packages.bijux-pollenomics-dev.tests.essd_reproduction.author_preparation_cells.test_cell_correspondence",
                 "test_checked_disposition_ledger_adversaries",

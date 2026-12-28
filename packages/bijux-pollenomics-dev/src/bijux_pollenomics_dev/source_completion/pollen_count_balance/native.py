@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Iterator
 from hashlib import sha256
 import json
 from typing import Any
@@ -20,13 +21,28 @@ from bijux_pollenomics.core.filesystem import read_regular_file
 from .measurements import NumberToken
 
 
+def native_occurrences(
+    sample_id: str, data: list[dict[str, Any]]
+) -> Iterator[tuple[str, str, dict[str, Any]]]:
+    """Use the relational observation namespace and preserve repeated payloads."""
+    owner = sample_id.removeprefix("neotoma:sample:")
+    ordinals: Counter[str] = Counter()
+    for datum in data:
+        payload_digest = digest(datum)
+        ordinals[payload_digest] += 1
+        yield (
+            f"neotoma:observation:{owner}:{payload_digest[:20]}:{ordinals[payload_digest]}",
+            payload_digest,
+            datum,
+        )
+
+
 def native_tokens(
     evidence: NeotomaEvidence, selected: dict[str, dict[str, Any]]
 ) -> dict[str, dict[str, Any]]:
     """Read byte-verified source parts; never match merely by total or position."""
     output: dict[str, dict[str, Any]] = {}
     found: set[str] = set()
-    ordinals: Counter[tuple[str, str]] = Counter()
     for name, expected in evidence.raw_files:
         if not name.startswith("part-") or not name.endswith(".json"):
             continue
@@ -77,13 +93,10 @@ def native_tokens(
                 token_data = token_sample.get("datum", [])
                 if not isinstance(data, list) or not isinstance(token_data, list):
                     raise ValueError("Native observations are not an array")
-                for datum_index, (datum, token_datum) in enumerate(
-                    zip(data, token_data, strict=True)
+                for datum_index, (occurrence, token_datum) in enumerate(
+                    zip(native_occurrences(sample_id, data), token_data, strict=True)
                 ):
-                    payload_digest = digest(datum)
-                    key = sample_id, payload_digest
-                    ordinals[key] += 1
-                    identity = f"neotoma:observation:{sample_id.removeprefix('neotoma:sample:')}:{payload_digest[:20]}:{ordinals[key]}"
+                    identity, payload_digest, _ = occurrence
                     if identity in output:
                         raise ValueError("Native observation occurrence collides")
                     output[identity] = {
