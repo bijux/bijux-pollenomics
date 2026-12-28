@@ -64,7 +64,7 @@ def _two_ring_product(
     statistic("sd", "0,0", "0,0")
     statistic("q10", "0.2,0.7", "0.4,0.5")
     statistic("median", "0.25,0.75", "0.5,0.5")
-    statistic("q90", "0.3,0.8", "0.6,0.6")
+    statistic("q90", "0.3,0.8", "0.6,1")
     (local / "aux_valid_ring.csv").write_text(
         f"{axis},valid\n{first},True\n{second},True\n"
     )
@@ -98,6 +98,7 @@ def test_valid_values_use_each_taxon_and_ring_without_joint_closure(
     assert local_estimates[(0, "Betula", "q90")] == ("0.8", 2)
     assert local_estimates[(1, "Betula", "q10")] == ("0.5", 3)
     assert local_estimates[(1, "Betula", "median")] == ("0.5", 3)
+    assert local_estimates[(1, "Betula", "q90")] == ("1", 3)
 
 
 def test_signed_raw_and_missing_median_stay_visible(tmp_path: Path) -> None:
@@ -144,8 +145,8 @@ def test_signed_raw_and_missing_median_stay_visible(tmp_path: Path) -> None:
         (
             "median-above-upper",
             "cover_median.csv",
-            "index,Alnus,Betula\n100,0.25,0.75\n300,0.5,0.61\n",
-            "taxon Betula",
+            "index,Alnus,Betula\n100,0.31,0.75\n300,0.5,0.5\n",
+            "taxon Alnus",
         ),
         (
             "ring-axis",
@@ -164,6 +165,12 @@ def test_signed_raw_and_missing_median_stay_visible(tmp_path: Path) -> None:
             "cover_q10.csv",
             "index,Alnus,Betula\n100,-0.1,0.7\n300,0.4,0.5\n",
             "outside its bounds",
+        ),
+        (
+            "adjusted-exact-upper",
+            "cover_q90.csv",
+            "index,Alnus,Betula\n100,1.00000000000000000000001,0.8\n300,0.6,0.6\n",
+            "quantile is outside its bounds",
         ),
         (
             "same-binary64",
@@ -197,6 +204,11 @@ def test_reader_and_report_refuse_same_resealed_defect(
     if case in {"reversed", "same-binary64"}:
         # Even with no median table, the two supplied endpoints must be ordered.
         (local / "cover_median.csv").unlink()
+    if case == "adjusted-exact-upper":
+        # The equal median and upper tokens are ordered and both round to one.
+        (local / "cover_median.csv").write_text(
+            "index,Alnus,Betula\n100,1.00000000000000000000001,0.75\n300,0.5,0.5\n"
+        )
     if case == "raw-auxiliary":
         (local / "aux_raw_cover_q90.csv").write_text(
             "index,Alnus,Betula\n100,-0.7,1.5\n300,-0.1,1.2\n"

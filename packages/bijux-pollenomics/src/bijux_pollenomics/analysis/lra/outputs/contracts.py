@@ -395,10 +395,23 @@ def _local(root: Path, payload: dict[str, Any], *, cover_policy: str) -> None:
             if path.name in quantile_names:
                 # The report retains original CSV text. Compare its exact decimal
                 # order even when two distinct tokens round to the same binary64.
-                quantiles[path.name] = [
+                exact_values = [
                     [Decimal(value) if value != "" else None for value in row[1:]]
                     for row in rows
                 ]
+                if (
+                    cover_policy == "clip-and-renormalize"
+                    and path.name in _LOVE_COVER_QUANTILES["cover"]
+                    and any(
+                        value is not None and not 0 <= value <= 1
+                        for row in exact_values
+                        for value in row
+                    )
+                ):
+                    raise ValueError(
+                        "Adjusted LOVE cover quantile is outside its bounds"
+                    )
+                quantiles[path.name] = exact_values
     for label, names in _LOVE_COVER_QUANTILES.items():
         tables = [quantiles[name] for name in names if name in quantiles]
         if len(tables) < 2:
