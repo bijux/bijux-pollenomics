@@ -2064,6 +2064,42 @@ retains unresolved signs. The theorem checks the verdicts for represented
 points in the encoded bounds. The source-owned replay separately checks grid
 identity, exact coordinate tokens and the analytic area enclosure.
 
+## Rootsi holdout support in LandClim II
+
+For a nonempty listed grid roster, every nonempty subset intersects the held
+candidate set exactly when every listed sequence is held. The checker proves
+a lower bound by summing eligible windows in those grids. The supplied
+singleton for each other grid shows the bound is attained when reuse is
+unconstrained. The proof concerns a conditional support model.
+
+The producer reconciles the 79 held metadata candidates against all 223
+Nordic sequence records and the Swedish-center modeled grid windows. In the
+current sources, 20 of 26 grids force exposure in 422 of 567 eligible windows.
+The other 145 eligible windows have a surviving singleton countermodel.
+Grid 1434 retains the Norwegian alternative `937075:bjornfjell`. The sole
+listed sequence for grid 1436 is Finnish `937075:MUKK`. The source replay
+rejects a country-filtered roster. It reports 82 no-data windows and one
+invalid window outside the eligible denominator.
+
+Generate and verify the exact account from the repository root with the locked
+Python environment and a locally built `rootsi-landclim-support-checker`.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_support.delivery \
+  --repository . --checker "$checker" --checker-sha256 "$checker_sha256" \
+  --output artifacts/rootsi-landclim-support-certificate
+python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_support.delivery \
+  --repository . --checker "$checker" --checker-sha256 "$checker_sha256" \
+  --verify artifacts/rootsi-landclim-support-certificate \
+  --manifest-sha256 "$trusted_manifest_sha256"
+```
+
+The reader repeats the source reconciliation and checks all published bytes
+against the trusted manifest. The checker verifies the represented finite
+population. The publisher binds that population to source identities and keeps
+unavailable outcomes visible. Actual contributor windows, file reuse,
+sequence rights and empirical independence remain unresolved.
+
 ## Bökesjön sampled-age comparison
 
 The Bökesjön point consumer checks the represented site, dataset, collection,
