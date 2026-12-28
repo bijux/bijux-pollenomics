@@ -217,6 +217,7 @@ def score_temporal_persistence_predictions(
         for kind, row in zip(("vegetation_cover", "pollen"), scores, strict=True)
     }
     payload: dict[str, object] = {
+        "pollen_deviance_profile": "bounded-decimal",
         "profile": PROFILE,
         "phase": "scores",
         "method": METHOD,

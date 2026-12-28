@@ -324,6 +324,7 @@ def score_experiment_predictions(
         predictions, expected_manifest_sha256=expected_manifest_sha256
     )
     scientific: dict[str, object] = {
+        "pollen_deviance_profile": "bounded-decimal",
         "profile": profile,
         "prediction_manifest_sha256": product.manifest_sha256,
         "prediction_scientific_content_sha256": product.scientific_content_sha256,
