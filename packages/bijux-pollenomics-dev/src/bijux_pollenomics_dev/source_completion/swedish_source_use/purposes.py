@@ -1,5 +1,7 @@
 """Reviewed private source uses; none authorizes public release or cover."""
 
+CEREAL_OBSERVABILITY = "swedish-cereal-observability-review"
+CEREAL_REPORTING_WINDOWS = "swedish-cereal-reporting-window-review"
 OBSERVED_PROFILES = "swedish-observed-site-profiles"
 DATING_CONTROL_LINEAGE = "swedish-dating-control-lineage"
 LABORATORY_EVIDENCE = "swedish-cereal-laboratory-review"
@@ -11,6 +13,7 @@ NATIVE_COUNT_DETAIL_PURPOSES = frozenset(
         "swedish-repeat-dataset-review",
         "swedish-counting-protocol-review",
         LABORATORY_EVIDENCE,
+        CEREAL_OBSERVABILITY,
         OBSERVED_PROFILES,
         TEMPORAL_POOLING,
     }
@@ -31,6 +34,7 @@ HISTORICAL_CHRONOLOGY_PURPOSES = frozenset(
     }
 )
 CURRENT_CHRONOLOGY_PURPOSES = HISTORICAL_CHRONOLOGY_PURPOSES | {
+    CEREAL_REPORTING_WINDOWS,
     "swedish-recent-age-cereal-review",
     LOCAL_OPERATOR_COMPARISON,
 }

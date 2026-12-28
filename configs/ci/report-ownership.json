@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2294,
-  "paths_sha256": "621a560aeed9fe3abbb999dfaba6672b56e8283bb81913321601af51442d619b",
+  "path_count": 2295,
+  "paths_sha256": "b945e3143532ba90ae220f34d65c5282b67bbf846fa610e5668029b50810ca15",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -53615,6 +53615,34 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/site_plates/fonts/source.json"
       ],
       "verification": "Maintain the early private observation-plate account against fresh scoped source authorities and independently checked PDF/SVG/CSV/table peers. Native depth and source-age claims do not establish selected chronology, fitted models, a fully measured site, public data permission or human comprehension/accessibility certification."
+    },
+    {
+      "owner_id": "source-relations/neotoma/cereal-observability/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/source-relations/neotoma/cereal-observability/README.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/__init__.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/bundle.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/correspondence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/effort.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/inventory.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/original.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/persistence.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/products.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/projection.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/publication.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/recovery.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/reporting.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/summaries.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_observability/windows.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_count_balance/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/neotoma_chronology.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_source_use/purposes.py"
+      ],
+      "producer_inputs": [],
+      "verification": "Maintain private literal reporting-state and conditional-source evidence; preserve the open taxonomy prerequisite, no complete issue or scientific-admission claim. Selected producer owners are separate from runtime attestation."
     }
   ]
 }

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2380](https://github.com/bijux/bijux-pollenomics/pull/2380) — cereal-source reporting observability
+
+- Advance [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) with private source-qualified reporting tables, readable status figures, synthetic effort controls and guarded reader traces.
+- Keep the [#2118](https://github.com/bijux/bijux-pollenomics/issues/2118) taxonomy prerequisite and complete observability issue open; preserve unavailable effort and chronology support without claiming new reconstructions.
+
 ### [#2379](https://github.com/bijux/bijux-pollenomics/pull/2379) — LRA filesystem ownership
 
 - Address [#2338](https://github.com/bijux/bijux-pollenomics/issues/2338) with physical source/output boundaries, descriptor-owned streaming publication and local cache reservations that preserve competing evidence.

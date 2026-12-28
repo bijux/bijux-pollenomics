@@ -471,9 +471,9 @@
   "coverage": {
     "declared_numerical_result_classes": 26,
     "indexed_numerical_result_classes": 16,
-    "indexed_source_evidence_accounts": 17,
-    "pollen_parent_targets": 16,
-    "results_index_targets": 33,
+    "indexed_source_evidence_accounts": 18,
+    "pollen_parent_targets": 17,
+    "results_index_targets": 34,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -628,6 +628,22 @@
       "entrypoint": "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md",
       "evidence_scope": "source age and collection-date support evidence",
       "index_label": "Swedish recent-age support",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "docs/report/source-relations/neotoma/cereal-observability/README.md",
+      "evidence_scope": "private literal reporting-status feature; taxonomy prerequisite and complete observability issue remain open; no new numerical result class",
+      "index_label": "Cereal-source reporting observability",
       "model_scenarios": "not_yet_assessed",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "evidence_reader_not_a_new_modeled_result_class",
@@ -1180,7 +1196,7 @@
   "schema": "swedish-result-precision-catalog.v1",
   "scope": "Every direct target of the current Swedish results index and owned Markdown link in the maintained pollen reader, plus explicitly unreviewed related path candidates. Evidence readers are not counted as numerical result classes; no national publication or field-accuracy census is inferred.",
   "source_sha256": {
-    "docs/report/pollen-reconstruction/README.md": "eda8015244b26e94211ccbacedb8c0568025e9c4822ee3795f7627d3a1e1a87f",
+    "docs/report/pollen-reconstruction/README.md": "7c8605850b61b45dd29f2084458803d4937b0597325d58c77009e6cad27eb75e",
     "docs/report/pollen-reconstruction/swedish-conditional-love/README.md": "f837d3588f3a4b5915b58ae840f82af50d2db5ad22d1a419ddeca18737ebaf2a",
     "docs/report/pollen-reconstruction/swedish-conditional-love/identifiability.json": "2541362623d0428ccddd51a9ba4cc6293316c553f02c623d1124ebf768cdff2f",
     "docs/report/pollen-reconstruction/swedish-conditional-love/report.json": "2d52167f4787dc8542f82f2d644933322173998d494017520d7ffeda67362b60",
@@ -1216,6 +1232,7 @@
     "docs/report/pollen-reconstruction/swedish-static-basin-scenarios/report.json": "8ccd776179ab48e1cd5258086046ed0cf58281482aecd83595800c83275790dd",
     "docs/report/pollen-reconstruction/swedish-temporal-pooling/README.md": "4ec3bc186b0686965e6e190b8780880f98526e87b302787510c6e11dd451ac28",
     "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "3395a166777c53cceb049fd6d0886f0169516fd09560b12bab42c1f61b231013",
+    "docs/report/source-relations/neotoma/cereal-observability/README.md": "acf3af90e8daf154a52f450bb4ae0bfe1e1c28441e436ecf6f3c0a9c6be2d0ac",
     "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "0ecbfb22f4a6e46ae43dc677016db7e60a616046ffecf514a6e3a648921e652b",
     "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "fe8160a2f133ffb649da85aea9032921ddcaaa774da50cc62bfb5417e19c2032",
     "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "59bc960f1c0fa6f343355bb48105da34970f732e141a1f4a35c93129dd3118a9",
@@ -1227,7 +1244,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "326a6e1c450d697522e2c4deda438c6b5bb414c67749135ee3599c5cc5cbddb5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "f290b37cb17b2490af491162c642e904e9401ed1fe1fb5229d165837322fbad5",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "a3ed2a10cdeba56977216b84b15fb20891effe3654da6c9f171fa847f5a51666",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -1257,6 +1274,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "3b7ed0f2f8ff9f6a16e6e7a4a2c8c1db00d75f937f9776ae2bafee5c68b804dd"
+    "reports/science/swedish-landscape-results/README.md": "6cfb82459aa4d17e24e3cf8513b0daa8f29e134d82c8658fe401e77ab01876eb"
   }
 }
