@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2409](https://github.com/bijux/bijux-pollenomics/pull/2409) — Characterize Swedish receptor response support
+
+- Compare lake and peat receptor responses with the same retained Bussjösjön counts and declared transport scenarios under [#2169](https://github.com/bijux/bijux-pollenomics/issues/2169).
+- Bound the omitted response under explicit neutral wind and finite circular geometry assumptions.
+- Retain each mixed workbook period with insufficient physical evidence as an explicit refusal.
+
 ### [#2408](https://github.com/bijux/bijux-pollenomics/pull/2408) — Verify Bussjösjön panel eligibility
 
 - Record native taxon support and the four declared panel scopes for all 25 Bussjösjön windows under [#2137](https://github.com/bijux/bijux-pollenomics/issues/2137).
