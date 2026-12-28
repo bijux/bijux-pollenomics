@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 import csv
+from functools import partial
 import gzip
 import hashlib
 import inspect
@@ -11,6 +14,7 @@ import io
 import itertools
 import json
 import math
+from multiprocessing import get_context
 from pathlib import Path
 from statistics import mean
 from types import FunctionType
@@ -58,6 +62,12 @@ PINS = {
 }
 # Fold labels are aligned with the lexicographically ordered, pinned 84-site roster.
 SPATIAL_FOLDS = "012211012012002112112022022012022211112010000100122021201201012101210001010220012200"
+
+ReplayResult = tuple[list[dict[str, Any]], list[tuple[str, float]], str]
+ReplayPair = Callable[
+    [str, list[dict[str, Any]], dict[str, int], dict[str, int]],
+    tuple[ReplayResult, ReplayResult],
+]
 
 
 def _snapshots(root: Path) -> dict[str, bytes]:
@@ -172,7 +182,7 @@ def _scores(rows: list[dict[str, Any]]) -> dict[str, float]:
 
 def _run(
     country: str, profiles: list[dict[str, Any]], folds: dict[str, int]
-) -> tuple[list[dict[str, Any]], list[tuple[str, float]], str]:
+) -> ReplayResult:
     """Call the maintained function's code with isolated fold and score observers."""
     captured: list[tuple[str, float]] = []
     original_score = runtime.score_pollen
@@ -313,8 +323,30 @@ def _prediction_receipt(
     ).hexdigest()
 
 
-def inspect_source(root: Path, checker: Path) -> dict[str, Any]:
-    """Recompute the two designs; endpoint rechecks do not provide an atomic snapshot."""
+def _replay_pair(
+    country: str,
+    profiles: list[dict[str, Any]],
+    original: dict[str, int],
+    revised: dict[str, int],
+    *,
+    executor: ProcessPoolExecutor | None = None,
+) -> tuple[ReplayResult, ReplayResult]:
+    if executor is None:
+        return _run(country, profiles, original), _run(country, profiles, revised)
+
+    before = executor.submit(_run, country, profiles, original)
+    after = executor.submit(_run, country, profiles, revised)
+    try:
+        return before.result(), after.result()
+    except BaseException:
+        before.cancel()
+        after.cancel()
+        raise
+
+
+def _inspect_source(
+    root: Path, checker: Path, replay_pair: ReplayPair
+) -> dict[str, Any]:
     root = root.resolve(strict=True)
     _check_owners(root)
     checker = checker.resolve(strict=True)
@@ -395,12 +427,11 @@ def inspect_source(root: Path, checker: Path) -> dict[str, Any]:
         )
         checked_certificate(checker, cert)
         retained_rows = [row for row in ledger if row["outer_country"] == country]
-        before, before_predictions, before_folds = _run(
-            country, profiles[country], original
+        before_replay, after_replay = replay_pair(
+            country, profiles[country], original, revised
         )
-        after, after_predictions, after_folds = _run(
-            country, profiles[country], revised
-        )
+        before, before_predictions, before_folds = before_replay
+        after, after_predictions, after_folds = after_replay
         retained, baseline, changed = _match_trials(
             retained_rows, before, after, 12 * descriptor["eligible_target_site_bins"]
         )
@@ -469,6 +500,24 @@ def inspect_source(root: Path, checker: Path) -> dict[str, Any]:
         "source_pins": PINS,
         "scope": "represented WGS84 centre distances and fixed source groups; endpoint checks are non-atomic",
     }
+
+
+def inspect_source(
+    root: Path, checker: Path, *, parallel_replay: bool = False
+) -> dict[str, Any]:
+    """Recompute the two designs; endpoint rechecks do not provide an atomic snapshot."""
+    if not parallel_replay:
+        return _inspect_source(root, checker, _replay_pair)
+
+    # Keep certificate checks and receipt assembly in country order. Only the
+    # two independent numerical replays of a country's fixed designs overlap.
+    with ProcessPoolExecutor(
+        max_workers=2,
+        mp_context=get_context("spawn"),
+        initializer=_check_owners,
+        initargs=(root.resolve(strict=True),),
+    ) as executor:
+        return _inspect_source(root, checker, partial(_replay_pair, executor=executor))
 
 
 def main() -> None:
