@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2402](https://github.com/bijux/bijux-pollenomics/pull/2402) — Qualify Swedish receiver geometry before fitting
+
+- Add the private receiver history and pre-fit geometry record under [#2168](https://github.com/bijux/bijux-pollenomics/issues/2168), separating foreign basin candidates and unknown time validity.
+- Reconcile the national receiver peer against the authenticated protocol and associated workbook row identities during ordinary readback.
+- Preserve the native observation data and explicit regional and local refusals for requests without an eligible receiver.
+
 ### [#2401](https://github.com/bijux/bijux-pollenomics/pull/2401) — Diagnose sample influence in Swedish count pools
 
 - Add private count-pooling and sample influence results for five retained Swedish cores under [#2139](https://github.com/bijux/bijux-pollenomics/issues/2139).

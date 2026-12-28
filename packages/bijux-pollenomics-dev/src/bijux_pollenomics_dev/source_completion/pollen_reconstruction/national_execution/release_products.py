@@ -30,6 +30,8 @@ from .checkpoints import checkpoint_peers
 from .execution import ObservationBatch
 from .observed_workers import ObservedProduct
 from .planning import reconcile_native_frame
+from .product_requests import receiver_preflight, receiver_preflight_document
+from .receiver_inventory import ReceiverInventory, load_receiver_inventory
 from .source_preparation import PreparedObservations
 
 
@@ -159,6 +161,8 @@ def publish_release(
     command: Sequence[str],
     expected_parent: tuple[int, int],
     complete: bool = True,
+    receiver_inventory: ReceiverInventory | None = None,
+    record_receiver_preflight: bool = False,
 ) -> dict[str, Any]:
     """Use a validated parent anchor and retain actual source-use conditions.
 
@@ -213,6 +217,16 @@ def publish_release(
             }
         ).encode(),
     }
+    if record_receiver_preflight or receiver_inventory is not None:
+        geometry_preflight = receiver_preflight_document(
+            receiver_preflight(prepared.frame, receiver_inventory), receiver_inventory
+        )
+        _validate_receiver_preflight(
+            request_rows, geometry_preflight, receiver_inventory
+        )
+        peers["receiver-geometry-preflight.json"] = native_json_text(
+            geometry_preflight
+        ).encode()
     for index, receipt in enumerate(rerun_manifest.get("returned_shards", [])):
         if receipt.get("shard_id") != f"shard:{index}":
             raise ValueError("National release shard identities are not canonical")
@@ -286,6 +300,8 @@ def publish_release(
             name: sha256(content).hexdigest() for name, content in sorted(peers.items())
         },
     }
+    if "receiver-geometry-preflight.json" in peers:
+        metadata["receiver_geometry_preflight"] = "recorded"
     peers["manifest.json"] = native_json_text(metadata).encode()
     with OwnedTreeWriter(
         destination,
@@ -350,10 +366,51 @@ def _validate_site_dispositions(
         raise ValueError("National plan outcomes contradict site dispositions")
 
 
+def _validate_receiver_preflight(
+    rows: list[dict[str, Any]],
+    preflight: dict[str, Any],
+    inventory: ReceiverInventory | None,
+) -> None:
+    """Reconcile receiver evidence and disposition with independently loaded source."""
+    expected = [
+        row for row in rows if row["method"] in {"regional_reveals", "local_love"}
+    ]
+    if preflight.get("source_protocol_sha256") is not None and inventory is None:
+        raise ValueError(
+            "National receiver preflight requires its authorized source archive"
+        )
+    projection = receiver_preflight_document(
+        (row["entity_id"] for row in expected), inventory
+    )
+    if preflight != projection:
+        raise ValueError(
+            "National receiver preflight differs from its authenticated source projection"
+        )
+    reasons = {
+        "no_geometry_evidence",
+        "foreign_receiver_owner",
+        "physical_receiver_identity_unverified",
+    }
+    statuses = {
+        entity: {finding["status"] for finding in findings}
+        for entity, findings in projection["dataset_assessments"].items()
+    }
+    if any(
+        set(row["secondary_reasons"]) & reasons != statuses[row["entity_id"]]
+        for row in expected
+    ):
+        raise ValueError("National receiver preflight disagrees with request outcomes")
+
+
 def read_release(
-    output: Path, *, trusted_manifest_sha256: str, require_complete: bool = True
+    output: Path,
+    *,
+    trusted_manifest_sha256: str,
+    require_complete: bool = True,
+    repository: Path | None = None,
+    receiver_archive: Path | None = None,
 ) -> dict[str, Any]:
-    """Read back actual rows and links; this verifies custody, not new permission."""
+    """Verify release custody and independently read any claimed receiver source."""
     import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
     import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
@@ -413,6 +470,32 @@ def read_release(
     if set(request_ids) != set(expected) or len(expected) != len(set(expected)):
         raise ValueError("Rendered national plan omits or adds request identities")
     keys = _validate_plan_semantics(rows, complete)
+    if (repository is None) != (receiver_archive is None):
+        raise ValueError(
+            "National receiver source comparison requires repository and archive"
+        )
+    if "receiver-geometry-preflight.json" not in pins and (
+        manifest.get("receiver_geometry_preflight") == "recorded"
+        or receiver_archive is not None
+    ):
+        raise ValueError("National release is missing its declared receiver preflight")
+    if "receiver-geometry-preflight.json" in pins:
+        preflight_bytes = read_regular_file(
+            output / "receiver-geometry-preflight.json", max_bytes=16 * 1024 * 1024
+        )
+        if (
+            sha256(preflight_bytes).hexdigest()
+            != pins["receiver-geometry-preflight.json"]
+        ):
+            raise ValueError("National receiver preflight changed during readback")
+        inventory = (
+            load_receiver_inventory(repository, receiver_archive)
+            if repository is not None and receiver_archive is not None
+            else None
+        )
+        _validate_receiver_preflight(
+            rows, decode_neotoma_source(preflight_bytes), inventory
+        )
     if (
         manifest["execution_complete"]
         and not complete["request_audit"]["operationally_complete"]
@@ -531,6 +614,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--trusted-manifest-sha256", required=True)
     parser.add_argument("--allow-incomplete", action="store_true")
+    parser.add_argument("--repository", type=Path)
+    parser.add_argument("--receiver-archive", type=Path)
     args = parser.parse_args(argv)
     print(
         native_json_text(
@@ -538,6 +623,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.output,
                 trusted_manifest_sha256=args.trusted_manifest_sha256,
                 require_complete=not args.allow_incomplete,
+                repository=args.repository,
+                receiver_archive=args.receiver_archive,
             )
         )
     )

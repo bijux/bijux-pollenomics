@@ -47,6 +47,7 @@ that check actually evaluated.
 | `bijux_pollenomics_dev.release.version_resolver` | inspect | package version resolved from metadata, Hatch, or tags |
 | `bijux_pollenomics_dev.release.publication_guard` | check | prerelease, local-version, and built-artifact findings |
 | `bijux_pollenomics_dev.lra_validation.retained_reference` | compare | current installed Python correspondence with the authenticated 43-core/23-domain R reference |
+| [Swedish receiver geometry](#swedish-receiver-geometry) | private inventory | authenticated workbook alternatives and pre-fit applicability |
 
 Check modes do not rewrite governed files. Sync modes have narrow write sets:
 badge sync owns only marked badge blocks; license sync owns only package legal
@@ -162,6 +163,35 @@ shared fixture inputs, and retains source differences from the original R
 execution. A successful report establishes correspondence for those 66 cases.
 It records the original R execution separately from the current Python run;
 it does not execute fresh R, approve scientific inputs, or certify a release.
+
+## Swedish Receiver Geometry
+
+Use the `source-register` extra and supply the authorized object archive that
+contains the registered Swedish observed lake panel source manifest and
+protocol. Run from the repository root with an absent destination under
+`artifacts/`:
+
+```bash
+python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.national_execution.receiver_history \
+  --repository . \
+  --receiver-archive "$receiver_archive" \
+  --output artifacts/swedish-receiver-geometry
+```
+
+The private manifest records source digests, profile identities, and eligible
+and excluded association counts. `basin-history.parquet` preserves the workbook
+associations. `radius-timeline.svg` marks the alternatives whose time validity
+is unavailable. The input protocol can be read independently of fitted LOVE
+or REVEALS results. Keep the peers within the source-use boundary.
+
+Supply the same optional `--receiver-archive` to `national_execution.run` to
+record receiver preflight dispositions alongside its private work plan. For
+independent readback of a release that carries source-linked receiver
+evidence, pass `--repository` and the authorized `--receiver-archive` to
+`national_execution.release_products` with the trusted manifest digest. A
+protected fit needs verified physical ownership and a qualified geometry whose
+validity covers the entire sample-age support. Recorded static radii and
+reported chronology extents leave that requirement unresolved.
 
 ## Documentation Boundary
 

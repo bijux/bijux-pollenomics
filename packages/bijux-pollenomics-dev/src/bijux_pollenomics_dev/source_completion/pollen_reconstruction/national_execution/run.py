@@ -38,7 +38,8 @@ from .checkpoints import Checkpoint, read_checkpoint
 from .execution import ObservationBatch, run_observed_batch
 from .observed_workers import ObservedProduct
 from .planning import plan_requests
-from .product_requests import depth_requests, scenario_requests
+from .product_requests import depth_requests, receiver_preflight, scenario_requests
+from .receiver_inventory import load_receiver_inventory
 from .release_products import publish_release, read_release
 from .scenarios import chronology_scenarios
 from .source_preparation import (
@@ -62,6 +63,8 @@ def _owner_pins(repository: Path) -> tuple[tuple[str, str], ...]:
             "native_reference",
             "planning",
             "product_requests",
+            "receiver_geometry",
+            "receiver_inventory",
             "observed_workers",
             "execution",
             "checkpoints",
@@ -94,6 +97,8 @@ def _owner_pins(repository: Path) -> tuple[tuple[str, str], ...]:
         (prepare_observations, "source_preparation", "prepare_observations"),
         (run_observed_batch, "execution", "run_observed_batch"),
         (chronology_scenarios, "scenarios", "chronology_scenarios"),
+        (receiver_preflight, "product_requests", "receiver_preflight"),
+        (load_receiver_inventory, "receiver_inventory", "load_receiver_inventory"),
         (assess_requests, "assessments", "assess_requests"),
         (read_checkpoint, "checkpoints", "read_checkpoint"),
         (publish_release, "release_products", "publish_release"),
@@ -226,6 +231,7 @@ def build_run(
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
+    receiver_archive: Path | None = None,
     command: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Prepare sources afresh before reading any cached numerical values.
@@ -263,6 +269,12 @@ def build_run(
         verify_reviewer=verify_reviewer,
     )
     preparation_seconds = time.monotonic() - start
+    inventory = (
+        None
+        if receiver_archive is None
+        else load_receiver_inventory(root, receiver_archive)
+    )
+    geometry = receiver_preflight(prepared.frame, inventory)
     scenarios = chronology_scenarios(prepared)
     planned = (
         *plan_requests(prepared.frame),
@@ -302,7 +314,7 @@ def build_run(
         computed.max_in_flight,
     )
     complete = not batch.failures and not batch.not_attempted
-    rows, completeness = assess_requests(prepared, scenarios, batch)
+    rows, completeness = assess_requests(prepared, scenarios, batch, geometry=geometry)
     if complete and not completeness["request_audit"]["operationally_complete"]:
         raise ValueError("National request populations do not reconcile")
     by_identity = {row["request_id"]: row for row in rows}
@@ -467,11 +479,15 @@ def build_run(
         command=command,
         expected_parent=expected_parent,
         complete=complete,
+        receiver_inventory=inventory,
+        record_receiver_preflight=True,
     )
     readback = read_release(
         destination,
         trusted_manifest_sha256=result["manifest_sha256"],
         require_complete=complete,
+        repository=root if receiver_archive is not None else None,
+        receiver_archive=receiver_archive,
     )
     return {
         "output": str(destination),
@@ -500,6 +516,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--register-sha256", required=True)
     parser.add_argument("--trusted-capture-sha256", required=True)
     parser.add_argument("--historical-records", type=Path)
+    parser.add_argument("--receiver-archive", type=Path)
     parser.add_argument("--max-workers", type=int, default=2)
     parser.add_argument("--shard-count", type=int, default=4)
     parser.add_argument("--resume-manifest", type=Path)
@@ -529,6 +546,7 @@ def main(argv: list[str] | None = None) -> int:
         trusted_resume_sha256=args.trusted_resume_sha256,
         verify_execution=not args.skip_parity,
         stop_after=args.stop_after,
+        receiver_archive=args.receiver_archive,
         command=sys.argv if argv is None else argv,
     )
     print(native_json_text(result))
