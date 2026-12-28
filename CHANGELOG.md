@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2411](https://github.com/bijux/bijux-pollenomics/pull/2411) — Bind Swedish scores to frozen predictions and outcomes
+
+- Verify Swedish model scores against frozen predictions and native sample outcomes, including counting effort and the shared pollen denominator under [#1847](https://github.com/bijux/bijux-pollenomics/issues/1847).
+- Recompute the retained historical scores under their original predictor and preserve the separate three-site comparisons.
+- Report the four-site held-out result under its own population and training-distance scale. Its scope is direct pollen model evaluation.
+
 ### [#2409](https://github.com/bijux/bijux-pollenomics/pull/2409) — Characterize Swedish receptor response support
 
 - Compare lake and peat receptor responses with the same retained Bussjösjön counts and declared transport scenarios under [#2169](https://github.com/bijux/bijux-pollenomics/issues/2169).
