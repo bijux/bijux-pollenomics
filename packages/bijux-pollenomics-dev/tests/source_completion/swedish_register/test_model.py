@@ -8,6 +8,11 @@ import pytest
 from bijux_pollenomics_dev.source_completion.swedish_register.model import (
     reconcile_register,
     register_records,
+    select_source_occurrences,
+)
+from bijux_pollenomics_dev.source_completion.swedish_register.occurrence_ownership.check import (
+    expected_occurrences,
+    verify_register,
 )
 
 
@@ -74,6 +79,52 @@ def test_records_keep_all_entities_and_attach_site_membership() -> None:
     refused = next(row for row in records if row["sample_id"] == "p2")
     assert refused["reason_codes"] == ["age_missing"]
     assert refused["lra_admission_status"] == "refused"
+
+
+def test_identity_projection_shares_producer_selection_without_scientific_screen() -> (
+    None
+):
+    sites, units, datasets, samples, screen, query = fixture()
+    projected = select_source_occurrences(sites, units, datasets, samples, query)
+    full = register_records(
+        reconcile_register(sites, units, datasets, samples, screen, query)
+    )
+    identity_fields = (
+        "entity_kind",
+        "site_id",
+        "collection_unit_id",
+        "dataset_id",
+        "sample_id",
+        "source_site_id",
+        "country_code",
+        "query_member",
+        "source_label_sweden",
+    )
+    assert [{key: row[key] for key in identity_fields} for row in projected] == [
+        {key: row[key] for key in identity_fields} for row in full
+    ]
+    assert all(row["scientific_screen_status"] == "not_assessed" for row in projected)
+    assert all("lra_admission_status" not in row for row in projected)
+    expected = expected_occurrences(
+        {
+            "site": sites,
+            "collection_unit": units,
+            "dataset": datasets,
+            "sample": samples,
+        },
+        query,
+    )
+    assert verify_register(expected, projected)["register_occurrences"] == len(full)
+
+
+def test_identity_projection_refuses_owner_swap_without_needing_screen() -> None:
+    sites, units, datasets, samples, _, query = fixture()
+    samples[0]["dataset_id"], samples[1]["dataset_id"] = (
+        samples[1]["dataset_id"],
+        samples[0]["dataset_id"],
+    )
+    with pytest.raises(ValueError, match="Sample owner"):
+        select_source_occurrences(sites, units, datasets, samples, query)
 
 
 def test_owner_swap_is_refused_even_when_counts_are_unchanged() -> None:
