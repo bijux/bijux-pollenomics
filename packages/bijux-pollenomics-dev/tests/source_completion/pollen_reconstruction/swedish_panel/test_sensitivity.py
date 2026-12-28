@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import csv
 from fractions import Fraction
 import hashlib
-from itertools import combinations
+from itertools import combinations, product
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -14,14 +16,23 @@ import pytest
 from bijux_pollenomics.analysis.lra_validation.metrics import hellinger_distance
 from bijux_pollenomics.analysis.lra_validation.spatial import SiteCoordinate
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_frozen_evaluation.sources import (
+    AuthorityInputs,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_panel.delivery import (
+    publish,
+    verify,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_panel.sensitivity import (
     ZeroDenominator,
     maximal_retention_reversals,
     score_panel,
+    score_without_reclosure,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_panel.source_account import (
     SOURCE_SHA256,
     assess_retained,
+    load_retained,
 )
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "configs").is_dir())
@@ -276,3 +287,95 @@ def test_equal_retention_winners_and_higher_retention_zero_panel() -> None:
     )
     with pytest.raises(ZeroDenominator):
         score_panel(counts, nearest, zero_panel)
+
+
+def test_exact_losses_match_direct_fraction_calculation() -> None:
+    """The integer common-denominator calculation preserves direct ratio losses."""
+    panel = load_retained(REPORT)
+    included = tuple(i for i, name in enumerate(panel.taxa) if name != "Quercus")
+    losses = [Fraction(), Fraction()]
+    for target, b, taxon in product(range(3), range(len(panel.bins)), included):
+        profiles = [site[b] for site in panel.counts]
+        values = [
+            Fraction(row[taxon], sum(row[i] for i in included)) for row in profiles
+        ]
+        obs = values[target]
+        losses[0] += abs(obs - values[panel.nearest[target]])
+        donor_a, donor_b = (values[d] for d in range(3) if d != target)
+        losses[1] += abs(obs - (donor_a + donor_b) / 2)
+    scale = 3 * len(panel.bins) * len(included)
+    actual = score_panel(panel.counts, panel.nearest, included)
+    assert [actual.nearest, actual.training_mean] == [loss / scale for loss in losses]
+    assert actual.nearest > actual.training_mean
+    masked_near, masked_mean = score_without_reclosure(
+        panel.counts, panel.nearest, included
+    )
+    assert masked_near < masked_mean
+
+
+def test_native_profile_check_refuses_equal_total_cell_substitution() -> None:
+    """Keeping totals cannot conceal a mismatched prepared taxon cell."""
+    panel = load_retained(REPORT)
+    profiles = {
+        dataset: json.loads((REPORT / f"prepared/dataset-{dataset}.json").read_bytes())
+        for dataset in panel.ids
+    }
+    assert load_retained(REPORT, native_profiles=profiles) == panel
+    row = profiles[panel.ids[0]]["bins"][panel.bins[0]]["counts"]
+    row["Betula"] -= 1
+    row["Quercus"] += 1
+    with pytest.raises(ValueError, match="profile differs from native preparation"):
+        load_retained(REPORT, native_profiles=profiles)
+
+
+def test_private_publication_replays_native_census_and_rejects_resealed_result(
+    tmp_path: Path,
+) -> None:
+    """The guarded reader rejects changed rankings even with coherent checksums."""
+    keys = ("POLICY", "CAPTURE", "RESPONSES", "DOI_RECORDS")
+    evidence = [os.environ.get(f"SWEDISH_PANEL_{key}") for key in keys]
+    if any(value is None for value in evidence):
+        pytest.skip("retained private Swedish source authority was not supplied")
+    policy, capture, responses, doi = (Path(str(value)) for value in evidence)
+    authority = AuthorityInputs(policy, capture, responses, doi)
+    output = tmp_path / "native-evidence"
+    changed_policy = tmp_path / "unqualified-policy.html"
+    changed_policy.write_bytes(policy.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="score authority differs"):
+        publish(ROOT, AuthorityInputs(changed_policy, capture, responses, doi), output)
+    assert not output.exists()
+    issued = publish(ROOT, authority, output)
+    result = verify(ROOT, authority, output, issued)
+    assert result["verified_baseline_rows"] == 78
+    roster = result["source_sample_roster"]
+    assert {name: sum(map(len, bins.values())) for name, bins in roster.items()} == {
+        "19913": 107,
+        "53995": 69,
+        "54001": 52,
+    }
+    assert set(result["source_use"]["datasets"]) == set(roster)
+    proof = result["retention_certificate"]
+    assert proof["nonempty_panels"] == 65_535
+    assert len(proof["undefined_masks"]) == 1_351
+    assert proof["maximum_retained_grains"] == 75_734
+    assert Counter(row[2] for row in proof["frontier"]) == {
+        "nearest_site": 8_129,
+        "training_mean": 1,
+    }
+    assert set(result["taxa"]) - set(proof["winning_panels"][0]) == {"Quercus"}
+    assert all(len(row["retained"]) == 39 for row in result["panels"].values())
+    hellinger = result["panels"]["without_Quercus"]["hellinger_binary64"]
+    assert hellinger["nearest_site"] < hellinger["training_mean"]
+    report = output / "sensitivity.json"
+    manifest = output / "manifest.json"
+    with pytest.raises(ValueError, match="trusted digest"):
+        verify(ROOT, authority, output, "0" * 64)
+    proof["maximum_retained_grains"] += 1
+    report.write_text(json.dumps(result))
+    resealed = json.loads(manifest.read_bytes())
+    resealed["members"][report.name] = hashlib.sha256(report.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(resealed))
+    with pytest.raises(ValueError, match="exact native replay"):
+        verify(
+            ROOT, authority, output, hashlib.sha256(manifest.read_bytes()).hexdigest()
+        )

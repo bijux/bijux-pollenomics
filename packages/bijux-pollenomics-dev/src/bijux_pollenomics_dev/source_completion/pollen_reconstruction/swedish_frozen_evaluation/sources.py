@@ -1,4 +1,4 @@
-"""Qualify the four exact public source records for private score analysis."""
+"""Qualify exact public source records for private Swedish score analysis."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ class AuthorityInputs:
 
 @dataclass(frozen=True)
 class QualifiedStudy:
-    """An exact four-owner design and its private use receipt."""
+    """An exact held-out study design and its private use receipt."""
 
     config: dict[str, Any]
     authority: dict[str, Any]
@@ -147,7 +147,9 @@ def _matched(
     return public_site, public_dataset, samples
 
 
-def read_study(repository: Path, inputs: AuthorityInputs) -> QualifiedStudy:
+def read_study(
+    repository: Path, inputs: AuthorityInputs, *, original_roster: bool = False
+) -> QualifiedStudy:
     """Authorize exact public counts, all sample ages and source points internally."""
     _pinned(inputs.policy, _POLICY_SHA256)
     capture = decode_neotoma_source(_pinned(inputs.capture, _CAPTURE_SHA256))
@@ -156,16 +158,15 @@ def read_study(repository: Path, inputs: AuthorityInputs) -> QualifiedStudy:
     entries = {row["dataset_id"]: row for row in capture["results"]}
     if len(entries) != len(capture["results"]):
         raise ValueError("Swedish public download capture contains duplicate IDs")
-    specs = {
-        **DATASETS,
-        _ADDITIONAL: {
+    specs = DATASETS.copy()
+    if not original_roster:
+        specs[_ADDITIONAL] = {
             "site_id": "28887",
             "collection_unit_id": "39256",
             "dataset_type": "pollen",
             "database": "European Pollen Database",
             "part": "part-008.json",
-        },
-    }
+        }
     records, source_hashes = _records(
         repository / RAW_ROOT, specs, decode=decode_neotoma_source
     )
@@ -174,13 +175,14 @@ def read_study(repository: Path, inputs: AuthorityInputs) -> QualifiedStudy:
     config: dict[str, Any] = _json_unique(
         _pinned(repository / _POINT_STUDY, _POINT_STUDY_SHA256)
     )
-    config["owner_roster_schema"] = OWNER_ROSTER_SCHEMA
-    config["fixed_clr_rbf"]["distance_scale"] = (
-        "median positive pairwise training distance"
-    )
-    config["grouping"] = (
-        "Whole physical-site holdout across the four exact named EPD dataset owners"
-    )
+    if not original_roster:
+        config["owner_roster_schema"] = OWNER_ROSTER_SCHEMA
+        config["fixed_clr_rbf"]["distance_scale"] = (
+            "median positive pairwise training distance"
+        )
+        config["grouping"] = (
+            "Whole physical-site holdout across the four exact named EPD dataset owners"
+        )
     capture_members: dict[str, bytes] = {}
     source_ids: list[SourceIdentity] = []
     receipt_sources = {}

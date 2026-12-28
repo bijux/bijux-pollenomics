@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2426](https://github.com/bijux/bijux-pollenomics/pull/2426) — Certify source-bound Swedish panel retention
+
+- Rebuild three-site native source counts and qualify reclosed panels under [#1812](https://github.com/bijux/bijux-pollenomics/issues/1812).
+- Verify undefined masks, exact retention fractions and the maximum-retention reversal.
+- Keep the analysis private and conditional on the declared three-site study.
+
 ### [#2425](https://github.com/bijux/bijux-pollenomics/pull/2425) — Reconcile Nordic transfer decisions and sealed outcomes
 
 - Reconcile Nordic transfer decisions and sealed outcomes under [#1555](https://github.com/bijux/bijux-pollenomics/issues/1555).
