@@ -31,7 +31,7 @@ def _render_identity_methodology(report: LakeEvidenceRichnessReport) -> str:
         proximity = diagnostics.get("pollen_proximity_limit_km", "not recorded")
         name_context = diagnostics.get("pollen_name_context_limit_km", "not recorded")
         return (
-            f"pollen within {proximity} km contributes proximity support, and "
+            f"pollen within {proximity} km great-circle distance of the display anchor contributes proximity support, and "
             f"same-name records within {name_context} km outside that radius are "
             "listed separately as context. Duplicate names and source position "
             "warnings remain explicit for identity review"

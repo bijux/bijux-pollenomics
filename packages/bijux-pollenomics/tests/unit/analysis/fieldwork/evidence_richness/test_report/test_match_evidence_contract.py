@@ -236,9 +236,29 @@ def test_geometry_labels_follow_the_actual_source_type(tmp_path: Path) -> None:
         area_km2=1,
     )
     line["geometry"] = {"type": "LineString", "coordinates": [[14, 57.05], [14, 57.06]]}
+    invalid = _svar_polygon_feature(
+        record_id="invalid",
+        name="Lake Invalid",
+        latitude=57,
+        longitude=14,
+        area_km2=1,
+    )
+    invalid["geometry"] = {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [13.99, 56.99],
+                [14.01, 57.01],
+                [13.99, 57.01],
+                [14.01, 56.99],
+                [13.99, 56.99],
+            ]
+        ],
+    }
     infile = tmp_path / "geometry.geojson"
     _write_json(
-        infile, {"type": "FeatureCollection", "features": [polygon, point, line]}
+        infile,
+        {"type": "FeatureCollection", "features": [polygon, point, line, invalid]},
     )
     refusals: Counter[str] = Counter()
     admitted = _load_sweden_svar_lakes(infile, coordinate_refusals=refusals)
@@ -248,4 +268,4 @@ def test_geometry_labels_follow_the_actual_source_type(tmp_path: Path) -> None:
         "polygon": "svar_polygon_representative_point",
         "point": "svar_source_point",
     }
-    assert refusals == {"geometry_type_unsupported": 1}
+    assert refusals == {"geometry_type_unsupported": 1, "invalid_polygon_topology": 1}

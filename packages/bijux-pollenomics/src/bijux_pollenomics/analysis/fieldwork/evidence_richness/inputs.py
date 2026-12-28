@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
@@ -20,6 +21,7 @@ from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
 
+from ..candidate_accounting import LakeRow
 from ..source_qualification import (
     SourceFloat,
     geometry_coordinate_refusal,
@@ -28,6 +30,7 @@ from ..source_qualification import (
     source_country_disposition,
 )
 from ..svar_ownership import native_owner_text
+from ..svar_surface_distance import prepare_surface_screen
 from .candidates import (
     _build_lake_token,
     _clean_lake_name_display,
@@ -261,6 +264,7 @@ def _load_sweden_svar_lakes(
     payload = json.loads(path.read_text(encoding="utf-8"), parse_float=SourceFloat)
     features = payload.get("features", [])
     lakes: list[_SvarLakeRecord] = []
+    polygon_lakes: list[tuple[LakeRow, _SvarLakeRecord]] = []
     for feature in features:
         if not isinstance(feature, dict):
             if coordinate_refusals is not None:
@@ -289,6 +293,8 @@ def _load_sweden_svar_lakes(
             continue
         representative_point = geometry_to_representative_point(geometry)
         if representative_point is None:
+            if coordinate_refusals is not None:
+                coordinate_refusals["unavailable_projected_geometry"] += 1
             continue
         longitude, latitude, geometry_type = representative_point
         lake_name = next(
@@ -313,42 +319,76 @@ def _load_sweden_svar_lakes(
         area_km2, area_status = qualify_svar_area(
             properties.get("area_km2"), properties.get("area_unit")
         )
-        lakes.append(
-            _SvarLakeRecord(
-                lake_name=cleaned_name,
-                lake_label=cleaned_name,
-                lake_token=_build_lake_token(
-                    cleaned_name,
-                    latitude=float(latitude),
-                    longitude=float(longitude),
-                ),
-                name_key=name_key,
-                latitude=round(float(latitude), 6),
-                longitude=round(float(longitude), 6),
-                source_url=str(properties.get("source_url", "")).strip(),
-                lake_registry_id=native_owner_text(properties.get("sjoid")),
-                lake_registry_uuid=native_owner_text(properties.get("sj_uuid")),
-                lake_water_identity=str(properties.get("sj_vatten_id", "")).strip(),
-                lake_name_status=str(properties.get("lake_name_status", "")).strip(),
-                lake_area_km2=area_km2,
-                lake_area_status=area_status,
-                coordinate_resolution_method=(
-                    "svar_source_point"
-                    if geometry_type == "Point"
-                    else "svar_polygon_representative_point"
-                ),
-                lake_sampling_readiness_posture=str(
-                    properties.get("sampling_readiness_posture", "site_review_required")
-                ).strip(),
-                lake_sampling_missing_inputs=tuple(
-                    str(value).strip()
-                    for value in properties.get("sampling_missing_inputs", [])
-                    if str(value).strip()
-                )
-                if isinstance(properties.get("sampling_missing_inputs"), list)
-                else (),
+        lake = _SvarLakeRecord(
+            lake_name=cleaned_name,
+            lake_label=cleaned_name,
+            lake_token=_build_lake_token(
+                cleaned_name,
+                latitude=float(latitude),
+                longitude=float(longitude),
+            ),
+            name_key=name_key,
+            latitude=round(float(latitude), 6),
+            longitude=round(float(longitude), 6),
+            source_url=str(properties.get("source_url", "")).strip(),
+            lake_registry_id=native_owner_text(properties.get("sjoid")),
+            lake_registry_uuid=native_owner_text(properties.get("sj_uuid")),
+            lake_water_identity=str(properties.get("sj_vatten_id", "")).strip(),
+            lake_name_status=str(properties.get("lake_name_status", "")).strip(),
+            lake_area_km2=area_km2,
+            lake_area_status=area_status,
+            coordinate_resolution_method=(
+                "svar_source_point"
+                if geometry_type == "Point"
+                else "svar_polygon_representative_point"
+            ),
+            lake_sampling_readiness_posture=str(
+                properties.get("sampling_readiness_posture", "site_review_required")
+            ).strip(),
+            lake_sampling_missing_inputs=tuple(
+                str(value).strip()
+                for value in properties.get("sampling_missing_inputs", [])
+                if str(value).strip()
             )
+            if isinstance(properties.get("sampling_missing_inputs"), list)
+            else (),
         )
+        if geometry_type == "Point":
+            lakes.append(lake)
+        else:
+            polygon_lakes.append(
+                (
+                    {
+                        "lake_id": lake.lake_registry_id,
+                        "name_key": lake.name_key,
+                        "latitude": lake.latitude,
+                        "longitude": lake.longitude,
+                        "source_geometry_type": geometry_type,
+                        "feature": feature,
+                        "properties": properties,
+                    },
+                    lake,
+                )
+            )
+    if polygon_lakes:
+        screen = prepare_surface_screen([row for row, _ in polygon_lakes])
+        if coordinate_refusals is not None:
+            coordinate_refusals.update(screen.refusals)
+        for row, lake in polygon_lakes:
+            anchor = screen.locations.get(id(row))
+            if anchor is None:
+                continue
+            longitude, latitude = anchor
+            lakes.append(
+                replace(
+                    lake,
+                    longitude=longitude,
+                    latitude=latitude,
+                    lake_token=_build_lake_token(
+                        lake.lake_name, latitude=latitude, longitude=longitude
+                    ),
+                )
+            )
     return tuple(
         sorted(lakes, key=lambda lake: (lake.lake_name, lake.latitude, lake.longitude))
     )

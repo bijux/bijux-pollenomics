@@ -150,8 +150,10 @@ def _build_methodology(
                 ],
             },
             "pollen_note": (
-                "Direct pollen signal reflects lake-basin pollen records placed on "
-                "or very near the official lake. Nearby pollen signal then adds "
+                f"Direct pollen proximity is the great-circle distance of at most {_LAKE_MATCH_DISTANCE_KM:g} km "
+                "between the recorded pollen point and the SVAR display anchor. It "
+                "supports discovery and leaves physical basin and core identity unresolved. "
+                "The nearby pollen signal then adds "
                 "broader pollen context within the active distance band, with extra "
                 "credit when those pollen records carry comparable chronology that "
                 "overlaps nearby human localities."

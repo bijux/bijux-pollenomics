@@ -59,6 +59,10 @@ from .source_roles.documentation import (
     DOCUMENTED_SOURCE_STRINGS,
     _documented_source_matches,
 )
+from .source_roles.fieldwork_evidence import (
+    FIELDWORK_EVIDENCE_SOURCES,
+    validated_fieldwork_evidence_source,
+)
 from .source_roles.galician_context import (
     GALICIAN_REVIEW_SOURCE,
     validated_galician_literal_context_source,
@@ -883,6 +887,10 @@ def validated_current_scientific_source(
         )
     if name == SVAR_CANDIDATE_SOURCE:
         return validated_svar_surface_source(
+            repository, historical, logical, source_buffer
+        )
+    if name in FIELDWORK_EVIDENCE_SOURCES:
+        return validated_fieldwork_evidence_source(
             repository, historical, logical, source_buffer
         )
     if name == AUTHOR_DEFAULT_SOURCE:

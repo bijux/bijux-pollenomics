@@ -440,8 +440,8 @@ def test_build_sweden_lake_evidence_richness_report_prefers_svar_lakes() -> None
             top.candidate.coordinate_resolution_method
             == "svar_polygon_representative_point"
         )
-        assert top.candidate.latitude == 57.0
-        assert top.candidate.longitude == 14.0
+        assert abs(top.candidate.latitude - 57.0) < 1e-6
+        assert abs(top.candidate.longitude - 14.0) < 1e-6
         assert top.candidate.lake_registry_id == "1001"
         assert top.candidate.lake_registry_uuid == "uuid-1001"
         assert top.candidate.lake_water_identity == "water-1001"
