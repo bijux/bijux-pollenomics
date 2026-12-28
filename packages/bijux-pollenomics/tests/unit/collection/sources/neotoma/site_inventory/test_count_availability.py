@@ -28,6 +28,7 @@ def _download(dataset_id: int, samples: object) -> dict[str, Any]:
         "site": {
             "siteid": 1,
             "sitename": "Fixture",
+            "geopolitical": ["Sweden"],
             "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
             "collectionunit": {
                 "collectionunitid": 2,

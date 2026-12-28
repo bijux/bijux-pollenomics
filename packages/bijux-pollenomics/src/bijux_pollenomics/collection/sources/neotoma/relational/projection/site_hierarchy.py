@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import copy
 
+from ...country.claims import country_claims
 from ...source_ownership.native_dataset import native_dataset
 from ..country import (
     NeotomaCountryAttribution,
@@ -29,7 +30,9 @@ def project_download_row(
     download_row: Mapping[str, object],
     *,
     country_attribution: Mapping[str, NeotomaCountryAttribution],
+    country_aliases: Mapping[str, Mapping[str, str]],
 ) -> None:
+    """Retain the input hierarchy with reviewed country disposition."""
     state.source_counts["download_rows"] += 1
     site = download_row.get("site")
     if not isinstance(site, Mapping):
@@ -55,12 +58,14 @@ def project_download_row(
     if site_source_id is None:
         return
     site_id = f"neotoma:site:{site_source_id}"
+    aliases = country_aliases.get(site_source_id)
     attribution = country_attribution.get(site_source_id)
     if attribution is None:
         attribution = missing_country_attribution(site)
     else:
-        attribution = with_source_country(attribution, site)
+        attribution = with_source_country(attribution, site, aliases=aliases)
     country_code = attribution.final_country_code
+    claims = country_claims(site, aliases=aliases)
     state.country_counts[country_code]["site_rows"] += 1
     register_record(
         state.tables["sites"],
@@ -80,6 +85,14 @@ def project_download_row(
             "source_vs_derived_comparison": attribution.source_vs_derived_comparison,
             "country_propagation_eligible": attribution.propagation_eligible,
             "source_geopolitical": copy.deepcopy(site.get("geopolitical")),
+            **(
+                {
+                    "source_country_claims": list(claims.recognized),
+                    "source_country_claim_state": claims.state,
+                }
+                if claims.state != "unique"
+                else {}
+            ),
             "source_payload": copy_source_payload_excluding(
                 site, "collectionunit", "dataset"
             ),

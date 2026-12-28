@@ -33,6 +33,7 @@ class NeotomaSiteSpanProjectionTests(unittest.TestCase):
             {
                 "siteid": 20,
                 "sitename": "Ageröds Mosse",
+                "geopolitical": ["Sweden"],
                 "sitedescription": "Forested bog.",
                 "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                 "collectionunits": [
@@ -134,6 +135,7 @@ class NeotomaSiteSpanProjectionTests(unittest.TestCase):
             {
                 "siteid": 12,
                 "sitename": "Ageröds Mosse",
+                "geopolitical": ["Sweden"],
                 "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                 "age_ranges": [
                     {

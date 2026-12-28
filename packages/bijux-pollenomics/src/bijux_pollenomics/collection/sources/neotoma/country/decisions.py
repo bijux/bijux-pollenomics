@@ -1,7 +1,9 @@
+"""Combine Neotoma country assertions with independent boundary decisions."""
+
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import replace
+from dataclasses import dataclass, fields, replace
 import hashlib
 import json
 import math
@@ -12,9 +14,17 @@ from bijux_pollenomics.collection.spatial import (
 )
 from bijux_pollenomics.core.text import clean_optional_text
 
+from .claims import country_claims
 from .site_geometry import neotoma_site_representative_point
 
 _CONTENT_ADDRESSED_BOUNDARY_VERSION = "content-addressed-boundary-collection"
+
+
+@dataclass(frozen=True)
+class AliasedNeotomaCountryDecision(CountryAttributionDecision):
+    """Retain the vocabulary needed to replay a source-specific alias."""
+
+    source_country_aliases: tuple[tuple[str, str], ...]
 
 
 def build_neotoma_context_country_decisions(
@@ -59,11 +69,12 @@ def build_neotoma_site_country_decisions(
         site_id = clean_optional_text(site.get("siteid"))
         if not site_id:
             raise ValueError("Neotoma country attribution requires siteid")
-        raw_country = neotoma_site_raw_country(
+        claims = country_claims(
             site,
-            country_boundaries=country_boundaries,
-            raw_country_aliases=raw_country_aliases,
+            country_names=tuple(country_boundaries),
+            aliases=raw_country_aliases,
         )
+        raw_country = claims.recognized[0] if claims.state == "unique" else None
         representative_point = neotoma_site_representative_point(site)
         if representative_point is None:
             invalid = decide_country_attribution(
@@ -97,6 +108,26 @@ def build_neotoma_site_country_decisions(
                 raw_country_aliases=raw_country_aliases,
                 proximity_tolerance=proximity_tolerance,
             )
+        if claims.state != "unique":
+            decision = replace(
+                decision,
+                decision_status=(
+                    "review"
+                    if decision.decision_status == "assigned"
+                    else decision.decision_status
+                ),
+                ambiguity_reason=decision.ambiguity_reason
+                or f"source_country_{claims.state}",
+                raw_country_comparison=claims.compare(decision.derived_country),
+            )
+        if raw_country_aliases:
+            decision = AliasedNeotomaCountryDecision(
+                **{
+                    field.name: getattr(decision, field.name)
+                    for field in fields(CountryAttributionDecision)
+                },
+                source_country_aliases=tuple(sorted(raw_country_aliases.items())),
+            )
         existing = decisions.get(site_id)
         if existing is not None and existing != decision:
             raise ValueError(
@@ -112,22 +143,8 @@ def neotoma_site_raw_country(
     country_boundaries: Mapping[str, Mapping[str, object]],
     raw_country_aliases: Mapping[str, str] | None = None,
 ) -> str | None:
-    """Return one explicit source country matching governed boundary vocabulary."""
-    recognized = {country.casefold() for country in country_boundaries}
-    recognized.update(
-        alias.casefold() for alias in (raw_country_aliases or {}) if alias.strip()
+    """Return a country only when its normalized source claim is unique."""
+    claims = country_claims(
+        site, country_names=tuple(country_boundaries), aliases=raw_country_aliases
     )
-    values = site.get("geopolitical")
-    if not isinstance(values, list):
-        return None
-    candidates: set[str] = set()
-    for value in values:
-        if isinstance(value, Mapping):
-            candidate = clean_optional_text(value.get("country"))
-        else:
-            candidate = clean_optional_text(value)
-        if candidate and candidate.casefold() in recognized:
-            candidates.add(candidate)
-    if len(candidates) != 1:
-        return None
-    return candidates.pop()
+    return claims.recognized[0] if claims.state == "unique" else None

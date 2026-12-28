@@ -46,6 +46,10 @@ from .source_roles.import_facades import (
     PUBLIC_IMPORT_FACADE_SOURCES,
     validated_import_facade_source,
 )
+from .source_roles.neotoma_country_claims import (
+    NEOTOMA_COUNTRY_CLAIM_SOURCES,
+    validated_neotoma_country_claim_source,
+)
 from .source_roles.neotoma_country_json import (
     NEOTOMA_COUNTRY_JSON_SOURCE,
     validated_neotoma_country_json_source,
@@ -389,6 +393,18 @@ def _validate_current_source(
         hashlib.sha256(captured).hexdigest() == expected,
         "captured source bytes differ: " + name,
     )
+    if name in NEOTOMA_COUNTRY_CLAIM_SOURCES:
+        if source_buffer is None or logical not in detached:
+            raise ReportRebuildError(
+                "Neotoma country claims require retained source custody"
+            )
+        validated_neotoma_country_claim_source(
+            repository,
+            {"path": name, "sha256": expected, "bytes": len(captured)},
+            logical,
+            source_buffer,
+        )
+        return
     source = _regular_confined_file(
         repository, _relative(name), "current captured source"
     )

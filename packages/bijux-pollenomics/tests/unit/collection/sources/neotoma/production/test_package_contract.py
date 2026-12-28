@@ -6,7 +6,7 @@ from pathlib import Path
 from bijux_pollenomics.collection.sources.neotoma import production
 
 EXPECTED_SIGNATURES = {
-    "NeotomaProductionConfig": "(producer_id: 'str' = 'bijux-pollenomics.neotoma-relational-production', producer_version: 'str' = '1', config_schema: 'str' = 'neotoma-relational-production-config.v1', rows_per_part: 'int' = 50000, proximity_tolerance: 'float' = 0.15, raw_country_aliases: 'tuple[tuple[str, str], ...]' = ()) -> None",
+    "NeotomaProductionConfig": "(producer_id: 'str' = 'bijux-pollenomics.neotoma-relational-production', producer_version: 'str' = '2', config_schema: 'str' = 'neotoma-relational-production-config.v1', rows_per_part: 'int' = 50000, proximity_tolerance: 'float' = 0.15, raw_country_aliases: 'tuple[tuple[str, str], ...]' = ()) -> None",
     "NeotomaProductionReport": "(manifest_path: 'str', source_snapshot_id: 'str', boundary_authority_id: 'str', build_id: 'str', raw_part_count: 'int', raw_row_count: 'int', site_count: 'int', country_counts: 'dict[str, int]', country_decision_counts: 'dict[str, int]') -> None",
     "_RawArchive": "(rows: 'tuple[dict[str, object], ...]', source_snapshot_id: 'str', part_digests: 'tuple[str, ...]') -> None",
     "_BoundaryAuthority": "(boundaries: 'dict[str, dict[str, object]]', artifact_digest: 'str', version: 'str', authority_id: 'str') -> None",
@@ -65,7 +65,7 @@ def test_facade_preserves_exports_and_constants() -> None:
         "https://api.neotomadb.org/v2.0/data/downloads/{datasetid}",
         "raw/neotoma_pollen_dataset_downloads",
         "bijux-pollenomics.neotoma-relational-production",
-        "1",
+        "2",
         "neotoma-relational-production-config.v1",
     )
 
@@ -92,3 +92,28 @@ def test_package_has_small_intent_owned_modules() -> None:
         )
         <= 220
     )
+
+
+def test_current_build_cannot_reuse_an_earlier_country_claim_identity() -> None:
+    """An explicit earlier caller label leaves the new identity domain intact."""
+    config = production.NeotomaProductionConfig(producer_version="1")
+    legacy = production._canonical_digest(
+        {
+            "schema": "neotoma-relational-build-identity.v1",
+            "source_snapshot_id": "sha256:fixture-source",
+            "boundary_authority_id": "sha256:fixture-boundary",
+            "producer": {"id": config.producer_id, "version": config.producer_version},
+            "config": {
+                "schema": config.config_schema,
+                "rows_per_part": config.rows_per_part,
+                "proximity_tolerance": config.proximity_tolerance,
+                "raw_country_aliases": [],
+            },
+        }
+    )
+    current = production._build_id(
+        source_snapshot_id="sha256:fixture-source",
+        boundary_authority_id="sha256:fixture-boundary",
+        config=config,
+    )
+    assert current != f"sha256:{legacy}"

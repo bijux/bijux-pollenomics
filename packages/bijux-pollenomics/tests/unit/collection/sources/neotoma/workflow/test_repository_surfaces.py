@@ -45,6 +45,7 @@ class NeotomaRepositorySurfaceTests(unittest.TestCase):
                                 "siteid": 20,
                                 "sitename": "Ageröds Mosse",
                                 "sitedescription": "Forested bog.",
+                                "geopolitical": ["Sweden"],
                                 "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                                 "dataset_count": 1,
                                 "sample_count": 3,

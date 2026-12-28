@@ -1,3 +1,5 @@
+"""Project Neotoma map points supported by governed source and boundary evidence."""
+
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -21,6 +23,8 @@ from ..country import (
     build_neotoma_context_country_decisions,
     neotoma_site_representative_point,
 )
+from ..country.claims import country_claims
+from ..country.decisions import AliasedNeotomaCountryDecision
 from ..site_inventory.merging import (
     dataset_key,
     normalize_collection_units,
@@ -62,6 +66,20 @@ def normalize_neotoma_rows(
             decision is None
             or decision.decision_status != "assigned"
             or decision.derived_country is None
+        ):
+            continue
+        aliases = raw_country_aliases
+        if isinstance(decision, AliasedNeotomaCountryDecision):
+            decision_aliases = dict(decision.source_country_aliases)
+            if aliases is not None and dict(aliases) != decision_aliases:
+                raise ValueError("Country decision alias vocabulary differs")
+            aliases = decision_aliases
+        claims = country_claims(
+            row, country_names=tuple(country_boundaries), aliases=aliases
+        )
+        if (
+            claims.state != "unique"
+            or claims.recognized[0].casefold() != decision.derived_country.casefold()
         ):
             continue
         country = decision.derived_country

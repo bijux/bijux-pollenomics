@@ -23,6 +23,7 @@ def _site() -> str:
         {
             "siteid": 7,
             "sitename": "synthetic",
+            "geopolitical": ["Sweden"],
             "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
             "collectionunits": [],
         }

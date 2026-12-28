@@ -20,6 +20,7 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
                 "site": {
                     "siteid": 20,
                     "sitename": "Inside Nordic",
+                    "geopolitical": ["Sweden"],
                     "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                     "datasets": [{"datasetid": 201, "datasettype": "pollen"}],
                 }
@@ -100,6 +101,7 @@ class NeotomaCollectionWorkflowTests(unittest.TestCase):
                 "site": {
                     "siteid": 20,
                     "sitename": "Inside Nordic",
+                    "geopolitical": ["Sweden"],
                     "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                     "datasets": [{"datasetid": 201, "datasettype": "pollen"}],
                 }

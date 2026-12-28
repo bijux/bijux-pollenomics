@@ -12,9 +12,11 @@ def build_id(
     config: NeotomaProductionConfig,
     canonical_digest: Callable[[object], str],
 ) -> str:
+    """Bind the source, boundary and country-claim producer to a build."""
     aliases = sorted([list(item) for item in config.raw_country_aliases])
     identity = {
-        "schema": "neotoma-relational-build-identity.v1",
+        # Revised country claims change outputs independently of the caller's label.
+        "schema": "neotoma-relational-build-identity.v2",
         "source_snapshot_id": source_snapshot_id,
         "boundary_authority_id": boundary_authority_id,
         "producer": {"id": config.producer_id, "version": config.producer_version},

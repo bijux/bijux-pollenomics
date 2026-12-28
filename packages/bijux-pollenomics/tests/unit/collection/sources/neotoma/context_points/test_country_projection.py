@@ -148,6 +148,7 @@ class NeotomaCountryProjectionTests(unittest.TestCase):
             {
                 "siteid": 10,
                 "sitename": "Governed country",
+                "geopolitical": ["Sweden"],
                 "geography": '{"type":"Point","coordinates":[13.6,55.9]}',
                 "collectionunits": [],
             }

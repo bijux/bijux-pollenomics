@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2389](https://github.com/bijux/bijux-pollenomics/pull/2389) — Neotoma source country evidence
+
+- Address [#1659](https://github.com/bijux/bijux-pollenomics/issues/1659) by preserving the complete source claim set and distinguishing absent, unrecognized and conflicting country evidence across map and relational decisions.
+- Give the revised attribution rule a distinct generation identity and preserve the original atlas and optimizer capture members.
+
 ### [#2385](https://github.com/bijux/bijux-pollenomics/pull/2385) — release-readiness evidence
 
 - Address [#1871](https://github.com/bijux/bijux-pollenomics/issues/1871) with typed evidence checks, a fixed editorial rubric and distinct species smoke-test and publication statuses.

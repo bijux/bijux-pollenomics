@@ -8,6 +8,8 @@ from bijux_pollenomics.evidence.sources.neotoma.contract import (
     SURFACE_ID_FIELDS,
 )
 
+from ..country.claims import COUNTRY_NAMES_TO_CODES as COUNTRY_NAMES_TO_CODES
+
 TABLE_NAMES = RELATIONAL_TABLE_SURFACES
 TABLE_ID_FIELDS = {
     table_name: SURFACE_ID_FIELDS[table_name] for table_name in TABLE_NAMES
@@ -37,10 +39,3 @@ COUNTRY_COUNT_FIELDS = (
     "refused_sites",
     "propagation_eligible_sites",
 )
-
-COUNTRY_NAMES_TO_CODES = {
-    "Denmark": "DK",
-    "Finland": "FI",
-    "Norway": "NO",
-    "Sweden": "SE",
-}
