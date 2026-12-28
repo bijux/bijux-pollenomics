@@ -1856,6 +1856,16 @@ AUDITS = (
         "hyde-trajectory-axioms.txt",
     ),
     Audit(
+        "Tests/Data/RootsiLandClimForcingAudit.lean",
+        "Pollenomics.RootsiLandClimSupport.forced_iff",
+        "rootsi-landclim-forcing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/RootsiLandClimSupportAudit.lean",
+        "Pollenomics.RootsiLandClimSupport.check_sound",
+        "rootsi-landclim-support-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SupportSignReversalAudit.lean",
         "Pollenomics.SupportSignReversal.check_sound",
         "support-sign-reversal-axioms.txt",
@@ -2583,6 +2593,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_count_dispositions.py::test_checked_native_window_dispositions_use_retained_sources",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/test_rootsi_landclim_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_swedish_owner_roster.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_owner_wrapper.py",
@@ -4063,6 +4074,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_conditioned_covariance_cross_product_scales_match",
+            ),
+        ),
+    ),
+    Checker(
+        "rootsi-landclim-support-checker",
+        "Pollenomics.Commands.Data.RootsiLandClimSupport",
+        "BIJUX_LRA_ROOTSI_LANDCLIM_SUPPORT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.test_rootsi_landclim_support",
+                "test_compiled_rootsi_support_on_published_metadata",
             ),
         ),
     ),
