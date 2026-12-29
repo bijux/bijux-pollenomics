@@ -1,7 +1,6 @@
 """The formal gate must execute, not merely enumerate, each named audit."""
 
 from dataclasses import replace
-import os
 from pathlib import Path
 import re
 import shutil
@@ -743,9 +742,11 @@ def test_landclim_support_reversal_inputs_trigger_exact_checks() -> None:
         assert any(_matches_workflow_path(pattern, changed) for pattern in paths)
 
 
-@pytest.mark.parametrize("case", ("missing", "different-build", "matching-build"))
+@pytest.mark.parametrize(
+    "case", ("missing", "missing-audit", "different-build", "matching-build")
+)
 def test_distributed_worker_requires_matching_audit_artifact(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+    tmp_path: Path, case: str
 ) -> None:
     action = yaml.load(
         (ROOT / ".github/actions/formal-consumer-environment/action.yml").read_text(),
@@ -754,30 +755,21 @@ def test_distributed_worker_requires_matching_audit_artifact(
     step = next(
         item
         for item in action["runs"]["steps"]
-        if item.get("name") == "Wait for the independently completed audit"
+        if item.get("name") == "Bind the completed audit to the restored proof"
     )
     script = step["run"]
-    assert "SECONDS + 180" in script
-    script = script.replace("SECONDS + 180", "SECONDS + 0")
     proof = tmp_path / "artifacts/lra-input-proof"
     proof.mkdir(parents=True)
     (proof / ".formal-gate-build.json").write_text("expected")
-    commands = tmp_path / "commands"
-    commands.mkdir()
-    timeout = commands / "timeout"
-    if case == "missing":
-        timeout.write_text("#!/bin/sh\nexit 1\n")
-    else:
+    if case != "missing":
+        audit = tmp_path / "artifacts/formal-audit-download"
+        audit.mkdir(parents=True)
         value = "expected" if case == "matching-build" else "different"
-        timeout.write_text(
-            "#!/bin/sh\nmkdir -p artifacts/formal-audit-download\n"
-            f"printf '%s' '{value}' > artifacts/formal-audit-download/build.json\n"
-            "printf '%s' 'audit' > artifacts/formal-audit-download/audit.json\n"
-        )
-    timeout.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{commands}:{os.environ['PATH']}")
-    monkeypatch.setenv("GITHUB_RUN_ID", "123")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repository")
+        if case == "missing-audit":
+            value = "expected"
+        (audit / "build.json").write_text(value)
+        if case != "missing-audit":
+            (audit / "audit.json").write_text("audit")
     result = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True)
     if case == "matching-build":
         assert result.returncode == 0
