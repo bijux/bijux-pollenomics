@@ -6,6 +6,14 @@ source version and locator. `trace-view.html` links the displayed values to
 those records. Missing and refused results carry their source boundary and
 have no numeric mark.
 
+The private `reverse-index.json` connects recorded native dataset identities
+and their source versions to selected result and mark IDs, including refusal
+reasons. Local-comparison entries retain the source-use scopes already checked
+by that producer. An unmatched identity is unresolved, not evidence that no
+result depends on it. Published-grid records retain unresolved native pollen
+contributors. The index does not enumerate every release or withdraw an
+existing public route. Version 2 bundles must be regenerated before readback.
+
 | Result | Verified lineage | Limit |
 | --- | --- | --- |
 | Published open-land changes | Paired LandClim cells, publisher rows and the exact numerical CSV and visible SVG mark | Original sample membership behind the publisher cell and a matched KK10 or HYDE comparison are unqualified |

@@ -9,16 +9,18 @@ from html import escape
 import json
 from pathlib import Path
 import subprocess
+from typing import Any
 
 from bijux_pollenomics.core.filesystem import BoundedInputTree, OwnedTreeWriter
 from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
     require_absent_artifact_output,
 )
 
+from . import reverse
 from .owners import LAND_USE, LocalSources, collect
 from .records import Record
 
-_SCHEMA = "swedish-figure-lineage.v1"
+_SCHEMA = "swedish-figure-lineage.v2"
 _PUBLICATION_LIMIT = 4 * 1024 * 1024
 
 
@@ -26,7 +28,7 @@ def _json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
 
 
-def _view(records: list[Record]) -> str:
+def _view(records: list[Record], index: dict[str, Any]) -> str:
     nav = []
     details = []
     for record in records:
@@ -45,6 +47,14 @@ def _view(records: list[Record]) -> str:
             f"<pre>{escape(json.dumps(record.lineage, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False))}</pre>"
             "</details></article>"
         )
+    sources = []
+    for entry in index["sources"]:
+        identity = entry["source"]
+        links = ", ".join(
+            f'<a href="#{escape(row["result_id"], quote=True)}">{escape(row["result_id"])}</a>'
+            for row in entry["results"]
+        )
+        sources.append(f"<li>{escape(identity['native_key'])}: {links}</li>")
     return "\n".join(
         (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -55,6 +65,11 @@ def _view(records: list[Record]) -> str:
             '<nav aria-label="Results"><ul>',
             *nav,
             "</ul></nav>",
+            "<h2>Selected native source relations</h2>",
+            "<p>These links cover only the listed private records. Missing keys and unresolved records do not establish absence of dependence.</p>",
+            "<ul>",
+            *sources,
+            "</ul>",
             *details,
             "</main></body></html>",
             "",
@@ -82,12 +97,14 @@ def _products(
         raise ValueError("Lineage mark does not agree with result availability")
     if _revision(repository) != revision:
         raise ValueError("Lineage source checkout changed during replay")
+    index = reverse.build(records)
     products = {
         "lineage.jsonl": "".join(
             _json({**asdict(record), "mark_id": record.mark_id}) + "\n"
             for record in records
         ).encode(),
-        "trace-view.html": _view(records).encode(),
+        "reverse-index.json": (_json(index) + "\n").encode(),
+        "trace-view.html": _view(records, index).encode(),
     }
     manifest = {
         "schema": _SCHEMA,

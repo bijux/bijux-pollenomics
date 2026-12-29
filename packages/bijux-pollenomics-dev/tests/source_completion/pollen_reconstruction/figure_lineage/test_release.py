@@ -20,6 +20,7 @@ from bijux_pollenomics.analysis.lra.inputs.point_age_source import validate_poin
 from bijux_pollenomics_dev.source_completion.land_use.comparison import render_csv
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.figure_lineage import (
     release,
+    reverse,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.figure_lineage.owners import (
     LAND_USE,
@@ -149,6 +150,46 @@ def test_point_source_refuses_wrong_window_owner() -> None:
     pooled["native_source"]["sample_ids"][0] = 552418
     with pytest.raises(LRARefusal, match="native point-window membership differs"):
         validate_point_source(request, _REPOSITORY)
+
+
+def test_reverse_lookup_retains_refusals_and_unknown_sources(
+    source_bundle: Path,
+) -> None:
+    index = json.loads((source_bundle / "reverse-index.json").read_text())
+    selected = reverse.lookup(index, "neotoma:dataset:54001")
+    assert selected["status"] == "selected_relations"
+    relations = [row for entry in selected["matches"] for row in entry["results"]]
+    present = next(
+        row for row in relations if row["result_id"] == "boke-54001-0-100-pollen-29"
+    )
+    missing = next(
+        row
+        for row in relations
+        if row["result_id"] == "boke-54001-pollen-414-sample-552391"
+    )
+    assert present["mark_id"] == "mark-boke-54001-0-100-pollen-29"
+    assert missing["mark_id"] is None and missing["reason"]
+    assert reverse.lookup(index, "neotoma:dataset:999999")["status"] == "unresolved"
+    assert any(row["result_id"] == "landclim-ol-829" for row in index["unresolved"])
+
+
+def test_reader_refuses_a_resealed_changed_source_version(
+    source_bundle: Path, tmp_path: Path
+) -> None:
+    bundle = tmp_path / "stale-source"
+    shutil.copytree(source_bundle, bundle)
+    path = bundle / "reverse-index.json"
+    index = json.loads(path.read_text())
+    index["sources"][0]["source"]["source_snapshot_sha256"] = "0" * 64
+    path.write_text(json.dumps(index))
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["products_sha256"]["reverse-index.json"] = hashlib.sha256(
+        path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Figure lineage differs.*reverse-index.json"):
+        release.verify(_REPOSITORY, bundle)
 
 
 @pytest.mark.parametrize("mutation", ["owner", "layer", "unit"])
