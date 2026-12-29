@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from bijux_pollenomics.analysis.fieldwork import land_use
+from bijux_pollenomics.analysis.fieldwork.land_use import spatial
 from bijux_pollenomics.analysis.fieldwork.land_use.models import _Target
 from bijux_pollenomics.analysis.fieldwork.land_use.synthesis import build_synthesis
 from tests.support.repository import REPOSITORY_ROOT
@@ -77,7 +78,7 @@ def test_overlapping_same_window_is_explicitly_refused_in_either_order() -> None
     ]
     for rows in (features, list(reversed(features))):
         with pytest.raises(ValueError, match="ambiguous grid ownership"):
-            _synthesis(rows, _target(13.5, 56.5))
+            spatial.require_unique_grid_windows(_target(13.5, 56.5), rows)
 
 
 def test_overlapping_distinct_parents_cannot_alternate_across_windows() -> None:
@@ -95,7 +96,7 @@ def test_overlapping_distinct_parents_cannot_alternate_across_windows() -> None:
     ]
     for rows in (features, list(reversed(features))):
         with pytest.raises(ValueError, match="ambiguous grid ownership across windows"):
-            _synthesis(rows, _target(13.5, 56.5))
+            spatial.require_unique_grid_windows(_target(13.5, 56.5), rows)
 
 
 @pytest.mark.parametrize(

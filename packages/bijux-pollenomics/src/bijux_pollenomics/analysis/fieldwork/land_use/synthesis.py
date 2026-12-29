@@ -12,6 +12,7 @@ from .quality import (
     QUALITY_CLASSES,
     modeled_values,
     unavailable_cereal_explanation,
+    validate_landclim_source_rows,
 )
 from .targets import bind_named_registry_rows
 from .vegetation import LAND_COVER_RULE, vegetation_proxy_fields
@@ -41,11 +42,9 @@ def build_synthesis(
     human_localities = tuple(human_localities)
     animal_localities = tuple(animal_localities)
     landclim_features = load_features(
-        context_root
-        / "landclim"
-        / "normalized"
-        / "nordic_reveals_temporal_grid_cells.geojson"
+        context_root / "landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
     )
+    validate_landclim_source_rows(landclim_features)
     sead_features = load_features(
         context_root / "sead" / "normalized" / "nordic_temporal_evidence.geojson"
     )
