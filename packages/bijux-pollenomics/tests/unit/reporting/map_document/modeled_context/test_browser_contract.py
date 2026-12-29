@@ -7,6 +7,7 @@ from bijux_pollenomics.reporting.context.polygons import build_external_polygon_
 from bijux_pollenomics.reporting.map_document.payload import build_map_document_payload
 from bijux_pollenomics.reporting.map_document.template import MAP_DOCUMENT_TEMPLATE
 from bijux_pollenomics.reporting.map_publication import resolve_map_scope_policy
+from bijux_pollenomics.reporting.modeled_context import build_modeled_context_manifest
 from tests.support.repository import REPOSITORY_ROOT
 
 from ..browser_semantics.support import run_node_json, template_block
@@ -256,6 +257,131 @@ function escapeHtml(value) { return String(value); }
             "timeStartBp": 321,
             "timeIntervalYears": 654,
         },
+    }
+
+
+def test_modeled_window_retains_time_priority_and_restores_source_selection() -> None:
+    controls = template_block(
+        "function finiteControlNumber", "const initialState = parseHashState()"
+    )
+    modeled = template_block(
+        "const MODELED_CONTEXT_WINDOWS", "async function advanceModeledContextPlayback"
+    )
+    visibility = template_block("function finiteTimeValue", "function featureTimeLabel")
+    focus = template_block(
+        "function focusSourceChronologyNavigation", "function toggleLayerSelection"
+    )
+    source = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    collection = json.loads(source.read_text(encoding="utf-8"))
+    context = build_modeled_context_manifest(
+        [{"key": "landclim-reveals-temporal-grid", "geojson": collection}]
+    )
+    feature = next(
+        row["properties"]
+        for row in collection["features"]
+        if row["properties"].get("dataset_id") == "937075"
+        and row["properties"].get("country") == "Sweden"
+        and row["properties"].get("time_label") == "11200-11700 BP"
+    )
+    result = run_node_json(
+        f"const MODELED_CONTEXT = {json.dumps(context)};\nconst feature = {json.dumps(feature)};\n"
+        """
+const TIME_MIN_BP=0,TIME_MAX_BP=20000,TIME_HAS_DATA=true,DEFAULT_TIME_START_BP=0,DEFAULT_TIME_INTERVAL_YEARS=100,TIME_INTERVAL_MAX=20000;
+const initialState={modeledFamily:null,modeledMetric:null};
+const timeStartSlider={},timeIntervalSlider={},dockTimeSummary={},timeStartValue={},timeIntervalValue={},timeStepOlder={},timeStepNewer={};
+const timePlaybackToggle={setAttribute(){},textContent:'',disabled:false,title:''};
+const modeledContextPlayback={setAttribute(){},textContent:''};
+const activeLayerKeys=new Set();
+const layer={key:'landclim-reveals-temporal-grid',applies_time_filter:true};
+const document={documentElement:{classList:{contains(){return false}}}};
+const window={clearTimeout(){},setTimeout(){return 1},location:{hash:''}};
+const mobileLayoutQuery={matches:false},reducedMotionQuery={matches:false};
+let signedNativeTime=null,signedNativeTimeControls=null,timeStartBp=100,timeIntervalYears=20;
+let sourceExtent={time_min_bp:100,time_max_bp:120,selection_key:'taxon'};
+function sourceChronologyPlaybackSelection(){return sourceExtent}
+async function renderMapState(){refreshTimeControls();return true}
+"""
+        + controls
+        + modeled
+        + visibility
+        + focus
+        + """
+refreshTimePlaybackControl=function(){};
+(async()=>{
+  await selectModeledContextWindow(0);
+  const first=[timeStartBp,timeWindowEndBp()];
+  const visible=modeledContextFeatureVisible(layer,feature) && featureInTimeWindow(layer,feature);
+  sourceExtent={time_min_bp:105,time_max_bp:115,selection_key:'other'};
+  focusSourceChronologyNavigation();
+  refreshTimeControls();
+  const sourceChanged=[timeStartBp,timeWindowEndBp()];
+  deactivateModeledContext();
+  refreshTimeControls();
+  const restored=[timeStartBp,timeWindowEndBp()];
+  signedNativeTime={window(){return [100,120]}};
+  signedNativeTimeControls={refresh(){}};
+  refreshTimeControls();
+  const signedSelected=await selectModeledContextWindow(0);
+  const signed=[timeStartBp,timeWindowEndBp()];
+  deactivateModeledContext();refreshTimeControls();
+  console.log(JSON.stringify({first,visible,sourceChanged,restored,signed,signedSelected,signedRestored:[timeStartBp,timeWindowEndBp()]}));
+})();
+"""
+    )
+    assert result == {
+        "first": [11200, 11700],
+        "visible": True,
+        "sourceChanged": [11200, 11700],
+        "restored": [105, 115],
+        "signed": [100, 120],
+        "signedSelected": False,
+        "signedRestored": [100, 120],
+    }
+
+
+def test_signed_native_time_refuses_modeled_window_url_restore() -> None:
+    controls = template_block(
+        "function finiteControlNumber", "const initialState = parseHashState()"
+    )
+    modeled = template_block(
+        "const MODELED_CONTEXT_WINDOWS", "async function advanceModeledContextPlayback"
+    )
+    restore = template_block(
+        "const initialModeledContextIndex =", "const initialDensityPercent ="
+    )
+    render = template_block(
+        "function renderModeledContextControls", "function sourceChronologyCount"
+    )
+    result = run_node_json(
+        f"const MODELED_CONTEXT = {json.dumps(_browser_modeled_context_manifest())};\n"
+        """
+const TIME_MIN_BP=-20,TIME_MAX_BP=12000,TIME_HAS_DATA=true,DEFAULT_TIME_START_BP=-20,DEFAULT_TIME_INTERVAL_YEARS=15,TIME_INTERVAL_MAX=12000;
+const initialState={modeledFamily:null,modeledMetric:null,modeledContext:'12000-12500 BP'};
+const activeLayerKeys=new Set(),modeledContextControls={},modeledContextToggle={},modeledContextWindow={},modeledContextPlayback={},modeledContextState={};
+let signedNativeTime={window(){return [-20,-5]}},signedNativeTimeControls=null,timeStartBp=-20,timeIntervalYears=15;
+const window={clearTimeout(){},setTimeout(){return 1},location:{hash:''}},mobileLayoutQuery={matches:false},reducedMotionQuery={matches:false};
+function sourceChronologyPlaybackSelection(){return null}
+"""
+        + controls
+        + modeled
+        + restore
+        + render
+        + """
+renderModeledContextControls();
+console.log(JSON.stringify({active:modeledContextActive, start:timeStartBp,end:timeWindowEndBp(),layer:activeLayerKeys.has(MODELED_CONTEXT.layer_key),hidden:modeledContextControls.hidden,disabled:modeledContextToggle.disabled,message:modeledContextState.textContent}));
+"""
+    )
+    assert result == {
+        "active": False,
+        "start": -20,
+        "end": -5,
+        "layer": False,
+        "hidden": False,
+        "disabled": True,
+        "message": "Published model windows cannot be combined with signed native time.",
     }
 
 

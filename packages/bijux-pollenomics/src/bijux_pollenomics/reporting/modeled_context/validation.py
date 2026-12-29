@@ -7,7 +7,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 import math
+from typing import cast
 
+from ...collection.sources.landclim.time_windows.features import _temporal_grid_feature
 from ...core.geospatial.geojson import as_mapping, feature_list
 from .contracts import (
     LANDCLIM_TEMPORAL_LAYER_KEY,
@@ -423,7 +425,7 @@ def _geometry_identity(
         raise ModeledContextContractError(
             f"{record_id} has invalid non-wrapping rectangular geometry"
         )
-    return (tuple(ring),)
+    return (tuple(sorted(ring[:-1])),)
 
 
 def validate_model_row(
@@ -461,7 +463,20 @@ def validate_model_row(
     parent_grid_record_id = str(row.get("parent_grid_record_id", "")).strip()
     if not parent_grid_record_id:
         raise ModeledContextContractError(f"{record_id} has no parent grid identity")
-    if not record_id.startswith(f"{PANGAEA_DATASET_ID}:{parent_grid_record_id}:"):
+    # Ask the existing producer for the identifier so the validation key cannot
+    # drift from the source-owned construction rule.
+    produced = _temporal_grid_feature(
+        dataset_id=PANGAEA_DATASET_ID,
+        cell_id=parent_grid_record_id,
+        cell_label="",
+        time_window=label,
+        country=country,
+        geometry=dict(geometry),
+        provenance_path="",
+        provenance_locator="",
+        value_unit=OPEN_LAND_VALUE_UNIT,
+    )
+    if record_id != cast(dict[str, object], produced["properties"])["record_id"]:
         raise ModeledContextContractError(
             f"{record_id} disagrees with its parent grid identity"
         )
