@@ -123,7 +123,7 @@ uv run --frozen --package bijux-pollenomics-dev --extra source-register \
 
 **Matched denominator.** The retained frame contains 98 assigned Swedish sites and 5,764 samples, with 162 country-unassigned samples separate; the roster uses 25 declared windows.
 
-Retained evidence: [private producer](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/publication.py), [observed source profiles](../swedish-observed-site-profiles/README.md), [count balance](../../source-relations/neotoma/swedish-count-balance/README.md).
+Retained evidence: [private producer](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/temporal_pooling/publication.py), [observed source profiles](../swedish-observed-site-profiles/README.md), [count balance](../../source-relations/neotoma/swedish-count-balance/README.md).
 
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
