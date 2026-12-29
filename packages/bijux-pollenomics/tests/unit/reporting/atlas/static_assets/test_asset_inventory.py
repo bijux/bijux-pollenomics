@@ -203,9 +203,7 @@ def test_node_counts_at_inventory_ingress(
     assert normalized_node["chronology_absent_record_count"] == (
         None if legacy else untimed
     )
-    assert normalized_node["refused_chronology_record_count"] == (
-        None if legacy else 0
-    )
+    assert normalized_node["refused_chronology_record_count"] == (None if legacy else 0)
     assert normalized_node["contextual_chronology_record_count"] == (
         None if legacy else 0
     )
