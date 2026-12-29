@@ -38,7 +38,9 @@ def mix_layers(
     if any(
         type(depth) not in (int, float) or not math.isfinite(depth) or depth < 0
         for depth in depths_cm
-    ) or any(right <= left for left, right in zip(depths_cm, depths_cm[1:])):
+    ) or any(
+        right <= left for left, right in zip(depths_cm, depths_cm[1:], strict=False)
+    ):
         raise ValueError(
             "Synthetic layer depths must be finite and strictly increasing"
         )

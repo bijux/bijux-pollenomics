@@ -12,8 +12,8 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     finite_number,
 )
 
-from .historical_policy import DIRECT_LABELS
 from .chronology_claims import prequalify_historical_profiles
+from .historical_policy import DIRECT_LABELS
 
 EDGES = (
     0,

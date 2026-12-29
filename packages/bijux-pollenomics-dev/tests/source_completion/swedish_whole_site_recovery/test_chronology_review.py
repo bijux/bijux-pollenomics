@@ -13,6 +13,8 @@ import pytest
 from bijux_pollenomics.collection.sources.neotoma.source_evidence import NeotomaEvidence
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review import (
     publication,
+)
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review import (
     source as source_module,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review.decisions import (

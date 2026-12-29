@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import json
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
 from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
+
 from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     build_age_claim,
 )

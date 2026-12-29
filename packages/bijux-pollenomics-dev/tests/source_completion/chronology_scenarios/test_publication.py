@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import csv
 from copy import deepcopy
+import csv
 from decimal import Decimal
 from hashlib import sha256
 import io
