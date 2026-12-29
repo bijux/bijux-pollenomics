@@ -46,6 +46,47 @@ def test_polygon_geometry_uses_area_centroid() -> None:
     assert coordinate.latitude == pytest.approx(61.0)
 
 
+@pytest.mark.parametrize(("longitude", "latitude"), [(0.0, 0.0), (14.0, 57.0)])
+def test_small_footprint_centroid_is_translation_stable(
+    longitude: float, latitude: float
+) -> None:
+    size = 0.00001
+
+    def square(x: float, y: float, width: float) -> list[list[float]]:
+        return [
+            [x, y],
+            [x + width, y],
+            [x + width, y + width],
+            [x, y + width],
+            [x, y],
+        ]
+
+    rectangle = _site_coordinate(
+        json.dumps(
+            {"type": "Polygon", "coordinates": [square(longitude, latitude, size)]}
+        )
+    )
+    assert rectangle.longitude == pytest.approx(longitude + size / 2, abs=1e-12)
+    assert rectangle.latitude == pytest.approx(latitude + size / 2, abs=1e-12)
+
+    footprint = _site_coordinate(
+        json.dumps(
+            {
+                "type": "MultiPolygon",
+                "coordinates": [
+                    [
+                        square(longitude, latitude, 4 * size),
+                        square(longitude + size, latitude + size, size),
+                    ],
+                    [square(longitude + 6 * size, latitude, 2 * size)],
+                ],
+            }
+        )
+    )
+    assert footprint.longitude == pytest.approx(longitude + 58.5 * size / 19, abs=1e-12)
+    assert footprint.latitude == pytest.approx(latitude + 34.5 * size / 19, abs=1e-12)
+
+
 @pytest.mark.parametrize(
     ("changes", "expected"),
     [
