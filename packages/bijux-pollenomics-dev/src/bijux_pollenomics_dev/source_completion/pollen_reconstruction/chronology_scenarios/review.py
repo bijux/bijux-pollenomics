@@ -20,6 +20,7 @@ from .comparisons import (
 )
 from .decisions import source_decisions
 from .source_controls import source_control_account
+from .synthetic_mixing import physical_evidence_refusals, synthetic_control
 
 
 def _catalogue_time_rule(
@@ -521,6 +522,8 @@ def build_review(capture: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         "source_control_account": source_control_account(authority["model_inventory"]),
+        "synthetic_mixing_control": synthetic_control(),
+        "physical_mixing_refusals": physical_evidence_refusals(counts["samples"]),
         "source_use_purpose": capture["source_use_purpose"],
         "open_land_direction_status": "unavailable_without_compatible_reconstruction_and_qualified_indicator_definition",
         "scope": "private_conditional_unweighted_source_point_review_not_vegetation_cover_or_LRA_admission",

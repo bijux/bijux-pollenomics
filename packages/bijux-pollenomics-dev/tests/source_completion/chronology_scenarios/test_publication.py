@@ -39,6 +39,10 @@ def report() -> dict[str, Any]:
             "unit_presence": [],
             "scope": "source reports only",
         },
+        "synthetic_mixing_control": {
+            "status": "synthetic_control_not_real_core_evidence"
+        },
+        "physical_mixing_refusals": [],
         "catalogue_time_rule": {"assigned_samples_before": 2, "sample_rows": []},
         "joint_cover_direction_outer_bound": {
             "information": "unidentified",

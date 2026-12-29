@@ -160,6 +160,11 @@ def build_products(
         "unbound-age-claims.json": _json(report["unbound_age_claims"]),
         "native-model-inventory.json": _json(model_inventory),
         "source-control-account.json": _json(report["source_control_account"]),
+        "synthetic-mixing-control.json": _json(report["synthetic_mixing_control"]),
+        "physical-mixing-refusals.csv": _csv(
+            report["physical_mixing_refusals"],
+            ("dataset_id", "site_id", "collection_unit_id", "country_code", "status"),
+        ),
         "catalogue-time-rule.json": _json(report["catalogue_time_rule"]),
         "source-point-endpoint-consensus.json": _json(
             report["source_point_endpoint_consensus"]
@@ -182,6 +187,8 @@ def build_products(
                     "historical_endpoints",
                     "catalogue_time_rule",
                     "source_control_account",
+                    "synthetic_mixing_control",
+                    "physical_mixing_refusals",
                     "source_point_endpoint_consensus",
                 }
             }

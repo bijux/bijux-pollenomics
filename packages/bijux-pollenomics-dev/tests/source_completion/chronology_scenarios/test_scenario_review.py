@@ -78,6 +78,15 @@ def test_boundary_switch_preserves_whole_model_and_refuses_missing_endpoint() ->
         result["site_alternatives"][0]["status"] == "comparison_unavailable_under_both"
     )
     assert result["open_land_direction_status"].startswith("unavailable")
+    assert (
+        result["synthetic_mixing_control"]["status"]
+        == "synthetic_control_not_real_core_evidence"
+    )
+    assert len(result["physical_mixing_refusals"]) == 1
+    assert (
+        result["physical_mixing_refusals"][0]["status"]
+        == "not_assessed_no_qualified_physical_inputs_supplied"
+    )
 
 
 def test_source_owner_and_window_frame_are_required() -> None:

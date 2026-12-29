@@ -192,3 +192,13 @@ output with `--verify-manifest-sha256 "$SCENARIO_MANIFEST_SHA"` to reassess the
 source uses and compare each reopened peer with a fresh reconstruction. A
 matching source or historical witness does not establish original acquisition,
 approve the lookup, or authorize public redistribution.
+
+The private sensitivity includes a synthetic equal-layer triangular depth
+kernel. Its two invented accumulation rates illustrate how a hypothetical
+surface layer can attenuate a sharp transition. A zero-radius control preserves
+the source, and a declared hiatus prevents transfer across that boundary. These
+are numerical exercises, not estimated mixing depths or observations from two
+physical cores. The sample-bearing dataset refusal table identifies where this
+transaction does not bind a physical core, sampled interval, dated accumulation
+relation, or independent mixing and hiatus evidence; it does not assert that
+such evidence cannot exist elsewhere.
