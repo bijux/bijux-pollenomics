@@ -17,6 +17,23 @@ from bijux_pollenomics.collection.sources.svar.replay import read_hits, validate
 from bijux_pollenomics.core import http
 
 
+def test_fetch_response_declares_the_shared_timeout_at_call_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    def capture_request(request: object, **options: object) -> bytes:
+        calls.append(options)
+        return b"source bytes"
+
+    monkeypatch.setattr(
+        "bijux_pollenomics.collection.sources.svar.capture.fetch_url_bytes",
+        capture_request,
+    )
+    assert fetch_response({"SERVICE": "WFS"}) == b"source bytes"
+    assert calls == [{"insecure": False, "timeout": http.TEXT_SOCKET_TIMEOUT}]
+
+
 def test_fetch_response_uses_shared_finite_socket_timeout_offline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
