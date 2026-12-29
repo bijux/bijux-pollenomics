@@ -601,6 +601,8 @@ def verify(
         != manifest_bytes
     ):
         raise ValueError("Chronology scenario manifest changed during verification")
+    if output.stat(follow_symlinks=False).st_mode & 0o077:
+        raise ValueError("Chronology scenario directory is not private")
 
 
 def verify_capture_inputs(

@@ -295,6 +295,20 @@ def test_publication_requires_recheck_and_readback_rebuilds_peers(
     with pytest.raises(ValueError, match="directory is not private"):
         publication.verify(destination, digest, inputs=inputs)
     destination.chmod(0o700)
+    calls.clear()
+
+    def change_mode_during_final_check(*args: Any, **_kwargs: Any) -> None:
+        calls.append(args[0])
+        if len(calls) == 2:
+            destination.chmod(0o755)
+
+    monkeypatch.setattr(
+        publication, "verify_capture_inputs", change_mode_during_final_check
+    )
+    with pytest.raises(ValueError, match="directory is not private"):
+        publication.verify(destination, digest, inputs=inputs)
+    destination.chmod(0o700)
+    monkeypatch.setattr(publication, "verify_capture_inputs", lambda *a, **k: None)
     changed = deepcopy(capture())
     changed["counts"]["source_snapshot_id"] = "other-source"
     monkeypatch.setattr(publication, "capture_scenarios", lambda *a, **k: changed)
