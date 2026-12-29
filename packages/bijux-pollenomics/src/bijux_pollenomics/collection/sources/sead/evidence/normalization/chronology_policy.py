@@ -38,11 +38,15 @@ def sead_claim_age_policy(
     bounded: bool = False,
     source_limits: bool = False,
     legacy_dendro_qualifiers: bool = False,
+    legacy_historical_years: bool = False,
 ) -> SeadAgePolicy:
     """Classify a source chronology without silently combining age systems."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
-    if type(legacy_dendro_qualifiers) is not bool:
-        raise ValueError("SEAD legacy dendro qualifier policy must be boolean")
+    if (
+        type(legacy_dendro_qualifiers) is not bool
+        or type(legacy_historical_years) is not bool
+    ):
+        raise ValueError("SEAD historical chronology policies must be boolean")
     source_age_type = clean_optional_text(source_row.get("age_type"))
     normalized_age_type = " ".join(source_age_type.casefold().split())
     interval = normalize_bp_interval(
@@ -200,7 +204,7 @@ def sead_claim_age_policy(
             reason_code="invalid_native_interval",
             transformation_id=transformation_id,
         )
-    if any(
+    if not legacy_historical_years and any(
         sead_invalid_historical_year(source_row.get(field), age_type=source_age_type)
         for field in source_fields
     ):
@@ -233,7 +237,10 @@ def sead_claim_age_policy(
             "high_value": source_row.get(source_fields[1]),
         }
         native_interval = sead_dating_interval(
-            native_bounds, age_type=source_age_type, bounded=True
+            native_bounds,
+            age_type=source_age_type,
+            bounded=True,
+            legacy_historical_years=legacy_historical_years,
         )
         if native_interval != interval:
             return non_comparable_age_policy(

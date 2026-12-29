@@ -23,6 +23,7 @@ from .temporal import (
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
     sead_interval_is_canonical,
+    sead_historical_label_is_unsupported,
     sead_relative_label_has_trailing_marker,
 )
 from .values import parse_optional_int, parse_required_int
@@ -142,6 +143,7 @@ def refresh_sead_repository_rows(
                 end = parse_optional_int(relative_row.get("time_end_bp"))
                 if (
                     not sead_relative_label_has_trailing_marker(label)
+                    and not sead_historical_label_is_unsupported(label)
                     and start is not None
                     and end is not None
                 ):

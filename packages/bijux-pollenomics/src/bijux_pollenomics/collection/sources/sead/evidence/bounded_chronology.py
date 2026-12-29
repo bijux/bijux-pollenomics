@@ -77,20 +77,49 @@ def validate_native_orientation_chronology_product(
         )
 
 
+def build_source_calendar_chronology_product(
+    snapshot: SeadMaterializedAdmissionSnapshot,
+) -> tuple[dict[str, object], dict[str, object]]:
+    """Build the epoch that refuses unsupported signed historical years."""
+    claims = build_sead_chronology_claim_bundle_from_snapshot(
+        snapshot, chronology_policy="source-calendar-v5"
+    )
+    return _manifest(
+        claims, source_limits=True, native_orientation=True, strict_calendar=True
+    ), claims
+
+
+def validate_source_calendar_chronology_product(
+    manifest: dict[str, object], claims: dict[str, object]
+) -> None:
+    """Recompute the source-calendar epoch without authenticating acquisition."""
+    if manifest != _manifest(
+        claims, source_limits=True, native_orientation=True, strict_calendar=True
+    ):
+        raise ValueError(
+            "SEAD source-calendar chronology manifest does not match claims"
+        )
+
+
 def _manifest(
     claims: dict[str, object],
     *,
     source_limits: bool = False,
     native_orientation: bool = False,
+    strict_calendar: bool = False,
 ) -> dict[str, object]:
     if claims.get("schema_version") != (
-        "sead-chronology-claim-bundle.v4"
+        "sead-chronology-claim-bundle.v5"
+        if strict_calendar
+        else "sead-chronology-claim-bundle.v4"
         if native_orientation
         else "sead-chronology-claim-bundle.v3"
         if source_limits
         else "sead-chronology-claim-bundle.v2"
     ) or claims.get("chronology_policy") != (
-        "native-orientation-v4"
+        "source-calendar-v5"
+        if strict_calendar
+        else "native-orientation-v4"
         if native_orientation
         else "source-limits-v3"
         if source_limits
@@ -98,15 +127,22 @@ def _manifest(
     ):
         raise ValueError("SEAD bounded chronology policy or schema is unsupported")
     _validate_claims(
-        claims, source_limits=source_limits, native_orientation=native_orientation
+        claims,
+        source_limits=source_limits,
+        native_orientation=native_orientation,
+        strict_calendar=strict_calendar,
     )
     manifest: dict[str, object] = {
-        "schema_version": "sead-native-orientation-chronology-manifest.v1"
+        "schema_version": "sead-source-calendar-chronology-manifest.v1"
+        if strict_calendar
+        else "sead-native-orientation-chronology-manifest.v1"
         if native_orientation
         else "sead-source-limit-chronology-manifest.v1"
         if source_limits
         else "sead-bounded-chronology-manifest.v1",
-        "chronology_policy": "native-orientation-v4"
+        "chronology_policy": "source-calendar-v5"
+        if strict_calendar
+        else "native-orientation-v4"
         if native_orientation
         else "source-limits-v3"
         if source_limits
@@ -128,6 +164,7 @@ def _validate_claims(
     *,
     source_limits: bool = False,
     native_orientation: bool = False,
+    strict_calendar: bool = False,
 ) -> None:
     rows = bundle.get("claims")
     count = bundle.get("claim_count")
@@ -189,7 +226,9 @@ def _validate_claims(
         if (
             row.get("schema_version")
             != (
-                "sead-chronology-claim.v4"
+                "sead-chronology-claim.v5"
+                if strict_calendar
+                else "sead-chronology-claim.v4"
                 if native_orientation
                 else "sead-chronology-claim.v3"
                 if source_limits
@@ -240,6 +279,7 @@ def _validate_claims(
             source_limits=source_limits,
             native_orientation=native_orientation,
             legacy_dendro_qualifiers=not native_orientation,
+            legacy_historical_years=not strict_calendar,
         )
         if len(rebuilt) != 1:
             raise ValueError("SEAD bounded chronology source row cannot be rebuilt")

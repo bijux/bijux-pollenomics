@@ -138,6 +138,7 @@ def sead_dating_interval(
     *,
     age_type: str,
     bounded: bool = False,
+    legacy_historical_years: bool = False,
 ) -> tuple[int, int] | None:
     """Normalize one SEAD dating range into the shared BP interval convention."""
     if bounded and sead_dating_has_qualified_single_bound(dating_range):
@@ -150,7 +151,7 @@ def sead_dating_interval(
     ):
         return None
     age_type_text = " ".join(age_type.casefold().split())
-    if any(
+    if not legacy_historical_years and any(
         sead_invalid_historical_year(dating_range.get(field), age_type=age_type_text)
         for field in ("low_value", "high_value")
     ):
@@ -167,12 +168,14 @@ def sead_dating_interval(
             low_value,
             high_value,
             treat_as_bce=True,
+            legacy_historical_years=legacy_historical_years,
         )
     if _is_common_era_age_type(age_type_text):
         return _calendar_year_interval_to_bp(
             low_value,
             high_value,
             treat_as_bce=False,
+            legacy_historical_years=legacy_historical_years,
         )
     return None
 
@@ -247,7 +250,9 @@ def sead_relative_label_has_trailing_marker(label: str) -> bool:
     return bool(match and match.group("open"))
 
 
-def _interval_from_relative_age_label(label: str) -> tuple[int, int] | None:
+def _interval_from_relative_age_label(
+    label: str, *, legacy_historical_years: bool = False
+) -> tuple[int, int] | None:
     bp_match = _RELATIVE_BP_LABEL_PATTERN.fullmatch(label.strip())
     if bp_match:
         return normalize_bp_interval(
@@ -263,15 +268,25 @@ def _interval_from_relative_age_label(label: str) -> tuple[int, int] | None:
     start_year = int(calendar_match.group("start"))
     end_text = calendar_match.group("end")
     end_year = int(end_text) if end_text is not None else start_year
-    if start_year <= 0 or end_year <= 0:
+    if (
+        start_year == 0
+        or end_year == 0
+        or (not legacy_historical_years and (start_year < 0 or end_year < 0))
+    ):
         return None
     return normalize_bp_interval(
-        _historical_year_to_bp(start_year, era=era),
-        _historical_year_to_bp(end_year, era=era),
+        _historical_year_to_bp(start_year, era=era, legacy=legacy_historical_years),
+        _historical_year_to_bp(end_year, era=era, legacy=legacy_historical_years),
     )
 
 
-def _historical_year_to_bp(year: int, *, era: str) -> int | None:
+def _historical_year_to_bp(year: int, *, era: str, legacy: bool = False) -> int | None:
+    if legacy:
+        return (
+            _bce_year_to_bp(abs(year))
+            if era == "BC" or year < 0
+            else _ce_year_to_bp(year)
+        )
     if year <= 0:
         return None
     if era == "BC":
@@ -281,14 +296,12 @@ def _historical_year_to_bp(year: int, *, era: str) -> int | None:
     return None
 
 
-def relative_period_source_interval(
-    bounds: Mapping[str, object], status: str, label: str
-) -> tuple[tuple[int, int] | None, str]:
-    """Project only source-supported complete calendar intervals."""
+def sead_historical_label_is_unsupported(label: str) -> bool:
+    """Reject unsupported historical-era encodings without inventing a sign convention."""
     stripped_label = label.strip()
     if _HISTORICAL_ERA_LABEL_SUFFIX.fullmatch(stripped_label):
         calendar_label = _HISTORICAL_ERA_LABEL_PATTERN.fullmatch(stripped_label)
-        if (
+        return (
             calendar_label is None
             or stripped_label.endswith("-")
             or any(
@@ -296,8 +309,20 @@ def relative_period_source_interval(
                 for year in (calendar_label.group("start"), calendar_label.group("end"))
                 if year is not None
             )
-        ):
-            return None, "unresolved"
+        )
+    return False
+
+
+def relative_period_source_interval(
+    bounds: Mapping[str, object],
+    status: str,
+    label: str,
+    *,
+    legacy_historical_years: bool = False,
+) -> tuple[tuple[int, int] | None, str]:
+    """Project only source-supported complete calendar intervals."""
+    if not legacy_historical_years and sead_historical_label_is_unsupported(label):
+        return None, "unresolved"
     if sead_relative_label_has_trailing_marker(label) or status in {
         "radiocarbon_only",
         "mixed_incomplete_calendar",
@@ -313,7 +338,9 @@ def relative_period_source_interval(
         )
         if interval is not None:
             return interval, "relative_age_bounds"
-    encoded = _interval_from_relative_age_label(label)
+    encoded = _interval_from_relative_age_label(
+        label, legacy_historical_years=legacy_historical_years
+    )
     if encoded is None:
         return None, "unresolved"
     if status == "calendar_partial":
@@ -351,11 +378,20 @@ def _calendar_year_interval_to_bp(
     end_year: int | None,
     *,
     treat_as_bce: bool,
+    legacy_historical_years: bool = False,
 ) -> tuple[int, int] | None:
     # A reported invalid year cannot become an absent endpoint and then inherit
     # the other bound under the source point-date convention. BP zero is valid.
-    if (start_year is not None and start_year <= 0) or (
-        end_year is not None and end_year <= 0
+    if (
+        start_year == 0
+        or end_year == 0
+        or (
+            not legacy_historical_years
+            and (
+                (start_year is not None and start_year < 0)
+                or (end_year is not None and end_year < 0)
+            )
+        )
     ):
         return None
     if treat_as_bce:
