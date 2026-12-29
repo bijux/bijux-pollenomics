@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2442](https://github.com/bijux/bijux-pollenomics/pull/2442) — Review Biskopstorp archive correspondence
+
+- Bind Biskopstorp archive metadata to its native collection unit in a private review for [#2148](https://github.com/bijux/bijux-pollenomics/issues/2148).
+- Preserve the original positional alternatives and verify the review against the retained sources. Receiver geometry and fit eligibility remain unresolved.
+
 ### [#2441](https://github.com/bijux/bijux-pollenomics/pull/2441) — Verify static Atlas node count contracts
 
 - Verify Boolean, negative, zero and positive node counts through the static Atlas inventory reader for [#2334](https://github.com/bijux/bijux-pollenomics/issues/2334).
