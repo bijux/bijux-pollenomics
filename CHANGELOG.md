@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2460](https://github.com/bijux/bijux-pollenomics/pull/2460) — Wait for the formal audit receipt
+
+- Require the completed audit before formal consumers use its same-run receipt, addressing the artifact wait race in [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485).
+- Retain proof identity and aggregate failure checks; hosted timing and partial-rerun behavior require qualification.
+
 ### [#2447](https://github.com/bijux/bijux-pollenomics/pull/2447) — Preserve documentation publication exclusions
 
 - Preserve the inherited internal-page and badge exclusions in the effective site configuration for [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291).
