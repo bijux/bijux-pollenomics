@@ -70,15 +70,23 @@ def _reconcile_geography(
 def merge_neotoma_site_rows(
     rows: Iterable[dict[str, object]],
 ) -> list[dict[str, object]]:
-    """Merge site rows from multiple Neotoma endpoints into one deduplicated site inventory."""
-    merged_rows: dict[str, dict[str, object]] = {}
-    for row in rows:
-        site_id = str(row.get("siteid", "")).strip()
-        if not site_id:
-            continue
+    """Merge rows by positive native site ID, accepting ASCII decimal text.
+
+    An unidentified site is refused rather than grouped with another unknown
+    site or discarded. Input row objects are not mutated.
+    """
+    merged_rows: dict[int, dict[str, object]] = {}
+    for index, row in enumerate(rows):
+        try:
+            site_id = positive_native_id(row.get("siteid"), allow_decimal_text=True)
+        except ValueError as error:
+            raise ValueError(
+                f"Neotoma site row {index} has invalid site identity: {row.get('siteid')!r}"
+            ) from error
         existing = merged_rows.get(site_id)
         if existing is None:
             merged_rows[site_id] = copy.deepcopy(row)
+            merged_rows[site_id]["siteid"] = site_id
             merged_rows[site_id]["collectionunits"] = normalize_collection_units(
                 row.get("collectionunits")
             )
@@ -88,10 +96,7 @@ def merge_neotoma_site_rows(
     for site in merged_rows.values():
         normalize_unambiguous_sample_order(site)
 
-    return sorted(
-        merged_rows.values(),
-        key=lambda item: parse_int_or_default(item.get("siteid")),
-    )
+    return [merged_rows[site_id] for site_id in sorted(merged_rows)]
 
 
 def normalize_unambiguous_sample_order(site: dict[str, object]) -> None:

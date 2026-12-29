@@ -20,6 +20,9 @@ from bijux_pollenomics.collection.sources.neotoma.production import (
 from bijux_pollenomics.collection.sources.neotoma.production.validation import (
     json_object,
 )
+from bijux_pollenomics.collection.sources.neotoma.site_inventory.merging import (
+    merge_neotoma_site_rows,
+)
 from bijux_pollenomics.collection.sources.neotoma.site_inventory.source_projection import (
     build_neotoma_site_row_from_download,
 )
@@ -187,3 +190,88 @@ def test_archive_refuses_nonfinite_identity(
 ) -> None:
     with pytest.raises(ValueError, match="identity.*precision"):
         json_object(body(token, level), tmp_path / "part.json")
+
+
+def _inventory_site(identity: object, unit: int, name: str = "Lake") -> dict[str, Any]:
+    return {
+        "siteid": identity,
+        "sitename": name,
+        "geopolitical": None,
+        "collectionunits": [
+            {"collectionunitid": unit, "datasets": [{"datasetid": unit + 100}]}
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        None,
+        "",
+        " ",
+        True,
+        False,
+        0,
+        -1,
+        1.0,
+        float("nan"),
+        float("inf"),
+        "1.0",
+        "-1",
+        "١",
+    ],
+)
+def test_invalid_site_identity_refuses_without_losing_source(bad: object) -> None:
+    rows = [_inventory_site(bad, 11), _inventory_site(bad, 22)]
+    before = copy.deepcopy(rows)
+    with pytest.raises(ValueError, match="site row 0 has invalid site identity"):
+        merge_neotoma_site_rows(rows)
+    assert rows == before
+    assert [row["collectionunits"][0]["collectionunitid"] for row in rows] == [11, 22]
+
+
+def test_invalid_site_owners_refuse_even_when_names_conflict() -> None:
+    with pytest.raises(ValueError, match="invalid site identity"):
+        merge_neotoma_site_rows(
+            [_inventory_site(None, 11, "First"), _inventory_site(None, 22, "Second")]
+        )
+
+
+def test_text_and_integer_representations_share_a_native_identity() -> None:
+    rows = [_inventory_site(" 0012 ", 11), _inventory_site(12, 22)]
+    expected = [
+        {
+            "siteid": 12,
+            "sitename": "Lake",
+            "geopolitical": None,
+            "collectionunits": [
+                {"collectionunitid": 11, "datasets": [{"datasetid": 111}]},
+                {"collectionunitid": 22, "datasets": [{"datasetid": 122}]},
+            ],
+        }
+    ]
+    assert merge_neotoma_site_rows(rows) == expected
+    assert merge_neotoma_site_rows(reversed(rows)) == expected
+
+
+def test_valid_sites_sort_numerically_and_unassigned_geography_survives() -> None:
+    result = merge_neotoma_site_rows(
+        [_inventory_site("20", 22), _inventory_site(3, 11)]
+    )
+    assert [row["siteid"] for row in result] == [3, 20]
+    assert all(row["geopolitical"] is None for row in result)
+
+
+def test_conflicting_names_for_valid_shared_owner_refuse() -> None:
+    with pytest.raises(ValueError, match="conflicting"):
+        merge_neotoma_site_rows(
+            [_inventory_site(12, 11, "First"), _inventory_site("12", 22, "Second")]
+        )
+
+
+def test_late_missing_identity_does_not_mutate_valid_predecessor() -> None:
+    rows = [_inventory_site(12, 11), _inventory_site(None, 22)]
+    before = copy.deepcopy(rows)
+    with pytest.raises(ValueError, match="site row 1 has invalid site identity"):
+        merge_neotoma_site_rows(rows)
+    assert rows == before
