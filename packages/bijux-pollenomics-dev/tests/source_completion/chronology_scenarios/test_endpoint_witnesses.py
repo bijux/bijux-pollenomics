@@ -178,3 +178,31 @@ def test_native_model_identity_must_match_registered_collection_unit() -> None:
     ):
         with pytest.raises(ValueError, match="native identifier"):
             endpoint_witnesses([{**decision, "chronology_id": malformed}], [], register)
+
+
+def test_unavailable_model_retains_a_specific_refusal_reason() -> None:
+    owner = {"dataset_id": "d", "site_id": "s", "collection_unit_id": "u"}
+    register = [{**owner, "sample_id": "a", "country_code": "SE"}]
+    decision = {
+        **owner,
+        "chronology_id": None,
+        "status": "unidentified_or_unavailable_source_models",
+        "source_sample_count": 1,
+    }
+    result = endpoint_witnesses([decision], [], register)
+    assert (
+        result["model_outcomes"][0]["reason"]
+        == "unidentified_or_unavailable_source_models"
+    )
+    result = endpoint_witnesses(
+        [
+            {
+                **decision,
+                "status": "source_age_use_refused",
+                "reason": "source_authority_refused",
+            }
+        ],
+        [],
+        register,
+    )
+    assert result["model_outcomes"][0]["reason"] == "source_authority_refused"

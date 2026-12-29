@@ -70,7 +70,7 @@ def endpoint_witnesses(
                 {
                     **owner,
                     "status": "model_unavailable",
-                    "reason": decision.get("reason"),
+                    "reason": decision.get("reason") or decision["status"],
                 }
             )
             continue
