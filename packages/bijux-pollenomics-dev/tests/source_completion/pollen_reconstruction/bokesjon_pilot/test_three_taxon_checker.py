@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from functools import partial
 import json
 from pathlib import Path
 import subprocess
@@ -297,27 +298,27 @@ def _check_governed_reader(
     assert selection(right) != nominal
 
     original_ages = panel_witness._source_ages
+
+    def changed_ages(mutation: str, *args: Any, **kwargs: Any) -> Any:
+        ages, datums = original_ages(*args, **kwargs)
+        index = next(
+            index
+            for index, row in enumerate(ages)
+            if row[0] not in (552419, 552422, 552421)
+        )
+        owner, unit, decimal, binary64 = ages[index]
+        if mutation == "matched-omission":
+            ages.pop(index)
+            datums.pop(owner)
+        else:
+            replacement = max(datums) + 1
+            ages[index] = (replacement, unit, decimal, binary64)
+            datums[replacement] = datums.pop(owner)
+        return ages, datums
+
     for mutation in ("matched-omission", "same-size-substitution"):
-
-        def changed_ages(*args: Any, **kwargs: Any) -> Any:
-            ages, datums = original_ages(*args, **kwargs)
-            index = next(
-                index
-                for index, row in enumerate(ages)
-                if row[0] not in (552419, 552422, 552421)
-            )
-            owner, unit, decimal, binary64 = ages[index]
-            if mutation == "matched-omission":
-                ages.pop(index)
-                datums.pop(owner)
-            else:
-                replacement = max(datums) + 1
-                ages[index] = (replacement, unit, decimal, binary64)
-                datums[replacement] = datums.pop(owner)
-            return ages, datums
-
         with monkeypatch.context() as edit:
-            edit.setattr(panel_witness, "_source_ages", changed_ages)
+            edit.setattr(panel_witness, "_source_ages", partial(changed_ages, mutation))
             with pytest.raises(ValueError, match="differs from the reopened result"):
                 governed.verify(
                     repository,
@@ -474,23 +475,34 @@ def _check_governed_reader(
         result_csv.write_bytes(original)
 
     original_member = three_taxon_normalization.read_regular_file
+
+    def replace_for_projection(
+        member_name: str,
+        before: bytes,
+        after: bytes,
+        observed: list[Path],
+        path: Path,
+        *,
+        max_bytes: int,
+    ) -> bytes:
+        captured = original_member(path, max_bytes=max_bytes)
+        if path.name == member_name:
+            assert before in captured
+            observed.append(path)
+            return captured.replace(before, after)
+        return captured
+
     for member_name, before, after in (
         ("reconstruction.csv", b"37.077", b"37.078"),
         ("deposition_factors.csv", b"Betula", b"BETULA"),
     ):
         observed = []
 
-        def replace_for_projection(path: Path, *, max_bytes: int) -> bytes:
-            captured = original_member(path, max_bytes=max_bytes)
-            if path.name == member_name:
-                assert before in captured
-                observed.append(path)
-                return captured.replace(before, after)
-            return captured
-
         with monkeypatch.context() as edit:
             edit.setattr(
-                three_taxon_normalization, "read_regular_file", replace_for_projection
+                three_taxon_normalization,
+                "read_regular_file",
+                partial(replace_for_projection, member_name, before, after, observed),
             )
             with pytest.raises(
                 ValueError,

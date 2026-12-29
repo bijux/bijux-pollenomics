@@ -1,7 +1,7 @@
 """Check a reopened Bökesjön panel under the existing governed formal build."""
 
-from hashlib import sha256
 from fractions import Fraction
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
