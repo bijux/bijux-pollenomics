@@ -12,11 +12,15 @@ from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
 from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
     service as admission_service,
 )
+from bijux_pollenomics.collection.sources.sead.evidence import claims
 from bijux_pollenomics.collection.sources.sead.evidence.bounded_chronology import (
     build_source_calendar_chronology_product,
     validate_source_calendar_chronology_product,
 )
 from bijux_pollenomics.collection.sources.sead.evidence.bundle import derivation
+from bijux_pollenomics.collection.sources.sead.evidence.bundle.publication import (
+    write_sead_source_native_evidence_bundle,
+)
 
 from .support import _acquire, _full_admission_inputs, _FullEvidencePostgrestFixture
 
@@ -94,6 +98,12 @@ def test_linked_producers_gate_each_source_claim_without_changing_historical_rep
             ):
                 with pytest.raises(ValueError, match="differing source calendar claim"):
                     producer(root, expected_identity=expected)
+            output = (tmp_path / "published").resolve()
+            with pytest.raises(ValueError, match="differing source calendar claim"):
+                write_sead_source_native_evidence_bundle(
+                    root, output, expected_identity=expected
+                )
+            assert not output.exists()
             old = derivation.build_sead_source_native_evidence_bundle(
                 root, expected_identity=expected, historical_calendar_replay=True
             )
@@ -104,14 +114,26 @@ def test_linked_producers_gate_each_source_claim_without_changing_historical_rep
             snapshot = read_materialized_sead_full_evidence_admission(
                 root, expected_identity=expected
             )
-            manifest, claims = build_source_calendar_chronology_product(snapshot)
-            validate_source_calendar_chronology_product(manifest, claims)
+            claim_output = tmp_path / "claims.json"
+            with pytest.raises(ValueError, match="differing source calendar claim"):
+                claims.write_sead_chronology_claim_bundle_from_snapshot(
+                    snapshot, claim_output
+                )
+            assert not claim_output.exists()
+            raw_claim_output = tmp_path / "raw-claims.json"
+            with pytest.raises(ValueError, match="differing source calendar claim"):
+                claims.write_sead_chronology_claim_bundle(root, raw_claim_output)
+            assert not raw_claim_output.exists()
+            manifest, claim_product = build_source_calendar_chronology_product(snapshot)
+            validate_source_calendar_chronology_product(manifest, claim_product)
             target = {
                 "dating": "dating_range",
                 "dendro": "dendrochronology",
                 "relative-complete": "relative_period",
             }[kind]
-            claim = next(row for row in claims["claims"] if row["claim_type"] == target)
+            claim = next(
+                row for row in claim_product["claims"] if row["claim_type"] == target
+            )
             assert claim["comparability_status"] == (
                 "context_only" if kind == "relative-complete" else "refused"
             )
