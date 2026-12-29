@@ -225,12 +225,19 @@ def test_country_selection_keeps_release_wide_coordinate_conflicts(
 
 
 @pytest.mark.parametrize("dataset_filter", [(), ("ho",)])
+@pytest.mark.parametrize(
+    ("latitude", "longitude"),
+    [("NaN", "18"), ("91", "18"), ("59", "-181"), ("bad", "18"), ("1e-999", "18")],
+)
 def test_country_selection_refuses_invalid_selected_coordinate(
-    tmp_path: Path, dataset_filter: tuple[str, ...]
+    tmp_path: Path, dataset_filter: tuple[str, ...], latitude: str, longitude: str
 ) -> None:
     version = tmp_path / "v66"
-    row = "G1\tM1\tG\tSwedish site\tSweden\tNaN\t18\tP\t2020\t\t900\tSG\tU"
-    write_anno_file(version / "ho" / "fixture.anno", [row])
+    rows = [
+        f"G1\tM1\tG\tSwedish site\tSweden\t{latitude}\t{longitude}\tP\t2020\t\t900\tSG\tU",
+        "G2\tM2\tG\tNorwegian site\tNorway\t60\t10\tP\t2020\t\t900\tSG\tU",
+    ]
+    write_anno_file(version / "ho" / "fixture.anno", rows)
     manifest = build_homo_sapiens_runtime_manifest_for_version_dir(version)
     with pytest.raises(ValueError, match="conflicting coordinates"):
         load_species_samples(
@@ -239,6 +246,11 @@ def test_country_selection_refuses_invalid_selected_coordinate(
                 political_entity="Sweden", dataset_names=dataset_filter
             ),
         )
+    unaffected, _ = load_species_samples(
+        manifest,
+        query=AdnaSampleQuery(political_entity="Norway", dataset_names=dataset_filter),
+    )
+    assert [sample.genetic_id for sample in unaffected] == ["G2"]
 
 
 def test_mutation_during_capture_refuses_input(

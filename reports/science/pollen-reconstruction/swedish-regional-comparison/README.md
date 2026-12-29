@@ -25,6 +25,26 @@ python -c 'from pathlib import Path; from bijux_pollenomics_dev.source_completio
 
 The retained original lock and newly declared execution lock are distinct. The recorded lock and runtime identities do not by themselves prove that the installed environment matches the lock. Source and owner hashes are checked around the calculation, but this is not an atomic snapshot and does not authenticate transitive runtime dependencies.
 
+## Published southern Swedish benchmark
+
+O’Dwyer, Marquer, Trondman and Jönsson (2021), [*Spatially Continuous Land-Cover Reconstructions Through the Holocene in Southern Sweden*](https://doi.org/10.1007/s10021-020-00594-5), *Ecosystems* 24, 1450–1467, used 41 small-site LOVE records and four large-lake REVEALS inputs. The study modeled 25 pollen types, with separate lake and bog dispersal models, then interpolated local distance-weighted vegetation into five land-cover classes. Its Table 1 selected 15 calibrated-BP windows from 44 candidate windows. Its Table 2 places both *Cerealia*-t and *Secale cereale* in open land and arable land. These classes overlap. The article is licensed CC BY 4.0. Use of underlying pollen records and supplementary files requires separate permission review.
+
+This retained result is a three-taxon, one-lake regional REVEALS calculation on `[0,100)` BP. The study reports local LOVE estimates and interpolated classes based on 25 pollen types. The study’s selected recent windows have bounds 0–50 and 50–100 BP. Each overlaps the retained window with different bounds. The article’s endpoint convention remains unresolved here. The named site and core, chronology, pollen denominator and data-use crosswalks remain unresolved. A direct residual, replication or numerical accuracy comparison with the published study is therefore unavailable. A future comparison requires independently qualified common support.
+
+The author’s [2019 Lund thesis](https://lup.lub.lu.se/luur/download?fileOId=8997921&func=downloadFile&recordOId=8997920), Table 3 on page 17, lists Bökesjön as BOKE at 55°34′32″N, 13°26′15″E, a lake of 2 ha and 80 m radius. The retained Neotoma source identifies dataset 54001, site 28872 and collection unit 39241 as Bökesjön/BOKE, with site coordinates 55.57556°N, 13.4375°E. The name, handle and rounded site coordinates support a candidate site match. The source reports no core GPS or site area, and Table 3 has no Neotoma core identifier. The retained request declares a 160 m lake diameter, numerically equal to the thesis’s 80 m radius. Physical core ancestry and the historical geometry remain unresolved. The journal’s four named REVEALS inputs are Fiolen, Kansjön, Trummen and Krageholmssjön. The thesis BOKE row is a local-site candidate and does not make the retained regional run one of those four inputs.
+
+The publisher lists electronic supplementary material and refers to Table A1 for the 45-record metadata. The publisher article and candidate supplementary URLs returned HTTP 503 in the direct retrieval attempted here. The A1 supplement and its precise file identity were not recovered, so its full cohort and core crosswalk remain unchecked. Access to the public thesis establishes no permissions for its underlying pollen dataset or the journal supplement.
+
+The article’s leave-one-out RMSE assesses interpolation of LOVE point estimates. Independent measured vegetation error for this REVEALS calculation remains unmeasured. Its separate CORINE comparison uses 2012 land-cover classes against the 2010–1950 interpolated window and has different spatial and temporal support. An error estimate for the retained regional product remains unavailable.
+
+Reopen the retained comparison and print its window relations and refusal:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.regional_comparison.southern_benchmark --repository "$PWD"
+```
+
+This command verifies the retained comparison and product through their existing owner before reading the case. It uses the published Table 1 bounds as transcribed facts. Article and underlying data bytes require separate retrieval and authentication. Verification and subsequent reads occur outside an atomic snapshot.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 

@@ -108,6 +108,17 @@ def build_render_lra_report_parser(
         default=None,
         help="Explicit signed calendar BP1950 representation for synthetic paired reports.",
     )
+    parser.add_argument(
+        "--require-verified-regional-parameters",
+        action="store_true",
+        help="Require the recorded regional typed-parameter identity check.",
+    )
+    parser.add_argument(
+        "--native-source-input-root",
+        type=Path,
+        default=None,
+        help="Recheck a supported point-source product against retained native inputs.",
+    )
     return parser
 
 

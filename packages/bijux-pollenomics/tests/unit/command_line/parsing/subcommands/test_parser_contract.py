@@ -81,6 +81,8 @@ _COMMAND_ACTIONS = {
         "expected_geometry_sha256",
         "output",
         "temporal_profile",
+        "require_verified_regional_parameters",
+        "native_source_input_root",
     ],
     "render-joint-lra-report": [
         "help",

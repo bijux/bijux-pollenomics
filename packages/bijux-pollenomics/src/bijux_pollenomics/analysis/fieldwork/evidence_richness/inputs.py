@@ -8,7 +8,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from bijux_pollenomics.collection.contracts.cardinality import resolve_declared_count
+from bijux_pollenomics.collection.contracts.cardinality import (
+    require_nonnegative_count,
+    resolve_declared_count,
+)
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
     ContextOccurrenceSupport,
@@ -17,9 +20,14 @@ from bijux_pollenomics.collection.sources.neotoma.client import _unique_json_mem
 from bijux_pollenomics.collection.sources.neotoma.flat_site_precision import (
     check_flat_site_identity_tokens,
 )
+from bijux_pollenomics.collection.sources.raa.inventory import (
+    decode_source_object,
+    source_features,
+)
 from bijux_pollenomics.collection.spatial.representative_points import (
     geometry_to_representative_point,
 )
+from bijux_pollenomics.core.geospatial.geojson import parse_polygon
 
 from ..candidate_accounting import LakeRow
 from ..source_qualification import (
@@ -196,55 +204,62 @@ def _load_sweden_context_points(
     return tuple(records)
 
 
-def _load_sweden_density_cells(path: Path) -> tuple[_DensityCell, ...]:
-    if not path.exists():
+def _load_sweden_density_cells(
+    path: Path, *, source_bytes: bytes | None = None
+) -> tuple[_DensityCell, ...]:
+    if source_bytes is None and not path.exists():
         return ()
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = decode_source_object(
+        source_bytes.decode("utf-8")
+        if source_bytes is not None
+        else path.read_text(encoding="utf-8")
+    )
     cells: list[_DensityCell] = []
-    for feature in payload.get("features", []):
-        if not isinstance(feature, dict):
-            continue
+    seen: set[tuple[float, float, float, float]] = set()
+    for feature in source_features(payload):
         geometry = feature.get("geometry", {})
         properties = feature.get("properties", {})
         if not isinstance(geometry, dict) or not isinstance(properties, dict):
-            continue
-        if geometry.get("type") != "Polygon":
-            continue
-        rings = geometry.get("coordinates", [])
-        if not isinstance(rings, list) or not rings:
-            continue
-        ring = rings[0]
-        if not isinstance(ring, list) or not ring:
-            continue
-        latitudes = [
-            float(coordinate[1])
-            for coordinate in ring
-            if isinstance(coordinate, list)
-            and len(coordinate) >= 2
-            and isinstance(coordinate[0], (int, float))
-            and isinstance(coordinate[1], (int, float))
-        ]
-        longitudes = [
-            float(coordinate[0])
-            for coordinate in ring
-            if isinstance(coordinate, list)
-            and len(coordinate) >= 2
-            and isinstance(coordinate[0], (int, float))
-            and isinstance(coordinate[1], (int, float))
-        ]
-        if not latitudes or not longitudes:
-            continue
+            raise ValueError("RAÄ density source cell is malformed")
+        if geometry.get("type") != "Polygon" or geometry_coordinate_refusal(geometry):
+            raise ValueError("RAÄ density source cell geometry is invalid")
+        polygon = parse_polygon(geometry.get("coordinates"))
+        if polygon is None or len(polygon) != 1:
+            raise ValueError("RAÄ density source cell geometry is invalid")
+        source_rings = geometry["coordinates"]
+        if not isinstance(source_rings, list) or any(
+            not isinstance(position, list) or len(position) != 2
+            for position in source_rings[0]
+        ):
+            raise ValueError("RAÄ density source cell coordinate axes are invalid")
+        ring = polygon[0]
+        if len(ring) != 5 or ring[0] != ring[-1] or len(set(ring[:-1])) != 4:
+            raise ValueError("RAÄ density source cell geometry is invalid")
+        longitudes, latitudes = {p[0] for p in ring[:-1]}, {p[1] for p in ring[:-1]}
+        if (
+            len(longitudes) != 2
+            or len(latitudes) != 2
+            or max(longitudes) - min(longitudes) >= 180
+            or any(
+                (a[0] == b[0]) == (a[1] == b[1])
+                for a, b in zip(ring, ring[1:], strict=False)
+            )
+        ):
+            raise ValueError("RAÄ density source cell geometry is invalid")
+        key = (min(longitudes), min(latitudes), max(longitudes), max(latitudes))
+        if key in seen:
+            raise ValueError("RAÄ density source cell geometry is duplicated")
+        seen.add(key)
+        west, south, east, north = key
         cells.append(
             _DensityCell(
-                min_latitude=min(latitudes),
-                max_latitude=max(latitudes),
-                min_longitude=min(longitudes),
-                max_longitude=max(longitudes),
-                count=resolve_declared_count(
-                    properties,
-                    "count",
+                min_latitude=south,
+                max_latitude=north,
+                min_longitude=west,
+                max_longitude=east,
+                count=require_nonnegative_count(
+                    properties.get("count"),
                     field=f"{path.name} density cell count",
-                    absent_default=0,
                 ),
             )
         )

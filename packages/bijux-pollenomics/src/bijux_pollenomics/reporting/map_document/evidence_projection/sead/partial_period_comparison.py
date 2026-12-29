@@ -89,7 +89,8 @@ def compare_partial_period_sites(
         raise ValueError("SEAD partial-period cache identity differs")
     if len({row["site_id"] for row in rows}) != len(rows):
         raise ValueError("SEAD partial-period cache identity differs")
-    refresh_sead_repository_rows(rows)
+    # The reconciliation's baseline belongs to the historical calendar policy.
+    refresh_sead_repository_rows(rows, legacy_historical_years=True)
     selected = [row for row in rows if row["site_id"] in by_id]
     if len(selected) != len(by_id):
         raise ValueError("SEAD partial-period cache roster differs")

@@ -66,11 +66,15 @@ PINS = {
 }
 # These owners supply declarations to the retained development replay. Its
 # fitted folds and scoring never invoke the current country predictor.
-CURRENT_REPLAY_IMPORT_PINS = {
+PREVIOUS_REPLAY_IMPORT_PINS = {
     DEV
     + "nordic_direct_pollen.py": "eeab9d11563bf689060ae9f3d2668c0b2b2befa43da34b76f1b3ee4a1ba59891",
     DEV
     + "nordic/prediction_scope.py": "56a71bf1891b7b5577f05abbcf3a53d335ce88727012e0391e5ccbd4008801bf",
+}
+CURRENT_REPLAY_IMPORT_PINS = PREVIOUS_REPLAY_IMPORT_PINS | {
+    DEV
+    + "nordic_direct_pollen.py": "5fbc9c5fa20eb2cabf8b71aac97c96339a8308574807402c9067938ee63b3096"
 }
 _REPLAY_DECLARATIONS_SHA256 = (
     "08f156537d45de08357703e3925b9b99a7170b3d4d169eb239efa18965008e62"
@@ -97,7 +101,12 @@ def _verify_source_pins(actual: Mapping[str, str]) -> None:
     historical_imports = {name: PINS[name] for name in CURRENT_REPLAY_IMPORT_PINS}
     if (
         set(actual) != set(PINS)
-        or live_imports not in (historical_imports, CURRENT_REPLAY_IMPORT_PINS)
+        or live_imports
+        not in (
+            historical_imports,
+            PREVIOUS_REPLAY_IMPORT_PINS,
+            CURRENT_REPLAY_IMPORT_PINS,
+        )
         or any(
             actual.get(name) != digest
             for name, digest in (PINS | CURRENT_REPLAY_SCORE_PINS).items()

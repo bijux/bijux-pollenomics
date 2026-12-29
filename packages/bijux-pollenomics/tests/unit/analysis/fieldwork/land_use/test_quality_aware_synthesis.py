@@ -1,40 +1,56 @@
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
+from functools import lru_cache
 import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from bijux_pollenomics.analysis.fieldwork import land_use
 from bijux_pollenomics.analysis.fieldwork.land_use.models import _Target
 from bijux_pollenomics.analysis.fieldwork.land_use.outputs import write_csv
 from bijux_pollenomics.analysis.fieldwork.land_use.synthesis import build_synthesis
 from bijux_pollenomics.reporting.modeled_context.metric_families import (
     PANGAEA_METRIC_KEYS,
 )
+from tests.support.repository import REPOSITORY_ROOT
 from tests.unit.analysis.fieldwork.payload_views import require_mapping, require_rows
 
 
+@lru_cache(maxsize=1)
+def _source_features() -> list[dict[str, object]]:
+    path = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    return json.loads(path.read_text(encoding="utf-8"))["features"]
+
+
 def _feature(*, quality_class: str, time_start_bp: int) -> dict[str, object]:
-    return {
-        "properties": {
-            "dataset_id": "937075",
-            "record_id": f"cell:{time_start_bp}",
-            "parent_grid_record_id": "cell",
-            "time_start_bp": time_start_bp,
-            "time_end_bp": time_start_bp + 100,
-            "time_mean_bp": time_start_bp + 50,
-            "time_label": f"{time_start_bp}-{time_start_bp + 100} BP",
-            "quality_class": quality_class,
-            "reconstruction_values": {
-                **dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
-                "Pinus": 100.0,
-                "ET": 100.0,
-            },
-            "standard_errors": dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
-        }
+    source = next(
+        item
+        for item in _source_features()
+        if item["properties"].get("record_id")
+        == {
+            0: "937075:1336:0-100-bp",
+            100: "937075:1336:100-350-bp",
+            350: "937075:1336:350-700-bp",
+        }[time_start_bp]
+    )
+    feature = deepcopy(source)
+    properties = feature["properties"]
+    properties["quality_class"] = quality_class
+    properties["reconstruction_values"] = {
+        **dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
+        "Pinus": 100.0,
+        "TBE1": 100.0,
+        "ET": 100.0,
     }
+    properties["standard_errors"] = dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0)
+    return feature
 
 
 def _build(features: list[dict[str, object]]) -> dict[str, object]:
@@ -62,6 +78,10 @@ def _build(features: list[dict[str, object]]) -> dict[str, object]:
         overlapping_geojson_context=lambda **kwargs: {
             "record_count": 1,
             "locality_count": 1,
+            "unresolved_site_group_count": 0,
+            "refused_temporal_group_count": 0,
+            "contextual_temporal_group_count": 0,
+            "refused_source_group_count": 0,
         },
         overlapping_human_context=lambda **kwargs: {
             "sample_count": 2,
@@ -84,7 +104,7 @@ def test_no_pollen_quality_retains_chronology_and_nulls_every_modeled_value() ->
     row = payload["rows"][0]  # type: ignore[index]
     assert row["quality_class"] == "no_pollen_data"
     assert row["time_start_bp"] == 100
-    assert row["time_end_bp"] == 200
+    assert row["time_end_bp"] == 350
     assert (
         row["landclim_value_posture"]
         == "unavailable_source_placeholders_replaced_with_null"
@@ -119,6 +139,15 @@ def test_available_quality_preserves_legitimate_zeroes(quality_class: str) -> No
     assert row["open_land_cover"] == 0.0
     assert row["cereal_type_pollen_cover"] == 0.0
     assert row["cross_proxy_posture"] == "pollen_archaeology_human_animal_context"
+
+
+@pytest.mark.parametrize("value", [None, True, float("nan"), float("inf"), "0"])
+def test_numeric_display_refuses_missing_or_invalid_instead_of_zero(
+    value: object,
+) -> None:
+    with pytest.raises(ValueError, match="finite number"):
+        land_use._number(value)
+    assert land_use._number(0) == 0.0
 
 
 def test_zero_taxon_mass_is_not_available_even_with_low_quality() -> None:
@@ -156,7 +185,14 @@ def test_synthesis_exports_separate_unrounded_vegetation_proxies(
     properties = require_mapping(feature["properties"])
     values = require_mapping(properties["reconstruction_values"])
     values.update(
-        {"ET": 50.0, "ST": 50.0, "Pinus": 49.9999996, "Corylus.avellana": 50.0000004}
+        {
+            "ET": 50.0,
+            "ST": 50.0,
+            "TBE1": 50.0,
+            "IBS": 50.0,
+            "Pinus": 49.9999996,
+            "Corylus.avellana": 50.0000004,
+        }
     )
     payload = _build([feature])
     row = require_rows(payload["rows"])[0]
@@ -227,6 +263,7 @@ def test_zero_taxon_mass_with_nonzero_aggregate_is_refused() -> None:
     properties["reconstruction_values"] = {
         **dict.fromkeys(PANGAEA_METRIC_KEYS, 0.0),
         "ET": 1.0,
+        "TBE1": 1.0,
     }
     with pytest.raises(ValueError, match="inconsistent aggregate"):
         _build([feature])
@@ -237,7 +274,7 @@ def test_missing_taxon_axis_is_not_treated_as_an_available_zero() -> None:
     properties = require_mapping(feature["properties"])
     values = require_mapping(properties["reconstruction_values"])
     del values["Pinus"]
-    with pytest.raises(ValueError, match="taxon"):
+    with pytest.raises(ValueError, match="estimate metric keys differ"):
         _build([feature])
 
 
@@ -248,7 +285,7 @@ def test_legacy_cereal_keys_mean_reconstructed_vegetation() -> None:
     values.update({"Cerealia.t": 3.25, "Secale": 1.5, "Pinus": 95.25})
     payload = _build([feature])
     row = require_rows(payload["rows"])[0]
-    assert payload["schema_version"] == "sweden-land-use-synthesis.v2"
+    assert payload["schema_version"] == "sweden-land-use-synthesis.v3"
     assert row["cereal_type_pollen_cover"] == 3.25
     assert row["rye_pollen_cover"] == 1.5
     assert "reconstructed vegetation cover" in row["cereal_interpretation_posture"]
@@ -266,7 +303,7 @@ def test_available_quality_refuses_missing_or_nonfinite_modeled_values(
     reconstruction_values = require_mapping(properties["reconstruction_values"])
     reconstruction_values["OL"] = missing_value
 
-    with pytest.raises(ValueError, match="LandClim OL must be a finite numeric value"):
+    with pytest.raises(ValueError, match="OL estimate must be a finite number"):
         _build([feature])
 
 

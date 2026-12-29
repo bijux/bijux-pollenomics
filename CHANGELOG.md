@@ -7,6 +7,66 @@ Repository changes are recorded by pull request, newest merge first.
 - Preserve the inherited internal-page and badge exclusions in the effective site configuration for [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291).
 - Keep one navigation entry for the existing atlas walkthrough URL and exercise MkDocs’ actual file selection.
 
+### [#2459](https://github.com/bijux/bijux-pollenomics/pull/2459) — Refuse ambiguous SEAD era dates
+
+- Refuse unsupported signed and zero numbered era years before conversion for [#1216](https://github.com/bijux/bijux-pollenomics/issues/1216).
+- Preserve original literals and leave unestablished signed and open-label conventions unresolved.
+
+### [#2458](https://github.com/bijux/bijux-pollenomics/pull/2458) — Qualify Swedish fieldwork comparisons
+
+- Validate modeled source identity, geometry, units and complete vectors before joins for [#1400](https://github.com/bijux/bijux-pollenomics/issues/1400).
+- Audit SEAD temporal refusals and missing references, bind workbook cells to rows, and preserve source-qualified density snapshots.
+
+### [#2457](https://github.com/bijux/bijux-pollenomics/pull/2457) — Give modeled grid edges a consistent owner
+
+- Apply half-open rectangle boundaries and refuse ambiguous target trajectories for [#1213](https://github.com/bijux/bijux-pollenomics/issues/1213).
+- Reject invalid coordinates and unsupported geometry before producing fieldwork synthesis.
+
+### [#2456](https://github.com/bijux/bijux-pollenomics/pull/2456) — Preserve LandClim cell and window identities
+
+- Bind modeled cell geometry and window identifiers to the source grid for [#1399](https://github.com/bijux/bijux-pollenomics/issues/1399).
+- Preserve active modeled time during source navigation and refuse unauthenticated projected zero-mass claims.
+
+### [#2455](https://github.com/bijux/bijux-pollenomics/pull/2455) — Preserve positive reconstruction support
+
+- Refuse lost positive support in regional response and local deposition for [#1191](https://github.com/bijux/bijux-pollenomics/issues/1191).
+- Validate original cover values before narrowing and preserve supported numeric conversions.
+
+### [#2454](https://github.com/bijux/bijux-pollenomics/pull/2454) — Detach mutable LRA seed entropy
+
+- Refuse nested entropy and detach supported scalar-like seeds for [#1189](https://github.com/bijux/bijux-pollenomics/issues/1189).
+- Preserve reproducible scalar and flat-sequence behavior across seeded configurations.
+
+### [#2453](https://github.com/bijux/bijux-pollenomics/pull/2453) — Preserve refused AADR coordinates
+
+- Validate AADR coordinates through the source parser and preserve raw invalid values for [#1218](https://github.com/bijux/bijux-pollenomics/issues/1218).
+- Keep selected-country refusals and source-accountability records available.
+
+### [#2452](https://github.com/bijux/bijux-pollenomics/pull/2452) — Stabilize circular receivers and footprint centroids
+
+- Refuse circular receiver factors that contradict a geometric rim lower bound for [#1405](https://github.com/bijux/bijux-pollenomics/issues/1405).
+- Compute translated footprint centroids in local ring coordinates and refuse empty components.
+
+### [#2451](https://github.com/bijux/bijux-pollenomics/pull/2451) — Compare group coverage at the exact tolerance
+
+- Keep exact taxon, record and independent-group coverage through the inclusive tolerance comparison for [#1398](https://github.com/bijux/bijux-pollenomics/issues/1398).
+- Preserve numeric coverage reporting and missing-evidence decisions.
+
+### [#2450](https://github.com/bijux/bijux-pollenomics/pull/2450) — Validate reported point-age bounds
+
+- Require native Neotoma point ages to lie within their paired reported bounds for [#2387](https://github.com/bijux/bijux-pollenomics/issues/2387) while retaining half-open analysis bins.
+- Refuse incompatible or synthetic source bounds in saved products and reports, with retained Krageholm source controls.
+
+### [#2449](https://github.com/bijux/bijux-pollenomics/pull/2449) — Qualify the southern Swedish benchmark comparison
+
+- Reopen the retained Bökesjön comparison and qualify the candidate site link for [#2331](https://github.com/bijux/bijux-pollenomics/issues/2331).
+- Record why the retained regional result and the published local estimates cannot support a direct numerical comparison.
+
+### [#2448](https://github.com/bijux/bijux-pollenomics/pull/2448) — Expose saved LRA report verification in the CLI
+
+- Expose optional typed regional-parameter and native-source verification for [#2388](https://github.com/bijux/bijux-pollenomics/issues/2388).
+- Preserve exploratory defaults and test report refusal for invalid witnesses, source inputs and digests.
+
 ### [#2446](https://github.com/bijux/bijux-pollenomics/pull/2446) — Normalize signed zero uncertainty in REVEALS
 
 - Treat both representations of zero PPE standard deviation consistently in REVEALS for [#1537](https://github.com/bijux/bijux-pollenomics/issues/1537).

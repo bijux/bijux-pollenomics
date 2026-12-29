@@ -33,6 +33,14 @@ OUTPUT_FILES = (
     "sweden_land_use_synthesis_v66.csv",
     "sweden_land_use_synthesis_v66.md",
 )
+SEAD_ACCOUNTING_FIELDS = frozenset(
+    {
+        "sead_unresolved_site_group_count_20km",
+        "sead_refused_temporal_group_count_20km",
+        "sead_contextual_temporal_group_count_20km",
+        "sead_refused_source_group_count_20km",
+    }
+)
 ROW_FIELDS = {
     "normalized_identity_or_value": frozenset(
         {
@@ -47,6 +55,7 @@ ROW_FIELDS = {
     ),
     "admission_or_exclusion": frozenset(
         {"lake_decision", "target_class", "quality_class", "landclim_value_posture"}
+        | SEAD_ACCOUNTING_FIELDS
     ),
     "scientific_result": frozenset(
         {
@@ -117,7 +126,11 @@ TOP_FIELDS = {
         }
     ),
     "admission_or_exclusion": frozenset(
-        {"landclim_covered_target_count", "landclim_uncovered_target_count"}
+        {
+            "landclim_covered_target_count",
+            "landclim_uncovered_target_count",
+            "sead_excluded_groups",
+        }
     ),
     "presentation": frozenset({"landclim_source_url"}),
 }
@@ -155,6 +168,60 @@ def semantic_diff(
 ) -> dict[str, list[dict[str, object]]]:
     """Classify one product's fields without mistaking prose changes for science."""
     changes: dict[str, list[dict[str, object]]] = {key: [] for key in CATEGORIES}
+    for product in (baseline, candidate):
+        version = product.get("schema_version")
+        if not isinstance(version, str) or version not in {
+            "sweden-land-use-synthesis.v2",
+            "sweden-land-use-synthesis.v3",
+        }:
+            raise ValueError("Unsupported Sweden land-use synthesis schema")
+        if version == "sweden-land-use-synthesis.v3":
+            exclusions = product.get("sead_excluded_groups")
+            if not isinstance(exclusions, list):
+                raise ValueError("Qualified SEAD exclusion inventory is missing")
+            for item in exclusions:
+                if (
+                    not isinstance(item, dict)
+                    or set(item) != {"record_id", "site_uuid", "status", "reason"}
+                    or not isinstance(item["status"], str)
+                    or item["status"]
+                    not in {
+                        "refused",
+                        "contextual",
+                        "absent",
+                        "malformed",
+                        "source_identity_refused",
+                    }
+                    or any(
+                        item[key] is not None and not isinstance(item[key], str)
+                        for key in ("record_id", "site_uuid", "reason")
+                    )
+                    or item["reason"] == ""
+                    or (
+                        item["status"] == "malformed"
+                        and item["reason"] != "source_properties_unavailable"
+                    )
+                    or (
+                        item["status"] == "source_identity_refused"
+                        and item["reason"]
+                        not in {
+                            "source_identity_mismatch",
+                            "source_reference_unavailable",
+                        }
+                    )
+                ):
+                    raise ValueError("Qualified SEAD exclusion inventory is invalid")
+            for row in product["rows"]:
+                if any(
+                    type(row.get(field)) is not int or row[field] < 0
+                    for field in SEAD_ACCOUNTING_FIELDS
+                ):
+                    raise ValueError("Qualified SEAD row accounting is invalid")
+        elif version == "sweden-land-use-synthesis.v2" and (
+            "sead_excluded_groups" in product
+            or any(SEAD_ACCOUNTING_FIELDS.intersection(row) for row in product["rows"])
+        ):
+            raise ValueError("Historical SEAD schema contains qualified fields")
 
     def compare_fields(
         before: dict[str, Any],
@@ -175,10 +242,13 @@ def semantic_diff(
                 "tree_assigned_cover",
                 "tree_assigned_conifers",
                 "tree_assigned_broadleaved_trees",
+                *SEAD_ACCOUNTING_FIELDS,
             }
             if path.startswith("rows[")
             else {"registry_identity_status"}
             if path.startswith("target_decisions[")
+            else {"sead_excluded_groups"}
+            if path == "product"
             else set()
         )
         for row in (before, after):

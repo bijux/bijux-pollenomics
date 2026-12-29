@@ -216,10 +216,11 @@ def test_full_owner_checks_sources_and_claim_inventory(
     retained = dict(metadata, claims=original)
 
     def historical_builder(
-        value: object, *, chronology_policy: str
+        value: object, *, chronology_policy: str, historical_calendar_replay: bool
     ) -> dict[str, object]:
         assert value is snapshot
         assert chronology_policy == "existing-v1"
+        assert historical_calendar_replay is True
         return computed
 
     monkeypatch.setattr(

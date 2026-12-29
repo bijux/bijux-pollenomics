@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import asdict
 from datetime import datetime
+from fractions import Fraction
 from statistics import mean
 from typing import Any, cast
 
@@ -156,7 +157,7 @@ def _fit_closure(
 
 def _interval(
     row: EvaluationRow, observation: dict[str, Any], cell: AcceptanceCell
-) -> tuple[float, float] | None:
+) -> tuple[Fraction, float] | None:
     interval = row.interval
     if interval is None:
         return None
@@ -193,10 +194,10 @@ def _interval(
     if row.target == "pollen_composition":
         total = sum(values.values())
         values = {key: value / total for key, value in values.items()}
-    return mean(
-        float(limits[key][0] <= value <= limits[key][1])
-        for key, value in values.items()
-    ), mean(hi - lo for lo, hi in limits.values())
+    hits = sum(
+        limits[key][0] <= value <= limits[key][1] for key, value in values.items()
+    )
+    return Fraction(hits, len(values)), mean(hi - lo for lo, hi in limits.values())
 
 
 def _prediction_status(
@@ -412,6 +413,7 @@ def _evaluate_final_ledger(
     paired_evidence: list[dict[str, Any]] = []
     for cell in policy.cells:
         groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        coverage_groups: dict[str, list[Fraction]] = defaultdict(list)
         failure_groups: set[str] = set()
         exclusion_groups: set[str] = set()
         requested_groups = {sites[key].group_id for _, key in memberships[cell.cell_id]}
@@ -445,6 +447,8 @@ def _evaluate_final_ledger(
             )
             interval = _interval(model, _composition(model.observation), cell)
             interval_missing |= interval is None
+            if interval is not None:
+                coverage_groups[site.group_id].append(interval[0])
             item = {
                 "cell_id": cell.cell_id,
                 "record_id": record_id,
@@ -454,7 +458,7 @@ def _evaluate_final_ledger(
                 "model_mae_pp": score.mae_fraction * 100,
                 "baseline_mae_pp": base_score.mae_fraction * 100,
                 "improvement_pp": (base_score.mae_fraction - score.mae_fraction) * 100,
-                "coverage": interval[0] if interval else None,
+                "coverage": float(interval[0]) if interval else None,
                 "width_fraction": interval[1] if interval else None,
             }
             if generic:
@@ -488,13 +492,13 @@ def _evaluate_final_ledger(
             else None
             for key in ("model_mae_pp", "baseline_mae_pp", "improvement_pp")
         }
-        coverage = (
-            mean(
-                mean(item["coverage"] for item in values) for values in groups.values()
-            )
+        # Preserve hit denominators across record and group means until the policy check.
+        exact_coverage = (
+            mean(mean(values) for values in coverage_groups.values())
             if groups and not interval_missing
             else None
         )
+        coverage = float(exact_coverage) if exact_coverage is not None else None
         width = (
             mean(
                 mean(item["width_fraction"] for item in values)
@@ -516,9 +520,11 @@ def _evaluate_final_ledger(
             and len(failure_groups) / count <= cell.maximum_prediction_failure_fraction,
             "maximum_exclusion_fraction": count > 0
             and len(exclusion_groups) / count <= cell.maximum_exclusion_fraction,
-            "predictive_coverage": coverage is not None
-            and abs(coverage - cell.nominal_predictive_coverage)
-            <= cell.coverage_tolerance,
+            "predictive_coverage": exact_coverage is not None
+            and abs(
+                exact_coverage - Fraction.from_float(cell.nominal_predictive_coverage)
+            )
+            <= Fraction.from_float(cell.coverage_tolerance),
         }
         status = (
             "ineligible"

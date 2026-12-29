@@ -22,6 +22,7 @@ from ...source_roles.atlas_relation_context import (
     atlas_relation_context_extension_matches,
 )
 from ...source_roles.documentation import _documented_source_matches
+from ...source_roles.sead_calendar_reader import historical_calendar_reader_matches
 from .contracts import require, strict_equal
 
 PROOF_IDENTITIES: dict[str, dict[str, Any]] = {
@@ -740,6 +741,7 @@ def validate_recorded_source_contracts(
     extended: list[str] = []
     composed: list[dict[str, Any]] = []
     identity_refusals: list[dict[str, Any]] = []
+    historical_calendar_readers: list[str] = []
     resolver.fresh()
     for row in rows:
         name = row["path"]
@@ -806,6 +808,10 @@ def validate_recorded_source_contracts(
             name, captured, value
         ):
             extended.append(name)
+        elif logical in resolver.detached and historical_calendar_reader_matches(
+            name, captured, value
+        ):
+            historical_calendar_readers.append(name)
         elif (
             logical in resolver.detached
             and (role := _composed_atlas_source_role(name, captured, value)) is not None
@@ -833,6 +839,8 @@ def validate_recorded_source_contracts(
     }
     if composed:
         result["finite_composed_atlas_source_correspondences"] = composed
+    if historical_calendar_readers:
+        result["historical_sead_calendar_reader_sources"] = historical_calendar_readers
     if identity_refusals:
         result["finite_sample_identity_source_correspondences"] = identity_refusals
     return result

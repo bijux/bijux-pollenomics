@@ -215,15 +215,21 @@ def test_replay_refuses_mixed_import_generations() -> None:
         CURRENT_REPLAY_IMPORT_PINS,
         CURRENT_REPLAY_SCORE_PINS,
         PINS,
+        PREVIOUS_REPLAY_IMPORT_PINS,
         _verify_source_pins,
     )
 
     live = PINS | CURRENT_REPLAY_SCORE_PINS
     _verify_source_pins(live)
+    _verify_source_pins(live | PREVIOUS_REPLAY_IMPORT_PINS)
     _verify_source_pins(live | CURRENT_REPLAY_IMPORT_PINS)
-    for name, digest in CURRENT_REPLAY_IMPORT_PINS.items():
-        with pytest.raises(ValueError, match="producer changed"):
-            _verify_source_pins(live | {name: digest})
+    for imports in (PREVIOUS_REPLAY_IMPORT_PINS, CURRENT_REPLAY_IMPORT_PINS):
+        for name, digest in imports.items():
+            with pytest.raises(ValueError, match="producer changed"):
+                _verify_source_pins(live | {name: digest})
+        for name in imports:
+            with pytest.raises(ValueError, match="producer changed"):
+                _verify_source_pins(live | (imports | {name: "0" * 64}))
     with pytest.raises(ValueError, match="producer changed"):
         _verify_source_pins(PINS | CURRENT_REPLAY_IMPORT_PINS)
 

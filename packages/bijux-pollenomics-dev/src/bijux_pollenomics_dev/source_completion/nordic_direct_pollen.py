@@ -328,33 +328,43 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
         longitude, latitude = coordinates[:2]
     elif kind in {"Polygon", "MultiPolygon"}:
         polygons = [coordinates] if kind == "Polygon" else coordinates
+        if not polygons or not polygons[0] or not polygons[0][0]:
+            raise ValueError("Neotoma site polygon has no positive exterior area")
+        origin_x, origin_y = polygons[0][0][0][:2]
         weighted_area = 0.0
         weighted_longitude = 0.0
         weighted_latitude = 0.0
         for polygon in polygons:
+            if not polygon:
+                raise ValueError("Neotoma site polygon has no positive exterior area")
             for ring_index, ring in enumerate(polygon):
+                if not ring:
+                    raise ValueError("Neotoma site polygon has zero area")
+                ring_x, ring_y = ring[0][:2]
                 area_twice = 0.0
                 centroid_x = 0.0
                 centroid_y = 0.0
                 for current, following in zip(ring, ring[1:] + ring[:1], strict=True):
                     SiteCoordinate(latitude=current[1], longitude=current[0])
-                    cross = current[0] * following[1] - following[0] * current[1]
+                    x0, y0 = current[0] - ring_x, current[1] - ring_y
+                    x1, y1 = following[0] - ring_x, following[1] - ring_y
+                    cross = x0 * y1 - x1 * y0
                     area_twice += cross
-                    centroid_x += (current[0] + following[0]) * cross
-                    centroid_y += (current[1] + following[1]) * cross
+                    centroid_x += (x0 + x1) * cross
+                    centroid_y += (y0 + y1) * cross
                 if abs(area_twice) < 1e-15:
                     raise ValueError("Neotoma site polygon has zero area")
                 area = abs(area_twice) / 2
-                center_x = centroid_x / (3 * area_twice)
-                center_y = centroid_y / (3 * area_twice)
+                center_x = ring_x - origin_x + centroid_x / (3 * area_twice)
+                center_y = ring_y - origin_y + centroid_y / (3 * area_twice)
                 signed_area = area if ring_index == 0 else -area
                 weighted_area += signed_area
                 weighted_longitude += signed_area * center_x
                 weighted_latitude += signed_area * center_y
         if weighted_area <= 0:
             raise ValueError("Neotoma site polygon has no positive exterior area")
-        longitude = weighted_longitude / weighted_area
-        latitude = weighted_latitude / weighted_area
+        longitude = origin_x + weighted_longitude / weighted_area
+        latitude = origin_y + weighted_latitude / weighted_area
     else:
         raise ValueError(f"unsupported Neotoma site geometry type: {kind}")
     return SiteCoordinate(latitude=latitude, longitude=longitude)

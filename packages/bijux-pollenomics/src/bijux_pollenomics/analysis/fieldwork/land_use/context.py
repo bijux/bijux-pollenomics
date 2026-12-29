@@ -20,7 +20,7 @@ def overlapping_geojson_context(
     within_radius: Callable[..., bool],
     intervals_overlap: Callable[..., bool],
 ) -> dict[str, int]:
-    """Count dated point features and locality references near the target."""
+    """Count legacy source references, not independent physical localities."""
     records = []
     localities = set()
     for feature in features:
@@ -42,8 +42,11 @@ def overlapping_geojson_context(
             properties.get("time_end_bp"),
         ):
             continue
+        source_url = properties.get("source_url")
+        if not isinstance(source_url, str) or not source_url.strip():
+            raise ValueError("SEAD legacy source reference is unavailable")
         records.append(feature)
-        localities.add(str(properties.get("source_url", "")))
+        localities.add(source_url)
     return {"record_count": len(records), "locality_count": len(localities)}
 
 

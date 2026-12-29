@@ -56,6 +56,86 @@ def _inputs() -> SharedPpeInputs:
     }
 
 
+def test_regional_overflow_never_erases_positive_taxa() -> None:
+    inputs = _inputs()
+    inputs.update(
+        regional_counts=[2, 1],
+        local_counts=[1, 1],
+        ppe_mean=[1e308, 1e308],
+        ppe_sd=[0.0, 0.0],
+        ppe_covariance=[[0.0, 0.0], [0.0, 0.0]],
+        regional_kernel=[1.0, 0.5],
+        local_kernels=[[1e-308, 1e-308], [1e-308, 1e-308]],
+        terrestrial_fractions=[1.0, 1.0],
+        draws=2,
+    )
+    expected = [Fraction(2, 1) / Fraction(1, 1), Fraction(1, 1) / Fraction(1, 2)]
+    assert expected[0] / sum(expected) == Fraction(1, 2)
+    np.testing.assert_array_equal(
+        fit_shared_ppe_likelihood(**inputs).regional_cover, [[0.5, 0.5]] * 2
+    )
+    inputs["regional_kernel"] = [2.0, 1.0]
+    with pytest.raises(ValidationError):
+        fit_shared_ppe_likelihood(**inputs)
+
+
+def test_shared_background_refuses_lost_three_factor_support() -> None:
+    inputs = _inputs()
+    inputs.update(
+        regional_counts=[1, 1],
+        local_counts=[1, 1],
+        ppe_mean=[5e-324, 1e-323],
+        ppe_sd=[0.0, 0.0],
+        ppe_covariance=[[0.0, 0.0], [0.0, 0.0]],
+        regional_kernel=[1e308, 5e307],
+        local_kernels=[[1e308, 1e308], [1e308, 1e308]],
+        terrestrial_fractions=[1.0, 1.0],
+        draws=2,
+    )
+    ppe = Fraction.from_float(5e-324)
+    background = Fraction.from_float(1e308)
+    exact = ppe * Fraction(1, 2) * background
+    assert exact > 0
+    assert (5e-324 * 0.5) * 1e308 == 0
+    assert (5e-324 * 1e308) * 0.5 > 0
+    with pytest.raises(ValidationError, match="underflow"):
+        fit_shared_ppe_likelihood(**inputs)
+
+
+def test_shared_background_refuses_lost_kernel_fraction_support() -> None:
+    inputs = _inputs()
+    inputs.update(
+        regional_counts=[1, 1],
+        local_counts=[1, 1],
+        ppe_mean=[1e308, 1e308],
+        ppe_sd=[0.0, 0.0],
+        ppe_covariance=[[0.0, 0.0], [0.0, 0.0]],
+        regional_kernel=[1.0, 1.0],
+        local_kernels=[[1e-308, 1e-308], [5e-324, 5e-324]],
+        terrestrial_fractions=[1.0, 0.5],
+        draws=2,
+    )
+    with pytest.raises(ValidationError, match="underflow"):
+        fit_shared_ppe_likelihood(**inputs)
+
+
+def test_zero_regional_cover_does_not_activate_tiny_background() -> None:
+    inputs = _inputs()
+    inputs.update(
+        regional_counts=[0, 1],
+        local_counts=[1, 1],
+        ppe_mean=[1.0, 1.0],
+        ppe_sd=[0.0, 0.0],
+        ppe_covariance=[[0.0, 0.0], [0.0, 0.0]],
+        regional_kernel=[1.0, 1.0],
+        local_kernels=[[1.0, 1.0], [5e-324, 1.0]],
+        terrestrial_fractions=[1.0, 0.5],
+        draws=2,
+    )
+    result = fit_shared_ppe_likelihood(**inputs)
+    np.testing.assert_array_equal(result.regional_cover, [[0.0, 1.0]] * 2)
+
+
 def test_public_facade_declares_conditional_draw_capability() -> None:
     assert (
         "lra.love.homogeneous-shared-ppe-conditional-draws"

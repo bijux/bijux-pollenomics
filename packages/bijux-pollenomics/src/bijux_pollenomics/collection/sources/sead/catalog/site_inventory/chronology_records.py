@@ -19,16 +19,24 @@ from .temporal import (
     relative_age_bounds_status,
     relative_period_source_interval,
     sead_dating_interval,
+    sead_invalid_historical_year,
     sead_rounding_hides_negative_bp,
 )
 from .values import parse_optional_int
 
 
 def _source_year_value(
-    value: object, *, age_type: str, bounded: bool = False
+    value: object,
+    *,
+    age_type: str,
+    bounded: bool = False,
+    legacy_historical_years: bool = False,
 ) -> object:
-    if sead_rounding_hides_negative_bp(value, age_type=age_type):
-        return value
+    if sead_rounding_hides_negative_bp(value, age_type=age_type) or (
+        not legacy_historical_years
+        and sead_invalid_historical_year(value, age_type=age_type)
+    ):
+        return copy.deepcopy(value)
     parsed = parse_optional_int(value)
     return (
         copy.deepcopy(value)
@@ -45,6 +53,7 @@ def _build_relative_period_row(
     method: Mapping[str, object],
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
+    legacy_historical_years: bool = False,
 ) -> dict[str, object]:
     label = str(relative_age.get("label", "")).strip()
     description = str(relative_age.get("description", "")).strip()
@@ -55,7 +64,7 @@ def _build_relative_period_row(
     }
     bounds_status = relative_age_bounds_status(bounds)
     interval, interval_source = relative_period_source_interval(
-        bounds, bounds_status, label
+        bounds, bounds_status, label, legacy_historical_years=legacy_historical_years
     )
     return {
         **relation_identity,
@@ -95,9 +104,13 @@ def _build_dating_range_row(
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
     bounded: bool = False,
+    legacy_historical_years: bool = False,
 ) -> dict[str, object]:
     interval = sead_dating_interval(
-        dating_range, age_type=age_type, bounded=bounded
+        dating_range,
+        age_type=age_type,
+        bounded=bounded,
+        legacy_historical_years=legacy_historical_years,
     ) or (
         _relative_interval_from_range(dating_range, age_type=age_type, bounded=bounded)
     )
@@ -116,10 +129,16 @@ def _build_dating_range_row(
         "age_type": age_type,
         "age_type_description": age_type_description,
         "low_value": _source_year_value(
-            dating_range.get("low_value"), age_type=age_type, bounded=bounded
+            dating_range.get("low_value"),
+            age_type=age_type,
+            bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
         ),
         "high_value": _source_year_value(
-            dating_range.get("high_value"), age_type=age_type, bounded=bounded
+            dating_range.get("high_value"),
+            age_type=age_type,
+            bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
         ),
         "low_qualifier": clean_optional_text(dating_range.get("low_qualifier")),
         "high_qualifier": clean_optional_text(dating_range.get("high_qualifier")),
@@ -214,6 +233,7 @@ def _dendro_date_interval(
     *,
     age_type: str,
     bounded: bool = False,
+    legacy_historical_years: bool = False,
 ) -> tuple[int, int] | None:
     return sead_dating_interval(
         {
@@ -222,6 +242,7 @@ def _dendro_date_interval(
         },
         age_type=age_type,
         bounded=bounded,
+        legacy_historical_years=legacy_historical_years,
     )
 
 
@@ -233,6 +254,7 @@ def _build_dendro_date_row(
     uncertainty: Mapping[str, object],
     relation_identity: dict[str, int | None],
     bounded: bool = False,
+    legacy_historical_years: bool = False,
 ) -> dict[str, object]:
     return {
         **relation_identity,
@@ -246,10 +268,16 @@ def _build_dendro_date_row(
             dendro_date.get("dating_uncertainty_id")
         ),
         "age_older": _source_year_value(
-            dendro_date.get("age_older"), age_type=age_type, bounded=bounded
+            dendro_date.get("age_older"),
+            age_type=age_type,
+            bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
         ),
         "age_younger": _source_year_value(
-            dendro_date.get("age_younger"), age_type=age_type, bounded=bounded
+            dendro_date.get("age_younger"),
+            age_type=age_type,
+            bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
         ),
         "age_range": clean_optional_text(dendro_date.get("age_range")),
         "dendro_lookup_id": optional_sead_identifier(
