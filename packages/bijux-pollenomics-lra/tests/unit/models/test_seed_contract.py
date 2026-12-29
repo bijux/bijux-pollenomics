@@ -437,3 +437,16 @@ def test_flat_seed_export_mutation_does_not_change_regional_draws() -> None:
     actual = run_reveals(regional, inputs["ppes"], configuration)
     np.testing.assert_array_equal(actual.samples, expected.samples)
     assert actual.manifest.as_dict()["seed"] == [42]
+
+
+@pytest.mark.parametrize("kind", ["reveals", "love", "regional_draws", "paired"])
+def test_mutating_scalar_series_cannot_change_configuration(kind: str) -> None:
+    seed = pd.Series([42])
+    configuration = config(kind, seed)
+    expected = np.random.SeedSequence(configuration.seed).generate_state(8)
+    seed.iloc[0] = 43
+    assert type(configuration.seed) is int and configuration.seed == 42
+    assert configuration.as_dict()["seed"] == 42
+    np.testing.assert_array_equal(
+        expected, np.random.SeedSequence(configuration.seed).generate_state(8)
+    )

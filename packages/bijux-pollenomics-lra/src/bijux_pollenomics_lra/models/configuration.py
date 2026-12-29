@@ -127,7 +127,9 @@ def _normalized_seed(value: Any) -> Any:
             not np.isscalar(item) for item in value
         ):
             raise ValidationError("seed must not contain nested entropy")
-    integer(value, "seed", minimum=0)
+    normalized_integer = integer(value, "seed", minimum=0)
+    if not isinstance(value, (list, tuple, np.ndarray)) and not np.isscalar(value):
+        return normalized_integer
     if isinstance(value, np.ndarray) and value.ndim == 0:
         value = value.item()
     try:
