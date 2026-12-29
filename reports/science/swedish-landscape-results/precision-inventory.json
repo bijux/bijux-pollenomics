@@ -469,11 +469,11 @@
     }
   },
   "coverage": {
-    "declared_numerical_result_classes": 26,
-    "indexed_numerical_result_classes": 16,
+    "declared_numerical_result_classes": 27,
+    "indexed_numerical_result_classes": 17,
     "indexed_source_evidence_accounts": 24,
     "pollen_parent_targets": 17,
-    "results_index_targets": 40,
+    "results_index_targets": 41,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -1151,6 +1151,49 @@
       "account_kind": "declared_numerical_result",
       "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/swedish-landscape-history/open-land-definitions/README.md",
+      "index_label": "Published open-land definitions",
+      "model_scenarios": "exact definition comparisons on matched published grid cells and windows; no measured or newly reconstructed cover",
+      "numerical_approximation": "source-bound arithmetic on published source values, with no total error bound or scientific uncertainty interval",
+      "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/README.md",
+          "sha256": "cf53587dd6b945e38d19e2a2058b7c444c587fed13493049dcb0b8c8ee00b0c0"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/cover-dictionary.json",
+          "sha256": "072ca03c5d26afa73118679ef31066960c94218b96781ae833c02f994734d6f9"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/cell-definitions.csv",
+          "sha256": "fe2436493c6fd607d35d33051dee034dc123822d48100ae35e36ed67918373d7"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/paired-directions.csv",
+          "sha256": "ccb792af0bb68cd2fa58cb82923b5dba70d17057aabaaaa77e59ce4be9b199ca"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/class-balance.svg",
+          "sha256": "a35df52fa94f28cdf3bde04a4848e4ccb260b565ebd50fad62099f2af142027e"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/receipt.json",
+          "sha256": "129efeea0eb20664d8e2103ddc07ee39b161d73f88992b46435ac61cfd8f00c7"
+        }
+      ],
+      "result_class": "published open-land definition comparisons on matched modeled cells",
+      "rounding": "source decimal terms and both printed composition residuals are retained; displayed figure labels are rounded",
+      "sampling_uncertainty": "not quantified for represented modeled cells",
+      "scientific_uncertainty": "joint endpoint, taxon and cross-edition uncertainty are unavailable",
+      "total_scientific_error_interval": null,
+      "units": "published source grid-cell percentage cover and paired percentage-point changes"
+    },
+    {
+      "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "common endpoint/component rounding witnesses; no independent marginal-extrema combination",
       "entrypoint": "reports/science/swedish-landscape-history/component-change/README.md",
       "index_label": "Recent cereal and non-cereal component changes",
@@ -1340,7 +1383,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "326a6e1c450d697522e2c4deda438c6b5bb414c67749135ee3599c5cc5cbddb5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "f2df2a69d0da4a4c691738179a65a1051a35466a2e2ee2c14b6453478744960b",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "42e39265be4c60b139a8a598df10e1bac8a3cd5a40e8fb9fccaef525b1384ef6",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -1372,10 +1415,16 @@
     "reports/science/swedish-landscape-history/land-use-openness/README.md": "42c2e8ce49c0e108fd5011cb6c5ae45300fd0291b52c5f714d3ef481a3f40a98",
     "reports/science/swedish-landscape-history/land-use-openness/account.json": "10cb1c14898aa1aeb17d2d59146191197b3c3475e8fb60fbce50752b6a36eadb",
     "reports/science/swedish-landscape-history/land-use-openness/receipt.json": "5796238a6e4685829f3eb16552e52fa70f453e0e38a0aa0b5a6449a4b58fbcfd",
+    "reports/science/swedish-landscape-history/open-land-definitions/README.md": "cf53587dd6b945e38d19e2a2058b7c444c587fed13493049dcb0b8c8ee00b0c0",
+    "reports/science/swedish-landscape-history/open-land-definitions/cell-definitions.csv": "fe2436493c6fd607d35d33051dee034dc123822d48100ae35e36ed67918373d7",
+    "reports/science/swedish-landscape-history/open-land-definitions/class-balance.svg": "a35df52fa94f28cdf3bde04a4848e4ccb260b565ebd50fad62099f2af142027e",
+    "reports/science/swedish-landscape-history/open-land-definitions/cover-dictionary.json": "072ca03c5d26afa73118679ef31066960c94218b96781ae833c02f994734d6f9",
+    "reports/science/swedish-landscape-history/open-land-definitions/paired-directions.csv": "ccb792af0bb68cd2fa58cb82923b5dba70d17057aabaaaa77e59ce4be9b199ca",
+    "reports/science/swedish-landscape-history/open-land-definitions/receipt.json": "129efeea0eb20664d8e2103ddc07ee39b161d73f88992b46435ac61cfd8f00c7",
     "reports/science/swedish-landscape-history/represented-cells/README.md": "a6969c45bbfb71f9564b4a273a0ea5720c3e004c0ec594e0751f3c84fd925620",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "3d77bb886d3b91db20b89582732e95428166e53f3640fbc88868b9878b04b31b"
+    "reports/science/swedish-landscape-results/README.md": "0a3b5185d9321818738675f6401f4ffe3c726fd2708e2686dca728b77dcda8c1"
   }
 }

@@ -37,6 +37,7 @@ CLASSES = {
     "reports/science/swedish-landscape-history/land-use-openness/README.md": "conditional common-area openness allocations",
     "reports/science/swedish-landscape-history/contrast-calendar/README.md": "published-window contrasts",
     "reports/science/swedish-landscape-history/component-change/README.md": "modeled component changes",
+    "reports/science/swedish-landscape-history/open-land-definitions/README.md": "published open-land definition comparisons on matched modeled cells",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "regional operator comparison",
     "reports/science/swedish-landscape-history/turnover/README.md": "modeled cover turnover",
     "docs/report/pollen-reconstruction/swedish-observed-site-profiles/README.md": "native-depth observed pollen and conditional historical endpoint accounting",
@@ -124,6 +125,11 @@ def _reader_target(root: Path, parent: Path, value: str) -> str | None:
 # These statements summarize the linked account, not an independent numerical
 # certificate or a claim that every output in the account has been audited.
 ACCOUNT_LIMITS = {
+    "reports/science/swedish-landscape-history/open-land-definitions/README.md": {
+        "sampling_uncertainty": "not quantified for represented modeled cells",
+        "scientific_uncertainty": "joint endpoint, taxon and cross-edition uncertainty are unavailable",
+        "model_scenarios": "exact definition comparisons on matched published grid cells and windows; no measured or newly reconstructed cover",
+    },
     "reports/science/swedish-landscape-history/README.md": {
         "rounding": "source and display rounding are not quantified in this account",
         "numerical_approximation": "weighted means use source values; no general numerical error bound is claimed",
@@ -313,6 +319,18 @@ RESULT_UNITS = {
 }
 
 ADDITIONAL_NUMERICS = {
+    "open-land-definitions": (
+        "published source grid-cell percentage cover and paired percentage-point changes",
+        "source decimal terms and both printed composition residuals are retained; displayed figure labels are rounded",
+        "source-bound arithmetic on published source values, with no total error bound or scientific uncertainty interval",
+        (
+            "cover-dictionary.json",
+            "cell-definitions.csv",
+            "paired-directions.csv",
+            "class-balance.svg",
+            "receipt.json",
+        ),
+    ),
     "swedish-conditional-love": (
         "cover/SE in conditional two-taxon fractions; covariance fraction squared; lambda dimensionless",
         "Displayed decimals and approximate lambda endpoints are presentation precision; upstream source rounding is unquantified. Exact serialized endpoint residuals are distinguished from binary64 zero.",
