@@ -144,5 +144,5 @@ to the default verification run.
 
 **Matched denominator.** 101 source sites, 104 collection units, 106 datasets and 5,926 samples; 98 Sweden-assigned sites and three unassigned sites remain separate. The 25-window envelope is a request frame, not an observed duration or a denominator for vegetation cover.
 
-Retained evidence: [execution owner](../../../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/run.py), [request conservation](../../../../packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/audit.py), [native-depth source account](../swedish-observed-site-profiles/README.md), [source-use account](../../source-relations/neotoma/swedish-source-use/README.md).
+Retained evidence: [execution owner](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_reconstruction/national_execution/run.py), [request conservation](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/completeness/audit.py), [native-depth source account](../swedish-observed-site-profiles/README.md), [source-use account](../../source-relations/neotoma/swedish-source-use/README.md).
 <!-- scientific-verification-and-limits:end -->

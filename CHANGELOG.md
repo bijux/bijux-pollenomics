@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2447](https://github.com/bijux/bijux-pollenomics/pull/2447) — Preserve documentation publication exclusions
+
+- Preserve the inherited internal-page and badge exclusions in the effective site configuration for [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291).
+- Keep one navigation entry for the existing atlas walkthrough URL and exercise MkDocs’ actual file selection.
+
 ### [#2410](https://github.com/bijux/bijux-pollenomics/pull/2410) — Trace Swedish source selection losses
 
 - Reconcile Swedish registration, preliminary screening, paired observations and model request populations under [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136).

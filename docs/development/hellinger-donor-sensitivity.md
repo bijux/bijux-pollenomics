@@ -30,7 +30,7 @@ equal weights. The limit can change with direction. This is an unbounded
 Euclidean thought experiment, not an infinite-distance limit for great-circle
 distances on a finite Earth.
 
-The [maintained Hellinger producer](../../packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/hellinger.py) subtracts
+The [maintained Hellinger producer](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/hellinger.py) subtracts
 the nearest squared distance and refuses when a positive relative or normalized
 weight is lost to binary64 underflow. It may therefore refuse finite inputs on
 a path whose ideal mathematical limit exists. The limit is not a promise that

@@ -61,6 +61,6 @@ PYCODE
 ```
 
 Source attribution and scientific-use conditions remain those of the
-[retained strict-native account](../../reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/README.md).
+[retained strict-native account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/pollen-reconstruction/abborrtjarnen-age-ppe/README.md).
 This check does not use the separately restricted recorded-zero measurement
 profile.
