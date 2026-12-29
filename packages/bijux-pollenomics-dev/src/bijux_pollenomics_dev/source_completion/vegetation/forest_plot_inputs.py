@@ -9,6 +9,7 @@ from decimal import Decimal, InvalidOperation
 import json
 from math import isfinite
 from pathlib import Path
+import re
 import sqlite3
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -87,10 +88,18 @@ def read_workbook(
                     root = row
                 if event != "end" or row.tag != _NS + "row":
                     continue
-                cells = {
-                    cell.get("r", "").rstrip("0123456789"): cell
-                    for cell in row.findall(_NS + "c")
-                }
+                row_number = row.get("r", "")
+                if re.fullmatch(r"[1-9][0-9]*", row_number) is None:
+                    raise ValueError("NFI physical row address is invalid")
+                cells = {}
+                for item in row.findall(_NS + "c"):
+                    address = re.fullmatch(r"([A-Z]+)([1-9][0-9]*)", item.get("r", ""))
+                    if address is None or address.group(2) != row_number:
+                        raise ValueError("NFI cell address differs from physical row")
+                    column = address.group(1)
+                    if column in cells:
+                        raise ValueError("NFI cell address is duplicated")
+                    cells[column] = item
                 if row.get("r") == "1":
                     if header_seen:
                         raise ValueError("NFI native header is duplicated")
