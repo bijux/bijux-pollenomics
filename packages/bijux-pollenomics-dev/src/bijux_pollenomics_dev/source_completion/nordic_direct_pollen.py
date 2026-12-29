@@ -328,12 +328,16 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
         longitude, latitude = coordinates[:2]
     elif kind in {"Polygon", "MultiPolygon"}:
         polygons = [coordinates] if kind == "Polygon" else coordinates
+        if not polygons or not polygons[0] or not polygons[0][0]:
+            raise ValueError("Neotoma site polygon has no positive exterior area")
         origin_x, origin_y = polygons[0][0][0][:2]
         weighted_area = 0.0
         weighted_longitude = 0.0
         weighted_latitude = 0.0
         for polygon in polygons:
             for ring_index, ring in enumerate(polygon):
+                if not ring:
+                    raise ValueError("Neotoma site polygon has zero area")
                 ring_x, ring_y = ring[0][:2]
                 area_twice = 0.0
                 centroid_x = 0.0

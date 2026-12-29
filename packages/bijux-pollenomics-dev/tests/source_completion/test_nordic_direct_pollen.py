@@ -88,6 +88,19 @@ def test_small_footprint_centroid_is_translation_stable(
 
 
 @pytest.mark.parametrize(
+    "geometry",
+    [
+        {"type": "Polygon", "coordinates": []},
+        {"type": "MultiPolygon", "coordinates": []},
+        {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [0, 1]], []]},
+    ],
+)
+def test_empty_footprint_rings_are_refused(geometry: dict[str, object]) -> None:
+    with pytest.raises(ValueError, match="polygon"):
+        _site_coordinate(json.dumps(geometry))
+
+
+@pytest.mark.parametrize(
     ("changes", "expected"),
     [
         ({}, True),
