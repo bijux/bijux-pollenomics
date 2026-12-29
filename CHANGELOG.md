@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2456](https://github.com/bijux/bijux-pollenomics/pull/2456) — Preserve LandClim cell and window identities
+
+- Bind modeled cell geometry and window identifiers to the source grid for [#1399](https://github.com/bijux/bijux-pollenomics/issues/1399).
+- Preserve active modeled time during source navigation and refuse unauthenticated projected zero-mass claims.
+
 ### [#2455](https://github.com/bijux/bijux-pollenomics/pull/2455) — Preserve positive reconstruction support
 
 - Refuse lost positive support in regional response and local deposition for [#1191](https://github.com/bijux/bijux-pollenomics/issues/1191).
