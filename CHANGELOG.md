@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2462](https://github.com/bijux/bijux-pollenomics/pull/2462) — Enforce distribution dependency roles
+
+- Enforce required and optional workspace dependency directions and declare the engine role for [#1922](https://github.com/bijux/bijux-pollenomics/issues/1922).
+- Audit all four distributions and align the developer package’s engine compatibility bounds.
+
 ### [#2461](https://github.com/bijux/bijux-pollenomics/pull/2461) — Consolidate dependency and standards updates
 
 - Refresh shared workflow and component authority while retaining the independent documentation source pin.

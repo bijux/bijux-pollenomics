@@ -41,3 +41,7 @@ only-include = ["src", "tests", "docs", "vendor", "README.md", "CHANGELOG.md", "
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 markers = ["reference: stored R model comparison, not live oracle certification", "live_r: exact-source R runtime comparison", "slow: optimizer or larger integration test"]
+
+[tool.bijux_pollenomics.architecture]
+responsibility = "Governed REVEALS and LOVE numerical engine for Bijux Pollenomics."
+forbidden_ownership = ["canonical host runtime", "compatibility alias"]

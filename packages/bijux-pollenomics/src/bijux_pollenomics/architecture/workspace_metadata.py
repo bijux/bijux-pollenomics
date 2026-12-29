@@ -9,6 +9,32 @@ import re
 import tomllib
 from typing import Any
 
+_DISTRIBUTION_ROLE_EDGES = {
+    "host": frozenset(),
+    "engine": frozenset(),
+    "developer": frozenset({"host", "engine"}),
+    "alias": frozenset({"host"}),
+}
+
+
+def distribution_role_edge_allowed(source_role: str, target_role: str) -> bool:
+    """Return whether a required cross-distribution edge is allowed."""
+    if (
+        source_role not in _DISTRIBUTION_ROLE_EDGES
+        or target_role not in _DISTRIBUTION_ROLE_EDGES
+    ):
+        raise ValueError(f"unknown distribution role: {source_role} -> {target_role}")
+    return target_role in _DISTRIBUTION_ROLE_EDGES[source_role]
+
+
+def distribution_optional_edge_allowed(source_role: str, target_role: str) -> bool:
+    """Allow optional engine discovery and self-extra composition."""
+    return (
+        source_role == target_role
+        or distribution_role_edge_allowed(source_role, target_role)
+        or (source_role == "host" and target_role == "engine")
+    )
+
 
 def project_members(raw: bytes) -> tuple[str, ...]:
     """Read the only manually maintained workspace membership list."""
@@ -28,7 +54,10 @@ def project_members(raw: bytes) -> tuple[str, ...]:
 
 
 def ownerships(
-    root: bytes, read_project: Callable[[str], bytes]
+    root: bytes,
+    read_project: Callable[[str], bytes],
+    *,
+    enforce_dependency_roles: bool = True,
 ) -> tuple[dict[str, Any], ...]:
     """Validate member identities and package-owned architecture roles."""
     members = project_members(root)
@@ -39,6 +68,7 @@ def ownerships(
     roles: set[str] = set()
     modules: set[str] = set()
     dependency_sets: dict[str, set[str]] = {}
+    optional_sets: dict[str, dict[str, set[str]]] = {}
     for name in members:
         data = tomllib.loads(read_project(name).decode("utf-8"))
         project = data["project"]
@@ -47,6 +77,15 @@ def ownerships(
         module = name.replace("-", "_")
         if module in modules:
             raise ValueError(f"duplicate workspace import root: {name}")
+        dynamic = project.get("dynamic", [])
+        if not isinstance(dynamic, list) or any(
+            not isinstance(value, str) for value in dynamic
+        ):
+            raise ValueError(f"invalid dynamic workspace metadata: {name}")
+        if set(dynamic) & {"dependencies", "optional-dependencies"}:
+            raise ValueError(
+                f"dynamic workspace dependencies are not supported: {name}"
+            )
         dependencies = project.get("dependencies", [])
         if not isinstance(dependencies, list) or any(
             not isinstance(d, str) for d in dependencies
@@ -59,6 +98,23 @@ def ownerships(
                 raise ValueError(f"invalid workspace dependency: {name}")
             dependency_names.add(re.sub(r"[-_.]+", "-", match.group().lower()))
         dependency_sets[name] = dependency_names
+        optional = project.get("optional-dependencies", {})
+        if not isinstance(optional, dict):
+            raise ValueError(f"invalid optional workspace dependencies: {name}")
+        groups: dict[str, set[str]] = {}
+        for group, values in optional.items():
+            if not isinstance(group, str) or not isinstance(values, list):
+                raise ValueError(f"invalid optional workspace dependencies: {name}")
+            group_names: set[str] = set()
+            for value in values:
+                if not isinstance(value, str):
+                    raise ValueError(f"invalid optional workspace dependency: {name}")
+                match = re.match(r"[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*", value)
+                if match is None:
+                    raise ValueError(f"invalid optional workspace dependency: {name}")
+                group_names.add(re.sub(r"[-_.]+", "-", match.group().lower()))
+            groups[group] = group_names
+        optional_sets[name] = groups
         scripts = project.get("scripts", {})
         extensions = project.get("entry-points", {}).get(
             "bijux_pollenomics.extensions", {}
@@ -93,21 +149,15 @@ def ownerships(
         else:
             role = "developer"
         info = data.get("tool", {}).get("bijux_pollenomics", {}).get("architecture")
-        if role == "engine":
-            if info is not None:
-                raise ValueError(f"unexpected workspace ownership metadata: {name}")
-            responsibility = project.get("description")
-            forbidden = ["canonical host runtime", "compatibility alias"]
-        else:
-            if not isinstance(info, dict) or set(info) != {
-                "responsibility",
-                "forbidden_ownership",
-            }:
-                raise ValueError(f"unexpected workspace ownership metadata: {name}")
-            responsibility, forbidden = (
-                info["responsibility"],
-                info["forbidden_ownership"],
-            )
+        if not isinstance(info, dict) or set(info) != {
+            "responsibility",
+            "forbidden_ownership",
+        }:
+            raise ValueError(f"unexpected workspace ownership metadata: {name}")
+        responsibility, forbidden = (
+            info["responsibility"],
+            info["forbidden_ownership"],
+        )
         if (
             not isinstance(responsibility, str)
             or not responsibility
@@ -130,6 +180,24 @@ def ownerships(
         )
     if roles != {"host", "developer", "engine", "alias"}:
         raise ValueError("workspace roles incomplete")
+    if enforce_dependency_roles:
+        by_name = {item["distribution_name"]: item["role"] for item in result}
+        for name, dependencies in dependency_sets.items():
+            for dependency in dependencies & by_name.keys():
+                if not distribution_role_edge_allowed(
+                    by_name[name], by_name[dependency]
+                ):
+                    raise ValueError(
+                        f"forbidden workspace dependency: {name} -> {dependency}"
+                    )
+        for name, groups in optional_sets.items():
+            for group, dependencies in groups.items():
+                for dependency in dependencies & by_name.keys():
+                    source, target = by_name[name], by_name[dependency]
+                    if not distribution_optional_edge_allowed(source, target):
+                        raise ValueError(
+                            f"forbidden optional workspace dependency: {name}[{group}] -> {dependency}"
+                        )
     developer = next(item for item in result if item["role"] == "developer")
     engine = next(item for item in result if item["role"] == "engine")
     if (

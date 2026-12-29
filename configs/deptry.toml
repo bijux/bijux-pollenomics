@@ -2,7 +2,7 @@
 optional_dependencies_dev_groups = ["dev"]
 ignore = ["DEP002", "DEP003"]
 extend_exclude = ["docs", "apis", "artifacts", "site"]
-package_module_name_map = { "bijux-pollenomics" = "bijux_pollenomics", "bijux-pollenomics-dev" = "bijux_pollenomics_dev", "mkdocs-autorefs" = "mkdocs_autorefs", "mkdocs-git-revision-date-localized-plugin" = "mkdocs_git_revision_date_localized_plugin", "openapi-spec-validator" = "openapi_spec_validator", "pyfakefs" = "pyfakefs", "pytest-mock" = "pytest_mock", "twine" = "twine" }
+package_module_name_map = { "bijux-pollenomics" = "bijux_pollenomics", "bijux-pollenomics-dev" = "bijux_pollenomics_dev", "bijux-pollenomics-lra" = "bijux_pollenomics_lra", "pollenomics" = "pollenomics", "mkdocs-autorefs" = "mkdocs_autorefs", "mkdocs-git-revision-date-localized-plugin" = "mkdocs_git_revision_date_localized_plugin", "openapi-spec-validator" = "openapi_spec_validator", "pyfakefs" = "pyfakefs", "pytest-mock" = "pytest_mock", "twine" = "twine" }
 
 [tool.repo_deptry.packages."bijux-pollenomics"]
 known_first_party = ["bijux_pollenomics"]
@@ -10,4 +10,12 @@ ignore = ["DEP002", "DEP003"]
 
 [tool.repo_deptry.packages."bijux-pollenomics-dev"]
 known_first_party = ["bijux_pollenomics_dev"]
+ignore = ["DEP002", "DEP003"]
+
+[tool.repo_deptry.packages."bijux-pollenomics-lra"]
+known_first_party = ["bijux_pollenomics_lra"]
+ignore = ["DEP002", "DEP003"]
+
+[tool.repo_deptry.packages."pollenomics"]
+known_first_party = ["pollenomics"]
 ignore = ["DEP002", "DEP003"]

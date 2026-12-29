@@ -15,6 +15,7 @@ from packaging.utils import NormalizedName, canonicalize_name
 from bijux_pollenomics.architecture.dependencies import distribution_role_edge_allowed
 from bijux_pollenomics.architecture.workspace_metadata import (
     _physical,
+    distribution_optional_edge_allowed,
     ownerships,
     project_members,
     validate_source_members,
@@ -159,7 +160,7 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
             raise ValueError(
                 f"{name} has dynamic dependency metadata: {', '.join(unknown)}"
             )
-    contracts = ownerships(raw, sources.__getitem__)
+    contracts = ownerships(raw, sources.__getitem__, enforce_dependency_roles=False)
     owners = {canonicalize_name(row["distribution_name"]): row for row in contracts}
     violations: list[DependencyViolation] = []
     for source_name, owner in owners.items():
@@ -229,6 +230,26 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
                                 extra_requirement,
                             )
                         )
+        optional = project.get("optional-dependencies", {})
+        if not isinstance(optional, dict):
+            raise ValueError(f"invalid optional dependencies: {source_name}")
+        for group, values in optional.items():
+            for requirement in _requirements(values, f"{path}[{group}]"):
+                target_name = canonicalize_name(requirement.name)
+                target = owners.get(target_name)
+                if target is not None and not distribution_optional_edge_allowed(
+                    owner["role"], target["role"]
+                ):
+                    violations.append(
+                        DependencyViolation(
+                            source_name,
+                            target_name,
+                            "forbidden_optional_dependency",
+                            str(requirement),
+                            str(requirement.marker) if requirement.marker else "",
+                            f"{source_name}[{group}]",
+                        )
+                    )
         required_roles = {"developer": {"host", "engine"}, "alias": {"host"}}.get(
             owner["role"], set()
         )

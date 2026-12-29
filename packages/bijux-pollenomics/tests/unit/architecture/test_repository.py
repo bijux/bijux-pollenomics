@@ -126,6 +126,103 @@ def test_workspace_roles_reject_missing_or_ambiguous_markers() -> None:
             ownerships(root, changed.__getitem__)
 
 
+def test_workspace_roles_refuse_forbidden_declared_dependencies() -> None:
+    import pytest
+
+    from bijux_pollenomics.architecture.workspace_metadata import (
+        ownerships,
+        project_members,
+    )
+
+    repository = Path(__file__).resolve().parents[5]
+    root = (repository / "pyproject.toml").read_bytes()
+    projects = {
+        name: (repository / "packages" / name / "pyproject.toml").read_bytes()
+        for name in project_members(root)
+    }
+    ownerships(root, projects.__getitem__)
+    for name, dependency in (
+        ("bijux-pollenomics", "bijux-pollenomics-dev"),
+        ("bijux-pollenomics-lra", "bijux-pollenomics"),
+    ):
+        changed = dict(projects)
+        changed[name] = changed[name].replace(
+            b"dependencies = [",
+            f'dependencies = ["{dependency}",'.encode(),
+            1,
+        )
+        with pytest.raises(ValueError, match="forbidden workspace dependency"):
+            ownerships(root, changed.__getitem__)
+
+
+def test_engine_responsibility_uses_explicit_architecture_metadata() -> None:
+    import pytest
+
+    from bijux_pollenomics.architecture.workspace_metadata import (
+        ownerships,
+        project_members,
+    )
+
+    repository = Path(__file__).resolve().parents[5]
+    root = (repository / "pyproject.toml").read_bytes()
+    projects = {
+        name: (repository / "packages" / name / "pyproject.toml").read_bytes()
+        for name in project_members(root)
+    }
+    engine = "bijux-pollenomics-lra"
+    original = ownerships(root, projects.__getitem__)
+    changed = dict(projects)
+    changed[engine] = changed[engine].replace(
+        b"Governed REVEALS and LOVE numerical engine for Bijux Pollenomics.",
+        b"Other engine description.",
+        1,
+    )
+    assert ownerships(root, changed.__getitem__) == original
+    changed[engine] = changed[engine].replace(
+        b"[tool.bijux_pollenomics.architecture]", b"[tool.unrelated.architecture]"
+    )
+    with pytest.raises(ValueError, match="unexpected workspace ownership metadata"):
+        ownerships(root, changed.__getitem__)
+
+
+def test_workspace_roles_validate_optional_edges() -> None:
+    import pytest
+
+    from bijux_pollenomics.architecture.workspace_metadata import (
+        ownerships,
+        project_members,
+    )
+
+    repository = Path(__file__).resolve().parents[5]
+    root = (repository / "pyproject.toml").read_bytes()
+    projects = {
+        name: (repository / "packages" / name / "pyproject.toml").read_bytes()
+        for name in project_members(root)
+    }
+    # The actual host LRA extra is an admitted optional discovery route.
+    ownerships(root, projects.__getitem__)
+    host = "bijux-pollenomics"
+    alternate = dict(projects)
+    marker = b"[project.optional-dependencies]\n"
+    alternate[host] = alternate[host].replace(
+        marker, marker + b'other = ["bijux-pollenomics[lra]"]\n', 1
+    )
+    ownerships(root, alternate.__getitem__)
+    for name, extra in (
+        ("bijux-pollenomics", 'forbidden = ["bijux-pollenomics-dev"]'),
+        ("bijux-pollenomics-lra", 'forbidden = ["bijux_pollenomics"]'),
+        ("pollenomics", 'forbidden = ["bijux-pollenomics-lra"]'),
+    ):
+        changed = dict(projects)
+        marker = b"[project.optional-dependencies]\n"
+        assert marker in changed[name]
+        changed[name] = changed[name].replace(
+            marker, marker + extra.encode() + b"\n", 1
+        )
+        with pytest.raises(ValueError, match="forbidden optional workspace dependency"):
+            ownerships(root, changed.__getitem__)
+
+
 def test_source_membership_refuses_undeclared_and_symbolic_owners(
     tmp_path: Path,
 ) -> None:
