@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import dataclass
 from decimal import Decimal
 from hashlib import sha256
 from html import escape
@@ -19,6 +20,7 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import (
     read_neotoma_evidence,
 )
 from bijux_pollenomics.core.filesystem import OwnedTreeWriter, read_regular_file
+from bijux_pollenomics.core.filesystem.namespaces import validate_regular_namespace
 
 from ....ci.report_rebuild.artifact_paths import require_absent_artifact_output
 from ...pollen_count_balance.products import csv_bytes
@@ -346,7 +348,7 @@ def _index(
     return ("\n".join(rows) + "\n").encode()
 
 
-def publish(
+def _publish(
     repository: Path,
     output: Path,
     report: dict[str, Any],
@@ -354,7 +356,7 @@ def publish(
     command: list[str],
     *,
     expected_parent: tuple[int, int] | None = None,
-    validate_source: Callable[[], None] | None = None,
+    validate_source: Callable[[], None],
 ) -> dict[str, Any]:
     """Install private peers; formatting is not a source-use permission grant."""
     root = repository.resolve(strict=True)
@@ -423,11 +425,174 @@ def publish(
         for name, raw in peers.items():
             if name != "manifest.json":
                 writer.write_bytes(name, raw)
-        if validate_source is not None:
-            validate_source()
+        validate_source()
         writer.write_bytes("manifest.json", peers["manifest.json"])
         writer.validate_publication_attachment(destination)
     return metadata
+
+
+@dataclass(frozen=True, slots=True)
+class ScenarioInputs:
+    """Pinned source and authority paths for a fresh scenario transaction."""
+
+    raw_root: Path
+    normalized_root: Path
+    register: Path
+    register_sha256: str
+    retained_screen: Path
+    policy: Path
+    capture_receipt: Path
+    trusted_capture_sha256: str
+    public_responses: Path
+    historical_records: Path | None
+    historical_lookup: Path
+    historical_lookup_sha256: str
+    historical_reference: Path | None = None
+    historical_reference_sha256: str | None = None
+
+
+def _capture(inputs: ScenarioInputs) -> dict[str, Any]:
+    return capture_scenarios(
+        inputs.raw_root,
+        inputs.normalized_root,
+        inputs.register,
+        inputs.register_sha256,
+        inputs.retained_screen,
+        policy=inputs.policy,
+        capture_receipt=inputs.capture_receipt,
+        trusted_capture_sha256=inputs.trusted_capture_sha256,
+        public_responses=inputs.public_responses,
+        historical_records=inputs.historical_records,
+        historical_lookup=inputs.historical_lookup,
+        historical_lookup_sha256=inputs.historical_lookup_sha256,
+        historical_reference=inputs.historical_reference,
+        historical_reference_sha256=inputs.historical_reference_sha256,
+    )
+
+
+def _validate(inputs: ScenarioInputs, capture: dict[str, Any]) -> None:
+    verify_capture_inputs(
+        capture,
+        inputs.raw_root,
+        inputs.normalized_root,
+        [
+            (inputs.register, inputs.register_sha256),
+            (inputs.retained_screen, capture["counts"]["retained_screen_sha256"]),
+            (inputs.historical_lookup, inputs.historical_lookup_sha256),
+        ],
+        inputs.historical_reference,
+    )
+
+
+def publish(
+    repository: Path, output: Path, inputs: ScenarioInputs, command: list[str]
+) -> dict[str, Any]:
+    """Reauthorize concrete inputs before writing a private scenario product."""
+    if type(inputs) is not ScenarioInputs:
+        raise TypeError("Concrete scenario inputs are required")
+    root = repository.resolve(strict=True)
+    destination = require_absent_artifact_output(
+        root, output if output.is_absolute() else root / output
+    )
+    parent = destination.parent.stat(follow_symlinks=False)
+    capture = _capture(inputs)
+    report = build_review(capture)
+    _validate(inputs, capture)
+    return _publish(
+        root,
+        destination,
+        report,
+        capture,
+        command,
+        expected_parent=(parent.st_dev, parent.st_ino),
+        validate_source=lambda: _validate(inputs, capture),
+    )
+
+
+def verify(
+    output: Path,
+    trusted_manifest_sha256: str,
+    *,
+    inputs: ScenarioInputs,
+) -> None:
+    """Reauthorize the source, rebuild every peer and reopen the private output.
+
+    A retained permission receipt is not a fresh authorization.
+    """
+    output = output.absolute()
+    if type(inputs) is not ScenarioInputs:
+        raise TypeError("Concrete scenario inputs are required")
+    manifest_bytes = read_regular_file(
+        output / "manifest.json", max_bytes=16 * 1024 * 1024
+    )
+    if sha256(manifest_bytes).hexdigest() != trusted_manifest_sha256:
+        raise ValueError("Chronology scenario manifest differs from its trusted pin")
+    metadata = json.loads(manifest_bytes)
+    product_hashes = metadata.pop("product_sha256")
+    capture = _capture(inputs)
+    _validate(inputs, capture)
+    report = build_review(capture)
+    counts = capture["counts"]
+    expected_source_use = {
+        "purpose": capture["source_use_purpose"],
+        "authority_inventory": capture.get("authority_inventory", {}),
+        "counts": counts["source_use"],
+        "chronology_assessments": {
+            key: value
+            for key, value in capture["age_authority"].items()
+            if key not in {"ages", "model_inventory", "age_field_states"}
+        },
+    }
+    expected = {
+        "schema_version": "swedish-source-chronology-scenarios.v1",
+        "source_snapshot_id": counts["source_snapshot_id"],
+        "source_input_records": counts["source_inputs"],
+        "register_sha256": counts["register_sha256"],
+        "retained_screen_sha256": counts["retained_screen_sha256"],
+        "historical_lookup_sha256": capture["historical_lookup_sha256"],
+        "historical_reference": capture["historical_reference"],
+        "registered_frame": {
+            "counts": counts["counts"],
+            "countries": counts["countries"],
+        },
+        "source_use": expected_source_use,
+        "summary": report["summary"],
+        "scope": report["scope"],
+        "public_release": "not authorized by this private publication",
+    }
+    if any(_json(metadata.get(key)) != _json(value) for key, value in expected.items()):
+        raise ValueError(
+            "Chronology scenario differs from independently authorized source"
+        )
+    peers = build_products(
+        report, metadata, model_inventory=capture["age_authority"]["model_inventory"]
+    )
+    if product_hashes != {name: sha256(raw).hexdigest() for name, raw in peers.items()}:
+        raise ValueError(
+            "Chronology scenario peer manifest differs from authorized source"
+        )
+    validate_regular_namespace(
+        output,
+        {*peers, "manifest.json"},
+        max_files=len(peers) + 1,
+        max_bytes=256 * 1024 * 1024,
+    )
+    for name, raw in peers.items():
+        path = output / name
+        if path.stat(follow_symlinks=False).st_mode & 0o077:
+            raise ValueError("Chronology scenario peer is not private")
+        if read_regular_file(path, max_bytes=128 * 1024 * 1024) != raw:
+            raise ValueError(
+                f"Chronology scenario peer differs from authorized source: {name}"
+            )
+    if (output / "manifest.json").stat(follow_symlinks=False).st_mode & 0o077:
+        raise ValueError("Chronology scenario manifest is not private")
+    _validate(inputs, capture)
+    if (
+        read_regular_file(output / "manifest.json", max_bytes=16 * 1024 * 1024)
+        != manifest_bytes
+    ):
+        raise ValueError("Chronology scenario manifest changed during verification")
 
 
 def verify_capture_inputs(
@@ -491,45 +656,31 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--historical-records", type=Path)
     parser.add_argument("--historical-reference", type=Path)
     parser.add_argument("--historical-reference-sha256")
+    parser.add_argument("--verify-manifest-sha256")
     args = parser.parse_args(argv)
-    root = args.repository.resolve(strict=True)
-    output = require_absent_artifact_output(
-        root, args.output if args.output.is_absolute() else root / args.output
-    )
-    parent = output.parent.stat(follow_symlinks=False)
-    expected_parent = parent.st_dev, parent.st_ino
-    capture = capture_scenarios(
+    inputs = ScenarioInputs(
         args.raw_root,
         args.normalized_root,
         args.register,
         args.register_sha256,
         args.retained_screen,
-        policy=args.policy,
-        capture_receipt=args.capture_receipt,
-        trusted_capture_sha256=args.trusted_capture_sha256,
-        public_responses=args.public_responses,
-        historical_records=args.historical_records,
-        historical_lookup=args.historical_lookup,
-        historical_lookup_sha256=args.historical_lookup_sha256,
-        historical_reference=args.historical_reference,
-        historical_reference_sha256=args.historical_reference_sha256,
+        args.policy,
+        args.capture_receipt,
+        args.trusted_capture_sha256,
+        args.public_responses,
+        args.historical_records,
+        args.historical_lookup,
+        args.historical_lookup_sha256,
+        args.historical_reference,
+        args.historical_reference_sha256,
     )
-    report = build_review(capture)
-
-    def validate_source() -> None:
-        verify_capture_inputs(
-            capture,
-            args.raw_root,
-            args.normalized_root,
-            [
-                (args.register, capture["counts"]["register_sha256"]),
-                (args.retained_screen, capture["counts"]["retained_screen_sha256"]),
-                (args.historical_lookup, capture["historical_lookup_sha256"]),
-            ],
-            args.historical_reference,
+    if args.verify_manifest_sha256 is not None:
+        output = (
+            args.output if args.output.is_absolute() else args.repository / args.output
         )
-
-    validate_source()
+        verify(output, args.verify_manifest_sha256, inputs=inputs)
+        print(json.dumps({"verified_manifest_sha256": args.verify_manifest_sha256}))
+        return 0
     command = [
         "python",
         "-m",
@@ -537,13 +688,10 @@ def main(argv: list[str] | None = None) -> int:
         *(sys.argv[1:] if argv is None else argv),
     ]
     metadata = publish(
-        root,
-        output,
-        report,
-        capture,
+        args.repository,
+        args.output,
+        inputs,
         command,
-        expected_parent=expected_parent,
-        validate_source=validate_source,
     )
     print(
         json.dumps(

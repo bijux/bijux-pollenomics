@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from copy import deepcopy
 from decimal import Decimal
 from hashlib import sha256
 import io
@@ -157,7 +158,7 @@ def test_changed_authority_before_attachment_refuses_publication(
         raise ValueError("authority changed")
 
     with pytest.raises(ValueError, match="authority changed"):
-        publication.publish(
+        publication._publish(
             tmp_path,
             destination,
             report(),
@@ -176,8 +177,13 @@ def test_private_release_checksums_and_permissions(
     (tmp_path / "artifacts").mkdir()
     monkeypatch.setattr(subprocess, "check_output", lambda *a, **k: "d" * 40 + "\n")
     destination = tmp_path / "artifacts" / "chronology-review"
-    manifest = publication.publish(
-        tmp_path, destination, report(), capture(), ["source-command"]
+    manifest = publication._publish(
+        tmp_path,
+        destination,
+        report(),
+        capture(),
+        ["source-command"],
+        validate_source=lambda: None,
     )
     assert destination.stat().st_mode & 0o077 == 0
     assert (destination / "manifest.json").stat().st_mode & 0o077 == 0
@@ -216,12 +222,66 @@ def test_parent_replacement_during_rendering_cannot_receive_private_peers(
 
     monkeypatch.setattr(publication, "build_products", replace_parent)
     with pytest.raises(ValueError, match="parent changed"):
-        publication.publish(
-            tmp_path, parent / "review", report(), capture(), ["source-command"]
+        publication._publish(
+            tmp_path,
+            parent / "review",
+            report(),
+            capture(),
+            ["source-command"],
+            validate_source=lambda: None,
         )
     assert (survivor / "essential").read_text() == "keep"
     assert list(parent.iterdir()) == []
     assert not (survivor / "review").exists()
+
+
+def test_publication_requires_recheck_and_readback_rebuilds_peers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(subprocess, "check_output", lambda *a, **k: "d" * 40 + "\n")
+    monkeypatch.setattr(publication, "build_review", lambda _capture: report())
+    monkeypatch.setattr(publication, "capture_scenarios", lambda *a, **k: capture())
+    calls = []
+    monkeypatch.setattr(
+        publication, "verify_capture_inputs", lambda *a, **k: calls.append(a[0])
+    )
+    inputs = publication.ScenarioInputs(
+        tmp_path,
+        tmp_path,
+        tmp_path,
+        "a" * 64,
+        tmp_path,
+        tmp_path,
+        tmp_path,
+        "b" * 64,
+        tmp_path,
+        None,
+        tmp_path,
+        "c" * 64,
+    )
+    destination = tmp_path / "artifacts" / "review"
+    with pytest.raises(TypeError, match="inputs"):
+        publication.publish(tmp_path, destination, None, ["source-command"])  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="inputs"):
+        publication.publish(
+            tmp_path, destination, lambda: capture(), ["source-command"]
+        )  # type: ignore[arg-type]
+    assert not destination.exists()
+    publication.publish(tmp_path, destination, inputs, ["source-command"])
+    digest = sha256((destination / "manifest.json").read_bytes()).hexdigest()
+    calls.clear()
+    publication.verify(destination, digest, inputs=inputs)
+    assert len(calls) == 2
+    changed = deepcopy(capture())
+    changed["counts"]["source_snapshot_id"] = "other-source"
+    monkeypatch.setattr(publication, "capture_scenarios", lambda *a, **k: changed)
+    with pytest.raises(ValueError, match="independently authorized source"):
+        publication.verify(destination, digest, inputs=inputs)
+    monkeypatch.setattr(publication, "capture_scenarios", lambda *a, **k: capture())
+    (destination / "sign-stability.svg").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="peer differs"):
+        publication.verify(destination, digest, inputs=inputs)
 
 
 def test_source_recheck_preserves_archive_refusal_and_detects_mutation(

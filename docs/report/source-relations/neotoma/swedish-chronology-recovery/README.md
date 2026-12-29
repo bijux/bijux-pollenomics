@@ -183,6 +183,8 @@ python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chron
 ```
 
 The `age-switches.csv`, `endpoint-witnesses.csv`, `sign-stability.svg` and
-manifest are private review products. A matching source or historical witness
-does not establish original acquisition, approve the lookup, or authorize
-public redistribution.
+manifest are private review products. Repeat the command against the same
+output with `--verify-manifest-sha256 "$SCENARIO_MANIFEST_SHA"` to reassess the
+source uses and compare each reopened peer with a fresh reconstruction. A
+matching source or historical witness does not establish original acquisition,
+approve the lookup, or authorize public redistribution.
