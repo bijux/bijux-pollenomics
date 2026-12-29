@@ -7,7 +7,7 @@
   },
   "type": "commonjs",
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "2.44.1",
+    "@openapitools/openapi-generator-cli": "2.45.0",
     "@redocly/cli": "2.99.0"
   },
   "overrides": {
