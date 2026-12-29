@@ -31,6 +31,7 @@ from .chronology import (
     _fallback_chronology_precision_posture,
     normalize_chronology_text,
     normalize_explicit_bp_window,
+    validate_optional_bp_endpoints,
 )
 from .models import AdnaNormalizationRefusal, AdnaProjectSummary
 from .primitives import normalize_coordinate_resolution
@@ -90,6 +91,10 @@ def _build_sample_records(
         project = project_index[row.project_accession]
         chronology_row = chronology_index.get(row.project_accession, {}).get(
             row.stable_sample_id
+        )
+        selected_chronology = chronology_row if chronology_row is not None else row
+        validate_optional_bp_endpoints(
+            selected_chronology.time_start_bp, selected_chronology.time_end_bp
         )
         source_chronology_text = (
             published_wording(

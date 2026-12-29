@@ -233,12 +233,14 @@ def _site_chronology(
     from bijux_pollenomics.adna.workflow.normalization import (
         normalize_chronology_text,
         normalize_explicit_bp_window,
+        validate_optional_bp_endpoints,
     )
 
     if site_row is None:
         return normalize_chronology_text("", dating_basis=dating_basis)
     start_bp = getattr(site_row, "time_start_bp", None)
     end_bp = getattr(site_row, "time_end_bp", None)
+    validate_optional_bp_endpoints(start_bp, end_bp)
     chronology_text = str(getattr(site_row, "chronology_text", "")).strip()
     if start_bp is not None and end_bp is not None:
         return normalize_explicit_bp_window(
