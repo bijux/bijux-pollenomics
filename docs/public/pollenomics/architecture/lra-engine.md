@@ -1063,6 +1063,12 @@ missing values and source locators; the saved numerical product is unchanged.
 The `lra-point-reveals-request.v1` profile retains native point ages, any
 reported age bounds and their status separately; points do not become age
 intervals and reported bounds are not presented as propagated uncertainty.
+For the admitted native Neotoma point profile, each reported younger and older
+bound must enclose its paired point inclusively, with no numerical tolerance;
+the analysis bin remains half-open. Synthetic requests cannot claim reported
+source bounds. A different uncertainty summary requires its own declared
+profile and is not inferred from these fields. This consistency check does not
+authenticate a chronology or assign probability to a window.
 Standalone geography remains refused by the map profile, and rendering neither
 runs the estimator nor establishes scientific acceptance.
 
