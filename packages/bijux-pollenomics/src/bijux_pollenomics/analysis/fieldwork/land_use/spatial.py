@@ -20,13 +20,29 @@ TARGET_COVERAGE_RULE = (
 )
 
 
+def require_target_coordinates(target: Target) -> None:
+    """Refuse invalid target coordinates before assigning any grid disposition."""
+    reason = coordinate_refusal_reason(target.longitude, target.latitude)
+    if reason is not None:
+        raise ValueError(
+            f"LandClim target {target.requested_name!r} has invalid coordinates: {reason}"
+        )
+
+
 def require_unique_grid_windows(
     target: Target, features: Sequence[dict[str, object]]
 ) -> None:
     """Refuse more than one selected modeled cell for a target/window."""
     windows: set[tuple[int, int]] = set()
+    parents: set[str] = set()
     for feature in features:
         properties: Any = feature["properties"]
+        parent = properties.get("parent_grid_record_id")
+        if not isinstance(parent, str) or not parent or parent != parent.strip():
+            raise ValueError(
+                f"LandClim target {target.requested_name!r} has no canonical grid identity"
+            )
+        parents.add(parent)
         window = (int(properties["time_start_bp"]), int(properties["time_end_bp"]))
         if window in windows:
             raise ValueError(
@@ -34,6 +50,10 @@ def require_unique_grid_windows(
                 f"for window {window[0]}–{window[1]} BP"
             )
         windows.add(window)
+    if len(parents) > 1:
+        raise ValueError(
+            f"LandClim target {target.requested_name!r} has ambiguous grid ownership across windows"
+        )
 
 
 def polygon_contains(geometry, *, longitude: float, latitude: float) -> bool:  # type: ignore[no-untyped-def]
@@ -42,8 +62,9 @@ def polygon_contains(geometry, *, longitude: float, latitude: float) -> bool:  #
     A point on an exterior maximum is outside this cell unless an adjacent
     cell owns it. Nonrectangular, holed or malformed polygons are refused.
     """
-    if coordinate_refusal_reason(longitude, latitude) is not None:
-        return False
+    reason = coordinate_refusal_reason(longitude, latitude)
+    if reason is not None:
+        raise ValueError(f"LandClim target has invalid coordinates: {reason}")
     if not isinstance(geometry, Mapping) or geometry.get("type") != "Polygon":
         raise ValueError("LandClim cell requires a rectangle polygon")
     coordinates = geometry.get("coordinates")

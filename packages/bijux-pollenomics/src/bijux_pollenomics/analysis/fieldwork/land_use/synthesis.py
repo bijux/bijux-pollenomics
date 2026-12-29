@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
+from . import spatial
 from .interpretation import context_without_pollen
 from .models import _Target, resolve_target_identities
 from .quality import (
@@ -12,7 +13,6 @@ from .quality import (
     modeled_values,
     unavailable_cereal_explanation,
 )
-from .spatial import TARGET_COVERAGE_RULE, require_unique_grid_windows
 from .targets import bind_named_registry_rows
 from .vegetation import LAND_COVER_RULE, vegetation_proxy_fields
 
@@ -51,12 +51,14 @@ def build_synthesis(
     )
     lake_candidates = tuple(lake_report.assessments)
     targets = resolve_target_identities(synthesis_targets(lake_report), named_registry)
+    for target in targets:
+        spatial.require_target_coordinates(target)
     landclim_by_target = {
         target: target_landclim_features(target, landclim_features)
         for target in targets
     }
     for target, features in landclim_by_target.items():
-        require_unique_grid_windows(target, features)
+        spatial.require_unique_grid_windows(target, features)
     target_rows = [
         target_row(
             target,
@@ -207,7 +209,7 @@ def build_synthesis(
                 "SEAD and aDNA context counts require both spatial proximity within 20 "
                 "km and numeric interval overlap with the published LandClim window."
             ),
-            "target_coverage_rule": TARGET_COVERAGE_RULE,
+            "target_coverage_rule": spatial.TARGET_COVERAGE_RULE,
             "interpretation_rule": (
                 "Cross-proxy alignment is descriptive context. It does not identify a "
                 "cause, migration route, farming event, or viable coring location."

@@ -80,6 +80,40 @@ def test_overlapping_same_window_is_explicitly_refused_in_either_order() -> None
             _synthesis(rows, _target(13.5, 56.5))
 
 
+def test_overlapping_distinct_parents_cannot_alternate_across_windows() -> None:
+    features = [
+        {
+            "geometry": _rect(13, 56),
+            "properties": {
+                "dataset_id": "937075",
+                "parent_grid_record_id": parent,
+                "time_start_bp": start,
+                "time_end_bp": start + 100,
+            },
+        }
+        for parent, start in (("a", 0), ("b", 100))
+    ]
+    for rows in (features, list(reversed(features))):
+        with pytest.raises(ValueError, match="ambiguous grid ownership across windows"):
+            _synthesis(rows, _target(13.5, 56.5))
+
+
+@pytest.mark.parametrize(
+    "longitude,latitude",
+    [(float("nan"), 56.0), (181.0, 56.0), (14.0, 91.0), (True, 56.0)],
+)
+def test_invalid_target_is_refused_even_when_no_grid_matches(
+    longitude: float, latitude: float
+) -> None:
+    target = _target(longitude, latitude)
+    with pytest.raises(ValueError, match="invalid coordinates"):
+        _synthesis([], target)
+    with pytest.raises(ValueError, match="invalid coordinates"):
+        land_use._polygon_contains(
+            _rect(13, 56), longitude=longitude, latitude=latitude
+        )
+
+
 @pytest.mark.parametrize(
     "geometry",
     [
