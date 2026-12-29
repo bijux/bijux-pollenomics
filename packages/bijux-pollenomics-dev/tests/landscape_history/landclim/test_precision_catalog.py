@@ -272,12 +272,12 @@ def test_every_declared_class_has_source_qualified_units_and_components() -> Non
         for row in result["additional_candidates"]
         if row["result_class"] is not None
     ]
-    assert len(declared) == 26
+    assert len(declared) == 27
     assert result["coverage"]["declared_numerical_result_classes"] == len(declared)
     assert (
         result["coverage"]["indexed_numerical_result_classes"]
         == len(result["indexed_results"])
-        == 16
+        == 17
     )
     for row in declared:
         assert row["units"]
@@ -298,6 +298,18 @@ def test_every_declared_class_has_source_qualified_units_and_components() -> Non
     assert "literal native measurement units" in observed["units"]
     assert "no terrestrial percentage" in observed["numerical_approximation"]
     assert "exact finite possibilities" in observed["numerical_approximation"]
+    open_land = next(
+        row
+        for row in result["indexed_results"]
+        if row["entrypoint"]
+        == "reports/science/swedish-landscape-history/open-land-definitions/README.md"
+    )
+    assert "percentage cover" in open_land["units"]
+    assert "percentage-point changes" in open_land["units"]
+    assert "rounded" in open_land["rounding"]
+    assert "no total error bound" in open_land["numerical_approximation"]
+    assert "uncertainty are unavailable" in open_land["scientific_uncertainty"]
+    assert open_land["total_scientific_error_interval"] is None
 
 
 def test_cross_source_comparison_retains_distinct_units_and_refusal() -> None:
@@ -358,4 +370,4 @@ def test_reporting_observability_is_evidence_with_an_open_prerequisite() -> None
     ]
     assert len(matches) == 1 and matches[0]["result_class"] is None
     assert "prerequisite" in matches[0]["evidence_scope"]
-    assert result["coverage"]["declared_numerical_result_classes"] == 26
+    assert result["coverage"]["declared_numerical_result_classes"] == 27
