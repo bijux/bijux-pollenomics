@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2462](https://github.com/bijux/bijux-pollenomics/pull/2462) — Enforce distribution dependency roles
+
+- Enforce required and optional workspace dependency directions and declare the engine role for [#1922](https://github.com/bijux/bijux-pollenomics/issues/1922).
+- Audit all four distributions and align the developer package’s engine compatibility bounds.
+
 ### [#2460](https://github.com/bijux/bijux-pollenomics/pull/2460) — Wait for the formal audit receipt
 
 - Require the completed audit before formal consumers use its same-run receipt, addressing the artifact wait race in [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485).
