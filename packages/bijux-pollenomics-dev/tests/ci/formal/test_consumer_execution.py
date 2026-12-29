@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from pathlib import Path
 import signal
@@ -167,6 +169,50 @@ def test_distributed_worker_refuses_missing_audit_before_collection(
     )
     with pytest.raises(ValueError, match="audit receipt missing"):
         subject.run_distributed_consumer(tmp_path, shard=0, count=6)
+
+
+@pytest.mark.parametrize("status,digest", [("passed", "0" * 64), ("running", None)])
+def test_copied_invalid_audit_is_refused_by_distributed_consumer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: str, digest: str | None
+) -> None:
+    action = yaml.load(
+        (
+            gate.ROOT / ".github/actions/formal-consumer-environment/action.yml"
+        ).read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    binding = next(
+        step["run"]
+        for step in action["runs"]["steps"]
+        if step.get("name") == "Bind the completed audit to the restored proof"
+    )
+    proof = tmp_path / "artifacts/lra-input-proof"
+    audit = tmp_path / "artifacts/formal-audit-download"
+    proof.mkdir(parents=True)
+    audit.mkdir(parents=True)
+    build = b"verified-build-fixture"
+    (proof / ".formal-gate-build.json").write_bytes(build)
+    (audit / "build.json").write_bytes(build)
+    (audit / "audit.json").write_text(
+        json.dumps(
+            {
+                "status": status,
+                "build_receipt": digest or hashlib.sha256(build).hexdigest(),
+            }
+        )
+    )
+    subprocess.run(["bash", "-c", binding], cwd=tmp_path, check=True)
+    monkeypatch.setattr(subject, "_require_nonreaping_wait", lambda: None)
+    monkeypatch.setattr(subject, "_checkout_head", lambda: HEAD)
+    # Isolate receipt admission from the separate full Lean build verification.
+    monkeypatch.setattr(gate, "validate_build_receipt", lambda *_args: None)
+    monkeypatch.setattr(
+        gate,
+        "prepare_consumer_environment",
+        lambda *_args, **_kwargs: pytest.fail("consumer started"),
+    )
+    with pytest.raises(ValueError, match="audit receipt does not match"):
+        subject.run_distributed_consumer(proof, shard=0, count=6)
 
 
 def test_sharded_environment_has_separate_owned_python_and_cache(

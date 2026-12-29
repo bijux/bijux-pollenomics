@@ -25,19 +25,13 @@ runs:
     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
       with:
         enable-cache: false
-    - name: Wait for the independently completed audit
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      with:
+        name: formal-audit
+        path: artifacts/formal-audit-download
+    - name: Bind the completed audit to the restored proof
       shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
-        deadline=$((SECONDS + 180))
-        until timeout 20s gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name formal-audit --dir artifacts/formal-audit-download > artifacts/formal-audit-download.log 2>&1; do
-          if (( SECONDS >= deadline )); then
-            cat artifacts/formal-audit-download.log
-            exit 1
-          fi
-          sleep 5
-        done
         cmp artifacts/formal-audit-download/build.json artifacts/lra-input-proof/.formal-gate-build.json
         cp artifacts/formal-audit-download/audit.json artifacts/lra-input-proof/.formal-gate-audits.json
