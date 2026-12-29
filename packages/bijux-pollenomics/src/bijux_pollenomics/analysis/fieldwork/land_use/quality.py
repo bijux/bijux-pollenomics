@@ -40,7 +40,8 @@ def validate_landclim_source_rows(features: Sequence[Mapping[str, Any]]) -> None
         if properties.get("dataset_id") != PANGAEA_DATASET_ID:
             record_id = properties.get("record_id")
             if properties.get("source_url") == PANGAEA_DATASET_DOI or (
-                isinstance(record_id, str) and record_id.startswith("937075:")
+                isinstance(record_id, str)
+                and record_id.strip().startswith(f"{PANGAEA_DATASET_ID}:")
             ):
                 raise ValueError("LandClim source and dataset identities differ")
             continue
