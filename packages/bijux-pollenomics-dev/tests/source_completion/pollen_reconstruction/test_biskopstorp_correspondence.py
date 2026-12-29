@@ -10,10 +10,10 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
-from bijux_pollenomics_dev.source_completion.swedish_site_identity import sheet_rows
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
     biskopstorp_correspondence as review,
 )
+from bijux_pollenomics_dev.source_completion.swedish_site_identity import sheet_rows
 
 ROOT = Path(__file__).resolve().parents[5]
 

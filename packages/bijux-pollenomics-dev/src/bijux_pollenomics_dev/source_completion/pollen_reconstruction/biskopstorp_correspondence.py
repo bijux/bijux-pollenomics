@@ -123,16 +123,16 @@ def inspect(repository: Path) -> dict[str, Any]:
         "radius_transfer": "refused",
         "geometry_time_validity": "not_established",
         "fit_eligibility": "not_established",
-        "interpretation": "The retained positional tie remains; source correspondence does not authenticate a physical core or a receiver geometry.",
+        "interpretation": "The retained positional tie remains. Source correspondence does not authenticate a physical core or a receiver geometry.",
         "authorities": [
             "https://doi.org/10.21233/62WY-KA37",
             "https://doi.org/10.1594/PANGAEA.937075",
             "https://doi.org/10.1111/j.1365-2699.2007.01813.x",
             "https://www.lansstyrelsen.se/download/18.68fbc90d193243b379e49593/1732529200683/2002%3A27%20-%20Bokskogens%20historia%20och%20dynamik%20i%20Biskopstorp%20och%20D%C3%B6mestorp%20%E2%80%93%20resultat%20fr%C3%A5n%20makrofossilstudier.pdf",
         ],
-        "landclim_attribution": "Fyfe et al. (2021), LandClim II metadata, PANGAEA, doi:10.1594/PANGAEA.937075; the metadata license does not authorize restricted pollen series.",
-        "source_custody": "Digests identify retained bytes; they do not independently authenticate the original acquisition.",
-        "authority_scope": "The study describes distinct hollows. The county report distinguishes a macrofossil core from the pollen core at Trälhultet; these do not establish receiver geometry.",
+        "landclim_attribution": "Fyfe et al. (2021), LandClim II metadata, PANGAEA, doi:10.1594/PANGAEA.937075. The metadata license does not authorize restricted pollen series.",
+        "source_custody": "Digests identify retained bytes. They do not independently authenticate the original acquisition.",
+        "authority_scope": "The study describes distinct hollows. The county report distinguishes a macrofossil core from the pollen core at Trälhultet. These do not establish receiver geometry.",
     }
 
 
@@ -184,6 +184,7 @@ def read_review(repository: Path, output: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Write the private source correspondence from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
