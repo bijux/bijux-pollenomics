@@ -80,6 +80,7 @@ def _build(features: list[dict[str, object]]) -> dict[str, object]:
             "unresolved_site_group_count": 0,
             "refused_temporal_group_count": 0,
             "contextual_temporal_group_count": 0,
+            "refused_source_group_count": 0,
         },
         overlapping_human_context=lambda **kwargs: {
             "sample_count": 2,

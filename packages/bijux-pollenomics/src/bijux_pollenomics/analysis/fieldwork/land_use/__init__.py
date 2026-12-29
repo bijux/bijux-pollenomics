@@ -12,7 +12,6 @@ from ....core.temporal_semantics import (
 from .context import (
     overlapping_animal_context,
     overlapping_human_context,
-    qualified_geojson_context,
 )
 from .inputs import load_features, target_landclim_features
 from .interpretation import cross_proxy_posture, number
@@ -26,6 +25,7 @@ from .models import (
     _Target as _Target,
 )
 from .outputs import render_markdown, write_csv, write_json
+from .sead_context import qualified_geojson_context
 from .spatial import polygon_contains, within_radius
 from .synthesis import build_synthesis
 from .targets import named_registry_details, synthesis_targets, target_row

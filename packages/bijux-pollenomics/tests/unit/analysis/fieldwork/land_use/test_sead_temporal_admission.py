@@ -21,6 +21,8 @@ def _point(*, site: str | None = SITE) -> dict[str, object]:
         "type": "Feature",
         "geometry": {"type": "Point", "coordinates": [14.5, 56.5]},
         "properties": {
+            "source": "SEAD",
+            "layer_key": "sead-temporal-evidence",
             "site_uuid": site,
             "time_start_bp": 70,
             "time_end_bp": 70,
@@ -57,7 +59,18 @@ def test_real_synthesis_keeps_refused_and_unknown_site_groups_auditable(
     no_semantics = _point()
     no_semantics["properties"]["record_id"] = "unknown-record"
     del no_semantics["properties"]["temporal_semantics"]
-    features = [good, same_site, unknown_site, refused, conflict, no_semantics]
+    wrong_source = _point()
+    wrong_source["properties"]["source"] = "other"
+    wrong_source["properties"]["record_id"] = "wrong-source"
+    features = [
+        good,
+        same_site,
+        unknown_site,
+        refused,
+        conflict,
+        no_semantics,
+        wrong_source,
+    ]
     original = deepcopy(features)
     payload, rendered = _synthesis(grid, _target(14.5, 56.5), sead_features=features)
     row = payload["rows"][0]
@@ -66,11 +79,13 @@ def test_real_synthesis_keeps_refused_and_unknown_site_groups_auditable(
     assert row["sead_unresolved_site_group_count_20km"] == 1
     assert row["sead_refused_temporal_group_count_20km"] == 2
     assert row["sead_contextual_temporal_group_count_20km"] == 1
-    exclusions = payload["sead_temporal_exclusions"]
+    assert row["sead_refused_source_group_count_20km"] == 1
+    exclusions = payload["sead_excluded_groups"]
     assert [(item["record_id"], item["status"]) for item in exclusions] == [
         ("refused-record", "refused"),
         ("conflict-record", "refused"),
         ("unknown-record", "contextual"),
+        ("wrong-source", "source_identity_refused"),
     ]
     assert exclusions[0]["reason"] == "conflicting_temporal_bounds"
     assert "not independently verified physical localities" in rendered
@@ -81,3 +96,22 @@ def test_real_synthesis_keeps_refused_and_unknown_site_groups_auditable(
     assert saved["sead_refused_temporal_group_count_20km"] == "2"
     assert saved["sead_unresolved_site_group_count_20km"] == "1"
     assert features == original
+
+
+def test_real_synthesis_includes_both_window_boundaries_only() -> None:
+    grid = [
+        row
+        for row in _retained()
+        if row["properties"].get("record_id") == "937075:830:0-100-bp"
+    ]
+    points = []
+    for year in (0, 100, 101):
+        point = _point()
+        properties = point["properties"]
+        properties["time_start_bp"] = properties["time_end_bp"] = year
+        semantics = properties["temporal_semantics"]
+        semantics["time_start_bp"] = semantics["time_end_bp"] = year
+        points.append(point)
+    payload, _ = _synthesis(grid, _target(14.5, 56.5), sead_features=points)
+    assert payload["rows"][0]["sead_temporal_record_count_20km"] == 2
+    assert payload["rows"][0]["sead_site_count_20km"] == 1

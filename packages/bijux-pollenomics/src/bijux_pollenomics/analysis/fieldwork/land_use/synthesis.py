@@ -4,7 +4,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from . import context, spatial
+from . import sead_context as sead_qualification
+from . import spatial
 from .interpretation import context_without_pollen
 from .models import _Target, resolve_target_identities
 from .quality import (
@@ -161,7 +162,7 @@ def build_synthesis(
                     "cereal_interpretation_posture": cereal_posture,
                     "sead_temporal_record_count_20km": sead_context["record_count"],
                     "sead_site_count_20km": sead_context["locality_count"],
-                    **context.sead_accounting_fields(sead_context),
+                    **sead_qualification.sead_accounting_fields(sead_context),
                     "human_adna_locality_count_20km": human_context["locality_count"],
                     "human_adna_sample_count_20km": human_context["sample_count"],
                     "animal_adna_locality_count_20km": animal_context["locality_count"],
@@ -177,6 +178,7 @@ def build_synthesis(
             -int(row["time_start_bp"]),
         )
     )
+    sead_exclusions = sead_qualification.sead_excluded_groups(sead_features)
     return {
         "schema_version": "sweden-land-use-synthesis.v2",
         "country": "Sweden",
@@ -205,7 +207,7 @@ def build_synthesis(
                 "vegetation values, not pollen percentages. They are not observed "
                 "crop acreage or proof of cultivation at the target."
             ),
-            "temporal_join_rule": context.TEMPORAL_JOIN_RULE,
+            "temporal_join_rule": sead_qualification.TEMPORAL_JOIN_RULE,
             "target_coverage_rule": spatial.TARGET_COVERAGE_RULE,
             "interpretation_rule": (
                 "Cross-proxy alignment is descriptive context. It does not identify a "
@@ -213,6 +215,6 @@ def build_synthesis(
             ),
         },
         "target_decisions": target_rows,
-        "sead_temporal_exclusions": context.sead_temporal_exclusions(sead_features),
+        "sead_excluded_groups": sead_exclusions,
         "rows": rows,
     }
