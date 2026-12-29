@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2441](https://github.com/bijux/bijux-pollenomics/pull/2441) — Verify static Atlas node count contracts
+
+- Verify Boolean, negative, zero and positive node counts through the static Atlas inventory reader for [#2334](https://github.com/bijux/bijux-pollenomics/issues/2334).
+- Exercise legacy and complete chronology splits and verify node counts from a synthetic Atlas emitted by the maintained writer.
+
 ### [#2440](https://github.com/bijux/bijux-pollenomics/pull/2440) — Complete workspace full-test dispatch
 
 - Complete the root full-test dispatch for all workspace packages under [#2296](https://github.com/bijux/bijux-pollenomics/issues/2296).
