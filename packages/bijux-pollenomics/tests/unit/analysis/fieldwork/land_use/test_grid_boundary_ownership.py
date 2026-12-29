@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from bijux_pollenomics.analysis.fieldwork import land_use
+from bijux_pollenomics.analysis.fieldwork.land_use import spatial
 from bijux_pollenomics.analysis.fieldwork.land_use.models import _Target
 from bijux_pollenomics.analysis.fieldwork.land_use.synthesis import build_synthesis
 from tests.support.repository import REPOSITORY_ROOT
@@ -77,7 +78,7 @@ def test_overlapping_same_window_is_explicitly_refused_in_either_order() -> None
     ]
     for rows in (features, list(reversed(features))):
         with pytest.raises(ValueError, match="ambiguous grid ownership"):
-            _synthesis(rows, _target(13.5, 56.5))
+            spatial.require_unique_grid_windows(_target(13.5, 56.5), rows)
 
 
 def test_overlapping_distinct_parents_cannot_alternate_across_windows() -> None:
@@ -95,7 +96,38 @@ def test_overlapping_distinct_parents_cannot_alternate_across_windows() -> None:
     ]
     for rows in (features, list(reversed(features))):
         with pytest.raises(ValueError, match="ambiguous grid ownership across windows"):
-            _synthesis(rows, _target(13.5, 56.5))
+            spatial.require_unique_grid_windows(_target(13.5, 56.5), rows)
+
+
+@pytest.mark.parametrize("different_windows", [False, True])
+def test_synthesis_refuses_ambiguous_selected_rows_after_source_admission(
+    monkeypatch: pytest.MonkeyPatch, different_windows: bool
+) -> None:
+    source = [
+        row
+        for row in _retained()
+        if row["properties"].get("record_id") == "937075:830:0-100-bp"
+    ]
+    assert len(source) == 1
+    selected = [
+        {
+            "properties": {
+                "parent_grid_record_id": parent,
+                "time_start_bp": start,
+                "time_end_bp": end,
+            }
+        }
+        for parent, start, end in (
+            ("a", 0, 100),
+            ("b", 100, 350) if different_windows else ("b", 0, 100),
+        )
+    ]
+    for rows in (selected, list(reversed(selected))):
+        monkeypatch.setattr(
+            land_use, "_target_landclim_features", lambda *_, rows=rows: rows
+        )
+        with pytest.raises(ValueError, match="ambiguous grid ownership"):
+            _synthesis(source, _target(14.5, 56.5))
 
 
 @pytest.mark.parametrize(
@@ -166,21 +198,20 @@ def test_retained_937075_edge_is_invariant_under_source_order() -> None:
 
 
 def _synthesis(
-    features: list[dict[str, object]], target: _Target
+    features: list[dict[str, object]], target: _Target, *, sead_features=()
 ) -> tuple[dict[str, object], str]:
     payload = build_synthesis(
         context_root=Path("/unused"),
         lake_report=SimpleNamespace(assessments=()),
         human_localities=(),
         animal_localities=(),
-        load_features=lambda path: features if "landclim" in str(path) else [],
+        load_features=lambda path: (
+            features if "landclim" in str(path) else sead_features
+        ),
         synthesis_targets=lambda report: (target,),
         target_landclim_features=land_use._target_landclim_features,
         target_row=land_use._target_row,
-        overlapping_geojson_context=lambda **kwargs: {
-            "record_count": 0,
-            "locality_count": 0,
-        },
+        overlapping_geojson_context=land_use._overlapping_geojson_context,
         overlapping_human_context=lambda **kwargs: {
             "sample_count": 0,
             "locality_count": 0,

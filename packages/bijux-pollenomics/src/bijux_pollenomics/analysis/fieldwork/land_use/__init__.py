@@ -11,7 +11,6 @@ from ....core.temporal_semantics import (
 )
 from .context import (
     overlapping_animal_context,
-    overlapping_geojson_context,
     overlapping_human_context,
 )
 from .inputs import load_features, target_landclim_features
@@ -26,6 +25,7 @@ from .models import (
     _Target as _Target,
 )
 from .outputs import render_markdown, write_csv, write_json
+from .sead_context import qualified_geojson_context
 from .spatial import polygon_contains, within_radius
 from .synthesis import build_synthesis
 from .targets import named_registry_details, synthesis_targets, target_row
@@ -132,7 +132,7 @@ def _polygon_contains(geometry, *, longitude: float, latitude: float) -> bool:  
 def _overlapping_geojson_context(  # type: ignore[no-untyped-def]
     *, target: _Target, features, time_start_bp: int, time_end_bp: int
 ) -> dict[str, int]:
-    return overlapping_geojson_context(
+    return qualified_geojson_context(
         target=target,
         features=features,
         time_start_bp=time_start_bp,

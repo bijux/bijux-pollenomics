@@ -474,6 +474,8 @@ def _validated_interval(
 
 
 def _optional_int(value: object) -> int | None:
-    if isinstance(value, int):
+    if value is None:
+        return None
+    if type(value) is int:
         return value
-    return None
+    raise ValueError("Context source BP year must be an integer or unavailable")
