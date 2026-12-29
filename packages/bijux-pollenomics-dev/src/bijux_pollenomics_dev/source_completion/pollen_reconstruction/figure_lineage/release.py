@@ -72,7 +72,7 @@ def _view(records: list[Record], index: dict[str, Any]) -> str:
             *nav,
             "</ul></nav>",
             "<h2>Selected native source relations</h2>",
-            "<p>These links cover only the listed private records. Missing keys and unresolved records do not establish absence of dependence.</p>",
+            "<p>These links cover the listed private records. Unmatched source keys and records without native identities have unresolved dependencies.</p>",
             "<ul>",
             *sources,
             "</ul>",

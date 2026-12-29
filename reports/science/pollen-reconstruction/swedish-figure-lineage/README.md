@@ -9,14 +9,13 @@ have no numeric mark.
 The private `reverse-index.json` connects recorded native dataset identities
 and their source versions to selected result and mark IDs, including refusal
 reasons. Local-comparison entries retain the source-use scopes already checked
-by that producer. An unmatched identity is unresolved, not evidence that no
-result depends on it. Published-grid records retain unresolved native pollen
-contributors. The index does not enumerate every release or withdraw an
-existing public route. The local comparison lists experiment-level input
-dependencies, not exact per-mark grain membership. The programmatic `lookup`
-reauthorizes and verifies the bundle before returning matching source records.
-Version 1 bundles remain auditable with their matching source revision and
-reader; version 2 uses a new bundle rather than changing an old one.
+by that producer. Unmatched source keys have unresolved dependencies.
+Published-grid records retain unresolved native pollen contributors. Public
+withdrawal requires a separate inventory of offered downloads. Local input
+relations apply at experiment scope. Exact grain membership requires
+contributor evidence. The programmatic `lookup` reauthorizes and verifies the
+bundle before returning matching source records. Version 1 uses its matching
+code and reader. Version 2 writes a separate bundle.
 
 | Result | Verified lineage | Limit |
 | --- | --- | --- |
