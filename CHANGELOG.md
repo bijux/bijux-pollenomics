@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2449](https://github.com/bijux/bijux-pollenomics/pull/2449) — Qualify the southern Swedish benchmark comparison
+
+- Reopen the retained Bökesjön comparison and qualify the candidate site link for [#2331](https://github.com/bijux/bijux-pollenomics/issues/2331).
+- Record why the retained regional result and the published local estimates cannot support a direct numerical comparison.
+
 ### [#2448](https://github.com/bijux/bijux-pollenomics/pull/2448) — Expose saved LRA report verification in the CLI
 
 - Expose optional typed regional-parameter and native-source verification for [#2388](https://github.com/bijux/bijux-pollenomics/issues/2388).
