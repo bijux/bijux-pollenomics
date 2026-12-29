@@ -2,11 +2,44 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+from fractions import Fraction
+
 import numpy as np
+import pandas as pd
 import pytest
 
 from bijux_pollenomics_lra.api import ValidationError, forward_deposition
 from bijux_pollenomics_lra.reconstruction.optimized import love_pollen
+
+
+def test_forward_refuses_positive_cover_lost_before_conversion() -> None:
+    tiny = Fraction(1, 2**1080)
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        forward_deposition(
+            [tiny, 1 - tiny], [0.0, 0.0], [[1.0, 1.0]], [1.0], [2.0**1000, 2.0**-80]
+        )
+
+
+@pytest.mark.parametrize(
+    "cover",
+    [
+        [Decimal("1e-400"), Decimal(1)],
+        pd.Index([Fraction(1, 2**1080), Fraction(1)], dtype=object),
+        pd.Series([Fraction(1, 2**1080), Fraction(1)], dtype=object),
+    ],
+)
+def test_forward_checks_supported_source_containers(cover: object) -> None:
+    with pytest.raises(ValidationError, match="rounded to zero"):
+        forward_deposition(cover, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
+
+
+def test_forward_accepts_representable_neighbor_and_genuine_zero() -> None:
+    for tiny in (Fraction(1, 2**1074), Fraction(0)):
+        result = forward_deposition(
+            [tiny, 1 - tiny], [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0]
+        )
+        assert result.pollen_fraction[0] == float(tiny)
 
 
 @pytest.mark.parametrize("consumer", ["forward", "love"])

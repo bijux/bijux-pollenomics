@@ -5,14 +5,24 @@ from __future__ import annotations
 from fractions import Fraction
 
 import numpy as np
+import pandas as pd
 
 from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.results import ForwardResult
-from bijux_pollenomics_lra.models.validation import matrix, vector
+from bijux_pollenomics_lra.models.validation import (
+    _refuse_lost_pollen_support,
+    matrix,
+    vector,
+)
 
 
 def _refuse_inexact_subnormal_products(
-    first: np.ndarray, second: np.ndarray, product: np.ndarray, active: np.ndarray
+    first: np.ndarray,
+    second: np.ndarray,
+    product: np.ndarray,
+    active: np.ndarray,
+    *,
+    label: str = "Forward deposition",
 ) -> None:
     """Refuse lost precision only where a nonzero product is used downstream."""
     first, second, active = np.broadcast_arrays(first, second, active)
@@ -24,7 +34,7 @@ def _refuse_inexact_subnormal_products(
             float(second[index])
         )
         if exact != Fraction.from_float(float(product[index])):
-            raise ValidationError("Forward deposition has inexact underflow")
+            raise ValidationError(f"{label} has inexact underflow")
 
 
 def _refuse_lost_quotient_support(
@@ -130,6 +140,12 @@ def forward_deposition(
     The host retains the taxon order, time support and source identities.
     """
     cover = vector(local_cover, "local_cover", nonnegative=True)
+    inspectable = (
+        list(local_cover)
+        if type(local_cover) in (pd.Index, pd.arrays.NumpyExtensionArray)
+        else local_cover
+    )
+    _refuse_lost_pollen_support(inspectable, "local_cover")
     regional = vector(regional_deposition, "regional_deposition", nonnegative=True)
     productivity = vector(ppe, "ppe", positive=True)
     kernels = matrix(local_k, "local_k", nonnegative=True)
