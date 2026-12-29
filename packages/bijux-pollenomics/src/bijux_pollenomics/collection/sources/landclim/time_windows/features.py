@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+import re
+
+
+def temporal_grid_record_id(dataset_id: str, cell_id: str, time_window: str) -> str:
+    """Bind a temporal-grid record to its source dataset, cell and window."""
+    window_key = re.sub(r"[^a-z0-9]+", "-", time_window.casefold()).strip("-")
+    return f"{dataset_id}:{cell_id}:{window_key}"
+
 
 def _temporal_grid_feature(
     *,
@@ -22,7 +30,6 @@ def _temporal_grid_feature(
         build_temporal_semantics,
         mean_bp_year_from_interval,
         parse_bp_window_label,
-        re,
     )
 
     interval = parse_bp_window_label(time_window)
@@ -46,7 +53,6 @@ def _temporal_grid_feature(
         original_labels=(time_window,),
         normalized_labels=(time_window,),
     ).as_dict()
-    window_key = re.sub(r"[^a-z0-9]+", "-", time_window.casefold()).strip("-")
     return {
         "type": "Feature",
         "geometry": geometry,
@@ -56,7 +62,7 @@ def _temporal_grid_feature(
             "layer_label": "LandClim REVEALS time-window grids",
             "category": "Vegetation reconstruction time window",
             "country": country,
-            "record_id": f"{dataset_id}:{cell_id}:{window_key}",
+            "record_id": temporal_grid_record_id(dataset_id, cell_id, time_window),
             "parent_grid_record_id": cell_id,
             "name": f"{cell_label} · {time_window}",
             "geometry_type": "Polygon",

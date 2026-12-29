@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import csv
 import hashlib
+from io import TextIOWrapper
 import json
 from typing import Any, cast
+from zipfile import ZipFile
 
 import pytest
 
@@ -107,6 +110,115 @@ def _complete_layer() -> dict[str, object]:
         "key": "landclim-reveals-temporal-grid",
         "geojson": {"type": "FeatureCollection", "features": features},
     }
+
+
+def test_retained_cells_refuse_reassigned_geometry_and_transposed_windows() -> None:
+    source = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    collection = json.loads(source.read_text(encoding="utf-8"))
+    layer = {"key": "landclim-reveals-temporal-grid", "geojson": collection}
+    assert build_modeled_context_manifest([layer])["feature_count"] == 1875
+    parents = {
+        parent: [
+            row
+            for row in collection["features"]
+            if row["properties"].get("dataset_id") == "937075"
+            and row["properties"].get("parent_grid_record_id") == parent
+        ]
+        for parent in ("1021", "1022")
+    }
+    assert all(len(rows) == 25 for rows in parents.values())
+    duplicate = deepcopy(collection)
+    for row in duplicate["features"]:
+        if (
+            row["properties"].get("dataset_id") == "937075"
+            and row["properties"].get("parent_grid_record_id") == "1022"
+        ):
+            row["geometry"] = deepcopy(parents["1021"][0]["geometry"])
+    with pytest.raises(ModeledContextContractError, match="geometry"):
+        build_modeled_context_manifest([{"key": layer["key"], "geojson": duplicate}])
+    swapped = deepcopy(collection)
+    selected = [
+        row
+        for row in swapped["features"]
+        if row["properties"].get("dataset_id") == "937075"
+        and row["properties"].get("parent_grid_record_id") == "1021"
+    ]
+    selected[0]["properties"]["record_id"], selected[1]["properties"]["record_id"] = (
+        selected[1]["properties"]["record_id"],
+        selected[0]["properties"]["record_id"],
+    )
+    with pytest.raises(ModeledContextContractError, match="identity"):
+        build_modeled_context_manifest([{"key": layer["key"], "geojson": swapped}])
+
+
+def test_rectangle_identity_is_independent_of_ring_start_and_winding() -> None:
+    ring = [[5.0, 60.0], [6.0, 60.0], [6.0, 61.0], [5.0, 61.0], [5.0, 60.0]]
+    rotated = ring[2:4] + ring[:2] + [ring[2]]
+    reversed_ring = list(reversed(ring))
+    original = _geometry_identity(
+        {"type": "Polygon", "coordinates": [ring]}, record_id="a"
+    )
+    assert (
+        _geometry_identity({"type": "Polygon", "coordinates": [rotated]}, record_id="a")
+        == original
+    )
+    assert (
+        _geometry_identity(
+            {"type": "Polygon", "coordinates": [reversed_ring]}, record_id="a"
+        )
+        == original
+    )
+
+
+def test_retained_grid_centers_bind_parent_geometry_when_authority_supplied() -> None:
+    archive = REPOSITORY_ROOT / "data/landclim/raw/landclim_ii_reveals_results.zip"
+    member = "LANDCLIMII.RV.means.JUN2021/TW1.RV.estimates.jun21.csv"
+    with ZipFile(archive) as source, source.open(member) as binary:
+        rows = list(csv.DictReader(TextIOWrapper(binary, encoding="utf-8-sig")))
+    available = [
+        row for row in rows if row["lonDD"] != "#N/A" and row["latDD"] != "#N/A"
+    ]
+    centers = {
+        row["LCGRID_ID"]: (float(row["lonDD"]), float(row["latDD"]))
+        for row in available
+    }
+    assert len(centers) == len(available)
+    path = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    collection = json.loads(path.read_text(encoding="utf-8"))
+    layer = {"key": "landclim-reveals-temporal-grid", "geojson": collection}
+    assert (
+        build_modeled_context_manifest([layer], source_grid_centers=centers)[
+            "feature_count"
+        ]
+        == 1875
+    )
+    selected = {
+        parent: next(
+            row["geometry"]
+            for row in collection["features"]
+            if row["properties"].get("dataset_id") == "937075"
+            and row["properties"].get("parent_grid_record_id") == parent
+        )
+        for parent in ("1021", "1022")
+    }
+    changed = deepcopy(collection)
+    for row in changed["features"]:
+        if row["properties"].get("dataset_id") == "937075":
+            parent = row["properties"].get("parent_grid_record_id")
+            if parent in selected:
+                row["geometry"] = deepcopy(
+                    selected["1022" if parent == "1021" else "1021"]
+                )
+    with pytest.raises(ModeledContextContractError, match="source center"):
+        build_modeled_context_manifest(
+            [{"key": layer["key"], "geojson": changed}], source_grid_centers=centers
+        )
 
 
 def test_complete_inventory_builds_exact_oldest_to_present_contract() -> None:
@@ -297,7 +409,7 @@ def test_duplicate_parent_cannot_replace_a_missing_parent_in_one_window() -> Non
 
     with pytest.raises(
         ModeledContextContractError,
-        match="parent-grid/window topology is incomplete or duplicated",
+        match="disagrees with its parent grid identity",
     ):
         build_modeled_context_manifest([layer])
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 
+from ...collection.sources.landclim.grid import grid_geometry_from_center
 from .contracts import (
     GITHUMBI_CITATION,
     GITHUMBI_METHOD_DOI,
@@ -24,6 +25,7 @@ from .metric_families import EXACT_TAXON_KEYS, METRIC_FAMILIES, PANGAEA_METRIC_K
 from .validation import (
     ModeledContextContractError,
     ValidatedModelRow,
+    _geometry_identity,
     expected_quality_inventory,
     model_features,
     validate_model_row,
@@ -59,7 +61,10 @@ def _palette_contract() -> list[dict[str, object]]:
 
 
 def _validate_parent_topology(
-    rows: Sequence[ValidatedModelRow], *, expected_windows: Mapping[str, object]
+    rows: Sequence[ValidatedModelRow],
+    *,
+    expected_windows: Mapping[str, object],
+    source_grid_centers: Mapping[str, tuple[float, float]] | None = None,
 ) -> None:
     expected_parent_count = sum(PANGAEA_COUNTRY_CELL_COUNTS.values())
     parent_window_counts = Counter(
@@ -89,6 +94,31 @@ def _validate_parent_topology(
         raise ModeledContextContractError(
             "PANGAEA 937075 parent-grid geometry drifts across windows"
         )
+    unique_geometries = {
+        next(iter(geometries)) for geometries in parent_geometries.values()
+    }
+    if len(unique_geometries) != len(parents):
+        raise ModeledContextContractError(
+            "PANGAEA 937075 distinct parent grids share a geometry"
+        )
+    if source_grid_centers is not None:
+        for parent in parents:
+            center = source_grid_centers.get(parent)
+            if center is None:
+                raise ModeledContextContractError(
+                    "PANGAEA grid center authority is incomplete"
+                )
+            try:
+                geometry = grid_geometry_from_center(*center)
+                expected = _geometry_identity(geometry, record_id=parent)
+            except (TypeError, ValueError, OverflowError) as error:
+                raise ModeledContextContractError(
+                    "PANGAEA grid center authority is invalid"
+                ) from error
+            if next(iter(parent_geometries[parent])) != expected:
+                raise ModeledContextContractError(
+                    "PANGAEA parent-grid geometry differs from its source center"
+                )
     parent_country_counts = Counter(
         next(iter(countries)) for countries in parent_countries.values()
     )
@@ -100,8 +130,10 @@ def _validate_parent_topology(
 
 def build_modeled_context_manifest(
     polygon_layers: Sequence[Mapping[str, object]],
+    *,
+    source_grid_centers: Mapping[str, tuple[float, float]] | None = None,
 ) -> dict[str, object]:
-    """Describe a complete PANGAEA 937075 Nordic metric surface."""
+    """Describe a complete PANGAEA surface, checking source centers when supplied."""
     features = model_features(polygon_layers)
     if not features:
         return _unavailable("pangaea_937075_temporal_grid_not_available")
@@ -121,7 +153,11 @@ def build_modeled_context_manifest(
         )
         for feature in features
     ]
-    _validate_parent_topology(admitted_rows, expected_windows=expected_windows)
+    _validate_parent_topology(
+        admitted_rows,
+        expected_windows=expected_windows,
+        source_grid_centers=source_grid_centers,
+    )
     # The browser nulls source compositions whose exact taxon mass is zero.
     # Count those source rows independently of the no-pollen quality class.
     zero_mass_inventory: Counter[tuple[str, str]] = Counter()
