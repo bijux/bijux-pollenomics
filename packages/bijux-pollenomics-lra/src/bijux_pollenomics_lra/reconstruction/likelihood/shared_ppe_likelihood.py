@@ -20,7 +20,10 @@ from bijux_pollenomics_lra.models.validation import (
     vector,
 )
 from bijux_pollenomics_lra.reconstruction.draws import rnorm_reveals
-from bijux_pollenomics_lra.reconstruction.forward import forward_deposition
+from bijux_pollenomics_lra.reconstruction.forward import (
+    _refuse_inexact_subnormal_products,
+    forward_deposition,
+)
 from bijux_pollenomics_lra.reconstruction.likelihood.homogeneous_likelihood import (
     DEFAULT_MAX_MATRIX_BYTES,
     HomogeneousLikelihoodFit,
@@ -237,8 +240,11 @@ def fit_shared_ppe_likelihood(
     ):
         raise ValidationError("Shared-PPE kernels or terrestrial fractions differ")
     _admit_matrix(fractions.size - 1, size, max_matrix_bytes, "Shared-PPE background")
-    local_weight = np.sum(local_k[:1] * fractions[:1, None], axis=0)
-    background_weight = np.sum(local_k[1:] * fractions[1:, None], axis=0)
+    with np.errstate(under="ignore", over="ignore", invalid="ignore"):
+        local_terms = local_k[:1] * fractions[:1, None]
+        background_terms = local_k[1:] * fractions[1:, None]
+    local_weight = np.sum(local_terms, axis=0)
+    background_weight = np.sum(background_terms, axis=0)
     if (
         not np.isfinite(local_weight).all()
         or not np.isfinite(background_weight).all()
@@ -257,8 +263,20 @@ def fit_shared_ppe_likelihood(
     if not np.isfinite(ppe).all() or np.any(ppe <= 0):
         raise ValidationError("A shared-PPE vector is not strictly positive")
 
-    with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
-        raw_regional = regional_n[None, :] / (ppe * regional_k[None, :])
+    with np.errstate(divide="ignore", over="ignore", invalid="ignore", under="ignore"):
+        denominator = ppe * regional_k[None, :]
+        if np.any((regional_n[None, :] > 0) & ~np.isfinite(denominator)):
+            raise ValidationError("Shared-PPE regional denominator is nonfinite")
+        _refuse_inexact_subnormal_products(
+            ppe,
+            regional_k[None, :],
+            denominator,
+            regional_n[None, :] > 0,
+            label="Shared-PPE regional denominator",
+        )
+        raw_regional = regional_n[None, :] / denominator
+        if np.any((regional_n[None, :] > 0) & (raw_regional == 0)):
+            raise ValidationError("Shared-PPE regional cover has inexact underflow")
         raw_mass = raw_regional.sum(axis=1)
         regional = (
             np.asarray(r_round(100 * raw_regional / raw_mass[:, None], 3), dtype=float)
@@ -278,8 +296,44 @@ def fit_shared_ppe_likelihood(
     residual = np.empty(draws, dtype=float)
     fits: list[HomogeneousLikelihoodFit] = []
     for index, draw in enumerate(ppe):
-        a = draw * local_weight
-        b = draw * regional[index] * background_weight
+        _refuse_inexact_subnormal_products(
+            local_k[:1],
+            fractions[:1, None],
+            local_terms,
+            (local_k[:1] > 0) & (fractions[:1, None] > 0),
+            label="Shared-PPE local kernel",
+        )
+        _refuse_inexact_subnormal_products(
+            local_k[1:],
+            fractions[1:, None],
+            background_terms,
+            (local_k[1:] > 0)
+            & (fractions[1:, None] > 0)
+            & (regional[index][None, :] > 0),
+            label="Shared-PPE background kernel",
+        )
+        with np.errstate(under="ignore", over="ignore", invalid="ignore"):
+            a = draw * local_weight
+            weighted = draw * regional[index]
+            b = weighted * background_weight
+        _refuse_inexact_subnormal_products(
+            draw, local_weight, a, local_weight > 0, label="Shared-PPE local deposition"
+        )
+        active = (regional[index] > 0) & (background_weight > 0)
+        _refuse_inexact_subnormal_products(
+            draw,
+            regional[index],
+            weighted,
+            active,
+            label="Shared-PPE background deposition",
+        )
+        _refuse_inexact_subnormal_products(
+            weighted,
+            background_weight,
+            b,
+            active,
+            label="Shared-PPE background deposition",
+        )
         if not np.isfinite(a).all() or not np.isfinite(b).all():
             raise ValidationError("Shared-PPE local/background deposition is nonfinite")
         fit = fit_homogeneous_likelihood(
