@@ -155,3 +155,34 @@ point-slot changes. Verification reopens the authorized source evidence and
 recomputes each peer. Chronology selection, a joint age distribution, and
 mixing remain unresolved. Keep the emitted peers within the source-use boundary;
 private analysis authority is not a grant of public distribution rights.
+
+## Whole-model source-panel sensitivity
+
+The separate scenario producer reassesses count, metadata and chronology uses
+under the `swedish-chronology-scenarios` purpose. It preserves coherent
+dataset-and-model alternatives, source-owner witnesses, failed comparisons and
+collection-unit reference refusals. Its manifest retains Swedish-assigned and
+unassigned source populations separately. The historical cereal lookup is an
+unreviewed source-label sensitivity; its reported-pollen panel is not the
+original terrestrial pollen sum or a vegetation-cover estimate. No result
+selects a chronology or supplies an age posterior. Mixing and surface-slice
+duration require independently qualified physical evidence.
+
+Using the source paths and pins above, a separately pinned historical lookup,
+and optional reviewed historical reference, run the private producer:
+
+```sh
+python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_scenarios.publication \
+  --repository . --raw-root "$NEOTOMA_RAW" --normalized-root "$NEOTOMA_RELATIONAL" \
+  --register "$SWEDISH_REGISTER" --register-sha256 "$REGISTER_SHA" --retained-screen "$POLLEN_SCREEN" \
+  --policy "$SOURCE_AUTHORITY/neotoma-policy.html" \
+  --capture-receipt "$SOURCE_AUTHORITY/current-public-dataset-comparison.json" \
+  --trusted-capture-sha256 "$PUBLIC_CAPTURE_SHA" --public-responses "$SOURCE_AUTHORITY/public-downloads" \
+  --historical-records "$SOURCE_AUTHORITY" --historical-lookup "$HISTORICAL_LOOKUP" \
+  --historical-lookup-sha256 "$HISTORICAL_LOOKUP_SHA" --output artifacts/swedish-chronology-scenarios
+```
+
+The `age-switches.csv`, `endpoint-witnesses.csv`, `sign-stability.svg` and
+manifest are private review products. A matching source or historical witness
+does not establish original acquisition, approve the lookup, or authorize
+public redistribution.
