@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2446](https://github.com/bijux/bijux-pollenomics/pull/2446) — Normalize signed zero uncertainty in REVEALS
+
+- Treat both representations of zero PPE standard deviation consistently in REVEALS for [#1537](https://github.com/bijux/bijux-pollenomics/issues/1537).
+- Preserve source inputs, seeded draws and refusal of genuinely negative standard deviations.
+
 ### [#2445](https://github.com/bijux/bijux-pollenomics/pull/2445) — Validate structured chronology endpoints
 
 - Reject unsupported structured BP endpoints before chronology aggregation and serialization for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410).

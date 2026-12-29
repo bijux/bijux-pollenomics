@@ -91,6 +91,35 @@ def test_reveals_supplied_draws_and_sample_sd() -> None:
     np.testing.assert_allclose(result["q10sim"], np.quantile(expected, 0.1, axis=0))
 
 
+def test_reveals_signed_zero_ppe_uncertainty_preserves_seeded_results() -> None:
+    params = pd.DataFrame({"ppe": [1.0, 2.0], "ppe.error": [0.0, 0.2]})
+    signed = params.copy(deep=True)
+    signed.loc[0, "ppe.error"] = -0.0
+    positive_rng = np.random.default_rng(523)
+    negative_rng = np.random.default_rng(523)
+    positive = REVEALS(
+        [100, 40, 60],
+        8,
+        params,
+        deposition=[0.2, 0.3],
+        rng=positive_rng,
+        return_samples=True,
+    )
+    negative = REVEALS(
+        [100, 40, 60],
+        8,
+        signed,
+        deposition=[0.2, 0.3],
+        rng=negative_rng,
+        return_samples=True,
+    )
+    np.testing.assert_array_equal(negative["samples"], positive["samples"])
+    assert negative_rng.bit_generator.state == positive_rng.bit_generator.state
+    assert negative_rng.random() == positive_rng.random()
+    assert np.signbit(signed.loc[0, "ppe.error"])
+    assert not np.signbit(params.loc[0, "ppe.error"])
+
+
 @pytest.mark.parametrize("draw_name", ["ppe_draws", "pollen_draws"])
 def test_low_level_reveals_refuses_unbound_labelled_draws(draw_name: str) -> None:
     draws = pd.DataFrame([[0.2, 0.8]], columns=["B", "A"])

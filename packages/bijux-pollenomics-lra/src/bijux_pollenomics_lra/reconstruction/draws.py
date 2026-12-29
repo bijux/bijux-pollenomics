@@ -49,6 +49,8 @@ def rnorm_reveals(
         raise ValidationError("PPE normal parameters must be finite")
     if np.any(errors < 0):
         raise ValidationError("PPE standard deviations cannot be negative")
+    # NumPy rejects negative zero as a scale although it denotes zero uncertainty.
+    errors = np.where(errors == 0, 0.0, errors)
     if np.any((means < 0) & (errors == 0)):
         raise ValidationError(
             "Positive PPE sampling is impossible for a negative mean and zero SD"
