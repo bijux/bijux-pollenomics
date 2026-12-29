@@ -11,6 +11,7 @@ import importlib
 from io import StringIO
 import json
 from pathlib import Path
+import re
 import tempfile
 from typing import Final
 
@@ -157,6 +158,15 @@ def _figure(rows: Sequence[DirectionRow]) -> bytes:
     ):
         chart.add(label, [float(getattr(row, field)) for row in changed])
     result: bytes = chart.render()
+    # Pygal embeds today's date in a generator comment, not in the data.
+    result, replacements = re.subn(
+        rb"(<!--Generated with pygal [^>]* on )\d{4}-\d{2}-\d{2}(-->)",
+        rb"\1undated\2",
+        result,
+        count=1,
+    )
+    if replacements != 1:
+        raise ValueError("Pygal generator metadata has an unexpected form")
     return result
 
 
