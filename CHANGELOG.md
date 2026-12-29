@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2451](https://github.com/bijux/bijux-pollenomics/pull/2451) — Compare group coverage at the exact tolerance
+
+- Keep exact taxon, record and independent-group coverage through the inclusive tolerance comparison for [#1398](https://github.com/bijux/bijux-pollenomics/issues/1398).
+- Preserve numeric coverage reporting and missing-evidence decisions.
+
 ### [#2450](https://github.com/bijux/bijux-pollenomics/pull/2450) — Validate reported point-age bounds
 
 - Require native Neotoma point ages to lie within their paired reported bounds for [#2387](https://github.com/bijux/bijux-pollenomics/issues/2387) while retaining half-open analysis bins.
