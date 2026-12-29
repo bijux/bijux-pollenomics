@@ -76,10 +76,14 @@ published distribution. Change the generated selection through the accepted
 upstream `bijux-std` configuration and refresh its downstream copy.
 
 The host extra `bijux-pollenomics[lra]` requires a separately installed engine.
-The host extra and developer distribution's required engine dependency both
-declare `>=0.1.5,<0.3`. The developer `dev` extra also requests engine developer
-dependencies with `>=0.1.5,<1.0`; its effective engine range is the intersection
-with the base requirement, `>=0.1.5,<0.3`.
+The host extra, developer distribution and developer `dev` extra all declare
+the engine range `>=0.1.5,<0.3`. The host has no required engine or developer
+dependency; its `lra` extra provides optional engine discovery. The engine has no
+required or optional dependency on the host, developer distribution or alias.
+The alias requires the host. The developer distribution requires the host and
+engine. Workspace metadata and the distribution audit check these declared
+directions; optional groups only add the documented discovery route. Dependency
+audits cover the source roots of all four distributions.
 The [distribution account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/architecture/lra-distribution.md)
 records the local wheel installation proof and its platform/version scope.
 The [PyPI release gate](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/lra_reference/release_gate.py)
