@@ -3556,6 +3556,11 @@ __URL_STATE_CONTROLLER__
         return { time_min_bp: TIME_MIN_BP, time_max_bp: TIME_MAX_BP, selection_key: 'global' };
       }
       function selectedTimePlaybackExtent() {
+        if (typeof modeledContextActive !== 'undefined' && modeledContextActive) {
+          const sourceWindow = currentModeledContextWindow();
+          const span = modeledContextWindowSpan(sourceWindow);
+          if (span) return {time_min_bp: span.timeStartBp, time_max_bp: span.timeStartBp + span.timeIntervalYears, selection_key: `modeled|${sourceWindow.label}`};
+        }
         const selection = sourceChronologyPlaybackSelection();
         return selection || globalTimePlaybackExtent();
       }
@@ -3892,6 +3897,7 @@ __URL_STATE_CONTROLLER__
       }
       function modeledContextAvailable() {
         return MODELED_CONTEXT.status === 'available'
+          && !(typeof signedNativeTime !== 'undefined' && signedNativeTime !== null)
           && modeledContextQualityContractIsValid()
           && modeledContextWindowsContractIsValid()
           && modeledContextPaletteContractIsValid()
@@ -4121,6 +4127,15 @@ __URL_STATE_CONTROLLER__
       }
       function renderModeledContextControls() {
         const available = modeledContextAvailable();
+        if (!available && MODELED_CONTEXT.status === 'available'
+            && typeof signedNativeTime !== 'undefined' && signedNativeTime !== null) {
+          modeledContextControls.hidden = false;
+          modeledContextToggle.disabled = true;
+          modeledContextWindow.disabled = true;
+          modeledContextPlayback.disabled = true;
+          modeledContextState.textContent = 'Published model windows cannot be combined with signed native time.';
+          return;
+        }
         modeledContextControls.hidden = !available;
         if (!available) return;
         const metricFamily = currentModeledContextFamily();
