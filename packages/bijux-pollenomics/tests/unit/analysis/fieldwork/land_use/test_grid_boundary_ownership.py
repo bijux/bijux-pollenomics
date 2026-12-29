@@ -99,6 +99,37 @@ def test_overlapping_distinct_parents_cannot_alternate_across_windows() -> None:
             spatial.require_unique_grid_windows(_target(13.5, 56.5), rows)
 
 
+@pytest.mark.parametrize("different_windows", [False, True])
+def test_synthesis_refuses_ambiguous_selected_rows_after_source_admission(
+    monkeypatch: pytest.MonkeyPatch, different_windows: bool
+) -> None:
+    source = [
+        row
+        for row in _retained()
+        if row["properties"].get("record_id") == "937075:830:0-100-bp"
+    ]
+    assert len(source) == 1
+    selected = [
+        {
+            "properties": {
+                "parent_grid_record_id": parent,
+                "time_start_bp": start,
+                "time_end_bp": end,
+            }
+        }
+        for parent, start, end in (
+            ("a", 0, 100),
+            ("b", 100, 350) if different_windows else ("b", 0, 100),
+        )
+    ]
+    for rows in (selected, list(reversed(selected))):
+        monkeypatch.setattr(
+            land_use, "_target_landclim_features", lambda *_, rows=rows: rows
+        )
+        with pytest.raises(ValueError, match="ambiguous grid ownership"):
+            _synthesis(source, _target(14.5, 56.5))
+
+
 @pytest.mark.parametrize(
     "longitude,latitude",
     [(float("nan"), 56.0), (181.0, 56.0), (14.0, 91.0), (True, 56.0)],
