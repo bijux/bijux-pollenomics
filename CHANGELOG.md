@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2444](https://github.com/bijux/bijux-pollenomics/pull/2444) — Share scientific spelling configuration
+
+- Use the developer package spelling profile in Make and sparse preflight for [#2297](https://github.com/bijux/bijux-pollenomics/issues/2297).
+- Verify source-specific exceptions, candidate profile selection and ordinary spelling failures across the supported entry points.
+
 ### [#2443](https://github.com/bijux/bijux-pollenomics/pull/2443) — Trace selected native source dependencies
 
 - Add private reverse figure lineage for [#2165](https://github.com/bijux/bijux-pollenomics/issues/2165), connecting selected source versions to result marks and refusals.
