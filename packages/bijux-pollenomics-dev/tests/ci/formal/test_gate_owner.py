@@ -486,11 +486,16 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
         "reference-collection",
         "consumer-shards",
     ]
-    assert jobs["reference-collection"]["needs"] == "proof-build"
+    assert jobs["reference-collection"]["needs"] == ["proof-build", "audited-proof"]
     assert jobs["audited-proof"]["needs"] == ["proof-lint", "proof-axioms"]
     assert jobs["proof-lint"]["needs"] == "proof-build"
     assert jobs["proof-axioms"]["needs"] == "proof-build"
-    assert jobs["consumer-shards"]["needs"] == "proof-build"
+    assert jobs["consumer-shards"]["needs"] == ["proof-build", "audited-proof"]
+    assert jobs["packed-consumer-shards"]["needs"] == [
+        "proof-build",
+        "audited-proof",
+        "checkout-pack-source",
+    ]
     assert "always()" in aggregate["if"]
     assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
     shard_matrix = jobs["consumer-shards"]["strategy"]["matrix"]["shard"]
@@ -593,7 +598,12 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert "gate restore-transferred-runtime --build-root" in consumer_commands
     assert "zstd -3 --long=31" in build_commands
     assert "formal-proof-export/proof.tar.zst" in build_commands
-    assert 'gh run download "$GITHUB_RUN_ID"' in consumer_commands
+    assert any(
+        step.get("uses", "").startswith("actions/download-artifact@")
+        and step.get("with", {}).get("name") == "formal-audit"
+        and "run-id" not in step.get("with", {})
+        for step in consumer_action["runs"]["steps"]
+    )
     assert "cmp artifacts/formal-audit-download/build.json" in consumer_commands
     inputs = config["on"]["workflow_dispatch"]["inputs"]
     assert inputs["compare_checkout_workers"]["default"] == "false"

@@ -1,5 +1,6 @@
 """Verify that independently run formal checks cannot publish partial success."""
 
+import os
 from pathlib import Path
 import subprocess
 
@@ -94,4 +95,75 @@ def test_workflow_publishes_audit_only_after_both_checks() -> None:
     assert any(
         step.get("with", {}).get("name") == "formal-audit"
         for step in jobs["audited-proof"]["steps"]
+    )
+
+
+def test_consumers_require_the_completed_audit() -> None:
+    workflow = yaml.load(
+        (gate.ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    for name in ("reference-collection", "consumer-shards", "packed-consumer-shards"):
+        job = workflow["jobs"][name]
+        assert {"proof-build", "audited-proof"} <= set(job["needs"])
+        assert "always()" not in job.get("if", "")
+        assert job.get("continue-on-error", "false") == "false"
+
+
+def test_consumer_binding_refuses_missing_or_mismatched_audit(tmp_path: Path) -> None:
+    action = yaml.load(
+        (
+            gate.ROOT / ".github/actions/formal-consumer-environment/action.yml"
+        ).read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    check = next(
+        step["run"]
+        for step in action["runs"]["steps"]
+        if step.get("name") == "Bind the completed audit to the restored proof"
+    )
+    proof = tmp_path / "artifacts/lra-input-proof"
+    audit = tmp_path / "artifacts/formal-audit-download"
+    proof.mkdir(parents=True)
+    audit.mkdir(parents=True)
+    (proof / ".formal-gate-build.json").write_text("proof")
+
+    def run() -> int:
+        return subprocess.run(
+            ["bash", "-c", check], cwd=tmp_path, capture_output=True
+        ).returncode
+
+    assert run() != 0
+    (audit / "build.json").write_text("different")
+    (audit / "audit.json").write_text("audit")
+    assert run() != 0
+    (audit / "build.json").write_text("proof")
+    assert run() == 0
+    assert (proof / ".formal-gate-audits.json").read_text() == "audit"
+
+
+@pytest.mark.parametrize("result", ["failure", "cancelled", "skipped", ""])
+@pytest.mark.parametrize(
+    "field", ["BUILD_RESULT", "AUDIT_RESULT", "CONSUMER_RESULT", "REFERENCE_RESULT"]
+)
+def test_actual_aggregate_refuses_unsuccessful_or_missing_job(
+    field: str, result: str
+) -> None:
+    workflow = yaml.load(
+        (gate.ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    check = workflow["jobs"]["exact-inputs"]["steps"][0]["run"]
+    results = dict.fromkeys(
+        ("BUILD_RESULT", "AUDIT_RESULT", "CONSUMER_RESULT", "REFERENCE_RESULT"),
+        "success",
+    )
+    assert (
+        subprocess.run(["bash", "-c", check], env={**os.environ, **results}).returncode
+        == 0
+    )
+    results[field] = result
+    assert (
+        subprocess.run(["bash", "-c", check], env={**os.environ, **results}).returncode
+        != 0
     )

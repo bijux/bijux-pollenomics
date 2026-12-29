@@ -825,7 +825,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   reference-collection:
-    needs: proof-build
+    needs: [proof-build, audited-proof]
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal full-checkout collection"
     if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
     runs-on: ubuntu-24.04
@@ -853,7 +853,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   consumer-shards:
-    needs: proof-build
+    needs: [proof-build, audited-proof]
     env:
       CHECKOUT_WORKERS: ${{ (github.event_name == 'workflow_dispatch' && inputs.compare_checkout_workers && contains(fromJSON('[1,3,5,7]'), matrix.shard)) && '4' || '1' }}
       SPARSE_CONSUMER_PATHS: |
@@ -953,7 +953,7 @@ jobs:
   packed-consumer-shards:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal packed consumer shard ${{ matrix.shard }}"
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.compare_pack_consumers) }}
-    needs: [proof-build, checkout-pack-source]
+    needs: [proof-build, audited-proof, checkout-pack-source]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
