@@ -23,6 +23,36 @@ def test_area_literals(value: object, unit: object, result: object) -> None:
     assert qualify_svar_area(value, unit) == result
 
 
+@pytest.mark.parametrize("field", ["time_start_bp", "time_end_bp", "time_mean_bp"])
+@pytest.mark.parametrize("invalid", [True, float("nan"), float("inf"), "0", 1.5])
+def test_context_loader_refuses_invalid_bp_literals_before_projection(
+    tmp_path, field, invalid
+) -> None:
+    import json
+
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_context_points,
+    )
+
+    feature = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [13, 57]},
+        "properties": {"country": "Sweden", "record_id": "fixture", field: invalid},
+    }
+    source = tmp_path / "points.json"
+    source.write_text(json.dumps({"features": [feature]}))
+    with pytest.raises(ValueError, match="integer or unavailable"):
+        _load_sweden_context_points(source, country="Sweden")
+    feature["properties"][field] = 0
+    source.write_text(json.dumps({"features": [feature]}))
+    assert getattr(_load_sweden_context_points(source, country="Sweden")[0], field) == 0
+    del feature["properties"][field]
+    source.write_text(json.dumps({"features": [feature]}))
+    assert (
+        getattr(_load_sweden_context_points(source, country="Sweden")[0], field) is None
+    )
+
+
 def test_pollen_coordinates_preserve_source_and_refuse_implicit_wrap(tmp_path):
     import hashlib
     import json
