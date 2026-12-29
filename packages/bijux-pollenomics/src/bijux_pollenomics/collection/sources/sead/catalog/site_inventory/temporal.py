@@ -288,10 +288,14 @@ def relative_period_source_interval(
     stripped_label = label.strip()
     if _HISTORICAL_ERA_LABEL_SUFFIX.fullmatch(stripped_label):
         calendar_label = _HISTORICAL_ERA_LABEL_PATTERN.fullmatch(stripped_label)
-        if calendar_label is None or any(
-            year.startswith(("+", "-")) or int(year) == 0
-            for year in (calendar_label.group("start"), calendar_label.group("end"))
-            if year is not None
+        if (
+            calendar_label is None
+            or stripped_label.endswith("-")
+            or any(
+                year.startswith(("+", "-")) or int(year) == 0
+                for year in (calendar_label.group("start"), calendar_label.group("end"))
+                if year is not None
+            )
         ):
             return None, "unresolved"
     if sead_relative_label_has_trailing_marker(label) or status in {
@@ -397,8 +401,8 @@ def sead_invalid_historical_year(value: object, *, age_type: str) -> bool:
     try:
         year = Decimal(str(value).strip())
     except InvalidOperation:
-        return False
-    return year.is_finite() and year <= 0
+        return True
+    return not year.is_finite() or year <= 0
 
 
 def _normalized_period_label(label: str, description: str) -> str:

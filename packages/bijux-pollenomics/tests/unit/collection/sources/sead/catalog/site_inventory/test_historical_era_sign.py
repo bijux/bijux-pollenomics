@@ -21,7 +21,7 @@ from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology
 
 
 @pytest.mark.parametrize("era", ["BC", "BCE", "AD", "CE"])
-@pytest.mark.parametrize("value", [-100, "-0.4", "+100", 0])
+@pytest.mark.parametrize("value", [-100, "-0.4", "+100", "−100", 0])
 def test_numbered_historical_year_refuses_nonpositive_source(
     era: str, value: object
 ) -> None:
@@ -48,6 +48,8 @@ def test_numbered_historical_year_refuses_nonpositive_source(
         "CAL_100-+50_BCE",
         "CAL_--550_CE",
         "CAL_-550_BCEjunk",
+        "CAL_550_CE-",
+        "CAL_550_BCE-",
         "CAL_0_AD",
         "CAL_100--50_AD",
     ],
@@ -56,6 +58,13 @@ def test_signed_era_labels_remain_unresolved(label: str) -> None:
     assert _interval_from_relative_age_label(label) is None
     assert relative_period_source_interval(
         {"cal_age_younger": 100, "cal_age_older": 200}, "calendar", label
+    ) == (None, "unresolved")
+
+
+@pytest.mark.parametrize("label", ["CAL_550_CE-", "CAL_550_BCE-"])
+def test_open_era_labels_refuse_partial_source_bounds(label: str) -> None:
+    assert relative_period_source_interval(
+        {"cal_age_younger": 100, "cal_age_older": None}, "calendar_partial", label
     ) == (None, "unresolved")
 
 
