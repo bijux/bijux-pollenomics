@@ -25,6 +25,22 @@ python -c 'from pathlib import Path; from bijux_pollenomics_dev.source_completio
 
 The retained original lock and newly declared execution lock are distinct. The recorded lock and runtime identities do not by themselves prove that the installed environment matches the lock. Source and owner hashes are checked around the calculation, but this is not an atomic snapshot and does not authenticate transitive runtime dependencies.
 
+## Published southern Swedish benchmark
+
+O’Dwyer, Marquer, Trondman and Jönsson (2021), [*Spatially Continuous Land-Cover Reconstructions Through the Holocene in Southern Sweden*](https://doi.org/10.1007/s10021-020-00594-5), *Ecosystems* 24, 1450–1467, used 41 small-site LOVE records and four large-lake REVEALS inputs. The study modeled 25 pollen types, with separate lake and bog dispersal models, then interpolated local distance-weighted vegetation into five land-cover classes. Its Table 1 selected 15 calibrated-BP windows from 44 candidate windows. Its Table 2 places both *Cerealia*-t and *Secale cereale* in open land and arable land; these classes overlap. The article is CC BY 4.0. Its licence does not by itself authorize use of underlying pollen records or supplementary files; their conditions require separate review.
+
+This retained result is a three-taxon, one-lake regional REVEALS calculation on `[0,100)` BP, not the study’s local LOVE estimate, an interpolated class, or a complete 25-taxon cover. The study’s selected recent windows have bounds 0–50 and 50–100 BP. Each overlaps the retained window, but neither has matching bounds; the article’s endpoint convention is not established here. The named site and core, chronology, pollen denominator and data-use crosswalks have not been established. Therefore this case supports no direct residual, replication or numerical accuracy comparison with the published study. This decision does not rule out a later comparison on independently qualified common support.
+
+The article’s leave-one-out RMSE assesses interpolation of LOVE point estimates; it is not an independent measured vegetation error for this REVEALS calculation. Its separate CORINE comparison uses 2012 land-cover classes against the 2010–1950 interpolated window and has different spatial and temporal support. Neither quantity is an error estimate for the retained regional product.
+
+Reopen the retained comparison and print its window relations and refusal:
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.regional_comparison.southern_benchmark --repository "$PWD"
+```
+
+This command verifies the retained comparison and product through their existing owner before reading the case. It uses the published Table 1 bounds as transcribed facts; it does not retrieve or authenticate article or underlying data bytes. Verification and subsequent reads do not form an atomic snapshot.
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
