@@ -471,9 +471,9 @@
   "coverage": {
     "declared_numerical_result_classes": 27,
     "indexed_numerical_result_classes": 17,
-    "indexed_source_evidence_accounts": 24,
+    "indexed_source_evidence_accounts": 25,
     "pollen_parent_targets": 17,
-    "results_index_targets": 41,
+    "results_index_targets": 42,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -612,6 +612,22 @@
       "entrypoint": "reports/science/pollen-reconstruction/swedish-ppe-reference-conversion/README.md",
       "evidence_scope": "within-profile reference covariance and historical printed correspondence without regional eligibility",
       "index_label": "Swedish productivity reference conversion",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/pollen-reconstruction/swedish-selection-attrition/README.md",
+      "evidence_scope": "private fixed-source attrition accounting with unavailable model evidence; no new numerical result class",
+      "index_label": "Swedish source selection loss",
       "model_scenarios": "not_yet_assessed",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "evidence_reader_not_a_new_modeled_result_class",
@@ -1383,7 +1399,7 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "326a6e1c450d697522e2c4deda438c6b5bb414c67749135ee3599c5cc5cbddb5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "42e39265be4c60b139a8a598df10e1bac8a3cd5a40e8fb9fccaef525b1384ef6",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "caf364b4aa65550cde50531f6cddebca2510b0b51c2a96de5c2298e29b9ce30a",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "b1498da591b55fb3e972718aab0b971891e9eeda2a5d0e0d4598bc13208d32b0",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
@@ -1397,6 +1413,7 @@
     "reports/science/pollen-reconstruction/swedish-prediction-scale-epochs/README.md": "d5a702baed0be4ce3cf3dc9c48ca6d3970f5a2c26a8b78a53deb841e80ac6a36",
     "reports/science/pollen-reconstruction/swedish-receptor-response-support/README.md": "dc75e06ad1982cc38875364c691935e393b7a5668fbe883430d9606b454b1093",
     "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "db11f9be239299a5b6f3e8eaedd888492716a0c56916e512fe40378abebc9ada",
+    "reports/science/pollen-reconstruction/swedish-selection-attrition/README.md": "d0096556a39907d75b61e83d3c25e91b39c7e91a7251a26475e1804de1bd8732",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
     "reports/science/swedish-landscape-history/agricultural-indicators/independent-check.json": "d60ce53fdbc446e42d542ec0a556f7e33e6eefe17ac38832f20ffbb20f6beedb",
@@ -1425,6 +1442,6 @@
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "0a3b5185d9321818738675f6401f4ffe3c726fd2708e2686dca728b77dcda8c1"
+    "reports/science/swedish-landscape-results/README.md": "fb671553399c5a2d3bd47b672434c1dbc9ea933bcff94e3b58b32691f0f5bedf"
   }
 }
