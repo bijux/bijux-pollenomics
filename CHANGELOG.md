@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2457](https://github.com/bijux/bijux-pollenomics/pull/2457) — Give modeled grid edges a consistent owner
+
+- Apply half-open rectangle boundaries and refuse ambiguous target trajectories for [#1213](https://github.com/bijux/bijux-pollenomics/issues/1213).
+- Reject invalid coordinates and unsupported geometry before producing fieldwork synthesis.
+
 ### [#2456](https://github.com/bijux/bijux-pollenomics/pull/2456) — Preserve LandClim cell and window identities
 
 - Bind modeled cell geometry and window identifiers to the source grid for [#1399](https://github.com/bijux/bijux-pollenomics/issues/1399).
