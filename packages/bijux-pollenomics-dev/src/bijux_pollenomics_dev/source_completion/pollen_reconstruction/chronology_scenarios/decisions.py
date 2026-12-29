@@ -15,7 +15,8 @@ from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import 
     source_reference_matches,
 )
 
-from ..observed_profiles.endpoints import ambiguous_model_claims, source_window
+from ..observed_profiles.chronology_claims import ambiguous_model_claims
+from ..observed_profiles.endpoints import source_window
 
 
 def _unit_reference(inventory: Mapping[str, Any]) -> tuple[str, str | None]:

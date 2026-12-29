@@ -457,6 +457,14 @@ def test_mixed_comparable_and_incomparable_claims_withhold_the_whole_model() -> 
     product = review_endpoints(raw, raw["observations"], filtered, {})
     assert all(pair["chronology_id"].endswith(":10") for pair in product["pairs"])
     assert product["pairs"]
+    direct = review_endpoints(raw, raw["observations"], ages, {})
+    assert direct["model_profile_refusals"] == refusals
+    assert direct["pairs"] == product["pairs"]
+    assert all(pair["chronology_id"].endswith(":10") for pair in direct["pairs"])
+    changed_owner = deepcopy(ages)
+    changed_owner[first["sample_id"]][1]["source_payload"]["chronologyid"] = 11
+    with pytest.raises(ValueError, match="model differs"):
+        review_endpoints(raw, raw["observations"], changed_owner, {})
     reverse = {sid: list(reversed(rows)) for sid, rows in reversed(list(ages.items()))}
     assert prequalify_historical_profiles(list(reversed(roster)), reverse) == (
         filtered,

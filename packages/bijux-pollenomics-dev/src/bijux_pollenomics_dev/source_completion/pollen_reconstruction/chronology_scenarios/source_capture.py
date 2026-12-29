@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from hashlib import sha256
 from pathlib import Path
@@ -16,7 +15,8 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 
 from ...swedish_source_use.purposes import CHRONOLOGY_SCENARIOS
 from ..observed_profiles.chronology_access import collect_profile_inputs
-from ..observed_profiles.endpoints import ambiguous_model_claims, review_endpoints
+from ..observed_profiles.chronology_claims import prequalify_historical_profiles
+from ..observed_profiles.endpoints import review_endpoints
 from ..observed_profiles.historical_policy import classify_occurrences, read_policy
 from ..observed_profiles.historical_reference import compare_reference, read_reference
 
@@ -98,82 +98,6 @@ def assert_authority_inventory(inventory: Mapping[str, str | None]) -> None:
         )
         if actual != expected:
             raise ValueError("Chronology authority inventory changed during use")
-
-
-def prequalify_historical_profiles(
-    samples: Sequence[Mapping[str, Any]],
-    ages: Mapping[str, Sequence[dict[str, Any]]],
-) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
-    """Withhold ambiguous complete model profiles from historical aggregation.
-
-    The original authorized age roster remains unchanged. Multiple source
-    claims for one sample and model withhold that whole model, even when only
-    one claim has a comparable point.
-    """
-    sample_index = {row["sample_id"]: row for row in samples}
-    if len(sample_index) != len(samples) or set(ages) - set(sample_index):
-        raise ValueError("Historical age roster differs from source samples")
-    claims_by_sample: dict[tuple[str, str, str], list[str]] = defaultdict(list)
-    profile_claims: dict[tuple[str, str], list[str]] = defaultdict(list)
-    for sample_id, claims in ages.items():
-        sample = sample_index[sample_id]
-        for claim in claims:
-            if (
-                claim.get("subject_type") != "sample"
-                or claim.get("subject_id") != sample_id
-                or any(
-                    claim.get(key) != sample.get(key)
-                    for key in (
-                        "dataset_id",
-                        "collection_unit_id",
-                        "site_id",
-                        "country_code",
-                    )
-                )
-            ):
-                raise ValueError(
-                    "Historical age claim owner differs from source sample"
-                )
-            model, claim_id = (
-                claim.get("chronology_id"),
-                claim.get("chronology_claim_id"),
-            )
-            if not isinstance(claim_id, str) or not claim_id:
-                raise ValueError("Historical age claim identity is missing")
-            if not isinstance(model, str) or not model:
-                continue
-            profile = (sample["dataset_id"], model)
-            profile_claims[profile].append(claim_id)
-            claims_by_sample[(sample["dataset_id"], model, sample_id)].append(claim_id)
-    ambiguous = {
-        key: ids for key, ids in claims_by_sample.items() if ambiguous_model_claims(ids)
-    }
-    rejected = {(dataset, model) for dataset, model, _sample in ambiguous}
-    refusals = [
-        {
-            "dataset_id": dataset,
-            "chronology_id": model,
-            "reason": "multiple_source_claims_for_one_sample_model",
-            "rejected_claim_ids": sorted(profile_claims[(dataset, model)]),
-            "ambiguous_samples": [
-                {"sample_id": sample, "claim_ids": sorted(ids)}
-                for (owner, candidate, sample), ids in sorted(ambiguous.items())
-                if (owner, candidate) == (dataset, model)
-            ],
-        }
-        for dataset, model in sorted(rejected)
-    ]
-    filtered = {
-        sample_id: [
-            claim
-            for claim in claims
-            if not isinstance(claim.get("chronology_id"), str)
-            or (sample_index[sample_id]["dataset_id"], claim["chronology_id"])
-            not in rejected
-        ]
-        for sample_id, claims in ages.items()
-    }
-    return filtered, refusals
 
 
 def capture_scenarios(

@@ -191,6 +191,7 @@ def capture_reporting_windows(
         {
             "purpose": CEREAL_REPORTING_WINDOWS,
             "source_age_rows": reviewed["source_age_rows"],
+            "model_profile_refusals": reviewed["model_profile_refusals"],
             "profile_windows": [
                 {
                     key: row[key]

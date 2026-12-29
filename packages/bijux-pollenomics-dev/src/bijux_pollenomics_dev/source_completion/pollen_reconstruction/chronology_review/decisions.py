@@ -12,7 +12,8 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     finite_number,
 )
 
-from ..observed_profiles.endpoints import EDGES, ambiguous_model_claims, source_window
+from ..observed_profiles.chronology_claims import ambiguous_model_claims
+from ..observed_profiles.endpoints import EDGES, source_window
 from .source import COMPARISON_DATASETS, SourceReview
 
 
