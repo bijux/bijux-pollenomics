@@ -36,7 +36,11 @@ def _dict_rows(value: object) -> list[dict[str, object]]:
 
 
 def refresh_sead_repository_rows(
-    rows: list[dict[str, object]], *, bounded: bool = False, source_limits: bool = False
+    rows: list[dict[str, object]],
+    *,
+    bounded: bool = False,
+    source_limits: bool = False,
+    legacy_historical_years: bool = False,
 ) -> None:
     """Backfill repository-owned derived SEAD fields from checked-in linked rows."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
@@ -53,6 +57,7 @@ def refresh_sead_repository_rows(
                 dating_row,
                 age_type=clean_optional_text(dating_row.get("age_type")),
                 bounded=bounded,
+                legacy_historical_years=legacy_historical_years,
             ) or _relative_interval_from_range(
                 dating_row,
                 age_type=clean_optional_text(dating_row.get("age_type")),
@@ -83,6 +88,7 @@ def refresh_sead_repository_rows(
                 dendro_date_row,
                 age_type=clean_optional_text(dendro_date_row.get("age_type")),
                 bounded=bounded,
+                legacy_historical_years=legacy_historical_years,
             )
             dendro_date_row["time_start_bp"] = (
                 interval[0] if interval is not None else None
@@ -134,7 +140,10 @@ def refresh_sead_repository_rows(
                     )
                 relative_row["source_age_bounds_status"] = current_status
                 interval, interval_source = relative_period_source_interval(
-                    bounds, current_status, label
+                    bounds,
+                    current_status,
+                    label,
+                    legacy_historical_years=legacy_historical_years,
                 )
             else:
                 # Cached endpoints without native bounds are retained only as
@@ -143,7 +152,10 @@ def refresh_sead_repository_rows(
                 end = parse_optional_int(relative_row.get("time_end_bp"))
                 if (
                     not sead_relative_label_has_trailing_marker(label)
-                    and not sead_historical_label_is_unsupported(label)
+                    and (
+                        legacy_historical_years
+                        or not sead_historical_label_is_unsupported(label)
+                    )
                     and start is not None
                     and end is not None
                 ):
@@ -154,7 +166,10 @@ def refresh_sead_repository_rows(
                     )
                 elif start is None and end is None:
                     interval, interval_source = relative_period_source_interval(
-                        {}, "missing", label
+                        {},
+                        "missing",
+                        label,
+                        legacy_historical_years=legacy_historical_years,
                     )
                 else:
                     interval, interval_source = None, "unresolved"

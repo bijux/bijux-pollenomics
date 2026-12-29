@@ -181,7 +181,7 @@ def _reconcile(
         raise ValueError("SEAD reconciliation cache rows are invalid")
     baseline = deepcopy(original)
     revised = deepcopy(original)
-    refresh_sead_repository_rows(baseline)
+    refresh_sead_repository_rows(baseline, legacy_historical_years=True)
     seen: set[int] = set()
     owners: dict[int, int] = {}
     for site in revised:
@@ -292,7 +292,7 @@ def _reconcile(
             owners[key] = site_id
     if seen != expected:
         raise ValueError("SEAD reconciliation partial date roster differs")
-    refresh_sead_repository_rows(revised)
+    refresh_sead_repository_rows(revised, legacy_historical_years=True)
     changes: list[dict[str, Any]] = []
     site_changes: list[dict[str, Any]] = []
     for before, after in zip(baseline, revised, strict=True):
