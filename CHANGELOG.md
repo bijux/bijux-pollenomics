@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2445](https://github.com/bijux/bijux-pollenomics/pull/2445) — Validate structured chronology endpoints
+
+- Reject unsupported structured BP endpoints before chronology aggregation and serialization for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410).
+- Preserve signed integer dates and missing-bound fallback, with consumer-level regression controls.
+
 
 ### [#2444](https://github.com/bijux/bijux-pollenomics/pull/2444) — Share scientific spelling configuration
 
