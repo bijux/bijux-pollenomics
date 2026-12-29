@@ -11,8 +11,8 @@ from ....core.temporal_semantics import (
 )
 from .context import (
     overlapping_animal_context,
-    overlapping_geojson_context,
     overlapping_human_context,
+    qualified_geojson_context,
 )
 from .inputs import load_features, target_landclim_features
 from .interpretation import cross_proxy_posture, number
@@ -132,7 +132,7 @@ def _polygon_contains(geometry, *, longitude: float, latitude: float) -> bool:  
 def _overlapping_geojson_context(  # type: ignore[no-untyped-def]
     *, target: _Target, features, time_start_bp: int, time_end_bp: int
 ) -> dict[str, int]:
-    return overlapping_geojson_context(
+    return qualified_geojson_context(
         target=target,
         features=features,
         time_start_bp=time_start_bp,

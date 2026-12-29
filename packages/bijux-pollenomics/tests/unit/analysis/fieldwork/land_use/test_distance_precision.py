@@ -95,6 +95,11 @@ def test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary(
             "time_start_bp": 100,
             "time_end_bp": 200,
             "source_url": "fixture",
+            "temporal_semantics": {
+                "comparability_posture": "numeric_interval",
+                "time_start_bp": 100,
+                "time_end_bp": 200,
+            },
         },
     }
 

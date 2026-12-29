@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from . import spatial
+from . import context, spatial
 from .interpretation import context_without_pollen
 from .models import _Target, resolve_target_identities
 from .quality import (
@@ -161,6 +161,7 @@ def build_synthesis(
                     "cereal_interpretation_posture": cereal_posture,
                     "sead_temporal_record_count_20km": sead_context["record_count"],
                     "sead_site_count_20km": sead_context["locality_count"],
+                    **context.sead_accounting_fields(sead_context),
                     "human_adna_locality_count_20km": human_context["locality_count"],
                     "human_adna_sample_count_20km": human_context["sample_count"],
                     "animal_adna_locality_count_20km": animal_context["locality_count"],
@@ -204,10 +205,7 @@ def build_synthesis(
                 "vegetation values, not pollen percentages. They are not observed "
                 "crop acreage or proof of cultivation at the target."
             ),
-            "temporal_join_rule": (
-                "SEAD and aDNA context counts require both spatial proximity within 20 "
-                "km and numeric interval overlap with the published LandClim window."
-            ),
+            "temporal_join_rule": context.TEMPORAL_JOIN_RULE,
             "target_coverage_rule": spatial.TARGET_COVERAGE_RULE,
             "interpretation_rule": (
                 "Cross-proxy alignment is descriptive context. It does not identify a "
@@ -215,5 +213,6 @@ def build_synthesis(
             ),
         },
         "target_decisions": target_rows,
+        "sead_temporal_exclusions": context.sead_temporal_exclusions(sead_features),
         "rows": rows,
     }

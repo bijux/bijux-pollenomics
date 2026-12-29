@@ -77,6 +77,9 @@ def _build(features: list[dict[str, object]]) -> dict[str, object]:
         overlapping_geojson_context=lambda **kwargs: {
             "record_count": 1,
             "locality_count": 1,
+            "unresolved_site_group_count": 0,
+            "refused_temporal_group_count": 0,
+            "contextual_temporal_group_count": 0,
         },
         overlapping_human_context=lambda **kwargs: {
             "sample_count": 2,

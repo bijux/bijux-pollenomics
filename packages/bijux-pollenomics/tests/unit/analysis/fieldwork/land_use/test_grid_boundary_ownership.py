@@ -198,21 +198,20 @@ def test_retained_937075_edge_is_invariant_under_source_order() -> None:
 
 
 def _synthesis(
-    features: list[dict[str, object]], target: _Target
+    features: list[dict[str, object]], target: _Target, *, sead_features=()
 ) -> tuple[dict[str, object], str]:
     payload = build_synthesis(
         context_root=Path("/unused"),
         lake_report=SimpleNamespace(assessments=()),
         human_localities=(),
         animal_localities=(),
-        load_features=lambda path: features if "landclim" in str(path) else [],
+        load_features=lambda path: (
+            features if "landclim" in str(path) else sead_features
+        ),
         synthesis_targets=lambda report: (target,),
         target_landclim_features=land_use._target_landclim_features,
         target_row=land_use._target_row,
-        overlapping_geojson_context=lambda **kwargs: {
-            "record_count": 0,
-            "locality_count": 0,
-        },
+        overlapping_geojson_context=land_use._overlapping_geojson_context,
         overlapping_human_context=lambda **kwargs: {
             "sample_count": 0,
             "locality_count": 0,
