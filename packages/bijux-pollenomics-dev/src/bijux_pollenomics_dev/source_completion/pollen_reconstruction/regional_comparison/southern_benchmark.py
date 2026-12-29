@@ -45,6 +45,42 @@ def window_relation(left: tuple[int, int], right: tuple[int, int]) -> str:
     return "no_positive_width_overlap"
 
 
+def candidate_site(site: dict[str, Any]) -> bool:
+    """Compare the retained site label and rounded coordinates to thesis Table 3."""
+    geography = json.loads(site["geography"])
+    lon, lat = geography["coordinates"]
+    return bool(
+        site["siteid"] == 28872
+        and site["sitename"] == "Bökesjön"
+        and site["collectionunit"]["handle"] == "BOKE"
+        and geography["type"] == "Point"
+        and geography["crs"]["properties"]["name"] == "EPSG:4326"
+        and abs(lat - (55 + 34 / 60 + 32 / 3600)) <= 0.000005
+        and abs(lon - (13 + 26 / 60 + 15 / 3600)) <= 0.000005
+    )
+
+
+def _retained_site(root: Path, request: dict[str, Any]) -> dict[str, Any]:
+    sources = [row for row in request["evidence"] if row["role"] == "raw_snapshot"]
+    if len(sources) != 1:
+        raise ValueError("one retained native source is required")
+    source = sources[0]
+    path = Path(source["path"])
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("retained native source path is invalid")
+    raw = read_regular_file(root / path, max_bytes=64 * 1024 * 1024)
+    if hashlib.sha256(raw).hexdigest() != source["sha256"]:
+        raise ValueError("retained native source identity differs")
+    rows: list[dict[str, Any]] = [
+        row["site"]
+        for row in json.loads(raw)["rows"]
+        if row["site"]["dataset"]["datasetid"] == 54001
+    ]
+    if len(rows) != 1:
+        raise ValueError("one retained dataset owner is required")
+    return rows[0]
+
+
 def assess(repository: Path) -> dict[str, Any]:
     """Reopen the maintained case before recording its bounded comparison refusal."""
     root = repository.resolve()
@@ -77,6 +113,18 @@ def assess(repository: Path) -> dict[str, Any]:
         raise ValueError("retained regional window or taxon axis differs")
     if sample[0]["native_source"]["dataset_id"] != 54001:
         raise ValueError("retained dataset identity differs")
+    basin = request["regional"]["basin"]
+    if basin["site_type"] != "lake" or basin["diameter_m"] != 160:
+        raise ValueError("retained basin declaration differs")
+    site = _retained_site(root, request)
+    if not candidate_site(site):
+        raise ValueError("retained site differs from the thesis candidate")
+    if (
+        sample[0]["site_id"] != str(site["siteid"])
+        or sample[0]["native_source"]["collection_unit_id"]
+        != site["collectionunit"]["collectionunitid"]
+    ):
+        raise ValueError("retained sample and native owner differ")
     return {
         "article": "https://doi.org/10.1007/s10021-020-00594-5",
         "article_scope": "41 local LOVE records and 25 pollen types support interpolated land-cover classes",
@@ -84,6 +132,15 @@ def assess(repository: Path) -> dict[str, Any]:
         "retained_report_sha256": _REPORT_SHA256,
         "retained_product_manifest_sha256": report["current_product_manifest_sha256"],
         "retained_dataset": 54001,
+        "site_crosswalk": {
+            "thesis": "https://lup.lub.lu.se/luur/download?fileOId=8997921&func=downloadFile&recordOId=8997920",
+            "thesis_table": "Table 3, page 17. Bökesjön, BOKE, 55°34′32″N, 13°26′15″E, 2 ha, 80 m radius, lake",
+            "retained_site_id": site["siteid"],
+            "retained_collection_unit_id": site["collectionunit"]["collectionunitid"],
+            "retained_declared_diameter_m": request["regional"]["basin"]["diameter_m"],
+            "geometry_assessment": "Thesis radius 80 m agrees numerically with the retained declared diameter 160 m. Physical historical radius and same-core identity remain unresolved.",
+            "assessment": "candidate site match by name, handle and rounded site coordinates. Same-core identity remains unresolved.",
+        },
         "retained_operation": request["operation"],
         "retained_taxa": request["taxa"],
         "retained_window_bp": list(span),
