@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from bijux_pollenomics.analysis.fieldwork import land_use
 from bijux_pollenomics.analysis.fieldwork.land_use.models import _Target
 from bijux_pollenomics.analysis.fieldwork.land_use.outputs import write_csv
 from bijux_pollenomics.analysis.fieldwork.land_use.synthesis import build_synthesis
@@ -138,6 +139,15 @@ def test_available_quality_preserves_legitimate_zeroes(quality_class: str) -> No
     assert row["open_land_cover"] == 0.0
     assert row["cereal_type_pollen_cover"] == 0.0
     assert row["cross_proxy_posture"] == "pollen_archaeology_human_animal_context"
+
+
+@pytest.mark.parametrize("value", [None, True, float("nan"), float("inf"), "0"])
+def test_numeric_display_refuses_missing_or_invalid_instead_of_zero(
+    value: object,
+) -> None:
+    with pytest.raises(ValueError, match="finite number"):
+        land_use._number(value)
+    assert land_use._number(0) == 0.0
 
 
 def test_zero_taxon_mass_is_not_available_even_with_low_quality() -> None:

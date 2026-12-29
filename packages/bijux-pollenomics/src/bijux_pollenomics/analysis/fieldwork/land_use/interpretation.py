@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 
 def cross_proxy_posture(*, sead_count: int, human_count: int, animal_count: int) -> str:
     if sead_count and human_count and animal_count:
@@ -16,7 +18,15 @@ def cross_proxy_posture(*, sead_count: int, human_count: int, animal_count: int)
 
 
 def number(value) -> float:  # type: ignore[no-untyped-def]
-    return round(float(value), 6) if isinstance(value, (int, float)) else 0.0
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("Modeled source value must be a finite number")
+    try:
+        converted = float(value)
+    except OverflowError as exc:
+        raise ValueError("Modeled source value must be a finite number") from exc
+    if not math.isfinite(converted):
+        raise ValueError("Modeled source value must be a finite number")
+    return round(converted, 6)
 
 
 def context_without_pollen(
