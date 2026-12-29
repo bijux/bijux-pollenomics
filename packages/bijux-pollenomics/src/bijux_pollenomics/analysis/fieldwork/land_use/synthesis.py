@@ -49,6 +49,7 @@ def build_synthesis(
     sead_features = load_features(
         context_root / "sead" / "normalized" / "nordic_temporal_evidence.geojson"
     )
+    sead_exclusions = sead_qualification.sead_excluded_groups(sead_features)
     lake_candidates = tuple(lake_report.assessments)
     targets = resolve_target_identities(synthesis_targets(lake_report), named_registry)
     for target in targets:
@@ -178,7 +179,6 @@ def build_synthesis(
             -int(row["time_start_bp"]),
         )
     )
-    sead_exclusions = sead_qualification.sead_excluded_groups(sead_features)
     return {
         "schema_version": "sweden-land-use-synthesis.v2",
         "country": "Sweden",

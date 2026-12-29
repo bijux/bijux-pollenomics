@@ -8,6 +8,7 @@ from uuid import UUID
 
 from ....reporting.context.time import feature_time_payload
 from ....reporting.map_document.temporal_admission import feature_temporal_admission
+from ..source_qualification import qualify_point_geometry
 from .models import _Target as Target
 
 TEMPORAL_JOIN_RULE = (
@@ -55,6 +56,9 @@ def sead_excluded_groups(
                 }
             )
             continue
+        point, geometry_reason = qualify_point_geometry(feature.get("geometry"))
+        if point is None:
+            raise ValueError(f"SEAD source point is unresolved: {geometry_reason}")
         payload = feature_time_payload(properties)
         status, _ = feature_temporal_admission(payload)
         if status == "admitted":

@@ -6,6 +6,8 @@ from copy import deepcopy
 import csv
 from pathlib import Path
 
+import pytest
+
 from bijux_pollenomics.analysis.fieldwork import land_use
 from tests.unit.analysis.fieldwork.land_use.test_grid_boundary_ownership import (
     _retained,
@@ -115,3 +117,23 @@ def test_real_synthesis_includes_both_window_boundaries_only() -> None:
     payload, _ = _synthesis(grid, _target(14.5, 56.5), sead_features=points)
     assert payload["rows"][0]["sead_temporal_record_count_20km"] == 2
     assert payload["rows"][0]["sead_site_count_20km"] == 1
+
+
+@pytest.mark.parametrize(
+    "geometry",
+    [
+        None,
+        {"type": "Point", "coordinates": [True, 56.5]},
+        {"type": "Point", "coordinates": [float("nan"), 56.5]},
+    ],
+)
+def test_real_synthesis_refuses_unresolved_source_point(geometry: object) -> None:
+    grid = [
+        row
+        for row in _retained()
+        if row["properties"].get("record_id") == "937075:830:0-100-bp"
+    ]
+    feature = _point()
+    feature["geometry"] = geometry
+    with pytest.raises(ValueError, match="SEAD source point is unresolved"):
+        _synthesis(grid, _target(14.5, 56.5), sead_features=[feature])
