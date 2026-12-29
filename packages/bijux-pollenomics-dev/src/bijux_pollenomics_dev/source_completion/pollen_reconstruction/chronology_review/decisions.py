@@ -13,7 +13,7 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
 )
 
 from ..observed_profiles.endpoints import EDGES, source_window
-from .source import COMPARISON_DATASETS, DECISION_DATASETS, SourceReview
+from .source import COMPARISON_DATASETS, SourceReview
 
 
 def _sample_membership(
@@ -226,8 +226,14 @@ def _historical_switches(
 def build_review(source: SourceReview) -> dict[str, Any]:
     """Build decisions from source authority and retain unresolved scientific selection."""
     samples: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    seen_samples: set[str] = set()
     for sample in source.samples:
+        if sample["sample_id"] in seen_samples:
+            raise ValueError("Chronology review repeats a native sample owner")
+        seen_samples.add(sample["sample_id"])
         samples[sample["dataset_id"]].append(sample)
+    if set(samples) != set(source.chronologies):
+        raise ValueError("Chronology outcomes differ from registered datasets")
     cohorts = []
     switches = []
     for dataset_id, roster in sorted(samples.items()):
@@ -237,6 +243,23 @@ def build_review(source: SourceReview) -> dict[str, Any]:
             key: roster[0][key]
             for key in ("dataset_id", "site_id", "collection_unit_id")
         }
+        if any(
+            any(row[key] != value for key, value in owner.items()) for row in roster
+        ):
+            raise ValueError("Chronology dataset has inconsistent registered owners")
+        for key in ("source_owner_disposition", "current_lra_admission_status"):
+            if any(row.get(key) != roster[0].get(key) for row in roster):
+                raise ValueError(
+                    "Chronology dataset has inconsistent source disposition"
+                )
+        if bound["status"] == "refused" and set(bound) != {"status", "reason"}:
+            raise ValueError("A refused chronology must not expose source fields")
+        if bound["status"] not in {"permitted", "refused"}:
+            raise ValueError("Chronology source outcome is invalid")
+        if bound["status"] == "permitted" and set(bound["samples"]) != {
+            row["sample_id"] for row in roster
+        }:
+            raise ValueError("Chronology source sample roster differs")
         header: dict[str, Any] = (
             bound["chronologies"]
             if bound["status"] == "permitted"
@@ -280,6 +303,10 @@ def build_review(source: SourceReview) -> dict[str, Any]:
         )
         dataset = {
             **owner,
+            "source_owner_disposition": roster[0].get("source_owner_disposition"),
+            "current_lra_admission_status": roster[0].get(
+                "current_lra_admission_status"
+            ),
             "registered_samples": len(roster),
             "source_status": bound["status"],
             "source_refusal": bound["reason"],
@@ -292,8 +319,7 @@ def build_review(source: SourceReview) -> dict[str, Any]:
             "selection": "unresolved",
             "common_support": _common_support(models),
         }
-        if number in DECISION_DATASETS:
-            cohorts.append(dataset)
+        cohorts.append(dataset)
         if number in COMPARISON_DATASETS:
             switches.extend(
                 _historical_switches(
@@ -339,7 +365,8 @@ def build_review(source: SourceReview) -> dict[str, Any]:
                     if member["window"] is not None
                 }
             ),
-            "decision_sequences": len(cohorts),
+            "decision_datasets": len(cohorts),
+            "decision_sequences": len({row["collection_unit_id"] for row in cohorts}),
             "historical_alternative_cases": len(switches),
             "historical_alternative_samples": len(
                 {row["sample_id"] for row in switches}

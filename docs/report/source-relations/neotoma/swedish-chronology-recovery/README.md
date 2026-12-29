@@ -141,11 +141,17 @@ python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chron
   --trusted-manifest-sha256 "$chronology_manifest_sha256"
 ```
 
-The private decision table and figure retain model alternatives for nine
-registered dataset sequences. The endpoint ledger holds sample-level point
+The private decision table and figure retain model alternatives for all
+registered Neotoma samples assigned to Sweden. The manifest reconciles the
+registered site, collection-unit, dataset and sample counts, reports country
+exclusions, and records datasets with no registered samples separately. A site
+identifier does not establish independent physical-site identity. The retained
+screen outcome and current source-owner disposition are distinct; neither is a
+scientific chronology decision. The endpoint ledger holds sample-level point
 support within `[0,100)` and `[100,350)` calendar BP and records where uniform
 whole-model assignments lose support. The separate historical comparison
 reapplies the retained candidate-screen rule to seven datasets and traces
 point-slot changes. Verification reopens the authorized source evidence and
 recomputes each peer. Chronology selection, a joint age distribution, and
-mixing remain unresolved. Keep the emitted peers within the source-use boundary.
+mixing remain unresolved. Keep the emitted peers within the source-use boundary;
+private analysis authority is not a grant of public distribution rights.

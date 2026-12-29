@@ -19,7 +19,6 @@ from ...swedish_source_use.neotoma_json import native_json_text
 from .decisions import build_review
 from .source import (
     COMPARISON_DATASETS,
-    DECISION_DATASETS,
     ReviewInputs,
     SourceReview,
     capture_review,
@@ -56,6 +55,8 @@ def _decision_rows(datasets: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "site_id",
                 "collection_unit_id",
                 "registered_samples",
+                "source_owner_disposition",
+                "current_lra_admission_status",
                 "source_status",
                 "source_refusal",
                 "source_header_present",
@@ -90,6 +91,8 @@ def _parquet(rows: list[dict[str, Any]]) -> bytes:
         "site_id": pa.string(),
         "collection_unit_id": pa.string(),
         "registered_samples": pa.int64(),
+        "source_owner_disposition": pa.string(),
+        "current_lra_admission_status": pa.string(),
         "source_status": pa.string(),
         "source_refusal": pa.string(),
         "source_header_present": pa.bool_(),
@@ -177,9 +180,9 @@ def _products(source: SourceReview) -> dict[str, bytes]:
     }
     peers[_MANIFEST] = _json(
         {
-            "schema": "swedish-chronology-decision-records.v1",
+            "schema": "swedish-chronology-decision-records.v2",
             "source": source.provenance,
-            "decision_dataset_ids": sorted(DECISION_DATASETS),
+            "decision_dataset_ids": [row["dataset_id"] for row in cohorts],
             "historical_comparison_dataset_ids": sorted(COMPARISON_DATASETS),
             "counts": review["counts"],
             "scope": "private conditional source chronology support; chronology selection, joint age law and mixing remain unresolved",
