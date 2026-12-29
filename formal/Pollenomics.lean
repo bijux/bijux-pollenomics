@@ -53,6 +53,7 @@ import Pollenomics.Methods.LOVE.Covariance
 import Pollenomics.Methods.LOVE.RegionalCorrection
 
 import Pollenomics.Methods.REVEALS.ThreeTaxonNormalization
+import Pollenomics.Methods.REVEALS.SourcePanel
 import Pollenomics.Methods.REVEALS.PPEBox
 
 import Pollenomics.Statistics.StandardErrorTriangle

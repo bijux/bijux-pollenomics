@@ -149,7 +149,7 @@ def test_reader_checks_real_three_taxon_product(
         else:
             altered["parameters"][0]["ppe"] *= 2
         with pytest.raises(ValueError):
-            three_taxon_normalization._derive(product, altered, root)
+            three_taxon_normalization.derive_three_taxon_witness(product, altered, root)
 
     monkeypatch.setattr(
         subprocess,

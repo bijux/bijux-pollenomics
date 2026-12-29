@@ -20,6 +20,11 @@ from .taxa.native import audit_native_window
 TAXA = ("Betula", "Fraxinus", "Ulmus")
 TAXON_IDS = (29, 369, 310)
 OWNERS = (552419, 552422, 552421)
+PANEL_SCOPE = (
+    "Conditional point-age three-taxon panel at a declared static basin; not full "
+    "vegetation, historical contributor membership, age uncertainty or independent "
+    "validation."
+)
 
 
 def native_panel(repository: Path) -> list[list[int]]:
@@ -117,15 +122,12 @@ def check_exact_panel(
         raise ValueError("Three-taxon checker refused the exact panel")
 
 
-def compute(
-    repository: Path,
-    destination: Path,
+def prepare_request(
     base: dict[str, Any],
     samples: list[dict[str, Any]],
     native: list[list[int]],
-    checker: Path | None = None,
 ) -> dict[str, Any]:
-    """Execute and reopen the host REVEALS product for the reported panel."""
+    """Assemble the governed ancient panel request for the authenticated owners."""
     if len(native) != 3 or [row["sample_id"] for row in samples] != list(OWNERS):
         raise ValueError("Ancient panel owner axis differs")
     if any(
@@ -162,6 +164,22 @@ def compute(
     request["temporal_matching"]["bins"] = [
         {"bin_id": "ancient-three-taxon", "younger_bp": 2700, "older_bp": 3200}
     ]
+    return request
+
+
+def compute(
+    repository: Path,
+    destination: Path,
+    base: dict[str, Any],
+    samples: list[dict[str, Any]],
+    native: list[list[int]],
+    checker: Path | None = None,
+) -> dict[str, Any]:
+    """Execute and reopen the host REVEALS product for the reported panel."""
+    request = prepare_request(base, samples, native)
+    sample = request["regional"]["samples"][0]
+    counts = sample["counts"]
+    full = sample["native_source"]["full_pollen_nisp"]
     product = run_lra_request(request, input_root=repository, destination=destination)
     read_lra_product(
         product.directory, expected_manifest_sha256=product.manifest_sha256
@@ -208,5 +226,5 @@ def compute(
             100 * weights[0] / (weights[0] + weights[2])
         ),
         "manifest_sha256": product.manifest_sha256,
-        "scope": "Conditional point-age three-taxon panel at a declared static basin; not full vegetation, historical contributor membership, age uncertainty or independent validation.",
+        "scope": PANEL_SCOPE,
     }

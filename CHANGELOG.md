@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2434](https://github.com/bijux/bijux-pollenomics/pull/2434) — Bind Bökesjön panels to governed proofs
+
+- Bind the Bökesjön three-taxon panel to a selected audited formal build and its reopened source and result ([#1047](https://github.com/bijux/bijux-pollenomics/issues/1047)).
+- Check represented source ownership and age membership while preserving the caller-trusted path and the conditional scope of the scientific result.
+
 ### [#2433](https://github.com/bijux/bijux-pollenomics/pull/2433) — Reconcile retained Neotoma conflict variants
 
 - Check retained native conflict variants against their exact subject and generation, and preserve repeated age and observation rows in the Neotoma roundtrip audit.
