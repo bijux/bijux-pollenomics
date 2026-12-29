@@ -268,6 +268,9 @@ def test_modeled_window_retains_time_priority_and_restores_source_selection() ->
         "const MODELED_CONTEXT_WINDOWS", "async function advanceModeledContextPlayback"
     )
     visibility = template_block("function finiteTimeValue", "function featureTimeLabel")
+    focus = template_block(
+        "function focusSourceChronologyNavigation", "function toggleLayerSelection"
+    )
     source = (
         REPOSITORY_ROOT
         / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
@@ -304,6 +307,7 @@ async function renderMapState(){refreshTimeControls();return true}
         + controls
         + modeled
         + visibility
+        + focus
         + """
 refreshTimePlaybackControl=function(){};
 (async()=>{
@@ -311,14 +315,15 @@ refreshTimePlaybackControl=function(){};
   const first=[timeStartBp,timeWindowEndBp()];
   const visible=modeledContextFeatureVisible(layer,feature) && featureInTimeWindow(layer,feature);
   sourceExtent={time_min_bp:105,time_max_bp:115,selection_key:'other'};
+  focusSourceChronologyNavigation();
   refreshTimeControls();
   const sourceChanged=[timeStartBp,timeWindowEndBp()];
   deactivateModeledContext();
-  sourceExtent={time_min_bp:100,time_max_bp:120,selection_key:'taxon'};
   refreshTimeControls();
   const restored=[timeStartBp,timeWindowEndBp()];
   signedNativeTime={window(){return [100,120]}};
   signedNativeTimeControls={refresh(){}};
+  refreshTimeControls();
   const signedSelected=await selectModeledContextWindow(0);
   const signed=[timeStartBp,timeWindowEndBp()];
   deactivateModeledContext();refreshTimeControls();
@@ -330,7 +335,7 @@ refreshTimePlaybackControl=function(){};
         "first": [11200, 11700],
         "visible": True,
         "sourceChanged": [11200, 11700],
-        "restored": [100, 120],
+        "restored": [105, 115],
         "signed": [100, 120],
         "signedSelected": False,
         "signedRestored": [100, 120],

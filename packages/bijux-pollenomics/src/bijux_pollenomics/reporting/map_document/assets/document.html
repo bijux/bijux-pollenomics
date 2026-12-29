@@ -6054,8 +6054,14 @@ __URL_STATE_CONTROLLER__
         const sourceExtent = sourceChronologyPlaybackSelection();
         if (!sourceExtent) return false;
         const sourceSpan = Math.max(1, sourceExtent.time_max_bp - sourceExtent.time_min_bp);
-        timeIntervalYears = Math.min(sourceSpan, sourceSpan <= 2500 ? 100 : (sourceSpan <= 10000 ? 500 : 1000));
-        timeStartBp = oldestPlaybackStart(timeIntervalYears, sourceExtent);
+        const interval = Math.min(sourceSpan, sourceSpan <= 2500 ? 100 : (sourceSpan <= 10000 ? 500 : 1000));
+        const start = oldestPlaybackStart(interval, sourceExtent);
+        if (modeledContextActive) {
+          modeledContextPreviousTime = {timeStartBp: start, timeIntervalYears: interval};
+        } else {
+          timeIntervalYears = interval;
+          timeStartBp = start;
+        }
         return true;
       }
       function toggleLayerSelection(layerKey, enabled) {
