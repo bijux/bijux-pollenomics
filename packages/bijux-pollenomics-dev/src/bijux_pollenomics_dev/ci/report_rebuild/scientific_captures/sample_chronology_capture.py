@@ -70,6 +70,7 @@ from .source_roles.sample_age_context import (
     SAMPLE_AGE_CONTEXT_SOURCES,
     validated_sample_age_context_source,
 )
+from .source_roles.sead_calendar_reader import historical_calendar_reader_matches
 from .source_roles.sead_join_identity import (
     SEAD_JOIN_IDENTITY_SOURCES,
     validated_declared_join_identity_source,
@@ -439,6 +440,7 @@ def _validate_current_source(
                     and _documented_source_matches(name, captured, current)
                 )
                 or atlas_extension_matches(name, captured, current)
+                or historical_calendar_reader_matches(name, captured, current)
                 or (
                     source_buffer is not None
                     and name == NEOTOMA_COUNTRY_JSON_SOURCE

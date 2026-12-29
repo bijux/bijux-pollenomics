@@ -51,6 +51,7 @@ def build_sead_site_rows_from_acquisition_tables(
     *,
     bounded: bool = False,
     source_limits: bool = False,
+    legacy_historical_years: bool = False,
 ) -> tuple[list[dict[str, object]], dict[str, int | str]]:
     """Rebuild linked site rows solely from one admitted acquisition snapshot."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
@@ -62,6 +63,7 @@ def build_sead_site_rows_from_acquisition_tables(
         reader=MappingSeadTableReader(rows_by_table),
         bounded=bounded,
         source_limits=source_limits,
+        legacy_historical_years=legacy_historical_years,
     )
     return sites, summary
 
@@ -83,6 +85,7 @@ def populate_sead_site_inventory_from_reader(
     reader: SeadTableReader,
     bounded: bool = False,
     source_limits: bool = False,
+    legacy_historical_years: bool = False,
 ) -> dict[str, int | str]:
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     site_ids = [required_sead_identifier(row.get("site_id")) for row in rows]
@@ -90,7 +93,12 @@ def populate_sead_site_inventory_from_reader(
     relations = build_relation_index(source)
     lookups = build_lookup_index(source)
     chronology = project_site_chronology(
-        source, relations, lookups, bounded=bounded, source_limits=source_limits
+        source,
+        relations,
+        lookups,
+        bounded=bounded,
+        source_limits=source_limits,
+        legacy_historical_years=legacy_historical_years,
     )
     bibliography = project_site_bibliography(
         source,

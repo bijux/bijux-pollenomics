@@ -122,3 +122,49 @@ def test_extension_never_waives_original_custody_or_other_math(
         validate_recorded_source_contracts(
             tmp_path, rows, cast(SourceCapsule, resolver)
         )
+
+
+def test_historical_sead_reader_requires_exact_detached_custody(tmp_path: Path) -> None:
+    """Admit only the historical reader keyword under the named source member."""
+    rows, resolver = _world(tmp_path)
+    name = (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/"
+        "materialization/sead/reading.py"
+    )
+    source_root = Path(__file__).resolve().parents[8]
+    current = (source_root / name).read_bytes()
+    old = current.replace(
+        b"        raw, expected_identity=expected_identity, historical_calendar_replay=True\n",
+        b"        raw, expected_identity=expected_identity\n",
+    )
+    digest = hashlib.sha256(old).hexdigest()
+    assert digest == "a123991c4e4486a0a30f1de713ea4830152dcca659f91ae1424a8c3f38c68b3d"
+    former = "members/" + rows[0]["sha256"]
+    resolver.descriptor.members.pop(former)
+    resolver.owned_bodies.pop(former)
+    logical = "members/" + digest
+    identity = {"sha256": digest, "bytes": len(old)}
+    rows[0] = {"path": name, **identity}
+    resolver.descriptor.members[logical] = identity
+    resolver.owned_bodies[logical] = old
+    resolver.descriptor.groups[0]["resolved_paths"][0] = (logical, name)
+    resolver.detached = frozenset(resolver.descriptor.members)
+    target = tmp_path / name
+    target.parent.mkdir(parents=True)
+    target.write_bytes(current)
+    facts = validate_recorded_source_contracts(
+        tmp_path, rows, cast(SourceCapsule, resolver)
+    )
+    assert facts["historical_sead_calendar_reader_sources"] == [name]
+    assert facts["current_browser_or_native_equivalence_claimed"] is False
+    target.write_bytes(current + b"\n")
+    with pytest.raises(ValueError):
+        validate_recorded_source_contracts(
+            tmp_path, rows, cast(SourceCapsule, resolver)
+        )
+    target.write_bytes(current)
+    resolver.detached = frozenset()
+    with pytest.raises(ValueError):
+        validate_recorded_source_contracts(
+            tmp_path, rows, cast(SourceCapsule, resolver)
+        )

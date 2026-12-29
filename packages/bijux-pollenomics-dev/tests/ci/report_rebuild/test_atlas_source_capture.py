@@ -1557,3 +1557,43 @@ def test_current_profile_requires_explicit_owned_source_context(
         ReportRebuildError, match="selected-source/browser scope differs"
     ):
         current.validated_sample_chronology_capture(root)
+
+
+def test_historical_sead_reader_accepts_only_the_pinned_keyword_extension(
+    packet: tuple[Path, Path, dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Atlas owner retains its captured identity while checking reader drift."""
+    root, _, document = packet
+    name = (
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra/"
+        "materialization/sead/reading.py"
+    )
+    source_root = Path(__file__).resolve().parents[5]
+    current = (source_root / name).read_bytes()
+    old = current.replace(
+        b"        raw, expected_identity=expected_identity, historical_calendar_replay=True\n",
+        b"        raw, expected_identity=expected_identity\n",
+    )
+    assert hashlib.sha256(old).hexdigest() == (
+        "a123991c4e4486a0a30f1de713ea4830152dcca659f91ae1424a8c3f38c68b3d"
+    )
+    replaced = next(n for n in document["source_footprint"] if "fixture_000.py" in n)
+    old_member = document["source_members"].pop(replaced)
+    document["source_footprint"].pop(replaced)
+    row = next(row for row in document["files"] if row["path"] == old_member)
+    member = "source/" + name
+    row.update(path=member, sha256=hashlib.sha256(old).hexdigest(), bytes=len(old))
+    document["source_members"][name] = member
+    document["source_footprint"][name] = hashlib.sha256(old).hexdigest()
+    bodies = dict(_STATES[root].bodies)
+    del bodies[replaced]
+    bodies[name] = old
+    target = root / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(current)
+    _reseal(root, document, monkeypatch)
+    _install_transport(root, bodies, monkeypatch)
+    capture.validated_atlas_source_views(root)
+    target.write_bytes(current + b"\n")
+    with pytest.raises(ReportRebuildError, match="source footprint differs"):
+        capture.validated_atlas_source_views(root)
