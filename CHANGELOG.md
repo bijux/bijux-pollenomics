@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2440](https://github.com/bijux/bijux-pollenomics/pull/2440) — Complete workspace full-test dispatch
+
+- Complete the root full-test dispatch for all workspace packages under [#2296](https://github.com/bijux/bijux-pollenomics/issues/2296).
+- Pass slow-test selection, timeout and runtime-report options through recursive host Make calls and run generated artifact tests once.
+- Anchor the default pytest cache to the checkout artifact root and preserve explicit overrides. Keep source-locked live-R certification in its separate target.
+
 ### [#2439](https://github.com/bijux/bijux-pollenomics/pull/2439) — Preserve ordered LandClim precision accumulation
 
 - Preserve the declared left-to-right binary64 control across Python runtimes under [#2382](https://github.com/bijux/bijux-pollenomics/issues/2382).
