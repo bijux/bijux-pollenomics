@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2439](https://github.com/bijux/bijux-pollenomics/pull/2439) — Preserve ordered LandClim precision accumulation
+
+- Preserve the declared left-to-right binary64 control across Python runtimes under [#2382](https://github.com/bijux/bijux-pollenomics/issues/2382).
+- Retain compensated summation and the exact rational oracle as separate controls, with an order-sensitive cancellation test.
+- Verify identical catalog bytes on Python 3.11 and 3.14. Refresh the governed source hashes for the updated control.
+
 ### [#2438](https://github.com/bijux/bijux-pollenomics/pull/2438) — Require native Neotoma site identity before reconciliation
 
 - Validate native site identities before merging inventory rows or reporting acquisition scope under [#2343](https://github.com/bijux/bijux-pollenomics/issues/2343).
