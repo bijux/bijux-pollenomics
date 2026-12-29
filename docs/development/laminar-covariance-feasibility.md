@@ -1,6 +1,6 @@
 # Conditional covariance for a laminar uncertainty forest
 
-The maintained [length consumer](../../packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/lengths.py)
+The maintained [length consumer](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/pft_covariance/lengths.py)
 admits a finite nonempty population of named nodes, nonnegative closed
 intervals of uncertainty magnitudes, and an acyclic single-parent forest of
 declared sums. A missing group is a leaf; an empty child tuple is a declared
@@ -78,7 +78,7 @@ threshold for repairing this *three-marginal triangle* is `delta/3`: decrease
 the largest and increase the other two by that amount. It does not guarantee
 that other subtree constraints or a provider rounding model are satisfied.
 
-The existing [conditional joint-covariance result](../../reports/science/publication-correspondence/pft-crosswalk/joint-covariance/refusals.csv)
+The existing [conditional joint-covariance result](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/publication-correspondence/pft-crosswalk/joint-covariance/refusals.csv)
 records window 14/grid 2356 with ET, ST and OL magnitudes
 `203.444207379733`, `0.275803406567034` and `0.418745198241376`. Taken as
 exact common-unit standard deviations, its deficit is
@@ -102,7 +102,7 @@ certificate does not establish feasibility for an assumed two-draw model. The
 three-draw construction does not ensure nonnegative bounded compositions,
 specified means, observed source draws or source correctness.
 
-The [independent tests](../../packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py)
+The [independent tests](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py)
 exercise actual consumer decisions and explicit synthetic planar Gram and
 three-draw witnesses. They and this prose proof do not constitute a checked
 Python-to-Lean refinement or verify ecological premises.

@@ -9,7 +9,7 @@ does not authenticate its historical source or claim a particular ecological
 PPE distribution. The following probability statements describe an ideal model,
 not an exact law for a finite pseudorandom stream or binary64 arithmetic.
 
-The [English shared-PPE sensitivity account](../../reports/science/english-lra-pollen-prediction.md#conditional-shared-ppe-sensitivity)
+The [English shared-PPE sensitivity account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/english-lra-pollen-prediction.md#conditional-shared-ppe-sensitivity)
 uses `fit_shared_ppe_likelihood`, which calls this sampler for each stochastic
 vector and then requires strictly positive represented PPE. Its first vector
 is a fixed nominal anchor, not a sample from the conditional law. Its retained
