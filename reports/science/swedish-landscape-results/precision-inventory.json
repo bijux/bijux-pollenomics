@@ -1226,7 +1226,7 @@
       "precision_sources": [
         {
           "path": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
-          "sha256": "877dfad7c4a08a946244713bd6832d8d5f155e605ed6a00d64ca21ed19ebdf77"
+          "sha256": "871511e7fec9b6f9078eeca05ee3e1e889eb1ccd95945bd73d0a410a456c8098"
         }
       ],
       "result_class": "regional operator comparison",
@@ -1396,7 +1396,7 @@
     "reports/science/pollen-reconstruction/swedish-ppe-reference-conversion/README.md": "eba1b1e321484f4dc114c62048046b77cd0cead42e702ca0d5bb76643f4144ee",
     "reports/science/pollen-reconstruction/swedish-prediction-scale-epochs/README.md": "d5a702baed0be4ce3cf3dc9c48ca6d3970f5a2c26a8b78a53deb841e80ac6a36",
     "reports/science/pollen-reconstruction/swedish-receptor-response-support/README.md": "dc75e06ad1982cc38875364c691935e393b7a5668fbe883430d9606b454b1093",
-    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "877dfad7c4a08a946244713bd6832d8d5f155e605ed6a00d64ca21ed19ebdf77",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "871511e7fec9b6f9078eeca05ee3e1e889eb1ccd95945bd73d0a410a456c8098",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
     "reports/science/swedish-landscape-history/agricultural-indicators/independent-check.json": "d60ce53fdbc446e42d542ec0a556f7e33e6eefe17ac38832f20ffbb20f6beedb",

@@ -35,7 +35,7 @@ _WINDOWS = (
 
 
 def window_relation(left: tuple[int, int], right: tuple[int, int]) -> str:
-    """Compare numeric bounds; the article endpoint convention remains unresolved."""
+    """Compare numeric bounds with the article endpoint convention unresolved."""
     if left[0] >= left[1] or right[0] >= right[1]:
         raise ValueError("window bounds must increase")
     if left == right:
@@ -79,8 +79,8 @@ def assess(repository: Path) -> dict[str, Any]:
         raise ValueError("retained dataset identity differs")
     return {
         "article": "https://doi.org/10.1007/s10021-020-00594-5",
-        "article_scope": "41 local LOVE records; 25 pollen types; interpolated land-cover classes",
-        "article_source": "Table 1, Table 2 and methods; article CC BY 4.0; supplementary and underlying data rights not established",
+        "article_scope": "41 local LOVE records and 25 pollen types support interpolated land-cover classes",
+        "article_source": "Table 1, Table 2 and methods. The article is CC BY 4.0. Rights for supplementary and underlying data require separate review.",
         "retained_report_sha256": _REPORT_SHA256,
         "retained_product_manifest_sha256": report["current_product_manifest_sha256"],
         "retained_dataset": 54001,
@@ -93,12 +93,12 @@ def assess(repository: Path) -> dict[str, Any]:
         ],
         "decision": "refused",
         "reasons": [
-            "regional REVEALS on a three-taxon panel is not a local LOVE land-cover class or its interpolated surface",
-            "the retained 0–100 BP bounds overlap two article windows without matching either; article endpoint convention remains unresolved",
-            "same-core ancestry, chronology and pollen denominator crosswalks are not established",
-            "the article interpolation leave-one-out RMSE is not an independent observed-cover error for this product",
+            "the retained regional REVEALS panel has three taxa. The article uses local LOVE land-cover classes and interpolated surfaces",
+            "the retained 0–100 BP bounds overlap two article windows with different bounds. The article endpoint convention remains unresolved",
+            "same-core ancestry, chronology and pollen denominator crosswalks remain unresolved",
+            "the article leave-one-out RMSE assesses interpolation of LOVE estimates. Independent observed-cover error for this product remains unmeasured",
         ],
-        "limitations": "Cerealia-t and Secale cereale occur in both article open-land and arable classes. Article access does not grant underlying data or supplementary-use rights. This refusal concerns the retained case and does not decide future matched comparisons.",
+        "limitations": "Cerealia-t and Secale cereale occur in both article open-land and arable classes. Permission for underlying data and supplementary use requires separate review. This refusal applies to the retained case. Future matched comparisons require independently qualified common support.",
     }
 
 
