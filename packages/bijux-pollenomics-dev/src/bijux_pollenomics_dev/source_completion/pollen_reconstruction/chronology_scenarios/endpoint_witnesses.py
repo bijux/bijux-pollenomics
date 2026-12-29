@@ -78,12 +78,18 @@ def endpoint_witnesses(
             raise ValueError("Endpoint model identity is invalid")
         key = (dataset, model)
         unit = owner["collection_unit_id"]
-        if unit.startswith("neotoma:collection-unit:") and not model.startswith(
-            unit.replace("collection-unit:", "chronology:") + ":"
-        ):
-            raise ValueError(
-                "Endpoint model differs from its registered collection unit"
-            )
+        if unit.startswith("neotoma:collection-unit:"):
+            prefix = unit.replace("collection-unit:", "chronology:") + ":"
+            suffix = model.removeprefix(prefix)
+            if (
+                not model.startswith(prefix)
+                or not suffix.isascii()
+                or not suffix.isdecimal()
+                or suffix.startswith("0")
+            ):
+                raise ValueError(
+                    "Endpoint model differs from its registered collection unit or native identifier"
+                )
         if key in seen:
             raise ValueError("Endpoint witness repeats a dataset and model")
         seen.add(key)

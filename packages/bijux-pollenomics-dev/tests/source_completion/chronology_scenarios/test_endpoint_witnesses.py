@@ -171,3 +171,10 @@ def test_native_model_identity_must_match_registered_collection_unit() -> None:
     }
     with pytest.raises(ValueError, match="registered collection unit"):
         endpoint_witnesses([decision], [], register)
+    for malformed in (
+        "neotoma:chronology:2:0",
+        "neotoma:chronology:2:bad",
+        "neotoma:chronology:2:01",
+    ):
+        with pytest.raises(ValueError, match="native identifier"):
+            endpoint_witnesses([{**decision, "chronology_id": malformed}], [], register)
