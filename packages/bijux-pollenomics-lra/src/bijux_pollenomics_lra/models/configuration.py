@@ -120,7 +120,18 @@ def _normalized_seed(value: Any) -> Any:
     """Capture supported entropy without retaining mutable caller-owned sequences."""
     if value is None:
         return None
-    integer(value, "seed", minimum=0)
+    if isinstance(value, (list, tuple, np.ndarray)):
+        if isinstance(value, np.ndarray) and value.ndim > 1:
+            raise ValidationError("seed must not contain nested entropy")
+        if (not isinstance(value, np.ndarray) or value.ndim == 1) and any(
+            not np.isscalar(item) for item in value
+        ):
+            raise ValidationError("seed must not contain nested entropy")
+    normalized_integer = integer(value, "seed", minimum=0)
+    if not isinstance(value, (list, tuple, np.ndarray)) and not np.isscalar(value):
+        return normalized_integer
+    if isinstance(value, np.ndarray) and value.ndim == 0:
+        value = value.item()
     try:
         np.random.SeedSequence(value)
     except (TypeError, ValueError, OverflowError):
