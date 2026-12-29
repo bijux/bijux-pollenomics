@@ -39,13 +39,13 @@ def test_forward_refuses_opaque_source_before_float_conversion() -> None:
         def __float__(self) -> float:
             return 0.0
 
-    with pytest.raises(ValidationError, match="inspectable"):
+    with pytest.raises(ValidationError, match="uninspectable zero"):
         forward_deposition([Opaque(), 1.0], [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
 
     class CustomList(list[float]):
         pass
 
-    with pytest.raises(ValidationError, match="inspectable"):
+    with pytest.raises(ValidationError, match="uninspectable zero"):
         forward_deposition(
             CustomList([0.0, 1.0]), [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0]
         )
@@ -54,6 +54,34 @@ def test_forward_refuses_opaque_source_before_float_conversion() -> None:
         pd.RangeIndex(2), [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0]
     )
     np.testing.assert_array_equal(result.pollen_fraction, [0.0, 1.0])
+
+
+def test_forward_accepts_positive_custom_sources_after_one_conversion() -> None:
+    class Once:
+        def __init__(self, value: float) -> None:
+            self.value = value
+            self.calls = 0
+
+        def __float__(self) -> float:
+            self.calls += 1
+            assert self.calls == 1
+            return self.value
+
+    class CustomArray(np.ndarray):
+        pass
+
+    class CustomSeries(pd.Series):
+        pass
+
+    first, second = Once(0.25), Once(0.75)
+    for cover in (
+        [first, second],
+        np.array([0.25, 0.75]).view(CustomArray),
+        CustomSeries([0.25, 0.75]),
+    ):
+        result = forward_deposition(cover, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
+        np.testing.assert_array_equal(result.pollen_fraction, [0.25, 0.75])
+    assert first.calls == second.calls == 1
 
 
 def test_forward_accepts_representable_neighbor_and_genuine_zero() -> None:
