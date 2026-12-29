@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
 import hashlib
 import json
@@ -128,6 +129,28 @@ def test_selected_basal_addresses_must_belong_to_physical_row_once(
         archive.writestr("xl/sharedStrings.xml", shared)
         archive.writestr("xl/worksheets/sheet2.xml", ET.tostring(sheet))
     with pytest.raises(ValueError, match="address"):
+        subject.read_workbook(path, {KEY})
+
+
+def test_duplicate_physical_rows_refuse_distinct_metadata(tmp_path: Path) -> None:
+    path = tmp_path / "source.xlsx"
+    workbook(path, ("8", "0", "0", "0", "0"))
+    with ZipFile(path) as archive:
+        shared = archive.read("xl/sharedStrings.xml")
+        sheet = ET.fromstring(archive.read("xl/worksheets/sheet2.xml"))
+    data = sheet.find(NS + "sheetData")
+    assert data is not None
+    row = data.find(f"{NS}row[@r='2']")
+    assert row is not None
+    duplicate = deepcopy(row)
+    tract = duplicate.find(f"{NS}c[@r='B2']/{NS}v")
+    assert tract is not None
+    tract.text = "other-tract"
+    data.append(duplicate)
+    with ZipFile(path, "w") as archive:
+        archive.writestr("xl/sharedStrings.xml", shared)
+        archive.writestr("xl/worksheets/sheet2.xml", ET.tostring(sheet))
+    with pytest.raises(ValueError, match="physical row address is duplicated"):
         subject.read_workbook(path, {KEY})
 
 

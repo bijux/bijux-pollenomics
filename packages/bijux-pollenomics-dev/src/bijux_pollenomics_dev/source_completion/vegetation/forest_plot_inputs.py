@@ -79,6 +79,7 @@ def read_workbook(
     metadata = []
     measurements = {}
     header_seen = False
+    row_numbers: set[str] = set()
     with ZipFile(path) as archive:
         strings = _shared_strings(archive)
         with archive.open("xl/worksheets/sheet2.xml") as stream:
@@ -91,6 +92,9 @@ def read_workbook(
                 row_number = row.get("r", "")
                 if re.fullmatch(r"[1-9][0-9]*", row_number) is None:
                     raise ValueError("NFI physical row address is invalid")
+                if row_number in row_numbers:
+                    raise ValueError("NFI physical row address is duplicated")
+                row_numbers.add(row_number)
                 cells = {}
                 for item in row.findall(_NS + "c"):
                     address = re.fullmatch(r"([A-Z]+)([1-9][0-9]*)", item.get("r", ""))
