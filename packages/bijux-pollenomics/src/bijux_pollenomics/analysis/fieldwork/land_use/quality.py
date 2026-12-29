@@ -38,7 +38,10 @@ def validate_landclim_source_rows(features: Sequence[Mapping[str, Any]]) -> None
         if not isinstance(properties, Mapping):
             raise ValueError("LandClim feature lacks properties")
         if properties.get("dataset_id") != PANGAEA_DATASET_ID:
-            if properties.get("source_url") == PANGAEA_DATASET_DOI:
+            record_id = properties.get("record_id")
+            if properties.get("source_url") == PANGAEA_DATASET_DOI or (
+                isinstance(record_id, str) and record_id.startswith("937075:")
+            ):
                 raise ValueError("LandClim source and dataset identities differ")
             continue
         geometry = feature.get("geometry")

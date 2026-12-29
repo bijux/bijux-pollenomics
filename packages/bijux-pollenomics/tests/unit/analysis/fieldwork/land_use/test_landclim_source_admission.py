@@ -49,6 +49,7 @@ def test_actual_retained_nordic_rows_pass_pangaea_source_admission(retained) -> 
         "over_100",
         "reversed",
         "wrong_dataset",
+        "wrong_dataset_and_doi",
         "bool_bound",
     ],
 )
@@ -86,6 +87,9 @@ def test_unselected_source_defects_refuse_before_target_selection(
             values["reconstruction_values"]["OL"] = 125
         elif mutation == "wrong_dataset":
             values["dataset_id"] = "other"
+        elif mutation == "wrong_dataset_and_doi":
+            values["dataset_id"] = "897303"
+            values["source_url"] = "https://doi.org/10.1594/PANGAEA.897303"
         elif mutation == "bool_bound":
             values["time_start_bp"] = False
         else:
