@@ -173,6 +173,8 @@ def _render_report(args: argparse.Namespace) -> int:
             expected_geometry_sha256=args.expected_geometry_sha256,
             destination=args.output,
             temporal_profile=args.temporal_profile,
+            require_verified_regional_parameters=args.require_verified_regional_parameters,
+            native_source_input_root=args.native_source_input_root,
         )
     except LRAPresentationRefusal as exc:
         print(

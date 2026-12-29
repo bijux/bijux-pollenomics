@@ -422,11 +422,15 @@ def _human_context_overlap_ratio(
 
 
 def _context_point_overlaps_any_human(
-    point: ContextPointRecord,
+    point: ContextPointRecord | LakeEvidenceSourceAnchor,
     human_points: Sequence[_PointEvidence],
 ) -> bool:
     intervals = occurrence_support_intervals(
-        source_layer_key=point.layer_key,
+        source_layer_key=(
+            point.layer_key
+            if isinstance(point, ContextPointRecord)
+            else point.source_layer_key
+        ),
         temporal_semantics=point.temporal_semantics,
         time_start_bp=point.time_start_bp,
         time_end_bp=point.time_end_bp,
@@ -470,6 +474,8 @@ def _validated_interval(
 
 
 def _optional_int(value: object) -> int | None:
-    if isinstance(value, int):
+    if value is None:
+        return None
+    if type(value) is int:
         return value
-    return None
+    raise ValueError("Context source BP year must be an integer or unavailable")

@@ -21,13 +21,13 @@ from bijux_pollenomics.core.temporal_semantics import (
 )
 
 from .models import (
-    _AGGREGATE_RADIUS_WEIGHTS,
     _COORDINATE_SPREAD_FLAG_KM,
     _LAKE_MATCH_DISTANCE_KM,
-    _SVAR_AGGREGATE_RADIUS_WEIGHTS,
+    _REGISTRY_NAME_CONTEXT_DISTANCE_KM,
     LakeEvidenceCandidate,
     LakeEvidenceRichnessReport,
 )
+from .score_policy import score_policy
 from .source_posture import (
     _load_source_spatiotemporal_posture_lookup,
     _merge_source_spatiotemporal_posture,
@@ -38,6 +38,13 @@ from .temporal import (
 )
 
 __all__ = []
+
+_SOURCE_POSITION_NOTE_RULE = (
+    "Neotoma source anchors preserve the reported site note verbatim. Recognised "
+    "position warnings also appear in the candidate's identity-review note. "
+    "Unclassified site notes remain available for review and do not establish "
+    "coordinate certainty."
+)
 
 
 def _build_empty_report(
@@ -101,31 +108,28 @@ def _build_methodology(
         if raa_authority is not None:
             payload["raa_density_authority"] = raa_authority
         return payload
+    policy = score_policy(candidate_source)
+    score_declaration = {
+        "candidate_source": policy.candidate_source,
+        "distance_bands": list(radii_km),
+        "aggregate_radius_weights": {
+            str(radius): weight
+            for radius, weight in policy.weights_at(radii_km).items()
+        },
+        "score_components": dict(policy.components),
+    }
     if candidate_source == "svar_lake_registry":
         payload = {
             "candidate_derivation": (
                 "Candidates come from the Sweden lake registry published through "
-                "SMHI SVAR. Each candidate uses a representative point derived "
-                "from the official lake polygon instead of a pollen-point centroid. "
+                "SMHI SVAR. Each candidate uses a declared registry point or "
+                "an interior point derived from a qualified water polygon. "
                 "Only lakes with at least one human aDNA locality within 50 km "
                 "remain in the ranked set. Registry names that clearly describe "
                 "engineered water bodies or wetlands instead of sampling lakes are "
                 "kept out of the shortlist."
             ),
-            "distance_bands": list(radii_km),
-            "aggregate_radius_weights": {
-                str(radius): _SVAR_AGGREGATE_RADIUS_WEIGHTS.get(radius, 0.0)
-                for radius in radii_km
-            },
-            "score_components": {
-                "human_adna_signal": 0.59,
-                "direct_pollen_signal": 0.14,
-                "nearby_pollen_signal": 0.07,
-                "lake_sampling_fit": 0.07,
-                "archaeology_signal": 0.07,
-                "domesticated_animal_signal": 0.04,
-                "evidence_diversity_signal": 0.02,
-            },
+            **score_declaration,
             "ranking_decision_rule": (
                 "Aggregate and band ranks sort first by human aDNA locality and "
                 "sample coverage, then by direct pollen support, then by broader "
@@ -139,19 +143,25 @@ def _build_methodology(
                 "windows."
             ),
             "identity_diagnostics": {
+                "source_position_note_rule": _SOURCE_POSITION_NOTE_RULE,
                 "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,
-                "name_match_distance_km": _LAKE_MATCH_DISTANCE_KM,
+                "pollen_proximity_limit_km": _LAKE_MATCH_DISTANCE_KM,
+                "pollen_name_context_limit_km": _REGISTRY_NAME_CONTEXT_DISTANCE_KM,
                 "coordinate_resolution_methods": [
+                    "svar_source_point",
                     "svar_polygon_representative_point",
                 ],
                 "ambiguity_flags": [
                     "duplicate_sweden_name",
                     "non_official_registry_name",
+                    "source_position_note",
                 ],
             },
             "pollen_note": (
-                "Direct pollen signal reflects lake-basin pollen records placed on "
-                "or very near the official lake. Nearby pollen signal then adds "
+                f"Direct pollen proximity is the great-circle distance of at most {_LAKE_MATCH_DISTANCE_KM:g} km "
+                "between the recorded pollen point and the SVAR display anchor. It "
+                "supports discovery and leaves physical basin and core identity unresolved. "
+                "The nearby pollen signal then adds "
                 "broader pollen context within the active distance band, with extra "
                 "credit when those pollen records carry comparable chronology that "
                 "overlaps nearby human localities."
@@ -191,39 +201,27 @@ def _build_methodology(
         "candidate_derivation": (
             "Candidates come from Sweden-scoped Neotoma and LandClim pollen "
             "points whose names or site descriptions identify lake-like basins. "
-            "Points merge only when their cleaned lake names match and their "
-            "coordinates stay within 2 km, so nearby but differently named lakes "
-            "remain distinct. Each candidate keeps one source-backed "
-            "representative coordinate chosen from the supporting points instead "
-            "of a synthetic arithmetic centroid. Duplicate names, coordinate "
-            "spread, and source position notes remain explicit as ambiguity "
-            "diagnostics."
+            f"Same-name records are joined by links of at most {_LAKE_MATCH_DISTANCE_KM:g} km. "
+            "A chain can span a greater distance, and the candidate records that span. "
+            "The most frequent source coordinate is chosen at six decimal places; ties "
+            "favour the smallest total distance to the source records. This records "
+            "a display anchor without establishing lake or core identity."
         ),
-        "distance_bands": list(radii_km),
-        "aggregate_radius_weights": {
-            str(radius): _AGGREGATE_RADIUS_WEIGHTS.get(radius, 0.0)
-            for radius in radii_km
-        },
-        "score_components": {
-            "direct_pollen_signal": 0.2,
-            "nearby_pollen_signal": 0.1,
-            "archaeology_signal": 0.25,
-            "human_adna_signal": 0.2,
-            "domesticated_animal_signal": 0.15,
-            "evidence_diversity_signal": 0.1,
-        },
+        **score_declaration,
         "identity_diagnostics": {
+            "source_position_note_rule": _SOURCE_POSITION_NOTE_RULE,
             "coordinate_spread_flag_km": _COORDINATE_SPREAD_FLAG_KM,
             "name_match_distance_km": _LAKE_MATCH_DISTANCE_KM,
             "coordinate_resolution_methods": [
                 "shared_source_coordinate",
-                "source_coordinate_medoid",
+                "modal_source_coordinate_with_distance_tiebreak",
             ],
             "ambiguity_flags": [
                 "duplicate_sweden_name",
                 "source_coordinate_spread",
                 "source_name_variants",
                 "source_position_note",
+                "linked_coordinates_span_beyond_match_distance",
             ],
         },
         "archaeology_note": (

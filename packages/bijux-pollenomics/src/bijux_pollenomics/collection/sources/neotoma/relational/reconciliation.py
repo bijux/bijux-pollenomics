@@ -10,7 +10,12 @@ from bijux_pollenomics.evidence.sources.neotoma.contract import (
     accumulate_source_occurrence_refusals,
 )
 
-from .contracts import COUNTRY_COUNT_FIELDS, COUNTRY_NAMES_TO_CODES, TABLE_ID_FIELDS
+from .contracts import (
+    COUNTRY_COUNT_FIELDS,
+    COUNTRY_NAMES_TO_CODES,
+    NATIVE_CONFLICT_SURFACES,
+    TABLE_ID_FIELDS,
+)
 from .country import country_attribution_counts
 from .state import RelationalBuildState
 from .variables import finalize_variables
@@ -166,20 +171,9 @@ def _source_occurrence_accounting(
     an identity diagnostic and still be registered. Variables are derived lookup
     semantics and excluded from this native-row partition.
     """
-    kinds = {
-        "sites": "site_payload_conflict",
-        "collection_units": "collection_unit_payload_conflict",
-        "datasets": "dataset_payload_conflict",
-        "chronologies": "chronology_payload_conflict",
-        "chronology_controls": "chronology_control_payload_conflict",
-        "samples": "sample_payload_conflict",
-        "age_claims": "age_claim_identity_conflict",
-        "observations": "observation_identity_conflict",
-    }
     additional_variants: Counter[str] = Counter()
-    by_kind = {kind: surface for surface, kind in kinds.items()}
     for conflict in state.conflicts:
-        surface = by_kind.get(str(conflict["conflict_kind"]))
+        surface = NATIVE_CONFLICT_SURFACES.get(str(conflict["conflict_kind"]))
         detail = conflict["detail"]
         if surface is None or not isinstance(detail, Mapping):
             continue

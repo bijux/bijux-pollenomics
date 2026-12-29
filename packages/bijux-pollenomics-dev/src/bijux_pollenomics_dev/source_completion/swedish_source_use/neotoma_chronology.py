@@ -38,6 +38,7 @@ from .neotoma_public import (
 )
 from .purposes import (
     CEREAL_REPORTING_WINDOWS,
+    CHRONOLOGY_SCENARIOS,
     CURRENT_CHRONOLOGY_PURPOSES,
     HISTORICAL_CHRONOLOGY_PURPOSES,
 )
@@ -60,7 +61,11 @@ def _contains_geography(value: Any) -> bool:
 
 
 def _fields(
-    site: dict[str, Any], identity: int, selected: tuple[int, ...]
+    site: dict[str, Any],
+    identity: int,
+    selected: tuple[int, ...],
+    *,
+    include_default_reference: bool = False,
 ) -> dict[str, Any]:
     unit = site.get("collectionunit")
     dataset = native_dataset(site)
@@ -113,17 +118,30 @@ def _fields(
         },
     }
 
+    if include_default_reference:
+        selected_fields["collection_unit_default_chronology"] = field(
+            unit, "defaultchronology"
+        )
     if _contains_geography(selected_fields):
         raise ValueError("Chronology source fields contain geographic coordinates")
     return selected_fields
 
 
 def _current_fields(
-    raw: bytes, identity: int, selected: tuple[int, ...]
+    raw: bytes,
+    identity: int,
+    selected: tuple[int, ...],
+    *,
+    include_default_reference: bool = False,
 ) -> dict[str, Any]:
     _dataset_response(raw, identity)
     body = decode_neotoma_source(raw)
-    return _fields(body["data"][0]["site"], identity, selected)
+    return _fields(
+        body["data"][0]["site"],
+        identity,
+        selected,
+        include_default_reference=include_default_reference,
+    )
 
 
 def materialize_public_chronology(
@@ -138,6 +156,7 @@ def materialize_public_chronology(
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
     purpose: str = "swedish-chronology-review",
+    include_default_reference: bool = False,
 ) -> tuple[dict[int, InternalResult], dict[int, str]]:
     """Allow matched selected ages, sample support, unit models and collection dates internally.
 
@@ -146,6 +165,10 @@ def materialize_public_chronology(
     It excludes geography, unselected ages, public export, and scientific model
     selection; content hashes do not authenticate original acquisition.
     """
+    if type(include_default_reference) is not bool:
+        raise ValueError("Unit-reference assessment flag must be Boolean")
+    if include_default_reference and purpose != CHRONOLOGY_SCENARIOS:
+        raise ValueError("Unit-reference assessment requires the scenario purpose")
     if purpose == CEREAL_REPORTING_WINDOWS and set(targets) != {19913}:
         raise ValueError("Cereal reporting-window review is confined to dataset 19913")
     if purpose not in CURRENT_CHRONOLOGY_PURPOSES:
@@ -251,8 +274,18 @@ def materialize_public_chronology(
             ):
                 raise ValueError("Constituent database or DOI is unresolved")
             if not _same_native_value(
-                _fields(historical, identity, selected),
-                _current_fields(public, identity, selected),
+                _fields(
+                    historical,
+                    identity,
+                    selected,
+                    include_default_reference=include_default_reference,
+                ),
+                _current_fields(
+                    public,
+                    identity,
+                    selected,
+                    include_default_reference=include_default_reference,
+                ),
             ):
                 refusals[identity] = "selected_chronology_or_owner_changed"
                 continue
@@ -266,6 +299,7 @@ def materialize_public_chronology(
                 dict(reviewer_context or {}),
                 verify_reviewer,
                 purpose,
+                include_default_reference,
             )
         except SourceUseRefusal:
             refusals[identity] = "review_decision_or_condition_refused"
@@ -285,6 +319,7 @@ def _materialize_checked(
     context: dict[str, str],
     reviewer: DecisionVerifier | None,
     purpose: str,
+    include_default_reference: bool,
 ) -> InternalResult:
     source = SourceIdentity(
         f"neotoma:dataset:{identity}",
@@ -327,7 +362,10 @@ def _materialize_checked(
         ),
         load_source=lambda _source: public,
         compute=lambda captured: _current_fields(
-            captured[source.native_key], identity, selected
+            captured[source.native_key],
+            identity,
+            selected,
+            include_default_reference=include_default_reference,
         ),
     )
 
@@ -338,6 +376,7 @@ def materialize_historical_chronology(
     *,
     historical_records: Path,
     purpose: str,
+    include_default_reference: bool = False,
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
@@ -348,6 +387,10 @@ def materialize_historical_chronology(
     Historical licence correspondence does not establish original acquisition,
     current availability, scientific model selection or public release.
     """
+    if type(include_default_reference) is not bool:
+        raise ValueError("Unit-reference assessment flag must be Boolean")
+    if include_default_reference and purpose != CHRONOLOGY_SCENARIOS:
+        raise ValueError("Unit-reference assessment requires the scenario purpose")
     if purpose not in HISTORICAL_CHRONOLOGY_PURPOSES:
         raise ValueError("Historical chronology purpose is not supported")
     if not targets or any(
@@ -448,7 +491,12 @@ def materialize_historical_chronology(
                 roster: tuple[int, ...] = samples,
             ) -> dict[str, Any]:
                 body = decode_neotoma_source(captured[key])
-                return _fields(body["rows"][row_index]["site"], dataset_id, roster)
+                return _fields(
+                    body["rows"][row_index]["site"],
+                    dataset_id,
+                    roster,
+                    include_default_reference=include_default_reference,
+                )
 
             def verify_grant(
                 grant: PublishedLicenseGrant,
@@ -496,6 +544,7 @@ def materialize_selected_chronology(
     public_responses: Mapping[int, bytes],
     historical_records: Path,
     purpose: str,
+    include_default_reference: bool = False,
     reviewer_records: Sequence[DecisionRecord] = (),
     reviewer_context: Mapping[str, str] | None = None,
     verify_reviewer: DecisionVerifier | None = None,
@@ -513,6 +562,7 @@ def materialize_selected_chronology(
         trusted_capture_sha256=trusted_capture_sha256,
         public_responses=public_responses,
         purpose=purpose,
+        include_default_reference=include_default_reference,
         reviewer_records=reviewer_records,
         reviewer_context=reviewer_context,
         verify_reviewer=verify_reviewer,
@@ -532,6 +582,7 @@ def materialize_selected_chronology(
             fallback,
             historical_records=historical_records,
             purpose=purpose,
+            include_default_reference=include_default_reference,
             reviewer_records=reviewer_records,
             reviewer_context=reviewer_context,
             verify_reviewer=verify_reviewer,

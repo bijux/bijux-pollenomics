@@ -8644,7 +8644,7 @@
         "evidence_pins": [
           {
             "path": "docs/report/source-relations/openland-intake/report.json",
-            "sha256": "dbe01c0f556eca264e5523a895e19dfe15719ad99adc01f537c27082b6fa6243"
+            "sha256": "ddbdb6f007c5e710a9ae185abea4da748ab1943a7cc66adb23722f16f5b0a004"
           },
           {
             "path": "docs/report/source-relations/openland-intake/members.csv",
@@ -8695,7 +8695,7 @@
           },
           {
             "path": "docs/report/source-relations/openland-intake/report.json",
-            "sha256": "dbe01c0f556eca264e5523a895e19dfe15719ad99adc01f537c27082b6fa6243"
+            "sha256": "ddbdb6f007c5e710a9ae185abea4da748ab1943a7cc66adb23722f16f5b0a004"
           },
           {
             "path": "reports/science/source-lineage/openland-member-custody.json",
@@ -8719,7 +8719,7 @@
         "fields": {
           "supported_claim": "The 79-row overlap ledger binds Rootsi metadata candidates and member hashes to 79 of 223 normalized LandClim II site features.",
           "unsupported_claim": "Metadata overlap and complete workbook custody do not authenticate historical selected cells, grid/window contribution, scientific count semantics or rights.",
-          "actual_verification_performed": "Read overlap report/CSV and source-store identities, distinguishing retained 5,170 mechanical row candidates from later source-qualified denominator review; no workbook rescan.",
+          "actual_verification_performed": "Replayed the overlap against the verified raw predecessor and successor closure, all 1,128 published workbook records, five retained candidate files and 223 unchanged LandClim II site rows. Both governed products matched byte for byte. The replay did not reopen the private typed workbooks or rerun the ecological analysis.",
           "remaining_input_or_review": "Historical input revision, core/chronology/taxon/count support, per-sequence rights and contributor mapping remain unresolved.",
           "cause_category": "Metadata candidate identity and historical scientific authority differ.",
           "consequence": "LandClim outputs cannot be used as independent truth for overlapping Rootsi inputs.",

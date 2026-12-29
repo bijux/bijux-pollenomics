@@ -12,6 +12,9 @@ from ...retained_source import SourceCapsule
 METRICS_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/metrics.py"
 _HISTORICAL_SHA256 = "8c90297434e12dc5d5c14a2bed1857c9f19fbdbbdccd54d1454f3bb112ea5219"
 _HISTORICAL_BYTES = 9355
+_PRE_DEVIANCE_SHA256 = (
+    "f2c3fd6df3c63a12bd43d76b8e903f5c88b1654c3abad45e5ae8ed7e567e8aa2"
+)
 _QUALIFIED_CAPTURES = {
     "data/method-certification/author-optimizer-diagnostic-source-capture": (
         "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93",
@@ -61,6 +64,100 @@ _HISTORICAL_PROFILE_SPANS: tuple[tuple[bytes, bytes], ...] = (
 )
 
 
+_DEVIANCE_PROFILE_SPANS: tuple[tuple[bytes, bytes], ...] = (
+    (
+        b'''PollenDevianceProfile = Literal["bounded-decimal", "source-compatible-f2c3fd6d"]
+
+
+def score_pollen(
+    predicted: Mapping[str, float],
+    observed_counts: Mapping[str, int | None],
+    *,
+    deviance_profile: PollenDevianceProfile = "bounded-decimal",
+) -> CompositionScore:
+    """Score raw counts against frozen predicted composition, conditioning on total.
+
+    Multinomial deviance is 2*sum(count*ln(count/(total*probability))). Zero observed
+    counts contribute zero, without pseudocounts. A positive count predicted with
+    zero probability has infinite deviance, represented by an explicit failure
+    flag and null numeric field so persisted JSON remains standards-compliant.
+    The default encloses the likelihood ratio before rounding. The historical
+    profile preserves the log-difference arithmetic of the recorded source.
+    """
+    if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):
+        raise ValueError("Unknown pollen deviance arithmetic profile")
+''',
+        b'''def score_pollen(
+    predicted: Mapping[str, float], observed_counts: Mapping[str, int | None]
+) -> CompositionScore:
+    """Score raw counts against frozen predicted composition, conditioning on total.
+
+    Multinomial deviance is 2*sum(count*ln(count/(total*probability))). Zero observed
+    counts contribute zero, without pseudocounts. A positive count predicted with
+    zero probability has infinite deviance, represented by an explicit failure
+    flag and null numeric field so persisted JSON remains standards-compliant.
+    """
+''',
+    ),
+    (
+        b"""    deviance: float | None = None
+    if not impossible:
+        if deviance_profile == "source-compatible-f2c3fd6d":
+            deviance = max(
+                0.0,
+                2
+                * sum(
+                    count * (log(count / total) - log(prediction[key]))
+                    for key, count in counts.items()
+                    if count > 0
+                ),
+            )
+        else:
+            from .pollen_deviance import certified_pollen_deviance
+
+            deviance = certified_pollen_deviance(
+                [
+                    (counts[key], prediction[key])
+                    for key in sorted(counts)
+                    if counts[key]
+                ],
+                total,
+            )
+""",
+        b"""    deviance = (
+        None
+        if impossible
+        else max(
+            0.0,
+            2
+            * sum(
+                count * (log(count / total) - log(prediction[key]))
+                for key, count in counts.items()
+                if count > 0
+            ),
+        )
+    )
+""",
+    ),
+)
+
+
+def pollen_deviance_profile_basis(current: bytes) -> bytes | None:
+    """Reverse the exact reviewed deviance wrapper without changing other bytes."""
+    if b"PollenDevianceProfile" not in current:
+        return current
+    if len(current) > 16 * 1024:
+        return None
+    basis = current
+    for inserted, original in _DEVIANCE_PROFILE_SPANS:
+        if basis.count(inserted) != 1:
+            return None
+        basis = basis.replace(inserted, original, 1)
+    if hashlib.sha256(basis).hexdigest() != _PRE_DEVIANCE_SHA256:
+        return None
+    return basis
+
+
 def stable_hellinger_profile_basis(current: bytes) -> bytes | None:
     """Remove only the declared opt-in profile while retaining every stable byte."""
     if not current or len(current) > 16 * 1024:
@@ -77,7 +174,8 @@ def stable_hellinger_profile_basis(current: bytes) -> bytes | None:
 
 def hellinger_precision_extension_matches(historical: bytes, current: bytes) -> bool:
     """Reconstruct every old byte by reversing only the reviewed Hellinger span."""
-    basis = stable_hellinger_profile_basis(current)
+    prior = pollen_deviance_profile_basis(current)
+    basis = None if prior is None else stable_hellinger_profile_basis(prior)
     return (
         basis is not None
         and len(historical) == _HISTORICAL_BYTES
@@ -126,7 +224,7 @@ def validated_hellinger_precision_source(
         raise ReportRebuildError("Current metrics must be bounded and single-link")
     current = current_file.read_bytes()
     if not hellinger_precision_extension_matches(captured, current):
-        raise ReportRebuildError("Metrics differ beyond the finite Hellinger law")
+        raise ReportRebuildError("Metrics differ beyond the finite precision laws")
     source_buffer.fresh()
     again = _regular_confined_file(repository, METRICS_SOURCE, "current metrics")
     after = again.stat()
@@ -157,6 +255,11 @@ def validated_hellinger_precision_source(
         "explicit_historical_profile_available": b"HellingerArithmeticProfile = Literal["
         in current,
         "historical_profile_requires_explicit_selection": True,
+        **(
+            {"historical_pollen_deviance_profile": "source-compatible-f2c3fd6d"}
+            if b"PollenDevianceProfile" in current
+            else {}
+        ),
         "historical_native_software_equal_current_claimed": False,
         "saved_output_equality_from_source_law_claimed": False,
         "scope": "The default uses the reviewed rationalized Hellinger root difference and scaled hypot norm. A separately named opt-in historical arithmetic branch, exact profile declaration and stable default header can be removed only by the finite complete-source inverse. Reversing that addition and the existing precision span reconstructs every authenticated old source byte. The explicit historical profile is not silently selected or equated with stable-default results. Historical outputs and native epochs remain literal; current analytical and retained-pair metric checks are separate software qualification, not a new model execution.",

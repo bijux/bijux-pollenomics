@@ -34,7 +34,7 @@ from ...source_resources.test_service import (
 )
 from ..source_context.test_source_record_export import source_export_script
 from ..support import run_node_json
-from .test_pollen_diagram import decoded, diagram_script, observe
+from .test_pollen_diagram import decoded, diagram_script, observe, set_cell
 from .test_pollen_small_multiples import script as multiples_script
 from .variable_sources import generated_pair
 
@@ -44,11 +44,16 @@ def projected(
     dimension: str,
     *,
     native_provenance: tuple[dict[str, Any], dict[str, Any]] | None = None,
+    taxon_ids: tuple[object, object] | None = None,
     charcoal: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     """Use the actual raw, relational, materialization and Atlas producers."""
     snapshot, _, _, datums = generated_pair(
-        root, dimension, native_provenance=native_provenance, charcoal=charcoal
+        root,
+        dimension,
+        native_provenance=native_provenance,
+        taxon_ids=taxon_ids,
+        charcoal=charcoal,
     )
     records, _, layers = _project_neotoma(
         root, {"features": [{"evidence_row_id": "20"}]}
@@ -296,6 +301,175 @@ def test_older_compact_document_renders_without_inventing_native_identity(
     assert output["unchanged"] is True and tabs == original
 
 
+def panel_provenance_script(tabs: dict[str, Any]) -> str:
+    """Read separate encoded tables before exercising their common panel boundary."""
+    compact = deepcopy(tabs)
+    table = compact["pollen_composition"]
+    index = table["fields"].index("source_variable_provenance")
+    table["fields"].pop(index)
+    for row in table["records"]:
+        row.pop(index)
+    table["records"] = table["records"][:1]
+    table["record_count"] = 1
+    return (
+        multiples_script()
+        + "const fullTabs="
+        + json.dumps(tabs)
+        + ";const compactTabs="
+        + json.dumps(compact)
+        + """;
+const compact = pollenObservationDiagramData(compactTabs).groups.find(group => group.identity.length === 11);
+const native = pollenObservationDiagramData(fullTabs);
+const compactObservation = compact.rows[0].observation.observation_id;
+const full = native.groups.find(group => group.identity.length === 15
+  && group.rows[0].observation.observation_id !== compactObservation);
+const materializedGroups = [compact,full];
+function mixedProfilePanels(anchor) {
+  const readNative = pollenObservationDiagramData;
+  try {
+    pollenObservationDiagramData = () => ({...native,groups:materializedGroups});
+    const result = pollenSmallMultiplesData(fullTabs,anchor.key);
+    return {width:anchor.identity.length,keys:result.panels.map(panel=>panel.group.key),
+      separate:result.incompatibleGroupCount,html:renderPollenSmallMultiples(fullTabs,anchor.key)};
+  } finally { pollenObservationDiagramData = readNative; }
+}
+"""
+    )
+
+
+def test_compact_and_full_profiles_remain_separate_in_both_anchor_orders(
+    tmp_path: Path,
+) -> None:
+    _, tabs, _, _ = projected(tmp_path, "symmetry")
+    arms = run_node_json(
+        panel_provenance_script(tabs)
+        + "console.log(JSON.stringify(materializedGroups.map(mixedProfilePanels)));"
+    )
+    assert [arm["width"] for arm in arms] == [11, 15]
+    assert [arm["separate"] for arm in arms] == [1, 1]
+    assert all(len(arm["keys"]) == 1 for arm in arms)
+    assert all(
+        "1 incompatible source groups are kept separate" in arm["html"] for arm in arms
+    )
+
+
+@pytest.mark.parametrize(
+    "malformed",
+    [
+        [],
+        "unknown",
+        {"source_reported_name_status": "reported"},
+        {
+            "source_reported_name_status": "not_provided_by_source",
+            "variablename": "Triticum",
+        },
+    ],
+)
+def test_malformed_variable_provenance_refuses_only_the_affected_observation(
+    tmp_path: Path, malformed: object
+) -> None:
+    _, tabs, _, _ = projected(tmp_path, "native_id")
+    tabs = decoded(tabs)
+    set_cell(tabs["pollen_composition"], "source_variable_provenance", malformed)
+    result = observe(tabs)
+    assert result["data"]["status"] == "available"
+    assert result["data"]["total"] == 2
+    assert result["data"]["omitted"] == {"source_variable_provenance_invalid": 1}
+    assert len(result["data"]["groups"]) == 1
+    assert "source-variable provenance is malformed" in result["html"]
+    assert result["unchanged"] is True
+
+
+@pytest.mark.parametrize("dimension", ["symmetry", "taphonomics"])
+@pytest.mark.parametrize("reported", [None, "source category"])
+def test_native_omitted_and_reported_modifiers_keep_distinct_panels(
+    tmp_path: Path, dimension: str, reported: object
+) -> None:
+    _, tabs, _, _ = projected(
+        tmp_path,
+        "native_id",
+        native_provenance=(
+            {"variableid": 501},
+            {"variableid": 502, dimension: reported},
+        ),
+    )
+    assert_small_multiples(tabs, (15, 15), 1)
+
+
+@pytest.mark.parametrize(
+    "left,right,widths,panels",
+    [
+        (None, None, (14, 14), 2),
+        (None, {"variableid": 502}, (14, 14), 1),
+        ({"variableid": None}, {"variableid": 502}, (14, 14), 1),
+        ({}, {"variableid": None}, (14, 14), 1),
+        ({"variableid": 501}, {"variableid": 502}, (14, 14), 2),
+        (
+            {"variableid": 501},
+            {
+                "variableid": 502,
+                "source_reported_name_status": "reported",
+                "variablename": "Picea",
+            },
+            (14, 15),
+            1,
+        ),
+        (
+            {
+                "variableid": 501,
+                "source_reported_name_status": "reported",
+                "variablename": None,
+            },
+            {
+                "variableid": 502,
+                "source_reported_name_status": "reported",
+                "variablename": "Picea",
+            },
+            (15, 15),
+            1,
+        ),
+    ],
+)
+def test_current_and_legacy_provenance_states_respect_key_shapes(
+    tmp_path: Path,
+    left: dict[str, object] | None,
+    right: dict[str, object] | None,
+    widths: tuple[int, int],
+    panels: int,
+) -> None:
+    _, tabs, _, _ = projected(tmp_path, "native_id", taxon_ids=(1947, 50))
+    tabs = decoded(tabs)
+    table = tabs["pollen_composition"]
+    set_cell(table, "source_variable_provenance", left, 0)
+    set_cell(table, "source_variable_provenance", right, 1)
+    assert_small_multiples(tabs, widths, panels)
+
+
+def assert_small_multiples(
+    tabs: dict[str, Any], widths: tuple[int, ...], panel_count: int
+) -> None:
+    output = run_node_json(
+        multiples_script()
+        + "const tabs="
+        + json.dumps(tabs)
+        + """;
+const source = pollenObservationDiagramData(tabs);
+console.log(JSON.stringify(source.groups.map(group => {
+  const result = pollenSmallMultiplesData(tabs,group.key);
+  return {width:group.identity.length, stable:group.key===JSON.stringify(group.identity),
+    count:result.panels.length, total:result.nativeTotal, separate:result.incompatibleGroupCount,
+    anchorFirst:result.panels[0].group.key===group.key};
+})));"""
+    )
+    assert sorted(result["width"] for result in output) == list(widths)
+    assert all(result["count"] == panel_count for result in output)
+    assert all(
+        result["total"] == 2 and result["separate"] == 2 - panel_count
+        for result in output
+    )
+    assert all(result["anchorFirst"] and result["stable"] for result in output)
+
+
 @pytest.mark.parametrize(
     "native_provenance",
     [
@@ -353,15 +527,7 @@ def test_compatible_panels_allow_native_ids_to_differ_and_keep_modifiers_separat
     tmp_path: Path, dimension: str, panels: int
 ) -> None:
     _, tabs, _, _ = projected(tmp_path, dimension)
-    output = run_node_json(
-        multiples_script()
-        + "const tabs="
-        + json.dumps(tabs)
-        + ";const source=pollenObservationDiagramData(tabs);"
-        + "console.log(JSON.stringify(pollenSmallMultiplesData(tabs,source.groups[0].key)));"
-    )
-    assert len(output["panels"]) == panels
-    assert output["nativeTotal"] == 2
+    assert_small_multiples(tabs, (15, 15), panels)
 
 
 def test_charcoal_drawer_labels_derived_key_and_literal_native_provenance(

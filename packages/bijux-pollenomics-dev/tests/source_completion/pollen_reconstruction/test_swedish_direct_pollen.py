@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
+from bijux_pollenomics_dev.source_completion import swedish_direct_pollen as scorer
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
     swedish_direct_pollen as subject,
 )
@@ -38,7 +39,7 @@ class SourceRouteTests(unittest.TestCase):
         for relative in (
             *subject.SOURCE_INPUTS,
             subject.ORIGINAL,
-            subject.OWNER_SOURCE,
+            *subject.ADMISSION_SOURCES,
         ):
             target = self.repository / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -50,25 +51,23 @@ class SourceRouteTests(unittest.TestCase):
         self.calls: list[tuple[str, str | None]] = []
 
     def original_stage(
-        self, _repository: Path, stage: Path, command: str, target: str | None = None
+        self,
+        _repository: Path,
+        stage: Path,
+        command: str,
+        target: str | None = None,
+        manifest_sha256: str | None = None,
     ) -> None:
         self.calls.append((command, target))
         if command == "prepare":
-            for relative in subject.PREPARED:
-                source = ROOT / subject.FAMILY / relative
-                dest = stage / relative
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source, dest)
-            # This is a mocked fresh run; the retained manifest belongs to a
-            # different historical runner and is not rewritten at its source.
-            manifest_path = stage / "input-manifest.json"
-            manifest = json.loads(manifest_path.read_bytes())
-            manifest["runner_sha256"] = sha(self.repository / subject.ORIGINAL)
-            manifest_path.write_text(
-                json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+            scorer.prepare(
+                self.repository / subject.RAW,
+                stage,
+                self.repository / subject.FAMILY / "config.json",
             )
         elif command == "predict":
             assert target is not None
+            assert manifest_sha256 == sha(stage / "input-manifest.json")
             withheld = stage / f".withheld-dataset-{target}.json"
             self.assertTrue(withheld.is_file())
             self.assertFalse((stage / f"prepared/dataset-{target}.json").exists())
@@ -145,9 +144,13 @@ class SourceRouteTests(unittest.TestCase):
         self,
     ) -> None:
         def leaking(
-            repository: Path, stage: Path, command: str, target: str | None = None
+            repository: Path,
+            stage: Path,
+            command: str,
+            target: str | None = None,
+            manifest_sha256: str | None = None,
         ) -> None:
-            self.original_stage(repository, stage, command, target)
+            self.original_stage(repository, stage, command, target, manifest_sha256)
             if command == "predict":
                 assert target is not None
                 (stage / f"prepared/dataset-{target}.json").read_bytes()
@@ -166,9 +169,13 @@ class SourceRouteTests(unittest.TestCase):
 
     def test_prediction_changed_during_scoring_is_refused(self) -> None:
         def changed(
-            repository: Path, stage: Path, command: str, target: str | None = None
+            repository: Path,
+            stage: Path,
+            command: str,
+            target: str | None = None,
+            manifest_sha256: str | None = None,
         ) -> None:
-            self.original_stage(repository, stage, command, target)
+            self.original_stage(repository, stage, command, target, manifest_sha256)
             if command == "score":
                 path = stage / "predictions/site-13338.json"
                 payload = json.loads(path.read_bytes())
@@ -183,9 +190,13 @@ class SourceRouteTests(unittest.TestCase):
 
     def test_incomplete_score_stage_is_refused(self) -> None:
         def incomplete(
-            repository: Path, stage: Path, command: str, target: str | None = None
+            repository: Path,
+            stage: Path,
+            command: str,
+            target: str | None = None,
+            manifest_sha256: str | None = None,
         ) -> None:
-            self.original_stage(repository, stage, command, target)
+            self.original_stage(repository, stage, command, target, manifest_sha256)
             if command == "score":
                 (stage / "summary.json").unlink()
 
@@ -197,9 +208,13 @@ class SourceRouteTests(unittest.TestCase):
 
     def test_duplicate_score_key_is_refused_without_changing_row_count(self) -> None:
         def duplicated(
-            repository: Path, stage: Path, command: str, target: str | None = None
+            repository: Path,
+            stage: Path,
+            command: str,
+            target: str | None = None,
+            manifest_sha256: str | None = None,
         ) -> None:
-            self.original_stage(repository, stage, command, target)
+            self.original_stage(repository, stage, command, target, manifest_sha256)
             if command == "score":
                 path = stage / "scores.csv"
                 with path.open(newline="") as stream:
@@ -222,9 +237,13 @@ class SourceRouteTests(unittest.TestCase):
 
     def test_prepared_observation_changed_during_scoring_is_refused(self) -> None:
         def changed(
-            repository: Path, stage: Path, command: str, target: str | None = None
+            repository: Path,
+            stage: Path,
+            command: str,
+            target: str | None = None,
+            manifest_sha256: str | None = None,
         ) -> None:
-            self.original_stage(repository, stage, command, target)
+            self.original_stage(repository, stage, command, target, manifest_sha256)
             if command == "score":
                 path = stage / "prepared/dataset-19913.json"
                 path.write_text(path.read_text() + "\n")
@@ -237,9 +256,13 @@ class SourceRouteTests(unittest.TestCase):
 
     def test_source_mutation_is_refused_after_original_score(self) -> None:
         def changed(
-            repository: Path, stage: Path, command: str, target: str | None = None
+            repository: Path,
+            stage: Path,
+            command: str,
+            target: str | None = None,
+            manifest_sha256: str | None = None,
         ) -> None:
-            self.original_stage(repository, stage, command, target)
+            self.original_stage(repository, stage, command, target, manifest_sha256)
             if command == "score":
                 source = repository / subject.FAMILY / "config.json"
                 source.write_text(source.read_text() + "\n")

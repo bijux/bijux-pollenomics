@@ -102,18 +102,18 @@ test-generated-artifacts:
 	$(call clean_paths,$(TEST_CLEAN_PATHS))
 .PHONY: test-generated-artifacts
 
-test-all: TEST_MAIN_ARGS =
+test-all: TEST_MAIN_ARGS = -m "not generated_artifacts"
 test-all: PYTEST_ADDOPTS_EXTRA = -o timeout=0
 test-all:
-	@$(SELF_MAKE) test
+	@$(SELF_MAKE) test TEST_MAIN_ARGS='$(TEST_MAIN_ARGS)' PYTEST_ADDOPTS_EXTRA='$(PYTEST_ADDOPTS_EXTRA)'
 	@$(SELF_MAKE) test-generated-artifacts PYTEST_ADDOPTS_EXTRA="$(PYTEST_ADDOPTS_EXTRA)"
 	@echo "✔ Full test categories completed"
 .PHONY: test-all
 
-test-all-plus-run-time: TEST_MAIN_ARGS =
+test-all-plus-run-time: TEST_MAIN_ARGS = -m "not generated_artifacts"
 test-all-plus-run-time: PYTEST_ADDOPTS_EXTRA = -o timeout=0 --durations=0 --durations-min=0
 test-all-plus-run-time:
-	@$(SELF_MAKE) test
+	@$(SELF_MAKE) test TEST_MAIN_ARGS='$(TEST_MAIN_ARGS)' PYTEST_ADDOPTS_EXTRA='$(PYTEST_ADDOPTS_EXTRA)'
 	@$(SELF_MAKE) test-generated-artifacts PYTEST_ADDOPTS_EXTRA="$(PYTEST_ADDOPTS_EXTRA)"
 	@echo "✔ Full test categories completed"
 .PHONY: test-all-plus-run-time

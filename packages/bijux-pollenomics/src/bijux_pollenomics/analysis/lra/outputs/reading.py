@@ -62,7 +62,8 @@ class VerifiedLRAProduct:
     """Byte-verified bundle and scoped LOVE mean-consistency assessments.
 
     Each LOVE stage records its assessment status and checked ring populations.
-    This does not authenticate sources, validate quantiles or approve science.
+    Table ordering does not authenticate sources, recompute quantiles from draws
+    or approve science.
     """
 
     product: LRAProduct

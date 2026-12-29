@@ -1,4 +1,4 @@
-"""Fake source routing and metadata-only difference checks for selected transfer."""
+"""Check independent current prediction and retained transfer publication routes."""
 
 from __future__ import annotations
 
@@ -41,6 +41,12 @@ def fixture_repository(tmp_path: Path) -> Path:
         replay.DIRECT / "cohort.csv",
         replay.DIRECT / "scores.csv",
         replay.DEVELOPMENT,
+        replay.TRIALS,
+        *(replay.PUBLISHED / name for name in replay.OUTPUTS),
+        *(
+            replay.DIRECT / f"predictions-{country}.json"
+            for country in replay.COUNTRIES
+        ),
     ):
         destination = repository / source
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +105,21 @@ def fake_source_writer(module: str, source: Path, args: list[str]) -> None:
         raise AssertionError("unexpected source command")
 
 
-def test_current_source_route_changes_only_two_metadata_fields(
+def fake_retained_predict(
+    repository: Path, data_root: Path, inputs: Path, output: Path
+) -> None:
+    assert sha(repository / replay.RETAINED_SOURCE) == replay.HISTORICAL_SOURCE_SHA
+    assert data_root != inputs
+    output.mkdir()
+    shutil.copyfile(
+        HISTORICAL_RECEIPTS / "historical-freeze.json", output / "freeze.json"
+    )
+    for country in replay.COUNTRIES:
+        name = f"predictions-{country}.json"
+        shutil.copyfile(NUMERICAL_ORACLES / name, output / name)
+
+
+def test_current_source_route_preserves_exact_published_oracles(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     repository = fixture_repository(tmp_path)
@@ -107,6 +127,7 @@ def test_current_source_route_changes_only_two_metadata_fields(
         replay, "_source_module", lambda _repository: "fixed.current.transfer"
     )
     monkeypatch.setattr(replay, "_relational_files", lambda _repository: [])
+    monkeypatch.setattr(replay, "_retained_predict", fake_retained_predict)
     monkeypatch.setattr(replay, "_invoke", fake_source_writer)
     original_argv = list(sys.argv)
     historical_bytes = {
@@ -119,16 +140,12 @@ def test_current_source_route_changes_only_two_metadata_fields(
     }
     receipt = replay.run(repository, repository / "artifacts/products")
     assert sys.argv == original_argv
-    assert receipt["metadata_differences"] == [
-        "freeze.json:producer_sha256",
-        "report.json:freeze_sha256",
-    ]
     assert receipt["current_freeze_sha256"] != replay.HISTORICAL_FREEZE_SHA
-    assert receipt["current_report_sha256"] != replay.HISTORICAL_REPORT_SHA
-    for name in (
-        "paired-scores.csv",
-        *(f"predictions-{country}.json" for country in replay.COUNTRIES),
-    ):
+    assert (
+        receipt["same_runtime_retained_freeze_sha256"] == replay.HISTORICAL_FREEZE_SHA
+    )
+    assert receipt["published_report_sha256"] == sha(NUMERICAL_ORACLES / "report.json")
+    for name in replay.OUTPUTS:
         assert sha(repository / "artifacts/products" / name) == sha(
             NUMERICAL_ORACLES / name
         )
@@ -144,9 +161,6 @@ def test_current_source_route_changes_only_two_metadata_fields(
             for name in replay.OUTPUTS - {"freeze.json", "report.json"}
         },
     }
-    assert not (
-        repository / "docs/report/regions/nordic/selected-pollen-transfer"
-    ).exists()
 
 
 def test_tracked_development_packet_has_full_exact_digests(tmp_path: Path) -> None:
@@ -179,7 +193,9 @@ def test_current_relational_source_is_exact_manifest_selected_set() -> None:
     )
 
 
-@pytest.mark.parametrize("tamper", ["metadata", "extra", "receipt", "symlink"])
+@pytest.mark.parametrize(
+    "tamper", ["metadata", "extra", "receipt", "symlink", "source"]
+)
 def test_historical_packet_refuses_changed_bytes(tmp_path: Path, tamper: str) -> None:
     repository = fixture_repository(tmp_path)
     packet = repository / replay.TRANSFER_PACKET
@@ -187,6 +203,9 @@ def test_historical_packet_refuses_changed_bytes(tmp_path: Path, tamper: str) ->
         (packet / "metadata-FI.json").write_bytes(b"changed")
     elif tamper == "extra":
         (packet / "unexpected.json").write_bytes(b"{}")
+    elif tamper == "source":
+        source = repository / replay.RETAINED_SOURCE
+        source.write_bytes(source.read_bytes() + b"\n")
     elif tamper == "symlink":
         (packet / "metadata-NO.json").unlink()
         (packet / "metadata-NO.json").symlink_to(packet / "metadata-FI.json")
@@ -239,6 +258,7 @@ def test_unreviewed_output_never_reaches_final_products(
         replay, "_source_module", lambda _repository: "fixed.current.transfer"
     )
     monkeypatch.setattr(replay, "_relational_files", lambda _repository: [])
+    monkeypatch.setattr(replay, "_retained_predict", fake_retained_predict)
 
     def altered_writer(module: str, source: Path, args: list[str]) -> None:
         fake_source_writer(module, source, args)
@@ -302,8 +322,8 @@ def test_argv_restored_on_source_refusal(monkeypatch: pytest.MonkeyPatch) -> Non
     assert sys.argv == original
 
 
-def test_retained_current_products_name_actual_producer_and_preserve_history() -> None:
-    """Bind published metadata to current source while retaining original receipts."""
+def test_published_oracles_name_the_producer_that_reproduced_them() -> None:
+    """Keep the previous reproduction and original source identities separate."""
     replay._packet(ROOT)
     current = ROOT / "docs/report/regions/nordic/selected-pollen-transfer"
     freeze = json.loads((current / "freeze.json").read_bytes())
@@ -314,7 +334,12 @@ def test_retained_current_products_name_actual_producer_and_preserve_history() -
     old_report = json.loads(
         (HISTORICAL_RECEIPTS / "historical-report.json").read_bytes()
     )
-    assert freeze == {**old_freeze, "producer_sha256": sha(ROOT / replay.SOURCE)}
+    assert freeze == {
+        **old_freeze,
+        "producer_sha256": replay.PUBLISHED_REPLAY_SOURCE_SHA,
+    }
+    assert freeze["producer_sha256"] != sha(ROOT / replay.SOURCE)
+    assert sha(ROOT / replay.RETAINED_SOURCE) == replay.HISTORICAL_SOURCE_SHA
     assert report == {**old_report, "freeze_sha256": sha(current / "freeze.json")}
     assert freeze["producer_sha256"] != old_freeze["producer_sha256"]
     assert (

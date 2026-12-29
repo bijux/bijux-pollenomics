@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import tempfile
 
+import pytest
+
 from bijux_pollenomics.analysis import (
     build_lake_archaeology_sensitivity_payload,
     build_lake_evidence_richness_geojson,
@@ -147,15 +149,16 @@ def test_lake_evidence_richness_packets_write_reviewable_outputs() -> None:
         empty_archaeology_markdown = render_lake_archaeology_sensitivity_markdown(
             empty_archaeology_sensitivity
         )
-        admitted_archaeology_sensitivity = build_lake_archaeology_sensitivity_payload(
-            replace(
-                report,
-                methodology={
-                    **report.methodology,
-                    "raa_density_authority": {"admitted": True},
-                },
+        with pytest.raises(ValueError, match="RAÄ counts differ"):
+            build_lake_archaeology_sensitivity_payload(
+                replace(
+                    report,
+                    methodology={
+                        **report.methodology,
+                        "raa_density_authority": {"admitted": True},
+                    },
+                )
             )
-        )
         write_lake_evidence_richness_json(json_path, report)
         write_lake_evidence_richness_band_csv(band_csv_path, report)
         write_lake_evidence_richness_registry_csv(registry_csv_path, report)
@@ -185,7 +188,7 @@ def test_lake_evidence_richness_packets_write_reviewable_outputs() -> None:
         assert "A numeric zero requires admitted RAÄ density evidence" in markdown
         assert empty_markdown.count("No eligible lake candidates") == 8
         assert "| 0.0000 |" not in empty_markdown
-        assert "cleaned-name matching within not recorded km" in fallback_markdown
+        assert "cleaned-name link limit not recorded" in fallback_markdown
         assert len(band_rows) == len(report.radii_km)
         assert len(registry_rows) == 1
         assert len(scenario_rows) == len(report.radii_km) + 2
@@ -206,22 +209,12 @@ def test_lake_evidence_richness_packets_write_reviewable_outputs() -> None:
             abs(sum(profile["weights"].values()) - 1.0) < 0.000001
             for profile in archaeology_sensitivity["profiles"]
         )
-        assert "Why The Baseline Is 0.07" in archaeology_markdown
+        assert "baseline archaeology weight of 0.25" in archaeology_markdown
         assert archaeology_sensitivity["evaluation_status"] == "evaluated"
         assert "RAÄ density is display-only" in archaeology_markdown
         assert (
             "No missing RAÄ value is scored as zero"
             in archaeology_sensitivity["methodology"]["archaeology_signal_contract"]
-        )
-        assert (
-            "RAÄ density alone"
-            in admitted_archaeology_sensitivity["methodology"]["decision_rule"]
-        )
-        assert (
-            "coarse RAÄ density 0.20"
-            in admitted_archaeology_sensitivity["methodology"][
-                "archaeology_signal_contract"
-            ]
         )
         assert empty_archaeology_sensitivity["evaluation_status"] == (
             "not_evaluated_no_eligible_candidates"

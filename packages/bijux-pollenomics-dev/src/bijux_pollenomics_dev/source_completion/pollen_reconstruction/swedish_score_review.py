@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 import csv
 import hashlib
 import io
+from itertools import combinations
 import json
 import math
 from typing import Any
@@ -140,6 +142,164 @@ def _check_ranking(
                 raise ValueError("Swedish reported ranking differs")
 
 
+def _closed_finite_prediction(fractions: dict[str, Any]) -> bool:
+    return all(
+        type(value) in (int, float) and 0 <= value <= 1 for value in fractions.values()
+    ) and math.isclose(math.fsum(fractions.values()), 1, rel_tol=0, abs_tol=1e-9)
+
+
+def _fold_key(row: dict[str, Any], method_field: str) -> tuple[int, str]:
+    bin_id, method = row.get("bin_id"), row.get(method_field)
+    if type(bin_id) is not int or not isinstance(method, str):
+        raise ValueError("Swedish prediction site, bin or method roster differs")
+    return bin_id, method
+
+
+def _verify_scale_owners(
+    fits: list[dict[str, Any]],
+    dataset: str,
+    site: str,
+    training_datasets: list[str],
+    training_sites: list[str],
+) -> None:
+    training_groups = [f"neotoma-site:{owner}" for owner in training_sites]
+    training_pairs = (
+        [list(pair) for pair in combinations(training_sites, 2)]
+        if len(training_sites) > 2
+        else None
+    )
+    for fit in fits:
+        if fit["method"] != "clr_rbf_ridge":
+            continue
+        provenance = fit.get("length_scale_provenance")
+        if (
+            not isinstance(provenance, dict)
+            or provenance.get("target_dataset_id") != dataset
+            or provenance.get("target_site_id") != site
+            or provenance.get("training_dataset_ids") != training_datasets
+            or provenance.get("training_site_ids") != training_sites
+            or provenance.get("training_group_ids") != training_groups
+            or ("training_pairs" in provenance) != (training_pairs is not None)
+            or provenance.get("training_pairs") != training_pairs
+        ):
+            raise ValueError(
+                "Swedish fitted scale provenance differs from its training complement"
+            )
+
+
+def ordered_fold_rows(
+    rows: list[dict[str, Any]],
+    method_field: str,
+    bins: set[int],
+    methods: tuple[str, ...],
+) -> list[dict[str, Any]]:
+    """Require a unique full bin-by-method roster before ordering rows."""
+    keys = [_fold_key(row, method_field) for row in rows]
+    expected = {(bin_id, method) for bin_id in bins for method in methods}
+    if len(keys) != len(expected) or set(keys) != expected:
+        raise ValueError("Swedish prediction site, bin or method roster differs")
+    return sorted(
+        rows, key=lambda row: (row["bin_id"], methods.index(row[method_field]))
+    )
+
+
+def frozen_predictions(
+    read_prediction: Callable[[str], bytes],
+    config: dict[str, Any],
+    owner_mode: bool,
+    target_sites: dict[str, str],
+    methods: tuple[str, ...],
+    expected_sha256: dict[str, str] | None,
+) -> dict[str, tuple[dict[str, Any], str]]:
+    """Validate every captured fold and target before any observed response opens."""
+    sites = config["sites"]
+    if set(sites) != set(target_sites) or any(
+        target_sites[dataset] != site.get("site_id") for dataset, site in sites.items()
+    ):
+        raise ValueError("Swedish prediction site owner roster differs")
+    if expected_sha256 is not None and set(expected_sha256) != set(sites):
+        raise ValueError("Swedish score stage owner census differs")
+    declared_bins = config["common_age_bin_ids"]
+    bins = set(declared_bins)
+    if (
+        not declared_bins
+        or any(type(bin_id) is not int for bin_id in declared_bins)
+        or len(bins) != len(declared_bins)
+    ):
+        raise ValueError("Swedish configured common-bin roster is invalid")
+    taxa = config["closed_taxa"]
+    result = {}
+    for dataset, site in sites.items():
+        site_id = site["site_id"]
+        name = f"dataset-{dataset}.json" if owner_mode else f"site-{site_id}.json"
+        body = read_prediction(name)
+        digest = hashlib.sha256(body).hexdigest()
+        if expected_sha256 is not None and digest != expected_sha256[dataset]:
+            raise ValueError("Swedish prediction differs from its independent freeze")
+        saved = _json_unique(body)
+        if (
+            saved.get("schema_version")
+            != (
+                "swedish-direct-pollen-held-out-predictions.v3"
+                if owner_mode
+                else "swedish-direct-pollen-held-out-predictions.v2"
+            )
+            or saved.get("evidence_posture")
+            != "prior_exposed_development_not_confirmatory"
+        ):
+            raise ValueError(
+                "Historical Swedish predictions lack declared training-scale provenance"
+            )
+        withheld = sorted(
+            key for key, entry in sites.items() if entry["site_id"] == site_id
+        )
+        training = sorted(set(sites) - set(withheld))
+        training_sites = (
+            sorted({sites[key]["site_id"] for key in training})
+            if owner_mode
+            else [sites[key]["site_id"] for key in training]
+        )
+        if (
+            saved.get("target_dataset_id") != dataset
+            or saved.get("target_site_id") != site_id
+            or (owner_mode and saved.get("withheld_dataset_ids") != withheld)
+            or (not owner_mode and withheld != [dataset])
+        ):
+            raise ValueError("Swedish prediction identity differs from scored target")
+        coordinate = {"latitude": site["latitude"], "longitude": site["longitude"]}
+        saved["predictions"] = ordered_fold_rows(
+            saved["predictions"], "candidate_id", bins, methods
+        )
+        saved["fit_records"] = ordered_fold_rows(
+            saved["fit_records"], "method", bins, methods
+        )
+        if any(
+            row.get("target_dataset_id") != dataset
+            or row.get("target_site_id") != site_id
+            or row.get("target_coordinate_used") != coordinate
+            or row.get("target_outcome_input")
+            != "target count profile was not opened by this prediction process"
+            or row.get("training_dataset_ids") != training
+            or row.get("taxon_denominator") != taxa
+            or not isinstance(row.get("predicted_fractions"), dict)
+            or set(row["predicted_fractions"]) != set(taxa)
+            or not _closed_finite_prediction(row["predicted_fractions"])
+            for row in saved["predictions"]
+        ) or any(
+            row.get("training_dataset_ids") != training
+            or row.get("training_site_ids") != training_sites
+            for row in saved["fit_records"]
+        ):
+            raise ValueError(
+                "Swedish prediction row owner, coordinate or training complement differs"
+            )
+        _verify_scale_owners(
+            saved["fit_records"], dataset, site_id, training, training_sites
+        )
+        result[dataset] = saved, digest
+    return result
+
+
 def review_scored_products(
     files: dict[str, bytes],
     frozen: dict[str, str],
@@ -206,7 +366,8 @@ def review_scored_products(
             raise ValueError("Swedish withheld site datasets differ")
         fit_keys = set()
         for fit in prediction["fit_records"]:
-            fit_key = (fit["method"], int(fit["bin_id"]))
+            bin_id, method = _fold_key(fit, "method")
+            fit_key = (method, bin_id)
             if (
                 fit_key in fit_keys
                 or fit.get("training_dataset_ids") != train_ids
@@ -216,20 +377,30 @@ def review_scored_products(
             fit_keys.add(fit_key)
         if fit_keys != {(method, bin_id) for method in methods for bin_id in bins}:
             raise ValueError("Swedish fit roster differs")
+        if schema != "swedish-direct-pollen-held-out-predictions.v1":
+            _verify_scale_owners(
+                prediction["fit_records"], dataset, owner, train_ids, train_sites
+            )
         for row in prediction["predictions"]:
-            key = (row["candidate_id"], dataset, int(row["bin_id"]))
+            bin_id, method = _fold_key(row, "candidate_id")
+            key = (method, dataset, bin_id)
             if key in predictions:
                 raise ValueError("Swedish prediction identity is duplicated")
             if (
                 row.get("target_dataset_id") != dataset
                 or row.get("target_site_id") != owner
+                or row.get("target_coordinate_used")
+                != {
+                    "latitude": profile["latitude"],
+                    "longitude": profile["longitude"],
+                }
                 or row.get("training_dataset_ids") != train_ids
                 or row.get("taxon_denominator") != sorted(taxa)
                 or row.get("target_outcome_input")
                 != "target count profile was not opened by this prediction process"
             ):
                 raise ValueError(
-                    "Swedish prediction owner, training roster or taxon denominator differs"
+                    "Swedish prediction owner, coordinate, training roster or taxon denominator differs"
                 )
             predictions[key] = row
     if schemas not in (

@@ -23,6 +23,36 @@ def test_area_literals(value: object, unit: object, result: object) -> None:
     assert qualify_svar_area(value, unit) == result
 
 
+@pytest.mark.parametrize("field", ["time_start_bp", "time_end_bp", "time_mean_bp"])
+@pytest.mark.parametrize("invalid", [True, float("nan"), float("inf"), "0", 1.5])
+def test_context_loader_refuses_invalid_bp_literals_before_projection(
+    tmp_path, field, invalid
+) -> None:
+    import json
+
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_context_points,
+    )
+
+    feature = {
+        "type": "Feature",
+        "geometry": {"type": "Point", "coordinates": [13, 57]},
+        "properties": {"country": "Sweden", "record_id": "fixture", field: invalid},
+    }
+    source = tmp_path / "points.json"
+    source.write_text(json.dumps({"features": [feature]}))
+    with pytest.raises(ValueError, match="integer or unavailable"):
+        _load_sweden_context_points(source, country="Sweden")
+    feature["properties"][field] = 0
+    source.write_text(json.dumps({"features": [feature]}))
+    assert getattr(_load_sweden_context_points(source, country="Sweden")[0], field) == 0
+    del feature["properties"][field]
+    source.write_text(json.dumps({"features": [feature]}))
+    assert (
+        getattr(_load_sweden_context_points(source, country="Sweden")[0], field) is None
+    )
+
+
 def test_pollen_coordinates_preserve_source_and_refuse_implicit_wrap(tmp_path):
     import hashlib
     import json
@@ -140,6 +170,46 @@ def test_source_tokens_refuse_underflow_and_keep_true_zero(tmp_path):
     assert lakes["Zero"].lake_area_km2 == 0.0
     assert json.loads(path.read_text())["type"] == "FeatureCollection"
     assert path.read_text() == raw
+
+
+def test_svar_loader_and_candidate_scoring_keep_nonfinite_area_unresolved(tmp_path):
+    from collections import Counter
+
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.candidates.registry import (
+        _derive_svar_lake_candidates,
+    )
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.inputs import (
+        _load_sweden_svar_lakes,
+    )
+    from bijux_pollenomics.analysis.fieldwork.evidence_richness.models import (
+        _PointEvidence,
+    )
+
+    raw = b"""{"type":"FeatureCollection","features":[
+      {"type":"Feature","geometry":{"type":"Point","coordinates":[13,57]},"properties":{"country":"SE","sjoid":"1","name":"Alpha","area_km2":1e999,"area_unit":"km2"}},
+      {"type":"Feature","geometry":{"type":"Point","coordinates":[13,57]},"properties":{"country":"SE","sjoid":"2","name":"Beta","area_km2":0,"area_unit":"km2"}},
+      {"type":"Feature","geometry":{"type":"Point","coordinates":[true,57]},"properties":{"country":"SE","sjoid":"3","name":"Invalid","area_km2":1,"area_unit":"km2"}}
+    ]}"""
+    source = tmp_path / "svar.json"
+    source.write_bytes(raw)
+    refusals = Counter()
+    lakes = _load_sweden_svar_lakes(source, coordinate_refusals=refusals)
+    assert refusals == {"non_numeric_coordinate": 1}
+    assert [
+        (lake.lake_name, lake.lake_area_km2, lake.lake_area_status) for lake in lakes
+    ] == [("Alpha", None, "non_finite"), ("Beta", 0.0, "unit_declared")]
+    candidates = _derive_svar_lake_candidates(
+        lakes,
+        pollen_points=(),
+        neotoma_position_notes={},
+        human_points=(_PointEvidence(latitude=57.0, longitude=13.0),),
+    )
+    by_name = {candidate.lake_name: candidate for candidate in candidates}
+    assert by_name["Alpha"].lake_area_km2 is None
+    assert by_name["Alpha"].lake_sampling_fit == 0
+    assert "mapped_area_non_finite" in by_name["Alpha"].lake_sampling_notes
+    assert by_name["Beta"].lake_area_km2 == 0.0
+    assert source.read_bytes() == raw
 
 
 @pytest.mark.parametrize(

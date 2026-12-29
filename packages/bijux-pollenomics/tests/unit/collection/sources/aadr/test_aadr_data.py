@@ -249,6 +249,7 @@ def anno_metadata(size: object) -> dict[str, object]:
                         "dataFile": {
                             "filename": "v66.HO.aadr.PUB.anno",
                             "id": 12,
+                            "md5": "f" * 32,
                             "filesize": size,
                         }
                     }
@@ -278,7 +279,7 @@ def test_invalid_declared_size_refuses_before_binary_io(
     "size,expected",
     [
         (None, 32 * 1024 * 1024),
-        (0, 32 * 1024 * 1024),
+        (0, 1),
         (40 * 1024 * 1024, 40 * 1024 * 1024),
         (256 * 1024 * 1024, 256 * 1024 * 1024),
     ],

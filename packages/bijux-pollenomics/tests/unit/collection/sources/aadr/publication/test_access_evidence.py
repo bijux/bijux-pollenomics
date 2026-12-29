@@ -43,7 +43,7 @@ def test_opt_in_manifest_binds_selected_file_entries(tmp_path: Path) -> None:
         access_evidence=True,
     )
     manifest = json.loads(result.manifest_path.read_text())
-    assert manifest["access_evidence_schema"] == "aadr-selected-file-access-v1"
+    assert manifest["access_evidence_schema"] == "aadr-selected-file-access-v2"
     first, second = manifest["anno_files"]
     assert first["access_evidence"]["status"] == "explicit_false"
     assert second["access_evidence"]["status"] == "unknown"

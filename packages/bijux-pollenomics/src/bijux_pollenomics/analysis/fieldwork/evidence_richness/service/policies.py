@@ -4,43 +4,31 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ..metrics import _weighted_average
 from ..models import LakeEvidenceBandScore, LakeEvidenceCandidate
+from ..score_policy import (
+    POLLEN_SCORE_POLICY,
+    SVAR_SCORE_POLICY,
+    LakeBandSignals,
+    score_band,
+)
 from ..scoring import _svar_aggregate_priority_key, _svar_band_priority_key
-from .signals import _BandSignals
 
 __all__: list[str] = []
 
 
 def _pollen_total_score(
-    candidate: LakeEvidenceCandidate, signals: _BandSignals
+    candidate: LakeEvidenceCandidate, signals: LakeBandSignals
 ) -> float:
-    return round(
-        candidate.direct_pollen_signal * 0.2
-        + signals.nearby_pollen * 0.1
-        + signals.archaeology * 0.25
-        + signals.human * 0.2
-        + signals.animal * 0.15
-        + signals.diversity * 0.1,
-        4,
+    return score_band(
+        POLLEN_SCORE_POLICY.signals(candidate, signals), POLLEN_SCORE_POLICY.components
     )
 
 
-def _svar_total_score(candidate: LakeEvidenceCandidate, signals: _BandSignals) -> float:
-    direct_pollen_source_signal = min(1.0, candidate.direct_pollen_source_count / 2.0)
-    direct_pollen_signal = _weighted_average(
-        (candidate.direct_pollen_signal, 0.65),
-        (direct_pollen_source_signal, 0.35),
-    )
-    return round(
-        signals.human * 0.59
-        + direct_pollen_signal * 0.14
-        + signals.nearby_pollen * 0.07
-        + signals.archaeology * 0.07
-        + signals.animal * 0.04
-        + signals.diversity * 0.02
-        + candidate.lake_sampling_fit * 0.07,
-        4,
+def _svar_total_score(
+    candidate: LakeEvidenceCandidate, signals: LakeBandSignals
+) -> float:
+    return score_band(
+        SVAR_SCORE_POLICY.signals(candidate, signals), SVAR_SCORE_POLICY.components
     )
 
 

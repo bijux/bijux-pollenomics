@@ -958,6 +958,21 @@ vegetation exposes the persistence assumption's error. These tests establish
 workflow behavior, not LANDCLIM/Neotoma accuracy, qualified scientific review,
 final acceptance thresholds or joint model/PPE/chronology uncertainty.
 
+## Count-conditioned pollen deviance
+
+The pollen scorer conditions on the exact integer count total, up to
+`2**53`, and uses the represented predicted fractions without renormalizing
+them. It encloses the natural-log likelihood ratio with directed decimal
+bounds and returns a binary64 value only when both endpoints round to that
+value. If the precision budget is exhausted, the scorer reports a precision
+refusal. An observed zero contributes no term. Positive count at zero
+predicted probability retains the existing explicit impossibility flag.
+
+New experiment score products identify the bounded decimal profile. A retained
+score product without this declaration uses the original log-difference
+profile when reopened. This preserves saved scores without selecting the
+historical arithmetic for new pollen deviance evaluations.
+
 ## Retained score review
 
 `analysis.lra_validation.evaluation.api` exports
@@ -1048,6 +1063,12 @@ missing values and source locators; the saved numerical product is unchanged.
 The `lra-point-reveals-request.v1` profile retains native point ages, any
 reported age bounds and their status separately; points do not become age
 intervals and reported bounds are not presented as propagated uncertainty.
+For the admitted native Neotoma point profile, each reported younger and older
+bound must enclose its paired point inclusively, with no numerical tolerance;
+the analysis bin remains half-open. Synthetic requests cannot claim reported
+source bounds. A different uncertainty summary requires its own declared
+profile and is not inferred from these fields. This consistency check does not
+authenticate a chronology or assign probability to a window.
 Standalone geography remains refused by the map profile, and rendering neither
 runs the estimator nor establishes scientific acceptance.
 

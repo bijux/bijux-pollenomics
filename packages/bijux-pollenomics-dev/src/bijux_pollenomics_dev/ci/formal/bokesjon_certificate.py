@@ -204,12 +204,41 @@ def verify(repository: Path, build: Path, raw: bytes, expected_sha256: str) -> N
 def main() -> None:
     """Issue or check a receipt; retain its digest separately."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("issue", "verify"))
+    parser.add_argument(
+        "action", choices=("issue", "verify", "issue-panel", "verify-panel")
+    )
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--expected-sha256")
+    parser.add_argument("--product", type=Path)
+    parser.add_argument("--product-sha256")
     args = parser.parse_args()
+    if args.action in ("issue-panel", "verify-panel"):
+        from . import bokesjon_panel_certificate
+
+        if args.product is None or args.product_sha256 is None:
+            parser.error("panel certification requires --product and --product-sha256")
+        subjects = (args.repository, args.build, args.product, args.product_sha256)
+        if args.action == "issue-panel":
+            if args.expected_sha256 is not None:
+                parser.error("--expected-sha256 is only valid for verification")
+            content = bokesjon_panel_certificate.encode(
+                bokesjon_panel_certificate.issue(*subjects)
+            )
+            with args.receipt.open("xb") as stream:
+                stream.write(content)
+            print(hashlib.sha256(content).hexdigest())
+        else:
+            if args.expected_sha256 is None:
+                parser.error("panel verification requires --expected-sha256")
+            bokesjon_panel_certificate.verify(
+                *subjects, args.receipt.read_bytes(), args.expected_sha256
+            )
+            print("Governed Bokesjon panel matches the reopened scientific product.")
+        return
+    if args.product is not None or args.product_sha256 is not None:
+        parser.error("product arguments require panel certification")
     if args.action == "issue":
         if args.expected_sha256 is not None:
             parser.error("--expected-sha256 is only valid for verification")

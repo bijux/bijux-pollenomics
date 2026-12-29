@@ -15,6 +15,7 @@ from ..models import (
     _DensityCell,
     _PointEvidence,
 )
+from ..score_policy import score_aggregate
 from ..scoring import (
     _band_score_for_radius,
     _build_band_maxima,
@@ -90,13 +91,9 @@ def _build_candidate_score_rows(
         rows.append(
             {
                 "candidate": candidate,
-                "aggregate_score": round(
-                    sum(
-                        score.total_score
-                        * aggregate_radius_weights.get(score.radius_km, 0.0)
-                        for score in band_scores
-                    ),
-                    4,
+                "aggregate_score": score_aggregate(
+                    ((score.radius_km, score.total_score) for score in band_scores),
+                    aggregate_radius_weights,
                 ),
                 "band_scores": band_scores,
             }

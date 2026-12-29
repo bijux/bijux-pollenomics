@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -423,7 +424,12 @@ def _optional_float(raw: str) -> float | None:
     value = raw.strip()
     if not value:
         return None
-    return float(value)
+    result = float(value)
+    # Inspect the significand separately: an extreme exponent can exceed the
+    # Decimal exponent range even when the source value is exactly zero.
+    if result == 0.0 and not Decimal(value.lower().split("e", 1)[0]).is_zero():
+        raise ValueError("svar_numeric_underflow")
+    return result
 
 
 def _lake_name_status(register_name: str, water_name: str, fallback_name: str) -> str:

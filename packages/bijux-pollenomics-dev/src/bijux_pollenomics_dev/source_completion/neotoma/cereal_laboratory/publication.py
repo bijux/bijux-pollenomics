@@ -244,6 +244,7 @@ def deliver(
         },
         "counts": counts["counts"],
         "source_profile_counts": observed["counts"],
+        "model_profile_refusals": observed["model_profile_refusals"],
         "analyst_status_counts": dict(
             sorted(
                 Counter(

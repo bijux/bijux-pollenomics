@@ -7,7 +7,9 @@ import re
 
 from ..models import (
     _COORDINATE_SPREAD_FLAG_KM,
+    _LAKE_MATCH_DISTANCE_KM,
     _POSITION_NOTE_PATTERNS,
+    LakeEvidenceSourceAnchor,
     _LakeSourcePoint,
 )
 
@@ -22,6 +24,8 @@ def _base_ambiguity_flags(
         flags.add("source_name_variants")
     if coordinate_spread_km >= _COORDINATE_SPREAD_FLAG_KM:
         flags.add("source_coordinate_spread")
+    if coordinate_spread_km > _LAKE_MATCH_DISTANCE_KM:
+        flags.add("linked_coordinates_span_beyond_match_distance")
     if any(source_point.position_note for source_point in points):
         flags.add("source_position_note")
     return tuple(sorted(flags))
@@ -45,7 +49,7 @@ def _build_ambiguity_note(
     duplicate_name_count: int,
     coordinate_spread_km: float,
     ambiguity_flags: tuple[str, ...],
-    position_notes: tuple[str, ...],
+    source_anchors: Sequence[LakeEvidenceSourceAnchor],
     lake_name_status: str = "",
 ) -> str:
     parts: list[str] = []
@@ -57,6 +61,10 @@ def _build_ambiguity_note(
         parts.append(
             f"Source coordinates span {coordinate_spread_km:.2f} km inside this candidate."
         )
+    if "linked_coordinates_span_beyond_match_distance" in ambiguity_flags:
+        parts.append(
+            f"The {_LAKE_MATCH_DISTANCE_KM:g} km limit applies to each link between same-name records."
+        )
     if "source_name_variants" in ambiguity_flags:
         parts.append(
             "Source records use more than one lake name form for this candidate."
@@ -66,8 +74,21 @@ def _build_ambiguity_note(
             "Lake naming falls back to a non-register registry label "
             f"({lake_name_status})."
         )
-    if "source_position_note" in ambiguity_flags and position_notes:
-        parts.append(position_notes[0])
+    if "source_position_note" in ambiguity_flags:
+        parts.extend(
+            sorted(
+                {
+                    anchor.position_note
+                    for anchor in source_anchors
+                    if anchor.position_note
+                }
+            )
+        )
+    if any(
+        anchor.source_note is not None and anchor.position_note is None
+        for anchor in source_anchors
+    ):
+        parts.append("Unclassified site notes are retained in the source evidence.")
     return " ".join(parts)
 
 
@@ -77,3 +98,10 @@ def _normalize_note_text(value: str) -> str:
 
 def _note_signals_position_uncertainty(note: str) -> bool:
     return any(pattern.search(note) for pattern in _POSITION_NOTE_PATTERNS)
+
+
+def _reported_position_warning(note: str | None) -> str | None:
+    if note is None:
+        return None
+    normalized = _normalize_note_text(note)
+    return normalized if _note_signals_position_uncertainty(normalized) else None

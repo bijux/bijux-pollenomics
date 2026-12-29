@@ -62,6 +62,7 @@ def test_land_use_package_has_small_intent_owned_modules() -> None:
         "models.py",
         "outputs.py",
         "quality.py",
+        "sead_context.py",
         "spatial.py",
         "synthesis.py",
         "targets.py",

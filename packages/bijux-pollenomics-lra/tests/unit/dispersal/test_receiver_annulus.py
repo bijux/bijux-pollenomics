@@ -8,8 +8,10 @@ from typing import Any
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 import pytest
+from scipy.integrate import quad
 
 from bijux_pollenomics_lra.dispersal.kernels import gpm_values
+import bijux_pollenomics_lra.dispersal.receiver_annulus as receiver_annulus
 from bijux_pollenomics_lra.dispersal.receiver_annulus import circular_receiver_annulus
 from bijux_pollenomics_lra.models.errors import ValidationError
 
@@ -103,6 +105,145 @@ def test_independent_source_area_quadrature(
     fine = _source_area(receiver, inner, outer, fall, 128)
     assert coarse == pytest.approx(fine, abs=1e-8)
     assert angular == pytest.approx(fine, abs=1e-8)
+
+
+@pytest.mark.parametrize("radius", [50.0, 500.0, 50_000.0])
+def test_exponential_rim_is_resolved_or_refused(radius: float) -> None:
+    # Reverse the integral: for a displacement q < R the outer circle
+    # contains the entire receiver, and equal-disk overlap gives land area.
+    def area_integrand(q: float) -> float:
+        u = q / (2 * radius)
+        land_fraction = (2 * math.asin(u) + 2 * u * math.sqrt(1 - u * u)) / math.pi
+        return math.exp(-q) * land_fraction
+
+    independent, _ = quad(area_integrand, 0, min(radius, 100), epsabs=1e-14)
+    lower_bound = (1 / radius - 0.25 / radius**2) * (math.exp(-1) - math.exp(-2)) / 3
+    assert independent > lower_bound
+    try:
+        result = circular_receiver_annulus(
+            receiver_radius_m=radius,
+            inner_radius_m=radius,
+            outer_radius_m=2 * radius,
+            fall_speed_m_s=math.sqrt(math.pi) / 2,
+            diffusion_coefficient=1,
+            turbulence_parameter=2,
+            wind_speed_m_s=1,
+        )
+    except ValidationError as error:
+        assert radius != 50.0
+        assert "quadrature" in str(error) or "unresolved" in str(error)
+    else:
+        # The omitted part is at most the remaining exponential survival.
+        assert result.factor > lower_bound
+        assert result.factor == pytest.approx(
+            independent, abs=1e-9 + math.exp(-min(radius, 100))
+        )
+
+
+def test_unrepresentable_receiver_rim_is_refused() -> None:
+    with pytest.raises(ValidationError, match="boundary layer is unresolved"):
+        circular_receiver_annulus(
+            receiver_radius_m=1e30,
+            inner_radius_m=1e30,
+            outer_radius_m=2e30,
+            fall_speed_m_s=math.sqrt(math.pi) / 2,
+            diffusion_coefficient=1,
+            turbulence_parameter=2,
+            wind_speed_m_s=1,
+        )
+
+
+def test_nonunit_gpm_exponent_matches_independent_rim_area() -> None:
+    radius = 50_000.0
+
+    def area_integrand(q: float) -> float:
+        distance = q * q
+        u = distance / (2 * radius)
+        return (
+            math.exp(-q) * (2 * math.asin(u) + 2 * u * math.sqrt(1 - u * u)) / math.pi
+        )
+
+    independent, _ = quad(area_integrand, 0, 100, epsabs=1e-14)
+    lower_bound = (
+        (1 / radius - 0.25 / radius**2) * (math.exp(-1) - math.exp(-math.sqrt(2))) / 3
+    )
+    response = circular_receiver_annulus(
+        receiver_radius_m=radius,
+        inner_radius_m=radius,
+        outer_radius_m=2 * radius,
+        fall_speed_m_s=math.sqrt(math.pi) / 4,
+        diffusion_coefficient=1,
+        turbulence_parameter=1,
+        wind_speed_m_s=1,
+    )
+    assert response.factor > lower_bound
+    assert response.factor == pytest.approx(independent, abs=1e-9 + math.exp(-100))
+
+
+def test_underflowed_characteristic_displacement_is_refused() -> None:
+    with pytest.raises(ValidationError, match="boundary layer is unresolved"):
+        circular_receiver_annulus(
+            receiver_radius_m=1e-100,
+            inner_radius_m=1e-100,
+            outer_radius_m=2e-100,
+            fall_speed_m_s=1e100 * 0.5 * math.sqrt(math.pi) / 4,
+            diffusion_coefficient=1,
+            turbulence_parameter=0.5,
+            wind_speed_m_s=1,
+        )
+
+
+def test_heuristic_error_cannot_hide_a_violated_event_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(receiver_annulus, "quad", lambda *args, **kwargs: (0.0, 1.0))
+    with pytest.raises(ValidationError, match="boundary layer is unresolved"):
+        circular_receiver_annulus(
+            receiver_radius_m=50_000,
+            inner_radius_m=50_000,
+            outer_radius_m=100_000,
+            fall_speed_m_s=math.sqrt(math.pi) / 2,
+            diffusion_coefficient=1,
+            turbulence_parameter=2,
+            wind_speed_m_s=1,
+        )
+
+
+def test_overflowing_receiver_distance_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        circular_receiver_annulus(
+            receiver_radius_m=1e308,
+            inner_radius_m=1e308,
+            outer_radius_m=1.7e308,
+            fall_speed_m_s=math.sqrt(math.pi) / 2,
+            diffusion_coefficient=1,
+            turbulence_parameter=2,
+            wind_speed_m_s=1,
+        )
+
+
+@pytest.mark.parametrize("outer", [500.0, 81.00000001])
+def test_receiver_quadrature_does_not_sample_the_zero_offset_endpoint(
+    monkeypatch: pytest.MonkeyPatch, outer: float
+) -> None:
+    points: list[float] = []
+    first_call = True
+
+    def observe(function: Any, lower: float, upper: float, **kwargs: Any) -> Any:
+        nonlocal first_call
+        if first_call:
+            first_call = False
+
+            def observed(z: float) -> float:
+                points.append(z)
+                return float(function(z))
+
+            return quad(observed, lower, upper, **kwargs)
+        return quad(function, lower, upper, **kwargs)
+
+    monkeypatch.setattr(receiver_annulus, "quad", observe)
+    assert _factor(80, 81, outer) > 0
+    assert points and min(points) > 0
 
 
 @pytest.mark.parametrize(

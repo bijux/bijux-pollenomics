@@ -26,7 +26,9 @@ from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
     SCHEMA as OWNER_ROSTER_SCHEMA,
 )
 from bijux_pollenomics_dev.source_completion.swedish_owner_roster import (
+    _design_site,
     owner_roster,
+    validate_source_sample_roster,
 )
 
 FAMILY = Path("docs/report/pollen-reconstruction/swedish-direct-pollen")
@@ -37,6 +39,11 @@ ORIGINAL = Path(
 )
 OWNER_SOURCE = Path(
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_owner_roster.py"
+)
+ADMISSION_SOURCES = (
+    OWNER_SOURCE,
+    ORIGINAL.with_name("swedish_site_identity.py"),
+    ORIGINAL.parent / "pollen_reconstruction/swedish_score_review.py",
 )
 SOURCE_INPUTS = (RAW / "part-004.json", RAW / "part-008.json", FAMILY / "config.json")
 PREPARED = (
@@ -71,7 +78,11 @@ def _sha(path: Path) -> str:
 
 
 def _run(
-    repository: Path, stage: Path, command: str, target: str | None = None
+    repository: Path,
+    stage: Path,
+    command: str,
+    target: str | None = None,
+    manifest_sha256: str | None = None,
 ) -> None:
     roots = (
         repository / "packages/bijux-pollenomics-dev/src",
@@ -97,7 +108,7 @@ def _run(
             "--config",
             str(repository / FAMILY / "config.json"),
         ]
-    elif command == "predict" and target is not None:
+    elif command == "predict" and target is not None and manifest_sha256 is not None:
         argv += [
             "--target-dataset-id",
             target,
@@ -105,9 +116,16 @@ def _run(
             str(stage),
             "--config",
             str(repository / FAMILY / "config.json"),
+            "--expected-manifest-sha256",
+            manifest_sha256,
         ]
-    elif command == "score":
-        argv += ["--workdir", str(stage)]
+    elif command == "score" and manifest_sha256 is not None:
+        argv += [
+            "--workdir",
+            str(stage),
+            "--expected-manifest-sha256",
+            manifest_sha256,
+        ]
     else:
         raise ValueError("Swedish direct-pollen original route differs")
     print(
@@ -166,18 +184,40 @@ def _review_prepared(repository: Path, prepared: dict[str, bytes]) -> None:
         or len(config["common_age_bin_ids"]) != 13
     ):
         raise ValueError("Swedish direct-pollen fresh preparation source differs")
+    if manifest.get("prepared_profile_sha256") != {
+        dataset: hashlib.sha256(
+            prepared[f"prepared/dataset-{dataset}.json"]
+        ).hexdigest()
+        for dataset in targets
+    }:
+        raise ValueError("Swedish prepared source files differ from their manifest")
+    sites = manifest.get("source_site_metadata")
+    if not isinstance(sites, dict) or set(sites) != set(targets):
+        raise ValueError("Swedish prepared source site metadata roster differs")
+    profiles = {
+        dataset: _json_unique(prepared[f"prepared/dataset-{dataset}.json"])
+        for dataset in targets
+    }
+    validate_source_sample_roster(manifest.get("source_sample_roster"), profiles)
+    for dataset, site in sites.items():
+        profile = profiles[dataset]
+        if any(
+            site.get(field) != profile.get(field)
+            for field in (
+                "site_id",
+                "record_id",
+                "group_id",
+                "latitude",
+                "longitude",
+                "chronology_id",
+            )
+        ):
+            raise ValueError("Swedish prepared source site metadata differs")
     if owner_mode and (
         hashlib.sha256(prepared["owner-roster.json"]).hexdigest()
         != manifest.get("owner_roster_sha256")
         or prepared["owner-config.json"]
         != (repository / FAMILY / "config.json").read_bytes()
-        or manifest.get("prepared_profile_sha256")
-        != {
-            dataset: hashlib.sha256(
-                prepared[f"prepared/dataset-{dataset}.json"]
-            ).hexdigest()
-            for dataset in targets
-        }
     ):
         raise ValueError("Swedish prepared owner roster identity differs")
 
@@ -230,6 +270,8 @@ def _review_results(
     ):
         raise ValueError("Swedish direct-pollen prepared site population differs")
     for dataset_id, site_id in targets.items():
+        profile = _json_unique(files[f"prepared/dataset-{dataset_id}.json"])
+        _design_site(config["sites"][dataset_id], profile, dataset_id)
         prediction_path = (
             f"predictions/dataset-{dataset_id}.json"
             if owner_mode
@@ -373,7 +415,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
     )
     inputs = {
         path.as_posix(): _regular_path(repository / path)
-        for path in (*source_inputs, ORIGINAL, OWNER_SOURCE)
+        for path in (*source_inputs, ORIGINAL, *ADMISSION_SOURCES)
     }
     before = producer_input_identity(inputs, repository)
     _run(repository, stage, "prepare")
@@ -381,6 +423,9 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         name: _regular_path(stage / name).read_bytes() for name in prepared_names
     }
     _review_prepared(repository, prepared_snapshot)
+    manifest_sha256 = hashlib.sha256(
+        prepared_snapshot["input-manifest.json"]
+    ).hexdigest()
     prepared = {
         dataset_id: hashlib.sha256(
             prepared_snapshot[f"prepared/dataset-{dataset_id}.json"]
@@ -404,7 +449,13 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
                 target_sha = _sha(target)
                 target.rename(withheld)
                 moved.append((target, withheld, target_sha))
-            _run(repository, stage, "predict", dataset_id)
+            _run(
+                repository,
+                stage,
+                "predict",
+                dataset_id,
+                manifest_sha256,
+            )
             if any(
                 target.exists() or target.is_symlink() or _sha(withheld) != target_sha
                 for target, withheld, target_sha in moved
@@ -425,7 +476,7 @@ def run(repository: Path, output: Path) -> dict[str, Any]:
         )
         prediction = _regular_path(stage / "predictions" / prediction_name)
         frozen[dataset_id] = _sha(prediction)
-    _run(repository, stage, "score")
+    _run(repository, stage, "score", manifest_sha256=manifest_sha256)
     if prepared != {
         dataset_id: _sha(_regular_path(stage / f"prepared/dataset-{dataset_id}.json"))
         for dataset_id in targets

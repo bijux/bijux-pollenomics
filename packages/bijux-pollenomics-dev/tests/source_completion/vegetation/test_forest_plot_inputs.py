@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
 import hashlib
 import json
@@ -95,6 +96,62 @@ def test_native_basal_literals_zero_and_exact_selected_rows(tmp_path: Path) -> N
     assert measured == {KEY: (("0", "0.10", "1.25", "2", "3e-2"), ())}
     # Unselected outcomes do not become an opportunistic expanded cohort.
     assert subject.read_workbook(path, set())[1] == {}
+
+
+@pytest.mark.parametrize(
+    "change", ["foreign_row", "duplicate_address", "foreign_metadata", "malformed"]
+)
+def test_selected_basal_addresses_must_belong_to_physical_row_once(
+    tmp_path: Path, change: str
+) -> None:
+    path = tmp_path / "source.xlsx"
+    workbook(path, ("8", "0", "0", "0", "0"))
+    with ZipFile(path) as archive:
+        shared = archive.read("xl/sharedStrings.xml")
+        sheet = ET.fromstring(archive.read("xl/worksheets/sheet2.xml"))
+    row = sheet.find(f"{NS}sheetData/{NS}row[@r='2']")
+    assert row is not None
+    basal = row.find(f"{NS}c[@r='Z2']")
+    assert basal is not None
+    if change == "foreign_row":
+        basal.set("r", "Z3")
+    elif change == "duplicate_address":
+        duplicate = cell("9")
+        duplicate.set("r", "Z2")
+        row.append(duplicate)
+    elif change == "foreign_metadata":
+        metadata = row.find(f"{NS}c[@r='A2']")
+        assert metadata is not None
+        metadata.set("r", "A3")
+    else:
+        basal.set("r", "Z02")
+    with ZipFile(path, "w") as archive:
+        archive.writestr("xl/sharedStrings.xml", shared)
+        archive.writestr("xl/worksheets/sheet2.xml", ET.tostring(sheet))
+    with pytest.raises(ValueError, match="address"):
+        subject.read_workbook(path, {KEY})
+
+
+def test_duplicate_physical_rows_refuse_distinct_metadata(tmp_path: Path) -> None:
+    path = tmp_path / "source.xlsx"
+    workbook(path, ("8", "0", "0", "0", "0"))
+    with ZipFile(path) as archive:
+        shared = archive.read("xl/sharedStrings.xml")
+        sheet = ET.fromstring(archive.read("xl/worksheets/sheet2.xml"))
+    data = sheet.find(NS + "sheetData")
+    assert data is not None
+    row = data.find(f"{NS}row[@r='2']")
+    assert row is not None
+    duplicate = deepcopy(row)
+    tract = duplicate.find(f"{NS}c[@r='B2']/{NS}v")
+    assert tract is not None
+    tract.text = "other-tract"
+    data.append(duplicate)
+    with ZipFile(path, "w") as archive:
+        archive.writestr("xl/sharedStrings.xml", shared)
+        archive.writestr("xl/worksheets/sheet2.xml", ET.tostring(sheet))
+    with pytest.raises(ValueError, match="physical row address is duplicated"):
+        subject.read_workbook(path, {KEY})
 
 
 @pytest.mark.parametrize(

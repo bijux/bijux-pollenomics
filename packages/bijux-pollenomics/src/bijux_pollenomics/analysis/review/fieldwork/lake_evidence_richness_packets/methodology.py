@@ -8,21 +8,15 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
 
 
 def _is_registry_backed_report(report: LakeEvidenceRichnessReport) -> bool:
-    diagnostics = _methodology_mapping(report, "identity_diagnostics")
-    if diagnostics is None:
-        return False
-    methods = diagnostics.get("coordinate_resolution_methods")
-    if not isinstance(methods, list):
-        return False
-    return "svar_polygon_representative_point" in methods
+    return report.methodology.get("candidate_source") == "svar_lake_registry"
 
 
 def _lake_ranking_summary_paragraph(registry_backed: bool) -> str:
     if registry_backed:
         return (
-            "Coordinates resolve to representative points drawn from official "
-            "SMHI SVAR lake polygons, so map checks land on the lake itself "
-            "rather than on a synthetic centroid or on one supporting pollen record."
+            "Coordinates have a recorded SMHI SVAR source geometry and anchor method. "
+            "A registry point or polygon anchor supports discovery; a sampling "
+            "location requires separate field evidence."
         )
     return (
         "Coordinates resolve to one representative source-backed point per lake "
@@ -34,14 +28,24 @@ def _lake_ranking_summary_paragraph(registry_backed: bool) -> str:
 def _render_identity_methodology(report: LakeEvidenceRichnessReport) -> str:
     diagnostics = _methodology_mapping(report, "identity_diagnostics") or {}
     if _is_registry_backed_report(report):
+        proximity = diagnostics.get("pollen_proximity_limit_km", "not recorded")
+        name_context = diagnostics.get("pollen_name_context_limit_km", "not recorded")
         return (
-            "duplicate Sweden lake names stay explicit, and registry names that do not "
-            "come from the official register field remain flagged for review"
+            f"pollen within {proximity} km great-circle distance of the display anchor contributes proximity support, and "
+            f"same-name records within {name_context} km outside that radius are "
+            "listed separately as context. Duplicate names and source position "
+            "warnings remain explicit for identity review"
         )
-    name_match_distance = diagnostics.get("name_match_distance_km", "not recorded")
+    name_match_distance = diagnostics.get("name_match_distance_km")
+    link_clause = (
+        f"cleaned-name links of at most {name_match_distance} km, with wider connected spans disclosed"
+        if isinstance(name_match_distance, (int, float))
+        and not isinstance(name_match_distance, bool)
+        else "cleaned-name link limit not recorded"
+    )
     coordinate_spread = diagnostics.get("coordinate_spread_flag_km", "not recorded")
     return (
-        f"cleaned-name matching within {name_match_distance} km, "
+        f"{link_clause}, "
         f"coordinate-spread flag at {coordinate_spread} km, "
         "and explicit source-position notes when raw source notes say the lake "
         "position is uncertain"
@@ -51,9 +55,8 @@ def _render_identity_methodology(report: LakeEvidenceRichnessReport) -> str:
 def _render_coordinate_targeting(report: LakeEvidenceRichnessReport) -> str:
     if _is_registry_backed_report(report):
         return (
-            "each lake keeps one representative point derived from the official "
-            "lake polygon, with registry identifiers and name status carried into "
-            "the CSV, JSON, and map popups"
+            "each lake keeps one point with its registry identifiers, anchor "
+            "method and name status in the CSV, JSON and map popups"
         )
     return (
         "each lake keeps one representative source-backed point chosen from its "

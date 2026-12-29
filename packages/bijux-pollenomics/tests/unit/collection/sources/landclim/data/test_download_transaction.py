@@ -313,7 +313,7 @@ def test_complete_collection_preserves_previous_products_until_all_writers_finis
             with (
                 patch.object(
                     surfaces,
-                    "write_context_points_geojson",
+                    "publish_site_inventory",
                     side_effect=ValueError("writer failed"),
                 ),
                 pytest.raises(ValueError, match="writer failed"),

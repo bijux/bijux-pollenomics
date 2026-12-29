@@ -59,6 +59,10 @@ from .source_roles.documentation import (
     DOCUMENTED_SOURCE_STRINGS,
     _documented_source_matches,
 )
+from .source_roles.fieldwork_evidence import (
+    FIELDWORK_EVIDENCE_SOURCES,
+    validated_fieldwork_evidence_source,
+)
 from .source_roles.galician_context import (
     GALICIAN_REVIEW_SOURCE,
     validated_galician_literal_context_source,
@@ -105,6 +109,10 @@ from .source_roles.neotoma_country_json import (
 from .source_roles.numerical_precision import (
     METRICS_SOURCE,
     validated_hellinger_precision_source,
+)
+from .source_roles.openland_intake import (
+    INTAKE_PRODUCER,
+    validated_optimizer_openland_intake,
 )
 from .source_roles.project_manifest_diff import (
     PROJECT_MANIFEST_DIFF_SOURCE,
@@ -157,6 +165,14 @@ from .source_roles.scoring_protocols import (
 from .source_roles.sead_join_identity import (
     SEAD_JOIN_IDENTITY_SOURCES,
     validated_declared_join_identity_source,
+)
+from .source_roles.svar_numeric_admission import (
+    SVAR_COLLECTION_SOURCE,
+    validated_svar_numeric_source,
+)
+from .source_roles.svar_surface_screen import (
+    SVAR_CANDIDATE_SOURCE,
+    validated_svar_surface_source,
 )
 from .source_roles.swedish_comparison_admission import (
     SOURCES as SWEDISH_COMPARISON_ADMISSION_SOURCES,
@@ -861,8 +877,20 @@ def validated_current_scientific_source(
             "old_bindings_preserved": True,
             "native_execution_claimed": False,
         }
+    if name == SVAR_COLLECTION_SOURCE:
+        return validated_svar_numeric_source(
+            repository, historical, logical, source_buffer
+        )
     if name in _COLLECTOR_SOURCE_IDENTITIES:
         return _collector_source_extension_correspondence(
+            repository, historical, logical, source_buffer
+        )
+    if name == SVAR_CANDIDATE_SOURCE:
+        return validated_svar_surface_source(
+            repository, historical, logical, source_buffer
+        )
+    if name in FIELDWORK_EVIDENCE_SOURCES:
+        return validated_fieldwork_evidence_source(
             repository, historical, logical, source_buffer
         )
     if name == AUTHOR_DEFAULT_SOURCE:
@@ -871,6 +899,10 @@ def validated_current_scientific_source(
         )
     if name == INTAKE_SOURCE:
         return _intake_guard_correspondence(historical, captured, body)
+    if name == INTAKE_PRODUCER and source_buffer.prefix == OPTIMIZER_CAPTURE:
+        return validated_optimizer_openland_intake(
+            repository, historical, logical, source_buffer, captured, body
+        )
     if name == NORDIC_SOURCE:
         return _nordic_owner_correction_correspondence(historical, captured, body)
     raise ReportRebuildError(

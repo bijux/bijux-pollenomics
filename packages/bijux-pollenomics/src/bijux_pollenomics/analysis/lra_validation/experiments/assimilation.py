@@ -453,6 +453,7 @@ def _score_local_pollen_predictions(
         predictions, expected_manifest_sha256=expected_manifest_sha256
     )
     scientific: dict[str, object] = {
+        "pollen_deviance_profile": "bounded-decimal",
         "profile": LOCAL_PROFILE,
         "prediction_manifest_sha256": product.manifest_sha256,
         "prediction_scientific_content_sha256": product.scientific_content_sha256,

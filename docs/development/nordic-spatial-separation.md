@@ -19,7 +19,7 @@ python -m bijux_pollenomics_dev.source_completion.nordic.spatial_selection_accou
 ```
 
 The account pins the retained report, ledger, prepared country inputs and
-selected current producer files. Its receipt records the fold vector aligned to
+the development replay owners. Its receipt records the fold vector aligned to
 lexicographically sorted site IDs and a SHA-256 digest of that sorted
 site/record/group/country roster encoded as compact JSON. This positional vector
 has meaning only against that pinned, unique roster. It refuses inconsistent site, record or
@@ -58,17 +58,17 @@ completeness of a host-generated graph.
 The baseline and alternative use the same keyed trial support. The changed
 predictions and their loss differences are retrospective refits, not new
 observations. A site identity is the represented source group, not independent
-verification of physical field sampling. The original audit pinned earlier
-versions of two producer files; this account runs and pins their current bytes
-and does not requalify the historical runtime. Pinned bytes and the executable
+verification of physical field sampling. The original certificate source pins
+remain in `source_pins`. The measured replay checks its separately qualified
+imports and records them in `live_replay_import_pins`. Pinned bytes and the executable
 are checked before and after the run; those endpoint reads are not an atomic
 snapshot or a proof of all transitive runtime dependencies. The source's
 Neotoma attribution and unresolved source-specific rights and scientific
 admission remain as stated in the existing source account; this diagnostic
 admits no source as an independently validated LRA input.
 
-The current producer pin includes chronology default-assertion checks. The fold
-account consumes only its baseline-method and taxon constants, country roster,
-and digest helper; those definitions are unchanged from the preceding pinned
-producer. A current replay records the current producer digest and does not
-replace or authenticate a receipt from the historical producer.
+The fold account uses the retained inner-fold predictor. The current country
+predictor and scope owner supply imports with the same baseline methods,
+country order, and taxon axis as the historical pair. The replay admits either
+exact pair and checks its loaded declarations. The current country predictor's
+revised distance scale is outside the retained inner-fold calculation.

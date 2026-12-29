@@ -19,6 +19,7 @@ from bijux_pollenomics.adna.species.homo_sapiens_schema import (
 )
 
 from .dating import dating_basis, sample_chronology
+from .materialization.coordinates import parse_aadr_coordinates
 from .text import clean_text
 
 
@@ -32,7 +33,11 @@ def iter_homo_sapiens_samples_from_anno(
     review_strength: str,
     provenance_quality: str,
 ) -> Iterable[AdnaSampleRecord]:
-    """Yield normalized Homo sapiens sample records from one AADR anno file."""
+    """Yield source records; unusable coordinates retain refusal evidence.
+
+    Missing or partial coordinates do not create a point. The source-accountability
+    loader retains every original row, including rows without a usable identity.
+    """
     with path.open(encoding="utf-8", newline="") as handle:
         yield from _iter_samples_from_handle(
             handle,
@@ -114,15 +119,15 @@ def _parse_sample_row(
     provenance_quality: str,
 ) -> AdnaSampleRecord | None:
     genetic_id = clean_text(schema_value(row, schema, "genetic_id"))
-    latitude_text = clean_text(schema_value(row, schema, "latitude"))
-    longitude_text = clean_text(schema_value(row, schema, "longitude"))
-    if not genetic_id or not latitude_text or not longitude_text:
+    latitude_raw = schema_value(row, schema, "latitude")
+    longitude_raw = schema_value(row, schema, "longitude")
+    coordinate = parse_aadr_coordinates(latitude_raw, longitude_raw)
+    if not genetic_id or coordinate.status in {"missing", "partial"}:
         return None
-    try:
-        latitude = float(latitude_text)
-        longitude = float(longitude_text)
-    except ValueError:
-        return None
+    latitude_text = clean_text(latitude_raw) if coordinate.admitted else latitude_raw
+    longitude_text = clean_text(longitude_raw) if coordinate.admitted else longitude_raw
+    latitude = coordinate.latitude
+    longitude = coordinate.longitude
     locality = clean_text(schema_value(row, schema, "locality")) or (
         "Unspecified locality"
     )

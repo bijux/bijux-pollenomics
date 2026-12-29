@@ -126,6 +126,8 @@ def build_map_document_payload(
             '<p class="search-meta">R: regional REVEALS percent; L: local LOVE fraction. '
             "Display anchors are synthetic, not estimate footprints. N/A remains missing. "
             "q10/q90 are method quantiles, not total uncertainty or prediction intervals.</p>"
+            '<p class="search-meta">Local support lists the zero-based ring index and '
+            "radial bounds in metres.</p>"
             '<p class="search-meta">Multiple selections are supported. '
             "An empty selection contains zero values.</p>"
             '<label class="field-label" for="lra-role">Model role</label>'
@@ -141,7 +143,9 @@ def build_map_document_payload(
             '<div class="focus-detail-table-wrap lra-estimates-scroll" tabindex="0" '
             'role="region" aria-label="Selected native model values">'
             '<table id="lra-estimates" class="focus-detail-table"><thead><tr>'
-            "<th>Role</th><th>Site</th><th>Taxon</th><th>Statistic</th><th>Value</th><th>Native unit</th>"
+            '<th scope="col">Role</th><th scope="col">Site</th><th scope="col">Taxon</th>'
+            '<th scope="col">Statistic</th><th scope="col">Value</th><th scope="col">Native unit</th>'
+            '<th scope="col">Radial or basin support</th>'
             "</tr></thead><tbody></tbody></table></div>"
             '<div class="inline-actions"><button id="lra-download" '
             'class="inline-button is-primary" type="button">'

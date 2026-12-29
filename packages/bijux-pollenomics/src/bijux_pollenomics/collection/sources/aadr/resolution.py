@@ -98,7 +98,7 @@ def extract_anno_files_from_release(
     version: str,
     capture_access_evidence: bool = False,
 ) -> list[AadrAnnoFile]:
-    """Extract public `.anno` files, retaining missing/None sizes as unknown zero."""
+    """Extract public `.anno` files, preserving absent metadata as unknown."""
     validate_release_version(version)
     files = dataset_version.get("files", [])
     if not isinstance(files, list):
@@ -127,16 +127,17 @@ def extract_anno_files_from_release(
             if restricted:
                 raise ValueError("AADR annotation file is restricted")
         filesize = data_file.get("filesize")
-        if filesize is None:
-            filesize = 0
-        if type(filesize) is not int or filesize < 0:
+        if filesize is not None and (type(filesize) is not int or filesize < 0):
             raise ValueError("AADR filesize must be a nonnegative integer or unknown")
+        md5 = data_file.get("md5")
+        if md5 is not None and not isinstance(md5, str):
+            raise ValueError("AADR MD5 must be text or unknown")
         matched_files.append(
             AadrAnnoFile(
                 filename=filename,
                 file_id=_native_file_id(data_file.get("id")),
                 dataset_name=dataset_name,
-                md5=str(data_file.get("md5", "")).strip(),
+                md5=md5.strip() if md5 is not None else None,
                 filesize=filesize,
                 selected_entry_json=(
                     json.dumps(

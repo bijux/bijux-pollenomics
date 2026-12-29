@@ -1,11 +1,19 @@
 """The Nordic prediction file records the baseline's represented contributors."""
 
+from copy import deepcopy
 import json
 from pathlib import Path
+from statistics import median
 
 import pytest
 
+from bijux_pollenomics.analysis.lra_validation.spatial import (
+    SiteCoordinate,
+    SpatialConfig,
+)
+from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
 from bijux_pollenomics_dev.source_completion import nordic_direct_pollen as nordic
+from bijux_pollenomics_dev.source_completion.nordic import prediction_scope
 from bijux_pollenomics_dev.source_completion.nordic.baseline_donor_removal import (
     donor_removal_counterfactuals,
 )
@@ -30,6 +38,174 @@ def pin_request(workdir: Path) -> None:
         name: nordic._sha(workdir / name) for name in PREPARED_FILES
     }
     manifest_path.write_text(json.dumps(manifest))
+
+
+_TINY_DISTANCE = 1.67e-13
+
+
+def _distance_request(
+    workdir: Path, latitudes: tuple[float, ...]
+) -> tuple[dict[str, object], dict[str, object]]:
+    inputs = workdir / "inputs"
+    inputs.mkdir()
+    training: dict[str, object] = {
+        f"group:{index}": {
+            "country": "SE",
+            "group_id": f"group:{index}",
+            "site_id": f"site:{index}",
+            "record_id": f"record:{index}",
+            "coordinate": {"latitude": latitude, "longitude": 9.0},
+            "bins": {
+                "0": {
+                    "closed_nisp": 10,
+                    "counts": {
+                        name: 10 if name == nordic.TAXA[index] else 0
+                        for name in nordic.TAXA
+                    },
+                }
+            },
+        }
+        for index, latitude in enumerate(latitudes)
+    }
+    metadata: dict[str, object] = {
+        "country": "DK",
+        "sites": [
+            {
+                "site_id": "target",
+                "site_name": "distance control",
+                "group_id": "group:target",
+                "coordinate": {"latitude": 55.0, "longitude": 9.0},
+                "candidate_bin_ids": ["0"],
+            }
+        ],
+    }
+    (inputs / "training-DK.json").write_text(json.dumps(training))
+    (inputs / "metadata-DK.json").write_text(json.dumps(metadata))
+    pin_request(workdir)
+    return metadata, training
+
+
+@pytest.mark.parametrize("count", range(4))
+@pytest.mark.parametrize("raw_coincident_distance", [0.0, _TINY_DISTANCE])
+def test_country_writer_and_reader_use_positive_distances_and_exact_ties(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    count: int,
+    raw_coincident_distance: float,
+) -> None:
+    """Preserve distinct native donors at one point and refuse unsupported folds."""
+    latitudes = (55.0,) * count + (56.0, 57.0, 58.0)[count:]
+    metadata, training = _distance_request(tmp_path, latitudes)
+    distances = [
+        distance_km(SiteCoordinate(latitude, 9.0), SiteCoordinate(55.0, 9.0))
+        for latitude in latitudes[count:]
+    ]
+    scales: list[float] = []
+
+    def geodesic(donor: SiteCoordinate, target: SiteCoordinate) -> float:
+        return (
+            raw_coincident_distance if donor == target else distance_km(donor, target)
+        )
+
+    def configuration(scale: float, penalty: float, support_id: str) -> SpatialConfig:
+        scales.append(scale)
+        return SpatialConfig(scale, penalty, support_id)
+
+    monkeypatch.setattr(prediction_scope, "distance_km", geodesic)
+    monkeypatch.setattr(nordic, "SpatialConfig", configuration)
+    nordic.predict_country(tmp_path, "DK")
+    product = json.loads((tmp_path / "predictions-DK.json").read_bytes())
+    prediction_scope.validate_country_predictions(product, "DK", metadata, training)
+    stale = deepcopy(product)
+    if not distances:
+        assert not scales and not product["predictions"]
+        assert len(product["refused_targets"]) == 1
+        refusal = product["refused_targets"][0]
+        assert refusal["reason"] == prediction_scope.NO_POSITIVE_DISTANCE
+        assert refusal["refused_methods"] == list(nordic.METHODS)
+        assert refusal["training_groups"] == list(training)
+        stale["refused_targets"][0]["reason"] = "nonpositive_median_training_distance"
+        with pytest.raises(ValueError, match="required target refusal differs"):
+            prediction_scope.validate_country_predictions(
+                stale, "DK", metadata, training
+            )
+        return
+
+    assert scales == [median(distances)]
+    assert not product["refused_targets"]
+    rows = {row["method"]: row for row in product["predictions"]}
+    assert set(rows) == set(nordic.METHODS)
+    assert all(row["training_group_ids"] == list(training) for row in rows.values())
+    assert "baseline_contributors" not in rows["clr_rbf_ridge"]
+    for method in nordic.BASELINE_METHODS:
+        selection = rows[method]["baseline_contributors"]["contributors"]
+        if method == "training_mean" or (
+            method == "inverse_distance_squared" and not count
+        ):
+            expected = list(training)
+        else:
+            expected = list(training)[: count or 1]
+        assert [row["group_id"] for row in selection] == expected
+        assert [row["site_id"] for row in selection] == [
+            group.replace("group:", "site:") for group in expected
+        ]
+        if method != "training_mean" and count:
+            assert [row["distance_km"] for row in selection] == [0.0] * count
+            assert [row["unnormalized_weight"] for row in selection] == [1.0] * count
+    stale["predictions"][0]["baseline_contributors"]["contributors"][0][
+        "distance_km"
+    ] = 1.0
+    with pytest.raises(
+        ValueError, match="native contributor witness or output differs"
+    ):
+        prediction_scope.validate_country_predictions(stale, "DK", metadata, training)
+
+
+@pytest.mark.parametrize(
+    "unsupported_distance", [0.0, -1.0, float("nan"), float("inf")]
+)
+def test_distinct_distance_failure_does_not_create_coincidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, unsupported_distance: float
+) -> None:
+    """Use endpoint identity for zero distance and preserve a genuinely tiny positive."""
+    metadata, training = _distance_request(tmp_path, (55.00000000000001, 57.0))
+
+    def near_distance(donor: SiteCoordinate, target: SiteCoordinate) -> float:
+        return _TINY_DISTANCE if donor.latitude < 56 else distance_km(donor, target)
+
+    monkeypatch.setattr(prediction_scope, "distance_km", near_distance)
+    nordic.predict_country(tmp_path, "DK")
+    product_path = tmp_path / "predictions-DK.json"
+    original = product_path.read_bytes()
+    product = json.loads(original)
+    prediction_scope.validate_country_predictions(product, "DK", metadata, training)
+    nearest = next(
+        row for row in product["predictions"] if row["method"] == "nearest_site"
+    )
+    assert (
+        nearest["baseline_contributors"]["contributors"][0]["distance_km"]
+        == _TINY_DISTANCE
+    )
+
+    monkeypatch.setattr(
+        prediction_scope, "distance_km", lambda *_: unsupported_distance
+    )
+    with pytest.raises(ValueError, match="require a finite positive distance"):
+        nordic.predict_country(tmp_path, "DK")
+    with pytest.raises(ValueError, match="require a finite positive distance"):
+        prediction_scope.validate_country_predictions(product, "DK", metadata, training)
+    assert product_path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "latitude,longitudes", [(55.0, (-180.0, 180.0)), (90.0, (9.0, 17.0))]
+)
+def test_exact_wgs84_aliases_are_coincident(
+    latitude: float, longitudes: tuple[float, float]
+) -> None:
+    """Represent exact antimeridian and polar aliases without a rounding threshold."""
+    first, second = (SiteCoordinate(latitude, longitude) for longitude in longitudes)
+    assert prediction_scope._donor_distance(first, second) == 0.0
 
 
 def test_prediction_captures_selected_groups_and_reconstructs_baselines(

@@ -65,3 +65,34 @@ def test_retained_inventory_cannot_gain_an_unqueried_object() -> None:
     retained_site["sitename"] = "unqueried object"
     with pytest.raises(ValueError, match="ordered lossless subset"):
         reconcile(changed, manifest, [])
+
+
+@pytest.mark.parametrize(
+    "identity", [None, True, False, 0, -1, 1.0, float("nan"), float("inf"), "1.0", "١"]
+)
+def test_scope_row_refuses_invalid_site_identity(identity: object) -> None:
+    from bijux_pollenomics_dev.source_completion.neotoma_acquisition_scope import (
+        _row_id,
+    )
+
+    row: dict[str, object] = {
+        "site": {"siteid": identity, "datasets": [{"datasetid": 7}]}
+    }
+    with pytest.raises(ValueError, match="row 3 has invalid site identity"):
+        _row_id(row, 3)
+
+
+@pytest.mark.parametrize("identity", [12, "12", " 0012 "])
+def test_scope_row_uses_native_site_identity(identity: object) -> None:
+    from bijux_pollenomics_dev.source_completion.neotoma_acquisition_scope import (
+        _row_id,
+    )
+
+    row: dict[str, object] = {
+        "site": {"siteid": identity, "datasets": [{"datasetid": 7}]}
+    }
+    assert _row_id(row, 3) == {
+        "queried_row_index": 3,
+        "site_id": 12,
+        "dataset_ids": [7],
+    }

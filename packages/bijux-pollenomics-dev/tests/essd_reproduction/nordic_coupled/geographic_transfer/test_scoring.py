@@ -12,6 +12,9 @@ from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.geographic_transfer 
     predictions,
     scoring,
 )
+from bijux_pollenomics_dev.essd_reproduction.nordic_coupled.geographic_transfer.verification import (
+    audit_scoring,
+)
 
 from .test_predictions import bind, candidate
 
@@ -116,6 +119,27 @@ def test_real_predictions_match_all_reference_channels_on_identical_draw_ids() -
             row["model_minus_reference"]["unconditional_status"]
             == "refused_undefined_mass"
         )
+
+
+def test_independent_audit_accepts_resolved_deviance_at_exact_count_limit() -> None:
+    source = complete_candidate()
+    prediction = predictions.predict_candidate(source, length_scale_km=100.0)
+    pollen = [0.5 + 2**-28, 0.5 - 2**-28]
+    prediction["nominal"]["pollen"] = pollen
+    prediction["ensemble"]["pollen"][0] = pollen
+    counts = {"Betula": 2**52, "Ulmus": 2**52}
+    result = scoring.score_candidate(source, prediction, counts)
+
+    # For balanced counts the exact deviance is −2**53 * log(1 − 2**−54).
+    assert result["nominal"]["count_conditioned_deviance"] == 0.5
+    assert result["ensemble"]["rows"][0]["count_conditioned_deviance"] == 0.5
+    assert audit_scoring(source, prediction, result, counts)["status"] == "passed"
+
+    for row in (result["nominal"], result["ensemble"]["rows"][0]):
+        row["count_conditioned_deviance"] = 0.0
+        with pytest.raises(ValueError, match="scalar numerical disagreement"):
+            audit_scoring(source, prediction, result, counts)
+        row["count_conditioned_deviance"] = 0.5
 
 
 def test_valid_direct_reference_draw_excluded_from_comparison_is_not_undefined() -> (

@@ -3,12 +3,28 @@
 from __future__ import annotations
 
 from ..contracts import ValidationRefusal, finite_number
-from ..metrics import score_pollen, score_vegetation
+from ..metrics import PollenDevianceProfile, score_pollen, score_vegetation
 from .configuration import object_mapping
 
 
+def retained_deviance_profile(scientific: dict[str, object]) -> PollenDevianceProfile:
+    """Select the arithmetic declared by an authenticated score product."""
+    profile = scientific.get("pollen_deviance_profile", "source-compatible-f2c3fd6d")
+    if profile == "bounded-decimal":
+        return "bounded-decimal"
+    if profile == "source-compatible-f2c3fd6d":
+        return "source-compatible-f2c3fd6d"
+    raise ValidationRefusal(
+        "retained_score_mismatch", "Unknown pollen deviance arithmetic profile"
+    )
+
+
 def score_observation(
-    target: str, prediction: dict[str, object], outcome: dict[str, object] | None
+    target: str,
+    prediction: dict[str, object],
+    outcome: dict[str, object] | None,
+    *,
+    deviance_profile: PollenDevianceProfile = "bounded-decimal",
 ) -> dict[str, object]:
     if outcome is None:
         return {
@@ -52,4 +68,4 @@ def score_observation(
         ):
             raise ValidationRefusal("invalid_pollen_counts", key)
         counts[key] = value
-    return score_pollen(predicted, counts).as_dict()
+    return score_pollen(predicted, counts, deviance_profile=deviance_profile).as_dict()

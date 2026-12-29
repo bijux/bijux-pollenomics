@@ -40729,9 +40729,14 @@
         "data/neotoma/selected-pollen-transfer/metadata-DK.json",
         "data/neotoma/selected-pollen-transfer/metadata-FI.json",
         "data/neotoma/selected-pollen-transfer/metadata-NO.json",
+        "data/neotoma/selected-pollen-transfer/source/nordic_pollen_transfer.py.txt",
         "docs/report/regions/nordic/direct-pollen/cohort.csv",
+        "docs/report/regions/nordic/direct-pollen/predictions-DK.json",
+        "docs/report/regions/nordic/direct-pollen/predictions-FI.json",
+        "docs/report/regions/nordic/direct-pollen/predictions-NO.json",
         "docs/report/regions/nordic/direct-pollen/scores.csv",
-        "docs/report/regions/nordic/pollen-development/report.json"
+        "docs/report/regions/nordic/pollen-development/report.json",
+        "docs/report/regions/nordic/pollen-development/trial-scores.csv.gz"
       ],
       "producer_paths": [
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/__init__.py",
@@ -40742,6 +40747,11 @@
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/manifests.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/__init__.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/nordic_selected_transfer_replay.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/prediction_scope.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/represented_mixture.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/transfer_decisions.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/transfer_folds.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic/transfer_inputs.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_direct_pollen.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_pollen_development.py",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/nordic_pollen_transfer.py",
@@ -40759,10 +40769,11 @@
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/support.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/splits.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/__init__.py",
-        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py"
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/geospatial/distance.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/owned_tree.py"
       ],
       "role": "generated_owner",
-      "verification": "On a clean candidate, run the unchanged current original selected-pollen predict then score against the exact historical publication, seven prepared inputs, retained development selection and confined Neotoma score source. Compare three predictions and paired scores byte-for-byte with historical outputs; separately review and accept only the current producer_sha256 in freeze and resulting freeze_sha256 in report before binding new oracles. Country outcomes were previously exposed; this is not independent confirmation."
+      "verification": "Replay the current and SHA256-identified original producer on the exact same development and blind preparation inputs. Demand identical same-runtime forecast bytes. Separately open and re-score the authenticated original forecasts with the named historical arithmetic before reproducing the six previously published products exactly, without changing their producer or report identity. Validate every trial's physical owner and every prediction, refusal and sealed outcome, including unscored bins. Country outcomes were previously exposed; this is development evidence."
     },
     {
       "owner_id": "regions/nordic/source-capability/derived-products",
@@ -46608,11 +46619,14 @@
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/production/validation.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/production/validation_api.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/production/workflow.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/contracts.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/diagnostics.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/relational/identifiers.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/roundtrip.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/sample_precision.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/site_unit_precision.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/neotoma/taxon_precision.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/core/filesystem/regular_inputs.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/__init__.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/contract.py",
         "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/sources/neotoma/ownership.py",
@@ -47570,19 +47584,29 @@
         "docs/report/source-relations/rootsi-landclim-overlap/report.json"
       ],
       "producer_paths": [
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/rootsi_landclim_overlap.py"
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/rootsi_landclim_overlap.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/collection/receipt/predecessor.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/landclim/study_inventory/reading.py"
       ],
       "producer_inputs": [
         "data/landclim/normalized/nordic_pollen_site_sequences.csv",
+        "data/landclim/provenance/landclim-raw-predecessor.json",
+        "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "data/landclim/raw/landclim_ii_contributors.xlsx",
+        "data/landclim/raw/landclim_ii_grid_cell_quality.xlsx",
+        "data/landclim/raw/landclim_ii_reveals_results.zip",
         "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        "data/landclim/raw/landclim_ii_taxa_pft_ppe_fsp_values.csv",
         "data/landclim/raw/landclim_sources.json",
+        "data/landclim/raw/marquer_2017_reveals_taxa_grid_cells.xlsx",
         "data/landclim/review/rootsi-candidate-inputs/manifest.json",
         "data/landclim/review/rootsi-candidate-inputs/publication-candidates.jsonl",
         "data/landclim/review/rootsi-candidate-inputs/report.json",
         "data/landclim/review/rootsi-candidate-inputs/requirement-status.csv",
         "data/landclim/review/rootsi-candidate-inputs/rootsi-crosswalk.csv"
       ],
-      "verification": "From locked environment, run python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_overlap --repository . --output artifacts/jobs/source-relations-reproduction/rootsi-landclim-overlap with an absent destination and compare every declared file. Eight local candidate/site inputs;79 metadata leads, not authenticated historical pollen inputs or independent vegetation. This declaration does not execute the unchanged study or qualify original upstream source custody."
+      "verification": "From the locked environment, run python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_overlap --repository . --output artifacts/jobs/source-relations-reproduction/rootsi-landclim-overlap with an absent destination and compare both declared products. Verify the raw predecessor and successor closure, all 1,128 workbook records and their five retained candidate files, and the 223 historically unchanged normalized LandClim II rows. The 79 candidate links, 1,049 unmatched publication rows and two unmatched Rootsi rows preserve the historical metadata review without authenticating historical pollen inputs or independent vegetation."
     },
     {
       "owner_id": "source-relations/rootsi-landclim-overlap/reader-account",

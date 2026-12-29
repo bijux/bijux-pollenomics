@@ -101,6 +101,22 @@ source-reported count, while the compact registry establishes only its 99
 reviewed members. Neither establishes the absent complete normalized registry
 or authorizes a source-wide SVAR publication denominator.
 
+For new proximity screens with polygonal inputs, distance is measured to the
+registered water surface in the SWEREF 99 TM grid (EPSG:3006). A location on or
+within the water surface has zero grid distance. Exterior boundaries, holes and
+multipart geometry determine the distance elsewhere. Ring offsets and winding
+do not change selection. Invalid geometry that could affect a nearby match and
+distances indistinguishable from the 2.5 km threshold at computation precision
+remain unresolved. The candidate map uses a stable interior point on the
+normalized water surface. Point candidates retain their source-point haversine
+distance even when polygons are present. A match with competing eligible points
+and polygons remains unresolved because the two screening distances use
+different metrics. The grid cutoff is an operational discovery rule, and its
+arithmetic tolerance does not describe projection error or positional accuracy.
+The historical point registry and its rankings retain their original
+provenance. This proximity rule supports discovery and leaves physical core
+identity and historical basin geometry open.
+
 ## Capture And Offline Replay
 
 The collection adapter preserves exact WFS response bytes, request parameters,
@@ -117,6 +133,12 @@ decoding follows the source declaration. Each normalized feature also retains
 all occurrences of the ten consumed scalar fields as decoded native text and
 attributes. Absent elements, empty elements, nil attributes and numeric zero
 remain distinguishable. Raw XML retains lexical byte authority.
+
+Area and elevation are converted to binary floating-point values. A nonzero
+source value that would round to zero refuses replay, while true zero,
+representable subnormal values and missing values remain distinct. Other
+finite values may be rounded by the conversion. This rule applies to current
+replay; it does not establish which code produced a historical export.
 
 The replay manifest takes its WFS endpoint and capture identity from the
 verified capture. Its provider portal URL is a configured reference, not a

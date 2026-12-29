@@ -1,0 +1,74 @@
+{
+  "direction": "younger window minus older window, in percentage points",
+  "landclim_ii_2021": {
+    "attribution": "Fyfe et al. (2021), PANGAEA 937075",
+    "calluna": "Calluna.vulgaris",
+    "closure_tolerance_pp": "1E-8",
+    "dataset": "https://doi.org/10.1594/PANGAEA.937075",
+    "denominator": "All 31 disjoint model taxa on a source grid-cell composition",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "non_cereal_herbs": [
+      "Amanranthaceae.Chenopodiaceae",
+      "Artemisia",
+      "Cyperaceae",
+      "Filipendula",
+      "Plantago.lanceolata.type",
+      "Poaceae",
+      "Rumex.acetosa.t"
+    ],
+    "open_without_cereals": "Native OL minus native AL on the same denominator",
+    "operational_non_tree": "Sum of Calluna, non-cereal herbs, both cereals and the other operational shrub taxa",
+    "other_cereals": "Cerealia.t",
+    "other_operational_shrubs": [
+      "Buxus.sempervirens",
+      "Corylus.avellana",
+      "Ericaceae",
+      "Juniperus",
+      "Phillyrea",
+      "Pistacia",
+      "Salix"
+    ],
+    "published_cereals": "Native AL, reconciled against rye and the other cereal type",
+    "published_open_land": "Native OL, reconciled against Calluna, herbs and the two cereal taxa",
+    "rye": "Secale",
+    "source_closure_residual": "Native OL minus the sum of non-cereal herbs, Calluna and both native cereal taxa",
+    "tree_associated": "Conifers and broadleaved trees in the maintained operational partition; distinct from source ET + ST"
+  },
+  "marquer_2017": {
+    "attribution": "Marquer et al. (2017), Quaternary Science Reviews 171, 20–37; Marquer et al. (2019), PANGAEA 900966",
+    "calluna": "Calluna vulgaris",
+    "composition_residual": "Original 25-taxon sum minus 100 percentage points; recorded without normalizing or asserting exact closure",
+    "dataset": "https://doi.org/10.1594/PANGAEA.900966",
+    "denominator": "All 25 disjoint model taxa in the original workbook proportions; multiply by 100 for display",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "method": "https://doi.org/10.1016/j.quascirev.2017.07.001, Table 1 and Figure 3",
+    "non_cereal_herbs": [
+      "Artemisia",
+      "Cyperaceae",
+      "Filipendula",
+      "Gramineae",
+      "Plantago lanceolata",
+      "Plantago media",
+      "Plantago montana",
+      "Rumex acetosa-t"
+    ],
+    "operational_non_tree": null,
+    "other_cereals": "Cerealia-t",
+    "rederived_open_land": "Calluna, eight non-cereal source columns and two cereal source columns; three Plantago types remain separate",
+    "rye": "Secale-t"
+  },
+  "schema_version": "swedish-open-land-definitions.v1",
+  "support": {
+    "between_editions": "Identical one-degree footprint and source time window; model, source records and denominators remain edition-specific",
+    "null": "Unavailable, refused or not defined on the given source edition",
+    "selection": "LandClim II Swedish-centred cells, without land-area inference",
+    "zero": "A numeric zero from a fully supported source cover or contrast"
+  },
+  "swedish_native_pollen": {
+    "admission": "unavailable",
+    "reason": "The reviewed native cereal crosswalk, applicable reporting effort and same-denominator Swedish site-window cover decision are incomplete",
+    "ten_group_diagnostic": "Seven non-cereal herbs, Calluna, Secale and Cerealia-type identify the separate LandClim II lookup; a provisional six-profile native pollen diagnostic requires a reviewed roster and its native source taxonomy"
+  },
+  "temporal_unit": "source years BP in labelled windows",
+  "unit": "percentage_cover_on_each_published_source_grid_cell"
+}

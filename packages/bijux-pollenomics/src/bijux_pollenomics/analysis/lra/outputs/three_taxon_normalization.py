@@ -1,21 +1,45 @@
 """Recheck a reopened native three-taxon REVEALS product with a trusted checker."""
 
+from collections.abc import Mapping
 import csv
 from fractions import Fraction
+from hashlib import sha256
+import io
 import json
 import math
 from pathlib import Path
 import subprocess
 from typing import Any
 
+from ....core.filesystem import read_regular_file
 from ..inputs.validation import validate_request
 from .normalization import _decimal_bound_payload
 
 
-def _derive(
-    directory: Path, request: dict[str, Any], source_root: Path
+def _member_rows(
+    directory: Path,
+    name: str,
+    hashes: Mapping[str, str] | None,
+) -> list[dict[str, str]]:
+    member = directory / name
+    if hashes is None:
+        with member.open(newline="") as stream:
+            return list(csv.DictReader(stream))
+    captured = read_regular_file(member, max_bytes=max(1, member.lstat().st_size))
+    if sha256(captured).hexdigest() != hashes.get(name):
+        raise ValueError("Verified three-taxon product member differs: " + name)
+    with io.StringIO(captured.decode("utf-8"), newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def derive_three_taxon_witness(
+    directory: Path,
+    request: dict[str, Any],
+    source_root: Path,
+    *,
+    expected_member_hashes: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Derive exact represented weights and compare every reported decimal axis."""
+    """Derive exact weights and compare reported axes from the captured CSV members."""
     validate_request(request, input_root=source_root)
     if (
         request.get("schema_version") != "lra-point-reveals-request.v1"
@@ -37,8 +61,9 @@ def _derive(
     if [row["taxon"] for row in parameters] != taxa:
         raise ValueError("Parameter taxon order differs")
     ppe = [float(row["ppe"]) for row in parameters]
-    with (directory / "numerical/deposition_factors.csv").open(newline="") as stream:
-        factors = list(csv.DictReader(stream))
+    factors = _member_rows(
+        directory, "numerical/deposition_factors.csv", expected_member_hashes
+    )
     if [row["index"] for row in factors] != taxa:
         raise ValueError("Deposition taxon order differs")
     deposition = [float(row["K"]) for row in factors]
@@ -65,8 +90,9 @@ def _derive(
     total = sum(numerators)
     if counts[0] <= 0 or total <= 0:
         raise ValueError("Three-taxon checker requires a positive first count")
-    with (directory / "numerical/reconstruction.csv").open(newline="") as stream:
-        rows = list(csv.DictReader(stream))
+    rows = _member_rows(
+        directory, "numerical/reconstruction.csv", expected_member_hashes
+    )
     if len(rows) != 1:
         raise ValueError("One reconstruction row is required")
     raw_values = [rows[0][f"{taxon}.mean"] for taxon in taxa]
@@ -96,7 +122,7 @@ def verify_three_taxon_product(
     directory: Path, request: dict[str, Any], source_root: Path, checker: Path
 ) -> None:
     """Check a reopened product and repeat source and output checks after the call."""
-    before = _derive(directory, request, source_root)
+    before = derive_three_taxon_witness(directory, request, source_root)
     result = subprocess.run(
         [str(checker)],
         input=json.dumps(before["checker_request"]).encode(),
@@ -106,5 +132,5 @@ def verify_three_taxon_product(
     )
     if result.returncode != 0 or result.stdout != b"three-taxon-accepted\n":
         raise ValueError("Three-taxon normalization checker did not accept the product")
-    if _derive(directory, request, source_root) != before:
+    if derive_three_taxon_witness(directory, request, source_root) != before:
         raise ValueError("Three-taxon source or product changed during checking")

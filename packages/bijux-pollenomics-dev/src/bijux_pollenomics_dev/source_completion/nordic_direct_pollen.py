@@ -10,7 +10,6 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from statistics import median
 from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.metrics import (
@@ -313,43 +312,62 @@ def _screened_age_selection(
 
 def _site_coordinate(geography: str) -> SiteCoordinate:
     geometry = json.loads(geography) if isinstance(geography, str) else geography
+    crs = geometry.get("crs", "EPSG:4326")
+    if isinstance(crs, dict) and crs.get("type") == "name":
+        crs = crs.get("properties", {}).get("name")
+    if crs not in (
+        "EPSG:4326",
+        "OGC:CRS84",
+        "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "urn:ogc:def:crs:EPSG::4326",
+    ):
+        raise ValueError("Neotoma site geometry must declare WGS84")
     kind = geometry.get("type")
     coordinates = geometry.get("coordinates")
     if kind == "Point" and isinstance(coordinates, list) and len(coordinates) >= 2:
         longitude, latitude = coordinates[:2]
     elif kind in {"Polygon", "MultiPolygon"}:
         polygons = [coordinates] if kind == "Polygon" else coordinates
+        if not polygons or not polygons[0] or not polygons[0][0]:
+            raise ValueError("Neotoma site polygon has no positive exterior area")
+        origin_x, origin_y = polygons[0][0][0][:2]
         weighted_area = 0.0
         weighted_longitude = 0.0
         weighted_latitude = 0.0
         for polygon in polygons:
+            if not polygon:
+                raise ValueError("Neotoma site polygon has no positive exterior area")
             for ring_index, ring in enumerate(polygon):
+                if not ring:
+                    raise ValueError("Neotoma site polygon has zero area")
+                ring_x, ring_y = ring[0][:2]
                 area_twice = 0.0
                 centroid_x = 0.0
                 centroid_y = 0.0
                 for current, following in zip(ring, ring[1:] + ring[:1], strict=True):
-                    cross = current[0] * following[1] - following[0] * current[1]
+                    SiteCoordinate(latitude=current[1], longitude=current[0])
+                    x0, y0 = current[0] - ring_x, current[1] - ring_y
+                    x1, y1 = following[0] - ring_x, following[1] - ring_y
+                    cross = x0 * y1 - x1 * y0
                     area_twice += cross
-                    centroid_x += (current[0] + following[0]) * cross
-                    centroid_y += (current[1] + following[1]) * cross
+                    centroid_x += (x0 + x1) * cross
+                    centroid_y += (y0 + y1) * cross
                 if abs(area_twice) < 1e-15:
                     raise ValueError("Neotoma site polygon has zero area")
                 area = abs(area_twice) / 2
-                center_x = centroid_x / (3 * area_twice)
-                center_y = centroid_y / (3 * area_twice)
+                center_x = ring_x - origin_x + centroid_x / (3 * area_twice)
+                center_y = ring_y - origin_y + centroid_y / (3 * area_twice)
                 signed_area = area if ring_index == 0 else -area
                 weighted_area += signed_area
                 weighted_longitude += signed_area * center_x
                 weighted_latitude += signed_area * center_y
         if weighted_area <= 0:
             raise ValueError("Neotoma site polygon has no positive exterior area")
-        longitude = weighted_longitude / weighted_area
-        latitude = weighted_latitude / weighted_area
+        longitude = origin_x + weighted_longitude / weighted_area
+        latitude = origin_y + weighted_latitude / weighted_area
     else:
         raise ValueError(f"unsupported Neotoma site geometry type: {kind}")
-    if not (math.isfinite(float(longitude)) and math.isfinite(float(latitude))):
-        raise ValueError("Neotoma site geometry has no finite centroid")
-    return SiteCoordinate(latitude=float(latitude), longitude=float(longitude))
+    return SiteCoordinate(latitude=latitude, longitude=longitude)
 
 
 def _swedish_sample_age_bin(
@@ -861,9 +879,8 @@ def predict_country(workdir: Path, country: str) -> None:
     }
     for (site_id, bin_id), target in targets.items():
         bin_training = profile_bins[bin_id]
-        fold, distances, groups, reason = target_fold(
-            country, target, str(bin_id), bin_training
-        )
+        support = target_fold(country, target, str(bin_id), bin_training)
+        fold = support.fold
         if fold is None:
             refused.append(
                 {
@@ -871,18 +888,19 @@ def predict_country(workdir: Path, country: str) -> None:
                     "site_id": site_id,
                     "bin_id": bin_id,
                     "fold_id": fold_identity(country, site_id, bin_id),
-                    "reason": reason,
-                    "training_groups": groups,
+                    "reason": support.refusal,
+                    "training_groups": support.training_groups,
                     "refused_methods": list(METHODS),
                 }
             )
             continue
         fold_predictions, baseline_support = baseline_predictions(
-            fold, distances, bin_training, str(bin_id)
+            fold, support.distances, bin_training, str(bin_id)
         )
         coordinates = {
             p["group_id"]: _coordinate(p["coordinate"]) for p in bin_training.values()
         }
+        assert support.ridge_scale_km is not None
         fitted = fit_spatial_model(
             fold,
             {
@@ -891,7 +909,7 @@ def predict_country(workdir: Path, country: str) -> None:
             },
             coordinates,
             config=SpatialConfig(
-                median(distances.values()),
+                support.ridge_scale_km,
                 0.01,
                 f"nordic-direct-pollen:{country}:{site_id}:{bin_id}",
             ),
@@ -918,7 +936,7 @@ def predict_country(workdir: Path, country: str) -> None:
                     "prediction_fractions": fold_predictions[method],
                     "taxon_axis": list(TAXA),
                     "training_site_ids": training_site_ids,
-                    "training_group_ids": groups,
+                    "training_group_ids": support.training_groups,
                     "target_coordinate_input": target["coordinate"],
                     "target_pollen_counts_read": False,
                     **(

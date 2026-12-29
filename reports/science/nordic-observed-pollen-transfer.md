@@ -45,14 +45,24 @@ output in this calculation.
 To replay these retained results, use the authenticated historical
 [development preparation](../../data/neotoma/pollen-development/custody.json)
 and [transfer metadata](../../data/neotoma/selected-pollen-transfer/custody.json).
-The replay stages their original publication manifest, training profiles,
-target metadata, fixed scores and Neotoma observations under `artifacts/`.
-It runs the current producer's prediction command first, pins the newly
-written freeze, and then opens target observations in its separate score
-command. The three prediction files and paired score ledger must match the
-historical bytes. The current freeze records the current producer hash,
-and the current report records that freeze's hash; all other values must
-match the historical receipts.
+The replay verifies the original training-only trial ledger for all 12 model
+settings, then checks the three country decisions using the published ranking
+rule. It stages the original fixed predictions, training profiles and blind
+target metadata under `artifacts/`. The current predictor checks each
+eligible target's coordinates against all four fixed forecasts before
+fitting. For a regenerated preparation, prediction and scoring also compare
+the target and training coordinates with the pinned native site records
+before fitting or reading outcomes. Both the current predictor and the exact
+retained historical source run on those inputs in the same runtime. Their
+country forecasts must match byte for byte. This comparison is separate from
+the published forecasts, whose bytes are tied to their original run.
+
+The score command reopens those original forecasts and their verified freeze.
+It binds target coordinates, sample membership and donors to the prepared
+folds before reading Neotoma outcomes, then reconciles every outcome,
+including the zero-panel and unpredicted bins. The three archived forecast
+files, paired ledger and publication metadata retain their exact bytes. A
+failed or empty country leaves no score publication.
 
 The original [freeze](../../data/neotoma/selected-pollen-transfer/historical-freeze.json)
 and [score report](../../data/neotoma/selected-pollen-transfer/historical-report.json)

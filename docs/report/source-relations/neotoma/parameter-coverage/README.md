@@ -45,6 +45,36 @@ refuses a changed source population, incomplete count denominator, changed
 parameter review state or a nonzero LRA admission claim.
 
 
+## Bussjösjön window regression
+
+The approved internal source review adds a real parameter-coverage regression
+for Neotoma dataset 53995, collection unit 39238, and source chronology
+38418. In the half-open window [0,100) calibrated BP relative to 1950,
+samples 552109 and 552110 contribute 1,838 reported NISP. The nine-label
+literal parameter panel accounts for 139 grains, leaving 1,699 outside the
+panel. Eight panel labels are reported in the window. The ninth remains
+unreported. The coverage denominator is all reported pollen NISP for those
+owners; a terrestrial sum or ecological reconstruction requires separate
+evidence. [Bussjösjön panel eligibility](../../../../../reports/science/pollen-reconstruction/bussjosjon-panel-eligibility/README.md)
+
+Use the private panel bundle and the same authorized source arguments as its
+producer. The maintained reader reruns the source-use checks and reopens the
+native window, including the source roster and both sides of the count
+partition.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.panel_eligibility.release \
+  trace --repository "$PWD" --bundle "$BUS_PANEL_BUNDLE" \
+  --raw-root "$NEOTOMA_RAW" --normalized-root "$NEOTOMA_RELATIONAL" \
+  --policy "$NEOTOMA_POLICY" --capture "$PUBLIC_CAPTURE" \
+  --trusted-capture-sha256 "$PUBLIC_CAPTURE_SHA256" --response "$BUS_DATASET_RESPONSE" \
+  --panel all_literal_parameters_sparse_zero_hypothesis --window '0-100 BP'
+```
+
+The regression exercises a balanced negative-count substitution, a duplicate
+target and a same-size substitution on the real window. Retain native sample
+and panel detail within the authorized internal export.
+
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits
 

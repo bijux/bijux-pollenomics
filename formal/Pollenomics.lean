@@ -53,6 +53,7 @@ import Pollenomics.Methods.LOVE.Covariance
 import Pollenomics.Methods.LOVE.RegionalCorrection
 
 import Pollenomics.Methods.REVEALS.ThreeTaxonNormalization
+import Pollenomics.Methods.REVEALS.SourcePanel
 import Pollenomics.Methods.REVEALS.PPEBox
 
 import Pollenomics.Statistics.StandardErrorTriangle
@@ -168,6 +169,7 @@ import Pollenomics.Time.ChronologyTraceCertificate
 
 import Pollenomics.Data.PollenCodetection
 import Pollenomics.Data.CerealWindowWitness
+import Pollenomics.Data.CerealWindowWitness.Scoped
 import Pollenomics.Data.PollenMissingCompletion
 
 import Pollenomics.Time.PersistenceSeparation

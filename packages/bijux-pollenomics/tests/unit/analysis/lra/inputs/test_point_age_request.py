@@ -489,6 +489,33 @@ def test_synthetic_request_cannot_claim_source_reported_bounds(tmp_path: Path) -
         validate_request(request, input_root=tmp_path)
 
 
+def test_native_request_accepts_closed_bounds_at_both_endpoints(
+    tmp_path: Path,
+) -> None:
+    request = source_request(tmp_path)
+    path = tmp_path / "raw_snapshot.txt"
+    source = json.loads(path.read_text())
+    owners = source["rows"][0]["site"]["collectionunit"]["dataset"]["samples"]
+    bounds = [[5410, 5500], [5500, 5590]]
+    for owner, (younger, older) in zip(owners, bounds, strict=True):
+        owner["ages"][0].update(ageyounger=younger, ageolder=older)
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    sample = request["regional"]["samples"][0]
+    sample["age_bounds_status"] = "reported"
+    sample["reported_age_bounds_bp"] = bounds
+    validate_request(request, input_root=tmp_path)
+
+    owners[0]["ages"][0].update(ageyounger=5411, ageolder=5500)
+    sample["reported_age_bounds_bp"][0] = [5411, 5500]
+    raw = json.dumps(source).encode()
+    path.write_bytes(raw)
+    request["evidence"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(LRARefusal):
+        validate_request(request, input_root=tmp_path)
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("claim", ["native", "bounds", "both"])
 def test_synthetic_point_series_refuses_source_claims_on_every_row(

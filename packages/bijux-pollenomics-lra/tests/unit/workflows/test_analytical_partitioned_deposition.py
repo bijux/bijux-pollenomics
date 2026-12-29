@@ -154,10 +154,7 @@ def test_nonempty_partition_refuses_invalid_analytical_factor(
         )
 
 
-def test_boke_declared_basin_propagates_realized_support_through_paired_workflow() -> (
-    None
-):
-    """Only the radius comes from BOKE; pollen, parameters and outer ring are controls."""
+def _boke_declared_radius_m() -> float:
     root = Path(__file__).resolve().parents[5]
     source = json.loads(
         (root / "data/neotoma/raw/bokesjon-core-sources/basin-sources.json").read_text()
@@ -168,6 +165,82 @@ def test_boke_declared_basin_propagates_realized_support_through_paired_workflow
         == source["sources"]["saved_nominal_request"]["facts"]["diameter_m"] / 2
         == 80
     )
+    return float(radius)
+
+
+@pytest.mark.parametrize(
+    ("partitioned", "boundary", "reason"),
+    [
+        (False, "below", "no_valid_local_rings"),
+        (False, "equal", "no_valid_local_rings"),
+        (False, "above", None),
+        (True, "below", "invalid_input"),
+        (True, "equal", None),
+        (True, "above", "invalid_input"),
+    ],
+)
+def test_analytical_profiles_keep_distinct_shore_admission(
+    partitioned: bool, boundary: str, reason: str | None
+) -> None:
+    """Use only the retained Bökesjön geometry label with controlled pollen and cover."""
+    pollen, params, _, config = _inputs(200.0)
+    radius = _boke_declared_radius_m()
+    inner = {
+        "below": np.nextafter(radius, 0),
+        "equal": radius,
+        "above": np.nextafter(radius, np.inf),
+    }[boundary]
+    area = np.pi * (200.0**2 - inner**2)
+    rings = pd.DataFrame(
+        {
+            "inner": [inner],
+            "outer": [200.0],
+            "mean": [(inner + 200.0) / 2],
+            "ring": [area],
+            "terrestrial": [area],
+        }
+    )
+    config = replace(config, local_basin_diameter_m=2 * radius)
+    if partitioned:
+        config = replace(config, analytical_deposition_profile=PROFILE)
+    if reason is not None:
+        message = (
+            "start at the declared basin shore"
+            if partitioned
+            else "No requested local ring is supported"
+        )
+        with pytest.raises(ValidationError, match=message) as error:
+            run_love(
+                pollen, pollen, params, rings, config, regional_cover_draws=[[0.5, 0.5]]
+            )
+        assert error.value.reason_code == reason
+        return
+    result = run_love(
+        pollen, pollen, params, rings, config, regional_cover_draws=[[0.5, 0.5]]
+    )
+    assert result.auxiliary["valid_ring"].tolist() == [True]
+    # These are analytical profiles. Zero terrestrial area is an input
+    # disposition, not a measured zero cover or a replacement for the shore gate.
+    zero_land = run_love(
+        pollen,
+        pollen,
+        params,
+        rings.assign(terrestrial=0.0),
+        config,
+        regional_cover_draws=[[0.5, 0.5]],
+    )
+    pd.testing.assert_frame_equal(zero_land.cover["mean"], result.cover["mean"])
+    pd.testing.assert_frame_equal(
+        zero_land.auxiliary["raw_mean_cell_status"],
+        result.auxiliary["raw_mean_cell_status"],
+    )
+
+
+def test_boke_declared_basin_propagates_realized_support_through_paired_workflow() -> (
+    None
+):
+    """Only the radius comes from BOKE; pollen, parameters and outer ring are controls."""
+    radius = _boke_declared_radius_m()
     pollen, params, rings, config = _inputs(200.0)
     rings.loc[0, "inner"] = radius
     rings.loc[0, "mean"] = (radius + 200) / 2

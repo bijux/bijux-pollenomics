@@ -803,6 +803,53 @@ prove the decimal tolerance, floating-point implementation, source truth,
 deposition physics or scientific applicability. It does not authenticate the
 supplied binary or confer a verified scientific status.
 
+## Governed Bökesjön three-taxon panel
+
+The existing Bökesjön certificate command can issue and reopen a governed
+certificate for the public-only ancient three-taxon product. Generate that
+product with the maintained sample-weighting command and its
+`--three-taxon-panel` option. Use a current same-checkout formal gate build
+and audit receipt. Set the platform's checker library path to the selected
+build's `.lake/build/lib/lean`.
+
+```sh
+python -B -m bijux_pollenomics_dev.ci.formal.bokesjon_certificate issue-panel \
+  --repository . --build "$formal_build" --product "$panel_directory" \
+  --product-sha256 "$retained_manifest_sha256" --receipt "$receipt"
+
+python -B -m bijux_pollenomics_dev.ci.formal.bokesjon_certificate verify-panel \
+  --repository . --build "$formal_build" --product "$panel_directory" \
+  --product-sha256 "$retained_manifest_sha256" --receipt "$receipt" \
+  --expected-sha256 "$retained_receipt_sha256"
+```
+
+The published Neotoma part supplies 52 sample and analysis-unit identities.
+The half-open interval `[2700, 3200)` selects 552419, 552422 and 552421 under
+both exact decimal and represented binary64 ages. For a common additive
+shift, the connected interval preserving all 52 decisions in both
+representations is `[-23.3, 121.9)` cal BP. Its closed lower endpoint keeps
+the youngest selected age in the window. At the open upper endpoint, the
+oldest selected exact decimal age reaches 3200 and leaves the window.
+
+The consumer reopens the product, verifies its retained manifest, and
+reconstructs the declared request from the approved native source and
+retained method policy. Lean checks the source roster cardinality, equality of
+the selected owner keys and count owners, pooled panel observations, total
+reported pollen and the represented factors and shares. The source supplies
+570 Betula, 94 Fraxinus and 105 Ulmus grains within the reported total of
+2,553. The emitted decimal panel values, 37.077%, 28.626% and 34.297%, must
+match the exact represented-input shares within 0.0005000001 percentage
+points. The named audit records the theorem's allowed transitive axioms. The
+consumer fingerprints its fully elaborated type and scoped predicate
+definitions for review when those propositions change.
+
+The certificate is a conditional statement about the represented inputs
+and reopened product. Acquisition and source interpretation, host parsing,
+toolchain and operating-system behavior, age accuracy, deposition physics
+and ecological validity remain outside its verification boundary. The
+prior caller-trusted checker and historical evidence retain their original
+scope. The panel uses the retained public Bökesjön Neotoma/EPD attribution.
+
 ## Bökesjön point-age membership
 
 The point checker compares a supplied exact rational age with integer window
@@ -2055,6 +2102,50 @@ encoding, and the checker does not authenticate them. The area values are
 represented computations, not enclosures of spherical geometry. The result
 is a comparison of modeled supports, not evidence of land conversion or a
 causal effect.
+
+The spherical-model route also submits inclusive bounds for net and matched
+changes on a positive rational scale. Its strict-reversal verdict requires
+opposite signs throughout both intervals. The no-reversal verdict rules out
+strict opposition for every pair in those intervals. The remaining verdict
+retains unresolved signs. The theorem checks the verdicts for represented
+points in the encoded bounds. The source-owned replay separately checks grid
+identity, exact coordinate tokens and the analytic area enclosure.
+
+## Rootsi holdout support in LandClim II
+
+For a nonempty listed grid roster, every nonempty subset intersects the held
+candidate set exactly when every listed sequence is held. The checker proves
+a lower bound by summing eligible windows in those grids. The supplied
+singleton for each other grid shows the bound is attained when reuse is
+unconstrained. The proof concerns a conditional support model.
+
+The producer reconciles the 79 held metadata candidates against all 223
+Nordic sequence records and the Swedish-center modeled grid windows. In the
+current sources, 20 of 26 grids force exposure in 422 of 567 eligible windows.
+The other 145 eligible windows have a surviving singleton countermodel.
+Grid 1434 retains the Norwegian alternative `937075:bjornfjell`. The sole
+listed sequence for grid 1436 is Finnish `937075:MUKK`. The source replay
+rejects a country-filtered roster. It reports 82 no-data windows and one
+invalid window outside the eligible denominator.
+
+Generate and verify the exact account from the repository root with the locked
+Python environment and a locally built `rootsi-landclim-support-checker`.
+
+```sh
+python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_support.delivery \
+  --repository . --checker "$checker" --checker-sha256 "$checker_sha256" \
+  --output artifacts/rootsi-landclim-support-certificate
+python -m bijux_pollenomics_dev.source_completion.rootsi_landclim_support.delivery \
+  --repository . --checker "$checker" --checker-sha256 "$checker_sha256" \
+  --verify artifacts/rootsi-landclim-support-certificate \
+  --manifest-sha256 "$trusted_manifest_sha256"
+```
+
+The reader repeats the source reconciliation and checks all published bytes
+against the trusted manifest. The checker verifies the represented finite
+population. The publisher binds that population to source identities and keeps
+unavailable outcomes visible. Actual contributor windows, file reuse,
+sequence rights and empirical independence remain unresolved.
 
 ## Bökesjön sampled-age comparison
 

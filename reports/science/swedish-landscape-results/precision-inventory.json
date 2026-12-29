@@ -469,11 +469,11 @@
     }
   },
   "coverage": {
-    "declared_numerical_result_classes": 26,
-    "indexed_numerical_result_classes": 16,
-    "indexed_source_evidence_accounts": 24,
+    "declared_numerical_result_classes": 27,
+    "indexed_numerical_result_classes": 17,
+    "indexed_source_evidence_accounts": 25,
     "pollen_parent_targets": 17,
-    "results_index_targets": 40,
+    "results_index_targets": 42,
     "uncovered_pollen_parent_targets": []
   },
   "indexed_evidence_accounts": [
@@ -484,6 +484,22 @@
       "entrypoint": "reports/science/pollen-reconstruction/swedish-receptor-response-support/README.md",
       "evidence_scope": "conditional fixed-count receptor and cutoff diagnostics with source-period refusals",
       "index_label": "Swedish receptor response support",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "evidence_reader_not_a_new_modeled_result_class",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
+    },
+    {
+      "account_kind": "source_evidence_account",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/pollen-reconstruction/swedish-frozen-prediction-scores/README.md",
+      "evidence_scope": "prior-exposed observed-pollen evaluation with native source census and population-specific ranking custody",
+      "index_label": "Swedish frozen prediction scores",
       "model_scenarios": "not_yet_assessed",
       "numerical_approximation": "not_yet_assessed",
       "precision_review": "evidence_reader_not_a_new_modeled_result_class",
@@ -1151,6 +1167,49 @@
       "account_kind": "declared_numerical_result",
       "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
       "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/swedish-landscape-history/open-land-definitions/README.md",
+      "index_label": "Published open-land definitions",
+      "model_scenarios": "exact definition comparisons on matched published grid cells and windows; no measured or newly reconstructed cover",
+      "numerical_approximation": "source-bound arithmetic on published source values, with no total error bound or scientific uncertainty interval",
+      "precision_review": "documented_account_limits_only",
+      "precision_sources": [
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/README.md",
+          "sha256": "cf53587dd6b945e38d19e2a2058b7c444c587fed13493049dcb0b8c8ee00b0c0"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/cover-dictionary.json",
+          "sha256": "072ca03c5d26afa73118679ef31066960c94218b96781ae833c02f994734d6f9"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/cell-definitions.csv",
+          "sha256": "fe2436493c6fd607d35d33051dee034dc123822d48100ae35e36ed67918373d7"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/paired-directions.csv",
+          "sha256": "ccb792af0bb68cd2fa58cb82923b5dba70d17057aabaaaa77e59ce4be9b199ca"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/class-balance.svg",
+          "sha256": "a35df52fa94f28cdf3bde04a4848e4ccb260b565ebd50fad62099f2af142027e"
+        },
+        {
+          "path": "reports/science/swedish-landscape-history/open-land-definitions/receipt.json",
+          "sha256": "129efeea0eb20664d8e2103ddc07ee39b161d73f88992b46435ac61cfd8f00c7"
+        }
+      ],
+      "result_class": "published open-land definition comparisons on matched modeled cells",
+      "rounding": "source decimal terms and both printed composition residuals are retained; displayed figure labels are rounded",
+      "sampling_uncertainty": "not quantified for represented modeled cells",
+      "scientific_uncertainty": "joint endpoint, taxon and cross-edition uncertainty are unavailable",
+      "total_scientific_error_interval": null,
+      "units": "published source grid-cell percentage cover and paired percentage-point changes"
+    },
+    {
+      "account_kind": "declared_numerical_result",
+      "assessment_scope": "source-qualified retained-reader/product assessment; does not rerun or independently certify the underlying model/oracle",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
       "dependency_and_correlation_assumptions": "common endpoint/component rounding witnesses; no independent marginal-extrema combination",
       "entrypoint": "reports/science/swedish-landscape-history/component-change/README.md",
       "index_label": "Recent cereal and non-cereal component changes",
@@ -1183,7 +1242,7 @@
       "precision_sources": [
         {
           "path": "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md",
-          "sha256": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c"
+          "sha256": "db11f9be239299a5b6f3e8eaedd888492716a0c56916e512fe40378abebc9ada"
         }
       ],
       "result_class": "regional operator comparison",
@@ -1330,7 +1389,7 @@
     "docs/report/source-relations/landclim/swedish-publication-bridge/README.md": "3395a166777c53cceb049fd6d0886f0169516fd09560b12bab42c1f61b231013",
     "docs/report/source-relations/neotoma/cereal-observability/README.md": "acf3af90e8daf154a52f450bb4ae0bfe1e1c28441e436ecf6f3c0a9c6be2d0ac",
     "docs/report/source-relations/neotoma/swedish-cereal-laboratory/README.md": "f8b3376deede14da39ee2c3d0db32417346a3f2bb1bcb9db22b3d889a3eef2f8",
-    "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "4ad18f1c61ec587d0f359c68baf9ee4ffc6bd15e9351222bfef54606de77cbeb",
+    "docs/report/source-relations/neotoma/swedish-chronology-recovery/README.md": "946764a719ce07e248f765af086bc936e74c017257a2b3b4fc5cffdbe015cd2e",
     "docs/report/source-relations/neotoma/swedish-count-balance/README.md": "59bc960f1c0fa6f343355bb48105da34970f732e141a1f4a35c93129dd3118a9",
     "docs/report/source-relations/neotoma/swedish-dating-control-lineage/README.md": "2b2dd88ded422a392d679699449931402ecd48bbee84f0f8c64d4a49e9f45506",
     "docs/report/source-relations/neotoma/swedish-recent-age-support/README.md": "270587008610a78892641a0809470860b8d94f8c0853b0a011470924bfa77e5e",
@@ -1340,19 +1399,20 @@
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/acceptance_error.py": "d41424b7f177f97ff4e2d5ad838f3ab891b4747c26a1f6b26f3b7149e64afaee",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/classification.py": "326a6e1c450d697522e2c4deda438c6b5bb414c67749135ee3599c5cc5cbddb5",
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/partition_check.py": "7301fbc30ee0e447297e4cc75259c685f3cae53657dabcfc743a569eceae67aa",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "0f79a17d4e728a7194fe7ee4f59a26bdd484d72ec77125145ec6774ae3a5c750",
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "0f170301450048ed4f87ca40a25a170ee72a4d09aa1a66f58a04c3df54064471",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_catalog.py": "caf364b4aa65550cde50531f6cddebca2510b0b51c2a96de5c2298e29b9ce30a",
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/landscape_history/landclim/precision_controls.py": "b1498da591b55fb3e972718aab0b971891e9eeda2a5d0e0d4598bc13208d32b0",
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/fieldwork/land_use/vegetation.py": "791dd9be63151eeccfbba500434cd11a53269179d756366a53b4320926f15517",
     "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/modeled_context/metric_families.py": "621d2fe9df9b8328e03ef6524eae28bf246cdb0f871da0df81db6b3510d51e67",
     "reports/science/nordic-pollen-study.md": "a94b1ffdcc939c531a2731618b7b414494a059812df3807483d40ebc2df5ceaf",
     "reports/science/pollen-reconstruction/bussjosjon-panel-eligibility/README.md": "f896e2ae2cbfb5145065a6d2eb2ee3c4619b4107eaafec7381243bfcae5d1c50",
     "reports/science/pollen-reconstruction/swedish-counting-protocol/README.md": "59c0ba58076ac399b96738ffae4bcc6befb4cb6514e24a096225b25195e3e597",
-    "reports/science/pollen-reconstruction/swedish-figure-lineage/README.md": "2d52fa12a7358b4f9d44964da2c4347fec9f44a6e6acf9d5ab310034f97449ee",
+    "reports/science/pollen-reconstruction/swedish-figure-lineage/README.md": "c01c4f82424c9e9358d2ba0fc40f47cdc407618dfcf8d846914395fbfc362ed0",
+    "reports/science/pollen-reconstruction/swedish-frozen-prediction-scores/README.md": "61cae8cb5f76c12b9b764447b43ceb37673c21b0cd20c25162d05acad2f527ea",
     "reports/science/pollen-reconstruction/swedish-land-use-lineage/README.md": "64387a01b3f490e4417be0d5f286ccd58d7389e35ee6f0fb58c6c5ede8c359a7",
     "reports/science/pollen-reconstruction/swedish-ppe-reference-conversion/README.md": "eba1b1e321484f4dc114c62048046b77cd0cead42e702ca0d5bb76643f4144ee",
     "reports/science/pollen-reconstruction/swedish-prediction-scale-epochs/README.md": "d5a702baed0be4ce3cf3dc9c48ca6d3970f5a2c26a8b78a53deb841e80ac6a36",
     "reports/science/pollen-reconstruction/swedish-receptor-response-support/README.md": "dc75e06ad1982cc38875364c691935e393b7a5668fbe883430d9606b454b1093",
-    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "e930a4d91a6e1670da2d1779a8bd0f58cab71dc5e52fa1a10d298dac0e58706c",
+    "reports/science/pollen-reconstruction/swedish-regional-comparison/README.md": "db11f9be239299a5b6f3e8eaedd888492716a0c56916e512fe40378abebc9ada",
     "reports/science/pollen-reconstruction/swedish-selection-attrition/README.md": "d0096556a39907d75b61e83d3c25e91b39c7e91a7251a26475e1804de1bd8732",
     "reports/science/swedish-landscape-history/README.md": "08175b173c2a3a671163739ad0988e72dca9647a29951e1c2cca54bf75780c3e",
     "reports/science/swedish-landscape-history/agricultural-indicators/README.md": "07417736f726322cb7526e5ad299804679e4bdabac0be5758aa89020395a26a5",
@@ -1372,10 +1432,16 @@
     "reports/science/swedish-landscape-history/land-use-openness/README.md": "42c2e8ce49c0e108fd5011cb6c5ae45300fd0291b52c5f714d3ef481a3f40a98",
     "reports/science/swedish-landscape-history/land-use-openness/account.json": "10cb1c14898aa1aeb17d2d59146191197b3c3475e8fb60fbce50752b6a36eadb",
     "reports/science/swedish-landscape-history/land-use-openness/receipt.json": "5796238a6e4685829f3eb16552e52fa70f453e0e38a0aa0b5a6449a4b58fbcfd",
+    "reports/science/swedish-landscape-history/open-land-definitions/README.md": "cf53587dd6b945e38d19e2a2058b7c444c587fed13493049dcb0b8c8ee00b0c0",
+    "reports/science/swedish-landscape-history/open-land-definitions/cell-definitions.csv": "fe2436493c6fd607d35d33051dee034dc123822d48100ae35e36ed67918373d7",
+    "reports/science/swedish-landscape-history/open-land-definitions/class-balance.svg": "a35df52fa94f28cdf3bde04a4848e4ccb260b565ebd50fad62099f2af142027e",
+    "reports/science/swedish-landscape-history/open-land-definitions/cover-dictionary.json": "072ca03c5d26afa73118679ef31066960c94218b96781ae833c02f994734d6f9",
+    "reports/science/swedish-landscape-history/open-land-definitions/paired-directions.csv": "ccb792af0bb68cd2fa58cb82923b5dba70d17057aabaaaa77e59ce4be9b199ca",
+    "reports/science/swedish-landscape-history/open-land-definitions/receipt.json": "129efeea0eb20664d8e2103ddc07ee39b161d73f88992b46435ac61cfd8f00c7",
     "reports/science/swedish-landscape-history/represented-cells/README.md": "a6969c45bbfb71f9564b4a273a0ea5720c3e004c0ec594e0751f3c84fd925620",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
-    "reports/science/swedish-landscape-results/README.md": "c7fe824357b45a36c59a1731ee8b3a985cd8cc8981e8263433e29ac99864c12a"
+    "reports/science/swedish-landscape-results/README.md": "fb671553399c5a2d3bd47b672434c1dbc9ea933bcff94e3b58b32691f0f5bedf"
   }
 }

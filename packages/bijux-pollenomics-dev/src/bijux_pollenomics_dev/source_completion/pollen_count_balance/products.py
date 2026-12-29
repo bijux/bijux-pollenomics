@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Sequence
 import csv
 from hashlib import sha256
 import io
@@ -70,9 +71,19 @@ def exclusions_svg(product: dict[str, Any]) -> bytes:
     return cast(bytes, ET.tostring(svg, encoding="utf-8", xml_declaration=True))
 
 
-def csv_bytes(rows: list[dict[str, Any]]) -> bytes:
+def csv_bytes(
+    rows: list[dict[str, Any]], *, columns: Sequence[str] | None = None
+) -> bytes:
     """Keep structured source notes as JSON cells rather than losing distinctions."""
-    fields = sorted({key for row in rows for key in row})
+    fields = (
+        sorted({key for row in rows for key in row})
+        if columns is None
+        else list(columns)
+    )
+    if len(set(fields)) != len(fields) or any(
+        not isinstance(field, str) or not field for field in fields
+    ):
+        raise ValueError("CSV columns must be distinct nonempty names")
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
     writer.writeheader()

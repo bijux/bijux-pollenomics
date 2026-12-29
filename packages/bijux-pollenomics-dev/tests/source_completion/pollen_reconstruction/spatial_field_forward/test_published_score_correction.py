@@ -12,6 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics_dev.ci.report_rebuild.scientific_captures.source_roles.numerical_precision import (
+    METRICS_SOURCE,
+    pollen_deviance_profile_basis,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
     score_correction,
 )
@@ -33,7 +37,14 @@ def test_original_and_corrected_public_score_products() -> None:
     assert hashlib.sha256(original).hexdigest() == summary["historical_scores_sha256"]
     assert hashlib.sha256(corrected).hexdigest() == summary["corrected_scores_sha256"]
     for path, digest in summary["runtime_owner_sha256"].items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest
+        current = (ROOT / path).read_bytes()
+        recorded = (
+            pollen_deviance_profile_basis(current)
+            if path == METRICS_SOURCE
+            else current
+        )
+        assert recorded is not None
+        assert hashlib.sha256(recorded).hexdigest() == digest
 
     def rows(body: bytes) -> dict[tuple[str, str], dict[str, str]]:
         values = list(csv.DictReader(io.StringIO(body.decode(), newline="")))
@@ -124,6 +135,19 @@ def test_original_source_packets_reproduce_the_corrected_product() -> None:
     source_root, prediction, result = (Path(os.environ[name]) for name in names)
     table, summary = score_correction.reconcile(ROOT, source_root, prediction, result)
     assert table.encode() == (REPORT / "corrected-scores.csv").read_bytes()
-    assert json.loads(json.dumps(summary)) == json.loads(
-        (REPORT / "corrected-summary.json").read_bytes()
+    archived = json.loads((REPORT / "corrected-summary.json").read_bytes())
+    current = (ROOT / METRICS_SOURCE).read_bytes()
+    assert (
+        summary["runtime_owner_sha256"][METRICS_SOURCE]
+        == hashlib.sha256(current).hexdigest()
     )
+    recorded = pollen_deviance_profile_basis(current)
+    assert recorded is not None
+    assert (
+        archived["runtime_owner_sha256"][METRICS_SOURCE]
+        == hashlib.sha256(recorded).hexdigest()
+    )
+    summary["runtime_owner_sha256"][METRICS_SOURCE] = archived["runtime_owner_sha256"][
+        METRICS_SOURCE
+    ]
+    assert json.loads(json.dumps(summary)) == archived

@@ -1,0 +1,305 @@
+{
+  "schema_version": "landclim-site-inventory-review.v1",
+  "bounding_box": [
+    4.0,
+    54.0,
+    35.0,
+    72.0
+  ],
+  "projected_site_sequences": 492,
+  "projected_by_edition": {
+    "897303": 215,
+    "900966": 54,
+    "937075": 223
+  },
+  "coordinate_dispositions": [
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 461
+      },
+      "site": "Vernéřovice",
+      "reported_country": "CZE",
+      "latitude": "50.37.17N",
+      "longitude": "16.11.44.E",
+      "errors": {
+        "longitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 467
+      },
+      "site": "Meerfelder Maar",
+      "reported_country": "DEU",
+      "latitude": "50.06.02.N",
+      "longitude": "6.45.27E",
+      "errors": {
+        "latitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "refused_invalid_coordinates"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 471
+      },
+      "site": "Glaswaldsee",
+      "reported_country": "DEU",
+      "latitude": "48.25.37N",
+      "longitude": "8.15.42E.",
+      "errors": {
+        "longitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 472
+      },
+      "site": "Plattenmoos",
+      "reported_country": "DEU",
+      "latitude": "48.00.54.N",
+      "longitude": "8.24.50E",
+      "errors": {
+        "latitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "refused_invalid_coordinates"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 482
+      },
+      "site": "Rauhe Wiese",
+      "reported_country": "DEU",
+      "latitude": "48o43.21N",
+      "longitude": "09.57.51E",
+      "errors": {
+        "latitude": "unsupported coordinate"
+      },
+      "disposition": "refused_invalid_coordinates"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 545
+      },
+      "site": "La Narse d.Espinasse",
+      "reported_country": "FRA",
+      "latitude": "45.38.00N",
+      "longitude": "2.52.59.E",
+      "errors": {
+        "longitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 547
+      },
+      "site": "Ribière Nègre",
+      "reported_country": "FRA",
+      "latitude": "45.41.47NN",
+      "longitude": "2.20.14E",
+      "errors": {
+        "latitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 548
+      },
+      "site": "Longeyroux",
+      "reported_country": "FRA",
+      "latitude": "45.35.31NN",
+      "longitude": "2.44.27E",
+      "errors": {
+        "latitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_land_cover_types.xlsx",
+        "sha256": "851774cece8fb87928028a0da0e9ab7314ac083fdcca2d1565c00a7aa24d7081",
+        "sheet": "SiteData",
+        "row": 549
+      },
+      "site": "Roussy",
+      "reported_country": "FRA",
+      "latitude": "45.04.34NN",
+      "longitude": "2.31.03E",
+      "errors": {
+        "latitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 461
+      },
+      "site": "Vernéřovice",
+      "reported_country": "CZE",
+      "latitude": "50.37.17N",
+      "longitude": "16.11.44.E",
+      "errors": {
+        "longitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 467
+      },
+      "site": "Meerfelder Maar",
+      "reported_country": "DEU",
+      "latitude": "50.06.02.N",
+      "longitude": "6.45.27E",
+      "errors": {
+        "latitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "refused_invalid_coordinates"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 471
+      },
+      "site": "Glaswaldsee",
+      "reported_country": "DEU",
+      "latitude": "48.25.37N",
+      "longitude": "8.15.42E.",
+      "errors": {
+        "longitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 472
+      },
+      "site": "Plattenmoos",
+      "reported_country": "DEU",
+      "latitude": "48.00.54.N",
+      "longitude": "8.24.50E",
+      "errors": {
+        "latitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "refused_invalid_coordinates"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 482
+      },
+      "site": "Rauhe Wiese",
+      "reported_country": "DEU",
+      "latitude": "48o43.21N",
+      "longitude": "09.57.51E",
+      "errors": {
+        "latitude": "unsupported coordinate"
+      },
+      "disposition": "refused_invalid_coordinates"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 545
+      },
+      "site": "La Narse d.Espinasse",
+      "reported_country": "FRA",
+      "latitude": "45.38.00N",
+      "longitude": "2.52.59.E",
+      "errors": {
+        "longitude": "LandClim coordinate has an empty segment"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 547
+      },
+      "site": "Ribière Nègre",
+      "reported_country": "FRA",
+      "latitude": "45.41.47NN",
+      "longitude": "2.20.14E",
+      "errors": {
+        "latitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 548
+      },
+      "site": "Longeyroux",
+      "reported_country": "FRA",
+      "latitude": "45.35.31NN",
+      "longitude": "2.44.27E",
+      "errors": {
+        "latitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    },
+    {
+      "owner": {
+        "path": "data/landclim/raw/landclim_i_plant_functional_types.xlsx",
+        "sha256": "49146055ab0244bb77967304f39161392dbec0b70e7f8ec6f35776b73b4daee8",
+        "sheet": "Site Data",
+        "row": 549
+      },
+      "site": "Roussy",
+      "reported_country": "FRA",
+      "latitude": "45.04.34NN",
+      "longitude": "2.31.03E",
+      "errors": {
+        "latitude": "LandClim coordinate segments are invalid"
+      },
+      "disposition": "outside_declared_bbox"
+    }
+  ]
+}

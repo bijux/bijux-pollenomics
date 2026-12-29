@@ -347,12 +347,15 @@ def test_public_fieldwork_reader_applies_geographic_coordinate_contract(
     point = replace(
         _multiperiod_context(None),
         name="Controlled Lake",
-        latitude=latitude,
-        longitude=longitude,
+        latitude=0,
+        longitude=0,
     )
     path = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
     path.parent.mkdir(parents=True)
     write_context_points_geojson(path, [point])
+    source = json.loads(path.read_text(encoding="utf-8"))
+    source["features"][0]["geometry"]["coordinates"] = [longitude, latitude]
+    path.write_text(json.dumps(source, allow_nan=True), encoding="utf-8")
     loaded = _load_sweden_context_points(path, country="Sweden")
     report = build_sweden_lake_evidence_richness_report(
         context_root=tmp_path, human_localities=(), animal_localities=()

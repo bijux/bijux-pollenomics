@@ -37,6 +37,11 @@ _ENGINEERED_WATER_TERMS = (
     "renings",
 )
 _POSITION_NOTE_PATTERNS = (
+    re.compile(
+        r"\b(?:coordinates?|position|location)\s+(?:is\s+|are\s+)?"
+        r"(?:approximate|estimated|uncertain|ambiguous|imprecise|unknown)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"another lake also called", re.IGNORECASE),
     re.compile(r"position is not clear", re.IGNORECASE),
     re.compile(r"could also be the likely site", re.IGNORECASE),
@@ -45,6 +50,7 @@ _POSITION_NOTE_PATTERNS = (
 )
 _GENERIC_LAKE_TOKENS = {"lake"}
 _LAKE_MATCH_DISTANCE_KM = 2.0
+_REGISTRY_NAME_CONTEXT_DISTANCE_KM = 10.0
 _COORDINATE_SPREAD_FLAG_KM = 0.75
 _TEMPORAL_NAVIGATION_INTERVALS = {
     "recent_historical": (0, 1000),
@@ -73,6 +79,9 @@ class LakeEvidenceSourceAnchor:
     sample_count: int = 0
     context_radius_km: int | None = None
     representative_source_records: tuple[str, ...] = ()
+    position_note: str | None = None
+    occurrence_supports: tuple[ContextOccurrenceSupport, ...] | None = None
+    source_note: str | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -92,6 +101,12 @@ class LakeEvidenceSourceAnchor:
             "sample_count": self.sample_count,
             "context_radius_km": self.context_radius_km,
             "representative_source_records": list(self.representative_source_records),
+            **({"position_note": self.position_note} if self.position_note else {}),
+            **(
+                {"source_note": self.source_note}
+                if self.source_note is not None
+                else {}
+            ),
         }
 
 
@@ -134,6 +149,7 @@ class LakeEvidenceCandidate:
     lake_sampling_readiness_posture: str = "evidence_unavailable"
     lake_sampling_missing_inputs: tuple[str, ...] = ()
     temporal_context_points: tuple[LakeEvidenceSourceAnchor, ...] = ()
+    name_matched_pollen_context: tuple[LakeEvidenceSourceAnchor, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -175,6 +191,10 @@ class LakeEvidenceCandidate:
             "lake_sampling_missing_inputs": list(self.lake_sampling_missing_inputs),
             "temporal_context_points": [
                 source_point.as_dict() for source_point in self.temporal_context_points
+            ],
+            "name_matched_pollen_context": [
+                source_point.as_dict()
+                for source_point in self.name_matched_pollen_context
             ],
         }
 
@@ -315,6 +335,7 @@ class _SvarLakeRecord:
     lake_sampling_readiness_posture: str
     lake_sampling_missing_inputs: tuple[str, ...]
     lake_area_status: str = "unspecified"
+    coordinate_resolution_method: str = "svar_source_point"
 
 
 @dataclass(frozen=True)
@@ -324,3 +345,4 @@ class _LakeSourcePoint:
     cleaned_name: str
     source_record: str
     position_note: str | None
+    source_note: str | None = None

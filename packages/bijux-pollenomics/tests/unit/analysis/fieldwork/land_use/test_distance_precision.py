@@ -95,6 +95,13 @@ def test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary(
             "time_start_bp": 100,
             "time_end_bp": 200,
             "source_url": "fixture",
+            "source": "SEAD",
+            "layer_key": "sead-temporal-evidence",
+            "temporal_semantics": {
+                "comparability_posture": "numeric_interval",
+                "time_start_bp": 100,
+                "time_end_bp": 200,
+            },
         },
     }
 
@@ -114,6 +121,7 @@ def test_fieldwork_context_uses_unrounded_coordinates_at_radius_boundary(
     feature = {
         "properties": {
             "dataset_id": "937075",
+            "parent_grid_record_id": "synthetic-grid-cell",
             "time_start_bp": 0,
             "time_end_bp": 300,
             "quality_class": "no_pollen_data",

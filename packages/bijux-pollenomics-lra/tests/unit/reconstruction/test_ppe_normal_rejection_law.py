@@ -127,3 +127,23 @@ def test_degenerate_positive_and_impossible_proposal() -> None:
     with pytest.raises(ValidationError, match="impossible"):
         rnorm_reveals(2, [-1.0, 3.0], [0.0, 0.0], rng=generator, max_attempts=1)
     assert generator.bit_generator.state == state
+
+
+def test_signed_zero_uncertainty_preserves_whole_vector_rng_and_input() -> None:
+    positive = np.array([0.0, 0.2])
+    negative = np.array([-0.0, 0.2])
+    rng_positive = np.random.default_rng(523)
+    rng_negative = np.random.default_rng(523)
+    actual_positive = rnorm_reveals(2, [1.0, 2.0], positive, rng=rng_positive)
+    actual_negative = rnorm_reveals(2, [1.0, 2.0], negative, rng=rng_negative)
+    np.testing.assert_array_equal(actual_negative, actual_positive)
+    assert rng_negative.bit_generator.state == rng_positive.bit_generator.state
+    assert rng_negative.random() == rng_positive.random()
+    assert not np.signbit(positive[0]) and np.signbit(negative[0])
+    np.testing.assert_array_equal(negative[1:], [0.2])
+
+    rng = np.random.default_rng(523)
+    before = deepcopy(rng.bit_generator.state)
+    with pytest.raises(ValidationError, match="cannot be negative"):
+        rnorm_reveals(2, [1.0, 2.0], [-1e-12, 0.2], rng=rng)
+    assert rng.bit_generator.state == before

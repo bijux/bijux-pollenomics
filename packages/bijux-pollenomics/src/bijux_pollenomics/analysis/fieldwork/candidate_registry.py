@@ -25,6 +25,13 @@ from .svar_ownership import (
     reconcile_svar_owners,
     screen_identity_blockers,
 )
+from .svar_surface_distance import (
+    ANCHOR_METHOD,
+    DISTANCE_METHOD,
+    POLYGON_TYPES,
+    SurfaceScreen,
+    prepare_surface_screen,
+)
 
 __all__ = [
     "SOUTHERN_SWEDEN_LAKE_REVIEW_TARGETS",
@@ -84,9 +91,6 @@ def build_sweden_lake_candidate_registry(
     )
     postures = reconcile_svar_owners(owners)
     owner_counts = dict(sorted(Counter(postures).items()))
-    location_conflicts = count_conflicting_locations(
-        [(row["lake_id"], row["latitude"], row["longitude"]) for row in lake_rows]
-    )
     coordinate_reasons = [
         geometry_coordinate_refusal(row["feature"].get("geometry")) for row in lake_rows
     ]
@@ -115,16 +119,42 @@ def build_sweden_lake_candidate_registry(
         for row, reason in zip(blockers, blocker_reasons, strict=True)
         if reason is None
     )
+    surface_screen = (
+        prepare_surface_screen(matchable)
+        if any(row["source_geometry_type"] in POLYGON_TYPES for row in matchable)
+        else None
+    )
+    locations = (
+        surface_screen.locations
+        if surface_screen is not None
+        else {id(row): (row["longitude"], row["latitude"]) for row in lake_rows}
+    )
+    location_conflicts = count_conflicting_locations(
+        [
+            (row["lake_id"], locations[id(row)][1], locations[id(row)][0])
+            for row in lake_rows
+            if id(row) in locations
+        ]
+    )
+    geometry_refusals: Counter[str] = Counter()
     if lake_coordinate_refusals:
         pollen_matches: dict[str, list[tuple[float, str]]] = {}
         unresolved_points = [point["source_record"] for point in pollen_points]
     else:
         pollen_matches, unresolved_points = _match_pollen_points(
-            matchable, pollen_points, qualified_ids
+            matchable,
+            pollen_points,
+            qualified_ids,
+            surface_screen=surface_screen,
+            geometry_refusals=geometry_refusals,
         )
     all_target_matches, unresolved_targets = _match_named_targets(
         [*lake_rows, *blockers], named_targets
     )
+    if surface_screen is not None:
+        qualified_ids.difference_update(
+            row["lake_id"] for row in lake_rows if id(row) not in locations
+        )
     target_matches = {
         name: identity
         for name, identity in all_target_matches.items()
@@ -173,7 +203,7 @@ def build_sweden_lake_candidate_registry(
     features: list[_CandidateFeature] = []
     for row in lake_rows:
         lake_id = row["lake_id"]
-        if lake_id not in selection_reasons:
+        if lake_id not in selection_reasons or id(row) not in locations:
             continue
         properties = dict(row["properties"])
         pollen_evidence = sorted(pollen_matches.get(lake_id, ()))
@@ -201,8 +231,19 @@ def build_sweden_lake_candidate_registry(
                     if pollen_evidence
                     else None
                 ),
+                "pollen_match_distance_method": (
+                    DISTANCE_METHOD
+                    if row["source_geometry_type"] in POLYGON_TYPES
+                    else "source_point_haversine"
+                )
+                if pollen_evidence
+                else None,
                 "source_geometry_type": row["source_geometry_type"],
-                "representative_point_method": "official_geometry_representative_point",
+                "representative_point_method": (
+                    ANCHOR_METHOD
+                    if row["source_geometry_type"] in POLYGON_TYPES
+                    else "official_geometry_representative_point"
+                ),
                 "sampling_area_screen": sampling_screen,
                 "sampling_readiness_posture": "site_review_required",
                 "sampling_known_inputs": [
@@ -219,7 +260,7 @@ def build_sweden_lake_candidate_registry(
                 "type": "Feature",
                 "geometry": {
                     "type": "Point",
-                    "coordinates": [row["longitude"], row["latitude"]],
+                    "coordinates": list(locations[id(row)]),
                 },
                 "properties": properties,
             }
@@ -259,9 +300,13 @@ def build_sweden_lake_candidate_registry(
         "source_snapshot": svar_geojson_path.name,
         "selection": {
             "pollen_match_distance_km": _MAX_POLLEN_MATCH_DISTANCE_KM,
+            "pollen_match_distance_method": (
+                _pollen_distance_method(matchable, surface_screen)
+            ),
             "rule": (
-                "retain the nearest official SVAR lake to each governed pollen point "
-                "within 2.5 km, plus exact named-target registry matches"
+                "retain the nearest qualified official SVAR feature to each governed pollen point "
+                "within 2.5 km, plus exact named-target registry matches; "
+                "point and water-surface candidates with unlike metrics are not ranked against each other"
             ),
             "pollen_point_count": len(pollen_points),
             "candidate_count": len(features),
@@ -286,6 +331,12 @@ def build_sweden_lake_candidate_registry(
             "source_coordinate_refusal_counts": dict(
                 sorted(lake_coordinate_refusals.items())
             ),
+            "source_geometry_refusal_counts": (
+                dict(sorted(surface_screen.refusals.items()))
+                if surface_screen is not None
+                else {}
+            ),
+            "pollen_geometry_refusal_counts": dict(sorted(geometry_refusals.items())),
             "conflicting_location_id_count": location_conflicts,
             "unresolved_pollen_count": len(unresolved_points),
         },
@@ -372,11 +423,19 @@ def _match_pollen_points(
     lake_rows: Sequence[LakeRow],
     pollen_points: Sequence[_PollenPoint],
     qualified_ids: set[str],
+    *,
+    surface_screen: SurfaceScreen | None = None,
+    geometry_refusals: Counter[str] | None = None,
 ) -> tuple[dict[str, list[tuple[float, str]]], list[str]]:
     matches: dict[str, list[tuple[float, str]]] = defaultdict(list)
     unresolved: list[str] = []
     if not lake_rows:
         return {}, unresolved
+    point_rows = (
+        [row for row in lake_rows if row["source_geometry_type"] == "Point"]
+        if surface_screen is not None
+        else lake_rows
+    )
     for point in pollen_points:
         distances = [
             (
@@ -388,8 +447,27 @@ def _match_pollen_points(
                 ),
                 lake,
             )
-            for lake in lake_rows
+            for lake in point_rows
         ]
+        if surface_screen is not None:
+            surface_distances, refusal = surface_screen.nearby(
+                point["longitude"],
+                point["latitude"],
+                _MAX_POLLEN_MATCH_DISTANCE_KM * 1000.0,
+            )
+            if surface_distances and any(
+                distance <= _MAX_POLLEN_MATCH_DISTANCE_KM for distance, _ in distances
+            ):
+                refusal = "incomparable_point_and_surface_candidates"
+            if refusal is not None:
+                unresolved.append(point["source_record"])
+                if geometry_refusals is not None:
+                    geometry_refusals[refusal] += 1
+                continue
+            if surface_distances:
+                distances = surface_distances
+        if not distances:
+            continue
         distance = min(distance for distance, _ in distances)
         nearest = [
             lake
@@ -408,6 +486,16 @@ def _match_pollen_points(
                 (round(distance, 4), str(point["source_record"]))
             )
     return dict(matches), sorted(unresolved)
+
+
+def _pollen_distance_method(
+    rows: Sequence[LakeRow], surface_screen: SurfaceScreen | None
+) -> str:
+    if surface_screen is None:
+        return "source_point_haversine"
+    if any(row["source_geometry_type"] == "Point" for row in rows):
+        return "separate_surface_grid_and_point_haversine"
+    return DISTANCE_METHOD
 
 
 def _match_named_targets(

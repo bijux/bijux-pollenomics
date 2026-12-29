@@ -2,12 +2,267 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-
 ### [#2410](https://github.com/bijux/bijux-pollenomics/pull/2410) — Trace Swedish source selection losses
 
 - Reconcile Swedish registration, preliminary screening, paired observations and model request populations under [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136).
 - Preserve regional, depositional and unknown denominators and separate ineligible unattempted requests from failed fits.
 - Show the effect of a both-positive endpoint filter on the retained northern pairs.
+
+### [#2458](https://github.com/bijux/bijux-pollenomics/pull/2458) — Qualify Swedish fieldwork comparisons
+
+- Validate modeled source identity, geometry, units and complete vectors before joins for [#1400](https://github.com/bijux/bijux-pollenomics/issues/1400).
+- Audit SEAD temporal refusals and missing references, bind workbook cells to rows, and preserve source-qualified density snapshots.
+
+### [#2457](https://github.com/bijux/bijux-pollenomics/pull/2457) — Give modeled grid edges a consistent owner
+
+- Apply half-open rectangle boundaries and refuse ambiguous target trajectories for [#1213](https://github.com/bijux/bijux-pollenomics/issues/1213).
+- Reject invalid coordinates and unsupported geometry before producing fieldwork synthesis.
+
+### [#2456](https://github.com/bijux/bijux-pollenomics/pull/2456) — Preserve LandClim cell and window identities
+
+- Bind modeled cell geometry and window identifiers to the source grid for [#1399](https://github.com/bijux/bijux-pollenomics/issues/1399).
+- Preserve active modeled time during source navigation and refuse unauthenticated projected zero-mass claims.
+
+### [#2455](https://github.com/bijux/bijux-pollenomics/pull/2455) — Preserve positive reconstruction support
+
+- Refuse lost positive support in regional response and local deposition for [#1191](https://github.com/bijux/bijux-pollenomics/issues/1191).
+- Validate original cover values before narrowing and preserve supported numeric conversions.
+
+### [#2454](https://github.com/bijux/bijux-pollenomics/pull/2454) — Detach mutable LRA seed entropy
+
+- Refuse nested entropy and detach supported scalar-like seeds for [#1189](https://github.com/bijux/bijux-pollenomics/issues/1189).
+- Preserve reproducible scalar and flat-sequence behavior across seeded configurations.
+
+### [#2453](https://github.com/bijux/bijux-pollenomics/pull/2453) — Preserve refused AADR coordinates
+
+- Validate AADR coordinates through the source parser and preserve raw invalid values for [#1218](https://github.com/bijux/bijux-pollenomics/issues/1218).
+- Keep selected-country refusals and source-accountability records available.
+
+### [#2452](https://github.com/bijux/bijux-pollenomics/pull/2452) — Stabilize circular receivers and footprint centroids
+
+- Refuse circular receiver factors that contradict a geometric rim lower bound for [#1405](https://github.com/bijux/bijux-pollenomics/issues/1405).
+- Compute translated footprint centroids in local ring coordinates and refuse empty components.
+
+### [#2451](https://github.com/bijux/bijux-pollenomics/pull/2451) — Compare group coverage at the exact tolerance
+
+- Keep exact taxon, record and independent-group coverage through the inclusive tolerance comparison for [#1398](https://github.com/bijux/bijux-pollenomics/issues/1398).
+- Preserve numeric coverage reporting and missing-evidence decisions.
+
+### [#2450](https://github.com/bijux/bijux-pollenomics/pull/2450) — Validate reported point-age bounds
+
+- Require native Neotoma point ages to lie within their paired reported bounds for [#2387](https://github.com/bijux/bijux-pollenomics/issues/2387) while retaining half-open analysis bins.
+- Refuse incompatible or synthetic source bounds in saved products and reports, with retained Krageholm source controls.
+
+### [#2449](https://github.com/bijux/bijux-pollenomics/pull/2449) — Qualify the southern Swedish benchmark comparison
+
+- Reopen the retained Bökesjön comparison and qualify the candidate site link for [#2331](https://github.com/bijux/bijux-pollenomics/issues/2331).
+- Record why the retained regional result and the published local estimates cannot support a direct numerical comparison.
+
+### [#2448](https://github.com/bijux/bijux-pollenomics/pull/2448) — Expose saved LRA report verification in the CLI
+
+- Expose optional typed regional-parameter and native-source verification for [#2388](https://github.com/bijux/bijux-pollenomics/issues/2388).
+- Preserve exploratory defaults and test report refusal for invalid witnesses, source inputs and digests.
+
+### [#2446](https://github.com/bijux/bijux-pollenomics/pull/2446) — Normalize signed zero uncertainty in REVEALS
+
+- Treat both representations of zero PPE standard deviation consistently in REVEALS for [#1537](https://github.com/bijux/bijux-pollenomics/issues/1537).
+- Preserve source inputs, seeded draws and refusal of genuinely negative standard deviations.
+
+### [#2445](https://github.com/bijux/bijux-pollenomics/pull/2445) — Validate structured chronology endpoints
+
+- Reject unsupported structured BP endpoints before chronology aggregation and serialization for [#1410](https://github.com/bijux/bijux-pollenomics/issues/1410).
+- Preserve signed integer dates and missing-bound fallback, with consumer-level regression controls.
+
+
+### [#2444](https://github.com/bijux/bijux-pollenomics/pull/2444) — Share scientific spelling configuration
+
+- Use the developer package spelling profile in Make and sparse preflight for [#2297](https://github.com/bijux/bijux-pollenomics/issues/2297).
+- Verify source-specific exceptions, candidate profile selection and ordinary spelling failures across the supported entry points.
+
+### [#2443](https://github.com/bijux/bijux-pollenomics/pull/2443) — Trace selected native source dependencies
+
+- Add private reverse figure lineage for [#2165](https://github.com/bijux/bijux-pollenomics/issues/2165), connecting selected source versions to result marks and refusals.
+- Verify authorized lookup through the owning producers and preserve unresolved source dependencies.
+
+### [#2442](https://github.com/bijux/bijux-pollenomics/pull/2442) — Review Biskopstorp archive correspondence
+
+- Bind Biskopstorp archive metadata to its native collection unit in a private review for [#2148](https://github.com/bijux/bijux-pollenomics/issues/2148).
+- Preserve the original positional alternatives and verify the review against the retained sources. Receiver geometry and fit eligibility remain unresolved.
+
+### [#2441](https://github.com/bijux/bijux-pollenomics/pull/2441) — Verify static Atlas node count contracts
+
+- Verify Boolean, negative, zero and positive node counts through the static Atlas inventory reader for [#2334](https://github.com/bijux/bijux-pollenomics/issues/2334).
+- Exercise legacy and complete chronology splits and verify node counts from a synthetic Atlas emitted by the maintained writer.
+
+### [#2440](https://github.com/bijux/bijux-pollenomics/pull/2440) — Complete workspace full-test dispatch
+
+- Complete the root full-test dispatch for all workspace packages under [#2296](https://github.com/bijux/bijux-pollenomics/issues/2296).
+- Pass slow-test selection, timeout and runtime-report options through recursive host Make calls and run generated artifact tests once.
+- Anchor the default pytest cache to the checkout artifact root and preserve explicit overrides. Keep source-locked live-R certification in its separate target.
+
+### [#2439](https://github.com/bijux/bijux-pollenomics/pull/2439) — Preserve ordered LandClim precision accumulation
+
+- Preserve the declared left-to-right binary64 control across Python runtimes under [#2382](https://github.com/bijux/bijux-pollenomics/issues/2382).
+- Retain compensated summation and the exact rational oracle as separate controls, with an order-sensitive cancellation test.
+- Verify identical catalog bytes on Python 3.11 and 3.14. Refresh the governed source hashes for the updated control.
+
+### [#2438](https://github.com/bijux/bijux-pollenomics/pull/2438) — Require native Neotoma site identity before reconciliation
+
+- Validate native site identities before merging inventory rows or reporting acquisition scope under [#2343](https://github.com/bijux/bijux-pollenomics/issues/2343).
+- Normalize supported decimal site IDs while preserving collection-unit and dataset ownership and unassigned geographic coverage.
+- Verify that the retained 209-download replay yields the same 200 merged sites.
+
+### [#2437](https://github.com/bijux/bijux-pollenomics/pull/2437) — Compare published Swedish open-land definitions
+
+- Compare published open land and operational non-tree cover on matched Swedish-centred LandClim cells under [#2135](https://github.com/bijux/bijux-pollenomics/issues/2135).
+- Retain 49 supported within-edition comparisons, four differing signs, and a separate 143-window comparison with the earlier edition.
+- Rebuild the source-bound tables and SVG with stable figure metadata. Preserve missing support and the open native classification criteria.
+
+### [#2436](https://github.com/bijux/bijux-pollenomics/pull/2436) — Review the registered Swedish chronology cohort
+
+- Review chronology alternatives for 5,764 samples at 98 Swedish-assigned registered sites and account separately for unassigned samples under [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116).
+- Preserve whole-model endpoint witnesses and the historical pairing denominator in source-authorized private outputs.
+- Record unresolved chronology selection, dating-material offsets, and core mixing. Carry these limits into the Swedish results index.
+
+### [#2435](https://github.com/bijux/bijux-pollenomics/pull/2435) — Preserve unknown AADR release metadata
+
+- Distinguish missing size and checksum fields from declared zero sizes and verify downloaded and staged bytes against the available source metadata.
+- Retain the historical interpretation of access evidence and require a valid source checksum for new downloads ([#2327](https://github.com/bijux/bijux-pollenomics/issues/2327)).
+
+### [#2434](https://github.com/bijux/bijux-pollenomics/pull/2434) — Bind Bökesjön panels to governed proofs
+
+- Bind the Bökesjön three-taxon panel to a selected audited formal build and its reopened source and result ([#1047](https://github.com/bijux/bijux-pollenomics/issues/1047)).
+- Check represented source ownership and age membership while preserving the caller-trusted path and the conditional scope of the scientific result.
+
+### [#2433](https://github.com/bijux/bijux-pollenomics/pull/2433) — Reconcile retained Neotoma conflict variants
+
+- Check retained native conflict variants against their exact subject and generation, and preserve repeated age and observation rows in the Neotoma roundtrip audit.
+- Refuse missing, reassigned, and changed conflict evidence. The retained 209-download report reproduced byte-for-byte.
+
+### [#2432](https://github.com/bijux/bijux-pollenomics/pull/2432) — Preserve fieldwork match rules and source warnings
+
+- Distinguish direct proximity, name context and source-owned coordinate notes in Swedish lake fieldwork reports ([#1542](https://github.com/bijux/bijux-pollenomics/issues/1542)).
+- Retain dated neighboring support with its source and separate distinct archaeology windows from layer–window observations and source records.
+- Preserve the fieldwork registry-authority refusal and previously captured report outputs.
+
+### [#2431](https://github.com/bijux/bijux-pollenomics/pull/2431) — Make SVAR polygon screening encoding invariant
+
+- Screen polygon footprints consistently under [#1678](https://github.com/bijux/bijux-pollenomics/issues/1678), independent of ring encoding.
+- Preserve point-distance behavior and leave mixed-metric comparisons unresolved.
+- Distinguish grid-distance screening and interior display points from physical location evidence.
+
+### [#2430](https://github.com/bijux/bijux-pollenomics/pull/2430) — Reject underflow in SVAR source values
+
+- Refuse nonzero area and elevation values that would underflow to zero under [#1691](https://github.com/bijux/bijux-pollenomics/issues/1691).
+- Preserve true zero, representable subnormal and missing source values distinctly.
+- Keep historical capture actors separate from current verification code.
+
+### [#2429](https://github.com/bijux/bijux-pollenomics/pull/2429) — Certify conditional Rootsi grid support
+
+- Bind Nordic sequence rosters and Swedish modeled windows to conditional support evidence under [#1427](https://github.com/bijux/bijux-pollenomics/issues/1427).
+- Verify forced grids and the remaining singleton countermodels without assuming actual source reuse.
+- Preserve the existing overlap products and retain unavailable windows.
+
+### [#2428](https://github.com/bijux/bijux-pollenomics/pull/2428) — Bind lake archaeology sensitivity to producer scoring
+
+- Reuse source-specific producer signals and rounding for archaeology sensitivity under [#2286](https://github.com/bijux/bijux-pollenomics/issues/2286).
+- Require baseline band and aggregate correspondence and refuse unsupported profiles.
+- Preserve the historical unavailable release and disclose its registry authority.
+
+### [#2427](https://github.com/bijux/bijux-pollenomics/pull/2427) — Enclose changing-support LandClim weights
+
+- Bind published grid cells and rational spherical area enclosures to changing-support mean decompositions under [#1067](https://github.com/bijux/bijux-pollenomics/issues/1067).
+- Check additive identities and sign dispositions across adjacent modeled windows, retaining unavailable intersections.
+- Preserve the existing CSV and distinguish modeled support changes from observed conversion.
+
+### [#2426](https://github.com/bijux/bijux-pollenomics/pull/2426) — Certify source-bound Swedish panel retention
+
+- Rebuild three-site native source counts and qualify reclosed panels under [#1812](https://github.com/bijux/bijux-pollenomics/issues/1812).
+- Verify undefined masks, exact retention fractions and the maximum-retention reversal.
+- Keep the analysis private and conditional on the declared three-site study.
+
+### [#2425](https://github.com/bijux/bijux-pollenomics/pull/2425) — Reconcile Nordic transfer decisions and sealed outcomes
+
+- Reconcile Nordic transfer decisions and sealed outcomes under [#1555](https://github.com/bijux/bijux-pollenomics/issues/1555).
+- Validate candidate rankings and native target ownership before scoring.
+- Preserve historical forecast and score products and publish only after complete validation.
+
+### [#2424](https://github.com/bijux/bijux-pollenomics/pull/2424) — Certify scoped Swedish cereal window witnesses
+
+- Certify paired literal cereal observations for declared Swedish source windows under [#2330](https://github.com/bijux/bijux-pollenomics/issues/2330).
+- Verify native occurrence and chronology ownership, checked absence, and private source readback with the scoped Lean checker.
+
+### [#2422](https://github.com/bijux/bijux-pollenomics/pull/2422) — Bind Swedish prediction folds to native sample ownership
+
+- Bind Swedish source samples, coordinates and chronology to prediction folds under [#1396](https://github.com/bijux/bijux-pollenomics/issues/1396).
+- Validate the full frozen prediction population before accessing held-out outcomes.
+- Preserve the historical point and interval products and verify the four-site score replay.
+
+### [#2421](https://github.com/bijux/bijux-pollenomics/pull/2421) — Validate Swedish parameter coverage in an authorized source window
+
+- Validate reported, matched and excluded native counts through the common parameter coverage boundary under [#1855](https://github.com/bijux/bijux-pollenomics/issues/1855).
+- Reconcile 139 matched and 1,699 excluded grains in an authorized Bussjösjön window.
+- Preserve the historic 39-bin report and private panel products.
+
+### [#2420](https://github.com/bijux/bijux-pollenomics/pull/2420) — Establish source provenance for the two Storasjö datasets
+
+- Bind dated current and provider-frozen Storasjö responses, catalogue records and the historical selection under [#1712](https://github.com/bijux/bijux-pollenomics/issues/1712).
+- Reconcile all 154 recorded native samples while retaining the 77-sample historical holdout.
+- Verify the private account against its exact source owners and keep physical-core identity, succession and chronology equivalence unresolved.
+
+### [#2419](https://github.com/bijux/bijux-pollenomics/pull/2419) — Compare native pollen panel provenance symmetrically
+
+- Respect compact and full source-variable provenance in either panel anchor order under [#2383](https://github.com/bijux/bijux-pollenomics/issues/2383).
+- Keep separately owned observations and make malformed provenance an explicit plotted omission.
+- Verify both anchor orders and the retained native group keys through the source-table producer and actual Chrome.
+
+### [#2418](https://github.com/bijux/bijux-pollenomics/pull/2418) — Preserve count-conditioned pollen deviance
+
+- Enclose the count-conditioned pollen likelihood ratio until its binary64 deviance is determined, with a distinct precision refusal under [#1222](https://github.com/bijux/bijux-pollenomics/issues/1222).
+- Retain exact equality and the flagged null for a positive count at zero predicted probability.
+- Record the scoring arithmetic in new results and reproduce the frozen Nordic and author evaluation outputs.
+
+### [#2417](https://github.com/bijux/bijux-pollenomics/pull/2417) — Preserve LandClim workbook row and window ownership
+
+- Bind LandClim site sequences and marked time windows to physical workbook rows under [#1532](https://github.com/bijux/bijux-pollenomics/issues/1532).
+- Reproduce the current 492-record site inventory through map staging and boundary review, preserving distinct Storasjö records and explicit coordinate refusals.
+- Keep the archived 490-record publication exact and verify the recorded historical source relationships.
+
+### [#2416](https://github.com/bijux/bijux-pollenomics/pull/2416) — Show radial support in LOVE estimate tables
+
+- Display the bound native ring index and radial limits in metres in both LOVE estimate tables under [#1556](https://github.com/bijux/bijux-pollenomics/issues/1556).
+- Display regional basin and unavailable support explicitly alongside unchanged estimates and row identities.
+- Verify both presentations in a real browser and exercise the historical and ordered analytical shore controls.
+
+### [#2415](https://github.com/bijux/bijux-pollenomics/pull/2415) — Use positive donor distances for Nordic ridge scales
+
+- Share one median positive target-to-donor distance across the Nordic writer and reader under [#1831](https://github.com/bijux/bijux-pollenomics/issues/1831).
+- Preserve distinct colocated donor groups, exact nearest and IDW ties, and explicit refusal when there is no positive donor distance.
+- Reproduce all 6,172 retained-country scores and preserve the original archived predictions.
+
+### [#2414](https://github.com/bijux/bijux-pollenomics/pull/2414) — Validate OpenLand source-tree blob byte counts
+
+- Require an integer byte count for every pinned OpenLand tree blob under [#2337](https://github.com/bijux/bijux-pollenomics/issues/2337).
+- Reproduce the original archive member ledger and confirm its content and source-use restrictions.
+- Verify the original capture separately from the current producer and LandClim receipt. The original owner acceptance stays open.
+
+### [#2413](https://github.com/bijux/bijux-pollenomics/pull/2413) — Bind Rootsi overlap to its historical source epoch
+
+- Validate the original Rootsi and LandClim raw receipt, workbook and candidate inventory under [#1581](https://github.com/bijux/bijux-pollenomics/issues/1581).
+- Preserve all matched and unmatched metadata identities, including the country disagreement and per-row refusal reasons.
+- Reproduce the governed overlap files and optional Neotoma-dependent report byte-for-byte. The replay qualifies metadata custody.
+
+### [#2412](https://github.com/bijux/bijux-pollenomics/pull/2412) — Validate saved LOVE cover quantiles
+
+- Refuse reversed saved LOVE quantiles on the same ring and taxon under [#2386](https://github.com/bijux/bijux-pollenomics/issues/2386).
+- Preserve signed raw cover, ties and documented missing estimates. Display a median when the saved product supplies one.
+- Recheck ordered, reversed and stale-digest cases through the saved-product reader and typed report.
+
+### [#2411](https://github.com/bijux/bijux-pollenomics/pull/2411) — Bind Swedish scores to frozen predictions and outcomes
+
+- Verify Swedish model scores against frozen predictions and native sample outcomes, including counting effort and the shared pollen denominator under [#1847](https://github.com/bijux/bijux-pollenomics/issues/1847).
+- Recompute the retained historical scores under their original predictor and preserve the separate three-site comparisons.
+- Report the four-site held-out result under its own population and training-distance scale. Its scope is direct pollen model evaluation.
 
 ### [#2409](https://github.com/bijux/bijux-pollenomics/pull/2409) — Characterize Swedish receptor response support
 

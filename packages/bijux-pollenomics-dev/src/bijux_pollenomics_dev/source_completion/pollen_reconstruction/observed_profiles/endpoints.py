@@ -12,6 +12,7 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     finite_number,
 )
 
+from .chronology_claims import prequalify_historical_profiles
 from .historical_policy import DIRECT_LABELS
 
 EDGES = (
@@ -106,6 +107,15 @@ def review_endpoints(
     window_witnesses = []
     if any(sid not in samples for sid in source_ages):
         raise ValueError("Historical source age lacks its registered sample")
+    original_ages = source_ages
+    source_ages, profile_refusals = prequalify_historical_profiles(
+        list(samples.values()), source_ages, require_subject_type=False
+    )
+    withheld = {
+        sid
+        for sid, claims in original_ages.items()
+        if len(source_ages[sid]) < len(claims)
+    }
     for sid, sample in samples.items():
         ages = source_ages.get(sid)
         if not ages:
@@ -126,7 +136,9 @@ def review_endpoints(
                     "source_age": None,
                     "native_age_ordinal": None,
                     "window": None,
-                    "status": "source_age_unreported"
+                    "status": "source_age_withheld_ambiguous_model_profile"
+                    if sid in withheld
+                    else "source_age_unreported"
                     if ages == []
                     else "source_age_use_refused_or_roster_unavailable",
                 }
@@ -427,6 +439,7 @@ def review_endpoints(
         and row["historical_count"] is not None
     ]
     return {
+        "model_profile_refusals": profile_refusals,
         "occurrences": occurrences,
         "source_age_rows": age_rows,
         "window_witnesses": window_witnesses,

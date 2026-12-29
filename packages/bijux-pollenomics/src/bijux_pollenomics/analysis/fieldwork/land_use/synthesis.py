@@ -4,6 +4,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
+from . import sead_context as sead_qualification
+from . import spatial
 from .interpretation import context_without_pollen
 from .models import _Target, resolve_target_identities
 from .quality import (
@@ -11,6 +13,7 @@ from .quality import (
     QUALITY_CLASSES,
     modeled_values,
     unavailable_cereal_explanation,
+    validate_landclim_source_rows,
 )
 from .targets import bind_named_registry_rows
 from .vegetation import LAND_COVER_RULE, vegetation_proxy_fields
@@ -40,20 +43,23 @@ def build_synthesis(
     human_localities = tuple(human_localities)
     animal_localities = tuple(animal_localities)
     landclim_features = load_features(
-        context_root
-        / "landclim"
-        / "normalized"
-        / "nordic_reveals_temporal_grid_cells.geojson"
+        context_root / "landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
     )
+    validate_landclim_source_rows(landclim_features)
     sead_features = load_features(
         context_root / "sead" / "normalized" / "nordic_temporal_evidence.geojson"
     )
+    sead_exclusions = sead_qualification.sead_excluded_groups(sead_features)
     lake_candidates = tuple(lake_report.assessments)
     targets = resolve_target_identities(synthesis_targets(lake_report), named_registry)
+    for target in targets:
+        spatial.require_target_coordinates(target)
     landclim_by_target = {
         target: target_landclim_features(target, landclim_features)
         for target in targets
     }
+    for target, features in landclim_by_target.items():
+        spatial.require_unique_grid_windows(target, features)
     target_rows = [
         target_row(
             target,
@@ -157,6 +163,7 @@ def build_synthesis(
                     "cereal_interpretation_posture": cereal_posture,
                     "sead_temporal_record_count_20km": sead_context["record_count"],
                     "sead_site_count_20km": sead_context["locality_count"],
+                    **sead_qualification.sead_accounting_fields(sead_context),
                     "human_adna_locality_count_20km": human_context["locality_count"],
                     "human_adna_sample_count_20km": human_context["sample_count"],
                     "animal_adna_locality_count_20km": animal_context["locality_count"],
@@ -173,7 +180,7 @@ def build_synthesis(
         )
     )
     return {
-        "schema_version": "sweden-land-use-synthesis.v2",
+        "schema_version": "sweden-land-use-synthesis.v3",
         "country": "Sweden",
         "temporal_direction": "oldest_to_present",
         "interval_semantics": "[younger_bp, older_bp]",
@@ -200,21 +207,14 @@ def build_synthesis(
                 "vegetation values, not pollen percentages. They are not observed "
                 "crop acreage or proof of cultivation at the target."
             ),
-            "temporal_join_rule": (
-                "SEAD and aDNA context counts require both spatial proximity within 20 "
-                "km and numeric interval overlap with the published LandClim window."
-            ),
-            "target_coverage_rule": (
-                "Every governed named lake or wetland and every additional ranked "
-                "SVAR lake stays in scope. Targets outside the governed LandClim "
-                "grid retain a decision "
-                "row but receive no fabricated temporal values."
-            ),
+            "temporal_join_rule": sead_qualification.TEMPORAL_JOIN_RULE,
+            "target_coverage_rule": spatial.TARGET_COVERAGE_RULE,
             "interpretation_rule": (
                 "Cross-proxy alignment is descriptive context. It does not identify a "
                 "cause, migration route, farming event, or viable coring location."
             ),
         },
         "target_decisions": target_rows,
+        "sead_excluded_groups": sead_exclusions,
         "rows": rows,
     }

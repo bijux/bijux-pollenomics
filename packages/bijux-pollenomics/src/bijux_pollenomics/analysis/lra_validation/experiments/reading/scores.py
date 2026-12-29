@@ -9,6 +9,7 @@ from ...contracts import (
     canonical_json,
     manifest_sha256,
 )
+from ...metrics import PollenDevianceProfile
 from ...temporal.persistence.configuration import METHOD as TEMPORAL_METHOD
 from ...temporal.persistence.reading import read_temporal_persistence_predictions
 from ..configuration import (
@@ -29,6 +30,7 @@ from ..outputs import (
     read_experiment_product,
     read_member,
 )
+from ..score_values import retained_deviance_profile
 from .evidence import ScoredExperimentEvidence as ScoredExperimentEvidence
 from .evidence import score_retained_observation as _metric
 from .products import read_scoring_predictions
@@ -162,7 +164,11 @@ def _references(
 
 
 def _row(
-    value: object, parent: _Parent, refs: dict[str, dict[str, object]]
+    value: object,
+    parent: _Parent,
+    refs: dict[str, dict[str, object]],
+    *,
+    deviance_profile: PollenDevianceProfile,
 ) -> tuple[tuple[str, str, str, str], dict[str, object]]:
     row = object_mapping(value, "score row")
     profile = parent.manifest["profile"]
@@ -312,7 +318,13 @@ def _row(
             identity(metric["detail"])
             if observed is not None:
                 try:
-                    _metric(row, prediction, target, local)
+                    _metric(
+                        row,
+                        prediction,
+                        target,
+                        local,
+                        deviance_profile=deviance_profile,
+                    )
                 except ValidationRefusal as exc:
                     _equal(
                         metric["reason_code"],
@@ -332,7 +344,9 @@ def _row(
         else:
             _equal(
                 metric,
-                _metric(row, prediction, target, local),
+                _metric(
+                    row, prediction, target, local, deviance_profile=deviance_profile
+                ),
                 "complete descriptive metric",
             )
     return (fold, record, method, target), {
@@ -383,6 +397,7 @@ def read_scored_experiment_evidence(
         scientific = object_mapping(
             manifest["scientific_payload"], "scientific payload"
         )
+        deviance_profile = retained_deviance_profile(scientific)
         temporal = profile == TEMPORAL_PROFILE
         stem = "predictions" if temporal else "prediction"
         _equal(
@@ -412,7 +427,7 @@ def read_scored_experiment_evidence(
         _equal(values, scientific["scores"], "retained score member")
         units = {}
         for value in values:
-            key, unit = _row(value, parent, refs)
+            key, unit = _row(value, parent, refs, deviance_profile=deviance_profile)
             if key in units:
                 raise ValidationRefusal(
                     "retained_score_mismatch", "duplicate score unit"

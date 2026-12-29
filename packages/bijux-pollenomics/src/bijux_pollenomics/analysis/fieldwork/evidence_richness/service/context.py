@@ -8,7 +8,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
-from bijux_pollenomics.collection.sources.raa import assess_raa_density_authority
+from bijux_pollenomics.collection.sources.raa.authority import (
+    capture_raa_authority_snapshot,
+)
 
 from ..inputs import (
     _load_sweden_context_points,
@@ -60,10 +62,14 @@ def _load_report_context(
         context_root=context_root,
         sead_points=sead_points,
     )
-    raa_authority = assess_raa_density_authority(context_root)
+    raa_snapshot = capture_raa_authority_snapshot(context_root)
+    raa_authority = raa_snapshot.decision
+    if raa_authority.admitted and raa_snapshot.density_bytes is None:
+        raise ValueError("Admitted RAÄ density snapshot is missing source bytes")
     raa_cells = (
         _load_sweden_density_cells(
-            context_root / "raa" / "normalized" / "sweden_archaeology_density.geojson"
+            context_root / "raa" / "normalized" / "sweden_archaeology_density.geojson",
+            source_bytes=raa_snapshot.density_bytes,
         )
         if raa_authority.admitted
         else ()

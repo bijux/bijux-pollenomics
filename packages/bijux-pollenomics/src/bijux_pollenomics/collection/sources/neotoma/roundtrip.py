@@ -8,11 +8,18 @@ import hashlib
 import json
 from pathlib import Path
 
+from bijux_pollenomics.core.filesystem.regular_inputs import BoundedInputTree
 from bijux_pollenomics.evidence.sources.neotoma import (
     validate_neotoma_relational_materialization,
 )
+from bijux_pollenomics.evidence.sources.neotoma.validation import (
+    RELATIONAL_MATERIALIZATION_MAX_BYTES,
+    RELATIONAL_MATERIALIZATION_MAX_FILES,
+)
 
 from .production import _load_validated_raw_archive
+from .relational.contracts import NATIVE_CONFLICT_SURFACES, TABLE_ID_FIELDS
+from .relational.diagnostics import conflict_record
 from .relational.identifiers import optional_source_id
 from .source_ownership.native_dataset import native_dataset
 
@@ -183,7 +190,85 @@ def _surface_record(surface: str, row: Mapping[str, object]) -> str:
             str(row["dataset_id"]),
             str(row["subject_id"]),
         )
-    return _record(surface, parents, row["source_payload"])
+    return _record(
+        surface, parents, _object(row.get("source_payload"), "native source payload")
+    )
+
+
+def _conflict_variants(
+    conflicts: Iterable[Mapping[str, object]],
+) -> dict[str, dict[str, list[Mapping[str, object]]]]:
+    by_surface: dict[str, dict[str, list[Mapping[str, object]]]] = {
+        name: {} for name in SURFACES
+    }
+    for conflict in conflicts:
+        kind = conflict.get("conflict_kind")
+        surface = NATIVE_CONFLICT_SURFACES.get(str(kind))
+        if surface is None:
+            continue
+        subject = conflict.get("subject_id")
+        if not isinstance(subject, str) or subject in by_surface[surface]:
+            raise ValueError(
+                f"Invalid or repeated native conflict subject: {subject!r}"
+            )
+        detail = _object(conflict.get("detail"), "conflict detail")
+        variants = [
+            _object(variant, "conflict variant")
+            for variant in _array(detail.get("variants"), "conflict variants")
+        ]
+        if (
+            detail.get("resolution") != "canonical_minimum"
+            or conflict.get("conflict_id")
+            != conflict_record(str(kind), subject, detail)["conflict_id"]
+            or len({_digest(variant) for variant in variants}) != len(variants)
+            or len(variants) < 2
+            or any(
+                variant.get(TABLE_ID_FIELDS[surface]) != subject for variant in variants
+            )
+        ):
+            raise ValueError(f"Invalid retained native conflict variants for {subject}")
+        by_surface[surface][subject] = variants
+    return by_surface
+
+
+def _surface_records(
+    surface: str,
+    rows: Iterable[Mapping[str, object]],
+    conflicts: Mapping[str, list[Mapping[str, object]]],
+) -> tuple[Counter[str], Counter[str]]:
+    accepted: Counter[str] = Counter()
+    alternatives: Counter[str] = Counter()
+    represented_subjects: set[str] = set()
+    for row in rows:
+        record = _surface_record(surface, row)
+        accepted[record] += 1
+        subject = str(row[TABLE_ID_FIELDS[surface]])
+        if subject not in conflicts:
+            continue
+        variants = conflicts[subject]
+        if _digest(row) not in {_digest(variant) for variant in variants}:
+            raise ValueError(
+                f"Accepted native row is absent from its variants: {subject}"
+            )
+        if any(
+            variant.get(field) != row.get(field)
+            for variant in variants
+            for field in ("source_snapshot_id", "build_id")
+        ):
+            raise ValueError(
+                f"Native conflict variants belong to another source: {subject}"
+            )
+        represented_subjects.add(subject)
+        # The canonical row was counted above. Derived differences cannot
+        # introduce another copy of the same native parent/payload occurrence.
+        alternative_records = {
+            _surface_record(surface, variant) for variant in variants
+        }
+        alternative_records.discard(record)
+        alternatives.update(alternative_records)
+    if represented_subjects != set(conflicts):
+        raise ValueError(f"Native conflict has no accepted row on {surface}")
+    return accepted, alternatives
 
 
 def reconcile_hierarchy(
@@ -192,28 +277,14 @@ def reconcile_hierarchy(
     conflicts: Iterable[Mapping[str, object]],
 ) -> dict[str, object]:
     """Match source values to accepted rows or retained conflict variants."""
-    conflict_rows: dict[str, list[Mapping[str, object]]] = {
-        name: [] for name in SURFACES
-    }
-    for conflict in conflicts:
-        kind = conflict.get("conflict_kind")
-        surface = (
-            "chronology_controls"
-            if kind == "chronology_control_payload_conflict"
-            else None
-        )
-        if surface is None:
-            continue
-        detail = _object(conflict.get("detail"), "conflict detail")
-        for variant in _array(detail.get("variants"), "conflict variants"):
-            conflict_rows[surface].append(_object(variant, "conflict variant"))
+    conflict_rows = _conflict_variants(conflicts)
     comparisons: dict[str, object] = {}
     all_match = True
     for surface in SURFACES:
-        accepted = Counter(_surface_record(surface, row) for row in surfaces[surface])
-        retained = accepted | Counter(
-            _surface_record(surface, row) for row in conflict_rows[surface]
+        accepted, alternatives = _surface_records(
+            surface, surfaces[surface], conflict_rows[surface]
         )
+        retained = accepted + alternatives
         expected = native[surface]
         if surface in REPEATED_ROWS:
             missing_count = (expected - retained).total()
@@ -227,7 +298,7 @@ def reconcile_hierarchy(
             "raw_rows": expected.total(),
             "raw_distinct_parent_payloads": len(expected),
             "accepted_rows": accepted.total(),
-            "conflict_variant_rows": len(conflict_rows[surface]),
+            "conflict_variant_rows": sum(map(len, conflict_rows[surface].values())),
             "missing_rows": missing_count,
             "unexpected_rows": unexpected_count,
             "match": match,
@@ -235,23 +306,41 @@ def reconcile_hierarchy(
     return {"match": all_match, "surfaces": comparisons}
 
 
+def _read_validated_surfaces(
+    root: Path,
+    manifest: Mapping[str, object],
+) -> dict[str, list[Mapping[str, object]]]:
+    surface_manifest = _object(manifest["surfaces"], "surfaces")
+    surfaces: dict[str, list[Mapping[str, object]]] = {}
+    with BoundedInputTree(
+        root,
+        max_bytes=RELATIONAL_MATERIALIZATION_MAX_BYTES,
+        max_files=RELATIONAL_MATERIALIZATION_MAX_FILES,
+    ) as inputs:
+        for surface in (*SURFACES, "conflicts"):
+            surface_rows: list[Mapping[str, object]] = []
+            spec = _object(surface_manifest[surface], surface)
+            for part_value in _array(spec["parts"], f"{surface} parts"):
+                part = _object(part_value, "part")
+                raw = inputs.read(root / str(part["path"]))
+                if hashlib.sha256(raw).hexdigest() != part["sha256"]:
+                    raise ValueError(f"Validated Neotoma part changed: {part['path']}")
+                payload = json.loads(raw)
+                surface_rows.extend(_object(row, surface) for row in payload["rows"])
+            surfaces[surface] = surface_rows
+        inputs.check()
+    return surfaces
+
+
 def audit_neotoma_roundtrip(raw_root: Path, relational_root: Path) -> dict[str, object]:
     """Validate both archives and compare every nested native source payload."""
     archive = _load_validated_raw_archive(raw_root)
     rows, source_id = list(archive.rows), archive.source_snapshot_id
-    manifest = validate_neotoma_relational_materialization(relational_root.resolve())
+    root = relational_root.resolve()
+    manifest = validate_neotoma_relational_materialization(root)
     if manifest["source_snapshot_id"] != source_id:
         raise ValueError("Raw and relational Neotoma source identities differ")
-    surface_manifest = _object(manifest["surfaces"], "surfaces")
-    surfaces: dict[str, list[Mapping[str, object]]] = {}
-    for surface in (*SURFACES, "conflicts"):
-        surface_rows: list[Mapping[str, object]] = []
-        spec = _object(surface_manifest[surface], surface)
-        for part_value in _array(spec["parts"], f"{surface} parts"):
-            part = _object(part_value, "part")
-            payload = json.loads((relational_root / str(part["path"])).read_text())
-            surface_rows.extend(_object(row, surface) for row in payload["rows"])
-        surfaces[surface] = surface_rows
+    surfaces = _read_validated_surfaces(root, manifest)
     result = reconcile_hierarchy(
         native_hierarchy(rows), surfaces, surfaces["conflicts"]
     )

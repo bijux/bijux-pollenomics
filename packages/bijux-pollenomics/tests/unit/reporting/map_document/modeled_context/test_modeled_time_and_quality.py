@@ -157,16 +157,78 @@ def test_generic_time_actions_deactivate_mode_and_normal_style_is_restored() -> 
         in MAP_DOCUMENT_TEMPLATE
     )
     assert (
-        "stopTimePlayback();\n        deactivateModeledContext();\n        activeCountries"
-        in MAP_DOCUMENT_TEMPLATE
-    )
-    assert (
         "if (modeledContextActive && isModeledContextFeature(layer, properties))"
         in MAP_DOCUMENT_TEMPLATE
     )
     assert (
         "fillOpacity: modeledContextActive ? 0.72 : 0.42" not in MAP_DOCUMENT_TEMPLATE
     )
+
+
+def test_restore_defaults_deactivates_model_and_restores_normal_style() -> None:
+    restore = template_block(
+        "async function restoreDefaults", "sourceResourcesButton.hidden"
+    )
+    restore = restore.replace("__INITIAL_DIAMETER__", "50")
+    deactivate = template_block(
+        "function deactivateModeledContext",
+        "function admittedModeledContextWindowIndex",
+    )
+    marker = "if (modeledContextActive && isModeledContextFeature(layer, properties))"
+    index = MAP_DOCUMENT_TEMPLATE.index(marker)
+    start = MAP_DOCUMENT_TEMPLATE.rfind("style(feature) {", 0, index)
+    end = MAP_DOCUMENT_TEMPLATE.index("onEachFeature(feature, featureLayer)", index)
+    style = MAP_DOCUMENT_TEMPLATE[start:end]
+    observed = run_node_json(
+        """
+const calls=[],edgeFocusLoadState={request:0},crossBorderOnlyCheckbox={},animalNordicOnlyCheckbox={},sourceChronologyTaxonQuery={},slider={},densityOpacitySlider={},searchInput={},selectionReadout={dataset:{}};
+const DEFAULT_COUNTRIES=['Sweden'],DEFAULT_LAYER_KEYS=['source'],DEFAULT_SCIENTIFIC_SIGNAL_IDS=['default'],DEFAULT_TIME_START_BP=100,DEFAULT_TIME_INTERVAL_YEARS=20,DEFAULT_BASEMAP='base',DEFAULT_ATLAS_FILTER_STATE='expected',DEFAULT_GOVERNED_EDGE_VISIBLE_COUNT=0,GOVERNED_EDGE_ELIGIBILITY_COUNT=0;
+const defaultModeledContextFamily={key:'source_land_cover_types',default_metric_key:'OL'},defaultSourceChronologyLevel='sample';
+let focusState=null,pendingEdgeFocus=null,unresolvedPointFocus=null,modeledContextActive=true,modeledContextPreviousTime={timeStartBp:100,timeIntervalYears:20},modeledContextWindowIndex=4,modeledContextFamilyKey='other',modeledContextMetricKey='other';
+let activeCountries=new Set(['Finland']),activeLayerKeys=new Set(['model']),activeScientificSignalIds=new Set(),activeCountryPair='x',activeEvidenceDisplay=null,crossBorderOnly=true;
+let activeAnimalSpecies='',activeAnimalScope='',activeAnimalConfidence='',activeAnimalTemporalWindow='',animalNordicOnly=true,activeSourceChronologyLevel='',activeSourceChronologyCode='',activeSourceChronologyTaxon='',activeSourceChronologyPreset='',sourceChronologyTaxonSearch='',sourceRecordConcentrationActive=true,sourceRecordConcentrationSnapshot={};
+let timeStartBp=11200,timeIntervalYears=500,signedNativeTime=null,densityOpacity=1,currentBasemap='base';
+const layer={style:{stroke:'normal-stroke',fill:'normal-fill'}},feature={properties:{}};
+function modeledContextRecord(value){return value}function stopTimePlayback(){calls.push('stop')}function stopModeledContextPlayback(){calls.push('stop-model')}
+function isModeledContextFeature(){return true}function modeledContextFillColor(){return 'modeled-fill'}function modeledContextEstimate(){return 1}
+function resetScientificPins(){} function resetRelationFilters(){} function resetRelationEventDefinition(){} function resetEvidenceDisplay(){return 'default'}
+function focusSourceChronologyNavigation(){return false}function setPanelCollapsed(){}function defaultPanelCollapsed(){return true}function setSearchOpen(){}function setBasemap(){}function renderCountryControls(){}function renderLayerControls(){}
+function atlasFilterStateSnapshot(){return 'expected'}function atlasFilterStateEquals(a,b){return a===b}function visibleGovernedEdges(){return []}function resetView(){}
+"""
+        + deactivate
+        + "\nconst polygonStyle={"
+        + style
+        + "};\n"
+        + """
+const before=polygonStyle.style(feature);
+async function renderMapState(){calls.push('render');calls.push(JSON.stringify(polygonStyle.style(feature)))}
+"""
+        + restore
+        + """
+(async()=>{await restoreDefaults();console.log(JSON.stringify({calls,before,active:modeledContextActive,window:modeledContextWindowIndex,family:modeledContextFamilyKey,metric:modeledContextMetricKey,countries:[...activeCountries],time:[timeStartBp,timeIntervalYears]}))})();
+"""
+    )
+    assert observed == {
+        "calls": [
+            "stop",
+            "stop-model",
+            "render",
+            '{"color":"normal-stroke","weight":1.1,"fillColor":"normal-fill","fillOpacity":0.28,"opacity":0.85}',
+        ],
+        "before": {
+            "color": "#334155",
+            "weight": 0.9,
+            "fillColor": "modeled-fill",
+            "fillOpacity": 0.72,
+            "opacity": 0.88,
+        },
+        "active": False,
+        "window": 0,
+        "family": "source_land_cover_types",
+        "metric": "OL",
+        "countries": ["Sweden"],
+        "time": [100, 20],
+    }
 
 
 def test_global_time_inputs_apply_user_value_after_mode_deactivation() -> None:

@@ -144,6 +144,7 @@ def test_archive_requires_independent_pin_and_every_selected_checksum(
     tmp_path: Path,
 ) -> None:
     _, _, reference = fixture()
+    reference["pairs"][0]["default"] = "unreviewed reference value"
     files = {}
     for name in MEMBERS:
         rows = reference[name]
@@ -170,8 +171,48 @@ def test_archive_requires_independent_pin_and_every_selected_checksum(
     captured, raw = read_reference(path, sha256(path.read_bytes()).hexdigest())
     assert set(captured) == set(MEMBERS)
     assert raw == path.read_bytes()
+    assert captured["pairs"][0]["default"] == "unreviewed reference value"
+    columns = {name: (next(iter(reference[name][0])),) for name in MEMBERS}
+    selected, _ = read_reference(
+        path, sha256(path.read_bytes()).hexdigest(), selected_columns=columns
+    )
+    assert "default" not in selected["pairs"][0]
+    with pytest.raises(ValueError, match="columns"):
+        read_reference(
+            path,
+            sha256(path.read_bytes()).hexdigest(),
+            selected_columns={**columns, "pairs": ("missing",)},
+        )
+    with pytest.raises(ValueError, match="columns"):
+        read_reference(
+            path,
+            sha256(path.read_bytes()).hexdigest(),
+            selected_columns={**columns, "pairs": ("dataset", "dataset")},
+        )
     with pytest.raises(ValueError, match="pin"):
         read_reference(path, "0" * 64)
+    duplicate_files = dict(files)
+    name = "evidence/pairs.csv"
+    header, tail = duplicate_files[name].decode("utf-8-sig").split("\n", 1)
+    duplicate_files[name] = (header + ",dataset\n" + tail).encode("utf-8-sig")
+    duplicate_sums = (
+        "\n".join(
+            sha256(value).hexdigest() + "  " + key
+            for key, value in duplicate_files.items()
+        )
+        + "\n"
+    )
+    duplicate_path = tmp_path / "duplicate-header.zip"
+    with ZipFile(duplicate_path, "w") as archive:
+        for key, value in duplicate_files.items():
+            archive.writestr(key, value)
+        archive.writestr("SHA256SUMS", duplicate_sums)
+    with pytest.raises(ValueError, match="columns"):
+        read_reference(
+            duplicate_path,
+            sha256(duplicate_path.read_bytes()).hexdigest(),
+            selected_columns=columns,
+        )
     with ZipFile(path, "w") as archive:
         for name, value in files.items():
             archive.writestr(name, value + b"changed")

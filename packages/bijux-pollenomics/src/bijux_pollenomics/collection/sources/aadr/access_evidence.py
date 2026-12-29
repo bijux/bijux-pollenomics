@@ -9,7 +9,8 @@ import re
 
 from .decoding import decode_aadr_json
 
-ACCESS_EVIDENCE_SCHEMA = "aadr-selected-file-access-v1"
+LEGACY_ACCESS_EVIDENCE_SCHEMA = "aadr-selected-file-access-v1"
+ACCESS_EVIDENCE_SCHEMA = "aadr-selected-file-access-v2"
 SIZE_EVIDENCE_SCHEMA = "aadr-selected-file-size-v1"
 
 
@@ -51,7 +52,7 @@ def validate_access_evidence(manifest: Mapping[str, object]) -> None:
             raise ValueError("AADR access evidence requires a known schema")
         _validate_size_evidence(manifest, rows)
         return
-    if schema != ACCESS_EVIDENCE_SCHEMA:
+    if schema not in (ACCESS_EVIDENCE_SCHEMA, LEGACY_ACCESS_EVIDENCE_SCHEMA):
         raise ValueError("Unknown AADR access evidence schema")
     from .resolution import dataset_directory_name, is_requested_anno_filename
 
@@ -91,14 +92,27 @@ def validate_access_evidence(manifest: Mapping[str, object]) -> None:
             raise ValueError("AADR access evidence identity mismatch")
         identities.add(raw_id)
         source_size = data_file.get("filesize")
-        if source_size is None:
+        if source_size is None and schema == LEGACY_ACCESS_EVIDENCE_SCHEMA:
             source_size = 0
+        source_md5 = data_file.get("md5")
+        if schema == LEGACY_ACCESS_EVIDENCE_SCHEMA:
+            source_md5 = str(data_file.get("md5", "")).strip()
+        elif isinstance(source_md5, str):
+            source_md5 = source_md5.strip()
+        elif source_md5 is not None:
+            raise ValueError("AADR access evidence file metadata mismatch")
         if (
-            type(source_size) is not int
-            or source_size < 0
-            or type(row.get("filesize")) is not int
+            "filesize" not in row
+            or "md5" not in row
+            or (
+                source_size is not None
+                and (type(source_size) is not int or source_size < 0)
+            )
+            or (
+                row.get("filesize") is not None and type(row.get("filesize")) is not int
+            )
             or row["filesize"] != source_size
-            or row.get("md5") != str(data_file.get("md5", "")).strip()
+            or row.get("md5") != source_md5
         ):
             raise ValueError("AADR access evidence file metadata mismatch")
         if "restricted" in entry and entry["restricted"] is not False:
@@ -124,9 +138,9 @@ def _validate_size_evidence(manifest: Mapping[str, object], rows: list[object]) 
         ):
             raise ValueError("AADR size evidence requires a known schema")
         return
-    if (
-        schema != SIZE_EVIDENCE_SCHEMA
-        or manifest.get("access_evidence_schema") != ACCESS_EVIDENCE_SCHEMA
+    if schema != SIZE_EVIDENCE_SCHEMA or manifest.get("access_evidence_schema") not in (
+        ACCESS_EVIDENCE_SCHEMA,
+        LEGACY_ACCESS_EVIDENCE_SCHEMA,
     ):
         raise ValueError("AADR size evidence requires the known access schema")
     for row in rows:

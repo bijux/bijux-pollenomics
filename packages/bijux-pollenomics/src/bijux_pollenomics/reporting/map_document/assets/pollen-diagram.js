@@ -26,17 +26,15 @@ function pollenDepthReasonText(reason) {
     source_value_not_numeric:'the reported value is missing or not a finite number',
     source_unit_unavailable:'source measurement units are unavailable',
     source_count_not_nonnegative_exact_integer:'reported counts are negative, fractional or beyond exact integer precision',
+    source_variable_provenance_invalid:'the source-variable provenance is malformed',
     selected_native_source_group_not_available:'the selected native source group is unavailable',
   })[reason] || 'source values cannot be displayed consistently';
 }
 function pollenDepthDiagramData(tabs) {
   return pollenObservationDiagramData(tabs, true);
 }
-function pollenVariableDimension(observation, field) {
-  if (!Object.hasOwn(observation,'source_variable_provenance')) return ['not_in_compact_document'];
-  const provenance = observation.source_variable_provenance;
+function pollenVariableDimension(provenance, field) {
   if (provenance === null) return ['source_payload_unavailable'];
-  if (typeof provenance !== 'object' || Array.isArray(provenance)) throw Error('source_variable_provenance_invalid');
   return Object.hasOwn(provenance,field) ? ['reported',provenance[field]] : ['not_supplied_by_source'];
 }
 function pollenVariableDimensionText(value) {
@@ -46,14 +44,15 @@ function pollenVariableDimensionText(value) {
     source_payload_unavailable:'source payload unavailable',
     not_supplied_by_source:'not supplied by source'})[value?.[0]] || 'unavailable';
 }
-function pollenSourceNameDimension(observation) {
-  const provenance = observation.source_variable_provenance;
-  if (!provenance || typeof provenance !== 'object' || Array.isArray(provenance)
-    || !Object.hasOwn(provenance,'source_reported_name_status')) return ['not_in_compact_document'];
+function pollenSourceNameDimension(provenance) {
+  if (provenance == null) return ['not_in_compact_document'];
+  if (!Object.hasOwn(provenance,'source_reported_name_status')) {
+    return Object.hasOwn(provenance,'variablename') ? null : ['not_in_compact_document'];
+  }
   const status = provenance.source_reported_name_status;
   if (status === 'reported' && Object.hasOwn(provenance,'variablename')) return ['reported',provenance.variablename];
   if (status === 'not_provided_by_source' && !Object.hasOwn(provenance,'variablename')) return ['not_supplied_by_source'];
-  throw Error('source_reported_name_provenance_invalid');
+  return null;
 }
 function pollenSourceName(group) {
   const name = group.sourceName;
@@ -111,10 +110,15 @@ function pollenObservationDiagramData(tabs, requireDepth = false) {
         observation.source_taxon_id,observation.source_unit,observation.source_context,
         observation.source_element,observation.source_element_type,
         observation.source_denominator,observation.denominator_status,observation.unit_family];
+      const provenance = observation.source_variable_provenance;
       if (Object.hasOwn(observation,'source_variable_provenance')) {
-        identity.push(...['variableid','symmetry','taphonomics'].map(field => pollenVariableDimension(observation,field)));
+        if (provenance !== null && (typeof provenance !== 'object' || Array.isArray(provenance))) {
+          omit('source_variable_provenance_invalid'); continue;
+        }
+        identity.push(...['variableid','symmetry','taphonomics'].map(field => pollenVariableDimension(provenance,field)));
       }
-      const sourceName = pollenSourceNameDimension(observation);
+      const sourceName = pollenSourceNameDimension(provenance);
+      if (!sourceName) { omit('source_variable_provenance_invalid'); continue; }
       if (sourceName[0] !== 'not_in_compact_document') identity.push(sourceName);
       const key = JSON.stringify(identity);
       if (!groups.has(key)) groups.set(key, {key, identity, variable, sourceName, rows:[]});

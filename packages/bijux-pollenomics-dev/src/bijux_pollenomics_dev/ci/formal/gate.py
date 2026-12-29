@@ -956,6 +956,21 @@ AUDITS = (
         "cereal-window-existence-axioms.txt",
     ),
     Audit(
+        "Tests/Data/ScopedCerealWindowSoundnessAudit.lean",
+        "Pollenomics.CerealWindowWitness.Scoped.accepted_observations",
+        "scoped-cereal-window-soundness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ScopedCerealWindowCompletenessAudit.lean",
+        "Pollenomics.CerealWindowWitness.Scoped.complete_on_admitted_roster",
+        "scoped-cereal-window-completeness-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/ScopedCerealWindowAbsenceAudit.lean",
+        "Pollenomics.CerealWindowWitness.Scoped.no_pair_sound",
+        "scoped-cereal-window-absence-axioms.txt",
+    ),
+    Audit(
         "Tests/Data/PollenCategoricalCovarianceAudit.lean",
         "Pollenomics.PollenCategoricalDetection.checked_covariance",
         "pollen-categorical-covariance-axioms.txt",
@@ -1841,9 +1856,24 @@ AUDITS = (
         "hyde-trajectory-axioms.txt",
     ),
     Audit(
+        "Tests/Data/RootsiLandClimForcingAudit.lean",
+        "Pollenomics.RootsiLandClimSupport.forced_iff",
+        "rootsi-landclim-forcing-axioms.txt",
+    ),
+    Audit(
+        "Tests/Data/RootsiLandClimSupportAudit.lean",
+        "Pollenomics.RootsiLandClimSupport.check_sound",
+        "rootsi-landclim-support-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SupportSignReversalAudit.lean",
         "Pollenomics.SupportSignReversal.check_sound",
         "support-sign-reversal-axioms.txt",
+    ),
+    Audit(
+        "Tests/Statistics/SupportSignEnclosureAudit.lean",
+        "Pollenomics.SupportSignReversal.check_enclosures_sound",
+        "support-sign-enclosure-axioms.txt",
     ),
     Audit(
         "Tests/Statistics/HellingerPanelShareAudit.lean",
@@ -2294,6 +2324,11 @@ AUDITS = (
         "three-taxon-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/SourcePanelCompositionAudit.lean",
+        "Pollenomics.SourcePanel.checked_composition",
+        "source-panel-composition-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/REVEALS/PPEBoxAudit.lean",
         "Pollenomics.ppeBoxCheck_sound",
         "ppe-box-axioms.txt",
@@ -2563,6 +2598,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_native_measure_dispositions.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_count_dispositions.py::test_checked_native_window_dispositions_use_retained_sources",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/test_rootsi_landclim_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_score_integrity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/test_swedish_owner_roster.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_owner_wrapper.py",
@@ -2594,6 +2630,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic/test_swedish_persistence_support.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_swedish_codetection.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_cereal_window_witness.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/neotoma/test_scoped_cereal_window_witness.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_categorical_effort.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_trace.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_chronology_ranking.py",
@@ -3585,6 +3622,29 @@ CHECKERS = (
         ),
     ),
     Checker(
+        "cereal-window-roster-checker",
+        "Pollenomics.Commands.Data.CerealWindowWitness.Scoped",
+        "BIJUX_LRA_CEREAL_WINDOW_ROSTER_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_compiled_scoped_cereal_windows_keep_exact_edges_and_literal_scope",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_compiled_scoped_cereal_checker_distinguishes_no_pair_empty_and_malformed",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_compiled_scoped_cereal_checker_refuses_substituted_owners_and_occurrences",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.neotoma.test_scoped_cereal_window_witness",
+                "test_source_cereal_witness_refuses_duplicate_native_occurrences_and_unpinned_binary",
+            ),
+        ),
+    ),
+    Checker(
         "pollen-codetection-checker",
         "Pollenomics.Commands.Data.PollenCodetection",
         "BIJUX_LRA_POLLEN_CODETECTION_CHECKER",
@@ -4019,6 +4079,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_finite_covariance",
                 "test_conditioned_covariance_cross_product_scales_match",
+            ),
+        ),
+    ),
+    Checker(
+        "rootsi-landclim-support-checker",
+        "Pollenomics.Commands.Data.RootsiLandClimSupport",
+        "BIJUX_LRA_ROOTSI_LANDCLIM_SUPPORT_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.test_rootsi_landclim_support",
+                "test_compiled_rootsi_support_on_published_metadata",
             ),
         ),
     ),
