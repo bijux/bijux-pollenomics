@@ -87,6 +87,21 @@ def test_forward_accepts_positive_custom_sources_after_one_conversion() -> None:
         np.testing.assert_array_equal(result.pollen_fraction, [0.0, 1.0])
 
 
+def test_forward_respects_one_custom_series_conversion() -> None:
+    class TransformedSeries(pd.Series):
+        calls = 0
+
+        def __array__(self, dtype: object = None, copy: object = None) -> np.ndarray:
+            self.calls += 1
+            assert self.calls == 1
+            return np.array([0.5, 0.5], dtype=dtype)
+
+    source = TransformedSeries([0.25, 0.75])
+    result = forward_deposition(source, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
+    np.testing.assert_array_equal(result.pollen_fraction, [0.5, 0.5])
+    assert source.calls == 1
+
+
 def test_forward_accepts_representable_neighbor_and_genuine_zero() -> None:
     for tiny in (Fraction(1, 2**1074), Fraction(0)):
         result = forward_deposition(
