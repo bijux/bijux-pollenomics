@@ -249,6 +249,7 @@ def sead_retry_delay(exc: Exception, attempt: int) -> float | None:
     if isinstance(exc, HTTPError) and exc.code in {429, 503}:
         value = exc.headers.get("Retry-After") if exc.headers is not None else None
         if value is not None:
+            value = value.strip()
             if value.isdecimal():
                 delay = float(value)
             else:
