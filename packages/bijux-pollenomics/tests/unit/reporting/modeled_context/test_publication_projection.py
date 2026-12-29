@@ -240,6 +240,45 @@ def test_canonical_roundtrip_preserves_native_and_published_manifest() -> None:
     assert native == original
 
 
+def test_map_payload_refuses_source_parent_geometry_swap() -> None:
+    layer = _repository_layer()
+    rows = _features(layer)
+    originals = {
+        parent: deepcopy(
+            next(
+                row["geometry"]
+                for row in rows
+                if cast(dict[str, object], row["properties"]).get("dataset_id")
+                == "937075"
+                and cast(dict[str, object], row["properties"]).get(
+                    "parent_grid_record_id"
+                )
+                == parent
+            )
+        )
+        for parent in ("1021", "1022")
+    }
+    for row in rows:
+        properties = cast(dict[str, object], row["properties"])
+        parent = properties.get("parent_grid_record_id")
+        if properties.get("dataset_id") == "937075" and parent in originals:
+            row["geometry"] = deepcopy(
+                originals["1022" if parent == "1021" else "1021"]
+            )
+    with pytest.raises(ModeledContextContractError, match="source center"):
+        build_map_document_payload(
+            title="Nordic",
+            version="modeled-projection-test",
+            generated_on="2026-09-07",
+            countries=("Denmark", "Finland", "Norway", "Sweden"),
+            policy=resolve_map_scope_policy(None),
+            point_layers=[],
+            polygon_layers=[layer],
+            asset_base_path="assets",
+            escape_html_fn=lambda value: value,
+        )
+
+
 @pytest.mark.parametrize(
     "change",
     [

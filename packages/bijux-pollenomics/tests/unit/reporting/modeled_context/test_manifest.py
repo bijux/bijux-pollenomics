@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import csv
+from functools import cache
 import hashlib
 from io import TextIOWrapper
 import json
@@ -24,6 +25,9 @@ from bijux_pollenomics.reporting.modeled_context.contracts import (
 from bijux_pollenomics.reporting.modeled_context.metric_families import (
     PANGAEA_METRIC_KEYS,
 )
+from bijux_pollenomics.reporting.modeled_context.source_grid import (
+    PANGAEA_NORDIC_GRID_CENTERS,
+)
 from bijux_pollenomics.reporting.modeled_context.validation import (
     _geometry_identity,
     _validate_family_closure,
@@ -41,32 +45,36 @@ def _metric_values() -> dict[str, float]:
     return values
 
 
+@cache
+def _source_parent_rows() -> dict[str, list[tuple[str, dict[str, object]]]]:
+    source = (
+        REPOSITORY_ROOT
+        / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
+    )
+    collection = json.loads(source.read_text(encoding="utf-8"))
+    found: dict[str, dict[str, dict[str, object]]] = {}
+    for row in collection["features"]:
+        props = row["properties"]
+        if props.get("dataset_id") == "937075":
+            found.setdefault(props["country"], {})[props["parent_grid_record_id"]] = (
+                row["geometry"]
+            )
+    return {country: sorted(parents.items()) for country, parents in found.items()}
+
+
 def _complete_layer() -> dict[str, object]:
     features: list[dict[str, object]] = []
     parent_rows: list[tuple[str, str, int, dict[str, object]]] = []
-    parent_number = 0
     for country, count in PANGAEA_COUNTRY_CELL_COUNTS.items():
-        for country_index in range(count):
-            parent_number += 1
-            longitude = 5.0 + parent_number / 10
-            latitude = 55.0 + parent_number / 20
+        source_parents = _source_parent_rows()[country]
+        assert len(source_parents) == count
+        for country_index, (parent_id, geometry) in enumerate(source_parents):
             parent_rows.append(
                 (
-                    f"cell-{parent_number:03d}",
+                    parent_id,
                     country,
                     country_index,
-                    {
-                        "type": "Polygon",
-                        "coordinates": [
-                            [
-                                [longitude, latitude],
-                                [longitude + 0.1, latitude],
-                                [longitude + 0.1, latitude + 0.1],
-                                [longitude, latitude + 0.1],
-                                [longitude, latitude],
-                            ]
-                        ],
-                    },
+                    geometry,
                 )
             )
     expected_quality = expected_quality_inventory()
@@ -175,29 +183,39 @@ def test_rectangle_identity_is_independent_of_ring_start_and_winding() -> None:
 
 def test_retained_grid_centers_bind_parent_geometry_when_authority_supplied() -> None:
     archive = REPOSITORY_ROOT / "data/landclim/raw/landclim_ii_reveals_results.zip"
-    member = "LANDCLIMII.RV.means.JUN2021/TW1.RV.estimates.jun21.csv"
-    with ZipFile(archive) as source, source.open(member) as binary:
-        rows = list(csv.DictReader(TextIOWrapper(binary, encoding="utf-8-sig")))
-    available = [
-        row for row in rows if row["lonDD"] != "#N/A" and row["latDD"] != "#N/A"
-    ]
-    centers = {
-        row["LCGRID_ID"]: (float(row["lonDD"]), float(row["latDD"]))
-        for row in available
-    }
-    assert len(centers) == len(available)
+    assert (
+        hashlib.sha256(archive.read_bytes()).hexdigest()
+        == "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86"
+    )
+    with ZipFile(archive) as source:
+        members = sorted(
+            name
+            for name in source.namelist()
+            if name.startswith("LANDCLIMII.RV.means.JUN2021/TW")
+            and name.endswith(".RV.estimates.jun21.csv")
+        )
+        assert len(members) == 25
+        for member in members:
+            with source.open(member) as binary:
+                rows = [
+                    row
+                    for row in csv.DictReader(
+                        TextIOWrapper(binary, encoding="utf-8-sig")
+                    )
+                    if row["LCGRID_ID"] in PANGAEA_NORDIC_GRID_CENTERS
+                ]
+            centers = {
+                row["LCGRID_ID"]: (float(row["lonDD"]), float(row["latDD"]))
+                for row in rows
+            }
+            assert len(rows) == 75 and centers == PANGAEA_NORDIC_GRID_CENTERS
     path = (
         REPOSITORY_ROOT
         / "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson"
     )
     collection = json.loads(path.read_text(encoding="utf-8"))
     layer = {"key": "landclim-reveals-temporal-grid", "geojson": collection}
-    assert (
-        build_modeled_context_manifest([layer], source_grid_centers=centers)[
-            "feature_count"
-        ]
-        == 1875
-    )
+    assert build_modeled_context_manifest([layer])["feature_count"] == 1875
     selected = {
         parent: next(
             row["geometry"]
@@ -216,9 +234,7 @@ def test_retained_grid_centers_bind_parent_geometry_when_authority_supplied() ->
                     selected["1022" if parent == "1021" else "1021"]
                 )
     with pytest.raises(ModeledContextContractError, match="source center"):
-        build_modeled_context_manifest(
-            [{"key": layer["key"], "geojson": changed}], source_grid_centers=centers
-        )
+        build_modeled_context_manifest([{"key": layer["key"], "geojson": changed}])
 
 
 def test_complete_inventory_builds_exact_oldest_to_present_contract() -> None:
