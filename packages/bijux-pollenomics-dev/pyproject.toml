@@ -99,7 +99,8 @@ raw-options = { git_describe_command = "git describe --dirty --tags --long --mat
 # Preserve literal EMB matrix keys and Khodzal basin codes from retained sources.
 # ND denotes N*D in the receiver-angle denominator.
 # TRAL is the published LandClim sequence identifier for Trälhultet.
-ignore-words-list = "ISTS,dokument,composit,larg,smal,burnin,nd,tral"
+# burnin is the Bacon sampler's literal argument for discarded iterations.
+ignore-words-list = "ISTS,ists,dokument,composit,larg,smal,burnin,nd,tral"
 
 [tool.bijux_pollenomics.architecture]
 responsibility = "maintainer checks, docs integrity, release support"

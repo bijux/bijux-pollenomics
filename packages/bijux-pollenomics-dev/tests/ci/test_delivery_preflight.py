@@ -182,15 +182,39 @@ def test_real_scoped_gate_rejects_historical_codespell_miss(
     configs.mkdir()
     for name in ("ruff.toml", "mypy.ini"):
         shutil.copyfile(root / "configs" / name, configs / name)
+    profile = tmp_path / "packages/bijux-pollenomics-dev/pyproject.toml"
+    profile.parent.mkdir(parents=True)
+    shutil.copyfile(root / "packages/bijux-pollenomics-dev/pyproject.toml", profile)
     relative = "packages/bijux-pollenomics-dev/src/example.py"
     source = tmp_path / relative
-    source.parent.mkdir(parents=True)
+    source.parent.mkdir(parents=True, exist_ok=True)
     misspelling = "disjoint" + "ness"
     source.write_text('"""Example."""\n\n# ' + misspelling + "\n")
     with pytest.raises(subprocess.CalledProcessError) as error:
         delivery_preflight.lint_changed(tmp_path, {"bijux-pollenomics-dev"}, [relative])
     assert error.value.returncode == 65
     assert misspelling in capfd.readouterr().out
+
+
+def test_real_scoped_gate_accepts_the_owned_scientific_profile(tmp_path: Path) -> None:
+    """The actual sparse preflight consumes the developer package profile."""
+    import shutil
+
+    root = Path(__file__).resolve().parents[4]
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    for name in ("ruff.toml", "mypy.ini"):
+        shutil.copyfile(root / "configs" / name, configs / name)
+    profile = tmp_path / "packages/bijux-pollenomics-dev/pyproject.toml"
+    profile.parent.mkdir(parents=True)
+    shutil.copyfile(root / "packages/bijux-pollenomics-dev/pyproject.toml", profile)
+    relative = "packages/bijux-pollenomics-dev/src/example.py"
+    source = tmp_path / relative
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        '"""Example."""\n\n# ISTS ists dokument composit larg smal burnin nd TRAL tral\n'
+    )
+    delivery_preflight.lint_changed(tmp_path, {"bijux-pollenomics-dev"}, [relative])
 
 
 def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(

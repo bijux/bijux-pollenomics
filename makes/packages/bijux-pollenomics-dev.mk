@@ -15,10 +15,7 @@ LINT_PRE_TARGETS += verify-retained-paper-sources verify-workspace-dependencies 
 SECURITY_EXTRA_TARGETS := security-locked-dependencies
 SECURITY_SELF_MAKE = $(MAKE) -f "$(MONOREPO_ROOT)/makes/packages/bijux-pollenomics-dev.mk"
 ENABLE_PYDOCSTYLE := 1
-# ISTS is an archived LandClim header; dokument is part of the official SLU source URL.
-# Composit is a retained EMB matrix key; LARG and SMAL are native Khodzal basin codes.
-# TRAL is the published LandClim sequence identifier for Trälhultet.
-CODESPELL = $(VENV_PYTHON) -m codespell_lib --ignore-words-list=ists,dokument,composit,larg,smal,tral
+CODESPELL = $(VENV_PYTHON) -m codespell_lib --toml "$(MONOREPO_ROOT)/packages/bijux-pollenomics-dev/pyproject.toml"
 SKIP_MYPY := 0
 PACKAGE_ALL_TARGETS := clean install test lint quality security build sbom
 
