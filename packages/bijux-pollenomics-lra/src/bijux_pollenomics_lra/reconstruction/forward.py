@@ -32,7 +32,17 @@ def _inspectable_cover_source(value: object) -> np.ndarray:
         pd.arrays.NumpyExtensionArray,
     )
     try:
-        source = np.asarray(value, dtype=object)
+        if isinstance(value, np.ndarray):
+            source = np.asarray(np.ndarray.view(value, np.ndarray), dtype=object)
+            trusted_container = True
+        elif isinstance(value, pd.Series):
+            source = pd.Series.to_numpy(value, dtype=object, copy=True)
+            trusted_container = True
+        elif isinstance(value, pd.Index):
+            source = pd.Index.to_numpy(value, dtype=object, copy=True)
+            trusted_container = True
+        else:
+            source = np.asarray(value, dtype=object)
     except (TypeError, ValueError, OverflowError) as error:
         raise ValidationError("local_cover must contain numeric values") from error
     if source.ndim != 1 or source.size == 0:

@@ -82,6 +82,9 @@ def test_forward_accepts_positive_custom_sources_after_one_conversion() -> None:
         result = forward_deposition(cover, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
         np.testing.assert_array_equal(result.pollen_fraction, [0.25, 0.75])
     assert first.calls == second.calls == 1
+    for cover in (np.array([0.0, 1.0]).view(CustomArray), CustomSeries([0.0, 1.0])):
+        result = forward_deposition(cover, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
+        np.testing.assert_array_equal(result.pollen_fraction, [0.0, 1.0])
 
 
 def test_forward_accepts_representable_neighbor_and_genuine_zero() -> None:
