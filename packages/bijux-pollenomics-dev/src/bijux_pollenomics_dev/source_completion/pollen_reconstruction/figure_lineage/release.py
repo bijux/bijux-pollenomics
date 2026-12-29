@@ -54,7 +54,13 @@ def _view(records: list[Record], index: dict[str, Any]) -> str:
             f'<a href="#{escape(row["result_id"], quote=True)}">{escape(row["result_id"])}</a>'
             for row in entry["results"]
         )
-        sources.append(f"<li>{escape(identity['native_key'])}: {links}</li>")
+        version = (
+            identity.get("source_revision_sha256") or identity["source_snapshot_sha256"]
+        )
+        sources.append(
+            f"<li>{escape(identity['native_key'])} · {escape(identity['relation'])} "
+            f"· SHA-256 {escape(version)}: {links}</li>"
+        )
     return "\n".join(
         (
             '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -144,14 +150,14 @@ def publish(
         writer.validate_publication_attachment(output)
 
 
-def verify(
+def _verified_products(
     repository: Path,
     directory: Path,
     *,
     land_use_peers: Path | None = None,
     local_sources: LocalSources | None = None,
-) -> dict[str, object]:
-    """Replay independent owners and compare the manifest, exact rows and view."""
+) -> dict[str, bytes]:
+    """Replay owners and compare the complete private bundle."""
     root = repository.resolve(strict=True)
     if directory.is_symlink() or not directory.is_dir():
         raise ValueError("Figure lineage bundle must be a real directory")
@@ -165,8 +171,52 @@ def verify(
             if tree.read(directory / name) != body:
                 raise ValueError(f"Figure lineage differs from source replay: {name}")
         tree.validate()
+    return expected
+
+
+def verify(
+    repository: Path,
+    directory: Path,
+    *,
+    land_use_peers: Path | None = None,
+    local_sources: LocalSources | None = None,
+) -> dict[str, object]:
+    """Replay independent owners and compare the manifest, exact rows and view."""
+    expected = _verified_products(
+        repository,
+        directory,
+        land_use_peers=land_use_peers,
+        local_sources=local_sources,
+    )
     manifest: dict[str, object] = json.loads(expected["manifest.json"])
     return manifest
+
+
+def lookup(
+    repository: Path,
+    directory: Path,
+    native_key: str,
+    *,
+    land_use_peers: Path | None = None,
+    local_sources: LocalSources | None = None,
+) -> dict[str, Any]:
+    """Reauthorize the bundle and return selected relations and their source records."""
+    products = _verified_products(
+        repository,
+        directory,
+        land_use_peers=land_use_peers,
+        local_sources=local_sources,
+    )
+    result = reverse.lookup(json.loads(products["reverse-index.json"]), native_key)
+    identities = {
+        item["result_id"] for match in result["matches"] for item in match["results"]
+    }
+    result["records"] = [
+        row
+        for line in products["lineage.jsonl"].splitlines()
+        if (row := json.loads(line))["result_id"] in identities
+    ]
+    return result
 
 
 def main() -> None:

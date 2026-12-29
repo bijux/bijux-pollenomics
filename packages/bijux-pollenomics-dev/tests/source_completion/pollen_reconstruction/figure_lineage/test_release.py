@@ -171,6 +171,12 @@ def test_reverse_lookup_retains_refusals_and_unknown_sources(
     assert missing["mark_id"] is None and missing["reason"]
     assert reverse.lookup(index, "neotoma:dataset:999999")["status"] == "unresolved"
     assert any(row["result_id"] == "landclim-ol-829" for row in index["unresolved"])
+    view = (source_bundle / "trace-view.html").read_text()
+    assert "retained_public_native_source" in view
+    assert selected["matches"][0]["source"]["source_snapshot_sha256"] in view
+    verified = release.lookup(_REPOSITORY, source_bundle, "neotoma:dataset:54001")
+    assert verified["status"] == "selected_relations"
+    assert any(row["result_id"] == present["result_id"] for row in verified["records"])
 
 
 def test_reader_refuses_a_resealed_changed_source_version(
@@ -189,6 +195,30 @@ def test_reader_refuses_a_resealed_changed_source_version(
     ).hexdigest()
     manifest_path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="Figure lineage differs.*reverse-index.json"):
+        release.verify(_REPOSITORY, bundle)
+    with pytest.raises(ValueError, match="Figure lineage differs.*reverse-index.json"):
+        release.lookup(_REPOSITORY, bundle, "neotoma:dataset:54001")
+
+
+@pytest.mark.parametrize(
+    "change", ["unknown_schema", "downgraded_schema", "missing_index"]
+)
+def test_reader_rejects_unknown_schema_or_incomplete_inventory(
+    source_bundle: Path, tmp_path: Path, change: str
+) -> None:
+    bundle = tmp_path / change
+    shutil.copytree(source_bundle, bundle)
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    if change == "missing_index":
+        (bundle / "reverse-index.json").unlink()
+        del manifest["products_sha256"]["reverse-index.json"]
+    else:
+        manifest["schema"] = "swedish-figure-lineage." + (
+            "v1" if change == "downgraded_schema" else "v999"
+        )
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="Figure lineage (bundle inventory|differs)"):
         release.verify(_REPOSITORY, bundle)
 
 

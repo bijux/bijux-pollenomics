@@ -12,7 +12,11 @@ reasons. Local-comparison entries retain the source-use scopes already checked
 by that producer. An unmatched identity is unresolved, not evidence that no
 result depends on it. Published-grid records retain unresolved native pollen
 contributors. The index does not enumerate every release or withdraw an
-existing public route. Version 2 bundles must be regenerated before readback.
+existing public route. The local comparison lists experiment-level input
+dependencies, not exact per-mark grain membership. The programmatic `lookup`
+reauthorizes and verifies the bundle before returning matching source records.
+Version 1 bundles remain auditable with their matching source revision and
+reader; version 2 uses a new bundle rather than changing an old one.
 
 | Result | Verified lineage | Limit |
 | --- | --- | --- |
