@@ -18,6 +18,38 @@ from bijux_pollenomics.analysis.propagation.network.codec import _event_manifest
 from .support import event
 
 
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    (("a\0b", "c"), ("a", "b\0c")),
+)
+def test_explicit_endpoint_id_refuses_identity_delimiter(
+    source_id: str, target_id: str
+) -> None:
+    with pytest.raises(EventValidationError, match="event_id must not contain NUL"):
+        source = replace(event("source"), event_id=source_id)
+        target = replace(event("target"), event_id=target_id)
+        evaluate_propagation_pair(source, target)
+
+
+def test_generated_event_id_refuses_identity_delimiter() -> None:
+    with pytest.raises(ValueError, match="identity components must not contain NUL"):
+        replace(event("generated"), event_id="", source_record_id="source\0record")
+
+
+def test_existing_delimiter_free_identifiers_remain_stable() -> None:
+    from bijux_pollenomics.analysis.propagation.network.identity import (
+        _stable_digest,
+        _stable_id,
+    )
+
+    assert _stable_id("edge", "ordinary", "source", "target") == (
+        "edge:66e6695e80a93a42b8cdce04"
+    )
+    assert _stable_digest("normal", "", "value") == (
+        "c593a2590b0d1cd88030dda537a0ac5092f18b8877e7ae8c426b84041fe1d239"
+    )
+
+
 def test_source_native_event_id_is_stable_and_preserves_zero() -> None:
     first = event("zero", younger_bp=0, older_bp=0)
     second = event("zero", younger_bp=0, older_bp=0)
