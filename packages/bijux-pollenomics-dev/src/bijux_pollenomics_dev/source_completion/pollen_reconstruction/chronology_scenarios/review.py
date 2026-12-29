@@ -19,6 +19,7 @@ from .comparisons import (
     profile_direction,
 )
 from .decisions import source_decisions
+from .endpoint_witnesses import endpoint_witnesses
 from .source_controls import source_control_account
 from .synthetic_mixing import physical_evidence_refusals, synthetic_control
 
@@ -522,6 +523,9 @@ def build_review(capture: dict[str, Any]) -> dict[str, Any]:
             ),
         },
         "source_control_account": source_control_account(authority["model_inventory"]),
+        "endpoint_support_witnesses": endpoint_witnesses(
+            decisions["decisions"], decisions["memberships"], profiles
+        ),
         "synthetic_mixing_control": synthetic_control(),
         "physical_mixing_refusals": physical_evidence_refusals(counts["samples"]),
         "source_use_purpose": capture["source_use_purpose"],

@@ -42,6 +42,11 @@ def report() -> dict[str, Any]:
         "synthetic_mixing_control": {
             "status": "synthetic_control_not_real_core_evidence"
         },
+        "endpoint_support_witnesses": {
+            "profiles": [],
+            "transitions": [],
+            "model_outcomes": [],
+        },
         "physical_mixing_refusals": [],
         "catalogue_time_rule": {"assigned_samples_before": 2, "sample_rows": []},
         "joint_cover_direction_outer_bound": {

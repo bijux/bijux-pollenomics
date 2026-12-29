@@ -42,6 +42,7 @@ def decision_parquet(rows: list[dict[str, Any]], metadata: dict[str, Any]) -> by
         "status",
         "reason",
         "selection",
+        "selection_rationale",
         "source_model_name",
         "source_model_age_type",
         "control_status",
@@ -160,6 +161,11 @@ def build_products(
         "unbound-age-claims.json": _json(report["unbound_age_claims"]),
         "native-model-inventory.json": _json(model_inventory),
         "source-control-account.json": _json(report["source_control_account"]),
+        "endpoint-support-witnesses.json": _json(report["endpoint_support_witnesses"]),
+        "endpoint-transitions.csv": _csv(
+            report["endpoint_support_witnesses"]["transitions"],
+            ("dataset_id", "site_id", "collection_unit_id", "endpoint", "status"),
+        ),
         "synthetic-mixing-control.json": _json(report["synthetic_mixing_control"]),
         "physical-mixing-refusals.csv": _csv(
             report["physical_mixing_refusals"],
@@ -187,6 +193,7 @@ def build_products(
                     "historical_endpoints",
                     "catalogue_time_rule",
                     "source_control_account",
+                    "endpoint_support_witnesses",
                     "synthetic_mixing_control",
                     "physical_mixing_refusals",
                     "source_point_endpoint_consensus",

@@ -193,6 +193,12 @@ source uses and compare each reopened peer with a fresh reconstruction. A
 matching source or historical witness does not establish original acquisition,
 approve the lookup, or authorize public redistribution.
 
+The endpoint-support witness retains each model's complete sample and claim
+roster; the transition table distinguishes support in one, both or neither
+source-point alternative, and withholds comparisons when a model is ambiguous.
+These are point-rule assignments, not evidence that an unreported age or taxon
+is absent. Model selection remains unresolved unless independently justified.
+
 The private sensitivity includes a synthetic equal-layer triangular depth
 kernel. Its two invented accumulation rates illustrate how a hypothetical
 surface layer can attenuate a sharp transition. A zero-radius control preserves

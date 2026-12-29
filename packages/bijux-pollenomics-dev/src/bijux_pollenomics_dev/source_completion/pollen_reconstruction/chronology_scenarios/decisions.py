@@ -378,7 +378,9 @@ def source_decisions(
                     if "chroncontrols" not in model
                     else "null_or_invalid",
                     "source_sample_count": len(roster),
-                    "sample_point_windows": None if ambiguous else source_windows,
+                    "sample_point_windows": None
+                    if ambiguous or duplicates
+                    else source_windows,
                     "status": "duplicate_source_model_identifier"
                     if duplicates
                     else "ambiguous_source_model"
@@ -389,6 +391,10 @@ def source_decisions(
                     "bounds_semantics": "source_fields_not_a_joint_age_posterior",
                 }
             )
+    for decision in decisions:
+        decision["selection_rationale"] = (
+            "no_independent_scientific_selection_established"
+        )
     return {
         "decisions": decisions,
         "memberships": memberships,

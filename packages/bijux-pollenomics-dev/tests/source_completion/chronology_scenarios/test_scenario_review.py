@@ -105,6 +105,10 @@ def test_overflow_slot_can_switch_without_becoming_a_window() -> None:
     source["age_authority"]["ages"]["neotoma:sample:1"][0]["source_payload"]["age"] = (
         11700
     )
+    for row in source["historical_endpoints"]["profile_windows"]:
+        if row["chronology_id"].endswith(":9") and row["window"] == 0:
+            row["sample_ids"] = []
+            row["reported_direct_nisp"] = None
     result = build_review(source)
     row = result["age_switches"][0]
     assert "at_or_above_11700_bp" in row["historical_point_slots"]
