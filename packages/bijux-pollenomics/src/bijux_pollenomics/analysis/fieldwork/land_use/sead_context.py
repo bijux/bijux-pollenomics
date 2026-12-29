@@ -56,13 +56,14 @@ def sead_excluded_groups(
             for key in ("record_id", "site_uuid")
         ):
             raise ValueError("SEAD source identity must be a string or unavailable")
-        if not _sead_source_identity(properties):
+        source_refusal = _sead_source_refusal(properties)
+        if source_refusal:
             excluded.append(
                 {
                     "record_id": properties.get("record_id"),
                     "site_uuid": properties.get("site_uuid"),
                     "status": "source_identity_refused",
-                    "reason": "source_identity_mismatch",
+                    "reason": source_refusal,
                 }
             )
             continue
@@ -90,11 +91,16 @@ def sead_excluded_groups(
     return excluded
 
 
-def _sead_source_identity(properties: Mapping[str, object]) -> bool:
-    return (
-        properties.get("source") == "SEAD"
-        and properties.get("layer_key") == "sead-temporal-evidence"
-    )
+def _sead_source_refusal(properties: Mapping[str, object]) -> str:
+    if (
+        properties.get("source") != "SEAD"
+        or properties.get("layer_key") != "sead-temporal-evidence"
+    ):
+        return "source_identity_mismatch"
+    source_url = properties.get("source_url")
+    if not isinstance(source_url, str) or not source_url.strip():
+        return "source_reference_unavailable"
+    return ""
 
 
 def qualified_geojson_context(
@@ -131,7 +137,7 @@ def qualified_geojson_context(
             )
         ):
             continue
-        if not _sead_source_identity(properties):
+        if _sead_source_refusal(properties):
             result["refused_source_group_count"] += 1
             continue
         status, interval = feature_temporal_admission(feature_time_payload(properties))

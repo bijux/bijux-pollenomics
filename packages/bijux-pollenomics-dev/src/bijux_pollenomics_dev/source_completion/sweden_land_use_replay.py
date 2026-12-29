@@ -203,7 +203,11 @@ def semantic_diff(
                     )
                     or (
                         item["status"] == "source_identity_refused"
-                        and item["reason"] != "source_identity_mismatch"
+                        and item["reason"]
+                        not in {
+                            "source_identity_mismatch",
+                            "source_reference_unavailable",
+                        }
                     )
                 ):
                     raise ValueError("Qualified SEAD exclusion inventory is invalid")

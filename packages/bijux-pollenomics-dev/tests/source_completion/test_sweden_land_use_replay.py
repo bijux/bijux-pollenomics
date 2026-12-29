@@ -235,6 +235,7 @@ def test_qualified_schema_refuses_malformed_exclusions(item: object) -> None:
         ("absent", None),
         ("malformed", "source_properties_unavailable"),
         ("source_identity_refused", "source_identity_mismatch"),
+        ("source_identity_refused", "source_reference_unavailable"),
     ],
 )
 def test_qualified_schema_accepts_supported_unknown_dispositions(

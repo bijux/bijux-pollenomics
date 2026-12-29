@@ -28,6 +28,7 @@ def _point(*, site: str | None = SITE) -> dict[str, object]:
         "properties": {
             "source": "SEAD",
             "layer_key": "sead-temporal-evidence",
+            "source_url": "https://browser.sead.se/site/3833",
             "site_uuid": site,
             "time_start_bp": 70,
             "time_end_bp": 70,
@@ -47,7 +48,9 @@ def test_legacy_comparator_refuses_unknown_source_reference(
     reference: str | None,
 ) -> None:
     feature = _point()
-    if reference != "absent":
+    if reference == "absent":
+        del feature["properties"]["source_url"]
+    else:
         feature["properties"]["source_url"] = reference
     with pytest.raises(ValueError, match="source reference is unavailable"):
         overlapping_geojson_context(
@@ -58,6 +61,33 @@ def test_legacy_comparator_refuses_unknown_source_reference(
             within_radius=lambda *a, **k: True,
             intervals_overlap=lambda *a: True,
         )
+
+
+@pytest.mark.parametrize("reference", [None, "", "absent"])
+def test_current_synthesis_audits_missing_reference_with_known_site(reference) -> None:
+    grid = [
+        row
+        for row in _retained()
+        if row["properties"].get("record_id") == "937075:830:0-100-bp"
+    ]
+    feature = _point()
+    feature["properties"]["record_id"] = "source-without-reference"
+    if reference == "absent":
+        del feature["properties"]["source_url"]
+    else:
+        feature["properties"]["source_url"] = reference
+    payload, _ = _synthesis(grid, _target(14.5, 56.5), sead_features=[feature])
+    assert payload["rows"][0]["sead_temporal_record_count_20km"] == 0
+    assert payload["rows"][0]["sead_site_count_20km"] == 0
+    assert payload["rows"][0]["sead_refused_source_group_count_20km"] == 1
+    assert payload["sead_excluded_groups"] == [
+        {
+            "record_id": "source-without-reference",
+            "site_uuid": SITE,
+            "status": "source_identity_refused",
+            "reason": "source_reference_unavailable",
+        }
+    ]
 
 
 def test_real_synthesis_keeps_refused_and_unknown_site_groups_auditable(
