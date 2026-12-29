@@ -346,12 +346,15 @@ def build_review(capture: dict[str, Any]) -> dict[str, Any]:
         sites = {samples[sid]["site_id"] for sid in ids}
         owner = source_models[(dataset, model)]
         site = owner["site_id"]
-        if owner["status"] == "duplicate_source_model_identifier":
+        if owner["status"] in {
+            "duplicate_source_model_identifier",
+            "ambiguous_source_model",
+        }:
             refused_profiles.append(
                 {
                     "dataset_id": dataset,
                     "chronology_id": model,
-                    "reason": "duplicate_source_model_identifier",
+                    "reason": owner["status"],
                 }
             )
             continue
@@ -400,7 +403,10 @@ def build_review(capture: dict[str, Any]) -> dict[str, Any]:
         if country_by_dataset.get(dataset) != "SE":
             continue
         model = row.get("chronology_id")
-        if model is None or row["status"] == "duplicate_source_model_identifier":
+        if model is None or row["status"] in {
+            "duplicate_source_model_identifier",
+            "ambiguous_source_model",
+        }:
             excluded_units[unit] = "unidentified_or_ambiguous_native_model"
             continue
         per_unit[unit][dataset][model] = observed_support.get(

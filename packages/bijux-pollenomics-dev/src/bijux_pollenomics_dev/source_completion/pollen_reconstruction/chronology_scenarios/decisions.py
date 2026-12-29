@@ -15,7 +15,7 @@ from bijux_pollenomics.collection.sources.neotoma.relational.identifiers import 
     source_reference_matches,
 )
 
-from ..observed_profiles.endpoints import source_window
+from ..observed_profiles.endpoints import ambiguous_model_claims, source_window
 
 
 def _unit_reference(inventory: Mapping[str, Any]) -> tuple[str, str | None]:
@@ -257,6 +257,10 @@ def source_decisions(
             default = details.get("isdefault")
             controls = model.get("chroncontrols")
             duplicates = len(records) != 1
+            ambiguous = any(
+                ambiguous_model_claims(claims[(sample["sample_id"], model_id)])
+                for sample in roster
+            )
             source_windows = 0
             for sample in roster:
                 sid = sample["sample_id"]
@@ -265,7 +269,7 @@ def source_decisions(
                 )
                 window = (
                     source_window(source_claims[0]["source_payload"])
-                    if len(source_claims) == 1 and not duplicates
+                    if len(source_claims) == 1 and not duplicates and not ambiguous
                     else None
                 )
                 source_windows += int(window is not None)
@@ -338,7 +342,7 @@ def source_decisions(
                         else "no_source_age_for_model"
                         if not source_claims
                         else "duplicate_source_model_or_age"
-                        if duplicates or len(source_claims) > 1
+                        if duplicates or ambiguous
                         else "source_point_unavailable_or_outside_windows",
                     }
                 )
@@ -373,9 +377,11 @@ def source_decisions(
                     if "chroncontrols" not in model
                     else "null_or_invalid",
                     "source_sample_count": len(roster),
-                    "sample_point_windows": source_windows,
+                    "sample_point_windows": None if ambiguous else source_windows,
                     "status": "duplicate_source_model_identifier"
                     if duplicates
+                    else "ambiguous_source_model"
+                    if ambiguous
                     else "conditional_unreviewed_source_model",
                     "selection": "unresolved",
                     "age_units": "native_source_type_and_BP_datum_not_inferred",

@@ -379,7 +379,7 @@ def test_ambiguous_model_refuses_the_whole_profile_without_losing_other_models()
         {
             "dataset_id": "d1",
             "chronology_id": "m1",
-            "reason": "multiple_comparable_source_points_for_one_sample_model",
+            "reason": "multiple_source_claims_for_one_sample_model",
             "rejected_claim_ids": ["a", "b", "e"],
             "ambiguous_samples": [{"sample_id": "s1", "claim_ids": ["a", "b"]}],
         }

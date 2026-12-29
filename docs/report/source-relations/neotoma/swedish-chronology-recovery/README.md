@@ -155,6 +155,10 @@ point-slot changes. Verification reopens the authorized source evidence and
 recomputes each peer. Chronology selection, a joint age distribution, and
 mixing remain unresolved. Keep the emitted peers within the source-use boundary;
 private analysis authority is not a grant of public distribution rights.
+Multiple source claims for one sample and model withhold the whole model from
+endpoint and paired-support calculations, even when only one point is
+comparable. No duplicate sample/model claims were found in the retained source
+edition's reviewed model memberships; this must be recomputed for later inputs.
 
 ## Whole-model source-panel sensitivity
 

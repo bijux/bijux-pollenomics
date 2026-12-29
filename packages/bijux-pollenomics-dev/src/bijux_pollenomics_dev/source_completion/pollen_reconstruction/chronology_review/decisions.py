@@ -12,7 +12,7 @@ from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
     finite_number,
 )
 
-from ..observed_profiles.endpoints import EDGES, source_window
+from ..observed_profiles.endpoints import EDGES, ambiguous_model_claims, source_window
 from .source import COMPARISON_DATASETS, SourceReview
 
 
@@ -30,7 +30,7 @@ def _sample_membership(
     window = source_window(payload) if comparable else None
     if not claims:
         status = "model_age_unreported"
-    elif len(claims) > 1:
+    elif ambiguous_model_claims(claims):
         status = "ambiguous_sample_model_age"
     elif window is not None:
         status = "conditional_source_point_window"

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 import json
 from typing import Any
 
@@ -42,6 +42,11 @@ EDGES = (
     11200,
     11700,
 )
+
+
+def ambiguous_model_claims(claims: Sequence[object]) -> bool:
+    """Do not select among multiple source claims for one sample and model."""
+    return len(claims) > 1
 
 
 def source_window(age: Mapping[str, Any]) -> int | None:

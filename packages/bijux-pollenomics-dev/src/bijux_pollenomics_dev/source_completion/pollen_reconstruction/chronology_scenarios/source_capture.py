@@ -8,9 +8,6 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
-from bijux_pollenomics.collection.sources.neotoma.relational.chronology import (
-    age_temporal_posture,
-)
 from bijux_pollenomics.core.filesystem import read_regular_file
 from bijux_pollenomics.evidence.source_use.decisions import (
     DecisionRecord,
@@ -19,7 +16,7 @@ from bijux_pollenomics.evidence.source_use.decisions import (
 
 from ...swedish_source_use.purposes import CHRONOLOGY_SCENARIOS
 from ..observed_profiles.chronology_access import collect_profile_inputs
-from ..observed_profiles.endpoints import review_endpoints
+from ..observed_profiles.endpoints import ambiguous_model_claims, review_endpoints
 from ..observed_profiles.historical_policy import classify_occurrences, read_policy
 from ..observed_profiles.historical_reference import compare_reference, read_reference
 
@@ -109,14 +106,14 @@ def prequalify_historical_profiles(
 ) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
     """Withhold ambiguous complete model profiles from historical aggregation.
 
-    The original authorized age roster remains unchanged. A model with more
-    than one comparable source point at a sample has no unique assignment;
-    no single claim is chosen to resolve that ambiguity.
+    The original authorized age roster remains unchanged. Multiple source
+    claims for one sample and model withhold that whole model, even when only
+    one claim has a comparable point.
     """
     sample_index = {row["sample_id"]: row for row in samples}
     if len(sample_index) != len(samples) or set(ages) - set(sample_index):
         raise ValueError("Historical age roster differs from source samples")
-    comparable: dict[tuple[str, str, str], list[str]] = defaultdict(list)
+    claims_by_sample: dict[tuple[str, str, str], list[str]] = defaultdict(list)
     profile_claims: dict[tuple[str, str], list[str]] = defaultdict(list)
     for sample_id, claims in ages.items():
         sample = sample_index[sample_id]
@@ -137,10 +134,9 @@ def prequalify_historical_profiles(
                 raise ValueError(
                     "Historical age claim owner differs from source sample"
                 )
-            model, claim_id, payload = (
+            model, claim_id = (
                 claim.get("chronology_id"),
                 claim.get("chronology_claim_id"),
-                claim.get("source_payload"),
             )
             if not isinstance(claim_id, str) or not claim_id:
                 raise ValueError("Historical age claim identity is missing")
@@ -148,22 +144,16 @@ def prequalify_historical_profiles(
                 continue
             profile = (sample["dataset_id"], model)
             profile_claims[profile].append(claim_id)
-            if (
-                isinstance(payload, Mapping)
-                and isinstance(payload.get("agetype"), str)
-                and payload.get("agetype")
-                in {"Calendar years BP", "Calibrated radiocarbon years BP"}
-                and age_temporal_posture(payload)["comparability_status"]
-                == "comparable"
-            ):
-                comparable[(sample["dataset_id"], model, sample_id)].append(claim_id)
-    ambiguous = {key: ids for key, ids in comparable.items() if len(ids) > 1}
+            claims_by_sample[(sample["dataset_id"], model, sample_id)].append(claim_id)
+    ambiguous = {
+        key: ids for key, ids in claims_by_sample.items() if ambiguous_model_claims(ids)
+    }
     rejected = {(dataset, model) for dataset, model, _sample in ambiguous}
     refusals = [
         {
             "dataset_id": dataset,
             "chronology_id": model,
-            "reason": "multiple_comparable_source_points_for_one_sample_model",
+            "reason": "multiple_source_claims_for_one_sample_model",
             "rejected_claim_ids": sorted(profile_claims[(dataset, model)]),
             "ambiguous_samples": [
                 {"sample_id": sample, "claim_ids": sorted(ids)}
