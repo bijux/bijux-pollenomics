@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from fractions import Fraction
 
 import numpy as np
@@ -14,6 +15,44 @@ from bijux_pollenomics_lra.models.validation import (
     matrix,
     vector,
 )
+
+
+def _inspectable_cover_source(value: object) -> object:
+    """Require source values whose zero/nonzero identity can be inspected."""
+    if isinstance(value, (pd.Series, pd.Index, pd.arrays.NumpyExtensionArray)) and type(
+        value
+    ) in (pd.Series, pd.Index, pd.RangeIndex, pd.arrays.NumpyExtensionArray):
+        value = value.to_numpy(dtype=object)
+    pending = [value]
+    visited: set[int] = set()
+    while pending:
+        item = pending.pop()
+        if isinstance(item, (list, tuple)) and type(item) in (list, tuple):
+            if id(item) in visited:
+                raise ValidationError(
+                    "local_cover contains a repeated source container"
+                )
+            visited.add(id(item))
+            pending.extend(item)
+        elif isinstance(item, np.ndarray) and type(item) in (
+            np.ndarray,
+            np.ma.MaskedArray,
+        ):
+            if id(item) in visited:
+                raise ValidationError(
+                    "local_cover contains a repeated source container"
+                )
+            visited.add(id(item))
+            pending.extend(item.flat)
+        elif type(item) in (int, float, bool, str, bytes, Decimal, Fraction) or (
+            isinstance(item, np.generic) and type(item) is item.dtype.type
+        ):
+            continue
+        else:
+            raise ValidationError(
+                "local_cover requires inspectable numeric source values"
+            )
+    return value
 
 
 def _refuse_inexact_subnormal_products(
@@ -133,18 +172,16 @@ def forward_deposition(
 ) -> ForwardResult:
     """Predict pollen fractions using the explicit DISQOVER homogeneous profile.
 
-    Cover is a closed taxon fraction vector, never percentages. Regional input
+    Cover is a closed taxon fraction vector, never percentages. Its source
+    values must be inspectable native numeric, text, Decimal or Fraction values;
+    opaque custom conversion objects are refused. Regional input
     is already PPE-weighted pollen deposition, in the same arbitrary deposition
     units as the local kernel. Every ring uses the same local cover vector.
     Inputs are not mutated; result arrays have independent immutable backing.
     The host retains the taxon order, time support and source identities.
     """
-    cover = vector(local_cover, "local_cover", nonnegative=True)
-    inspectable = (
-        list(local_cover)
-        if type(local_cover) in (pd.Index, pd.arrays.NumpyExtensionArray)
-        else local_cover
-    )
+    inspectable = _inspectable_cover_source(local_cover)
+    cover = vector(inspectable, "local_cover", nonnegative=True)
     _refuse_lost_pollen_support(inspectable, "local_cover")
     regional = vector(regional_deposition, "regional_deposition", nonnegative=True)
     productivity = vector(ppe, "ppe", positive=True)

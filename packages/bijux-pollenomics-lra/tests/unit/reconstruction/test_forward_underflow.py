@@ -34,12 +34,49 @@ def test_forward_checks_supported_source_containers(cover: object) -> None:
         forward_deposition(cover, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
 
 
+def test_forward_refuses_opaque_source_before_float_conversion() -> None:
+    class Opaque:
+        def __float__(self) -> float:
+            return 0.0
+
+    with pytest.raises(ValidationError, match="inspectable"):
+        forward_deposition([Opaque(), 1.0], [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
+
+    class CustomList(list[float]):
+        pass
+
+    with pytest.raises(ValidationError, match="inspectable"):
+        forward_deposition(
+            CustomList([0.0, 1.0]), [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0]
+        )
+
+    result = forward_deposition(
+        pd.RangeIndex(2), [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0]
+    )
+    np.testing.assert_array_equal(result.pollen_fraction, [0.0, 1.0])
+
+
 def test_forward_accepts_representable_neighbor_and_genuine_zero() -> None:
     for tiny in (Fraction(1, 2**1074), Fraction(0)):
         result = forward_deposition(
             [tiny, 1 - tiny], [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0]
         )
         assert result.pollen_fraction[0] == float(tiny)
+
+
+@pytest.mark.parametrize(
+    "cover",
+    [
+        pd.Series([0.0, 1.0], dtype="Float64"),
+        pd.Series([0, 1], dtype="Int64"),
+        pd.Index([0.0, 1.0], dtype="Float64"),
+        pd.Index([0, 1], dtype="Int64"),
+        np.ma.array([0.0, 1.0], mask=[False, False]),
+    ],
+)
+def test_forward_accepts_inspectable_numeric_containers(cover: object) -> None:
+    result = forward_deposition(cover, [0.0, 0.0], [[1.0, 1.0]], [1.0], [1.0, 1.0])
+    np.testing.assert_array_equal(result.pollen_fraction, [0.0, 1.0])
 
 
 @pytest.mark.parametrize("consumer", ["forward", "love"])
