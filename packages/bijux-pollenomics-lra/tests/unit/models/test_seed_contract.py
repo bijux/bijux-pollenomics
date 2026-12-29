@@ -6,6 +6,7 @@ from typing import Any, cast
 
 import jsonschema
 import numpy as np
+import pandas as pd
 import pytest
 
 from bijux_pollenomics_lra.models.configuration import (
@@ -401,3 +402,38 @@ def test_generated_entropy_survives_written_manifest(tmp_path: Path) -> None:
         == result.manifest.parameters["effective_rng_entropy"]
     )
     jsonschema.validate(payload, load_schema("run-manifest.schema.json"))
+
+
+@pytest.mark.parametrize("kind", ["reveals", "love", "regional_draws", "paired"])
+@pytest.mark.parametrize(
+    "seed",
+    [
+        [[42]],
+        ((42,),),
+        np.array([[42]]),
+        [np.array([42])],
+        [np.array(42)],
+        [pd.Series([42])],
+    ],
+)
+def test_nested_entropy_is_refused_without_aliasing_caller(
+    kind: str, seed: Any
+) -> None:
+    before = np.asarray(seed).copy()
+    with pytest.raises(ValidationError, match="nested.*seed|seed.*nested"):
+        config(kind, seed)
+    np.testing.assert_array_equal(np.asarray(seed), before)
+
+
+def test_flat_seed_export_mutation_does_not_change_regional_draws() -> None:
+    _, regional, inputs, _ = load_love_example()
+    seed = [42]
+    configuration = RevealsConfig(
+        "lake", 300, iterations=4, stochastic=True, retain_samples=True, seed=seed
+    )
+    expected = run_reveals(regional, inputs["ppes"], configuration)
+    cast(list[int], configuration.as_dict()["seed"])[0] = 43
+    seed[0] = 44
+    actual = run_reveals(regional, inputs["ppes"], configuration)
+    np.testing.assert_array_equal(actual.samples, expected.samples)
+    assert actual.manifest.as_dict()["seed"] == [42]
