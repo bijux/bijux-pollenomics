@@ -183,3 +183,26 @@ def test_public_synthesis_refuses_corrupt_unselected_source_row(retained) -> Non
     other["properties"]["value_unit"] = "fraction"
     with pytest.raises(ValueError, match="unit"):
         _synthesis(rows, _target(14.5, 56.5))
+
+
+def test_real_synthesis_refuses_conflicting_retained_cell_vectors_in_both_orders(
+    retained,
+) -> None:
+    by_id = {
+        row["properties"].get("record_id"): row
+        for row in retained
+        if row["properties"].get("dataset_id") == "937075"
+    }
+    recent = deepcopy(by_id["937075:829:0-100-bp"])
+    earlier = by_id["937075:829:100-350-bp"]
+    competing = deepcopy(recent)
+    for field in ("reconstruction_values", "standard_errors"):
+        competing["properties"][field] = deepcopy(earlier["properties"][field])
+    target = _target(13.5, 56.5)
+    first, _ = _synthesis([recent], target)
+    second, _ = _synthesis([competing], target)
+    assert first["rows"][0]["open_land_cover"] == pytest.approx(55.7001065323569)
+    assert second["rows"][0]["open_land_cover"] == pytest.approx(70.7760234613997)
+    for rows in ([recent, competing], [competing, recent]):
+        with pytest.raises(ValueError, match="contradictory duplicate"):
+            _synthesis(rows, target)
