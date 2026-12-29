@@ -7,10 +7,12 @@ from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 import hashlib
+import importlib
 from io import TextIOWrapper
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Self, cast
 from zipfile import ZipFile
 
 import pytest
@@ -36,31 +38,34 @@ SHRUBS = (
 
 
 def test_figure_does_not_depend_on_render_date(monkeypatch: pytest.MonkeyPatch) -> None:
-    import pygal.svg
+    svg = importlib.import_module("pygal.svg")
 
-    row = SimpleNamespace(
-        proxy_sign_disagrees=True,
-        grid_id="1235",
-        younger_window=(0, 100),
-        older_window=(100, 350),
-        landclim_ii_open_land_pp=Decimal("-6"),
-        operational_non_tree_pp=Decimal("13"),
-        other_shrubs_pp=Decimal("19"),
+    row = cast(
+        definitions.DirectionRow,
+        SimpleNamespace(
+            proxy_sign_disagrees=True,
+            grid_id="1235",
+            younger_window=(0, 100),
+            older_window=(100, 350),
+            landclim_ii_open_land_pp=Decimal("-6"),
+            operational_non_tree_pp=Decimal("13"),
+            other_shrubs_pp=Decimal("19"),
+        ),
     )
 
     class FirstDate(date):
         @classmethod
-        def today(cls) -> date:
+        def today(cls) -> Self:
             return cls(2026, 12, 28)
 
     class SecondDate(date):
         @classmethod
-        def today(cls) -> date:
+        def today(cls) -> Self:
             return cls(2026, 12, 29)
 
-    monkeypatch.setattr(pygal.svg, "date", FirstDate)
+    monkeypatch.setattr(svg, "date", FirstDate)
     first = open_land_publication._figure([row])
-    monkeypatch.setattr(pygal.svg, "date", SecondDate)
+    monkeypatch.setattr(svg, "date", SecondDate)
     assert open_land_publication._figure([row]) == first
 
 
