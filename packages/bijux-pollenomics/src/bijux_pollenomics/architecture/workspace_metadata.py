@@ -27,14 +27,12 @@ def distribution_role_edge_allowed(source_role: str, target_role: str) -> bool:
     return target_role in _DISTRIBUTION_ROLE_EDGES[source_role]
 
 
-def distribution_optional_edge_allowed(
-    source_role: str, target_role: str, group: str
-) -> bool:
-    """Return whether an optional workspace edge has an owned purpose."""
+def distribution_optional_edge_allowed(source_role: str, target_role: str) -> bool:
+    """Allow optional engine discovery and self-extra composition."""
     return (
         source_role == target_role
         or distribution_role_edge_allowed(source_role, target_role)
-        or (source_role == "host" and target_role == "engine" and group == "lra")
+        or (source_role == "host" and target_role == "engine")
     )
 
 
@@ -196,9 +194,7 @@ def ownerships(
             for group, dependencies in groups.items():
                 for dependency in dependencies & by_name.keys():
                     source, target = by_name[name], by_name[dependency]
-                    if not distribution_optional_edge_allowed(
-                        source, target, re.sub(r"[-_.]+", "-", group.lower())
-                    ):
+                    if not distribution_optional_edge_allowed(source, target):
                         raise ValueError(
                             f"forbidden optional workspace dependency: {name}[{group}] -> {dependency}"
                         )

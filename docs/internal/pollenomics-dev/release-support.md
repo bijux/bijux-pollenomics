@@ -82,8 +82,9 @@ dependency; its `lra` extra provides optional engine discovery. The engine has n
 required or optional dependency on the host, developer distribution or alias.
 The alias requires the host. The developer distribution requires the host and
 engine. Workspace metadata and the distribution audit check these declared
-directions; optional groups only add the documented discovery route. Dependency
-audits cover the source roots of all four distributions.
+directions; the host may optionally discover the engine through any extra, and
+extras may compose other extras of the same distribution. Dependency audits
+cover the source roots of all four distributions.
 The [distribution account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/architecture/lra-distribution.md)
 records the local wheel installation proof and its platform/version scope.
 The [PyPI release gate](https://github.com/bijux/bijux-pollenomics/blob/main/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/lra_reference/release_gate.py)

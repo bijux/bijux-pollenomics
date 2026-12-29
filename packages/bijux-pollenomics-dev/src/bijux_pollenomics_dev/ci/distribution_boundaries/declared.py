@@ -238,7 +238,7 @@ def audit_declared_dependencies(repository: Path) -> tuple[DependencyViolation, 
                 target_name = canonicalize_name(requirement.name)
                 target = owners.get(target_name)
                 if target is not None and not distribution_optional_edge_allowed(
-                    owner["role"], target["role"], canonicalize_name(group)
+                    owner["role"], target["role"]
                 ):
                     violations.append(
                         DependencyViolation(

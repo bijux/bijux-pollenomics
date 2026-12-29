@@ -440,3 +440,23 @@ def test_unrequested_forbidden_optional_dependency_is_reported(tmp_path: Path) -
         and violation.target_distribution == "bijux-pollenomics-dev"
         for violation in violations
     )
+
+
+def test_optional_self_alias_preserves_host_engine_discovery(
+    tmp_path: Path,
+) -> None:
+    root = _workspace(tmp_path)
+    host = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = host.read_text()
+    marker = "[project.optional-dependencies]\n"
+    assert marker in text
+    host.write_text(
+        text.replace(marker, marker + 'other = ["bijux-pollenomics[lra]"]\n', 1)
+    )
+    violations = distribution_boundaries.audit_declared_dependencies(root)
+    assert not any(
+        violation.kind == "forbidden_optional_dependency"
+        and violation.source_distribution == "bijux-pollenomics"
+        and violation.target_distribution == "bijux-pollenomics"
+        for violation in violations
+    )

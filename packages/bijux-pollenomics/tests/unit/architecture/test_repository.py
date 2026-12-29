@@ -201,6 +201,13 @@ def test_workspace_roles_validate_optional_edges() -> None:
     }
     # The actual host LRA extra is an admitted optional discovery route.
     ownerships(root, projects.__getitem__)
+    host = "bijux-pollenomics"
+    alternate = dict(projects)
+    marker = b"[project.optional-dependencies]\n"
+    alternate[host] = alternate[host].replace(
+        marker, marker + b'other = ["bijux-pollenomics[lra]"]\n', 1
+    )
+    ownerships(root, alternate.__getitem__)
     for name, extra in (
         ("bijux-pollenomics", 'forbidden = ["bijux-pollenomics-dev"]'),
         ("bijux-pollenomics-lra", 'forbidden = ["bijux_pollenomics"]'),
