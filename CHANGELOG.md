@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2410](https://github.com/bijux/bijux-pollenomics/pull/2410) — Trace Swedish source selection losses
+
+- Reconcile Swedish registration, preliminary screening, paired observations and model request populations under [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136).
+- Preserve regional, depositional and unknown denominators and separate ineligible unattempted requests from failed fits.
+- Show the effect of a both-positive endpoint filter on the retained northern pairs.
+
 ### [#2459](https://github.com/bijux/bijux-pollenomics/pull/2459) — Refuse ambiguous SEAD era dates
 
 - Refuse unsupported signed and zero numbered era years before conversion for [#1216](https://github.com/bijux/bijux-pollenomics/issues/1216).
