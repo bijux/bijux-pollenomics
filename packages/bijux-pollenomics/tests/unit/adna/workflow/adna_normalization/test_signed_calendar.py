@@ -2,19 +2,33 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 
 import pytest
 
-from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
+from bijux_pollenomics.adna.domain.models import (
+    AdnaSampleRecord,
+    AdnaSiteEvidenceRecord,
+)
+from bijux_pollenomics.adna.projects.evidence.chronology import (
+    AdnaProjectSampleChronologyRow,
+)
+from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
+    _site_chronology,
+)
+from bijux_pollenomics.adna.projects.registry.samples import AdnaCuratedSampleRow
 from bijux_pollenomics.adna.projects.sample_master.tables.european_cats.chronology import (
     _calendar_union_bp,
     _calendar_union_label,
 )
 from bijux_pollenomics.adna.workflow.normalization.chronology import (
+    _aggregate_locality_chronology,
     normalize_chronology_text,
+    normalize_explicit_bp_window,
 )
+from bijux_pollenomics.adna.workflow.normalization.models import AdnaProjectSummary
 from bijux_pollenomics.adna.workflow.runtime import (
     AdnaSampleQuery,
     sample_matches_query,
@@ -234,3 +248,105 @@ def test_signed_source_bounds_do_not_enter_nonnegative_temporal_queries(
 def test_actual_1950_reference_point_remains_admissible() -> None:
     chronology = normalize_chronology_text("1950 CE", dating_basis="calendar")
     assert admit_bp_interval(chronology.time_start_bp, chronology.time_end_bp).admitted
+
+
+@pytest.mark.parametrize("invalid", [True, False, 1.5, "1", [1], {"age": 1}])
+@pytest.mark.parametrize("position", [0, 1])
+def test_structured_bp_endpoints_refuse_non_integer_values(
+    invalid: object, position: int
+) -> None:
+    endpoints: list[object] = [1, 2]
+    endpoints[position] = invalid
+    with pytest.raises(ValueError, match="integer"):
+        normalize_explicit_bp_window(cast(int, endpoints[0]), cast(int, endpoints[1]))
+
+
+def test_structured_bp_endpoints_keep_signed_values_and_missing_fallback() -> None:
+    for start, end in ((1, 2), (-5, -2), (-2, 2)):
+        chronology = normalize_explicit_bp_window(start, end)
+        assert (chronology.time_start_bp, chronology.time_end_bp) == (start, end)
+    with pytest.raises(ValueError, match="both"):
+        normalize_explicit_bp_window(None, 2)
+    with pytest.raises(ValueError, match="younger-to-older"):
+        normalize_explicit_bp_window(3, 2)
+    missing = _site_chronology(
+        cast(
+            AdnaSiteEvidenceRecord,
+            SimpleNamespace(time_start_bp=None, time_end_bp=2, chronology_text=""),
+        ),
+        dating_basis="bp_window",
+    )
+    assert missing.time_start_bp is None and missing.time_end_bp is None
+
+
+@pytest.mark.parametrize("start,end", [(True, 2), (1, True), (True, None)])
+def test_structured_bp_site_consumer_refuses_bad_endpoints(
+    start: object, end: object
+) -> None:
+    site = cast(
+        AdnaSiteEvidenceRecord,
+        SimpleNamespace(time_start_bp=start, time_end_bp=end, chronology_text=""),
+    )
+    with pytest.raises(ValueError, match="integer"):
+        _site_chronology(site, dating_basis="bp_window")
+
+
+def test_structured_bp_locality_consumer_rejects_boolean_before_minimum() -> None:
+    sample_rows = cast(
+        tuple[AdnaCuratedSampleRow, ...],
+        (SimpleNamespace(stable_sample_id="a"), SimpleNamespace(stable_sample_id="b")),
+    )
+    rows = {
+        "a": SimpleNamespace(time_start_bp=True, time_end_bp=2, chronology_text=""),
+        "b": SimpleNamespace(time_start_bp=0, time_end_bp=3, chronology_text=""),
+    }
+    with pytest.raises(ValueError, match="integer"):
+        _aggregate_locality_chronology(
+            sample_rows=sample_rows,
+            chronology_lookup=cast(dict[str, AdnaProjectSampleChronologyRow], rows),
+            fallback_text="",
+            fallback_start_bp=None,
+            fallback_end_bp=None,
+            dating_basis="bp_window",
+        )
+
+
+@pytest.mark.parametrize("source", ["sample", "chronology"])
+def test_structured_bp_sample_consumer_rejects_before_published_wording(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, source: str
+) -> None:
+    from bijux_pollenomics.adna.workflow.normalization import samples
+
+    row = SimpleNamespace(
+        project_accession="TEST",
+        stable_sample_id="sample",
+        time_start_bp=True if source == "sample" else 1,
+        time_end_bp=None,
+    )
+    chronology = SimpleNamespace(
+        repo_stable_sample_id="sample", time_start_bp=True, time_end_bp=None
+    )
+    monkeypatch.setattr(samples, "resolve_species_definition", lambda _: object())
+    monkeypatch.setattr(samples, "_sample_record_is_admissible", lambda _: True)
+    monkeypatch.setattr(
+        samples, "build_species_curated_sample_rows", lambda *a, **k: (row,)
+    )
+    monkeypatch.setattr(
+        samples,
+        "build_project_sample_chronology_rows",
+        lambda *a, **k: (chronology,) if source == "chronology" else (),
+    )
+
+    def premature_wording(*args: object, **kwargs: object) -> str:
+        raise AssertionError("Invalid endpoints reached source wording")
+
+    monkeypatch.setattr(samples, "published_wording", premature_wording)
+    with pytest.raises(ValueError, match="integer"):
+        samples._build_sample_records(
+            "species",
+            cast(
+                tuple[AdnaProjectSummary, ...],
+                (SimpleNamespace(project_accession="TEST"),),
+            ),
+            output_root=tmp_path,
+        )

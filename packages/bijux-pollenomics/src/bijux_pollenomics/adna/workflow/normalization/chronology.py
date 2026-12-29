@@ -242,6 +242,14 @@ def normalize_chronology_text(
     )
 
 
+def validate_optional_bp_endpoints(start_bp: object, end_bp: object) -> None:
+    """Refuse non-integer structured values without changing missing endpoints."""
+    if any(
+        value is not None and type(value) is not int for value in (start_bp, end_bp)
+    ):
+        raise ValueError("Structured BP endpoints must be integers or missing")
+
+
 def normalize_explicit_bp_window(
     start_bp: int | None,
     end_bp: int | None,
@@ -250,6 +258,7 @@ def normalize_explicit_bp_window(
     dating_basis: str = "bp_window",
 ) -> AdnaChronology:
     """Normalize an explicit structured BP interval while refusing inverted input."""
+    validate_optional_bp_endpoints(start_bp, end_bp)
     if start_bp is None or end_bp is None:
         raise ValueError("Structured BP windows require both start and end values")
     if start_bp > end_bp:
@@ -277,6 +286,8 @@ def _aggregate_locality_chronology(
         for row in sample_rows
         if row.stable_sample_id in chronology_lookup
     ]
+    for row in chronology_rows:
+        validate_optional_bp_endpoints(row.time_start_bp, row.time_end_bp)
     interval_rows = [
         row
         for row in chronology_rows
@@ -327,6 +338,7 @@ def _aggregate_locality_chronology(
                 chronology,
             ),
         )
+    validate_optional_bp_endpoints(fallback_start_bp, fallback_end_bp)
     if fallback_start_bp is not None and fallback_end_bp is not None:
         chronology = normalize_explicit_bp_window(
             fallback_start_bp,
