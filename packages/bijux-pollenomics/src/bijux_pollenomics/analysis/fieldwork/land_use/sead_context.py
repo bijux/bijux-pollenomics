@@ -51,6 +51,11 @@ def sead_excluded_groups(
                 }
             )
             continue
+        if any(
+            properties.get(key) is not None and not isinstance(properties[key], str)
+            for key in ("record_id", "site_uuid")
+        ):
+            raise ValueError("SEAD source identity must be a string or unavailable")
         if not _sead_source_identity(properties):
             excluded.append(
                 {

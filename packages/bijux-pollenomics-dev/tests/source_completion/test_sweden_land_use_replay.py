@@ -187,6 +187,74 @@ def test_schema_versions_refuse_unclassified_or_invalid_sead_accounting() -> Non
         semantic_diff(published, qualified, renderings_equal=True)
 
 
+@pytest.mark.parametrize("version", [None, "sweden-land-use-synthesis.v999", []])
+def test_unknown_synthesis_schema_cannot_admit_unchecked_sead_fields(
+    version: object,
+) -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    changed = deepcopy(published)
+    changed["schema_version"] = version
+    changed["sead_excluded_groups"] = [None]
+    changed["rows"][0]["sead_refused_temporal_group_count_20km"] = -1
+    with pytest.raises(
+        ValueError, match="Unsupported Sweden land-use synthesis schema"
+    ):
+        semantic_diff(published, changed, renderings_equal=True)
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        None,
+        {},
+        {"record_id": None, "site_uuid": None, "status": "admitted", "reason": None},
+        {
+            "record_id": None,
+            "site_uuid": None,
+            "status": "malformed",
+            "reason": "other",
+        },
+    ],
+)
+def test_qualified_schema_refuses_malformed_exclusions(item: object) -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    changed = deepcopy(published)
+    changed["schema_version"] = "sweden-land-use-synthesis.v3"
+    changed["sead_excluded_groups"] = [item]
+    for row in changed["rows"]:
+        row.update(dict.fromkeys(sweden_land_use_replay.SEAD_ACCOUNTING_FIELDS, 0))
+    with pytest.raises(ValueError, match="exclusion inventory is invalid"):
+        semantic_diff(published, changed, renderings_equal=True)
+
+
+@pytest.mark.parametrize(
+    ("status", "reason"),
+    [
+        ("refused", None),
+        ("contextual", None),
+        ("absent", None),
+        ("malformed", "source_properties_unavailable"),
+        ("source_identity_refused", "source_identity_mismatch"),
+    ],
+)
+def test_qualified_schema_accepts_supported_unknown_dispositions(
+    status: str, reason: str | None
+) -> None:
+    published = json.loads(PRODUCT.read_text(encoding="utf-8"))
+    changed = deepcopy(published)
+    changed["schema_version"] = "sweden-land-use-synthesis.v3"
+    changed["sead_excluded_groups"] = [
+        {"record_id": None, "site_uuid": None, "status": status, "reason": reason}
+    ]
+    for row in changed["rows"]:
+        row.update(dict.fromkeys(sweden_land_use_replay.SEAD_ACCOUNTING_FIELDS, 0))
+    changes = semantic_diff(published, changed, renderings_equal=True)
+    assert any(
+        "sead_excluded_groups" in _change_path(row)
+        for row in changes["admission_or_exclusion"]
+    )
+
+
 def test_real_current_synthesis_can_be_read_against_historical_v66() -> None:
     source = json.loads(
         (

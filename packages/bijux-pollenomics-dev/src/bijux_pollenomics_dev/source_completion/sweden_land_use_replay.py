@@ -170,9 +170,43 @@ def semantic_diff(
     changes: dict[str, list[dict[str, object]]] = {key: [] for key in CATEGORIES}
     for product in (baseline, candidate):
         version = product.get("schema_version")
+        if not isinstance(version, str) or version not in {
+            "sweden-land-use-synthesis.v2",
+            "sweden-land-use-synthesis.v3",
+        }:
+            raise ValueError("Unsupported Sweden land-use synthesis schema")
         if version == "sweden-land-use-synthesis.v3":
-            if not isinstance(product.get("sead_excluded_groups"), list):
+            exclusions = product.get("sead_excluded_groups")
+            if not isinstance(exclusions, list):
                 raise ValueError("Qualified SEAD exclusion inventory is missing")
+            for item in exclusions:
+                if (
+                    not isinstance(item, dict)
+                    or set(item) != {"record_id", "site_uuid", "status", "reason"}
+                    or not isinstance(item["status"], str)
+                    or item["status"]
+                    not in {
+                        "refused",
+                        "contextual",
+                        "absent",
+                        "malformed",
+                        "source_identity_refused",
+                    }
+                    or any(
+                        item[key] is not None and not isinstance(item[key], str)
+                        for key in ("record_id", "site_uuid", "reason")
+                    )
+                    or item["reason"] == ""
+                    or (
+                        item["status"] == "malformed"
+                        and item["reason"] != "source_properties_unavailable"
+                    )
+                    or (
+                        item["status"] == "source_identity_refused"
+                        and item["reason"] != "source_identity_mismatch"
+                    )
+                ):
+                    raise ValueError("Qualified SEAD exclusion inventory is invalid")
             for row in product["rows"]:
                 if any(
                     type(row.get(field)) is not int or row[field] < 0
