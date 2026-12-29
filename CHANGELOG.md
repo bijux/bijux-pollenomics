@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2448](https://github.com/bijux/bijux-pollenomics/pull/2448) — Expose saved LRA report verification in the CLI
+
+- Expose optional typed regional-parameter and native-source verification for [#2388](https://github.com/bijux/bijux-pollenomics/issues/2388).
+- Preserve exploratory defaults and test report refusal for invalid witnesses, source inputs and digests.
+
 ### [#2446](https://github.com/bijux/bijux-pollenomics/pull/2446) — Normalize signed zero uncertainty in REVEALS
 
 - Treat both representations of zero PPE standard deviation consistently in REVEALS for [#1537](https://github.com/bijux/bijux-pollenomics/issues/1537).
