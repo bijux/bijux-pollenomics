@@ -1,6 +1,7 @@
 """Check a reopened Bökesjön panel under the existing governed formal build."""
 
 from hashlib import sha256
+from fractions import Fraction
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import subprocess
 from typing import Any
 
 from bijux_pollenomics.analysis.lra.outputs import reading, three_taxon_normalization
+from bijux_pollenomics.core.filesystem import read_regular_file
 
 from ...source_completion.pollen_reconstruction.bokesjon_pilot import (
     ancient_three_taxon,
@@ -19,7 +21,7 @@ from . import gate
 
 THEOREM = "Pollenomics.SourcePanel.checked_composition"
 STATEMENT = "Tests/Methods/REVEALS/SourcePanelStatement.lean"
-STATEMENT_SHA256 = "20bfd4c7559dff8e75d2e53e59b6ccb734827a771350d967d8b6625baddf7af1"
+STATEMENT_SHA256 = "df66bc58301c1063d00211b9208ee249fcb46870d04a34165e95e272266587c2"
 CHECKER = ".lake/build/bin/three-taxon-normalization-checker"
 BUILD_RECEIPT = ".formal-gate-build.json"
 AUDIT_RECEIPT = ".formal-gate-audits.json"
@@ -98,6 +100,42 @@ def _statement(build: Path) -> str:
     return observed.decode()
 
 
+def _labeled_result(product: Path, projection: dict[str, Any]) -> bytes:
+    """Bind the producer's source notice and displayed panel to the reopened product."""
+    raw = read_regular_file(product.parent / "result.json", max_bytes=4 * 1024 * 1024)
+    result = json.loads(raw)
+    panel = result["ancient_three_taxon_panel"]
+    witness = projection["witness"]
+    normalization = witness["normalization"]
+    expected_shares = [
+        Fraction(
+            normalization[f"share_{index}"]["num"],
+            normalization[f"share_{index}"]["den"],
+        )
+        for index in range(3)
+    ]
+    if (
+        result["source_terms"] != sample_weighting.PUBLIC_SOURCE_TERMS
+        or result["source_sha256"] != projection["source"]["sha256"]
+        or panel["manifest_sha256"] != projection["product"]["manifest_sha256"]
+        or panel["taxa"] != ["Betula", "Fraxinus", "Ulmus"]
+        or panel["sample_ids"] != [row["sample"] for row in witness["counts"]]
+        or panel["counts"]
+        != [normalization[key]["count"] for key in ("left", "middle", "right")]
+        or panel["panel_nisp"] != sum(panel["counts"])
+        or panel["full_pollen_nisp"] != witness["observed"]
+        or panel["outside_panel_nisp"] != witness["observed"] - panel["panel_nisp"]
+        or panel["host_percent"]
+        != [float(value) for value in projection["product"]["reported_decimals"]]
+        or [Fraction(value) for value in panel["exact_percent"]] != expected_shares
+        or Fraction(panel["betula_percent_within_betula_ulmus"])
+        != 100 * expected_shares[0] / (expected_shares[0] + expected_shares[2])
+        or panel["scope"] != ancient_three_taxon.PANEL_SCOPE
+    ):
+        raise ValueError("Bokesjon labeled result or declared source terms differ")
+    return raw
+
+
 def _consume(
     repository: Path,
     build: Path,
@@ -116,6 +154,7 @@ def _consume(
     projection = panel_witness.reopen_panel(
         repository, product, product_sha256, checker=checker
     )
+    labeled = _labeled_result(product, projection)
     request = encode({"source_panel": projection["witness"]})
     certificate = {
         "schema_version": "bokesjon-governed-source-panel.v1",
@@ -126,6 +165,8 @@ def _consume(
         "statement": proposition,
         "statement_sha256": STATEMENT_SHA256,
         "projection": projection,
+        "declared_source_terms": sample_weighting.PUBLIC_SOURCE_TERMS,
+        "labeled_result_sha256": sha256(labeled).hexdigest(),
         "checker_request_sha256": sha256(request).hexdigest(),
         "checker_output": "source-panel-accepted",
         "scope": SCOPE,
@@ -149,6 +190,8 @@ def _consume(
         )
     if panel_witness.reopen_panel(repository, product, product_sha256) != projection:
         raise ValueError("Bokesjon source panel changed during checking")
+    if _labeled_result(product, projection) != labeled:
+        raise ValueError("Bokesjon labeled result changed during checking")
     return certificate
 
 
@@ -177,6 +220,7 @@ def verify(
         or receipt.get("theorem") != THEOREM
         or receipt.get("scope") != SCOPE
         or receipt.get("execution") != "consumed"
+        or receipt.get("declared_source_terms") != sample_weighting.PUBLIC_SOURCE_TERMS
         or receipt.get("scientific_acceptance") != "not_evaluated"
     ):
         raise ValueError(

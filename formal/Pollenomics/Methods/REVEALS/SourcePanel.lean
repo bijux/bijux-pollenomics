@@ -10,6 +10,12 @@ structure AgeOwner where
   selected : Bool
   deriving Lean.FromJson
 
+structure Observation where
+  ordinal : Nat
+  taxon : Nat
+  pollen : Option Nat
+  deriving Lean.FromJson
+
 structure CountOwner where
   sample : Nat
   unit : Nat
@@ -17,6 +23,9 @@ structure CountOwner where
   second : Nat
   third : Nat
   observed : Nat
+  observationRows : Nat
+  pollenRows : Nat
+  records : List Observation
   deriving Lean.FromJson
 
 structure Window where
@@ -37,6 +46,9 @@ structure Request where
   ages : List AgeOwner
   counts : List CountOwner
   observed : Nat
+  observationRows : Nat
+  pollenRows : Nat
+  panelRows : Nat
   normalization : ThreeTaxonRequest
   reported : List ExactShare
   deriving Lean.FromJson
@@ -90,8 +102,24 @@ def ageCheck (window : Window) (row : AgeOwner) : Bool :=
   decide (0 < row.sample ∧ 0 < row.unit ∧
     ShiftStable window row.decimal row.selected ∧ ShiftStable window row.binary64 row.selected)
 
+def panelValues (records : List Observation) (taxon : Nat) : List Nat :=
+  (records.filter (·.taxon == taxon)).filterMap (·.pollen)
+
+def OwnerObservations (row : CountOwner) : Prop :=
+  (row.records.map (·.ordinal)) = List.range row.observationRows ∧
+  row.pollenRows = (row.records.filterMap (·.pollen)).length ∧
+  row.observed = (row.records.filterMap (·.pollen)).sum ∧
+  panelValues row.records 29 = [row.first] ∧
+  panelValues row.records 369 = [row.second] ∧
+  panelValues row.records 310 = [row.third] ∧
+  row.first + row.second + row.third ≤ row.observed
+
+instance (row : CountOwner) : Decidable (OwnerObservations row) := by
+  unfold OwnerObservations
+  infer_instance
+
 def countCheck (row : CountOwner) : Bool :=
-  decide (row.first + row.second + row.third ≤ row.observed)
+  decide (OwnerObservations row)
 
 def ReportedWithin (reported exact : ExactShare) : Prop :=
   0 < reported.den ∧ 0 < exact.den ∧
@@ -125,6 +153,11 @@ def Cardinality (r : Request) : Prop :=
   (r.ages.map (·.sample)).eraseDups.length = r.ages.length ∧
   ageKeys r.ages = countKeys r.counts ∧
   r.observed = (r.counts.map (·.observed)).sum ∧
+  r.observationRows = (r.counts.map (·.observationRows)).sum ∧
+  r.pollenRows = (r.counts.map (·.pollenRows)).sum ∧
+  r.panelRows = (r.counts.map fun row =>
+    ((panelValues row.records 29).length + (panelValues row.records 369).length +
+      (panelValues row.records 310).length)).sum ∧
   r.normalization.left.count = (r.counts.map (·.first)).sum ∧
   r.normalization.middle.count = (r.counts.map (·.second)).sum ∧
   r.normalization.right.count = (r.counts.map (·.third)).sum
@@ -135,7 +168,9 @@ instance (r : Request) : Decidable (Cardinality r) := by
 
 def DeclaredScope (r : Request) : Prop :=
   r.site = 28872 ∧ r.collection = 39241 ∧ r.dataset = 54001 ∧ r.chronology = 38422 ∧
-  r.taxa = [29, 369, 310] ∧ 0 < r.window.scale ∧
+  r.taxa = [29, 369, 310] ∧
+  r.observationRows = 91 ∧ r.pollenRows = 67 ∧ r.panelRows = 9 ∧
+  0 < r.window.scale ∧
   r.window.lower = 2700 * (r.window.scale : Int) ∧
   r.window.upper = 3200 * (r.window.scale : Int) ∧
   r.window.shiftLower ≤ 0 ∧ 0 < r.window.shiftUpper
@@ -151,7 +186,7 @@ def check (r : Request) : Bool :=
 /-- Acceptance conserves the represented owner roster, pooled observations and panel values. -/
 theorem checked_composition (r : Request) (accepted : check r = true) :
     DeclaredScope r ∧ Cardinality r ∧ ThreeTaxonRelation r.normalization ∧ ReportedPanel r ∧
-    (∀ row ∈ r.counts, row.first + row.second + row.third ≤ row.observed) ∧
+    (∀ row ∈ r.counts, OwnerObservations row) ∧
     (∀ row ∈ r.ages, ∀ numerator denominator : Int,
       0 < denominator →
       r.window.shiftLower * denominator ≤ numerator ∧

@@ -20,6 +20,11 @@ from .taxa.native import audit_native_window
 TAXA = ("Betula", "Fraxinus", "Ulmus")
 TAXON_IDS = (29, 369, 310)
 OWNERS = (552419, 552422, 552421)
+PANEL_SCOPE = (
+    "Conditional point-age three-taxon panel at a declared static basin; not full "
+    "vegetation, historical contributor membership, age uncertainty or independent "
+    "validation."
+)
 
 
 def native_panel(repository: Path) -> list[list[int]]:
@@ -221,5 +226,5 @@ def compute(
             100 * weights[0] / (weights[0] + weights[2])
         ),
         "manifest_sha256": product.manifest_sha256,
-        "scope": "Conditional point-age three-taxon panel at a declared static basin; not full vegetation, historical contributor membership, age uncertainty or independent validation.",
+        "scope": PANEL_SCOPE,
     }

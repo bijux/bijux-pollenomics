@@ -16,11 +16,12 @@ from bijux_pollenomics.analysis.lra.outputs.three_taxon_normalization import (
 )
 
 from . import ancient_three_taxon, sample_contributions, sample_weighting
+from .taxa.native import literal_pollen_positions
 
 
 def _source_ages(
     raw: bytes, *, dataset: int, unit: int, chronology: int
-) -> list[tuple[int, int, Fraction, Fraction]]:
+) -> tuple[list[tuple[int, int, Fraction, Fraction]], dict[int, list[dict[str, Any]]]]:
     decoded = json.loads(raw, parse_float=Decimal)
     sites = [
         row["site"]
@@ -36,6 +37,7 @@ def _source_ages(
     ):
         raise ValueError("Bokesjon collection or dataset differs")
     result = []
+    native_datums: dict[int, list[dict[str, Any]]] = {}
     for row in collection["dataset"]["samples"]:
         matches = [age for age in row["ages"] if age.get("chronologyid") == chronology]
         owner = row["sampleid"]
@@ -59,9 +61,10 @@ def _source_ages(
             raise ValueError("Bokesjon requires uncensored reported point ages")
         represented = Fraction(point if type(point) is int else float(point))
         result.append((owner, analysis_unit, Fraction(point), represented))
+        native_datums[owner] = row["datum"]
     if len(result) != 52 or len({owner for owner, _, _, _ in result}) != 52:
         raise ValueError("Incomplete Bokesjon required age roster")
-    return result
+    return result, native_datums
 
 
 def _shift_interval(
@@ -135,6 +138,40 @@ def _approved_request(
     ).sha256
 
 
+def _owner_counts(
+    row: dict[str, Any],
+    sample: dict[str, Any],
+    panel: list[int],
+    datums: list[dict[str, Any]],
+) -> dict[str, Any]:
+    indexed, admitted = literal_pollen_positions(datums)
+    if indexed != admitted:
+        raise ValueError("Bokesjon source roster contains unqualified pollen records")
+    if any(
+        type(item.get("taxonid")) is not int or item["taxonid"] < 0 for item in datums
+    ):
+        raise ValueError("Bokesjon observation taxon identity differs")
+    records = [
+        {
+            "ordinal": ordinal,
+            "taxon": item["taxonid"],
+            "pollen": item["value"] if ordinal in admitted else None,
+        }
+        for ordinal, item in enumerate(datums)
+    ]
+    return {
+        "sample": row["sample"],
+        "unit": row["unit"],
+        "first": panel[0],
+        "second": panel[1],
+        "third": panel[2],
+        "observed": sample["pollen_N"],
+        "observationRows": len(records),
+        "pollenRows": len(admitted),
+        "records": records,
+    }
+
+
 def reopen_panel(
     repository: Path,
     product: Path,
@@ -164,14 +201,16 @@ def reopen_panel(
     if sha256(request_raw).hexdigest() != manifest["files"]["request.json"]:
         raise ValueError("Bokesjon product request changed after readback")
     request = json.loads(request_raw)
-    projected = derive_three_taxon_witness(product, request, repository)
+    projected = derive_three_taxon_witness(
+        product, request, repository, expected_member_hashes=manifest["files"]
+    )
 
     filename, size, digest, dataset, unit, chronology = sample_contributions.SOURCES[
         "BOKE"
     ]
     source = repository / "data/neotoma/raw/neotoma_pollen_dataset_downloads" / filename
     raw = sample_contributions._pinned_bytes(source, size, digest)
-    ages = _source_ages(raw, dataset=dataset, unit=unit, chronology=chronology)
+    ages, datums = _source_ages(raw, dataset=dataset, unit=unit, chronology=chronology)
     rows, window, intervals = _owned_ages(ages)
     selected = [row for row in rows if row["selected"]]
     if [row["sample"] for row in selected] != [
@@ -179,16 +218,15 @@ def reopen_panel(
     ]:
         raise ValueError("Bokesjon age selection and selected counts differ")
     counts = [
-        {
-            "sample": row["sample"],
-            "unit": row["unit"],
-            "first": observed[0],
-            "second": observed[1],
-            "third": observed[2],
-            "observed": sample["pollen_N"],
-        }
+        _owner_counts(row, sample, observed, datums[row["sample"]])
         for row, sample, observed in zip(selected, samples, native, strict=True)
     ]
+    panel_records = sum(
+        record["pollen"] is not None
+        and record["taxon"] in ancient_three_taxon.TAXON_IDS
+        for row in counts
+        for record in row["records"]
+    )
     decimals = list(map(Fraction, projected["reported_decimals"]))
     witness = {
         "site": 28872,
@@ -200,6 +238,9 @@ def reopen_panel(
         "ages": rows,
         "counts": counts,
         "observed": sum(row["observed"] for row in counts),
+        "observationRows": sum(row["observationRows"] for row in counts),
+        "pollenRows": sum(row["pollenRows"] for row in counts),
+        "panelRows": panel_records,
         "normalization": projected["checker_request"],
         "reported": [
             {"num": share.numerator, "den": share.denominator} for share in decimals

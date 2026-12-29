@@ -5,6 +5,8 @@ set_option pp.all true in
 
 #print Pollenomics.SourcePanel.DeclaredScope
 #print Pollenomics.SourcePanel.Cardinality
+#print Pollenomics.SourcePanel.OwnerObservations
+#print Pollenomics.SourcePanel.panelValues
 #print Pollenomics.SourcePanel.ageKeys
 #print Pollenomics.SourcePanel.countKeys
 #print Pollenomics.SourcePanel.ReportedPanel
