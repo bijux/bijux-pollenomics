@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import ReportRebuildError
+from bijux_pollenomics_dev.source_completion.swedish_site_identity import sheet_rows
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction import (
     biskopstorp_correspondence as review,
 )
@@ -117,10 +118,8 @@ def test_changed_owner_or_tie_is_refused_even_with_revised_pin(
 def test_workbook_identity_and_collector_are_required(
     monkeypatch: pytest.MonkeyPatch, kind: str
 ) -> None:
-    original = review.sheet_rows
-
     def altered(archive: ZipFile, member: str) -> list[tuple[int, dict[str, str]]]:
-        rows = original(archive, member)
+        rows = sheet_rows(archive, member)
         if kind == "duplicate":
             rows.append(next(row for row in rows if row[0] == 1044))
         else:
