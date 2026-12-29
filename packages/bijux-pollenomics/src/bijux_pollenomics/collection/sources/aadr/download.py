@@ -62,21 +62,23 @@ def download_aadr_anno_files(
         capture_access_evidence=access_evidence,
     )
     for anno_file in resolution.anno_files:
-        if type(anno_file.filesize) is not int or anno_file.filesize < 0:
-            raise ValueError("AADR filesize must be a nonnegative integer")
-        if anno_file.filesize > AADR_ANNO_MAX_BYTES:
+        if anno_file.filesize is not None and (
+            type(anno_file.filesize) is not int or anno_file.filesize < 0
+        ):
+            raise ValueError("AADR filesize must be a nonnegative integer or unknown")
+        if anno_file.filesize is not None and anno_file.filesize > AADR_ANNO_MAX_BYTES:
             raise ValueError(
                 f"AADR anno operational byte ceiling exceeded for {anno_file.filename}: "
                 f"{anno_file.filesize} > {AADR_ANNO_MAX_BYTES}"
             )
-        if size_evidence and (
+    for anno_file in resolution.anno_files:
+        if (
             not isinstance(anno_file.md5, str)
             or re.fullmatch(r"[0-9a-fA-F]{32}", anno_file.md5) is None
-            or anno_file.selected_entry_json is None
         ):
-            raise ValueError(
-                "AADR size evidence requires selected metadata and valid MD5"
-            )
+            raise ValueError("AADR download requires a valid source MD5")
+        if size_evidence and anno_file.selected_entry_json is None:
+            raise ValueError("AADR size evidence requires selected metadata")
     downloaded_files = [
         version_dir / file.dataset_name / file.filename
         for file in resolution.anno_files
@@ -108,7 +110,11 @@ def download_aadr_anno_files(
                 AADR_DOWNLOAD_URL_TEMPLATE.format(file_id=anno_file.file_id),
                 headers=REQUEST_HEADERS,
                 insecure=False,
-                max_bytes=anno_file.filesize or BINARY_MAX_BYTES,
+                max_bytes=(
+                    max(1, anno_file.filesize)
+                    if anno_file.filesize is not None
+                    else BINARY_MAX_BYTES
+                ),
             )
             validate_downloaded_anno_payload(anno_file, payload)
             if size_evidence:
@@ -124,7 +130,11 @@ def download_aadr_anno_files(
                 if state == "declared" and len(payload) != entry["filesize"]:
                     raise ValueError("Downloaded AADR source-declared size differs")
                 sizes.append({"source_status": state, "observed_bytes": len(payload)})
-            if len(payload) > (anno_file.filesize or BINARY_MAX_BYTES):
+            if len(payload) > (
+                anno_file.filesize
+                if anno_file.filesize is not None
+                else BINARY_MAX_BYTES
+            ):
                 raise ValueError(
                     "Downloaded AADR payload exceeds its operational bound"
                 )
@@ -152,7 +162,11 @@ def download_aadr_anno_files(
             for index, anno_file in enumerate(resolution.anno_files):
                 raw = tree.read(
                     root / anno_file.dataset_name / anno_file.filename,
-                    max_bytes=anno_file.filesize or BINARY_MAX_BYTES,
+                    max_bytes=(
+                        anno_file.filesize
+                        if anno_file.filesize is not None
+                        else BINARY_MAX_BYTES
+                    ),
                 )
                 validate_downloaded_anno_payload(anno_file, raw)
                 if size_evidence:
@@ -192,16 +206,20 @@ def download_aadr_anno_files(
 
 def validate_downloaded_anno_payload(anno_file: AadrAnnoFile, payload: bytes) -> None:
     """Verify one downloaded AADR payload against the release metadata."""
-    if anno_file.filesize and len(payload) != anno_file.filesize:
+    if anno_file.filesize is not None and len(payload) != anno_file.filesize:
         raise ValueError(
             f"Downloaded AADR file size mismatch for {anno_file.filename}: expected {anno_file.filesize}, got {len(payload)}"
         )
-    if anno_file.md5:
-        digest = hashlib.md5(payload, usedforsecurity=False).hexdigest()
-        if digest != anno_file.md5.casefold():
-            raise ValueError(
-                f"Downloaded AADR checksum mismatch for {anno_file.filename}: expected {anno_file.md5}, got {digest}"
-            )
+    if (
+        not isinstance(anno_file.md5, str)
+        or re.fullmatch(r"[0-9a-fA-F]{32}", anno_file.md5) is None
+    ):
+        raise ValueError("AADR download requires a valid source MD5")
+    digest = hashlib.md5(payload, usedforsecurity=False).hexdigest()
+    if digest != anno_file.md5.casefold():
+        raise ValueError(
+            f"Downloaded AADR checksum mismatch for {anno_file.filename}: expected {anno_file.md5}, got {digest}"
+        )
 
 
 def write_release_manifest(

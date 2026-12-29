@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2435](https://github.com/bijux/bijux-pollenomics/pull/2435) — Preserve unknown AADR release metadata
+
+- Distinguish missing size and checksum fields from declared zero sizes and verify downloaded and staged bytes against the available source metadata.
+- Retain the historical interpretation of access evidence and require a valid source checksum for new downloads ([#2327](https://github.com/bijux/bijux-pollenomics/issues/2327)).
+
 ### [#2434](https://github.com/bijux/bijux-pollenomics/pull/2434) — Bind Bökesjön panels to governed proofs
 
 - Bind the Bökesjön three-taxon panel to a selected audited formal build and its reopened source and result ([#1047](https://github.com/bijux/bijux-pollenomics/issues/1047)).

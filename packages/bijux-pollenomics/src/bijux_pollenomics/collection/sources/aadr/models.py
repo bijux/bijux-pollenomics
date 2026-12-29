@@ -13,8 +13,8 @@ class AadrAnnoFile:
     filename: str
     file_id: int
     dataset_name: str
-    md5: str
-    filesize: int
+    md5: str | None
+    filesize: int | None
     selected_entry_json: str | None = None
 
 

@@ -76,7 +76,7 @@ def test_unknown_size_evidence_reaches_both_consumers(tmp_path: Path) -> None:
     manifest = json.loads(result.manifest_path.read_text())
     assert manifest["size_evidence_schema"] == "aadr-selected-file-size-v1"
     first, second = manifest["anno_files"]
-    assert first["filesize"] == second["filesize"] == 0
+    assert first["filesize"] is second["filesize"] is None
     assert first["size_evidence"] == {
         "source_status": "absent",
         "observed_bytes": len(value),
@@ -132,6 +132,62 @@ def test_unknown_size_evidence_reaches_both_consumers(tmp_path: Path) -> None:
         validate_release_manifest_identity(manifest, result.version_dir)
     with pytest.raises(ValueError, match="md5"):
         load_aadr_release_inputs(data, "v66")
+
+
+def test_legacy_unknown_size_retains_its_source_status(tmp_path: Path) -> None:
+    value = (
+        HEADER
+        + "\n"
+        + "\t".join(
+            (
+                "sample",
+                "Sweden",
+                "Direct",
+                "100",
+                "10",
+                "110-90 BP",
+                "59",
+                "18",
+                "source",
+            )
+        )
+        + "\n"
+    ).encode()
+    source: Any = metadata((value, value))
+    del source["data"][0]["files"][0]["dataFile"]["filesize"]
+    source["data"][0]["files"][1]["dataFile"]["filesize"] = None
+    data = tmp_path / "data"
+    result = _publish(
+        data / "aadr", source, (value, value), access_evidence=True, size_evidence=True
+    )
+    manifest = json.loads(result.manifest_path.read_text())
+    manifest["access_evidence_schema"] = "aadr-selected-file-access-v1"
+    for row in manifest["anno_files"]:
+        row["filesize"] = 0
+    result.manifest_path.write_text(json.dumps(manifest))
+
+    validate_release_manifest_identity(manifest, result.version_dir)
+    assert [
+        row["size_evidence"]["source_status"] for row in manifest["anno_files"]
+    ] == ["absent", "null"]
+    assert all(
+        table.source.source_byte_count == len(value)
+        for table in load_aadr_release_inputs(data, "v66").source_tables
+    )
+    before = snapshot(data / "aadr")
+    calls: list[str] = []
+    with pytest.raises(ValueError, match="migration|schema"):
+        download_aadr_anno_files(
+            data / "aadr",
+            "v66",
+            fetch_binary_fn=_record_fetch(calls),
+            fetch_release_history_metadata_fn=lambda: source,
+            write_json_fn=_write_json,
+            access_evidence=True,
+            size_evidence=True,
+        )
+    assert not calls
+    assert snapshot(data / "aadr") == before
 
 
 def test_new_size_evidence_refuses_migration_before_fetch(tmp_path: Path) -> None:
