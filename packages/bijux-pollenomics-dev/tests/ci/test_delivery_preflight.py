@@ -217,6 +217,45 @@ def test_real_scoped_gate_accepts_the_owned_scientific_profile(tmp_path: Path) -
     delivery_preflight.lint_changed(tmp_path, {"bijux-pollenomics-dev"}, [relative])
 
 
+def test_scoped_gate_uses_candidate_profile_not_primary(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """A different primary profile must not decide candidate spelling checks."""
+    import shutil
+    import subprocess
+
+    root = Path(__file__).resolve().parents[4]
+    primary, candidate = tmp_path / "primary", tmp_path / "candidate"
+    candidate_configs = candidate / "configs"
+    candidate_configs.mkdir(parents=True)
+    for name in ("ruff.toml", "mypy.ini"):
+        shutil.copyfile(root / "configs" / name, candidate_configs / name)
+    profile_path = Path("packages/bijux-pollenomics-dev/pyproject.toml")
+    profile = (root / profile_path).read_text()
+    without_tral = profile.replace(',tral"', '"')
+    assert without_tral != profile
+    for repository in (primary, candidate):
+        path = repository / profile_path
+        path.parent.mkdir(parents=True)
+    (primary / profile_path).write_text(without_tral)
+    (candidate / profile_path).write_text(profile)
+    relative = "packages/bijux-pollenomics-dev/src/example.py"
+    source = candidate / relative
+    source.parent.mkdir(parents=True)
+    source.write_text('"""Example."""\n\n# TRAL\n')
+
+    delivery_preflight.lint_changed(candidate, {"bijux-pollenomics-dev"}, [relative])
+
+    (primary / profile_path).write_text(profile)
+    (candidate / profile_path).write_text(without_tral)
+    with pytest.raises(subprocess.CalledProcessError) as error:
+        delivery_preflight.lint_changed(
+            candidate, {"bijux-pollenomics-dev"}, [relative]
+        )
+    assert error.value.returncode == 65
+    assert "TRAL" in capfd.readouterr().out
+
+
 def test_real_overlay_rejects_bad_ownership_digest_and_invalid_inventory(
     tmp_path: Path, capfd: pytest.CaptureFixture[str]
 ) -> None:
