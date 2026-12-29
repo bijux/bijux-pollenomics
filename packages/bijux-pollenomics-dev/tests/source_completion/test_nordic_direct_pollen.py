@@ -92,6 +92,10 @@ def test_small_footprint_centroid_is_translation_stable(
     [
         {"type": "Polygon", "coordinates": []},
         {"type": "MultiPolygon", "coordinates": []},
+        {
+            "type": "MultiPolygon",
+            "coordinates": [[[[0, 0], [1, 0], [0, 1]]], []],
+        },
         {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [0, 1]], []]},
     ],
 )

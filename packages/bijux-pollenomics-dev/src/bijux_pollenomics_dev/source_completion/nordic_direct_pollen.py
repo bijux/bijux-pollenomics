@@ -335,6 +335,8 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
         weighted_longitude = 0.0
         weighted_latitude = 0.0
         for polygon in polygons:
+            if not polygon:
+                raise ValueError("Neotoma site polygon has no positive exterior area")
             for ring_index, ring in enumerate(polygon):
                 if not ring:
                     raise ValueError("Neotoma site polygon has zero area")
