@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2455](https://github.com/bijux/bijux-pollenomics/pull/2455) — Preserve positive reconstruction support
+
+- Refuse lost positive support in regional response and local deposition for [#1191](https://github.com/bijux/bijux-pollenomics/issues/1191).
+- Validate original cover values before narrowing and preserve supported numeric conversions.
+
 ### [#2454](https://github.com/bijux/bijux-pollenomics/pull/2454) — Detach mutable LRA seed entropy
 
 - Refuse nested entropy and detach supported scalar-like seeds for [#1189](https://github.com/bijux/bijux-pollenomics/issues/1189).
