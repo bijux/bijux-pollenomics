@@ -10,6 +10,7 @@ import zipfile
 
 import pytest
 
+from bijux_pollenomics.core.repository import find_repository_root
 from bijux_pollenomics.reporting.lra_products.api import (
     LRAPresentation,
     LRAPresentationRefusal,
@@ -468,6 +469,16 @@ def test_point_age_reveals_preserves_point_and_reported_bounds_without_map(
     sample["age_points_bp"] = [5500]
     sample["age_bounds_status"] = bounds_status
     if bounds_status == "reported":
+        request["data_kind"] = "source_observations"
+        sample["native_source"] = {
+            "provider": "neotoma",
+            "dataset_id": 1,
+            "collection_unit_id": 2,
+            "chronology_id": 3,
+            "sample_ids": [4],
+            "taxon_ids": [5, 6],
+            "full_pollen_nisp": 100,
+        }
         sample["reported_age_bounds_bp"] = [[5450, 5550]]
     rebind(product, request)
     result = _render(tmp_path, product, geometry_fixture(product, request))
@@ -486,6 +497,55 @@ def test_point_age_reveals_preserves_point_and_reported_bounds_without_map(
         csv_rows = list(csv.DictReader(stream))
     assert all(json.loads(row["age_points_bp"]) == [5500] for row in csv_rows)
     assert all(row["age_bounds_status"] == bounds_status for row in csv_rows)
+
+
+@pytest.mark.parametrize("case", ["disjoint", "synthetic_bounds"])
+def test_point_age_report_refuses_inconsistent_reported_bounds(
+    tmp_path: Path, case: str
+) -> None:
+    product, request = product_fixture(tmp_path, operation="reveals")
+    request["schema_version"] = "lra-point-reveals-request.v1"
+    sample = request["regional"]["samples"][0]
+    sample.pop("age_support_bp")
+    sample["age_points_bp"] = [5500]
+    sample["age_bounds_status"] = "reported"
+    sample["reported_age_bounds_bp"] = [[5450, 5550]]
+    if case == "disjoint":
+        request["data_kind"] = "source_observations"
+        sample["native_source"] = {
+            "provider": "neotoma",
+            "dataset_id": 1,
+            "collection_unit_id": 2,
+            "chronology_id": 3,
+            "sample_ids": [4],
+            "taxon_ids": [5, 6],
+            "full_pollen_nisp": 100,
+        }
+        sample["reported_age_bounds_bp"] = [[1, 2]]
+    rebind(product, request)
+    with pytest.raises(LRAPresentationRefusal):
+        _render(tmp_path, product, geometry_fixture(product, request))
+    assert not (tmp_path / "report").exists()
+
+
+def test_retained_krageholm_report_preserves_reported_point_bounds(
+    tmp_path: Path,
+) -> None:
+    product = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/krageholm-regional-source-support"
+        / "geometry-sensitivity/declared-radius"
+    )
+    request = json.loads((product / "request.json").read_bytes())
+    report = _render(tmp_path, product, geometry_fixture(product, request))
+    rows = json.loads((report.directory / "model-estimates.json").read_bytes())
+    assert rows
+    sample = request["regional"]["samples"][0]
+    assert all(row["age_points_bp"] == sample["age_points_bp"] for row in rows)
+    assert all(
+        row["reported_age_bounds_bp"] == sample["reported_age_bounds_bp"]
+        for row in rows
+    )
 
 
 def test_retained_point_reveals_product_projects_without_source_geography(

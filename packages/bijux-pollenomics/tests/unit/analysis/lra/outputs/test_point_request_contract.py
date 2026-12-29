@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
+from bijux_pollenomics.analysis.lra.inputs.point_age_source import validate_point_source
 from bijux_pollenomics.analysis.lra.outputs.contracts import request_metadata
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
 from bijux_pollenomics.core.repository import find_repository_root
@@ -55,7 +56,16 @@ def _reseal(product: Path, request: dict[str, Any]) -> str:
 
 @pytest.mark.parametrize(
     "case",
-    ["upper", "sample_axis", "taxon_axis", "bounds", "denominator", "missing_native"],
+    [
+        "upper",
+        "sample_axis",
+        "taxon_axis",
+        "bounds",
+        "disjoint",
+        "synthetic_bounds",
+        "denominator",
+        "missing_native",
+    ],
 )
 def test_resealed_native_point_disagreements_are_refused(
     tmp_path: Path, case: str
@@ -78,6 +88,14 @@ def test_resealed_native_point_disagreements_are_refused(
     elif case == "bounds":
         sample["age_bounds_status"] = "reported"
         sample["reported_age_bounds_bp"] = [[2, 1], [2, 3]]
+    elif case == "disjoint":
+        sample["age_bounds_status"] = "reported"
+        sample["reported_age_bounds_bp"] = [[5000, 6000], [5000, 6000]]
+    elif case == "synthetic_bounds":
+        request["data_kind"] = "synthetic"
+        del sample["native_source"]
+        sample["age_bounds_status"] = "reported"
+        sample["reported_age_bounds_bp"] = [[0, 100], [0, 100]]
     elif case == "missing_native":
         del sample["native_source"]
     else:
@@ -85,6 +103,50 @@ def test_resealed_native_point_disagreements_are_refused(
     digest = _reseal(product, request)
     with pytest.raises(LRARefusal):
         read_lra_product(product, expected_manifest_sha256=digest)
+
+
+def test_reported_bound_endpoints_are_inclusive_in_saved_native_profile(
+    tmp_path: Path,
+) -> None:
+    source = (
+        find_repository_root(__file__)
+        / "reports/science/pollen-reconstruction/bussjosjon-point-reveals/product"
+    )
+    product = tmp_path / "product"
+    shutil.copytree(source, product)
+    request = json.loads((product / "request.json").read_bytes())
+    sample = request["regional"]["samples"][0]
+    sample["age_bounds_status"] = "reported"
+    sample["reported_age_bounds_bp"] = [
+        [point, point] for point in sample["age_points_bp"]
+    ]
+    digest = _reseal(product, request)
+    read_lra_product(product, expected_manifest_sha256=digest)
+
+
+def test_retained_krageholm_bounds_match_native_source_and_saved_product() -> None:
+    root = find_repository_root(__file__)
+    product = (
+        root
+        / "reports/science/pollen-reconstruction/krageholm-regional-source-support"
+        / "geometry-sensitivity/declared-radius"
+    )
+    request = json.loads((product / "request.json").read_bytes())
+    sample = request["regional"]["samples"][0]
+    assert sample["native_source"]["dataset_id"] == 23013
+    assert sample["native_source"]["chronology_id"] == 13366
+    assert sample["age_points_bp"] == [2701, 2826, 2957, 3093]
+    assert sample["reported_age_bounds_bp"] == [
+        [2203, 3272],
+        [2320, 3404],
+        [2441, 3541],
+        [2569, 3683],
+    ]
+    validate_point_source(request, root)
+    read_lra_product(
+        product,
+        expected_manifest_sha256="2d304496c0eb50ab6c2e5280f8fc683b7a988071171112b613dc0ca6816020f6",
+    )
 
 
 @pytest.mark.parametrize(

@@ -23,9 +23,13 @@ def validate_point_age_contract(payload: dict[str, Any]) -> None:
     ):
         raise ValueError("One native pooled source declaration is required")
     if payload["data_kind"] == "synthetic" and any(
-        sample.get("native_source") is not None for sample in samples
+        sample.get("native_source") is not None
+        or sample["age_bounds_status"] == "reported"
+        for sample in samples
     ):
-        raise ValueError("Synthetic point profiles cannot declare native sources")
+        raise ValueError(
+            "Synthetic point profiles cannot declare native sources or reported bounds"
+        )
     for sample in samples:
         points = sample["age_points_bp"]
         interval = bins[sample["bin_id"]]
@@ -41,6 +45,11 @@ def validate_point_age_contract(payload: dict[str, Any]) -> None:
                 or any(len(pair) != 2 or pair[0] > pair[1] for pair in bounds)
             ):
                 raise ValueError("Reported point-age bounds are inconsistent")
+            if any(
+                not younger <= point <= older
+                for point, (younger, older) in zip(points, bounds, strict=True)
+            ):
+                raise ValueError("Point age lies outside its reported bounds")
         elif bounds is not None:
             raise ValueError("Unreported point-age bounds must be absent")
         counts = sample["counts"]
