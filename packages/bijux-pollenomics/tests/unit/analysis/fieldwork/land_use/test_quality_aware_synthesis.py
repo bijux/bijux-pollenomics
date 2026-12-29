@@ -275,7 +275,7 @@ def test_legacy_cereal_keys_mean_reconstructed_vegetation() -> None:
     values.update({"Cerealia.t": 3.25, "Secale": 1.5, "Pinus": 95.25})
     payload = _build([feature])
     row = require_rows(payload["rows"])[0]
-    assert payload["schema_version"] == "sweden-land-use-synthesis.v2"
+    assert payload["schema_version"] == "sweden-land-use-synthesis.v3"
     assert row["cereal_type_pollen_cover"] == 3.25
     assert row["rye_pollen_cover"] == 1.5
     assert "reconstructed vegetation cover" in row["cereal_interpretation_posture"]

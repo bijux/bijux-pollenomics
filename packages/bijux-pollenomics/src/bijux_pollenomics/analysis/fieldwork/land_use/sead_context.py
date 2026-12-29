@@ -43,7 +43,12 @@ def sead_excluded_groups(
         properties = feature.get("properties")
         if not isinstance(properties, dict):
             excluded.append(
-                {"record_id": None, "site_uuid": None, "status": "malformed"}
+                {
+                    "record_id": None,
+                    "site_uuid": None,
+                    "status": "malformed",
+                    "reason": "source_properties_unavailable",
+                }
             )
             continue
         if not _sead_source_identity(properties):

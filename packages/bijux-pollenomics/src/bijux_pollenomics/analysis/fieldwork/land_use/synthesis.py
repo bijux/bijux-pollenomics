@@ -180,7 +180,7 @@ def build_synthesis(
         )
     )
     return {
-        "schema_version": "sweden-land-use-synthesis.v2",
+        "schema_version": "sweden-land-use-synthesis.v3",
         "country": "Sweden",
         "temporal_direction": "oldest_to_present",
         "interval_semantics": "[younger_bp, older_bp]",
