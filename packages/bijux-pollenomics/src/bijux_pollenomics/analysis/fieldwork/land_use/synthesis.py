@@ -12,6 +12,7 @@ from .quality import (
     modeled_values,
     unavailable_cereal_explanation,
 )
+from .spatial import TARGET_COVERAGE_RULE, require_unique_grid_windows
 from .targets import bind_named_registry_rows
 from .vegetation import LAND_COVER_RULE, vegetation_proxy_fields
 
@@ -54,6 +55,8 @@ def build_synthesis(
         target: target_landclim_features(target, landclim_features)
         for target in targets
     }
+    for target, features in landclim_by_target.items():
+        require_unique_grid_windows(target, features)
     target_rows = [
         target_row(
             target,
@@ -204,12 +207,7 @@ def build_synthesis(
                 "SEAD and aDNA context counts require both spatial proximity within 20 "
                 "km and numeric interval overlap with the published LandClim window."
             ),
-            "target_coverage_rule": (
-                "Every governed named lake or wetland and every additional ranked "
-                "SVAR lake stays in scope. Targets outside the governed LandClim "
-                "grid retain a decision "
-                "row but receive no fabricated temporal values."
-            ),
+            "target_coverage_rule": TARGET_COVERAGE_RULE,
             "interpretation_rule": (
                 "Cross-proxy alignment is descriptive context. It does not identify a "
                 "cause, migration route, farming event, or viable coring location."
