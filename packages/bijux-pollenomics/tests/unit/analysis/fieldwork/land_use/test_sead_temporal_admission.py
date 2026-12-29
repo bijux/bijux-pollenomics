@@ -9,6 +9,9 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics.analysis.fieldwork import land_use
+from bijux_pollenomics.analysis.fieldwork.land_use.context import (
+    overlapping_geojson_context,
+)
 from tests.unit.analysis.fieldwork.land_use.test_grid_boundary_ownership import (
     _retained,
     _synthesis,
@@ -37,6 +40,24 @@ def _point(*, site: str | None = SITE) -> dict[str, object]:
             },
         },
     }
+
+
+@pytest.mark.parametrize("reference", [None, "", "absent"])
+def test_legacy_comparator_refuses_unknown_source_reference(
+    reference: str | None,
+) -> None:
+    feature = _point()
+    if reference != "absent":
+        feature["properties"]["source_url"] = reference
+    with pytest.raises(ValueError, match="source reference is unavailable"):
+        overlapping_geojson_context(
+            target=_target(14.5, 56.5),
+            features=[feature],
+            time_start_bp=0,
+            time_end_bp=100,
+            within_radius=lambda *a, **k: True,
+            intervals_overlap=lambda *a: True,
+        )
 
 
 def test_real_synthesis_keeps_refused_and_unknown_site_groups_auditable(
