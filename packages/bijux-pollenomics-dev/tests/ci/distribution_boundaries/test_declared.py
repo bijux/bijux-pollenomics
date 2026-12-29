@@ -422,3 +422,21 @@ def test_dynamic_dependency_metadata_refuses_unknown_edges(
     project.write_text(text)
     with pytest.raises(ValueError, match=f"{re.escape(owner)}.*dynamic.*{field}"):
         distribution_boundaries.audit_declared_dependencies(root)
+
+
+def test_unrequested_forbidden_optional_dependency_is_reported(tmp_path: Path) -> None:
+    root = _workspace(tmp_path)
+    host = root / "packages/bijux-pollenomics/pyproject.toml"
+    text = host.read_text()
+    marker = "[project.optional-dependencies]\n"
+    assert marker in text
+    host.write_text(
+        text.replace(marker, marker + 'invalid = ["bijux-pollenomics-dev"]\n', 1)
+    )
+    violations = distribution_boundaries.audit_declared_dependencies(root)
+    assert any(
+        violation.kind == "forbidden_optional_dependency"
+        and violation.source_distribution == "bijux-pollenomics"
+        and violation.target_distribution == "bijux-pollenomics-dev"
+        for violation in violations
+    )

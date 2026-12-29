@@ -18,6 +18,7 @@ from .import_graph.identity import module_name as _module_name
 from .import_graph.identity import module_paths as _module_paths
 from .workspace_metadata import (
     _physical,
+    distribution_role_edge_allowed,
     ownerships,
     project_members,
     validate_source_members,
@@ -31,24 +32,6 @@ __all__ = [
     "assert_acyclic_package_imports",
     "find_package_import_cycles",
 ]
-
-
-_DISTRIBUTION_ROLE_EDGES = {
-    "host": frozenset(),
-    "engine": frozenset(),
-    "developer": frozenset({"host", "engine"}),
-    "alias": frozenset({"host"}),
-}
-
-
-def distribution_role_edge_allowed(source_role: str, target_role: str) -> bool:
-    """Return whether a cross-distribution edge is allowed by role."""
-    if (
-        source_role not in _DISTRIBUTION_ROLE_EDGES
-        or target_role not in _DISTRIBUTION_ROLE_EDGES
-    ):
-        raise ValueError(f"unknown distribution role: {source_role} -> {target_role}")
-    return target_role in _DISTRIBUTION_ROLE_EDGES[source_role]
 
 
 @dataclass(frozen=True, order=True)
@@ -74,7 +57,7 @@ def find_forbidden_distribution_imports(
     projects = {
         name: _physical(root / "packages" / name / "pyproject.toml") for name in members
     }
-    contracts = ownerships(raw, projects.__getitem__)
+    contracts = ownerships(raw, projects.__getitem__, enforce_dependency_roles=False)
     for item in contracts:
         name = item["distribution_name"]
         project = tomllib.loads(projects[name].decode("utf-8"))
