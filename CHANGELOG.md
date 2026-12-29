@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2437](https://github.com/bijux/bijux-pollenomics/pull/2437) — Compare published Swedish open-land definitions
+
+- Compare published open land and operational non-tree cover on matched Swedish-centred LandClim cells under [#2135](https://github.com/bijux/bijux-pollenomics/issues/2135).
+- Retain 49 supported within-edition comparisons, four differing signs, and a separate 143-window comparison with the earlier edition.
+- Rebuild the source-bound tables and SVG with stable figure metadata. Preserve missing support and the open native classification criteria.
+
 ### [#2436](https://github.com/bijux/bijux-pollenomics/pull/2436) — Review the registered Swedish chronology cohort
 
 - Review chronology alternatives for 5,764 samples at 98 Swedish-assigned registered sites and account separately for unassigned samples under [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116).
