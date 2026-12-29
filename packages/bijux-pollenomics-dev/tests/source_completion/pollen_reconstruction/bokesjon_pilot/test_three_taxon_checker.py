@@ -183,10 +183,28 @@ def _check_governed_reader(
     labeled_bytes = labeled.read_bytes()
     assert certificate["labeled_result_sha256"] == sha256(labeled_bytes).hexdigest()
     assert certificate["declared_source_terms"] == sample_weighting.PUBLIC_SOURCE_TERMS
-    for field in ("source_terms", "host_percent", "scope", "betula_ratio"):
+    for field in (
+        "source_terms",
+        "source_attribution",
+        "source_sample_ids",
+        "full_reported_pollen_nisp",
+        "source_panel_counts",
+        "two_taxon_panel_nisp",
+        "host_percent",
+        "scope",
+        "betula_ratio",
+    ):
         modified = json.loads(labeled_bytes)
         if field == "source_terms":
             modified[field] = "A different declared source policy"
+        elif field == "source_attribution":
+            modified[field] = "Unrelated contributors"
+        elif field == "source_sample_ids":
+            modified[field] = [999999]
+        elif field in ("full_reported_pollen_nisp", "two_taxon_panel_nisp"):
+            modified[field] += 1
+        elif field == "source_panel_counts":
+            modified[field][0][0] += 1
         elif field == "host_percent":
             modified["ancient_three_taxon_panel"][field][0] += 1
         elif field == "scope":

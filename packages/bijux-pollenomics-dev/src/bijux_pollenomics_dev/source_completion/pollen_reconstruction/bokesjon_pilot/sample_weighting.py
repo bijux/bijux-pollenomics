@@ -39,6 +39,10 @@ ARCHIVED_LOCK = Path(
     "df9f96846a7704316cae120968e0346451f4e33797e5a01ff0c01536a213472b/uv.lock"
 )
 OWNERS = [552419, 552422, 552421]
+PUBLIC_SOURCE_ATTRIBUTION = (
+    "Neotoma Paleoecology Database, European Pollen Database, Marie-José "
+    "Gaillard-Lemdahl; LANDCLIM chronology: Anna-Kari Trondman"
+)
 PUBLIC_SOURCE_TERMS = (
     "Public pollen metadata declares CC BY 4.0; see the retained Bokesjon public "
     "core source packet for Neotoma policy and additional notices."
@@ -575,7 +579,7 @@ def run(
             "two_taxon_panel_nisp": site["panel_N"],
             "producer_sha256": producer,
             "source_sha256": site["sha256"],
-            "source_attribution": "Neotoma Paleoecology Database, European Pollen Database, Marie-José Gaillard-Lemdahl; LANDCLIM chronology: Anna-Kari Trondman",
+            "source_attribution": PUBLIC_SOURCE_ATTRIBUTION,
             "source_terms": PUBLIC_SOURCE_TERMS,
             "request_sha256": REQUEST_SHA256,
             "dependency_lock_custody": {

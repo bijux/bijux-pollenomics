@@ -116,7 +116,14 @@ def _labeled_result(product: Path, projection: dict[str, Any]) -> bytes:
     ]
     if (
         result["source_terms"] != sample_weighting.PUBLIC_SOURCE_TERMS
+        or result["source_attribution"] != sample_weighting.PUBLIC_SOURCE_ATTRIBUTION
         or result["source_sha256"] != projection["source"]["sha256"]
+        or result["source_sample_ids"] != [row["sample"] for row in witness["counts"]]
+        or result["source_panel_counts"]
+        != [[row["first"], row["third"]] for row in witness["counts"]]
+        or result["full_reported_pollen_nisp"] != witness["observed"]
+        or result["two_taxon_panel_nisp"]
+        != sum(row["first"] + row["third"] for row in witness["counts"])
         or panel["manifest_sha256"] != projection["product"]["manifest_sha256"]
         or panel["taxa"] != ["Betula", "Fraxinus", "Ulmus"]
         or panel["sample_ids"] != [row["sample"] for row in witness["counts"]]
