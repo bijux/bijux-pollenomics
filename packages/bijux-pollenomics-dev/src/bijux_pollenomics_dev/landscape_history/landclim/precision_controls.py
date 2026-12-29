@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from fractions import Fraction
 from math import fsum
 from typing import Any
 
 from .classification import GROUPS, TAXA, classify_means
 from .partition_check import check_classification
+
+
+def _left_to_right_binary_sum(values: Iterable[float]) -> float:
+    """Preserve the declared uncorrected addition order across runtimes."""
+    result = 0.0
+    for value in values:
+        result += value
+    return result
 
 
 def numerical_controls() -> dict[str, Any]:
@@ -23,7 +32,7 @@ def numerical_controls() -> dict[str, Any]:
     input_oracle = sum(
         (Fraction.from_float(value) for value in binary_terms), Fraction()
     )
-    naive, compensated = sum(binary_terms), fsum(binary_terms)
+    naive, compensated = _left_to_right_binary_sum(binary_terms), fsum(binary_terms)
     margin = Fraction(1, 2**54)
     rounded_input = float(Fraction(1) + Fraction(1, 2**53))
     epsilon = 2.0**-44
