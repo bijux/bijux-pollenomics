@@ -141,8 +141,9 @@ python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chron
   --trusted-manifest-sha256 "$chronology_manifest_sha256"
 ```
 
-The private decision table and figure retain model alternatives for all
-registered Neotoma samples assigned to Sweden. The manifest reconciles the
+The private decision table and figure account for all registered Neotoma
+samples assigned to Sweden, retaining available model alternatives and explicit
+refusals. The manifest reconciles the
 registered site, collection-unit, dataset and sample counts, reports country
 exclusions, and records datasets with no registered samples separately. A site
 identifier does not establish independent physical-site identity. The retained
