@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2453](https://github.com/bijux/bijux-pollenomics/pull/2453) — Preserve refused AADR coordinates
+
+- Validate AADR coordinates through the source parser and preserve raw invalid values for [#1218](https://github.com/bijux/bijux-pollenomics/issues/1218).
+- Keep selected-country refusals and source-accountability records available.
+
 ### [#2452](https://github.com/bijux/bijux-pollenomics/pull/2452) — Stabilize circular receivers and footprint centroids
 
 - Refuse circular receiver factors that contradict a geometric rim lower bound for [#1405](https://github.com/bijux/bijux-pollenomics/issues/1405).
