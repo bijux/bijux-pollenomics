@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2450](https://github.com/bijux/bijux-pollenomics/pull/2450) — Validate reported point-age bounds
+
+- Require native Neotoma point ages to lie within their paired reported bounds for [#2387](https://github.com/bijux/bijux-pollenomics/issues/2387) while retaining half-open analysis bins.
+- Refuse incompatible or synthetic source bounds in saved products and reports, with retained Krageholm source controls.
+
 ### [#2449](https://github.com/bijux/bijux-pollenomics/pull/2449) — Qualify the southern Swedish benchmark comparison
 
 - Reopen the retained Bökesjön comparison and qualify the candidate site link for [#2331](https://github.com/bijux/bijux-pollenomics/issues/2331).
