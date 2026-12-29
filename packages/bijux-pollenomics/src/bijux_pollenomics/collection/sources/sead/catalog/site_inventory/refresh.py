@@ -22,8 +22,8 @@ from .temporal import (
     sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
-    sead_interval_is_canonical,
     sead_historical_label_is_unsupported,
+    sead_interval_is_canonical,
     sead_relative_label_has_trailing_marker,
 )
 from .values import parse_optional_int, parse_required_int
