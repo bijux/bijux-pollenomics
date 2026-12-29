@@ -21,7 +21,7 @@ from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology
 
 
 @pytest.mark.parametrize("era", ["BC", "BCE", "AD", "CE"])
-@pytest.mark.parametrize("value", [-100, "-0.4", 0])
+@pytest.mark.parametrize("value", [-100, "-0.4", "+100", 0])
 def test_numbered_historical_year_refuses_nonpositive_source(
     era: str, value: object
 ) -> None:
@@ -42,6 +42,12 @@ def test_numbered_historical_year_refuses_nonpositive_source(
         "CAL_-1225_AD",
         "CAL_-950_AD",
         "CAL_-100_BC",
+        "CAL_-550_CE",
+        "CAL_-550_BCE",
+        "CAL_+550_AD",
+        "CAL_100-+50_BCE",
+        "CAL_--550_CE",
+        "CAL_-550_BCEjunk",
         "CAL_0_AD",
         "CAL_100--50_AD",
     ],
@@ -66,6 +72,10 @@ def test_positive_historical_era_and_bp_zero_keep_their_conventions() -> None:
         {"low_value": 0, "high_value": 0}, age_type="cal BP"
     ) == (0, 0)
     assert _interval_from_relative_age_label("CAL_1_BC") == (1950, 1950)
+    for label in ("CAL_1200_AD", "CAL_1200_CE", "Medieval"):
+        assert relative_period_source_interval(
+            {"cal_age_younger": 100, "cal_age_older": 200}, "calendar", label
+        ) == ((100, 200), "relative_age_bounds")
     assert (
         sead_dating_interval(
             {"low_value": -100, "high_value": -100}, age_type="astronomical"

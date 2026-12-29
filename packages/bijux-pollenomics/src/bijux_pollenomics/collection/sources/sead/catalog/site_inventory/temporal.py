@@ -234,6 +234,11 @@ _RELATIVE_CALENDAR_LABEL_PATTERN = re.compile(
     r"^CAL_(?P<start>-?\d+)(?:-(?P<end>-?\d+))?_(?P<era>AD|BC)(?P<open>-)?$",
     re.IGNORECASE,
 )
+_HISTORICAL_ERA_LABEL_PATTERN = re.compile(
+    r"^CAL_(?P<start>[+-]?\d+)(?:-(?P<end>[+-]?\d+))?_(?:AD|BC|CE|BCE)-?$",
+    re.IGNORECASE,
+)
+_HISTORICAL_ERA_LABEL_SUFFIX = re.compile(r"^CAL_.*_(?:AD|BC|CE|BCE).*$", re.IGNORECASE)
 
 
 def sead_relative_label_has_trailing_marker(label: str) -> bool:
@@ -280,13 +285,15 @@ def relative_period_source_interval(
     bounds: Mapping[str, object], status: str, label: str
 ) -> tuple[tuple[int, int] | None, str]:
     """Project only source-supported complete calendar intervals."""
-    calendar_label = _RELATIVE_CALENDAR_LABEL_PATTERN.fullmatch(label.strip())
-    if calendar_label and any(
-        int(year) <= 0
-        for year in (calendar_label.group("start"), calendar_label.group("end"))
-        if year is not None
-    ):
-        return None, "unresolved"
+    stripped_label = label.strip()
+    if _HISTORICAL_ERA_LABEL_SUFFIX.fullmatch(stripped_label):
+        calendar_label = _HISTORICAL_ERA_LABEL_PATTERN.fullmatch(stripped_label)
+        if calendar_label is None or any(
+            year.startswith(("+", "-")) or int(year) == 0
+            for year in (calendar_label.group("start"), calendar_label.group("end"))
+            if year is not None
+        ):
+            return None, "unresolved"
     if sead_relative_label_has_trailing_marker(label) or status in {
         "radiocarbon_only",
         "mixed_incomplete_calendar",
@@ -385,6 +392,8 @@ def sead_invalid_historical_year(value: object, *, age_type: str) -> bool:
         _is_common_era_age_type(text) or _is_before_common_era_age_type(text)
     ):
         return False
+    if isinstance(value, str) and value.strip().startswith(("+", "-")):
+        return True
     try:
         year = Decimal(str(value).strip())
     except InvalidOperation:
