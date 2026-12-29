@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2458](https://github.com/bijux/bijux-pollenomics/pull/2458) — Qualify Swedish fieldwork comparisons
+
+- Validate modeled source identity, geometry, units and complete vectors before joins for [#1400](https://github.com/bijux/bijux-pollenomics/issues/1400).
+- Audit SEAD temporal refusals and missing references, bind workbook cells to rows, and preserve source-qualified density snapshots.
+
 ### [#2457](https://github.com/bijux/bijux-pollenomics/pull/2457) — Give modeled grid edges a consistent owner
 
 - Apply half-open rectangle boundaries and refuse ambiguous target trajectories for [#1213](https://github.com/bijux/bijux-pollenomics/issues/1213).
