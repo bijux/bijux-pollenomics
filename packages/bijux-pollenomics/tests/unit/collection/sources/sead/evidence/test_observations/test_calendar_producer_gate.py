@@ -148,3 +148,78 @@ def test_linked_producers_gate_each_source_claim_without_changing_historical_rep
             derivation.build_source_limit_linked_comparison(
                 root, expected_identity=expected
             )
+
+
+@pytest.mark.parametrize("kind", ["dendro", "valid"])
+def test_historical_overlay_rebuilds_admitted_claims(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """Exercise the overlay's real claim builder with a controlled admission."""
+    import hashlib
+    import json
+
+    from bijux_pollenomics.collection.sources.sead.acquisition import governed
+    from bijux_pollenomics.collection.sources.sead.evidence import chronology_overlay
+    from bijux_pollenomics.evidence.sources import sead
+
+    capture = _acquire(tmp_path / "capture", _CalendarFixture(kind))
+    source = capture.manifest_path.parent.resolve()
+    decisions, parent, expected = _full_admission_inputs(source, tmp_path)
+    with (
+        patch.object(
+            admission_service,
+            "_load_validated_boundary_authority",
+            return_value=object(),
+        ),
+        patch.object(
+            admission_service,
+            "_validate_country_accounting",
+            return_value={"reconciles": True},
+        ),
+    ):
+        admitted = materialize_sead_full_evidence_admission(
+            source,
+            country_decisions_path=decisions,
+            parent_admission_path=parent,
+            output_root=(tmp_path / "admitted").resolve(),
+            expected_identity=expected,
+        )
+        snapshot = read_materialized_sead_full_evidence_admission(
+            admitted.output_root, expected_identity=expected
+        )
+    historical = claims.build_sead_chronology_claim_bundle_from_snapshot(
+        snapshot, chronology_policy="existing-v1", historical_calendar_replay=True
+    )
+    normalized = tmp_path / "sead/normalized"
+    normalized.mkdir(parents=True)
+    lineage = b"controlled fixture"
+    (normalized / "source_lineage.json").write_bytes(lineage)
+    (normalized / "chronology_claims.json").write_text(json.dumps(historical))
+    admission_bytes = chronology_overlay._canonical(dict(snapshot.admission)) + b"\n"
+    monkeypatch.setattr(
+        sead,
+        "SEAD_GOVERNED_ADMISSION_SHA256",
+        hashlib.sha256(admission_bytes).hexdigest(),
+    )
+    monkeypatch.setattr(
+        governed, "validate_governed_sead_admission", lambda *a, **k: snapshot
+    )
+    monkeypatch.setattr(
+        chronology_overlay, "validate_chronology_lineage", lambda *a: None
+    )
+    monkeypatch.setattr(
+        sead,
+        "read_validated_sead_evidence_documents",
+        lambda *a, **k: {"chronology_claims.json": historical},
+    )
+    original_reconcile = chronology_overlay.reconcile_chronology_rows
+
+    def reconcile(old: object, new: object, **kwargs: object) -> object:
+        assert isinstance(old, list) and isinstance(new, list)
+        return original_reconcile(old, new, expected_count=len(old))
+
+    monkeypatch.setattr(chronology_overlay, "reconcile_chronology_rows", reconcile)
+    output = chronology_overlay.build_historical_chronology_overlay(
+        tmp_path, tmp_path, lineage_sha256=hashlib.sha256(lineage).hexdigest()
+    )
+    assert output["changed_claim_count"] == 0
