@@ -43,7 +43,10 @@ def test_missing_endpoints_are_traced_to_whole_model_rosters_without_preference(
         row("m2", "a", None),
         row("m2", "b", 1),
     ]
-    witness = endpoint_witnesses(decisions, members)
+    register = [
+        {**owner, "sample_id": sample, "country_code": "SE"} for sample in ("a", "b")
+    ]
+    witness = endpoint_witnesses(decisions, members, register)
     younger = next(
         row for row in witness["transitions"] if row["endpoint"] == "younger"
     )
@@ -61,29 +64,52 @@ def test_missing_endpoints_are_traced_to_whole_model_rosters_without_preference(
     assert second["status"] == "no_comparable_source_point"
     assert len(second["membership_witnesses"]) == 2
     assert (
-        endpoint_witnesses(list(reversed(decisions)), list(reversed(members)))
+        endpoint_witnesses(
+            list(reversed(decisions)), list(reversed(members)), list(reversed(register))
+        )
         == witness
     )
     with pytest.raises(ValueError, match="sample roster differs"):
-        endpoint_witnesses(decisions, members[:-1])
+        endpoint_witnesses(decisions, members[:-1], register)
+    substituted = deepcopy(members)
+    substituted[0]["sample_id"] = "z"
+    with pytest.raises(ValueError, match="sample roster differs"):
+        endpoint_witnesses(decisions, substituted, register)
     foreign = deepcopy(members)
     foreign[0]["collection_unit_id"] = "other"
     with pytest.raises(ValueError, match="different native owner"):
-        endpoint_witnesses(decisions, foreign)
+        endpoint_witnesses(decisions, foreign, register)
     inconsistent = deepcopy(members)
     inconsistent[0]["window"] = None
     with pytest.raises(ValueError, match="membership is inconsistent"):
-        endpoint_witnesses(decisions, inconsistent)
+        endpoint_witnesses(decisions, inconsistent, register)
     with pytest.raises(ValueError, match="profile differs"):
         endpoint_witnesses(
             decisions,
             members,
+            register,
             [
                 {
                     "dataset_id": "d",
                     "site_id": "s",
                     "chronology_id": "m1",
                     "younger_sample_ids": [],
+                    "older_sample_ids": ["b"],
+                }
+            ],
+        )
+    with pytest.raises(ValueError, match="profile differs"):
+        endpoint_witnesses(
+            decisions,
+            members,
+            register,
+            [
+                {
+                    "dataset_id": "d",
+                    "site_id": "s",
+                    "collection_unit_id": "wrong",
+                    "chronology_id": "m1",
+                    "younger_sample_ids": ["a"],
                     "older_sample_ids": ["b"],
                 }
             ],
@@ -119,10 +145,29 @@ def test_withheld_model_is_not_mistaken_for_no_source_point() -> None:
         }
         for model in ("m1", "m2")
     ]
-    result = endpoint_witnesses(models, rows)
+    register = [{**owner, "sample_id": "a", "country_code": "UNASSIGNED"}]
+    result = endpoint_witnesses(models, rows, register)
+    assert all(row["country_code"] == "UNASSIGNED" for row in result["profiles"])
     assert all(row["status"] == "comparison_withheld" for row in result["transitions"])
     assert all(
         row["supporting_sample_ids"] is None
         for row in result["profiles"]
         if row["chronology_id"] == "m1"
     )
+
+
+def test_native_model_identity_must_match_registered_collection_unit() -> None:
+    owner = {
+        "dataset_id": "neotoma:dataset:1",
+        "site_id": "neotoma:site:1",
+        "collection_unit_id": "neotoma:collection-unit:2",
+    }
+    register = [{**owner, "sample_id": "neotoma:sample:1", "country_code": "SE"}]
+    decision = {
+        **owner,
+        "chronology_id": "neotoma:chronology:999:1",
+        "status": "conditional_unreviewed_source_model",
+        "source_sample_count": 1,
+    }
+    with pytest.raises(ValueError, match="registered collection unit"):
+        endpoint_witnesses([decision], [], register)

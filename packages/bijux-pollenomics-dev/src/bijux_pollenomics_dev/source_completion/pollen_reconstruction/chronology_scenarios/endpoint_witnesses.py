@@ -11,6 +11,7 @@ from typing import Any
 def endpoint_witnesses(
     decisions: Sequence[Mapping[str, Any]],
     memberships: Sequence[Mapping[str, Any]],
+    registered_samples: Sequence[Mapping[str, Any]],
     source_profiles: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, Any]:
     """Retain every model's source points without selecting an alternative.
@@ -18,6 +19,29 @@ def endpoint_witnesses(
     Absence means no comparable source point was found under the declared point
     rule, not that a taxon was absent or an age interval lacked support.
     """
+    roster: dict[str, set[str]] = defaultdict(set)
+    registered_owners: dict[str, tuple[str, str, str]] = {}
+    seen_samples: set[str] = set()
+    for sample in registered_samples:
+        dataset, sid = sample["dataset_id"], sample["sample_id"]
+        identity = (
+            sample["site_id"],
+            sample["collection_unit_id"],
+            sample["country_code"],
+        )
+        if not all(
+            isinstance(value, str) and value for value in (dataset, sid, *identity)
+        ):
+            raise ValueError("Endpoint register identities must be complete")
+        if sid in seen_samples or (
+            dataset in registered_owners and registered_owners[dataset] != identity
+        ):
+            raise ValueError(
+                "Endpoint register has repeated or inconsistent sample owners"
+            )
+        seen_samples.add(sid)
+        registered_owners[dataset] = identity
+        roster[dataset].add(sid)
     grouped: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in memberships:
         grouped[(row["dataset_id"], row["chronology_id"])].append(row)
@@ -32,6 +56,15 @@ def endpoint_witnesses(
             key: decision[key]
             for key in ("dataset_id", "site_id", "collection_unit_id")
         }
+        if (
+            dataset not in registered_owners
+            or (owner["site_id"], owner["collection_unit_id"])
+            != registered_owners[dataset][:2]
+        ):
+            raise ValueError("Endpoint model differs from its registered site or unit")
+        owner["country_code"] = registered_owners[dataset][2]
+        if decision["source_sample_count"] != len(roster[dataset]):
+            raise ValueError("Endpoint model sample count differs from its register")
         if model is None:
             outcomes.append(
                 {
@@ -41,19 +74,32 @@ def endpoint_witnesses(
                 }
             )
             continue
+        if not isinstance(model, str) or not model:
+            raise ValueError("Endpoint model identity is invalid")
         key = (dataset, model)
+        unit = owner["collection_unit_id"]
+        if unit.startswith("neotoma:collection-unit:") and not model.startswith(
+            unit.replace("collection-unit:", "chronology:") + ":"
+        ):
+            raise ValueError(
+                "Endpoint model differs from its registered collection unit"
+            )
         if key in seen:
             raise ValueError("Endpoint witness repeats a dataset and model")
         seen.add(key)
         rows = grouped.pop(key, [])
         if any(
-            any(row[name] != value for name, value in owner.items()) for row in rows
+            any(
+                row[name] != owner[name]
+                for name in ("dataset_id", "site_id", "collection_unit_id")
+            )
+            for row in rows
         ):
             raise ValueError("Endpoint witness membership has a different native owner")
         sample_ids = [row["sample_id"] for row in rows]
         if (
             len(set(sample_ids)) != len(sample_ids)
-            or len(rows) != decision["source_sample_count"]
+            or set(sample_ids) != roster[dataset]
         ):
             raise ValueError("Endpoint witness model sample roster differs")
         available = decision["status"] == "conditional_unreviewed_source_model"
@@ -102,6 +148,8 @@ def endpoint_witnesses(
             )
     if grouped:
         raise ValueError("Endpoint witness has memberships without a model owner")
+    if {row["dataset_id"] for row in decisions} != set(roster):
+        raise ValueError("Endpoint model outcomes do not cover registered datasets")
     profile_index = {
         (row["dataset_id"], row["chronology_id"], row["endpoint"]): row
         for row in profiles
@@ -117,7 +165,13 @@ def endpoint_witnesses(
             if (
                 witness is None
                 or witness["status"] == "model_withheld"
+                or witness["country_code"] != "SE"
                 or witness["site_id"] != source_profile["site_id"]
+                or (
+                    "collection_unit_id" in source_profile
+                    and witness["collection_unit_id"]
+                    != source_profile["collection_unit_id"]
+                )
                 or witness["supporting_sample_ids"]
                 != sorted(source_profile[f"{endpoint}_sample_ids"])
             ):
@@ -149,6 +203,7 @@ def endpoint_witnesses(
                     "dataset_id": first["dataset_id"],
                     "site_id": first["site_id"],
                     "collection_unit_id": first["collection_unit_id"],
+                    "country_code": first["country_code"],
                     "endpoint": first["endpoint"],
                     "first_chronology_id": first["chronology_id"],
                     "second_chronology_id": second["chronology_id"],

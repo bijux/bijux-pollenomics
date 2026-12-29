@@ -524,7 +524,10 @@ def build_review(capture: dict[str, Any]) -> dict[str, Any]:
         },
         "source_control_account": source_control_account(authority["model_inventory"]),
         "endpoint_support_witnesses": endpoint_witnesses(
-            decisions["decisions"], decisions["memberships"], profiles
+            decisions["decisions"],
+            decisions["memberships"],
+            counts["samples"],
+            profiles,
         ),
         "synthetic_mixing_control": synthetic_control(),
         "physical_mixing_refusals": physical_evidence_refusals(counts["samples"]),
