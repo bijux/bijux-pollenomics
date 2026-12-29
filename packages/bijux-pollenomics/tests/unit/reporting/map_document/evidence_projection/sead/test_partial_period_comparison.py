@@ -140,3 +140,13 @@ def test_complete_reconciled_interval_remains_comparable():
     assert site["reconciled"]["admission"] == "admitted"
     assert site["reconciled"]["interval_bp"] == [100.0, 200.0]
     assert site["reconciled"]["time_label"] == "100-200 BP"
+
+
+def test_historical_comparison_preserves_signed_label_baseline():
+    cache, retained, reconciliation, boundaries = inputs()
+    cache["rows"][0]["relative_period_rows"][0]["relative_age_label"] = "CAL_-550_AD"
+    [site] = compare_partial_period_sites(cache, retained, reconciliation, boundaries)[
+        "sites"
+    ]
+    assert site["refreshed"]["interval_bp"] == [2700000.0, 2700000.0]
+    assert site["reconciled"]["admission"] == "contextual"

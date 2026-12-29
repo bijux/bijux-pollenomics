@@ -127,7 +127,7 @@ def read_sead_evidence(
     # The existing source builder validates caller-pinned acquisition identities,
     # raw joins, boundary attribution and parent admission before projecting rows.
     replay = build_sead_source_native_evidence_bundle(
-        raw, expected_identity=expected_identity
+        raw, expected_identity=expected_identity, historical_calendar_replay=True
     )
     proofs = {}
     for name, expected in replay.items():

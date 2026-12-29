@@ -59,6 +59,7 @@ def project_site_chronology(
     *,
     bounded: bool = False,
     source_limits: bool = False,
+    legacy_historical_years: bool = False,
 ) -> SeadChronologyProjection:
     """Attach chronology records through exact native source relationships."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
@@ -132,13 +133,17 @@ def project_site_chronology(
             lookups.uncertainty_by_id, dendro_date.get("dating_uncertainty_id"), {}
         )
         interval = _dendro_date_interval(
-            dendro_date, age_type=age_type, bounded=bounded
+            dendro_date,
+            age_type=age_type,
+            bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
         )
         if not site_id:
             continue
         projected = _build_dendro_date_row(
             dendro_date,
             bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
             age_type=age_type,
             interval=interval,
             uncertainty=uncertainty,
@@ -187,6 +192,7 @@ def project_site_chronology(
                 _build_relative_period_row(
                     relative_date,
                     site_id=site_id,
+                    legacy_historical_years=legacy_historical_years,
                     relative_age=lookup_optional_reference(
                         lookups.relative_age_by_id,
                         relative_date.get("relative_age_id"),
@@ -237,7 +243,10 @@ def project_site_chronology(
             sead_dating_uncertainty_reason(checked_range) if source_limits else None
         )
         interval = sead_dating_interval(
-            dating_range, age_type=age_type, bounded=bounded
+            dating_range,
+            age_type=age_type,
+            bounded=bounded,
+            legacy_historical_years=legacy_historical_years,
         )
         if (not site_id or interval is None) and reason is None:
             interval = _relative_interval_from_range(
@@ -251,6 +260,7 @@ def project_site_chronology(
             projected = _build_dating_range_row(
                 dating_range,
                 bounded=bounded,
+                legacy_historical_years=legacy_historical_years,
                 age_type=age_type,
                 age_type_description=lookup_optional_reference(
                     lookups.age_type_description_by_id,

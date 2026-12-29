@@ -73,12 +73,14 @@ def normalize_sead_chronology_claims(
     source_limits: bool = False,
     native_orientation: bool = False,
     legacy_dendro_qualifiers: bool = False,
+    legacy_historical_years: bool = False,
 ) -> list[SeadChronologyClaim]:
     """Build one typed, source-owned claim for every captured SEAD chronology row."""
     require_source_limit_epoch(bounded=bounded, source_limits=source_limits)
     if (
         type(native_orientation) is not bool
         or type(legacy_dendro_qualifiers) is not bool
+        or type(legacy_historical_years) is not bool
         or (native_orientation and (not source_limits or legacy_dendro_qualifiers))
     ):
         raise ValueError(
@@ -126,6 +128,7 @@ def normalize_sead_chronology_claims(
                     bounded=bounded,
                     source_limits=source_limits,
                     legacy_dendro_qualifiers=legacy_dendro_qualifiers,
+                    legacy_historical_years=legacy_historical_years,
                 )
                 reason_codes = list(age_policy["reason_codes"])
                 if not source_record_id:

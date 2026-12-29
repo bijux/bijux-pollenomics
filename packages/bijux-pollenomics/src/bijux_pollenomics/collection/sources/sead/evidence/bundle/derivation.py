@@ -57,10 +57,14 @@ def build_sead_source_native_evidence_bundle(
     acquisition_root: Path,
     *,
     expected_identity: SeadAdmissionExpectedIdentity,
+    historical_calendar_replay: bool = False,
 ) -> dict[str, dict[str, object]]:
     """Build complete observation, relation, chronology, and refusal surfaces."""
     return _build_source_native_evidence_bundle(
-        acquisition_root, expected_identity=expected_identity, bounded=False
+        acquisition_root,
+        expected_identity=expected_identity,
+        bounded=False,
+        historical_calendar_replay=historical_calendar_replay,
     )
 
 
@@ -95,6 +99,7 @@ def _build_source_native_evidence_bundle(
     expected_identity: SeadAdmissionExpectedIdentity,
     bounded: bool,
     source_limits: bool = False,
+    historical_calendar_replay: bool = False,
 ) -> dict[str, dict[str, object]]:
     snapshot = read_materialized_sead_full_evidence_admission(
         acquisition_root, expected_identity=expected_identity
@@ -119,6 +124,7 @@ def _build_source_native_evidence_bundle(
         else "bounded-v2"
         if bounded
         else "existing-v1",
+        historical_calendar_replay=historical_calendar_replay,
     )
     claim_bundle["propagation_reason_code"] = "source_classification_not_accepted"
 

@@ -8,6 +8,11 @@ Repository changes are recorded by pull request, newest merge first.
 - Preserve regional, depositional and unknown denominators and separate ineligible unattempted requests from failed fits.
 - Show the effect of a both-positive endpoint filter on the retained northern pairs.
 
+### [#2459](https://github.com/bijux/bijux-pollenomics/pull/2459) — Refuse ambiguous SEAD era dates
+
+- Refuse unsupported signed and zero numbered era years before conversion for [#1216](https://github.com/bijux/bijux-pollenomics/issues/1216).
+- Preserve original literals and leave unestablished signed and open-label conventions unresolved.
+
 ### [#2458](https://github.com/bijux/bijux-pollenomics/pull/2458) — Qualify Swedish fieldwork comparisons
 
 - Validate modeled source identity, geometry, units and complete vectors before joins for [#1400](https://github.com/bijux/bijux-pollenomics/issues/1400).
