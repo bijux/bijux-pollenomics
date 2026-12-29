@@ -18,7 +18,8 @@ def mix_layers(
     """Apply an equal-layer triangular kernel inside declared hiatus segments.
 
     Depths are strictly increasing layer centres. This discrete exercise is not
-    a fitted sediment-transport model and supplies no evidence for a real core.
+    a mass-conserving sediment-transport model and supplies no evidence for a
+    real core. Row normalization does not preserve the sum at boundaries.
     """
     if len(depths_cm) != len(values) or not depths_cm:
         raise ValueError("Synthetic depth and value rosters must be equal and nonempty")
@@ -109,7 +110,7 @@ def synthetic_control() -> dict[str, Any]:
         "synthetic_source": list(source),
         "synthetic_ages_years": list(ages_years),
         "scenarios": scenarios,
-        "limits": "invented depth-age relationship and values; no source calibration, measured mixing or ecological reconstruction",
+        "limits": "invented depth-age relationship and values; not mass-conserving sediment transport; no source calibration, measured mixing or ecological reconstruction",
     }
 
 

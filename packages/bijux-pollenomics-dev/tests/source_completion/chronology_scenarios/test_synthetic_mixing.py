@@ -34,6 +34,12 @@ def test_zero_mixing_hiatus_and_two_accumulations() -> None:
     )
 
 
+def test_normalized_kernel_does_not_claim_mass_conservation_at_boundaries() -> None:
+    mixed = mix_layers([0, 1, 2], [1, 0, 0], 2)
+    assert mixed == pytest.approx([2 / 3, 1 / 4, 0])
+    assert sum(mixed) == pytest.approx(11 / 12)
+
+
 @pytest.mark.parametrize(
     "depths,values,radius,hiatus,surface",
     [

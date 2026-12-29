@@ -197,7 +197,8 @@ The private sensitivity includes a synthetic equal-layer triangular depth
 kernel. Its two invented accumulation rates illustrate how a hypothetical
 surface layer can attenuate a sharp transition. A zero-radius control preserves
 the source, and a declared hiatus prevents transfer across that boundary. These
-are numerical exercises, not estimated mixing depths or observations from two
+are row-normalized numerical exercises; they are not mass-conserving sediment
+transport, estimated mixing depths or observations from two
 physical cores. The sample-bearing dataset refusal table identifies where this
 transaction does not bind a physical core, sampled interval, dated accumulation
 relation, or independent mixing and hiatus evidence; it does not assert that
