@@ -17,6 +17,9 @@ from bijux_pollenomics.reporting.map_document.static_assets.asset_inventory impo
     encode_asset_inventory,
     normalize_asset_inventory,
 )
+from bijux_pollenomics.reporting.map_document.static_assets.validation import (
+    validate_static_atlas_assets,
+)
 from bijux_pollenomics.reporting.map_document.static_assets.writer import (
     write_static_atlas_assets,
 )
@@ -35,6 +38,23 @@ def _inventory(tmp_path: Path) -> dict[str, object]:
         polygon_layers=[],
     )
     return cast(dict[str, object], deepcopy(assets.manifest["assets"]))
+
+
+def test_emitted_atlas_node_counts_read_back_from_disk(tmp_path: Path) -> None:
+    assets = write_static_atlas_assets(
+        tmp_path,
+        slug="nordic",
+        version="fixture",
+        point_layers=build_point_layers(),
+        polygon_layers=[],
+    )
+    validate_static_atlas_assets(assets)
+    manifest = json.loads(assets.manifest_path.read_bytes())
+    rows = normalize_asset_inventory(manifest["assets"])
+    nodes = [row for row in rows if row["domain"] == "nodes"]
+    assert sum(cast(int, row["record_count"]) for row in nodes) == 2
+    assert all(row["untimed_record_count"] == 0 for row in nodes)
+    assert all(row["contextual_chronology_record_count"] == 0 for row in nodes)
 
 
 def test_columnar_inventory_reconstructs_exact_ordered_rows(tmp_path: Path) -> None:
@@ -119,6 +139,75 @@ def test_checked_in_inventory_reconciles_to_manifest_contract() -> None:
         isinstance(row["decoded_byte_count"], int)
         for row in rows
         if row["payload_encoding"] == "gzip_base64"
+    )
+
+
+@pytest.mark.parametrize("legacy", [False, True], ids=["complete", "legacy"])
+@pytest.mark.parametrize(
+    ("total", "untimed", "error"),
+    [
+        (True, 0, "asset record_count is invalid"),
+        (False, 0, "asset record_count is invalid"),
+        (-1, 0, "asset record_count is invalid"),
+        (1, True, "node untimed_record_count is invalid"),
+        (1, False, "node untimed_record_count is invalid"),
+        (1, -1, "node untimed_record_count is invalid"),
+        (0, 1, "untimed node count exceeds record count"),
+        (0, 0, None),
+        (3, 0, None),
+        (3, 1, None),
+        (3, 3, None),
+    ],
+)
+def test_node_counts_at_inventory_ingress(
+    tmp_path: Path, legacy: bool, total: object, untimed: object, error: str | None
+) -> None:
+    inventory = _inventory(tmp_path)
+    fields = cast(list[str], inventory["fields"])
+    records = cast(list[list[object]], inventory["records"])
+    indexes = {field: index for index, field in enumerate(fields)}
+    node = next(record for record in records if record[indexes["domain"]] == "nodes")
+    node[indexes["record_count"]] = total
+    node[indexes["untimed_record_count"]] = untimed
+    node[indexes["chronology_absent_record_count"]] = untimed
+    node[indexes["refused_chronology_record_count"]] = 0
+    node[indexes["contextual_chronology_record_count"]] = 0
+    fully_untimed = (
+        isinstance(total, int)
+        and not isinstance(total, bool)
+        and isinstance(untimed, int)
+        and not isinstance(untimed, bool)
+        and total == untimed
+    )
+    node[indexes["time_min_bp"]] = None if fully_untimed else 0
+    node[indexes["time_max_bp"]] = None if fully_untimed else 100
+    split_fields = {
+        "chronology_absent_record_count",
+        "refused_chronology_record_count",
+        "contextual_chronology_record_count",
+    }
+    if legacy:
+        kept = [i for i, field in enumerate(fields) if field not in split_fields]
+        inventory["schema_version"] = PREVIOUS_ASSET_TABLE_SCHEMA
+        inventory["fields"] = [fields[i] for i in kept]
+        inventory["records"] = [[record[i] for i in kept] for record in records]
+    if error is not None:
+        with pytest.raises(ValueError, match=error):
+            normalize_asset_inventory(inventory)
+        return
+
+    rows = normalize_asset_inventory(inventory)
+    normalized_node = next(row for row in rows if row["domain"] == "nodes")
+    assert normalized_node["record_count"] == total
+    assert normalized_node["untimed_record_count"] == untimed
+    assert normalized_node["chronology_absent_record_count"] == (
+        None if legacy else untimed
+    )
+    assert normalized_node["refused_chronology_record_count"] == (
+        None if legacy else 0
+    )
+    assert normalized_node["contextual_chronology_record_count"] == (
+        None if legacy else 0
     )
 
 
