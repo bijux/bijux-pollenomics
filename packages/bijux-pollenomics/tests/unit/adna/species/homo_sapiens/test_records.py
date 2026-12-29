@@ -25,7 +25,7 @@ def _parse(path: Path) -> list[AdnaSampleRecord]:
     )
 
 
-def test_parser_skips_rows_without_valid_identity_or_coordinates(
+def test_parser_retains_invalid_coordinates_without_a_point(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "ho" / "test.anno"
@@ -38,7 +38,10 @@ def test_parser_skips_rows_without_valid_identity_or_coordinates(
         header=AADR_HEADER + "\tDate standard deviation in BP",
     )
 
-    assert _parse(path) == []
+    [refused] = _parse(path)
+    assert refused.genetic_id == "S2"
+    assert refused.latitude is None and refused.longitude is None
+    assert refused.latitude_text == "bad" and refused.longitude_text == "18"
 
 
 def test_parser_keeps_zero_bp_and_normalizes_source_whitespace(tmp_path: Path) -> None:
