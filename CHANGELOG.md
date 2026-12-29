@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2438](https://github.com/bijux/bijux-pollenomics/pull/2438) — Require native Neotoma site identity before reconciliation
+
+- Validate native site identities before merging inventory rows or reporting acquisition scope under [#2343](https://github.com/bijux/bijux-pollenomics/issues/2343).
+- Normalize supported decimal site IDs while preserving collection-unit and dataset ownership and unassigned geographic coverage.
+- Verify that the retained 209-download replay yields the same 200 merged sites.
+
 ### [#2437](https://github.com/bijux/bijux-pollenomics/pull/2437) — Compare published Swedish open-land definitions
 
 - Compare published open land and operational non-tree cover on matched Swedish-centred LandClim cells under [#2135](https://github.com/bijux/bijux-pollenomics/issues/2135).

@@ -11,6 +11,7 @@ from typing import Any
 from bijux_pollenomics.collection.sources.boundaries.store import (
     load_repository_country_boundaries,
 )
+from bijux_pollenomics.collection.sources.neotoma.client import positive_native_id
 from bijux_pollenomics.collection.sources.neotoma.collection import (
     build_neotoma_bbox_geojson,
     extract_neotoma_dataset_ids,
@@ -33,11 +34,18 @@ def _rows(value: object, label: str) -> list[dict[str, object]]:
 
 def _row_id(row: dict[str, object], queried_index: int) -> dict[str, object]:
     site = row.get("site")
-    if not isinstance(site, dict) or not isinstance(site.get("siteid"), int):
-        raise ValueError(f"Neotoma inventory row {queried_index} lacks siteid")
+    try:
+        site_id = positive_native_id(
+            site.get("siteid") if isinstance(site, dict) else None,
+            allow_decimal_text=True,
+        )
+    except ValueError as error:
+        raise ValueError(
+            f"Neotoma inventory row {queried_index} has invalid site identity"
+        ) from error
     return {
         "queried_row_index": queried_index,
-        "site_id": site["siteid"],
+        "site_id": site_id,
         "dataset_ids": extract_neotoma_dataset_ids([row]),
     }
 
