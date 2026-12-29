@@ -69,7 +69,9 @@ def test_readback_refuses_altered_scope(
 ) -> None:
     result = deepcopy(review.inspect(ROOT))
     result[field] = value
-    (tmp_path / "correspondence.json").write_text(json.dumps(result))
+    (tmp_path / "correspondence.json").write_text(
+        json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    )
     (tmp_path / "correspondence.json").chmod(0o600)
     with pytest.raises(ValueError, match="invariants"):
         review.read_review(ROOT, tmp_path)
