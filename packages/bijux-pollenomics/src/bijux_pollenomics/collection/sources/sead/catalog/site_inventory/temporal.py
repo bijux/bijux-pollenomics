@@ -151,6 +151,11 @@ def sead_dating_interval(
         return None
     age_type_text = " ".join(age_type.casefold().split())
     if any(
+        sead_invalid_historical_year(dating_range.get(field), age_type=age_type_text)
+        for field in ("low_value", "high_value")
+    ):
+        return None
+    if any(
         sead_rounding_hides_negative_bp(dating_range.get(field), age_type=age_type_text)
         for field in ("low_value", "high_value")
     ):
@@ -253,7 +258,7 @@ def _interval_from_relative_age_label(label: str) -> tuple[int, int] | None:
     start_year = int(calendar_match.group("start"))
     end_text = calendar_match.group("end")
     end_year = int(end_text) if end_text is not None else start_year
-    if start_year == 0 or end_year == 0:
+    if start_year <= 0 or end_year <= 0:
         return None
     return normalize_bp_interval(
         _historical_year_to_bp(start_year, era=era),
@@ -262,15 +267,26 @@ def _interval_from_relative_age_label(label: str) -> tuple[int, int] | None:
 
 
 def _historical_year_to_bp(year: int, *, era: str) -> int | None:
-    if era == "BC" or year < 0:
-        return _bce_year_to_bp(abs(year))
-    return _ce_year_to_bp(year)
+    if year <= 0:
+        return None
+    if era == "BC":
+        return _bce_year_to_bp(year)
+    if era == "AD":
+        return _ce_year_to_bp(year)
+    return None
 
 
 def relative_period_source_interval(
     bounds: Mapping[str, object], status: str, label: str
 ) -> tuple[tuple[int, int] | None, str]:
     """Project only source-supported complete calendar intervals."""
+    calendar_label = _RELATIVE_CALENDAR_LABEL_PATTERN.fullmatch(label.strip())
+    if calendar_label and any(
+        int(year) <= 0
+        for year in (calendar_label.group("start"), calendar_label.group("end"))
+        if year is not None
+    ):
+        return None, "unresolved"
     if sead_relative_label_has_trailing_marker(label) or status in {
         "radiocarbon_only",
         "mixed_incomplete_calendar",
@@ -327,7 +343,9 @@ def _calendar_year_interval_to_bp(
 ) -> tuple[int, int] | None:
     # A reported invalid year cannot become an absent endpoint and then inherit
     # the other bound under the source point-date convention. BP zero is valid.
-    if start_year == 0 or end_year == 0:
+    if (start_year is not None and start_year <= 0) or (
+        end_year is not None and end_year <= 0
+    ):
         return None
     if treat_as_bce:
         return _normalize_optional_interval(
@@ -358,6 +376,20 @@ def _is_common_era_age_type(age_type_text: str) -> bool:
 
 def _is_before_common_era_age_type(age_type_text: str) -> bool:
     return " ".join(age_type_text.split()) in _BEFORE_COMMON_ERA_AGE_TYPES
+
+
+def sead_invalid_historical_year(value: object, *, age_type: str) -> bool:
+    """Refuse nonpositive numbered historical years before rounding their literal."""
+    text = " ".join(age_type.casefold().split())
+    if value is None or not (
+        _is_common_era_age_type(text) or _is_before_common_era_age_type(text)
+    ):
+        return False
+    try:
+        year = Decimal(str(value).strip())
+    except InvalidOperation:
+        return False
+    return year.is_finite() and year <= 0
 
 
 def _normalized_period_label(label: str, description: str) -> str:

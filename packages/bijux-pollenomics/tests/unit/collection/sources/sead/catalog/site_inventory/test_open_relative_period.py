@@ -235,7 +235,7 @@ def test_closed_or_ambiguous_labels_and_other_numeric_rows_keep_existing_semanti
         _row("CAL_1950_AD", 0, 0)["time_start_bp"],
         _row("CAL_1950_AD", 0, 0)["time_end_bp"],
     ) == (0, 0)
-    # The label encodes 1225 BCE, which conflicts with the known 725 BP bound.
+    # A signed AD label has no governed historical-year convention.
     assert (
         _row("CAL_-1225_AD", 725, None)["time_start_bp"],
         _row("CAL_-1225_AD", 725, None)["time_end_bp"],
@@ -243,7 +243,7 @@ def test_closed_or_ambiguous_labels_and_other_numeric_rows_keep_existing_semanti
     assert (
         _row("CAL_-1225_AD", 3174, None)["time_start_bp"],
         _row("CAL_-1225_AD", 3174, None)["time_end_bp"],
-    ) == (3174, 3174)
+    ) == (None, None)
     open_row = _row("CAL_1175_AD-", None, 775)
     site = {
         "site_id": 4570,

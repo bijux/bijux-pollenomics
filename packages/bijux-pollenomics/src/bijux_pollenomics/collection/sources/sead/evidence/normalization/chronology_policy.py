@@ -15,6 +15,7 @@ from ...catalog.site_inventory.temporal import (
     sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
+    sead_invalid_historical_year,
     sead_rounding_hides_negative_bp,
 )
 from .models import SeadAgePolicy
@@ -161,6 +162,18 @@ def sead_claim_age_policy(
         if kind == "dendrochronology"
         else ()
     )
+    if any(
+        sead_invalid_historical_year(source_row.get(field), age_type=source_age_type)
+        for field in source_fields
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="refused",
+            reason_code="invalid_historical_year",
+            transformation_id=transformation_id,
+        )
     if any(
         sead_rounding_hides_negative_bp(source_row.get(field), age_type="cal bp")
         for field in ("time_start_bp", "time_end_bp")

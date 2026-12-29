@@ -19,6 +19,7 @@ from .temporal import (
     relative_age_bounds_status,
     relative_period_source_interval,
     sead_dating_interval,
+    sead_invalid_historical_year,
     sead_rounding_hides_negative_bp,
 )
 from .values import parse_optional_int
@@ -27,8 +28,10 @@ from .values import parse_optional_int
 def _source_year_value(
     value: object, *, age_type: str, bounded: bool = False
 ) -> object:
-    if sead_rounding_hides_negative_bp(value, age_type=age_type):
-        return value
+    if sead_rounding_hides_negative_bp(value, age_type=age_type) or (
+        sead_invalid_historical_year(value, age_type=age_type)
+    ):
+        return copy.deepcopy(value)
     parsed = parse_optional_int(value)
     return (
         copy.deepcopy(value)
