@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Mapping
 import csv
 from decimal import Decimal
 from hashlib import sha256
@@ -18,7 +19,10 @@ MEMBERS = ("samples", "age-claims", "cereal-rows", "profile-windows", "pairs")
 
 
 def read_reference(
-    path: Path, expected_sha256: str
+    path: Path,
+    expected_sha256: str,
+    *,
+    selected_columns: Mapping[str, tuple[str, ...]] | None = None,
 ) -> tuple[dict[str, list[dict[str, str]]], bytes]:
     """Read only named scientific members, never extract issue/backlog material."""
     captured = read_regular_file(path, max_bytes=256 * 1024 * 1024)
@@ -48,7 +52,22 @@ def read_reference(
             raw = archive.read(name)
             if sha256(raw).hexdigest() != checksums.get(name):
                 raise ValueError("Historical scientific member checksum differs")
-            result[member] = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+            reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+            if selected_columns is None:
+                result[member] = list(reader)
+            else:
+                columns = selected_columns.get(member)
+                if (
+                    not columns
+                    or len(set(columns)) != len(columns)
+                    or reader.fieldnames is None
+                    or len(set(reader.fieldnames)) != len(reader.fieldnames)
+                    or not set(columns) <= set(reader.fieldnames)
+                ):
+                    raise ValueError("Historical scientific columns are unavailable")
+                result[member] = [
+                    {column: row[column] for column in columns} for row in reader
+                ]
     return result, captured
 
 

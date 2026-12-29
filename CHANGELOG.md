@@ -3,6 +3,12 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2436](https://github.com/bijux/bijux-pollenomics/pull/2436) — Review the registered Swedish chronology cohort
+
+- Review chronology alternatives for 5,764 samples at 98 Swedish-assigned registered sites and account separately for unassigned samples under [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116).
+- Preserve whole-model endpoint witnesses and the historical pairing denominator in source-authorized private outputs.
+- Record unresolved chronology selection, dating-material offsets, and core mixing. Carry these limits into the Swedish results index.
+
 ### [#2435](https://github.com/bijux/bijux-pollenomics/pull/2435) — Preserve unknown AADR release metadata
 
 - Distinguish missing size and checksum fields from declared zero sizes and verify downloaded and staged bytes against the available source metadata.

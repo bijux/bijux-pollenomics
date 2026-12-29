@@ -141,11 +141,72 @@ python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chron
   --trusted-manifest-sha256 "$chronology_manifest_sha256"
 ```
 
-The private decision table and figure retain model alternatives for nine
-registered dataset sequences. The endpoint ledger holds sample-level point
+The private decision table and figure account for all registered Neotoma
+samples assigned to Sweden, retaining available model alternatives and explicit
+refusals. The manifest reconciles the
+registered site, collection-unit, dataset and sample counts, reports country
+exclusions, and records datasets with no registered samples separately. A site
+identifier does not establish independent physical-site identity. The retained
+screen outcome and current source-owner disposition are distinct; neither is a
+scientific chronology decision. The endpoint ledger holds sample-level point
 support within `[0,100)` and `[100,350)` calendar BP and records where uniform
 whole-model assignments lose support. The separate historical comparison
 reapplies the retained candidate-screen rule to seven datasets and traces
 point-slot changes. Verification reopens the authorized source evidence and
 recomputes each peer. Chronology selection, a joint age distribution, and
-mixing remain unresolved. Keep the emitted peers within the source-use boundary.
+mixing remain unresolved. Keep the emitted peers within the source-use boundary;
+private analysis authority is not a grant of public distribution rights.
+Multiple source claims for one sample and model withhold the whole model from
+endpoint and paired-support calculations, even when only one point is
+comparable. No duplicate sample/model claims were found in the retained source
+edition's reviewed model memberships; this must be recomputed for later inputs.
+
+## Whole-model source-panel sensitivity
+
+The separate scenario producer reassesses count, metadata and chronology uses
+under the `swedish-chronology-scenarios` purpose. It preserves coherent
+dataset-and-model alternatives, source-owner witnesses, failed comparisons and
+collection-unit reference refusals. Its manifest retains Swedish-assigned and
+unassigned source populations separately. The historical cereal lookup is an
+unreviewed source-label sensitivity; its reported-pollen panel is not the
+original terrestrial pollen sum or a vegetation-cover estimate. No result
+selects a chronology or supplies an age posterior. Mixing and surface-slice
+duration require independently qualified physical evidence.
+
+Using the source paths and pins above, a separately pinned historical lookup,
+and optional reviewed historical reference, run the private producer:
+
+```sh
+python -B -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_scenarios.publication \
+  --repository . --raw-root "$NEOTOMA_RAW" --normalized-root "$NEOTOMA_RELATIONAL" \
+  --register "$SWEDISH_REGISTER" --register-sha256 "$REGISTER_SHA" --retained-screen "$POLLEN_SCREEN" \
+  --policy "$SOURCE_AUTHORITY/neotoma-policy.html" \
+  --capture-receipt "$SOURCE_AUTHORITY/current-public-dataset-comparison.json" \
+  --trusted-capture-sha256 "$PUBLIC_CAPTURE_SHA" --public-responses "$SOURCE_AUTHORITY/public-downloads" \
+  --historical-records "$SOURCE_AUTHORITY" --historical-lookup "$HISTORICAL_LOOKUP" \
+  --historical-lookup-sha256 "$HISTORICAL_LOOKUP_SHA" --output artifacts/swedish-chronology-scenarios
+```
+
+The `age-switches.csv`, `endpoint-witnesses.csv`, `sign-stability.svg` and
+manifest are private review products. Repeat the command against the same
+output with `--verify-manifest-sha256 "$SCENARIO_MANIFEST_SHA"` to reassess the
+source uses and compare each reopened peer with a fresh reconstruction. A
+matching source or historical witness does not establish original acquisition,
+approve the lookup, or authorize public redistribution.
+
+The endpoint-support witness retains each model's complete sample and claim
+roster; the transition table distinguishes support in one, both or neither
+source-point alternative, and withholds comparisons when a model is ambiguous.
+These are point-rule assignments, not evidence that an unreported age or taxon
+is absent. Model selection remains unresolved unless independently justified.
+
+The private sensitivity includes a synthetic equal-layer triangular depth
+kernel. Its two invented accumulation rates illustrate how a hypothetical
+surface layer can attenuate a sharp transition. A zero-radius control preserves
+the source, and a declared hiatus prevents transfer across that boundary. These
+are row-normalized numerical exercises; they are not mass-conserving sediment
+transport, estimated mixing depths or observations from two
+physical cores. The sample-bearing dataset refusal table identifies where this
+transaction does not bind a physical core, sampled interval, dated accumulation
+relation, or independent mixing and hiatus evidence; it does not assert that
+such evidence cannot exist elsewhere.

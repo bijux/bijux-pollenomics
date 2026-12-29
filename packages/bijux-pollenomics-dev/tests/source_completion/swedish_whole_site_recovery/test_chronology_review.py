@@ -14,6 +14,9 @@ from bijux_pollenomics.collection.sources.neotoma.source_evidence import Neotoma
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review import (
     publication,
 )
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review import (
+    source as source_module,
+)
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_review.decisions import (
     build_review,
     compatible_models,
@@ -164,6 +167,131 @@ def test_order_and_ambiguous_source_rows(
     actual = build_review(reordered)["datasets"][0]
     assert actual["models"][1]["status"] == "ambiguous_whole_model"
     assert actual["models"][1]["conditional_window_sample_count"] is None
+
+
+def test_default_flags_do_not_change_whole_model_support(
+    authorized_case: tuple[ReviewInputs, SourceReview],
+) -> None:
+    _, source = authorized_case
+    before = build_review(source)
+    changed = deepcopy(source.chronologies)
+    models = changed["neotoma:dataset:19909"]["chronologies"]["value"]
+    for item in models:
+        item["chronology"]["chronology"]["isdefault"] = not item["chronology"][
+            "chronology"
+        ]["isdefault"]
+    after = build_review(replace(source, chronologies=changed))
+    assert before["switches"] == after["switches"]
+    assert (
+        before["datasets"][0]["common_support"]
+        == after["datasets"][0]["common_support"]
+    )
+
+
+def test_registered_dataset_refusal_and_owner_mismatch(
+    authorized_case: tuple[ReviewInputs, SourceReview],
+) -> None:
+    _, source = authorized_case
+    extra = dict(source.samples[0])
+    extra.update(
+        dataset_id="neotoma:dataset:555",
+        sample_id="neotoma:sample:555",
+        source_owner_disposition="quarantined",
+        current_lra_admission_status="excluded",
+    )
+    outcomes = deepcopy(source.chronologies)
+    outcomes[extra["dataset_id"]] = {"status": "refused", "reason": "unavailable"}
+    expanded = replace(source, samples=(*source.samples, extra), chronologies=outcomes)
+    result = build_review(expanded)
+    refusal = next(
+        row for row in result["datasets"] if row["dataset_id"] == extra["dataset_id"]
+    )
+    assert refusal["source_refusal"] == "unavailable"
+    assert refusal["source_owner_disposition"] == "quarantined"
+    assert refusal["models"] == []
+    assert result["counts"]["decision_samples"] == 4
+    assert (
+        build_review(replace(expanded, samples=tuple(reversed(expanded.samples))))
+        == result
+    )
+    leak = deepcopy(outcomes)
+    leak[extra["dataset_id"]]["samples"] = {"withheld": 1}
+    with pytest.raises(ValueError, match="must not expose"):
+        build_review(replace(expanded, chronologies=leak))
+    conflicting = dict(extra, sample_id="neotoma:sample:556", site_id="neotoma:site:2")
+    with pytest.raises(ValueError, match="inconsistent registered owners"):
+        build_review(replace(expanded, samples=(*expanded.samples, conflicting)))
+    changed = deepcopy(source.chronologies)
+    owner = changed["neotoma:dataset:19909"]["samples"]
+    owner["neotoma:sample:999"] = owner.pop("neotoma:sample:101")
+    with pytest.raises(ValueError, match="source sample roster differs"):
+        build_review(replace(source, chronologies=changed))
+
+
+def test_register_frame_accounts_for_unassigned_and_empty_dataset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
+
+    sample = {
+        "entity_kind": "sample",
+        "sample_id": "neotoma:sample:1",
+        "dataset_id": "neotoma:dataset:1",
+        "site_id": "neotoma:site:1",
+        "collection_unit_id": "neotoma:collection-unit:1",
+        "country_code": "SE",
+        "screen_status": "necessary_candidate",
+        "source_owner_disposition": "accepted",
+        "current_lra_admission_status": "requires_reassessment",
+    }
+    site = {"entity_kind": "site", "site_id": "neotoma:site:1", "country_code": "SE"}
+    unit = {
+        "entity_kind": "collection_unit",
+        "collection_unit_id": "neotoma:collection-unit:1",
+        "site_id": "neotoma:site:1",
+        "country_code": "SE",
+    }
+    dataset = {
+        "entity_kind": "dataset",
+        "dataset_id": "neotoma:dataset:1",
+        "site_id": "neotoma:site:1",
+        "collection_unit_id": "neotoma:collection-unit:1",
+        "country_code": "SE",
+        "source_owner_disposition": "accepted",
+    }
+    empty = {**dataset, "dataset_id": "neotoma:dataset:2"}
+    rows = [sample, site, unit, dataset, empty]
+    table = Mock()
+    table.to_pylist.return_value = rows
+    monkeypatch.setattr(pq, "read_table", Mock(return_value=table))
+    monkeypatch.setattr(
+        source_module,
+        "coverage",
+        Mock(
+            return_value={
+                "provenance": {},
+                "countries": {"SE": {"sample": 1}, "UNASSIGNED": {"sample": 1}},
+                "totals": {"sample": 2},
+            }
+        ),
+    )
+    monkeypatch.setattr(source_module, "require_register_sources", Mock())
+    screen = {"sample_decisions": [sample]}
+    monkeypatch.setattr(
+        source_module, "decode_neotoma_source", Mock(return_value=screen)
+    )
+    evidence = Mock()
+    evidence.rows.return_value = [Mock(payload=Mock(return_value=sample))]
+    retained, frame = source_module._registered_samples(b"", b"", evidence)
+    assert [row["sample_id"] for row in retained] == [sample["sample_id"]]
+    assert frame["register_countries"]["UNASSIGNED"]["sample"] == 1
+    assert frame["datasets_without_samples"][0]["dataset_id"] == empty["dataset_id"]
+    assert frame["datasets_without_samples"][0]["outcome"] == "no_registered_samples"
+    rows.reverse()
+    assert source_module._registered_samples(b"", b"", evidence) == (retained, frame)
+    screen["sample_decisions"] = [{**sample, "sample_id": "neotoma:sample:2"}]
+    with pytest.raises(ValueError, match="screen does not cover"):
+        source_module._registered_samples(b"", b"", evidence)
 
 
 @pytest.mark.parametrize(

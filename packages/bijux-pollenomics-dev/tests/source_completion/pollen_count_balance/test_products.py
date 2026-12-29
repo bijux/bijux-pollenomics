@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -161,3 +163,19 @@ def test_replaced_validated_parent_refuses_before_creating_bundle(
     assert not (parent / "count-balance").exists()
     if not redirected:
         assert (parent / "competing.txt").read_bytes() == b"preserved competing entry"
+
+
+def test_empty_csv_retains_declared_columns_without_fabricated_records() -> None:
+    raw = products.csv_bytes([], columns=("sample_id", "reason"))
+    reader = csv.DictReader(io.StringIO(raw.decode()))
+    assert reader.fieldnames == ["sample_id", "reason"]
+    assert list(reader) == []
+
+
+def test_declared_csv_columns_refuse_silent_field_loss() -> None:
+    with pytest.raises(ValueError, match="fields not in fieldnames"):
+        products.csv_bytes(
+            [{"sample_id": "sample", "unreported": None}], columns=("sample_id",)
+        )
+    with pytest.raises(ValueError, match="distinct"):
+        products.csv_bytes([], columns=("sample_id", "sample_id"))
