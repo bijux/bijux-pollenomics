@@ -3,6 +3,11 @@
 Repository changes are recorded by pull request, newest merge first.
 
 
+### [#2443](https://github.com/bijux/bijux-pollenomics/pull/2443) — Trace selected native source dependencies
+
+- Add private reverse figure lineage for [#2165](https://github.com/bijux/bijux-pollenomics/issues/2165), connecting selected source versions to result marks and refusals.
+- Verify authorized lookup through the owning producers and preserve unresolved source dependencies.
+
 ### [#2442](https://github.com/bijux/bijux-pollenomics/pull/2442) — Review Biskopstorp archive correspondence
 
 - Bind Biskopstorp archive metadata to its native collection unit in a private review for [#2148](https://github.com/bijux/bijux-pollenomics/issues/2148).
