@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2454](https://github.com/bijux/bijux-pollenomics/pull/2454) — Detach mutable LRA seed entropy
+
+- Refuse nested entropy and detach supported scalar-like seeds for [#1189](https://github.com/bijux/bijux-pollenomics/issues/1189).
+- Preserve reproducible scalar and flat-sequence behavior across seeded configurations.
+
 ### [#2453](https://github.com/bijux/bijux-pollenomics/pull/2453) — Preserve refused AADR coordinates
 
 - Validate AADR coordinates through the source parser and preserve raw invalid values for [#1218](https://github.com/bijux/bijux-pollenomics/issues/1218).
