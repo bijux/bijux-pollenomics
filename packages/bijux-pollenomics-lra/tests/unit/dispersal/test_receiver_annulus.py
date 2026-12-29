@@ -153,8 +153,64 @@ def test_unrepresentable_receiver_rim_is_refused() -> None:
         )
 
 
+def test_nonunit_gpm_exponent_matches_independent_rim_area() -> None:
+    radius = 50_000.0
+
+    def area_integrand(q: float) -> float:
+        distance = q * q
+        u = distance / (2 * radius)
+        return (
+            math.exp(-q) * (2 * math.asin(u) + 2 * u * math.sqrt(1 - u * u)) / math.pi
+        )
+
+    independent, _ = quad(area_integrand, 0, 100, epsabs=1e-14)
+    lower_bound = (
+        (1 / radius - 0.25 / radius**2) * (math.exp(-1) - math.exp(-math.sqrt(2))) / 3
+    )
+    response = circular_receiver_annulus(
+        receiver_radius_m=radius,
+        inner_radius_m=radius,
+        outer_radius_m=2 * radius,
+        fall_speed_m_s=math.sqrt(math.pi) / 4,
+        diffusion_coefficient=1,
+        turbulence_parameter=1,
+        wind_speed_m_s=1,
+    )
+    assert response.factor > lower_bound
+    assert response.factor == pytest.approx(independent, abs=1e-9 + math.exp(-100))
+
+
+def test_underflowed_characteristic_displacement_is_refused() -> None:
+    with pytest.raises(ValidationError, match="boundary layer is unresolved"):
+        circular_receiver_annulus(
+            receiver_radius_m=1e-100,
+            inner_radius_m=1e-100,
+            outer_radius_m=2e-100,
+            fall_speed_m_s=1e100 * 0.5 * math.sqrt(math.pi) / 4,
+            diffusion_coefficient=1,
+            turbulence_parameter=0.5,
+            wind_speed_m_s=1,
+        )
+
+
+def test_heuristic_error_cannot_hide_a_violated_event_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(receiver_annulus, "quad", lambda *args, **kwargs: (0.0, 1.0))
+    with pytest.raises(ValidationError, match="boundary layer is unresolved"):
+        circular_receiver_annulus(
+            receiver_radius_m=50_000,
+            inner_radius_m=50_000,
+            outer_radius_m=100_000,
+            fall_speed_m_s=math.sqrt(math.pi) / 2,
+            diffusion_coefficient=1,
+            turbulence_parameter=2,
+            wind_speed_m_s=1,
+        )
+
+
 def test_overflowing_receiver_distance_is_refused() -> None:
-    with pytest.raises(ValidationError, match="distance scale is unresolved"):
+    with pytest.raises(ValidationError):
         circular_receiver_annulus(
             receiver_radius_m=1e308,
             inner_radius_m=1e308,
@@ -171,9 +227,12 @@ def test_receiver_quadrature_does_not_sample_the_zero_offset_endpoint(
     monkeypatch: pytest.MonkeyPatch, outer: float
 ) -> None:
     points: list[float] = []
+    first_call = True
 
     def observe(function: Any, lower: float, upper: float, **kwargs: Any) -> Any:
-        if lower == 0.0 and upper == 1.0 and "points" in kwargs:
+        nonlocal first_call
+        if first_call:
+            first_call = False
 
             def observed(z: float) -> float:
                 points.append(z)

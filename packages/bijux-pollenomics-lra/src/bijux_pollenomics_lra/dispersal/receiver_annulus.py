@@ -56,9 +56,9 @@ def circular_receiver_annulus(
     stationary isotropic radial displacement law. It does not reproduce the
     historical lake algorithm or establish a physical receiving radius. For a
     point receiver, the zero quadrature estimate is not a floating-point error
-    bound. Displacement-scale partitions expose narrow receiver rims to the
-    quadrature; unrepresentable scales and failed convergence are refused.
-    The estimate is not a rigorous bound on numerical error.
+    bound. A geometric event lower bound screens a missed touching rim when
+    its characteristic displacement is representable. A passed screen and
+    the estimated quadrature error are not rigorous accuracy certificates.
     """
     receiver = finite_number(receiver_radius_m, "receiver_radius_m", minimum=0)
     inner = finite_number(inner_radius_m, "inner_radius_m", minimum=0)
@@ -114,39 +114,6 @@ def circular_receiver_annulus(
 
     coefficient, exponent = _gpm_resolved_coefficient(fall, diffusion, turbulence, wind)
 
-    # Resolve the receiver-area layers where a typical displacement crosses a
-    # land boundary. Adaptive quadrature can otherwise miss a thin rim entirely.
-    area_breaks: set[float] = set()
-    max_distance = outer + receiver
-    if not math.isfinite(max_distance):
-        raise ValidationError("circular annulus distance scale is unresolved")
-    for q in (0.01, 0.1, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0):
-        log_distance = (math.log(q) - math.log(coefficient)) / exponent
-        if log_distance >= math.log(max_distance):
-            continue
-        try:
-            distance = math.exp(log_distance)
-        except OverflowError as error:
-            raise ValidationError(
-                "circular annulus distance scale is unresolved"
-            ) from error
-        for boundary in (inner, outer):
-            offset = boundary - distance
-            if q >= 1.0 and boundary == receiver and offset == receiver:
-                raise ValidationError("circular annulus boundary layer is unresolved")
-            if 0.0 < offset < receiver:
-                point = (offset / receiver) ** 2
-                if 0.0 < point < 1.0:
-                    area_breaks.add(point)
-                elif q >= 1.0:
-                    raise ValidationError(
-                        "circular annulus boundary layer is unresolved"
-                    )
-    if len(area_breaks) >= quadrature_limit:
-        raise ValidationError(
-            "circular annulus boundary layers exceed quadrature limit"
-        )
-
     def hazard(distance: float) -> float:
         value = float(coefficient * distance**exponent)
         if not math.isfinite(value):
@@ -201,7 +168,6 @@ def circular_receiver_annulus(
                 at_receiver_area,
                 0.0,
                 1.0,
-                points=sorted(area_breaks) or None,
                 epsabs=abs_tol,
                 epsrel=rel_tol,
                 limit=quadrature_limit,
@@ -214,4 +180,33 @@ def circular_receiver_annulus(
         or not -abs_tol <= factor <= 1.0 + abs_tol
     ):
         raise ValidationError("circular annulus response is numerically invalid")
+    if inner == receiver:
+        # A receiver in the outer d/2 strip and a displacement in [d, 2d]
+        # with outward cosine >= 1/2 reaches the annulus. The event is only
+        # used when the full displacement interval lies inside its outer rim.
+        maximum_d = min((outer - receiver) / 2, receiver * 2)
+        log_d = -math.log(coefficient) / exponent
+        if maximum_d > 0 and log_d <= math.log(maximum_d):
+            d = math.exp(log_d)
+            if d == 0:
+                raise ValidationError("circular annulus boundary layer is unresolved")
+            if d <= maximum_d:
+                relative_depth = (d / receiver) / 2
+                strip_fraction = relative_depth * (2 - relative_depth)
+                log_hazard = math.log(coefficient) + exponent * math.log(d)
+                if not -700 < log_hazard < 700 or strip_fraction == 0:
+                    raise ValidationError(
+                        "circular annulus boundary layer is unresolved"
+                    )
+                first_hazard = math.exp(log_hazard)
+                log_ratio = exponent * math.log(2)
+                probability = math.exp(-first_hazard)
+                if log_hazard + log_ratio < 7:
+                    difference = first_hazard * math.expm1(log_ratio)
+                    probability *= -math.expm1(-difference)
+                lower_bound = strip_fraction * probability / 3
+                if lower_bound == 0 or factor < lower_bound:
+                    raise ValidationError(
+                        "circular annulus boundary layer is unresolved"
+                    )
     return AnnulusResponse(min(1.0, max(0.0, factor)), estimate)
