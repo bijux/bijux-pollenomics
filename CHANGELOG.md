@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2447](https://github.com/bijux/bijux-pollenomics/pull/2447) — Preserve documentation publication exclusions
+
+- Preserve the inherited internal-page and badge exclusions in the effective site configuration for [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291).
+- Keep one navigation entry for the existing atlas walkthrough URL and exercise MkDocs’ actual file selection.
+
 ### [#2446](https://github.com/bijux/bijux-pollenomics/pull/2446) — Normalize signed zero uncertainty in REVEALS
 
 - Treat both representations of zero PPE standard deviation consistently in REVEALS for [#1537](https://github.com/bijux/bijux-pollenomics/issues/1537).
