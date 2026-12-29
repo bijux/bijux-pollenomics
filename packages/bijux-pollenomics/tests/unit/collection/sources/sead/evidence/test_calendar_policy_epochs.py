@@ -21,6 +21,7 @@ from bijux_pollenomics.collection.sources.sead.evidence.bounded_chronology impor
 )
 from bijux_pollenomics.collection.sources.sead.evidence.claims import (
     build_sead_chronology_claim_bundle_from_snapshot,
+    write_sead_chronology_claim_bundle_from_snapshot,
 )
 from tests.unit.collection.sources.sead.evidence.test_native_rows import (
     _snapshot,
@@ -62,7 +63,9 @@ def _signed_tables():
 def test_original_epoch_builder_retains_exact_signed_source_bytes(policy, digest):
     """Goldens were produced by the pre-change a2cfcce6 source from this fixture."""
     bundle = build_sead_chronology_claim_bundle_from_snapshot(
-        _snapshot(_signed_tables()), chronology_policy=policy
+        _snapshot(_signed_tables()),
+        chronology_policy=policy,
+        historical_calendar_replay=True,
     )
     encoded = json.dumps(
         bundle,
@@ -115,6 +118,25 @@ def test_source_calendar_epoch_refuses_signed_year_and_checks_its_own_schema():
     altered["chronology_policy"] = "native-orientation-v4"
     with pytest.raises(ValueError):
         validate_source_calendar_chronology_product(manifest, altered)
+
+
+def test_current_default_writer_refuses_legacy_signed_claim_without_output(tmp_path):
+    snapshot = _snapshot(_signed_tables())
+    destination = tmp_path / "claims.json"
+    with pytest.raises(ValueError, match="differing source calendar claim"):
+        write_sead_chronology_claim_bundle_from_snapshot(snapshot, destination)
+    assert not destination.exists()
+
+
+def test_current_default_accepts_previously_unresolved_partial_signed_label():
+    tables = _tables()
+    tables["tbl_relative_ages"][0].update(
+        relative_age_name="CAL_-550_AD", cal_age_younger=1400, cal_age_older=None
+    )
+    bundle = build_sead_chronology_claim_bundle_from_snapshot(_snapshot(tables))
+    relative = next(x for x in bundle["claims"] if x["claim_type"] == "relative_period")
+    assert relative["comparability_status"] == "context_only"
+    assert relative["source_age_value"]["relative_age_label"] == "CAL_-550_AD"
 
 
 def test_current_refresh_refuses_cached_signed_era_but_keeps_ordinary_period():

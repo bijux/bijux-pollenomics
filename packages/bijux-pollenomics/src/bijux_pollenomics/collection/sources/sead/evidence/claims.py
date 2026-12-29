@@ -35,6 +35,7 @@ def build_sead_chronology_claim_bundle(
     *,
     include_native_source_rows: bool = False,
     chronology_policy: str = "existing-v1",
+    historical_calendar_replay: bool = False,
 ) -> dict[str, object]:
     """Validate raw-parent bytes and build one claim for every chronology row."""
     root = acquisition_root.resolve(strict=True)
@@ -69,6 +70,7 @@ def build_sead_chronology_claim_bundle(
         SeadMaterializedAdmissionSnapshot(admission=admission, copied_files=copied),
         include_native_source_rows=include_native_source_rows,
         chronology_policy=chronology_policy,
+        historical_calendar_replay=historical_calendar_replay,
     )
 
 
@@ -77,8 +79,11 @@ def build_sead_chronology_claim_bundle_from_snapshot(
     *,
     include_native_source_rows: bool = False,
     chronology_policy: str = "existing-v1",
+    historical_calendar_replay: bool = False,
 ) -> dict[str, object]:
     """Build claims exclusively from bytes retained by admission validation."""
+    if type(historical_calendar_replay) is not bool:
+        raise ValueError("SEAD historical calendar replay must be boolean")
     if chronology_policy not in {
         "existing-v1",
         "bounded-v2",
@@ -146,7 +151,12 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         source_limits=source_limits,
         legacy_historical_years=not strict_calendar,
     )
-    for site in site_rows:
+    strict_rows = None
+    if not strict_calendar and not historical_calendar_replay:
+        strict_rows, _ = build_sead_site_rows_from_acquisition_tables(
+            table_payloads, bounded=bounded, source_limits=source_limits
+        )
+    for site in [*site_rows, *(strict_rows or [])]:
         site_id = _positive_int(site.get("site_id"), "SEAD site_id")
         decision = decisions.get(site_id)
         if decision is None:
@@ -172,6 +182,17 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         legacy_dendro_qualifiers=not native_orientation,
         legacy_historical_years=not strict_calendar,
     )
+    if strict_rows is not None:
+        strict_claims = normalize_sead_chronology_claims(
+            strict_rows,
+            provenance_record_id=f"sead-acquisition-manifest:{manifest_sha256}",
+            build_id=build_id,
+            bounded=bounded,
+            source_limits=source_limits,
+            native_orientation=native_orientation,
+            legacy_dendro_qualifiers=not native_orientation,
+        )
+        _require_current_calendar_admission(claims, strict_claims)
     for claim in claims:
         claim_row = cast(dict[str, object], claim)
         claim_row["schema_version"] = (
@@ -245,6 +266,33 @@ def build_sead_chronology_claim_bundle_from_snapshot(
         },
         "claims": claims,
     }
+
+
+def _require_current_calendar_admission(
+    historical: list[SeadChronologyClaim], current: list[SeadChronologyClaim]
+) -> None:
+    """Refuse when any legacy source claim differs from strict admission."""
+    if len(historical) != len(current):
+        raise ValueError("SEAD calendar projection claim roster differs")
+    for old, new in zip(historical, current, strict=True):
+        if old != new:
+            source = new["source_age_value"]
+            literals = {
+                name: source[name]
+                for name in (
+                    "age_type",
+                    "low_value",
+                    "high_value",
+                    "age_younger",
+                    "age_older",
+                    "relative_age_label",
+                )
+                if name in source
+            }
+            raise ValueError(
+                "SEAD current chronology refuses a differing source calendar claim "
+                f"{new['chronology_claim_id']!r}: {literals!r}"
+            )
 
 
 def write_sead_chronology_claim_bundle(

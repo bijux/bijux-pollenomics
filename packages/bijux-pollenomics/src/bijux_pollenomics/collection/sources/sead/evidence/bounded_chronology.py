@@ -26,7 +26,7 @@ def build_bounded_chronology_product(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Build an in-memory product; persistence requires an execution receipt."""
     claims = build_sead_chronology_claim_bundle_from_snapshot(
-        snapshot, chronology_policy="bounded-v2"
+        snapshot, chronology_policy="bounded-v2", historical_calendar_replay=True
     )
     return _manifest(claims), claims
 
@@ -44,7 +44,7 @@ def build_source_limit_chronology_product(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Build the explicit source-limit epoch without promoting public output."""
     claims = build_sead_chronology_claim_bundle_from_snapshot(
-        snapshot, chronology_policy="source-limits-v3"
+        snapshot, chronology_policy="source-limits-v3", historical_calendar_replay=True
     )
     return _manifest(claims, source_limits=True), claims
 
@@ -62,7 +62,9 @@ def build_native_orientation_chronology_product(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Build a separately versioned native-endpoint orientation epoch."""
     claims = build_sead_chronology_claim_bundle_from_snapshot(
-        snapshot, chronology_policy="native-orientation-v4"
+        snapshot,
+        chronology_policy="native-orientation-v4",
+        historical_calendar_replay=True,
     )
     return _manifest(claims, source_limits=True, native_orientation=True), claims
 
