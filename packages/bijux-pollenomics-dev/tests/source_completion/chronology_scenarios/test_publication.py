@@ -10,7 +10,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
-from typing import Any
+from typing import Any, cast
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -292,8 +292,11 @@ def test_publication_requires_recheck_and_readback_rebuilds_peers(
         publication.publish(tmp_path, destination, None, ["source-command"])  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="inputs"):
         publication.publish(
-            tmp_path, destination, lambda: capture(), ["source-command"]
-        )  # type: ignore[arg-type]
+            tmp_path,
+            destination,
+            cast(publication.ScenarioInputs, lambda: capture()),
+            ["source-command"],
+        )
     assert not destination.exists()
     publication.publish(tmp_path, destination, inputs, ["source-command"])
     digest = sha256((destination / "manifest.json").read_bytes()).hexdigest()

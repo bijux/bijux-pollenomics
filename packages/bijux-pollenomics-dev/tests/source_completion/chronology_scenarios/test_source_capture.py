@@ -14,6 +14,9 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_sc
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles import (
     chronology_access,
 )
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.chronology_claims import (
+    prequalify_historical_profiles,
+)
 from bijux_pollenomics_dev.source_completion.swedish_source_use.purposes import (
     CHRONOLOGY_SCENARIOS,
     OBSERVED_PROFILES,
@@ -87,8 +90,8 @@ def test_scenario_transaction_uses_one_context_and_a_distinct_purpose(
 
 
 def test_authority_inventory_refuses_replacement_and_new_file(tmp_path: Path) -> None:
-    import pyarrow as pa
-    import pyarrow.parquet as pq
+    import pyarrow as pa  # type: ignore[import-not-found,import-untyped,unused-ignore]
+    import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
     register = tmp_path / "register.parquet"
     pq.write_table(
@@ -372,7 +375,7 @@ def test_ambiguous_model_refuses_the_whole_profile_without_losing_other_models()
             claim(samples[1], "m3", 30, "g"),
         ],
     }
-    filtered, refused = source_capture.prequalify_historical_profiles(samples, ages)
+    filtered, refused = prequalify_historical_profiles(samples, ages)
     assert [r["chronology_claim_id"] for r in filtered["s1"]] == ["c", "d"]
     assert [r["chronology_claim_id"] for r in filtered["s2"]] == ["f", "g"]
     assert refused == [
@@ -387,7 +390,7 @@ def test_ambiguous_model_refuses_the_whole_profile_without_losing_other_models()
     assert len(ages["s1"]) == 4
     ages["s1"][0]["site_id"] = "different"
     with pytest.raises(ValueError, match="owner differs"):
-        source_capture.prequalify_historical_profiles(samples, ages)
+        prequalify_historical_profiles(samples, ages)
 
 
 def test_refused_profile_does_not_become_an_unreported_age(

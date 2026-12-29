@@ -231,7 +231,7 @@ def test_registered_dataset_refusal_and_owner_mismatch(
 def test_register_frame_accounts_for_unassigned_and_empty_dataset(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import pyarrow.parquet as pq
+    import pyarrow.parquet as pq  # type: ignore[import-not-found,import-untyped,unused-ignore]
 
     sample = {
         "entity_kind": "sample",

@@ -1,6 +1,7 @@
 """Endpoint changes retain complete source-model assignment witnesses."""
 
 from copy import deepcopy
+from typing import Any
 
 import pytest
 
@@ -23,7 +24,7 @@ def test_missing_endpoints_are_traced_to_whole_model_rosters_without_preference(
         for model in ("m1", "m2")
     ]
 
-    def row(model: str, sample: str, window: int | None) -> dict:
+    def row(model: str, sample: str, window: int | None) -> dict[str, Any]:
         return {
             **owner,
             "chronology_id": model,

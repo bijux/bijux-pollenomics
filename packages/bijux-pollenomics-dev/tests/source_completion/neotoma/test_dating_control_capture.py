@@ -146,6 +146,7 @@ def _fixture(
         {},
         None,
         DATING_CONTROL_LINEAGE,
+        include_default_reference=False,
     )
     state: dict[str, Any] = {
         "owners": owners,

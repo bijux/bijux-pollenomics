@@ -24,7 +24,7 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_re
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_scenarios.decisions import (
     source_decisions,
 )
-from bijux_pollenomics_dev.source_completion.pollen_reconstruction.chronology_scenarios.source_capture import (
+from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.chronology_claims import (
     prequalify_historical_profiles,
 )
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.observed_profiles.endpoints import (

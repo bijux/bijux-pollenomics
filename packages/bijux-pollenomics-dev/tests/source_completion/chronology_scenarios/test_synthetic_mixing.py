@@ -53,7 +53,11 @@ def test_normalized_kernel_does_not_claim_mass_conservation_at_boundaries() -> N
     ],
 )
 def test_invalid_exercise_inputs_are_refused(
-    depths, values, radius, hiatus, surface
+    depths: list[float],
+    values: list[float],
+    radius: float,
+    hiatus: tuple[int, ...],
+    surface: float | None,
 ) -> None:
     with pytest.raises(ValueError):
         mix_layers(
