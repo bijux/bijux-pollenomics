@@ -169,6 +169,7 @@ def _check_governed_reader(
     from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
     from bijux_pollenomics.analysis.lra.execution.service import run_lra_request
     from bijux_pollenomics.analysis.lra.outputs import three_taxon_normalization
+    from bijux_pollenomics.core.filesystem import read_regular_file
     from bijux_pollenomics_dev.ci.formal import bokesjon_panel_certificate as governed
     from bijux_pollenomics_dev.source_completion.pollen_reconstruction.bokesjon_pilot import (
         panel_witness,
@@ -339,7 +340,7 @@ def _check_governed_reader(
         return response
 
     with monkeypatch.context() as edit:
-        edit.setattr(governed.subprocess, "run", altered_statement)
+        edit.setattr(subprocess, "run", altered_statement)
         with pytest.raises(ValueError, match="elaborated proposition differs"):
             governed.issue(repository, build, product, manifest)
     assert (build / governed.AUDIT_RECEIPT).read_bytes() == audit_before
@@ -474,7 +475,7 @@ def _check_governed_reader(
     finally:
         result_csv.write_bytes(original)
 
-    original_member = three_taxon_normalization.read_regular_file
+    original_member = read_regular_file
 
     def replace_for_projection(
         member_name: str,
@@ -496,7 +497,7 @@ def _check_governed_reader(
         ("reconstruction.csv", b"37.077", b"37.078"),
         ("deposition_factors.csv", b"Betula", b"BETULA"),
     ):
-        observed = []
+        observed: list[Path] = []
 
         with monkeypatch.context() as edit:
             edit.setattr(
