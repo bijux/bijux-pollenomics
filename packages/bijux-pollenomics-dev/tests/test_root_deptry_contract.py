@@ -62,3 +62,13 @@ def test_engine_and_alias_scans_reject_undeclared_imports(tmp_path: Path) -> Non
         output = result.stdout + result.stderr
         assert "DEP001" in output
         assert "absent_dependency_for_role_audit" in output
+        module = (
+            "bijux_pollenomics_lra"
+            if distribution == "bijux-pollenomics-lra"
+            else "bijux_pollenomics"
+        )
+        source_file.write_text(f"import {module}\n")
+        accepted = subprocess.run(
+            result.args, env=environment, capture_output=True, text=True, check=False
+        )
+        assert accepted.returncode == 0, accepted.stdout + accepted.stderr
