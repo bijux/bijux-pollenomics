@@ -59,3 +59,9 @@ provides a separate convex point estimator with explicit numerical gap,
 conditioning and budget diagnostics. It requires declared local coefficients
 and regional deposition; it does not replace source-compatible LOVE or infer
 geometry and uncertainty from a successful fit.
+
+The workspace `test-all` targets run the LRA Python test suite, including slow
+cases, while retaining the package's `not live_r` selection. They do not certify
+DISQOVER source parity. The separate `test-live-r` target requires the pinned R
+runtime, source archives and provisioning receipt; an arbitrary installed R is
+not equivalent. The fast `test-ci` target keeps its existing selection.
