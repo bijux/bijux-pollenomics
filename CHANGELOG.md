@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2452](https://github.com/bijux/bijux-pollenomics/pull/2452) — Stabilize circular receivers and footprint centroids
+
+- Resolve or explicitly refuse small receiver boundary layers in the circular annulus calculation for [#1405](https://github.com/bijux/bijux-pollenomics/issues/1405).
+- Compute translated footprint centroids in local ring coordinates and refuse empty components.
+
 ### [#2451](https://github.com/bijux/bijux-pollenomics/pull/2451) — Compare group coverage at the exact tolerance
 
 - Keep exact taxon, record and independent-group coverage through the inclusive tolerance comparison for [#1398](https://github.com/bijux/bijux-pollenomics/issues/1398).
