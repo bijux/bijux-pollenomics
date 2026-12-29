@@ -273,6 +273,24 @@ remain distinct from REVEALS percentages. A successful report returns exit 0,
 including reports with declared map refusals; invalid inputs or an existing
 output return exit 2. Report generation does not confer scientific acceptance.
 
+Add `--require-verified-regional-parameters` to require the recorded regional
+typed-parameter identity comparison. This check needs the numerical package and
+a compatible dtype environment; it refuses products without a supported witness.
+Add `--native-source-input-root SOURCE_ROOT` to recheck the retained native inputs
+for a supported point-REVEALS source-observation product. Establish permission
+for the intended source use separately; the check does not grant permission or
+authenticate acquisition. Unsupported
+products, missing or changed inputs, and mismatched parameters refuse the report
+without publishing the requested output directory. Both checks are optional;
+when omitted, the report records them as unverified where applicable. Neither
+check establishes scientific approval or authorizes publication.
+
+With the locked Python 3.11 / pandas 3.1.1 environment and PyArrow-backed string
+inference, the typed-identity implementation refuses that string dtype. The
+retained Bussjösjön witness also did not match under object-string inference.
+Use a compatible dtype environment and a matching recorded witness; a refusal
+does not establish parameter identity.
+
 A saved regional-draw LOVE product is also supported by this report command,
 with the same required product and display-geometry hashes. It retains the
 original local fraction tables, input counts, draw-source binding, omissions and

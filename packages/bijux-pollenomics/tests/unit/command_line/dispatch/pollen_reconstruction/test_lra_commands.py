@@ -73,6 +73,8 @@ def test_saved_report_command_pins_both_inputs_without_running_engine(
         expected_geometry_sha256="2" * 64,
         destination=destination,
         temporal_profile=profile,
+        require_verified_regional_parameters=False,
+        native_source_input_root=None,
     )
     payload = json.loads(capsys.readouterr().out)
     if refused:
