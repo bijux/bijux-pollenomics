@@ -20,6 +20,7 @@ from .contracts import (
     PANGAEA_QUALITY_CLASS_COUNTS,
     PANGAEA_QUALITY_CLASSES,
     PANGAEA_WINDOWS_PRESENT_TO_OLDEST,
+    PANGAEA_ZERO_MASS_PUBLICATION_POSTURE,
 )
 from .metric_families import EXACT_TAXON_KEYS, METRIC_FAMILIES, PANGAEA_METRIC_KEYS
 from .source_grid import PANGAEA_NORDIC_GRID_CENTERS
@@ -130,6 +131,14 @@ def build_modeled_context_manifest(
     features = model_features(polygon_layers)
     if not features:
         return _unavailable("pangaea_937075_temporal_grid_not_available")
+    if any(
+        feature.properties.get("publication_value_posture")
+        == PANGAEA_ZERO_MASS_PUBLICATION_POSTURE
+        for feature in features
+    ):
+        raise ModeledContextContractError(
+            "PANGAEA zero-mass manifest requires unprojected source values"
+        )
     expected_windows = {
         label: (start, end) for label, start, end in PANGAEA_WINDOWS_PRESENT_TO_OLDEST
     }

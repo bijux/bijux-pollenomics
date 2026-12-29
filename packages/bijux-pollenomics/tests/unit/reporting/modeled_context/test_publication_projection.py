@@ -226,7 +226,7 @@ def test_direct_static_writer_projects_unavailable_without_mutating_source(
     ]
 
 
-def test_canonical_roundtrip_preserves_native_and_published_manifest() -> None:
+def test_manifest_requires_source_for_projected_zero_mass_claims() -> None:
     native = _repository_layer()
     original = deepcopy(native)
     expected = build_modeled_context_manifest([native])
@@ -235,7 +235,10 @@ def test_canonical_roundtrip_preserves_native_and_published_manifest() -> None:
 
     projected = project_modeled_context_layers([native])
     canonical_projection = json.loads(json.dumps(projected, sort_keys=True))
-    assert build_modeled_context_manifest(canonical_projection) == expected
+    with pytest.raises(
+        ModeledContextContractError, match="requires unprojected source"
+    ):
+        build_modeled_context_manifest(canonical_projection)
     assert canonical_projection == projected
     assert native == original
 
@@ -356,6 +359,18 @@ def test_inline_map_payload_serializes_null_publication_values() -> None:
         asset_base_path="assets",
         escape_html_fn=lambda value: value,
     )
+    manifest = json.loads(payload["__MODELED_CONTEXT_JSON__"])
+    invalid = {
+        row["label"]: row["country_invalid_zero_mass_counts"]
+        for row in manifest["windows_oldest_to_present"]
+        if row["invalid_zero_mass_count"]
+    }
+    assert invalid == {
+        "6200-6700 BP": {"Denmark": 0, "Finland": 1, "Norway": 0, "Sweden": 0},
+        "5200-5700 BP": {"Denmark": 0, "Finland": 1, "Norway": 0, "Sweden": 0},
+        "700-1200 BP": {"Denmark": 0, "Finland": 1, "Norway": 0, "Sweden": 0},
+        "350-700 BP": {"Denmark": 0, "Finland": 1, "Norway": 0, "Sweden": 1},
+    }
     serialized_layers = cast(
         list[dict[str, object]], json.loads(payload["__POLYGON_LAYERS_JSON__"])
     )
@@ -407,7 +422,10 @@ def test_real_zero_mass_is_unavailable_but_low_quality_is_preserved() -> None:
         for value in cast(dict[str, object], result[field]).values()
     )
     assert cast(dict[str, object], source["reconstruction_values"])["OL"] == 0
-    build_modeled_context_manifest([projected])
+    with pytest.raises(
+        ModeledContextContractError, match="requires unprojected source"
+    ):
+        build_modeled_context_manifest([projected])
     withheld = [
         cast(dict[str, object], r["properties"])
         for r in _features(projected)
@@ -439,6 +457,44 @@ def test_forged_zero_mass_posture_with_values_is_refused() -> None:
     )
     with pytest.raises(ValueError, match="requires unprojected source"):
         project_modeled_context_layers([layer])
+
+
+@pytest.mark.parametrize("consumer", ["manifest", "map"])
+def test_forged_zero_mass_null_claim_requires_source(consumer: str) -> None:
+    layer = _repository_layer()
+    target = next(
+        cast(dict[str, object], row["properties"])
+        for row in _features(layer)
+        if cast(dict[str, object], row["properties"]).get("dataset_id") == "937075"
+        and cast(dict[str, object], row["properties"]).get("quality_class") == "high"
+        and cast(dict[str, object], row["properties"]).get("publication_value_posture")
+        is None
+        and any(
+            value != 0
+            for value in cast(
+                dict[str, object],
+                cast(dict[str, object], row["properties"])["reconstruction_values"],
+            ).values()
+        )
+    )
+    target["publication_value_posture"] = "invalid_zero_mass_replaced_with_null"
+    for field in ("reconstruction_values", "standard_errors"):
+        target[field] = dict.fromkeys(cast(dict[str, object], target[field]))
+    with pytest.raises(ValueError, match="requires unprojected source"):
+        if consumer == "manifest":
+            build_modeled_context_manifest([layer])
+        else:
+            build_map_document_payload(
+                title="Nordic",
+                version="modeled-projection-test",
+                generated_on="2026-09-07",
+                countries=("Denmark", "Finland", "Norway", "Sweden"),
+                policy=resolve_map_scope_policy(None),
+                point_layers=[],
+                polygon_layers=[layer],
+                asset_base_path="assets",
+                escape_html_fn=lambda value: value,
+            )
 
 
 def test_zero_mass_with_nonzero_aggregate_refuses() -> None:
