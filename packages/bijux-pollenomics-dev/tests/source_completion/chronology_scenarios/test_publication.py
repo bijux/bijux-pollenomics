@@ -198,6 +198,24 @@ def test_private_release_checksums_and_permissions(
             assert f'href="{name}"' in page
 
 
+def test_changed_directory_permissions_refuse_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "artifacts").mkdir()
+    monkeypatch.setattr(subprocess, "check_output", lambda *a, **k: "d" * 40 + "\n")
+    destination = tmp_path / "artifacts" / "review"
+    with pytest.raises(ValueError, match="directory is not private"):
+        publication._publish(
+            tmp_path,
+            destination,
+            report(),
+            capture(),
+            ["source-command"],
+            validate_source=lambda: destination.chmod(0o755),
+        )
+    assert not (destination / "manifest.json").exists()
+
+
 def test_parent_replacement_during_rendering_cannot_receive_private_peers(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -273,6 +291,10 @@ def test_publication_requires_recheck_and_readback_rebuilds_peers(
     calls.clear()
     publication.verify(destination, digest, inputs=inputs)
     assert len(calls) == 2
+    destination.chmod(0o755)
+    with pytest.raises(ValueError, match="directory is not private"):
+        publication.verify(destination, digest, inputs=inputs)
+    destination.chmod(0o700)
     changed = deepcopy(capture())
     changed["counts"]["source_snapshot_id"] = "other-source"
     monkeypatch.setattr(publication, "capture_scenarios", lambda *a, **k: changed)

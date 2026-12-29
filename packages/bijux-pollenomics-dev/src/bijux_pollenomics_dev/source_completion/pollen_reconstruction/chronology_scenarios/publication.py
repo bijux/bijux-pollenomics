@@ -422,12 +422,18 @@ def _publish(
         private=True,
         expected_parent=identity,
     ) as writer:
+        if destination.stat(follow_symlinks=False).st_mode & 0o077:
+            raise ValueError("Chronology scenario directory is not private")
         for name, raw in peers.items():
             if name != "manifest.json":
                 writer.write_bytes(name, raw)
         validate_source()
+        if destination.stat(follow_symlinks=False).st_mode & 0o077:
+            raise ValueError("Chronology scenario directory is not private")
         writer.write_bytes("manifest.json", peers["manifest.json"])
         writer.validate_publication_attachment(destination)
+        if destination.stat(follow_symlinks=False).st_mode & 0o077:
+            raise ValueError("Chronology scenario directory is not private")
     return metadata
 
 
@@ -522,6 +528,8 @@ def verify(
     output = output.absolute()
     if type(inputs) is not ScenarioInputs:
         raise TypeError("Concrete scenario inputs are required")
+    if output.stat(follow_symlinks=False).st_mode & 0o077:
+        raise ValueError("Chronology scenario directory is not private")
     manifest_bytes = read_regular_file(
         output / "manifest.json", max_bytes=16 * 1024 * 1024
     )
