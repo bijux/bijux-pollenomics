@@ -8,12 +8,12 @@ limits; use the [machine-readable review](report_narrative_quality_review.json)
 for page paths and their current structural counts. A `reader_ready`
 layout signal does not record an actual reader or qualified scientific review.
 
-- Reviewed markdown pages: `353`
+- Reviewed markdown pages: `354`
 
 ## Layout signals
 
 | Posture | Count |
 | --- | ---: |
-| `reader_ready` | 335 |
+| `reader_ready` | 336 |
 | `structured_reference` | 7 |
 | `thin_structure` | 11 |
