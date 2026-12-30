@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2498](https://github.com/bijux/bijux-pollenomics/pull/2498) — Preserve formal consumer ownership across balanced shards
+
+- Preserve historical formal consumer receipts while enforcing versioned multi-checker ownership and complete shard aggregation.
+- Add retained Bökesjön, LandClim and Swedish vegetation consumers, formal qualification tests and their exact source triggers.
+- Balance placement using retained timing hints; hosted performance and the remaining [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485) criteria remain unverified.
+
 ### [#2497](https://github.com/bijux/bijux-pollenomics/pull/2497) — Reconcile source membership and propagation decisions
 
 - [#1638](https://github.com/bijux/bijux-pollenomics/issues/1638) Reconcile published SEAD site IDs, UUIDs and country decisions, and count age claims within the selected publication scope.
