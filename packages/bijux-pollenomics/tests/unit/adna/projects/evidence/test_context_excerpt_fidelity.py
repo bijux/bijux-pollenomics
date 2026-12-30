@@ -10,6 +10,7 @@ def test_shortened_dog_and_pig_article_contexts_are_not_exact_quotes() -> None:
         (row,) = resolve_project_context_site_evidence(project)
         assert row.source_support_status == "article_context_paraphrase"
         assert row.exact_source_text == ""
+        assert "quote" not in row.source_artifact_kind
         assert row.source_locator
         assert row.paper_doi
         assert row.interpretation_note
