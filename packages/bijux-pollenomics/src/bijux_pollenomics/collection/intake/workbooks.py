@@ -23,6 +23,10 @@ RELATIONSHIP_ATTRIBUTE = (
 CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]+)(\d+)")
 _MAX_WORKBOOK_XML_BYTES = 64_000_000
 _MAX_WORKBOOK_MEMBERS = 10_000
+# SpreadsheetML worksheet limits; also bound the materialized row-major view.
+_MAX_WORKBOOK_COLUMNS = 16_384
+_MAX_WORKBOOK_ROW_NUMBER = 1_048_576
+_MAX_WORKBOOK_DECODED_SLOTS = 2_000_000
 
 
 @contextmanager
@@ -107,20 +111,25 @@ def _read_sheet_rows(
     worksheet = read_workbook_xml(workbook, target)
     rows: list[list[str]] = []
     seen_cells: set[tuple[int, int]] = set()
+    decoded_slots = 0
     for row in worksheet.findall("main:sheetData/main:row", SPREADSHEET_NS):
         row_values: list[str] = []
         row_reference = row.get("r", "")
         if row_reference and (
             not row_reference.isascii()
             or not row_reference.isdigit()
-            or int(row_reference) < 1
+            or not 1 <= int(row_reference) <= _MAX_WORKBOOK_ROW_NUMBER
         ):
             raise ValueError(f"Invalid worksheet row address: {row_reference}")
         row_number = int(row_reference) if row_reference else None
         for cell in row.findall("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
-            if match is None or int(match.group(2)) < 1:
+            if (
+                match is None
+                or len(match.group(1)) > 3
+                or not 1 <= int(match.group(2)) <= _MAX_WORKBOOK_ROW_NUMBER
+            ):
                 raise ValueError(f"Invalid worksheet cell address: {reference}")
             cell_row = int(match.group(2))
             if row_number is None:
@@ -130,6 +139,12 @@ def _read_sheet_rows(
                     f"Worksheet cell address conflicts with row: {reference}"
                 )
             column_index = column_index_from_reference(reference)
+            if column_index >= _MAX_WORKBOOK_COLUMNS:
+                raise ValueError(f"Worksheet column exceeds reader limit: {reference}")
+            new_slots = max(0, column_index + 1 - len(row_values))
+            if decoded_slots + new_slots > _MAX_WORKBOOK_DECODED_SLOTS:
+                raise ValueError("Worksheet decoded slots exceed reader limit")
+            decoded_slots += new_slots
             position = (cell_row, column_index)
             if position in seen_cells:
                 raise ValueError(f"Repeated worksheet cell address: {reference}")

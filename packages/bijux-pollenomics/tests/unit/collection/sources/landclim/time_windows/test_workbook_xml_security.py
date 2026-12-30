@@ -103,3 +103,44 @@ def test_landclim_entrypoint_refuses_oversized_xml(
     monkeypatch.setattr(workbooks, "_MAX_WORKBOOK_XML_BYTES", 5)
     with pytest.raises(ValueError, match="exceeds reader limit"):
         _merge_source(path)
+
+
+def _replace_worksheet_cell_address(path: Path, target: Path, reference: str) -> None:
+    with ZipFile(path) as src, ZipFile(target, "w") as dst:
+        for item in src.infolist():
+            data = src.read(item.filename)
+            if item.filename == "xl/worksheets/sheet1.xml":
+                assert b'r="A1"' in data
+                data = data.replace(b'r="A1"', f'r="{reference}"'.encode(), 1)
+            dst.writestr(item.filename, data)
+
+
+@pytest.mark.parametrize("reference", ["XFE1", "ZZZZ1", "A1048577"])
+def test_shared_reader_refuses_oversized_addresses(
+    tmp_path: Path, reference: str
+) -> None:
+    original = tmp_path / "original.xlsx"
+    target = tmp_path / "oversized-address.xlsx"
+    write_xlsx(original, {"Sheet1": [["A"]]})
+    _replace_worksheet_cell_address(original, target, reference)
+    with pytest.raises(ValueError):
+        workbooks.read_xlsx_sheet_rows(target, "Sheet1")
+
+
+def test_shared_reader_bounds_materialized_slots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "slot-bound.xlsx"
+    write_xlsx(target, {"Sheet1": [["A", "B"]]})
+    monkeypatch.setattr(workbooks, "_MAX_WORKBOOK_DECODED_SLOTS", 1)
+    with pytest.raises(ValueError, match="decoded slots exceed reader limit"):
+        workbooks.read_xlsx_sheet_rows(target, "Sheet1")
+
+
+def test_shared_reader_accepts_last_spreadsheet_column(tmp_path: Path) -> None:
+    original = tmp_path / "original.xlsx"
+    target = tmp_path / "last-column.xlsx"
+    write_xlsx(original, {"Sheet1": [["A"]]})
+    _replace_worksheet_cell_address(original, target, "XFD1")
+    rows = workbooks.read_xlsx_sheet_rows(target, "Sheet1")
+    assert len(rows) == 1 and len(rows[0]) == 16_384 and rows[0][-1] == "A"
