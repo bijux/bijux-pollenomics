@@ -8,7 +8,11 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceRichnessReport,
 )
 
-from ..lake_fieldwork_priority import band_score, fieldwork_rows
+from ..lake_fieldwork_priority import (
+    band_score,
+    fieldwork_rows,
+    fieldwork_shortlist_available,
+)
 
 
 class ScenarioMetrics(TypedDict):
@@ -27,7 +31,12 @@ def scenario_metric_map(
     """Summarize each candidate's rank stability across declared scenarios."""
     scenario_orders: list[tuple[str, list[LakeEvidenceRichnessAssessment]]] = [
         ("aggregate", sorted(report.assessments, key=lambda item: item.aggregate_rank)),
-        ("fieldwork shortlist", fieldwork_rows(report, top_n=len(report.assessments))),
+        (
+            "fieldwork shortlist",
+            fieldwork_rows(report, top_n=len(report.assessments))
+            if fieldwork_shortlist_available(report)
+            else [],
+        ),
     ]
     for radius in report.radii_km:
         scenario_orders.append(

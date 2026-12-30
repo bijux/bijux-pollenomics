@@ -326,11 +326,11 @@ class CliTests(unittest.TestCase):
                     "bijux_pollenomics.collection.workflow.collection.download_aadr_anno_files"
                 ) as download_aadr,
                 patch(
-                    "bijux_pollenomics.collection.workflow.collection.materialize_tracked_species_adna"
+                    "bijux_pollenomics.adna.species.tracked_data.materialize_tracked_species_adna"
                 ) as materialize_tracked_species_adna,
                 patch(
-                    "bijux_pollenomics.collection.workflow.collection.write_data_contract_surfaces"
-                ) as write_data_contract_surfaces,
+                    "bijux_pollenomics.collection.workflow.collection.write_selected_data_contract_surfaces"
+                ) as write_selected_data_contract_surfaces,
                 patch(
                     "bijux_pollenomics.collection.workflow.collection.validate_source_layout_contract"
                 ) as validate_source_layout_contract,
@@ -351,8 +351,8 @@ class CliTests(unittest.TestCase):
 
             self.assertEqual(exit_code, 0)
             self.assertIn("2 AADR .anno files", stdout.getvalue())
-            materialize_tracked_species_adna.assert_called_once_with(output_root)
-            write_data_contract_surfaces.assert_called_once()
+            materialize_tracked_species_adna.assert_not_called()
+            write_selected_data_contract_surfaces.assert_called_once()
             validate_source_layout_contract.assert_called_once()
             validate_source_snapshot.assert_called_once()
             self.assertTrue((output_root / "README.md").exists())
@@ -366,11 +366,11 @@ class CliTests(unittest.TestCase):
                     "bijux_pollenomics.collection.workflow.collection.download_aadr_anno_files"
                 ) as download_aadr,
                 patch(
-                    "bijux_pollenomics.collection.workflow.collection.materialize_tracked_species_adna"
+                    "bijux_pollenomics.adna.species.tracked_data.materialize_tracked_species_adna"
                 ) as materialize_tracked_species_adna,
                 patch(
-                    "bijux_pollenomics.collection.workflow.collection.write_data_contract_surfaces"
-                ) as write_data_contract_surfaces,
+                    "bijux_pollenomics.collection.workflow.collection.write_selected_data_contract_surfaces"
+                ) as write_selected_data_contract_surfaces,
                 patch(
                     "bijux_pollenomics.collection.workflow.collection.validate_source_layout_contract"
                 ) as validate_source_layout_contract,
@@ -390,8 +390,8 @@ class CliTests(unittest.TestCase):
                 )
 
             self.assertEqual(exit_code, 0)
-            materialize_tracked_species_adna.assert_called_once_with(output_root)
-            write_data_contract_surfaces.assert_called_once()
+            materialize_tracked_species_adna.assert_not_called()
+            write_selected_data_contract_surfaces.assert_called_once()
             validate_source_layout_contract.assert_called_once()
             validate_source_snapshot.assert_called_once()
             self.assertTrue((output_root / "collection_summary.json").exists())

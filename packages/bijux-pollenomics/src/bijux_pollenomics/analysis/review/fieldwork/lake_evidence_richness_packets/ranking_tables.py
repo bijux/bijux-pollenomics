@@ -10,6 +10,7 @@ from ..lake_fieldwork_priority import (
 )
 from ..lake_fieldwork_priority import (
     fieldwork_rows,
+    fieldwork_shortlist_available,
     fieldwork_shortlist_score,
     human_context_posture,
 )
@@ -23,7 +24,11 @@ from .scenario_metrics import scenario_metric_map as _scenario_metric_map
 def _fieldwork_rows(
     report: LakeEvidenceRichnessReport,
 ) -> list[LakeEvidenceRichnessAssessment]:
-    return fieldwork_rows(report, top_n=20)
+    return (
+        fieldwork_rows(report, top_n=20)
+        if fieldwork_shortlist_available(report)
+        else []
+    )
 
 
 def _fieldwork_rank_map(report: LakeEvidenceRichnessReport) -> dict[str, int]:
@@ -84,6 +89,8 @@ def _render_consensus_table(report: LakeEvidenceRichnessReport) -> str:
 
 
 def _render_fieldwork_shortlist_table(report: LakeEvidenceRichnessReport) -> str:
+    if not fieldwork_shortlist_available(report):
+        return "## Fieldwork Shortlist\n\nUnavailable without the 10, 20, 30 and 50 km bands."
     fieldwork_rank_map = _fieldwork_rank_map(report)
     rows = (
         "\n".join(

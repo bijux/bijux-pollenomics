@@ -85,16 +85,17 @@ def _map_scenarios(report: LakeEvidenceRichnessReport) -> list[LakeEvidenceScena
     def fieldwork_rank(assessment: LakeEvidenceRichnessAssessment) -> int:
         return fieldwork_rank_map[assessment.candidate.lake_token]
 
-    scenarios.append(
-        {
-            "key": "lake-evidence-fieldwork",
-            "label": "Fieldwork shortlist",
-            "rows": fieldwork_rows,
-            "rank_getter": fieldwork_rank,
-            "score_getter": _fieldwork_shortlist_score,
-            "scenario_label": "Fieldwork shortlist",
-        }
-    )
+    if fieldwork_rows:
+        scenarios.append(
+            {
+                "key": "lake-evidence-fieldwork",
+                "label": "Fieldwork shortlist",
+                "rows": fieldwork_rows,
+                "rank_getter": fieldwork_rank,
+                "score_getter": _fieldwork_shortlist_score,
+                "scenario_label": "Fieldwork shortlist",
+            }
+        )
     for radius in report.radii_km:
 
         def radius_rank(

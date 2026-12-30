@@ -46,11 +46,9 @@ def _interaction_posture_for(
             return "decreases_confidence"
         if "restricted_or_delayed_archive_projects" in blocking:
             return "decreases_confidence"
-        if mapped_locality_count and has_time_aware_context:
+        if mapped_locality_count and has_human_direct and has_time_aware_context:
             return "increases_confidence"
-        if not has_human_direct:
-            return "suggestive_only"
-        return "increases_confidence"
+        return "suggestive_only"
     if "mixed_species_rule_unresolved" in blocking:
         return "decreases_confidence"
     if "restricted_or_delayed_archive_projects" in blocking:
@@ -143,9 +141,14 @@ def _rationale_for(
 ) -> tuple[str, ...]:
     lines = []
     if contribution_role == "direct":
-        lines.append(
-            "This species now has tracked mapped locality rows and can act as direct atlas evidence with explicit locality caveats."
-        )
+        if species_localities:
+            lines.append(
+                "This species has tracked mapped locality rows and can act as direct atlas evidence with explicit locality caveats."
+            )
+        else:
+            lines.append(
+                "This species has tracked sample records but no mapped locality rows in this evidence surface."
+            )
         if any(not locality.nordic_inclusion for locality in species_localities):
             lines.append(
                 "Some mapped animal leads remain non-Nordic or comparator context and should not be flattened into Nordic domestication claims."

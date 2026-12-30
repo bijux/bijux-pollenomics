@@ -39,10 +39,12 @@ def _build_atlas_layers(
             layer_key="homo_sapiens_direct",
             label="Homo sapiens direct evidence",
             species_scope=("Homo sapiens",),
-            layer_role="mapped_direct",
-            mapped=True,
+            layer_role="mapped_direct" if human_localities else "unavailable",
+            mapped=bool(human_localities),
             feature_count=len(human_localities),
-            evidence_posture="mapped_locality_direct_evidence",
+            evidence_posture="mapped_locality_direct_evidence"
+            if human_localities
+            else "no_mapped_locality_evidence",
             provenance_posture="aadr_metadata_only",
             popup_contract=(
                 "Species",
@@ -55,7 +57,11 @@ def _build_atlas_layers(
                 "Coordinate confidence",
                 "Dating basis",
             ),
-            rationale=("This is the mapped Homo sapiens direct ancient-DNA layer.",),
+            rationale=(
+                "This is the mapped Homo sapiens direct ancient-DNA layer."
+                if human_localities
+                else "No mapped Homo sapiens locality rows are available for this layer.",
+            ),
         ),
         AtlasEvidenceLayer(
             layer_key="animal_domesticated_direct",

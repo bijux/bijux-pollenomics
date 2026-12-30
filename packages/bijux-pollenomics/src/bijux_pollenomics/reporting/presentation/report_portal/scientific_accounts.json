@@ -48,6 +48,9 @@
       ],
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
+        "reference_grade_contexts": [
+          {"field": "unsupported_claim", "kind": "denial", "sha256": "b4e33fd45d685d3d075df085b9abf0a7b814b10d1ce560730c1def8fa4bce7f8"}
+        ],
         "fields": {
           "supported_claim": "The retained readiness capture distinguishes four publishable, two thin and four blocked tracked-species publication surfaces at its own historical epoch.",
           "unsupported_claim": "Publishable is a software/metadata posture, not reference-grade biological evidence, complete species coverage or an ecological field recommendation.",
@@ -172,6 +175,10 @@
       ],
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
+        "reference_grade_contexts": [
+          {"field": "unsupported_claim", "kind": "denial", "sha256": "b4eb7c5c023cbd2a29c4c54fb9f8bc6f648e43772c656e770f760c56aafa36df"},
+          {"field": "precise_next_acceptance_route", "kind": "future_requirement", "sha256": "0554b8206cf62096e0ee8f20b6a1c788aed622b7ad37bae2ab89b2c929caab80"}
+        ],
         "fields": {
           "supported_claim": "The foundation review preserves traceable publication strengths while explicitly retaining a metadata-foundation posture below reference grade.",
           "unsupported_claim": "Published traceability and coordinate presence do not grant reference-grade biology, precise locations or complete sample geography.",
@@ -203,6 +210,9 @@
       ],
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
+        "reference_grade_contexts": [
+          {"field": "unsupported_claim", "kind": "denial", "sha256": "5b6986e7114230f1513777a3d44fdce817b3f7799ed51022205553183cd5cc36"}
+        ],
         "fields": {
           "supported_claim": "The seven-check foundation account retains unique/linkable sample and atlas identities while failing sample-to-paper linkage for 11 rows.",
           "unsupported_claim": "Six passing structural checks do not override the failed paper linkage or certify reference-grade scientific evidence.",
@@ -296,6 +306,9 @@
       ],
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
+        "reference_grade_contexts": [
+          {"field": "unsupported_claim", "kind": "denial", "sha256": "b02e04fe14b963a3fdbdf5214d44579841e0802d86a609bd3af16b559992926c"}
+        ],
         "fields": {
           "supported_claim": "The retained output-audit capture describes its historical publication inventory; the separate current entity account reconciles present mapped locality features and specimen membership.",
           "unsupported_claim": "Bundle presence, full traceability and country output hits are not reference-grade readiness, scientific country approval or worldwide completeness.",
@@ -459,6 +472,11 @@
       ],
       "scope_reason": "Actual normalized animal entity/map populations and distinct chronology/event acceptance boundaries.",
       "qualification": {
+        "reference_grade_contexts": [
+          {"field": "supported_claim", "kind": "denial", "sha256": "1e91577039e8b9b26cebeeb68062e91083d88ed0eb5ec577f628fae9334e6572"},
+          {"field": "unsupported_claim", "kind": "denial", "sha256": "0df3621b2b52315017658b82f9a8829b9a63dbd1fdaeeb5f2d9c0ba62b84fa5f"},
+          {"field": "precise_next_acceptance_route", "kind": "future_requirement", "sha256": "bd9550a8b4c43a46c1338f831eb606e5ed3dc0a33eb93cb9aa89713422cbf0fb"}
+        ],
         "fields": {
           "supported_claim": "The ten retained publication guard checks pass while reference-grade support and the strongest scientific claim remain explicitly false.",
           "unsupported_claim": "overall_ok is a publication contract outcome, not scientific certification, complete sample recovery or reference-grade biological accuracy.",

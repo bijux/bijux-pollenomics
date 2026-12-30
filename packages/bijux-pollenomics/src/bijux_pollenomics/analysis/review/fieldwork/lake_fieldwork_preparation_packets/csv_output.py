@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import csv
+import io
+import os
 from pathlib import Path
+import stat
+import tempfile
 from types import ModuleType
 from typing import Any
 
@@ -70,7 +74,7 @@ def write_csv(
 ) -> None:
     require_legacy_lake_report(report)
     payload = build_payload(report, top_n=top_n)
-    with path.open("w", encoding="utf-8", newline="") as handle:
+    with io.StringIO(newline="") as handle:
         writer = csv_module.DictWriter(
             handle, fieldnames=FIELDNAMES, lineterminator="\n"
         )
@@ -130,3 +134,27 @@ def write_csv(
                     "required_actions": "; ".join(row["required_actions"]),
                 }
             )
+        content = handle.getvalue()
+
+    if path.is_symlink():
+        raise ValueError("Refusing to replace a symlinked fieldwork export")
+    previous_mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else None
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as staged:
+            temporary_path = Path(staged.name)
+            staged.write(content)
+        if previous_mode is not None:
+            temporary_path.chmod(previous_mode)
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
