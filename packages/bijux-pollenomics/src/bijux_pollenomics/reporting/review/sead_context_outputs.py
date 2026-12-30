@@ -58,6 +58,9 @@ def build_repository_sead_legibility_review(data_root: Path) -> dict[str, object
         "source_family": "sead",
         "display_name": "SEAD archaeology context",
         "current_posture": "contextual_archaeology_layer_with_explicit_temporal_and_access_limits",
+        "review_availability": "complete_source_set"
+        if all(present)
+        else "source_set_unavailable",
         "row_count": row_count,
         "normalization_risk_counts": normalization_risk_counts,
         "access_visibility_counts": access_visibility_counts,
@@ -84,6 +87,7 @@ def render_repository_sead_legibility_review_markdown(
         "",
         f"- Source family: `{payload['display_name']}`",
         f"- Current posture: `{payload['current_posture']}`",
+        f"- Review availability: `{payload.get('review_availability', 'legacy_unspecified')}`",
         f"- Reviewed rows: `{payload['row_count']}`",
         "",
         "## Normalization Risk",

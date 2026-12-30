@@ -389,3 +389,22 @@ def test_reassigned_alias_cannot_enter_admitted_group() -> None:
     )
     with pytest.raises(ValidationRefusal, match="complete record membership"):
         replace(admission, record_groups=changed)
+
+
+@pytest.mark.parametrize("bare_identity", ["ab", b"ab"])
+def test_grouped_targets_preserve_complete_identity_tokens(bare_identity: Any) -> None:
+    records = (
+        SiteRecord("a", "site-a"),
+        SiteRecord("b", "site-b"),
+        SiteRecord("ab", "site-ab"),
+        SiteRecord("alias", "duplicate-ab", ("ab",)),
+    )
+    with pytest.raises(ValidationRefusal) as exc:
+        grouped_leave_one_out(records, target_record_ids=bare_identity)
+    assert exc.value.reason_code == "invalid_identity_collection"
+    folds = grouped_leave_one_out(records, target_record_ids=iter(("ab", "alias")))
+    assert len(folds) == 1
+    assert folds[0].test_record_ids == ("ab", "alias")
+    with pytest.raises(ValidationRefusal) as split_family:
+        grouped_leave_one_out(records, target_record_ids=("ab",))
+    assert split_family.value.reason_code == "cross_role_identity_group"

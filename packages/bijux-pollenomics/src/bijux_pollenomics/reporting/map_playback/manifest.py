@@ -21,22 +21,11 @@ from .contracts import (
     PlaybackStory,
     validate_playback_countries,
 )
-from .source_chronology import SourceChronologyPlayback
+from .source_chronology import SourceChronologyPlayback, canonical_json_bytes
 
 _ATLAS_BUILD_ID = re.compile(r"atlas-[a-f0-9]{64}")
 _SCOPE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
-
-
-def canonical_json_bytes(value: object) -> bytes:
-    """Encode JSON deterministically while refusing non-standard numeric values."""
-    return json.dumps(
-        value,
-        allow_nan=False,
-        ensure_ascii=False,
-        separators=(",", ":"),
-        sort_keys=True,
-    ).encode("utf-8")
 
 
 def build_playback_manifest(
@@ -239,7 +228,13 @@ def _validated_source_label_presets(
         or union.get("propagation_allowed") is not False
     ):
         raise PlaybackContractError("source-label preset union differs")
-    return dict(expected_catalog), json.loads(canonical_json_bytes(accountability))
+    # Check and publish the same immutable serialization of the owner-validated counts.
+    candidate = canonical_json_bytes(accountability)
+    if candidate != source.validated_accountability_json:
+        raise PlaybackContractError(
+            "source-label preset counts differ from feature owners"
+        )
+    return dict(expected_catalog), json.loads(candidate)
 
 
 def _validate_release_identity(

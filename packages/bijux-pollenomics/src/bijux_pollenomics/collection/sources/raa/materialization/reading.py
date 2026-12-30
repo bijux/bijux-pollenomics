@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections import Counter
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 import os
 from pathlib import Path
+import re
 import sqlite3
 import stat
 
@@ -61,6 +63,35 @@ def read_only_database(
     path: Path, *, expected_sha256: str, expected_byte_count: int
 ) -> Iterator[sqlite3.Connection]:
     """Read admitted rows; refuse native scripts, transfers and detached handles."""
+    with _open_source(
+        path, expected_sha256=expected_sha256, expected_byte_count=expected_byte_count
+    ) as connection:
+        yield connection
+
+
+@contextmanager
+def read_only_indexed_database(
+    path: Path, *, expected_sha256: str, expected_byte_count: int
+) -> Iterator[tuple[sqlite3.Connection, Mapping[str, int]]]:
+    """Read native spatial indexes through the finalized source owner."""
+    preparations: Counter[str] = Counter()
+    with _open_source(
+        path,
+        expected_sha256=expected_sha256,
+        expected_byte_count=expected_byte_count,
+        preparations=preparations,
+    ) as connection:
+        yield connection, dict(preparations)
+
+
+@contextmanager
+def _open_source(
+    path: Path,
+    *,
+    expected_sha256: str,
+    expected_byte_count: int,
+    preparations: Counter[str] | None = None,
+) -> Iterator[sqlite3.Connection]:
     source = Path(path).absolute()
     with BoundedInputTree(
         source.parent, max_bytes=expected_byte_count, max_files=1, selected=source.name
@@ -128,7 +159,10 @@ def read_only_database(
                 1,
             ) or tuple(connection.execute("PRAGMA trusted_schema").fetchone()) != (0,):
                 raise ValueError("RAÄ SQLite read-only guards are unavailable")
-            connection._seal_authorizer(_authorize)
+            if preparations is None:
+                connection._seal_authorizer(_authorize)
+            else:
+                _initialize_native_indexes(connection, preparations)
             yield connection
         except BaseException as error:
             primary = error
@@ -163,6 +197,58 @@ def read_only_database(
                 add_cleanup_note(
                     primary, lambda: f"RAÄ source cleanup failed: {cleanup}"
                 )
+
+
+def _initialize_native_indexes(
+    connection: SourceConnection, preparations: Counter[str]
+) -> None:
+    """Initialize only built-in RTree modules before yielding the source handle."""
+    shadows: set[str] = set()
+
+    def authorize(
+        action: int,
+        first: str | None,
+        second: str | None,
+        database: str | None,
+        origin: str | None,
+    ) -> int:
+        if (
+            action in {sqlite3.SQLITE_INSERT, sqlite3.SQLITE_DELETE}
+            and first in shadows
+            and database == "main"
+            and origin is None
+        ):
+            preparations[f"{action}:{first}"] += 1
+            return sqlite3.SQLITE_OK
+        return _authorize(action, first, second, database, origin)
+
+    connection._seal_authorizer(authorize)
+    for table in sorted(GEOMETRY_TYPES):
+        name = f"rtree_{table}_geometri"
+        row = connection.execute(
+            "SELECT type,sql FROM main.sqlite_schema WHERE name=?", (name,)
+        ).fetchone()
+        pattern = (
+            r'CREATE\s+VIRTUAL\s+TABLE\s+"?'
+            + re.escape(name)
+            + r'"?\s+USING\s+rtree\s*\(\s*id\s*,\s*minx\s*,\s*maxx\s*,\s*miny\s*,\s*maxy\s*\)\s*;?'
+        )
+        if (
+            row is None
+            or row[0] != "table"
+            or not isinstance(row[1], str)
+            or re.fullmatch(pattern, row[1], flags=re.IGNORECASE) is None
+        ):
+            raise ValueError("exact built-in native RTree declaration required")
+        shadows.update(f"{name}{suffix}" for suffix in ("_node", "_parent", "_rowid"))
+        try:
+            # xConnect compiles internal statements while EXPLAIN prepares this
+            # fixed read. No caller SQL runs during initialization.
+            connection.execute(
+                f"EXPLAIN SELECT id FROM main.{quote_identifier(name)}"
+            ).close()
+        finally:
+            shadows.clear()
 
 
 def quote_identifier(value: str) -> str:

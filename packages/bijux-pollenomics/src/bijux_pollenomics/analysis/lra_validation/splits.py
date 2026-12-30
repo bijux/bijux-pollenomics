@@ -116,7 +116,7 @@ def grouped_leave_one_out(
     folds = _folds(groups, tuple(_group_id(group) for group in groups))
     if target_record_ids is None:
         return folds
-    requested = tuple(target_record_ids)
+    requested = identity_values(target_record_ids)
     targets = set(requested)
     catalogue = {row.record_id for group in groups for row in group}
     if not targets or len(targets) != len(requested) or not targets <= catalogue:

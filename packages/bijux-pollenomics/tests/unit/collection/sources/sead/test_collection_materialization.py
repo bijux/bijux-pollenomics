@@ -121,6 +121,61 @@ class SeadMaterializationTests(NordicBoundaryTestCase):
         self.assertIn("tbl_analysis_dating_ranges", raw_payload["source_tables"])
         self.assertTrue(temporal_geojson_exists)
 
+    def test_review_population_follows_projection_and_retains_excluded_capture(
+        self,
+    ) -> None:
+        dated_site = {
+            "site_id": 4301,
+            "site_name": "Dated site",
+            "site_uuid": "5cf9cabf-3ce9-477c-9ccf-37b9da0f5eff",
+            "latitude_dd": 56.05,
+            "longitude_dd": 14.28,
+            "time_start_bp": 1700,
+            "time_end_bp": 1900,
+        }
+        for longitude in (5.0, 14.28):
+            rows = [
+                {
+                    "site_id": 3409,
+                    "site_uuid": _SITE_UUID,
+                    "site_name": "Unresolved site",
+                    "latitude_dd": 56.05,
+                    "longitude_dd": 14.28,
+                },
+                dict(dated_site, longitude_dd=longitude),
+            ]
+            with (
+                self.subTest(longitude=longitude),
+                tempfile.TemporaryDirectory() as tmp,
+                patch(
+                    "bijux_pollenomics.collection.sources.sead.collection.fetch_sead_site_inventory",
+                    return_value=SimpleNamespace(rows=rows, inventory_summary={}),
+                ),
+            ):
+                output_root = Path(tmp) / "sead"
+                report = collect_sead_data(
+                    output_root=output_root,
+                    country_boundaries=self.country_boundaries,
+                    bbox=(4.0, 54.0, 35.0, 72.0),
+                )
+                assert len(list((output_root / "review").iterdir())) == 12
+                temporal = json.loads(
+                    (output_root / "review/temporal_review.json").read_bytes()
+                )
+                recovery = json.loads(
+                    (output_root / "review/recovery_requirements.json").read_bytes()
+                )
+                raw = json.loads(report.raw_path.read_bytes())
+                raw_by_id = {row["site_id"]: row for row in raw["rows"]}
+                assert raw_by_id[4301]["time_start_bp"] == 1700
+                excluded = [dated_site["site_uuid"]] if longitude == 5.0 else []
+                assert temporal["review_population"]["excluded_site_uuids"] == excluded
+                assert temporal["review_population"] == recovery["review_population"]
+                assert temporal["row_count"] == 2 - len(excluded)
+                gap = recovery["rows"][0]
+                assert gap["evidence_gap_count"] == 1
+                assert gap["affected_site_uuids"] == [_SITE_UUID]
+
     def test_materialize_sead_repository_surfaces_rebuilds_review_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             data_root = Path(tmp) / "data"

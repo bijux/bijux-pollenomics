@@ -120,16 +120,22 @@ def reconcile_facet_metadata_to_features(
     _compare_source_unit_counts(facets, features)
 
     if expected_level == "source_ecological_code":
-        for row in _rows_by_value(facets.get("source_ecological_codes")).values():
-            source_code = _required_text(row, "source_code")
-            _compare_feature_aggregate(
-                row,
-                [
-                    feature
-                    for feature in features
-                    if feature.get("source_ecological_code") == source_code
-                ],
+        selectors = _rows_by_value(facets.get("source_ecological_codes"))
+        features_by_code: dict[str, list[Mapping[str, object]]] = {}
+        for feature in features:
+            code = _required_text(feature, "source_ecological_code")
+            features_by_code.setdefault(code, []).append(feature)
+        if selectors.keys() != features_by_code.keys():
+            raise PlaybackContractError(
+                f"source ecological code selectors differ from features: "
+                f"{sorted(selectors.keys() ^ features_by_code.keys())}"
             )
+        for code, row in selectors.items():
+            if _required_text(row, "source_code") != code:
+                raise PlaybackContractError(
+                    "source ecological code selector identity differs"
+                )
+            _compare_feature_aggregate(row, features_by_code[code])
     if expected_level == "source_taxon":
         taxon_rows = _rows_by_value(facets.get("source_taxa"))
         features_by_key: dict[str, list[Mapping[str, object]]] = {

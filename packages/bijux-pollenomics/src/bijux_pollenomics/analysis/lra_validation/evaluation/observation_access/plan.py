@@ -10,8 +10,10 @@ from typing import Literal, cast
 from ...contracts import canonical_json, manifest_sha256, required_identity
 from ..contracts import digest, refuse
 from ..prediction_product import SixCellPredictionProduct
+from .coverage import coverage_feasibility
 
-OBSERVATION_ACCESS_PLAN_PROFILE = "pollenomics-observation-access-plan.v1"
+_ORIGINAL_PLAN_PROFILE = "pollenomics-observation-access-plan.v1"
+OBSERVATION_ACCESS_PLAN_PROFILE = "pollenomics-observation-access-plan.v2"
 MEASURED_VEGETATION_READER_PROFILE = "measured-vegetation-reader-v1"
 HELDOUT_POLLEN_READER_PROFILE = "heldout-pollen-count-reader-v1"
 
@@ -312,8 +314,14 @@ def _validate_plan_payload(
     sources: ObservationSourceLocators,
     assignments: tuple[ObservationAssignment, ...],
 ) -> None:
-    if frozenset(payload) != _PLAN_KEYS or (
-        payload.get("schema_version") != OBSERVATION_ACCESS_PLAN_PROFILE
+    profile = payload.get("schema_version")
+    expected_keys = _PLAN_KEYS
+    if profile == OBSERVATION_ACCESS_PLAN_PROFILE:
+        expected_keys = _PLAN_KEYS | {"coverage_feasibility"}
+        if payload.get("coverage_feasibility") != coverage_feasibility(product):
+            refuse("Observation access coverage feasibility differs from frozen design")
+    if frozenset(payload) != expected_keys or (
+        profile not in (OBSERVATION_ACCESS_PLAN_PROFILE, _ORIGINAL_PLAN_PROFILE)
         or payload.get("prediction_product_sha256") != product.product_sha256
         or payload.get("release_admission_sha256") != product.release_admission_sha256
         or payload.get("scope_sha256") != product.scope_sha256
@@ -428,6 +436,7 @@ def build_observation_access_plan(
         "protocols": _protocol_payloads(prediction_product),
         "sources": sources.as_dict(),
         "assignments": [asdict(value) for value in assignments],
+        "coverage_feasibility": coverage_feasibility(prediction_product),
     }
     canonical = canonical_json(payload)
     return ObservationAccessPlan(
