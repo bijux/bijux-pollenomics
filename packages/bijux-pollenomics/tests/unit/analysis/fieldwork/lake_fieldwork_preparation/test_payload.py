@@ -1,7 +1,9 @@
 """Fieldwork preparation payload and Markdown contract tests."""
 
-import pytest
+from copy import deepcopy
+from pathlib import Path
 
+import pytest
 from bijux_pollenomics.analysis import (
     build_lake_fieldwork_preparation_payload,
     render_lake_fieldwork_preparation_markdown,
@@ -9,6 +11,72 @@ from bijux_pollenomics.analysis import (
 )
 
 from .support import _report
+
+
+def test_csv_preserves_existing_bytes_when_a_later_row_is_invalid(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.analysis.review.fieldwork.lake_fieldwork_preparation_packets.csv_output import (
+        write_csv,
+    )
+
+    report = _report()
+    valid = build_lake_fieldwork_preparation_payload(report)
+    invalid = deepcopy(valid)
+    del invalid["rows"][1]["scenario_ranks"]["40km"]
+    target = tmp_path / "preparation.csv"
+    target.write_bytes(b"previous evidence\n")
+    target.chmod(0o640)
+
+    with pytest.raises(KeyError, match="40km"):
+        write_csv(target, report, top_n=20, build_payload=lambda *_a, **_k: invalid)
+    assert target.read_bytes() == b"previous evidence\n"
+
+    write_csv(target, report, top_n=20, build_payload=lambda *_a, **_k: valid)
+    assert target.read_text(encoding="utf-8").startswith("fieldwork_rank,")
+    assert len(target.read_text(encoding="utf-8").splitlines()) == 3
+    assert target.stat().st_mode & 0o777 == 0o640
+
+
+def test_csv_preserves_destination_when_atomic_replace_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.analysis.review.fieldwork.lake_fieldwork_preparation_packets import (
+        csv_output,
+    )
+
+    report = _report()
+    payload = build_lake_fieldwork_preparation_payload(report)
+    target = tmp_path / "preparation.csv"
+    target.write_bytes(b"previous evidence\n")
+
+    def fail_replace(*_args: object) -> None:
+        raise OSError("replacement failed")
+
+    monkeypatch.setattr(csv_output.os, "replace", fail_replace)
+    with pytest.raises(OSError, match="replacement failed"):
+        csv_output.write_csv(
+            target, report, top_n=20, build_payload=lambda *_a, **_k: payload
+        )
+    assert target.read_bytes() == b"previous evidence\n"
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_csv_refuses_a_symlink_destination(tmp_path: Path) -> None:
+    from bijux_pollenomics.analysis.review.fieldwork.lake_fieldwork_preparation_packets.csv_output import (
+        write_csv,
+    )
+
+    report = _report()
+    payload = build_lake_fieldwork_preparation_payload(report)
+    original = tmp_path / "original.csv"
+    original.write_bytes(b"previous evidence\n")
+    target = tmp_path / "link.csv"
+    target.symlink_to(original)
+    with pytest.raises(ValueError, match="symlinked"):
+        write_csv(target, report, top_n=20, build_payload=lambda *_a, **_k: payload)
+    assert target.is_symlink()
+    assert original.read_bytes() == b"previous evidence\n"
 
 
 def test_network_alignment_does_not_change_fieldwork_score_or_order(
