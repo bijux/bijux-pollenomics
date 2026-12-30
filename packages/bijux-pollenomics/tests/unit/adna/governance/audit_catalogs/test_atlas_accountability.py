@@ -179,3 +179,13 @@ def test_atlas_source_readers_distinguish_duplicate_provenance_and_secondary_rol
     write("normalized/sample_records.json", {"samples": [_sample("a"), None]})
     with pytest.raises(ValueError, match="entry to be an object"):
         source_records._load_sample_rows(tmp_path)
+
+    write(
+        "normalized/sample_records.json",
+        {"samples": [{"identity": {"stable_token": None}}]},
+    )
+    with pytest.raises(ValueError, match="invalid canonical identity"):
+        source_records._load_sample_rows(tmp_path)
+    write("normalized/sample_records.json", {"samples": [_sample("a"), _sample("a")]})
+    with pytest.raises(ValueError, match="Duplicate animal atlas sample identity"):
+        source_records._load_sample_rows(tmp_path)

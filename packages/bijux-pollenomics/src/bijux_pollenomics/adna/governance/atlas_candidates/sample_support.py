@@ -26,7 +26,8 @@ def _sample_locality_token(row: dict[str, object]) -> str:
     locality_identity = row.get("locality_identity", {})
     if not isinstance(locality_identity, dict):
         return ""
-    return str(locality_identity.get("stable_token", "")).strip()
+    stable_token = locality_identity.get("stable_token")
+    return stable_token.strip() if isinstance(stable_token, str) else ""
 
 
 def _sample_record_ids_for(
@@ -37,9 +38,9 @@ def _sample_record_ids_for(
         identity = row.get("identity")
         if not isinstance(identity, dict):
             continue
-        stable_token = str(identity.get("stable_token", "")).strip()
-        if stable_token:
-            identifiers.add(stable_token)
+        stable_token = identity.get("stable_token")
+        if isinstance(stable_token, str) and stable_token.strip():
+            identifiers.add(stable_token.strip())
     return tuple(sorted(identifiers))
 
 

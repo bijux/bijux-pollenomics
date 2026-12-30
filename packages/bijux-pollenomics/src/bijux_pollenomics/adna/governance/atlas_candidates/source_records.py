@@ -41,7 +41,19 @@ def _load_sample_rows(species_root: Path) -> list[dict[str, object]]:
     payload = json.loads(raw.decode("utf-8"))
     if not isinstance(payload, dict):
         raise ValueError("Animal atlas sample inventory must be an object")
-    return list(require_record_rows(payload, "samples"))
+    rows = list(require_record_rows(payload, "samples"))
+    seen: set[str] = set()
+    for row in rows:
+        identity = row.get("identity")
+        token = identity.get("stable_token") if isinstance(identity, dict) else None
+        if not isinstance(token, str) or not token.strip() or token != token.strip():
+            raise ValueError(
+                "Animal atlas sample inventory has an invalid canonical identity"
+            )
+        if token in seen:
+            raise ValueError(f"Duplicate animal atlas sample identity: {token}")
+        seen.add(token)
+    return rows
 
 
 def _load_coordinate_provenance_lookup(
@@ -143,7 +155,8 @@ def _load_review_lookup(species_root: Path) -> dict[str, dict[str, str]]:
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            accession = str(row.get("project_accession", "")).strip()
+            raw_accession = row.get("project_accession")
+            accession = raw_accession.strip() if isinstance(raw_accession, str) else ""
             if accession:
                 qualified = {
                     "support_class": str(row.get("support_class", "")),
