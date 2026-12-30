@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import tempfile
+from typing import Any
 
 import pytest
 
@@ -275,3 +276,72 @@ def test_release_refuses_malformed_published_coordinate(
     assert "controlled-point" in str(rejected["checks"])
     point["sample_rows"][0]["coordinates"]["latitude"] = 0
     assert result()["overall_ok"]
+
+
+def test_reference_grade_context_changes_only_its_publication_guard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.reporting.adna.foundation_outputs import release
+    from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
+        load_routes,
+    )
+
+    for name in (
+        "build_tracked_animal_atlas_evidence_rows",
+        "build_unresolved_site_ledger",
+        "build_overbroad_site_ledger",
+        "build_project_locality_count_drift",
+        "build_project_locality_substitution_ledger",
+    ):
+        monkeypatch.setattr(release, name, lambda _root: [])
+
+    docs = tmp_path / "docs"
+    route_path = "report/animal_atlas_readiness.md"
+    reader = docs / route_path
+    reader.parent.mkdir(parents=True)
+    route = load_routes()[f"docs/{route_path}"]
+    assert route.qualification is not None
+    approved = [
+        f"**{label}.** {text}"
+        for label, _, text in route.qualification.reference_grade_contexts
+    ]
+    assert approved
+
+    def check(text: str) -> dict[str, Any]:
+        reader.write_text(text, encoding="utf-8")
+        return build_animal_publication_release_gate(
+            data_root=tmp_path / "data",
+            report_root=tmp_path / "reports",
+            docs_root=docs,
+            point_payload={"rows": []},
+            review_payload={"reference_grade_claim_allowed": False},
+            sample_database_review_payload={
+                "sample_database_claim_supported": False,
+                "nordic_view_supported_now": False,
+            },
+            intake_recovery_payload={"release_guard": {"passing": True}},
+            temporal_comparison_payload={},
+        )
+
+    neutral = "Animal evidence has a declared publication scope.\n"
+    context = "\n".join(approved) + "\n"
+    baseline = check(neutral)
+    accepted = check(neutral + context)
+    rejected = check(neutral + context + "The atlas is reference-grade.\n")
+    assert baseline["overall_ok"] and accepted["overall_ok"]
+    assert not accepted["reference_grade_support_ready"]
+    assert not rejected["overall_ok"]
+    assert baseline["checks"] == accepted["checks"]
+    differences = [
+        (before, after)
+        for before, after in zip(accepted["checks"], rejected["checks"], strict=True)
+        if before != after
+    ]
+    ((before, after),) = differences
+    assert (
+        before["check_id"]
+        == after["check_id"]
+        == "docs_do_not_claim_reference_grade_without_support"
+    )
+    assert before["passed"] and not after["passed"]
+    assert after["findings"] == [f"{route_path}:{len(approved) + 2}"]
