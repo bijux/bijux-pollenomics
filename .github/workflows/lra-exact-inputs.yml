@@ -295,6 +295,7 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/**'
       - 'packages/bijux-pollenomics-dev/tests/ci/formal/**'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_age_scenarios.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_age_scenarios_geodesic.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/**'
       - 'docs/report/synthetic-validation/propagation/README.md'
       - 'docs/development/synthetic-joint-age-scenarios.md'
@@ -824,6 +825,42 @@ jobs:
           overwrite: true
           if-no-files-found: error
           retention-days: 7
+  historical-joint-age-source:
+    name: Authenticate historical joint-age source
+    if: "${{ (github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh')) }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal
+      - name: Acquire and authenticate the historical source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/historical-joint-age
+          gh repo clone bijux/bijux-pollenomics artifacts/historical-joint-age/checkout -- --filter=blob:none --depth=1 --no-checkout
+          git -C artifacts/historical-joint-age/checkout -c 'credential.helper=!gh auth git-credential' fetch --depth=1 --filter=blob:none origin 49db7e22a8c154100242d2b957ca42197fd2085f
+          git -C artifacts/historical-joint-age/checkout update-ref --no-deref HEAD FETCH_HEAD
+          git -C artifacts/historical-joint-age/checkout sparse-checkout init --no-cone
+          git -C artifacts/historical-joint-age/checkout sparse-checkout set --no-cone \
+            '/packages/bijux-pollenomics/src/' \
+            '/packages/bijux-pollenomics-dev/src/' \
+            '/packages/bijux-pollenomics-lra/src/' \
+            '/packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_source.py' \
+            '/docs/report/synthetic-validation/propagation/'
+          git -C artifacts/historical-joint-age/checkout -c 'credential.helper=!gh auth git-credential' read-tree -mu HEAD
+          PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.historical_joint_age create artifacts/historical-joint-age/checkout artifacts/historical-joint-age/source.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: historical-joint-age-source
+          path: artifacts/historical-joint-age/source.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 1
   reference-collection:
     needs: [proof-build, audited-proof]
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal full-checkout collection"
@@ -853,8 +890,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   consumer-shards:
-    needs: [proof-build, audited-proof]
+    needs: [proof-build, audited-proof, historical-joint-age-source]
     env:
+      BIJUX_LRA_HISTORICAL_ROOT: ${{ github.workspace }}/artifacts/historical-joint-age-source
       CHECKOUT_WORKERS: ${{ (github.event_name == 'workflow_dispatch' && inputs.compare_checkout_workers && contains(fromJSON('[1,3,5,7]'), matrix.shard)) && '4' || '1' }}
       SPARSE_CONSUMER_PATHS: |
         /*
@@ -903,6 +941,12 @@ jobs:
             exit 1
           fi
       - uses: ./.github/actions/formal-consumer-environment
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: historical-joint-age-source
+          path: artifacts/historical-joint-age-download
+      - name: Verify the historical joint-age source
+        run: PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.historical_joint_age extract artifacts/historical-joint-age-download/source.tar.gz "$BIJUX_LRA_HISTORICAL_ROOT"
       - name: Exercise aggregate failure handling
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.failure_control && matrix.shard == 0 }}
         shell: bash
@@ -953,7 +997,9 @@ jobs:
   packed-consumer-shards:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal packed consumer shard ${{ matrix.shard }}"
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.compare_pack_consumers) }}
-    needs: [proof-build, audited-proof, checkout-pack-source]
+    needs: [proof-build, audited-proof, checkout-pack-source, historical-joint-age-source]
+    env:
+      BIJUX_LRA_HISTORICAL_ROOT: ${{ github.workspace }}/artifacts/historical-joint-age-source
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -979,6 +1025,12 @@ jobs:
             --repository "$GITHUB_WORKSPACE" --bundle "$GITHUB_WORKSPACE/artifacts/formal-checkout-pack" \
             --head "$GITHUB_SHA" --run "${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}"
       - uses: ./.github/actions/formal-consumer-environment
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: historical-joint-age-source
+          path: artifacts/historical-joint-age-download
+      - name: Verify the historical joint-age source
+        run: PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.historical_joint_age extract artifacts/historical-joint-age-download/source.tar.gz "$BIJUX_LRA_HISTORICAL_ROOT"
       - name: Exercise assigned real inputs against the rechecked build
         shell: bash
         env:
@@ -1074,6 +1126,9 @@ jobs:
   serial-reference:
     name: "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}formal serial reference"
     if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && github.event_name != 'pull_request_review') || (github.event.pull_request.user.login != 'dependabot[bot]' && (github.event.pull_request.user.login != 'github-actions[bot]' || github.event.pull_request.head.ref != 'automation/dependency-lock-refresh'))) && (github.event_name == 'workflow_dispatch' && inputs.serial_reference) }}
+    needs: [historical-joint-age-source]
+    env:
+      BIJUX_LRA_HISTORICAL_ROOT: ${{ github.workspace }}/artifacts/historical-joint-age-source
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -1091,6 +1146,12 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: historical-joint-age-source
+          path: artifacts/historical-joint-age-download
+      - name: Verify the historical joint-age source
+        run: PYTHONPATH="$GITHUB_WORKSPACE/packages/bijux-pollenomics-dev/src" python3 -m bijux_pollenomics_dev.ci.formal.historical_joint_age extract artifacts/historical-joint-age-download/source.tar.gz "$BIJUX_LRA_HISTORICAL_ROOT"
       - name: Run the audited serial consumers
         shell: bash
         run: |
