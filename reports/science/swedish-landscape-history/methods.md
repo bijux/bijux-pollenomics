@@ -431,6 +431,18 @@ Its v3 stdout includes per-cell whole and represented areas, the runtime version
 labels, all 15 whole-weighted and represented-area comparisons, and unchanged
 cohort identities. The existing default mode does not require the extra.
 
+
+Add `--verify-exact` to check the matched change and each leave-one-grid-out
+value with rational arithmetic on the represented covers and weights. The
+check requires common grid identities and common weights at both endpoints.
+It compares the difference of weighted means with the weighted paired
+differences and reports outward decimal bounds in percentage points. For
+non-rye cereal in the eight-cell southern cohort, the whole-cell bounds are
+[−0.097583030653, −0.097583030652] and the administrative-polygon bounds are
+[−0.014639901103, −0.014639901102]. Both signs are determined for the
+represented inputs. These bounds cover the arithmetic on the stated weights.
+Qualification of the underlying polygon intersections remains separate.
+
 ## A northern cross-edition source check
 
 We inspected the 18–19°E, 68–69°N physical cell for two named source

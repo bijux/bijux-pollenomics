@@ -609,3 +609,46 @@ def test_source_diagnostic_without_country_weights_does_not_read_boundary(
     result = paired_sensitivity.diagnostic(root, cereal_components=True)
     assert len(result["bands"]) == 15
     assert paired_sensitivity.COUNTRY_BOUNDARY not in result["published_source_sha256"]
+
+
+def test_exact_matched_and_exclusion_bounds_on_retained_cells(sources: Sources) -> None:
+    from decimal import Decimal
+
+    actual = analyze(*sources, cereal_components=True, verify_exact=True)
+    south = next(r for r in actual if r["band_count"] == 5 and r["band_index"] == 0)
+    north = next(r for r in actual if r["band_count"] == 5 and r["band_index"] == 3)
+    bounds = south["metrics"]["other_cereals"]["represented_arithmetic_bounds_pp"]
+    lower, upper = (Decimal(value) for value in bounds["matched_change_pp"])
+    assert Decimal("-0.097584") < lower <= upper < Decimal("-0.097583")
+    assert upper - lower <= Decimal("0.000000000001")
+    assert set(bounds["leave_one_out_change_pp"]) == set(south["matched_grid_ids"])
+    assert north["fixed_recent_grid_ids"] == []
+    assert north["metrics"]["source_OL"]["fixed_recent_older_mean"] is None
+
+
+def test_exact_arithmetic_requires_the_same_unique_support_and_weights() -> None:
+    from bijux_pollenomics_dev.landscape_history.landclim.paired_arithmetic import (
+        verify_matched_arithmetic,
+    )
+
+    older = [("a", 2.0, 10.0), ("b", 1.0, 20.0)]
+    younger = [("a", 2.0, 13.0), ("b", 1.0, 17.0)]
+    exclusions = {"a": -3.0, "b": 3.0}
+    assert verify_matched_arithmetic(older, younger[::-1], 1.0, exclusions) == {
+        "matched_change_pp": ["1.000000000000", "1.000000000000"],
+        "leave_one_out_change_pp": {
+            "a": ["-3.000000000000", "-3.000000000000"],
+            "b": ["3.000000000000", "3.000000000000"],
+        },
+    }
+    with pytest.raises(ValueError, match="supports differ"):
+        verify_matched_arithmetic(older, younger[1:], 1.0, exclusions)
+    with pytest.raises(ValueError, match="duplicate grid"):
+        verify_matched_arithmetic(older, [younger[0]] * 2, 1.0, exclusions)
+    with pytest.raises(ValueError, match="weights differ"):
+        verify_matched_arithmetic(
+            older, [("a", 3.0, 13.0), younger[1]], 1.0, exclusions
+        )
+    with pytest.raises(ValueError, match="grid exclusions differ"):
+        verify_matched_arithmetic(older, younger, 1.0, dict.fromkeys(exclusions, 1.0))
+    assert verify_matched_arithmetic([], [], None, {})["matched_change_pp"] is None
