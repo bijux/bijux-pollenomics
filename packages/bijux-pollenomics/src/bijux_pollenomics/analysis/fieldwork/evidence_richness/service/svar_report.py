@@ -140,6 +140,7 @@ def _build_svar_lake_report(
         radii_km=radii_km,
         band_tiebreaker=_svar_band_tiebreaker,
         aggregate_tiebreaker=_svar_aggregate_tiebreaker,
+        priority_before_score=True,
     )
     methodology = _build_methodology(
         radii_km,

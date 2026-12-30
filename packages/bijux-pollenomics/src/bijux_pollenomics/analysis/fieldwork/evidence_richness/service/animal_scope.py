@@ -320,6 +320,7 @@ def score_animal_scope_sensitivity(
             radii_km=radii_km,
             band_tiebreaker=_svar_band_tiebreaker,
             aggregate_tiebreaker=_svar_aggregate_tiebreaker,
+            priority_before_score=True,
         )
         return [
             {
