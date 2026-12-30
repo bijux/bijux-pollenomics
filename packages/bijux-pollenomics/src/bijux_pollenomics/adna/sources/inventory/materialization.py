@@ -44,6 +44,7 @@ from .rendering import (
     render_supplement_recovery_audit_markdown,
     render_tracked_project_scope_audit_markdown,
 )
+from .supplement_reconciliation import reconcile_saved_supplement_inventory
 from .supplements import (
     build_supplement_acquisition_checklist,
     build_supplement_file_family_audit,
@@ -130,3 +131,8 @@ def materialize_source_inventory(output_root: Path) -> None:
     for stem, (payload, renderer) in payloads.items():
         write_json(source_root / f"{stem}.json", payload)
         write_text(source_root / f"{stem}.md", renderer(payload))
+
+    write_json(
+        source_root / "supplement_inventory_reconciliation.json",
+        reconcile_saved_supplement_inventory(output_root),
+    )

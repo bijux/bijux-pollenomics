@@ -70,6 +70,7 @@ def test_inventory_modules_remain_bounded_by_durable_responsibility() -> None:
         "project_evidence",
         "reference_reconciliation",
         "rendering",
+        "supplement_reconciliation",
         "supplements",
     }
     assert all(
