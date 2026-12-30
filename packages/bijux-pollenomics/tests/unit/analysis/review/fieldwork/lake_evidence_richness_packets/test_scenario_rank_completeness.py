@@ -95,3 +95,70 @@ def test_csv_and_map_publish_the_same_scenario_counts(tmp_path) -> None:
             "scenario_top20_presence_count",
         ):
             assert properties[key] == expected[candidate.lake_token][key]
+
+
+def test_sparse_bands_preserve_requested_exports_without_a_shortlist(tmp_path) -> None:
+    import csv
+    from dataclasses import replace
+    import json
+
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.csv_exports import (
+        write_lake_evidence_richness_band_csv,
+        write_lake_evidence_richness_registry_csv,
+        write_lake_evidence_richness_scenario_csv,
+    )
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.payloads import (
+        write_lake_evidence_richness_geojson,
+    )
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.scenario_features import (
+        _map_scenarios,
+    )
+    from tests.unit.analysis.fieldwork.lake_fieldwork_preparation.support import _report
+
+    complete = _report()
+    radii = (10, 30)
+    report = replace(
+        complete,
+        radii_km=radii,
+        assessments=tuple(
+            replace(
+                assessment,
+                band_scores=tuple(
+                    band for band in assessment.band_scores if band.radius_km in radii
+                ),
+            )
+            for assessment in complete.assessments
+        ),
+    )
+
+    geojson = tmp_path / "lakes.geojson"
+    write_lake_evidence_richness_geojson(geojson, report)
+    for feature in json.loads(geojson.read_text())["features"]:
+        popup = feature["properties"]["popup_rows"]
+        fixed_band = [row["value"] for row in popup if row["label"].startswith("20 km")]
+        assert fixed_band == ["Unavailable for requested radii"] * 4
+    assert "lake-evidence-fieldwork" not in {
+        row["key"] for row in _map_scenarios(report)
+    }
+
+    for name, writer in (
+        ("band", write_lake_evidence_richness_band_csv),
+        ("registry", write_lake_evidence_richness_registry_csv),
+        ("scenario", write_lake_evidence_richness_scenario_csv),
+    ):
+        path = tmp_path / f"{name}.csv"
+        writer(path, report)
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        assert rows
+        assert {
+            (row["scenario_count"], row["scenario_ranked_count"]) for row in rows
+        } == {("4", "3")}
+        if name == "band":
+            assert {row["band_radius_km"] for row in rows} == {"10", "30"}
+        if name == "scenario":
+            assert {row["scenario_key"] for row in rows} == {
+                "aggregate",
+                "radius_10km",
+                "radius_30km",
+            }
