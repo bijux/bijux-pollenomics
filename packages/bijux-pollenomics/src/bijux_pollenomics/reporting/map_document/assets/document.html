@@ -7588,10 +7588,10 @@ async function openSourceResources(selection = {}) {
           searchResults.innerHTML = '';
           return;
         }
-        const matches = publishedSearchResults(query, entries);
+        const {matches, total} = publishedSearchSummary(query, entries);
         searchCount.textContent = neighborCount
-          ? `${matches.length} displayed results (maximum 12) · ${focalCount} focal visible · ${neighborCount} neighbor context`
-          : `${matches.length} displayed results (maximum 12) · ${focalCount} visible`;
+          ? `${matches.length} of ${total} matching results displayed (maximum 12) · ${focalCount} focal visible · ${neighborCount} neighbor context`
+          : `${matches.length} of ${total} matching results displayed (maximum 12) · ${focalCount} visible`;
         searchResults.hidden = false;
         searchResults.innerHTML = matches.map(({ layer, feature, neighborContext }, index) => {
           const timeDescriptor = featureTimeDescriptor(feature);

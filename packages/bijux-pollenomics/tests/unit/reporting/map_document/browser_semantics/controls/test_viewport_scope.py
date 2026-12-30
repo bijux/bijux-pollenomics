@@ -5,6 +5,43 @@ from importlib.resources import files
 from ..support import run_node_json, template_block
 
 
+def test_search_discloses_total_without_expanding_display_cap() -> None:
+    search = (
+        files("bijux_pollenomics.reporting.map_document")
+        .joinpath("assets/search-index.js")
+        .read_text()
+    )
+    observed = run_node_json(
+        search
+        + r"""
+const rows=Array.from({length:29},(_,i)=>({entry:{id:i},order:i,text:'sverige'}));
+const keys=rows.map((_,i)=>`d:${i}`);
+const state={published:{postings:new Map([['p:007300760065',new Set(keys)]])},
+  visible:new Map(keys.map((key,i)=>[key,rows[i]])),fallback:[]};
+const indexed=atlasLookupSearchSummary(state,'sve');
+const legacy=atlasLookupSearch(state,'sve');
+const STATIC_ATLAS_INLINE=true;
+let visiblePointEntries=[];
+function featureTimeLabel(){return ''}
+const entries=rows.map(row=>({layer:{label:''},feature:{title:'Sverige',id:row.entry.id}}));
+const inline=publishedSearchSummary('sve',entries);
+const empty=publishedSearchSummary('absent',entries);
+console.log(JSON.stringify({indexedTotal:indexed.total,indexedIds:indexed.matches.map(x=>x.id),
+  legacyIds:legacy.map(x=>x.id),inlineTotal:inline.total,inlineIds:inline.matches.map(x=>x.feature.id),
+  emptyTotal:empty.total,emptyDisplayed:empty.matches.length}));
+"""
+    )
+    assert observed == {
+        "indexedTotal": 29,
+        "indexedIds": list(range(12)),
+        "legacyIds": list(range(12)),
+        "inlineTotal": 29,
+        "inlineIds": list(range(12)),
+        "emptyTotal": 0,
+        "emptyDisplayed": 0,
+    }
+
+
 def test_actual_planner_hydration_and_search_ignore_inactive_cached_chunks() -> None:
     factory = (
         files("bijux_pollenomics.reporting.map_document")
