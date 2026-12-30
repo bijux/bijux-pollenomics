@@ -23,6 +23,7 @@ from .audits import (
     build_source_intake_release_guard,
 )
 from .cache_control import _clear_source_library_caches as _clear_source_library_caches
+from .cache_control import invalidate_source_library_caches
 from .materialization import materialize_source_library
 from .models import (
     AdnaPaperRegistryRow,
@@ -67,6 +68,7 @@ __all__ = [
     "build_source_storage_audit",
     "build_supplement_registry",
     "build_supplement_zip_member_registry",
+    "invalidate_source_library_caches",
     "materialize_source_library",
     "refresh_source_library",
 ]

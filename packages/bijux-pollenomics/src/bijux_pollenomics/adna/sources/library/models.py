@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-import re
 from typing import TypedDict
 
 
@@ -37,7 +37,12 @@ def _empty_reference_stash_record() -> _ReferenceStashRecord:
 
 @dataclass(frozen=True)
 class AdnaSourceArtifact:
-    """One tracked source artifact backing a paper, supplement, or metadata claim."""
+    """One tracked source artifact backing a paper, supplement, or metadata claim.
+
+    Identity describes consistency with a local receipt, not source authenticity.
+    Unverified bytes remain available; mismatched or unreadable bytes are not
+    accepted as project evidence.
+    """
 
     artifact_id: str
     artifact_kind: str
@@ -53,6 +58,7 @@ class AdnaSourceArtifact:
     storage_path: str | None = None
     storage_byte_size: int | None = None
     content_encoding: str | None = None
+    identity_status: str = "unverified"
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -70,6 +76,7 @@ class AdnaSourceArtifact:
             "storage_path": self.storage_path,
             "storage_byte_size": self.storage_byte_size,
             "content_encoding": self.content_encoding,
+            "identity_status": self.identity_status,
         }
 
 
@@ -217,6 +224,7 @@ class AdnaSupplementRegistryRow:
     fetch_status: str
     project_accessions: tuple[str, ...]
     purpose: str
+    identity_status: str = "unverified"
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -228,6 +236,7 @@ class AdnaSupplementRegistryRow:
             "fetch_status": self.fetch_status,
             "project_accessions": list(self.project_accessions),
             "purpose": self.purpose,
+            "identity_status": self.identity_status,
         }
 
 

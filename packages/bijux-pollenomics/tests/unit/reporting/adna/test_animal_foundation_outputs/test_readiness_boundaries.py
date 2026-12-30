@@ -4,7 +4,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from bijux_pollenomics.reporting.adna.foundation_outputs import recovery
 
 
@@ -12,7 +11,12 @@ from bijux_pollenomics.reporting.adna.foundation_outputs import recovery
 def readiness(monkeypatch):
     values = {
         "build_project_registry": [{}],
-        "build_paper_registry": [SimpleNamespace(supplementary_count=1)] * 5,
+        "build_paper_registry": [
+            SimpleNamespace(
+                supplementary_count=1, supplementary_download_status="archived"
+            )
+        ]
+        * 5,
         "build_supplement_registry": [{}],
         "_load_all_site_evidence_rows": [{}],
         "_load_all_project_sample_chronology_rows": [
@@ -88,3 +92,52 @@ def test_readiness_uses_exact_coverage_and_applicable_blockers(readiness):
         ]
         is False
     )
+
+
+@pytest.mark.parametrize("state", ["missing", "mismatched", "unreadable", "valid"])
+def test_report_counts_only_usable_supplements(readiness, monkeypatch, tmp_path, state):
+    import json
+
+    from bijux_pollenomics.adna.sources.library import (
+        build_paper_registry,
+        invalidate_source_library_caches,
+    )
+    from bijux_pollenomics.adna.workflow.source_artifacts import (
+        refresh_source_artifact_receipt,
+        write_source_artifact_bytes,
+    )
+
+    output_root = tmp_path / "data"
+    logical = (
+        output_root
+        / "adna/governance/source_library/papers/10.1038-s41562-021-01083-y/supplementary/custom.pdf"
+    )
+    logical.parent.mkdir(parents=True)
+    receipt = logical.with_suffix(".pdf.metadata.json")
+    receipt.write_text(
+        json.dumps(
+            {
+                "paper_doi": "10.1038/s41562-021-01083-y",
+                "artifact_kind": "supplementary_pdf",
+            }
+        )
+    )
+    if state == "unreadable":
+        logical.with_name(logical.name + ".gz").write_bytes(b"not-gzip")
+    elif state != "missing":
+        write_source_artifact_bytes(logical, b"pdf bytes")
+        refresh_source_artifact_receipt(logical, output_root=output_root)
+        if state == "mismatched":
+            payload = json.loads(receipt.read_text())
+            payload["content_sha256"] = "0" * 64
+            receipt.write_text(json.dumps(payload))
+    invalidate_source_library_caches()
+    paper = next(
+        row
+        for row in build_paper_registry(output_root)
+        if row.paper_doi == "10.1038/s41562-021-01083-y"
+    )
+    assert paper.supplementary_count > 0
+    monkeypatch.setattr(recovery, "build_paper_registry", lambda *_: [paper])
+    report = readiness(100, 25)
+    assert report["counts"]["papers_with_archived_supplements"] == int(state == "valid")

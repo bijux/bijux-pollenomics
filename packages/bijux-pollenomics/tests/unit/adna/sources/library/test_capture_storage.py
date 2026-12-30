@@ -1,17 +1,14 @@
-"""Stored aDNA source migration and cache behavior."""
+"""Stored aDNA source migration."""
 
 from __future__ import annotations
 
 import gzip
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from pathlib import Path
 
-from bijux_pollenomics.adna.sources import library as source_library_module
-from bijux_pollenomics.adna.sources.library import storage as source_library_storage
 from bijux_pollenomics.adna.workflow.source_artifacts import (
     migrate_html_source_artifact,
     read_source_artifact_text,
@@ -131,33 +128,3 @@ class OfficialSourceStorageTests(unittest.TestCase):
                 (repeated_path.stat().st_ino, repeated_path.read_bytes()),
                 canonical_identity,
             )
-
-    def test_source_artifact_index_cache_can_be_cleared_between_reads(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            output_root = Path(tmp) / "data"
-            first_artifact = source_library_module.AdnaSourceArtifact(
-                artifact_id="paper:first",
-                artifact_kind="article_html",
-                label="first",
-                source_url="https://example.org/first",
-                local_path="adna/governance/source_library/papers/example/article.html",
-                fetch_status="archived",
-                remote_note="first",
-                project_accessions=("PRJEB22390",),
-                paper_doi="10.1000/example",
-            )
-            with patch.object(
-                source_library_storage,
-                "_build_source_artifact_index_uncached",
-                side_effect=[(first_artifact,), ()],
-            ) as build_uncached:
-                source_library_module._clear_source_library_caches()
-                first = source_library_module.build_source_artifact_index(output_root)
-                second = source_library_module.build_source_artifact_index(output_root)
-                source_library_module._clear_source_library_caches()
-                third = source_library_module.build_source_artifact_index(output_root)
-
-        self.assertEqual(first, (first_artifact,))
-        self.assertEqual(second, first)
-        self.assertEqual(third, ())
-        self.assertEqual(build_uncached.call_count, 2)

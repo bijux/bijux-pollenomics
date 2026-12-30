@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.sources.library import build_paper_registry
 from bijux_pollenomics.adna.sources.library.specifications import (
@@ -15,6 +16,7 @@ from bijux_pollenomics.adna.sources.library.specifications import (
 from bijux_pollenomics.adna.sources.library.storage import (
     _retained_galician_paper_artifacts,
 )
+
 from tests.support.repository import REPOSITORY_ROOT
 
 DOI = "10.1371/journal.pone.0249537"
@@ -49,19 +51,24 @@ def test_primary_paper_and_supplements_bind_existing_paths_without_acquisition()
 
 @pytest.mark.parametrize("source", ["article.html", "biosamples/SAMN18106827.xml"])
 def test_changed_primary_or_biosample_bytes_refuse_retained_binding(
-    monkeypatch: pytest.MonkeyPatch, source: str
+    tmp_path: Path, source: str
 ) -> None:
-    target = REPOSITORY_ROOT / "data/adna/review/galician_cattle" / source
-    original = Path.read_bytes
-
-    def read_bytes(path: Path) -> bytes:
-        raw = original(path)
-        return raw + b" " if path == target else raw
-
-    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    review = Path("docs/report/source-relations/dna-scope/galician-cattle-paper.json")
+    review_copy = tmp_path / review
+    review_copy.parent.mkdir(parents=True)
+    shutil.copyfile(REPOSITORY_ROOT / review, review_copy)
+    manifest = json.loads(review_copy.read_text())
+    for identity in manifest["sources"].values():
+        relative = Path(identity["path"])
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPOSITORY_ROOT / relative, destination)
+    target = tmp_path / "data/adna/review/galician_cattle" / source
+    with target.open("ab") as stream:
+        stream.write(b" ")
     with pytest.raises(ValueError, match="retained source differs"):
         _retained_galician_paper_artifacts(
-            REPOSITORY_ROOT / "data", _paper_source_spec(DOI), ("PRJNA705960",)
+            tmp_path / "data", _paper_source_spec(DOI), ("PRJNA705960",)
         )
 
 
