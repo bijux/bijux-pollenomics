@@ -121,6 +121,40 @@ def bound_quality(rows: Iterable[tuple[float, bool, float, float]]) -> QualityBo
     }
 
 
+def complete_nested_cover(
+    support: JointQualitySupport, target_al: Fraction, target_ol: Fraction
+) -> tuple[Fraction, Fraction] | None:
+    """Assign every low-quality eligible cell the same exact (AL, OL) pair.
+
+    After subtracting the known contributions, every feasible target is
+    the weighted mean of nested low-quality covers. The nested triangle is
+    convex. Conversely, assigning its required mean to every low-quality
+    cell attains the target, including all endpoints. Unknown geography
+    contributes neither area nor cover. No assignment is needed when
+    the eligible population has no low-quality area.
+    """
+    if type(target_al) is not Fraction or type(target_ol) is not Fraction:
+        raise ValueError("Expected an exact rational target")
+    if support["unit"] != "percentage_cover" or len(support["vertices"]) != 3:
+        raise ValueError("Expected one exact nested percentage triangle")
+    ((base_al, base_ol), (corner_al, top_ol), (top_al, corner_ol)) = (
+        (Fraction(vertex["AL"]), Fraction(vertex["OL"]))
+        for vertex in support["vertices"]
+    )
+    span = top_ol - base_ol
+    if (
+        corner_al != base_al
+        or corner_ol != top_ol
+        or top_al - base_al != span
+        or not 0 <= base_al <= base_ol <= top_ol <= 100
+    ):
+        raise ValueError("Nested percentage triangle has invalid vertices")
+    low_al, low_ol = target_al - base_al, target_ol - base_ol
+    if not 0 <= low_al <= low_ol <= span:
+        raise ValueError("Target is outside the closed nested percentage triangle")
+    return (100 * low_al / span, 100 * low_ol / span) if span else None
+
+
 def summarize_quality(
     cells: tuple["CellWindow", ...], window: tuple[int, int]
 ) -> list[QualityBand]:

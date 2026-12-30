@@ -82,6 +82,15 @@ def test_cover_admission_uses_exact_represented_sum(
         bound_changes([row])
 
 
+@pytest.mark.parametrize("index", range(5))
+@pytest.mark.parametrize("scalar", [bool, np.bool_])
+def test_bool_is_not_modeled_area_or_cover(index: int, scalar: Any) -> None:
+    values = [1.0, 10.0, 10.0, 0.0, 0.0]
+    values[index] = scalar(True)
+    with pytest.raises(ValueError, match="Invalid area or modeled tree"):
+        bound_changes([tuple(values)])  # type: ignore[list-item]
+
+
 def test_bounds_against_published_taxon_members() -> None:
     """Independently evaluate every recent endpoint from source archive members."""
     import csv
