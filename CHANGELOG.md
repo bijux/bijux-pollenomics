@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2472](https://github.com/bijux/bijux-pollenomics/pull/2472) — Reconcile RAÄ density display
+
+- Validate displayed count labels and country tags against admitted cells for [#1681](https://github.com/bijux/bijux-pollenomics/issues/1681).
+- Withhold inconsistent density layers while preserving the numeric display fallback when a label is absent.
+
 ### [#2471](https://github.com/bijux/bijux-pollenomics/pull/2471) — Reconcile HYDE workbook identities
 
 - Resolve the country worksheet and shared strings through their declared relationships for [#1683](https://github.com/bijux/bijux-pollenomics/issues/1683).
