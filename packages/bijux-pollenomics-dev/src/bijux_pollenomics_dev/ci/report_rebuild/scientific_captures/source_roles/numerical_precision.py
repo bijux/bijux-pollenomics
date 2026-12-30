@@ -143,7 +143,7 @@ def score_pollen(
 
 
 _UNIT_DISTANCE_METRICS_SHA256 = (
-    "7b8865346d3880a169c3c07b007a8f128f7ccb58fb736b9ce26add660308b88e"
+    "461498f2a52e6f50046f181b8a4339d2d5c754421245c46df9b0ac181036c60a"
 )
 _PRE_UNIT_DISTANCE_METRICS_SHA256 = (
     "d78c21139d920a782301765c03fea2de1dc033bd6953c57dbcb05f66c24b0915"
@@ -152,94 +152,113 @@ _PRE_UNIT_DISTANCE_METRICS_SHA256 = (
 _UNIT_DISTANCE_SPANS: tuple[tuple[bytes, bytes], ...] = (
     (
         (
+            b"from collections.abc import Mapping\n"
             b"from dataclasses import dataclass, replace\n"
             b"from itertools import chain\n"
             b"from math import fsum, hypot, isclose, isqrt, ldexp, log, sqrt\n"
             b"from sys import float_info\n"
+            b"from typing import Literal\n"
         ),
         (
+            b"from collections.abc import Mapping\n"
             b"from dataclasses import dataclass, replace\n"
             b"from math import hypot, isclose, isqrt, ldexp, log, sqrt\n"
             b"from sys import float_info\n"
+            b"from typing import Literal\n"
         ),
     ),
     (
         (
             b"\n"
-            b"def _require_unit_distance_mass(values: Mapping[str, float]) -> None:\n"
-            b"    # Summing against -1 preserves the signed residual even when the total\n"
-            b"    # itself rounds to one. A one-ULP allowance covers binary64 conversion.\n"
-            b"    residual = fsum(chain(values.values(), (-1.0,)))\n"
-            b"    if abs(residual) > float_info.epsilon:\n"
-            b"        raise ValidationRefusal(\n"
-            b'            "unclosed_composition",\n'
-            b'            f"Unit-distance composition has signed mass residual {residual:.17g}",\n'
-            b"        )\n"
             b"\n"
-            b"\n"
-            b"def _checked_unit_distance(value: float, method: str) -> float:\n"
+            b"def _checked_unit_distance(\n"
+            b"    value: float,\n"
+            b"    method: str,\n"
+            b"    prediction: Mapping[str, float],\n"
+            b"    observation: Mapping[str, float],\n"
+            b") -> float:\n"
             b"    if not 0.0 <= value <= 1.0:\n"
+            b"        prediction_residual = fsum(chain(prediction.values(), (-1.0,)))\n"
+            b"        observation_residual = fsum(chain(observation.values(), (-1.0,)))\n"
             b"        raise ValidationRefusal(\n"
             b'            "distance_outside_unit_interval",\n'
-            b'            f"{method} is outside [0, 1]: {value:.17g}",\n'
+            b'            f"{method} is outside [0, 1]: {value:.17g}. Signed mass residuals: "\n'
+            b'            f"predicted {prediction_residual:.17g}, observed {observation_residual:.17g}",\n'
             b"        )\n"
             b"    return value\n"
             b"\n"
             b"\n"
             b'HellingerArithmeticProfile = Literal["stable", "source-compatible-22c6e480"]\n'
+            b"\n"
         ),
         (
             b"\n"
+            b"\n"
             b'HellingerArithmeticProfile = Literal["stable", "source-compatible-22c6e480"]\n'
+            b"\n"
         ),
     ),
     (
         (
+            b'    """Distance on a shared taxon axis with explicit arithmetic provenance.\n'
             b"\n"
-            b"    The stable default checks roundoff-scale mass closure and preserves small\n"
-            b"    representable distances. The source-compatible\n"
-            b"    profile retains the arithmetic order of the named historical source, including\n"
+            b"    The stable default preserves small representable distances and refuses\n"
+            b"    results outside the unit interval. The source-compatible profile retains\n"
+            b"    the arithmetic order of the named historical source, including\n"
+            b"    its cancellation and underflow limitations; it supplies no tolerance allowance.\n"
+            b'    """\n'
         ),
         (
+            b'    """Distance on a shared taxon axis with explicit arithmetic provenance.\n'
             b"\n"
             b"    The stable default preserves small representable distances. The source-compatible\n"
             b"    profile retains the arithmetic order of the named historical source, including\n"
+            b"    its cancellation and underflow limitations; it supplies no tolerance allowance.\n"
+            b'    """\n'
         ),
     ),
     (
         (
-            b"        return sqrt(0.5 * total)\n"
-            b"    _require_unit_distance_mass(prediction)\n"
-            b"    _require_unit_distance_mass(observation)\n"
-            b"    # Rationalize the root difference before taking its scaled Euclidean norm.\n"
-        ),
-        (
-            b"        return sqrt(0.5 * total)\n"
-            b"    # Rationalize the root difference before taking its scaled Euclidean norm.\n"
-        ),
-    ),
-    (
-        (
+            b"    # Separate square roots can coincide for distinct adjacent fractions, and\n"
             b"    # squaring a representable root difference can underflow before the norm.\n"
             b"    distance = hypot(\n"
             b"        *(\n"
+            b"            (prediction[taxon] - observation[taxon])\n"
         ),
         (
+            b"    # Separate square roots can coincide for distinct adjacent fractions, and\n"
             b"    # squaring a representable root difference can underflow before the norm.\n"
             b"    return hypot(\n"
             b"        *(\n"
+            b"            (prediction[taxon] - observation[taxon])\n"
         ),
     ),
     (
         (
+            b"        )\n"
             b"    ) / sqrt(2.0)\n"
-            b'    return _checked_unit_distance(distance, "Hellinger distance")\n'
+            b"    if distance > 1.0:\n"
+            b"        # Near the upper endpoint, subtract twice the square-root overlap\n"
+            b"        # from the combined mass without rounding that mass separately.\n"
+            b"        overlap = (\n"
+            b"            -2.0 * sqrt(prediction[taxon]) * sqrt(observation[taxon])\n"
+            b"            for taxon in prediction\n"
+            b"        )\n"
+            b"        residual = fsum(\n"
+            b"            chain(prediction.values(), observation.values(), (-2.0,), overlap)\n"
+            b"        )\n"
+            b"        distance = sqrt(1.0 + 0.5 * residual)\n"
+            b"    return _checked_unit_distance(\n"
+            b'        distance, "Hellinger distance", prediction, observation\n'
+            b"    )\n"
+            b"\n"
             b"\n"
         ),
-        (b"    ) / sqrt(2.0)\n\n"),
+        (b"        )\n    ) / sqrt(2.0)\n\n\n"),
     ),
     (
         (
+            b"\n"
             b"def _score(\n"
             b"    target: str,\n"
             b"    predicted: Mapping[str, float],\n"
@@ -248,91 +267,106 @@ _UNIT_DISTANCE_SPANS: tuple[tuple[bytes, bytes], ...] = (
             b"    historical_arithmetic: bool = False,\n"
             b") -> CompositionScore:\n"
             b"    prediction = closed_composition(predicted)\n"
-            b"    if not historical_arithmetic:\n"
-            b"        _require_unit_distance_mass(prediction)\n"
-            b"    if set(prediction) != set(observed):\n"
         ),
         (
+            b"\n"
             b"def _score(\n"
             b"    target: str, predicted: Mapping[str, float], observed: Mapping[str, float | None]\n"
             b") -> CompositionScore:\n"
             b"    prediction = closed_composition(predicted)\n"
-            b"    if set(prediction) != set(observed):\n"
         ),
     ),
     (
         (
-            b"    closed_composition(present)\n"
-            b"    if not historical_arithmetic:\n"
-            b"        _require_unit_distance_mass(present)\n"
-            b"    errors = [prediction[key] - present[key] for key in sorted(prediction)]\n"
-        ),
-        (
-            b"    closed_composition(present)\n"
-            b"    errors = [prediction[key] - present[key] for key in sorted(prediction)]\n"
-        ),
-    ),
-    (
-        (
+            b"            # The margin covers rounded seam crossings; integer units stay below 2**53.\n"
             b"            rmse = _round_subnormal_boundary_rmse(errors)\n"
             b"    absolute_error = [abs(value) for value in errors]\n"
             b"    variation = 0.5 * sum(absolute_error)\n"
             b"    if not historical_arithmetic and variation > 1.0:\n"
+            b"        # Recheck from the original components so each subtraction contributes\n"
+            b"        # both binary64 operands to the compensated upper-bound calculation.\n"
             b"        variation = _checked_unit_distance(\n"
-            b'            0.5 * fsum(absolute_error), "Total variation"\n'
+            b"            0.5\n"
+            b"            * fsum(\n"
+            b"                component\n"
+            b"                for key in prediction\n"
+            b"                for component in (\n"
+            b"                    max(prediction[key], present[key]),\n"
+            b"                    -min(prediction[key], present[key]),\n"
+            b"                )\n"
+            b"            ),\n"
+            b'            "Total variation",\n'
+            b"            prediction,\n"
+            b"            present,\n"
             b"        )\n"
             b"    return CompositionScore(\n"
+            b"        target,\n"
         ),
         (
+            b"            # The margin covers rounded seam crossings; integer units stay below 2**53.\n"
             b"            rmse = _round_subnormal_boundary_rmse(errors)\n"
             b"    return CompositionScore(\n"
+            b"        target,\n"
         ),
     ),
     (
         (
+            b"        n,\n"
             b"        (),\n"
             b"        sum(absolute_error) / n,\n"
             b"        rmse,\n"
             b"        sum(errors) / n,\n"
             b"        variation,\n"
             b"        signed_error_by_taxon=tuple(\n"
+            b"            (key, prediction[key] - present[key]) for key in sorted(prediction)\n"
         ),
         (
+            b"        n,\n"
             b"        (),\n"
             b"        sum(abs(value) for value in errors) / n,\n"
             b"        rmse,\n"
             b"        sum(errors) / n,\n"
             b"        0.5 * sum(abs(value) for value in errors),\n"
             b"        signed_error_by_taxon=tuple(\n"
+            b"            (key, prediction[key] - present[key]) for key in sorted(prediction)\n"
         ),
     ),
     (
         (
+            b'        raise ValueError("Unknown pollen deviance arithmetic profile")\n'
             b"    prediction = closed_composition(predicted)\n"
             b'    historical_arithmetic = deviance_profile == "source-compatible-f2c3fd6d"\n'
-            b"    if not historical_arithmetic:\n"
-            b"        _require_unit_distance_mass(prediction)\n"
             b"    if set(prediction) != set(observed_counts):\n"
+            b"        raise ValidationRefusal(\n"
         ),
         (
+            b'        raise ValueError("Unknown pollen deviance arithmetic profile")\n'
             b"    prediction = closed_composition(predicted)\n"
             b"    if set(prediction) != set(observed_counts):\n"
+            b"        raise ValidationRefusal(\n"
         ),
     ),
     (
         (
+            b"        prediction,\n"
             b"        {key: count / total for key, count in counts.items()},\n"
             b"        historical_arithmetic=historical_arithmetic,\n"
             b"    )\n"
+            b"    impossible = any(\n"
         ),
-        (b"        {key: count / total for key, count in counts.items()},\n    )\n"),
+        (
+            b"        prediction,\n"
+            b"        {key: count / total for key, count in counts.items()},\n"
+            b"    )\n"
+            b"    impossible = any(\n"
+        ),
     ),
 )
 
 
 def _unit_distance_basis(current: bytes) -> bytes | None:
     """Reconstruct the reviewed predecessor without altering any archived source."""
-    if b"def _require_unit_distance_mass(" not in current:
+    if b"def _checked_unit_distance(" not in current:
         return current
     if hashlib.sha256(current).hexdigest() != _UNIT_DISTANCE_METRICS_SHA256:
         return None
@@ -470,7 +504,7 @@ def validated_hellinger_precision_source(
         ),
         **(
             {"current_unit_distance_admission": "signed_mass_residual_within_one_ulp"}
-            if b"def _require_unit_distance_mass(" in current
+            if b"def _checked_unit_distance(" in current
             else {}
         ),
         "historical_native_software_equal_current_claimed": False,

@@ -24,7 +24,7 @@ def test_current_hellinger_refuses_excess_mass_and_preserves_historical_arithmet
 ):
     prediction = {"a": 0.5, "b": 0.5000000008, "c": 0.0, "d": 0.0}
     observation = {"a": 0.0, "b": 0.0, "c": 0.5, "d": 0.5000000008}
-    with pytest.raises(ValidationRefusal, match="signed mass residual"):
+    with pytest.raises(ValidationRefusal, match="Signed mass residuals"):
         hellinger_distance(prediction, observation)
     assert hellinger_distance(
         prediction, observation, arithmetic_profile="source-compatible-22c6e480"
