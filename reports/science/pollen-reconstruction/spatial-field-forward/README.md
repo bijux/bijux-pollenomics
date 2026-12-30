@@ -147,7 +147,7 @@ python -m bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_
 cmp artifacts/jobs/spatial-score-correction/scores.csv \
   reports/science/pollen-reconstruction/spatial-field-forward/corrected-scores.csv
 cmp artifacts/jobs/spatial-score-correction/summary.json \
-  reports/science/pollen-reconstruction/spatial-field-forward/corrected-summary.json
+  reports/science/pollen-reconstruction/spatial-field-forward/corrected-current-runtime.json
 ```
 
 The local run requires the declared binary64 rounding profile. Runtime owner
