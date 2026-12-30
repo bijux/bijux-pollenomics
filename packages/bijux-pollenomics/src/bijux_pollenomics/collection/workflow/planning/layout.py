@@ -212,7 +212,8 @@ transfer fact ownership away from projects and samples.
 - `atlas/animal_atlas_point_candidates.json` for animal atlas candidates;
 - `atlas/animal_atlas_candidate_accountability.json` for admission accounting;
   and
-- `countries/country_publication_index.json` for country publication linkage.
+- `countries/country_publication_index.json` for the fixed v66 Nordic reference profile;
+- `publication_generation.json` for the members and digests of a newly published generation.
 
 These are final publication inputs, not final scientific truth. Their rows
 remain subordinate to project- and sample-owned evidence.
