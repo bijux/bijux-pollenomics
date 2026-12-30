@@ -30,6 +30,8 @@ class CouplingBounds:
 
 
 class PairedReassignment(TypedDict):
+    """Label the represented grid weights and two attained endpoints."""
+
     older_window: tuple[int, int]
     younger_window: tuple[int, int]
     weights_km2: dict[str, Fraction]

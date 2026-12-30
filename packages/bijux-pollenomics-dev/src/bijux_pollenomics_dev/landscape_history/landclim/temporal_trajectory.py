@@ -41,6 +41,8 @@ class BandTrajectory:
 
 
 class TrajectoryReplay(TypedDict):
+    """Identify the source, support, axes and temporal indices."""
+
     source_sha256: str
     windows_present_to_past: tuple[Window, ...]
     taxa: tuple[str, ...]
