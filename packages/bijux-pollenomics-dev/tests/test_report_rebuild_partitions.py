@@ -16,6 +16,7 @@ from bijux_pollenomics_dev.ci.rebuild_reports import (
     InventoryEntry,
     JsonObject,
     ReproducibleReportError,
+    inventory_inputs,
     inventory_reports,
     load_policy,
 )
@@ -235,13 +236,12 @@ def test_partition_plan_binds_the_policy_generation_it_used(
     original_bytes = policy_path.read_bytes()
     different_policy = dict(original_policy, input_paths=["different.txt"])
     (root / "different.txt").write_text("another inventory", encoding="utf-8")
-    real_inventory = rebuild_planning.inventory_inputs
 
     def replace_before_inventory(
         repo_root: Path, policy: JsonObject
     ) -> tuple[InventoryEntry, ...]:
         policy_path.write_text(json.dumps(different_policy), encoding="utf-8")
-        return real_inventory(repo_root, policy)
+        return inventory_inputs(repo_root, policy)
 
     output = root / "artifacts/plan.json"
     with monkeypatch.context() as patched:
