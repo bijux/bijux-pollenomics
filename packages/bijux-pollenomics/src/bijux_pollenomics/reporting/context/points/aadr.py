@@ -20,9 +20,19 @@ def build_aadr_point_layer(
         temporal_semantics = sample.chronology.as_temporal_semantics(
             source_family="aadr"
         )
+        date_claims = (
+            {
+                "aadr_date_claim_components": [
+                    claim.as_dict() for claim in sample.source_date_claims()
+                ]
+            }
+            if sample.chronology.precision_posture == "sample_coverage_envelope"
+            else {}
+        )
         features.append(
             {
                 "record_id": f"{sample.sample_namespace}:{sample.genetic_id}",
+                **date_claims,
                 "latitude": sample.latitude,
                 "longitude": sample.longitude,
                 "country": sample.political_entity,
