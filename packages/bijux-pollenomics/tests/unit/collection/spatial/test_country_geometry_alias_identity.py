@@ -10,10 +10,8 @@ from bijux_pollenomics.collection.spatial import (
 
 
 def test_cache_rejects_type_only_coordinate_mutation() -> None:
-    shape = {
-        "type": "Polygon",
-        "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
-    }
+    ring = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]
+    shape = {"type": "Polygon", "coordinates": [ring]}
     boundaries = {
         "Sweden": {
             "type": "FeatureCollection",
@@ -22,9 +20,9 @@ def test_cache_rejects_type_only_coordinate_mutation() -> None:
     }
     assert classify_country(0.5, 0.5, boundaries) == "Sweden"
     assert classify_country(0.5, 0.5, boundaries) == "Sweden"
-    shape["coordinates"][0][1][0] = True
+    ring[1][0] = True
     assert classify_country(0.5, 0.5, boundaries) == ""
-    shape["coordinates"][0][1][0] = 1
+    ring[1][0] = 1
     assert classify_country(0.5, 0.5, boundaries) == "Sweden"
     shape["type"] = "MultiPolygon"
     assert classify_country(0.5, 0.5, boundaries) == ""

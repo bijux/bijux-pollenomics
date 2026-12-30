@@ -38,13 +38,14 @@ def test_spore_relationship_cannot_supply_a_pollen_ecological_code(
 ) -> None:
     rows = source_rows(source_code=source_code)
     variable = rows["variables"][0]
-    variable["source_semantics"] = [
+    semantics = [
         {
             "source_element": "spore",
             "source_element_type": "spore",
             "source_ecological_group": "TRSH",
         }
     ]
+    variable["source_semantics"] = semantics
     result = derive(rows)
     assert {node.node_level for node in result.nodes} == {
         "source_sample_presence",
@@ -54,7 +55,7 @@ def test_spore_relationship_cannot_supply_a_pollen_ecological_code(
         "source_ecological_element_unresolved"
     ]
 
-    variable["source_semantics"].append(
+    semantics.append(
         {
             "source_element": "pollen",
             "source_element_type": "pollen",
