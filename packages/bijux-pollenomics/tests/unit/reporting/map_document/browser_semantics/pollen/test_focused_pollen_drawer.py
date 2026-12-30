@@ -41,6 +41,11 @@ def observe(
 ) -> dict[str, Any]:
     source = (
         age.diagram_script()
+        + template_block("function sourceInspectionFromHash", "function parseHashState")
+        + template_block(
+            "async function staticAtlasSha256",
+            "async function staticAtlasBoundedGunzip",
+        )
         + template_block(
             "function unavailableDetailTabs",
             "async function ensureStaticAtlasIndexesLoaded",
@@ -92,6 +97,8 @@ const focusDetail={_html:'',get innerHTML(){return this._html;},set innerHTML(va
 const focusExportButton={},focusCopyLinkButton={},focusExportStatus={},document={activeElement:null};
 function sourcePollenExportAvailable(){return false;}
 function syncHashState(){}
+function staticAtlasFailure(message){throw Error(message)}
+
 function normalizedMediaLinks(){return [];}
 function coordinateLabel(){return '59, 18';}
 function featureTimeDescriptor(){return null;}
@@ -360,3 +367,69 @@ chooseNative(keys[0]);snapshot('manual');
     assert "<svg" not in output["snapshots"]["initial"]
     assert "<svg" in output["snapshots"]["manual"]
     assert output["sourceRetained"] and output["unchanged"]
+
+
+def test_shared_source_view_round_trips_exact_variables_and_age_assignments(
+    tabs: dict[str, Any],
+) -> None:
+    output = observe(
+        tabs,
+        [feature(tabs)],
+        """
+await focusPointAtVisibleIndex(0);
+const original = structuredClone(tabs);
+const chooseAge = key => {
+  selectors['[data-pollen-age-group]'].value=key;
+  callbacks['[data-pollen-age-group]']();
+};
+const paramsForFocus = async () => {
+  await pollenInspectionEpoch(tabs, focusState.recordId);
+  await Promise.resolve();
+  const params=new URLSearchParams();
+  writeSourceInspectionHash(params,focusState.sourceInspection);
+  return params;
+};
+const first = keys[0], second = keys[1];
+chooseNative(first);
+const originalAge = pollenAgeAxisData(tabs,first).options[0].key;
+chooseAge(originalAge);
+const firstParams = await paramsForFocus();
+chooseNative(second);
+const alternativeAge = pollenAgeAxisData(tabs,second).options[1].key;
+chooseAge(alternativeAge);
+const secondParams = await paramsForFocus();
+snapshots.firstParameters = sourceInspectionFromHash(firstParams).selection;
+snapshots.secondParameters = sourceInspectionFromHash(secondParams).selection;
+await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(firstParams));
+snapshot('first');
+await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(secondParams));
+snapshot('second');
+const duplicate = new URLSearchParams(firstParams);
+duplicate.append('focus_source',secondParams.get('focus_source'));
+await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(duplicate));snapshot('malformed');
+const invalidVariable = sourceInspectionFromHash(secondParams);
+invalidVariable.selection[1]='missing group';
+await focusPointAtVisibleIndex(0,[],invalidVariable);snapshot('missingVariable');
+const invalidAge = sourceInspectionFromHash(firstParams);
+invalidAge.selection[2]='unavailable assignment';
+await focusPointAtVisibleIndex(0,[],invalidAge);snapshot('missingAge');
+detailTabsForFeature=async()=>({...original,provenance:{...original.provenance,epoch:'changed'}});
+await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(firstParams));snapshot('stale');
+""",
+    )
+    observed = output["snapshots"]
+    first, second = observed["firstParameters"], observed["secondParameters"]
+    assert first[0] == second[0] and len(first[0]) == 64
+    assert first[1] != second[1] and first[2] != second[2]
+    assert anchor(observed["first"]) != anchor(observed["second"])
+    assert "Chosen source assignment group" in observed["first"]
+    assert "Chosen source assignment group" in observed["second"]
+    for key, explanation in {
+        "malformed": "malformed or ambiguous",
+        "missingVariable": "observation group is unavailable",
+        "missingAge": "age assignment group is unavailable",
+        "stale": "different source edition",
+    }.items():
+        assert explanation in observed[key]
+        assert "<svg" not in observed[key]
+    assert output["unchanged"]
