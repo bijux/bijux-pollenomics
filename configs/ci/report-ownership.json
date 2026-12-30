@@ -2,8 +2,8 @@
   "schema_version": "report-output-ownership.v1",
   "root": "docs/report",
   "inventory_scope": "tracked report paths; ownership declarations do not certify reproduction",
-  "path_count": 2295,
-  "paths_sha256": "b945e3143532ba90ae220f34d65c5282b67bbf846fa610e5668029b50810ca15",
+  "path_count": 2296,
+  "paths_sha256": "b8d28a04ec41bf603f5d1d884ffd17a637e420c01bb45c00dcc43d22fd16d418",
   "owners": [
     {
       "owner_id": "atlas/frame-url-replay/browser-verification",
@@ -48072,6 +48072,20 @@
         "docs/report/source-relations/sead/analysis-value-components/rows.csv"
       ],
       "verification": "Execute the maintained method/type coverage producer from eight authenticated raw/governed inputs and declared domain/publication code under the clean tracked Git revision/tree and declared-input guards. Compare both compact products byte for byte, preserve 27,541 untyped parents, native class/type/unit links, source-declared method metadata and zero event admission. No source acquisition, ecological interpretation or release approval."
+    },
+    {
+      "owner_id": "source-relations/sead/chronology-claim-overlap/reader-account",
+      "role": "maintained_editorial",
+      "paths": [
+        "docs/report/source-relations/sead/chronology-claim-overlap/README.md"
+      ],
+      "producer_paths": [
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/chronology_overlap.py"
+      ],
+      "producer_inputs": [
+        "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_chronology_overlap.py"
+      ],
+      "verification": "Authored account of source-key compatibility and native claim ownership. Run the retained-source overlap reader and its focused controls to reproduce the reported counts; matching endpoints do not establish common measurements or independent assays, and propagation remains refused. The reader emits JSON to a chosen artifact destination, not this Markdown account."
     },
     {
       "owner_id": "source-relations/sead/chronology-claim-review/native-age-products",
