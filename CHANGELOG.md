@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2495](https://github.com/bijux/bijux-pollenomics/pull/2495) — Preserve report replay and chronology ownership
+
+- [#1578](https://github.com/bijux/bijux-pollenomics/issues/1578) Reproduce the retained Galician sample review with a v1 serializer that preserves its original byte identity. A supplied date method requires a different schema.
+- [#1579](https://github.com/bijux/bijux-pollenomics/issues/1579) Give report owners an absent producer directory. The public owner reproduces all 15 source files. Replay of the qualified Swedish literal-pair capture remains open.
+- [#1580](https://github.com/bijux/bijux-pollenomics/issues/1580) Reconcile the reviewed editorial and configuration roster with the independent report ownership inventory and retain refusal of unreviewed substitutions.
+- [#1605](https://github.com/bijux/bijux-pollenomics/issues/1605) Accumulate grid areas and subtract country scenario totals exactly across admitted decimal scales, preserving source masks and zero counts.
+- [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Preserve SEAD dating roles, uncertainty and source literals. Retain unsuccessful suggestions without admitting unsupported numeric intervals.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Report historical declared period bounds separately from current map filter admission. Retained source and publication reconciliation remains open.
+
 ### [#2494](https://github.com/bijux/bijux-pollenomics/pull/2494) — Reconcile source reviews and atlas evidence
 
 - [#1558](https://github.com/bijux/bijux-pollenomics/issues/1558) Reject bare holdout identifiers and record the conditional arithmetic coverage lattice, model and baseline exclusions and group weights before outcome access. Distributional attainability remains unassessed.
