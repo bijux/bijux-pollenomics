@@ -10,8 +10,8 @@ from .chronology_records import (
 )
 from .temporal import (
     _normalize_optional_interval,
-    _normalized_period_label,
     _normalized_period_labels,
+    _reconciled_period_label,
     _relative_interval_from_range,
     _uncertainty_labels,
     merge_sead_intervals,
@@ -108,16 +108,9 @@ def refresh_sead_repository_rows(
         contextual_intervals: list[tuple[int, int]] = []
         for relative_row in relative_rows:
             label = clean_optional_text(relative_row.get("relative_age_label"))
-            description = clean_optional_text(
-                relative_row.get("relative_age_description")
-            )
-            if (
-                _normalized_period_label(label, description)
-                == "multiple_period_labels_unresolved"
-            ):
-                relative_row["normalized_period_label"] = (
-                    "multiple_period_labels_unresolved"
-                )
+            reconciled_label = _reconciled_period_label(relative_row)
+            if reconciled_label:
+                relative_row["normalized_period_label"] = reconciled_label
             status = relative_row.get("source_age_bounds_status")
             bounds = relative_row.get("source_age_bounds")
             has_source = (

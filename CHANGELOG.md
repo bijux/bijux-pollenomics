@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2466](https://github.com/bijux/bijux-pollenomics/pull/2466) — Classify SEAD periods from source names
+
+- Preserve source period names and descriptive geography separately for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
+- Reconcile cached period categories while retaining compound-period refusals and source intervals.
+
 ### [#2465](https://github.com/bijux/bijux-pollenomics/pull/2465) — Preserve acquisition timing bounds
 
 - Normalize SEAD retry-header whitespace while preserving the retry cap for [#2328](https://github.com/bijux/bijux-pollenomics/issues/2328).
