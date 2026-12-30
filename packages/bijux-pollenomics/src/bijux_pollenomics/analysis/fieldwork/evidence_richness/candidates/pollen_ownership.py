@@ -7,6 +7,7 @@ from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 
 from ..models import _SvarLakeRecord
 from .matching import _registry_pollen_match_role
+from .naming import _resolve_basin_posture
 
 
 def qualify_pollen_lake_owners(
@@ -16,6 +17,9 @@ def qualify_pollen_lake_owners(
     qualified = []
     counts: Counter[str] = Counter()
     for point in points:
+        if _resolve_basin_posture(point.name, point.description) != "lake_basin":
+            counts["non_lake_records"] += 1
+            continue
         matches = {
             lake.lake_registry_id
             for lake in lakes

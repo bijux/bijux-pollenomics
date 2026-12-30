@@ -1,9 +1,9 @@
 """Pollen records and qualified registry lakes have distinct cardinalities."""
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
-
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.candidates.pollen_ownership import (
     qualify_pollen_lake_owners,
 )
@@ -114,3 +114,14 @@ def test_ambiguous_and_unmatched_associations_are_not_counted_as_lakes() -> None
     owners, counts = qualify_pollen_lake_owners((lake_a, lake_b), records)
     assert owners == ()
     assert counts == {"ambiguous_records": 1, "unmatched_records": 1}
+
+
+def test_wetland_and_ambiguous_points_do_not_become_lake_associations() -> None:
+    lake = SimpleNamespace(
+        latitude=60.0, longitude=15.0, name_key="lake", lake_registry_id="a"
+    )
+    wetland = replace(point("bog", 60), name="Marsh", description="wetland")
+    unknown = replace(point("unknown", 60), name="Unnamed site", description="")
+    owners, counts = qualify_pollen_lake_owners((lake,), (wetland, unknown))
+    assert owners == ()
+    assert counts == {"non_lake_records": 2}
