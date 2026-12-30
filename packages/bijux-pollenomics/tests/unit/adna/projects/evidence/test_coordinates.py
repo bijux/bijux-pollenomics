@@ -184,3 +184,59 @@ class AdnaCoordinateProvenanceUnitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_locality_coordinate_consensus_retains_source_owners(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    from dataclasses import replace
+    from itertools import permutations
+
+    from bijux_pollenomics.adna.projects.evidence import coordinates
+    from tests.unit.adna.projects.sample_master.recovery.test_coordinate_claims import (
+        _row,
+    )
+
+    first = _row("58", "17", "row 1")
+    second = replace(
+        _row("59", "17", "row 2"),
+        repo_stable_sample_id="PRJEB30282:S2",
+    )
+    monkeypatch.setattr(
+        coordinates, "_project_evidence_context", lambda *_a, **_kw: ("", "", "", False)
+    )
+
+    def project(rows):
+        monkeypatch.setattr(
+            coordinates, "build_project_sample_master_rows", lambda *_: rows
+        )
+        return coordinates.resolve_project_coordinate_provenance(
+            "PRJTEST", output_root=tmp_path
+        )
+
+    (refusal,) = project([first, second])
+    assert refusal.mapping_posture == "refused_unresolved_location"
+    assert (refusal.latitude_text, refusal.longitude_text) == ("", "")
+    assert refusal.coordinate_claim_sample_ids == ("PRJEB30282:S1", "PRJEB30282:S2")
+    assert project([second, first]) == (refusal,)
+
+    compatible = replace(second, latitude_text="58.0")
+    incomplete = replace(second, latitude_text="58.0", longitude_text="")
+    for other in (compatible, incomplete):
+        for ordered in permutations([first, other]):
+            (consensus,) = project(ordered)
+            assert consensus.mapping_posture == "mappable_point"
+            assert (consensus.latitude_text, consensus.longitude_text) == ("58", "17")
+            assert consensus.source_locator == "row 1"
+            assert (
+                consensus.coordinate_claim_sample_ids
+                == refusal.coordinate_claim_sample_ids
+            )
+
+    nearby = replace(second, locality_text="B", latitude_text="58.0001")
+    sites = project([first, nearby])
+    assert {(site.site_label, site.latitude_text) for site in sites} == {
+        ("A", "58"),
+        ("B", "58.0001"),
+    }
