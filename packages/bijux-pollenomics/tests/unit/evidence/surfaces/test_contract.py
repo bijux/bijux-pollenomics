@@ -43,6 +43,21 @@ def test_country_profiles_record_mapped_animal_direct_evidence_with_caution() ->
     )
 
 
+def test_mapped_animal_and_context_do_not_imply_human_support() -> None:
+    surface = build_atlas_evidence_surface(
+        countries=("Sweden",),
+        human_localities=(),
+        animal_localities=(build_animal_locality(country="Sweden"),),
+        context_points=(build_context_point(layer_key="neotoma-pollen"),),
+    )
+    sheep = next(
+        row for row in surface.species_rows if row.species_latin_name == "Ovis aries"
+    )
+    assert sheep.mapped_direct_record_count == 1
+    assert sheep.interaction_posture == "suggestive_only"
+    assert any("No mapped Homo sapiens" in line for line in sheep.rationale)
+
+
 def test_atlas_evidence_surface_markdown_makes_refusals_explicit() -> None:
     surface = build_atlas_evidence_surface(
         countries=("Sweden",),
