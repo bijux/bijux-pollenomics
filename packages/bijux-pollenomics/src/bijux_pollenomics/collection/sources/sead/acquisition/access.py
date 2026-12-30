@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from urllib.parse import quote
 
 from .....core.text import clean_optional_text
+from .identifiers import optional_sead_identifier
 
 __all__ = [
     "SEAD_BROWSER_ROOT",
@@ -15,8 +16,11 @@ SEAD_BROWSER_ROOT = "https://browser.sead.se"
 
 def build_sead_site_access_model(row: Mapping[str, object]) -> dict[str, object]:
     """Describe how one SEAD site can be inspected and what the repository mirrors."""
-    site_id = str(row.get("site_id", "")).strip()
-    site_name = str(row.get("site_name", "")).strip()
+    raw_site_id = row.get("site_id")
+    site_id = (
+        optional_sead_identifier(raw_site_id) if raw_site_id not in (None, "") else None
+    )
+    site_name = clean_optional_text(row.get("site_name"))
     site_page_url = f"{SEAD_BROWSER_ROOT}/site/{site_id}" if site_id else ""
     search_url = (
         f"{SEAD_BROWSER_ROOT}/sites?search={quote(site_name)}" if site_name else ""
@@ -28,6 +32,9 @@ def build_sead_site_access_model(row: Mapping[str, object]) -> dict[str, object]
         for bibliography_row in bibliography_rows:
             if not isinstance(bibliography_row, dict):
                 continue
+            bibliography_id = optional_sead_identifier(
+                bibliography_row.get("biblio_id")
+            )
             url = clean_optional_text(bibliography_row.get("url"))
             doi = clean_optional_text(bibliography_row.get("doi"))
             if not url and doi:
@@ -37,7 +44,11 @@ def build_sead_site_access_model(row: Mapping[str, object]) -> dict[str, object]
             label = (
                 clean_optional_text(bibliography_row.get("title"))
                 or doi
-                or f"SEAD reference {clean_optional_text(bibliography_row.get('biblio_id'))}"
+                or (
+                    f"SEAD reference {bibliography_id}"
+                    if bibliography_id is not None
+                    else "SEAD reference"
+                )
             )
             reference_links.append({"label": label, "url": url})
 
