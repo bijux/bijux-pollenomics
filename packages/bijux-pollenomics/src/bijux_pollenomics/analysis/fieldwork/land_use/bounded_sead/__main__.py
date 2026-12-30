@@ -12,11 +12,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--historical-boundary-root", type=Path, required=True)
+    parser.add_argument(
+        "--retained-bounded-product",
+        type=Path,
+        help="Use an explicitly supplied byte-identical historical bounded product.",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
             build_sensitivity(
-                args.repository, historical_boundary_root=args.historical_boundary_root
+                args.repository,
+                historical_boundary_root=args.historical_boundary_root,
+                retained_bounded_product=args.retained_bounded_product,
             ),
             ensure_ascii=False,
             indent=2,
