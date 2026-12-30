@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2465](https://github.com/bijux/bijux-pollenomics/pull/2465) — Preserve acquisition timing bounds
+
+- Normalize SEAD retry-header whitespace while preserving the retry cap for [#2328](https://github.com/bijux/bijux-pollenomics/issues/2328).
+- Declare the shared SVAR socket timeout explicitly; it is not an end-to-end acquisition deadline.
+
 ### [#2464](https://github.com/bijux/bijux-pollenomics/pull/2464) — Preserve full date review evidence
 
 - Keep asymmetric uncertainty and unresolved named-era intervals from producing misleading tokens for [#1215](https://github.com/bijux/bijux-pollenomics/issues/1215).
