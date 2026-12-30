@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
 from pathlib import Path
+from typing import TypedDict
 
 from .aggregation import band_index, cell_area_km2
 from .classification import CLOSURE_TOLERANCE_PP, GROUPS, TAXA
@@ -37,6 +38,14 @@ class BandTrajectory:
     taxa: Trajectory | None
     groups: Trajectory | None
     maximum_closure_residual_pp: Fraction
+
+
+class TrajectoryReplay(TypedDict):
+    source_sha256: str
+    windows_present_to_past: tuple[Window, ...]
+    taxa: tuple[str, ...]
+    groups: tuple[str, ...]
+    bands: list[BandTrajectory]
 
 
 def _durations(windows: tuple[Window, ...]) -> tuple[int, ...]:
@@ -117,7 +126,7 @@ def _profile(cell: CellWindow) -> tuple[Composition, Fraction]:
     return tuple(x / total for x in shares), residual
 
 
-def replay(repository: Path, windows: tuple[Window, ...]) -> dict[str, object]:
+def replay(repository: Path, windows: tuple[Window, ...]) -> TrajectoryReplay:
     """Use the same area weights and complete grid intersection in every window."""
     _durations(windows)
     if any(window not in WINDOWS for window in windows):

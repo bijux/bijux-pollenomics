@@ -131,11 +131,12 @@ def test_retained_common_cover_cohort() -> None:
         verify_cover_odds_bracket(recent["counts"], F(1), first, second)
 
     source = recent["counts"]
-    swapped = tuple(tuple(reversed(row)) for row in source)
+    (b1, u1), (b2, u2) = source
+    swapped = ((u1, b1), (u2, b2))
+    (r_b1, r_u1), (r_b2, r_u2) = RESPONSE
+    swapped_response = ((r_u1, r_b1), (r_u2, r_b2))
     from_source = root_comparison(source, RESPONSE, F(1, 2)).root
-    from_swap = root_comparison(
-        swapped, tuple(tuple(reversed(row)) for row in RESPONSE), F(1, 2)
-    ).root
+    from_swap = root_comparison(swapped, swapped_response, F(1, 2)).root
     assert from_source == (1 - from_swap[1], 1 - from_swap[0])
     changed = ((source[0][0] + 1, source[0][1]), source[1])
     assert root_comparison(changed, RESPONSE, F(1, 2)).root[0] > from_source[1]

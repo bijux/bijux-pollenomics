@@ -52,6 +52,7 @@ def test_retained_four_window_source() -> None:
     assert north.included == ("1386", "1387", "1434", "1436")
     assert not empty.included and empty.taxa is None and empty.groups is None
     assert len(empty.excluded) == 3
+    assert north.taxa is not None and north.groups is not None
     assert (
         sum(north.taxa.equal_window_mean)
         == sum(north.taxa.duration_weighted_index)

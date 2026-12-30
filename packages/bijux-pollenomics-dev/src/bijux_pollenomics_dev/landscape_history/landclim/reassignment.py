@@ -4,6 +4,7 @@ from collections import deque
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
+from typing import TypedDict
 
 from .aggregation import cell_area_km2
 from .classification import GROUPS, TAXA
@@ -26,6 +27,15 @@ class CouplingBounds:
     maximum_change: Fraction
     least_change: Matrix
     most_change: Matrix
+
+
+class PairedReassignment(TypedDict):
+    older_window: tuple[int, int]
+    younger_window: tuple[int, int]
+    weights_km2: dict[str, Fraction]
+    cells: dict[str, CouplingBounds]
+    minimum_changed: Fraction
+    maximum_changed: Fraction
 
 
 def _complete(
@@ -138,7 +148,7 @@ def coupling_bounds(earlier: Margin, later: Margin) -> CouplingBounds:
     )
 
 
-def replay_southern_pair(repository: Path) -> dict[str, object]:
+def replay_southern_pair(repository: Path) -> PairedReassignment:
     """Use one coupling per paired grid, then aggregate under represented areas."""
     evidence = build_evidence(repository)
     cells = load_cells(repository)
