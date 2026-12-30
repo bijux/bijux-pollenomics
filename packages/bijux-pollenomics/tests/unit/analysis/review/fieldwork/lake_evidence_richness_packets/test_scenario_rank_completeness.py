@@ -44,3 +44,54 @@ def test_demotion_beyond_display_cutoff_cannot_improve_rank_statistics(
         after["scenario_top20_presence_count"]
         == before["scenario_top20_presence_count"] - 1
     )
+
+
+def test_csv_and_map_publish_the_same_scenario_counts(tmp_path) -> None:
+    import csv
+
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.csv_exports import (
+        write_lake_evidence_richness_band_csv,
+        write_lake_evidence_richness_registry_csv,
+        write_lake_evidence_richness_scenario_csv,
+    )
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.scenario_features import (
+        _build_scenario_feature_collection,
+        _map_scenarios,
+    )
+    from tests.unit.analysis.fieldwork.lake_fieldwork_preparation.support import _report
+
+    report = _report()
+    expected = scenario_metrics.scenario_metric_map(report)
+    for name, writer in (
+        ("band", write_lake_evidence_richness_band_csv),
+        ("registry", write_lake_evidence_richness_registry_csv),
+        ("scenario", write_lake_evidence_richness_scenario_csv),
+    ):
+        path = tmp_path / f"{name}.csv"
+        writer(path, report)
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        assert rows
+        for row in rows:
+            metrics = expected[row["lake_token"]]
+            for key in (
+                "scenario_count",
+                "scenario_ranked_count",
+                "scenario_top20_presence_count",
+            ):
+                assert int(row[key]) == metrics[key]
+    scenario = _map_scenarios(report)[0]
+    features = _build_scenario_feature_collection(report, scenario)["features"]
+    for feature in features:
+        properties = feature["properties"]
+        candidate = next(
+            item.candidate
+            for item in scenario["rows"]
+            if item.candidate.lake_label == properties["name"]
+        )
+        for key in (
+            "scenario_count",
+            "scenario_ranked_count",
+            "scenario_top20_presence_count",
+        ):
+            assert properties[key] == expected[candidate.lake_token][key]
