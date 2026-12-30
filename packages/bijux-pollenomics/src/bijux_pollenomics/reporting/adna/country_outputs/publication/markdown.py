@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from ....presentation.text import escape_pipes
 from ..models import CountryAnimalOutputBundle
+from ..projection.projects import supporting_projects
 
 
 def render_country_animal_citations_markdown(bundle: CountryAnimalOutputBundle) -> str:
@@ -9,8 +10,8 @@ def render_country_animal_citations_markdown(bundle: CountryAnimalOutputBundle) 
     lines = [
         f"# {bundle.country} animal aDNA citations",
         "",
-        "This appendix lists the tracked animal-aDNA papers that currently back the",
-        f"`{bundle.country}` country bundle.",
+        "This appendix lists projects supporting the country bundle and their resolved",
+        "paper references. An unresolved reference leaves the citation fields blank.",
         "",
         "| Species | Project accession | Paper title | DOI | Year | Sample rows | Locality rows | Supplementary support | Source posture | Assignment posture |",
         "| --- | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- |",
@@ -28,7 +29,7 @@ def render_country_animal_citations_markdown(bundle: CountryAnimalOutputBundle) 
                 f"{escape_pipes(str(row['project_accession']))} | "
                 f"{escape_pipes(str(row['paper_title']) or '-')} | "
                 f"{doi_cell} | "
-                f"{escape_pipes(str(row['publication_year']) or '0')} | "
+                f"{escape_pipes(str(row['publication_year']) or '-')} | "
                 f"{row['sample_row_count']} | "
                 f"{row['locality_row_count']} | "
                 f"{escape_pipes(str(row['supplementary_support']) or '-')} | "
@@ -46,7 +47,7 @@ def render_country_animal_samples_markdown(bundle: CountryAnimalOutputBundle) ->
         "",
         "This table lists the exact curated animal sample rows that currently feed the",
         f"`{bundle.country}` country surface. Each row keeps the exact sample, site,",
-        "chronology, and coordinate evidence locator that justifies publication.",
+        "and chronology evidence locators. Coordinates and their evidence refer to the associated locality.",
         "",
         "| Species | Sample record | Project accession | Locality | Assignment posture | Coordinate posture | Sample evidence | Site evidence | Chronology evidence | Coordinate evidence | Citation |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -152,7 +153,7 @@ surface for now.
 - Tracked animal species represented: `{len(bundle.species_rows)}`
 - Country-resolved animal sample rows: `{len(bundle.sample_rows)}`
 - Country-resolved animal locality rows: `{len(bundle.localities)}`
-- Supporting tracked projects: `{len(bundle.citations)}`
+- Supporting tracked projects: `{len(supporting_projects(bundle.localities, bundle.sample_rows))}`
 - Sample evidence-backed rows: `{bundle.evidence_quality_summary["sample_lineage_backed_sample_count"]}`
 - Chronology-provenance-backed rows: `{bundle.evidence_quality_summary["chronology_provenance_backed_sample_count"]}`
 - Coordinate-provenance-backed rows: `{bundle.evidence_quality_summary["coordinate_provenance_backed_sample_count"]}`

@@ -39,13 +39,20 @@ def build_sample_rows(
             ):
                 raise ValueError("country locality sample ownership differs")
             chronology = _as_mapping(sample.get("chronology"))
-            coordinates = _as_mapping(sample.get("coordinates"))
             identity = _as_mapping(sample.get("identity"))
-            paper_context = (
-                locality
-                if project_accession == locality.get("project_accession")
-                else {}
-            )
+            paper_title = str(sample.get("publication") or "")
+            paper_doi = str(sample.get("paper_doi") or "")
+            if not (paper_title or paper_doi) and project_accession == locality.get(
+                "project_accession"
+            ):
+                paper_title = str(locality.get("paper_title") or "")
+                paper_doi = str(locality.get("paper_doi") or "")
+            # Country sample rows use the admitted locality coordinate claim. A
+            # normalized sample coordinate has no independently bound locator here.
+            latitude = str(locality.get("latitude_text") or "")
+            longitude = str(locality.get("longitude_text") or "")
+            if not (latitude and longitude):
+                latitude = longitude = ""
             sample_rows.append(
                 {
                     "country": country,
@@ -70,13 +77,8 @@ def build_sample_rows(
                     "evidence_row_id": str(locality.get("evidence_row_id", "")),
                     "site_record_id": str(locality.get("site_record_id", "")),
                     "project_accession": project_accession,
-                    "paper_title": str(
-                        sample.get("publication")
-                        or paper_context.get("paper_title", "")
-                    ),
-                    "paper_doi": str(
-                        sample.get("paper_doi") or paper_context.get("paper_doi", "")
-                    ),
+                    "paper_title": paper_title,
+                    "paper_doi": paper_doi,
                     "supplementary_source": str(sample.get("supplementary_source", "")),
                     "locality": str(
                         sample.get("locality") or locality.get("locality", "")
@@ -139,14 +141,9 @@ def build_sample_rows(
                     "inclusion_status": str(sample.get("inclusion_status", "")),
                     "inclusion_note": str(sample.get("inclusion_note", "")),
                     "sample_basis": str(sample.get("sample_basis", "")),
-                    "latitude_text": str(
-                        coordinates.get("latitude_text")
-                        or locality.get("latitude_text", "")
-                    ),
-                    "longitude_text": str(
-                        coordinates.get("longitude_text")
-                        or locality.get("longitude_text", "")
-                    ),
+                    "latitude_text": latitude,
+                    "longitude_text": longitude,
+                    "coordinate_claim_owner": "locality",
                     "coordinate_provenance_path": str(
                         locality.get("coordinate_source_artifact_path", "")
                     ),
