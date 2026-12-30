@@ -33,6 +33,10 @@ from .focus_support import published as published
 
 SCRIPT = (
     files("bijux_pollenomics.reporting.map_document")
+    .joinpath("assets/relation-endpoint.js")
+    .read_text()
+    + "\n"
+    + files("bijux_pollenomics.reporting.map_document")
     .joinpath("assets/relation-summary.js")
     .read_text()
 )
@@ -518,3 +522,16 @@ console.log(JSON.stringify({html:container.innerHTML,unchanged:original===JSON.s
     assert state["relation_source_country"] == ["NO"]
     assert state["relation_target_country"] == ["SE"]
     assert state["countries"] == ["Norway"] and state["cross_border"] == ["only"]
+
+
+@pytest.mark.parametrize("side", ["source", "target"])
+def test_summary_refuses_foreign_endpoint_record_but_accepts_no_detail(
+    side: str,
+) -> None:
+    original = edge()
+    assert summary([original])["data"]["status"] == "available"
+    changed = deepcopy(original)
+    changed[f"{side}_record_id"] = "foreign-record"
+    assert summary([changed])["data"]["status"] == "refused"
+    del changed[f"{side}_event"]
+    assert summary([changed])["data"]["status"] == "available"
