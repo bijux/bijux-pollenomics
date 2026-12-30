@@ -1,6 +1,6 @@
 # Repository docs scope validation
 
-- Rule: no docs rewrite may destroy breadth in 01, 02, or 03 unless an equally informative replacement is already present and linked
+- Rule: required handbook topics must appear in visible landing content and local links must resolve to repository pages
 - Overall ok: `true`
 
 | Section | Landing | Required pages | Missing pages | Missing links |

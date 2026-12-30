@@ -145,6 +145,13 @@ def render_animal_atlas_candidate_accountability_markdown(
             f"{str(row['coordinate_provenance_present']).lower()} | "
             f"{str(row['sample_locality_matches_site_record']).lower()} |"
         )
+    if payload.get("member_refusals"):
+        lines.extend(["", "## Incomplete members", ""])
+        for member in payload["member_refusals"]:
+            lines.append(
+                f"- `{member['sample_record_id']}` in `{member['evidence_row_id']}` "
+                f"has status `{member['reason']}`."
+            )
     lines.append("")
     return "\n".join(lines)
 

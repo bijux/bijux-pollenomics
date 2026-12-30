@@ -7,6 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pytest
+
+from bijux_pollenomics.collection.contracts.summary import (
+    validate_collection_summary_payload,
+)
 from bijux_pollenomics.collection.workflow.materialization.contracts import (
     write_data_contract_surfaces,
 )
@@ -382,3 +387,31 @@ class RepositorySnapshotUnitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_versioned_summary_binds_source_rows_even_with_equal_license(
+    tmp_path: Path,
+) -> None:
+    summary = materialize_repository_source_summary_products(tmp_path)
+    payload = json.loads(summary.summary_path.read_bytes())
+    validate_collection_summary_payload(payload)
+
+    left, right = "landclim", "neotoma"
+    assert (
+        payload["source_metadata"][left]["license"]
+        == payload["source_metadata"][right]["license"]
+    )
+    for section in (
+        "source_metadata",
+        "source_hashes",
+        "source_provenance",
+        "source_traceability",
+    ):
+        original = payload[section][left]
+        payload[section][left] = payload[section][right]
+        with pytest.raises(ValueError, match="different source identity"):
+            validate_collection_summary_payload(payload)
+        payload[section][left] = original
+    payload["source_hashes"][left]["snapshot_sha256"] = "f" * 64
+    with pytest.raises(ValueError, match="snapshot_sha256 disagrees"):
+        validate_collection_summary_payload(payload)

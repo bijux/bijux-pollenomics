@@ -248,3 +248,26 @@ contract can no longer absorb safely.
 A migration is complete only when source, normalized, review, and publication
 populations reconcile by identity. Matching totals or a structurally valid
 schema does not prove unchanged meaning.
+
+## Collection inventory identity
+
+New collection summaries record `source-inventory-json.v2` beside the
+snapshot and normalized digests. The snapshot covers files relative to the
+source root. The normalized projection reuses the same measured files with
+paths relative to its own root. Each canonical record contains its relative
+path, byte length and SHA-256 digest. The digest records observed file
+identity. Concurrent changes detected during capture require a new capture.
+
+Older summaries without the encoding field retain their original
+`source-inventory-nul.v1` identity. Keep those receipts with the revision that
+produced them. Regenerate a new receipt from the captured tree when moving to
+the current encoding. The collection-run version selects the AADR view.
+Each source's provenance names its own recorded release where available.
+Multiple saved AADR releases are marked mixed, and unestablished source
+versions are marked unavailable.
+
+The animal supplement inventory compares the saved paper registry, recovery
+review and artifact registry by DOI and artifact ID. File presence is
+reported for the data root that was inspected. A missing recovery row and a
+paper with a documented absence of supplements are separate findings.
+Source rights and completeness require their own evidence.

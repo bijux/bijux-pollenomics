@@ -1,0 +1,335 @@
+{
+  "schema_version": "adna-supplement-inventory-reconciliation.v1",
+  "claim_scope": "saved_inventory_roles_and_current_file_presence",
+  "source_rights": "not_assessed_by_inventory",
+  "input_receipts": {
+    "paper_registry.json": {
+      "sha256": "cd03201fcfa56d81f6838907a705783e9f3b1f0d3525f44613099437405bf5fe",
+      "schema_version": "adna-source-library.v1"
+    },
+    "supplement_recovery_audit.json": {
+      "sha256": "06ca335bd873bf648104732b652d2f562f55d3d533377626eb0dc3c5cd4e633a",
+      "schema_version": "adna-source-inventory.v1"
+    },
+    "supplement_registry.json": {
+      "sha256": "adea5c45a0da23147e4f952eeb1ff8e346693901d93aa0f3e365e1f7285e5d0b",
+      "schema_version": "adna-source-library.v1"
+    },
+    "source_artifact_index.json": {
+      "sha256": "efa4981f3e968a03ff5d12f7100a66a9b26a4186b0f9db721e68fa264b99d9bb",
+      "schema_version": "adna-source-library.v1"
+    }
+  },
+  "project_paper_count": 19,
+  "recovery_doi_count": 18,
+  "supplement_artifact_count": 77,
+  "supplement_doi_count": 20,
+  "ambiguous_storage_slugs": {},
+  "rows": [
+    {
+      "paper_doi": "10.1016/j.cell.2019.03.049",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc1.xlsx",
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc2.xlsx",
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc3.xlsx",
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc4.xlsx",
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc5.xlsx",
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc6.xlsx",
+        "10.1016-j.cell.2019.03.049:1-s2.0-S0092867419303848-mmc7.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1016/j.isci.2025.113771",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1016-j.isci.2025.113771:1-s2.0-S2589004225020322-mmc1.pdf",
+        "10.1016-j.isci.2025.113771:1-s2.0-S2589004225020322-mmc2.xlsx",
+        "10.1016-j.isci.2025.113771:1-s2.0-S2589004225020322-mmc3.xlsx",
+        "10.1016-j.isci.2025.113771:1-s2.0-S2589004225020322-mmc4.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1016/j.xgen.2025.101099",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc1.pdf",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc2.pdf",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc3.xlsx",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc4.xlsx",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc5.xlsx",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc6.xlsx",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc7.xlsx",
+        "10.1016-j.xgen.2025.101099:1-s2.0-S2666979X25003556-mmc8.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1038/ncomms16082",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1038-ncomms16082:41467_2017_BFncomms16082_MOESM109_ESM.pdf",
+        "10.1038-ncomms16082:41467_2017_BFncomms16082_MOESM110_ESM.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1038/s41562-021-01083-y",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1038-s41562-021-01083-y:41562_2021_1083_MOESM1_ESM.pdf",
+        "10.1038-s41562-021-01083-y:41562_2021_1083_MOESM2_ESM.pdf",
+        "10.1038-s41562-021-01083-y:41562_2021_1083_MOESM3_ESM.pdf",
+        "10.1038-s41562-021-01083-y:41562_2021_1083_MOESM4_ESM.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1038/s41586-021-04018-9",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1038-s41586-021-04018-9:41586_2021_4018_MOESM1_ESM.pdf",
+        "10.1038-s41586-021-04018-9:41586_2021_4018_MOESM2_ESM.pdf",
+        "10.1038-s41586-021-04018-9:41586_2021_4018_MOESM3_ESM.pdf",
+        "10.1038-s41586-021-04018-9:41586_2021_4018_MOESM4_ESM.jpg",
+        "10.1038-s41586-021-04018-9:41586_2021_4018_MOESM5_ESM.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1038/s41586-024-08112-6",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1038-s41586-024-08112-6:41586_2024_8112_MOESM1_ESM.pdf",
+        "10.1038-s41586-024-08112-6:41586_2024_8112_MOESM2_ESM.pdf",
+        "10.1038-s41586-024-08112-6:41586_2024_8112_MOESM3_ESM.xlsx",
+        "10.1038-s41586-024-08112-6:41586_2024_8112_MOESM4_ESM.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1038/s41598-024-54296-2",
+      "project_paper": false,
+      "recovery_row": false,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1038-s41598-024-54296-2:41598_2024_54296_MOESM1_ESM.pdf",
+        "10.1038-s41598-024-54296-2:41598_2024_54296_MOESM2_ESM.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1038/s42003-021-02794-8",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1038-s42003-021-02794-8:42003_2021_2794_MOESM1_ESM.pdf",
+        "10.1038-s42003-021-02794-8:42003_2021_2794_MOESM2_ESM.pdf",
+        "10.1038-s42003-021-02794-8:42003_2021_2794_MOESM3_ESM.pdf",
+        "10.1038-s42003-021-02794-8:42003_2021_2794_MOESM4_ESM.zip",
+        "10.1038-s42003-021-02794-8:42003_2021_2794_MOESM5_ESM.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": [
+        "data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM1_ESM.pdf",
+        "data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM2_ESM.pdf",
+        "data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM3_ESM.pdf",
+        "data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM4_ESM.zip",
+        "data/adna/governance/source_library/papers/10.1038-s42003-021-02794-8/supplementary/42003_2021_2794_MOESM5_ESM.pdf"
+      ]
+    },
+    {
+      "paper_doi": "10.1073/pnas.1901169116",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1073-pnas.1901169116:pnas.1901169116.sapp.pdf",
+        "10.1073-pnas.1901169116:pnas.1901169116.sd01.xlsx",
+        "10.1073-pnas.1901169116:pnas.1901169116.sd02.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1093/gbe/evae114",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1093-gbe-evae114:Supplementary Figures Baltic Sheep.pdf",
+        "10.1093-gbe-evae114:SupplementaryTables_Revision2.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1093/gbe/evaf181",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1093-gbe-evaf181:GBE_Supplementary_Tables_S1-18_Goat_imputation.xlsx",
+        "10.1093-gbe-evaf181:GBE_review_Supplementary_Figures_S1-41_NotesS1-7_Goat_Imputation-compressed.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1111/1755-0998.12551",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1111-1755-0998.12551:men12551-sup-0001-supinfo.docx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1111/mec.17274",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1111-mec.17274:mec17274-sup-0001-Appendix S1.zip",
+        "10.1111-mec.17274:mec17274-sup-0003-Table S3.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": [
+        "data/adna/governance/source_library/papers/10.1111-mec.17274/supplementary/mec17274-sup-0001-Appendix S1.zip"
+      ]
+    },
+    {
+      "paper_doi": "10.1126/science.aam5298",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1126-science.aam5298:aam5298_librado.sm.pdf",
+        "10.1126-science.aam5298:tables27.xlsx",
+        "10.1126-science.aam5298:tables28.xlsx",
+        "10.1126-science.aam5298:tables29.xlsx",
+        "10.1126-science.aam5298:tables30.xlsx",
+        "10.1126-science.aam5298:tables31.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1126/science.aao3297",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1126-science.aao3297:aao3297_gaunitz_sm.pdf",
+        "10.1126-science.aao3297:aao3297_tables10.xls",
+        "10.1126-science.aao3297:aao3297_tables11.xlsx",
+        "10.1126-science.aao3297:aao3297_tables12.xlsx",
+        "10.1126-science.aao3297:aao3297_tables13.xlsx",
+        "10.1126-science.aao3297:aao3297_tables14.xlsx",
+        "10.1126-science.aao3297:aao3297_tables15.xlsx",
+        "10.1126-science.aao3297:aao3297_tables16.xls",
+        "10.1126-science.aao3297:aao3297_tables17.xlsx",
+        "10.1126-science.aao3297:aao3297_tables18.xlsx",
+        "10.1126-science.aao3297:aao3297_tables8.xlsx",
+        "10.1126-science.aao3297:aao3297_tables9.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1126/science.aav1002",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1126-science.aav1002:aav1002_verdugo_sm.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1126/science.adt2642",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1126-science.adt2642:science.adt2642_mdar_reproducibility_checklist.pdf",
+        "10.1126-science.adt2642:science.adt2642_sm.pdf",
+        "10.1126-science.adt2642:science.adt2642_tables s1_to_s8.zip"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.1371/journal.pone.0249537",
+      "project_paper": true,
+      "recovery_row": false,
+      "recovery_gap": true,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.1371-journal.pone.0249537:dating-table.xlsx",
+        "10.1371-journal.pone.0249537:mapping-table.xlsx"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    },
+    {
+      "paper_doi": "10.24272/j.issn.2095-8137.2025.080",
+      "project_paper": true,
+      "recovery_row": true,
+      "recovery_gap": false,
+      "confirmed_no_supplements": false,
+      "available_artifact_ids": [
+        "10.24272-j.issn.2095-8137.2025.080:Supplementary_tables.xlsx",
+        "10.24272-j.issn.2095-8137.2025.080:ZR-2025-080-Supplementary Materials.pdf"
+      ],
+      "unavailable_artifact_ids": [],
+      "unavailable_declared_paths": []
+    }
+  ]
+}

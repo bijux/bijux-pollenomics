@@ -1,8 +1,9 @@
 {
-  "schema_version": "animal-atlas-candidate-accountability.v1",
+  "schema_version": "animal-atlas-candidate-accountability.v2",
   "candidate_row_count": 167,
   "passed_row_count": 167,
   "overall_ok": true,
+  "member_refusals": [],
   "rows": [
     {
       "evidence_row_id": "animal-atlas-row:bos-taurus-prjeb75467-bos-taurus-locality-prjeb75467-hjrringtoftebk-denmark",

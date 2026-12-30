@@ -315,3 +315,38 @@ class SourceMetadataUnitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_repository_versions_follow_owned_receipts(tmp_path: Path) -> None:
+    aadr = tmp_path / "aadr"
+    first = aadr / "v66" / "release_manifest.json"
+    _write_json(first, {"source": "AADR", "requested_version": "v66"})
+    assert _repository_metadata("aadr", aadr).version == "v66"
+    second = aadr / "v62" / "release_manifest.json"
+    _write_json(second, {"source": "AADR", "requested_version": "v62"})
+    assert _repository_metadata("aadr", aadr).version == "mixed"
+    _write_json(second, {"source": "Other source", "requested_version": "v62"})
+    assert _repository_metadata("aadr", aadr).version == "unavailable"
+    assert _repository_metadata("landclim", tmp_path).version == "unavailable"
+    assert (
+        build_source_metadata(selected_sources=("svar",), version="v66")["svar"].version
+        == "unavailable"
+    )
+
+
+def test_boundary_release_and_capture_date_follow_the_current_receipt(
+    tmp_path: Path,
+) -> None:
+    _write_json(
+        tmp_path / "raw/source_manifest.json",
+        {
+            "schema_version": "natural-earth-boundary-receipt.v2",
+            "source": "Natural Earth",
+            "version": "5.1.1",
+            "source_captured_at_utc": "2026-10-27T22:49:30+00:00",
+            "generated_on": "2026-10-28",
+        },
+    )
+    metadata = _repository_metadata("boundaries", tmp_path)
+    assert metadata.version == "5.1.1"
+    assert metadata.retrieved_on == "2026-10-27"

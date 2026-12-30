@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-09-29",
+  "generated_on": "2026-12-30",
   "output_root": "data",
   "version": "v66",
   "collected_sources": [
@@ -33,40 +33,40 @@
       "source": "boundaries",
       "version": "5.1.1",
       "license": "Natural Earth public domain",
-      "retrieved_on": "2026-09-04",
+      "retrieved_on": "2026-10-27",
       "acquisition_method": "unavailable"
     },
     "landclim": {
       "source": "landclim",
-      "version": "v66",
+      "version": "unavailable",
       "license": "source-specific terms",
-      "retrieved_on": "2026-03-31",
+      "retrieved_on": "2026-11-15",
       "acquisition_method": "unavailable"
     },
     "neotoma": {
       "source": "neotoma",
-      "version": "v66",
+      "version": "unavailable",
       "license": "source-specific terms",
       "retrieved_on": "2026-04-01",
       "acquisition_method": "unavailable"
     },
     "raa": {
       "source": "raa",
-      "version": "v66",
+      "version": "unavailable",
       "license": "open data terms",
       "retrieved_on": "unavailable",
       "acquisition_method": "unavailable"
     },
     "sead": {
       "source": "sead",
-      "version": "v66",
+      "version": "unavailable",
       "license": "source-specific terms",
       "retrieved_on": "2026-09-05",
       "acquisition_method": "postgrest_dependency_scoped"
     },
     "svar": {
       "source": "svar",
-      "version": "v66",
+      "version": "unavailable",
       "license": "open data terms",
       "retrieved_on": "2026-06-22",
       "acquisition_method": "unavailable"
@@ -74,32 +74,46 @@
   },
   "source_hashes": {
     "aadr": {
-      "snapshot_sha256": "1a87ce20bfd7e975ee71b059973099a47b5a514d0fce82a7a6226e589cd9d127",
-      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "source": "aadr",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "4df2e742ef3a94b0154ddda70c4f1f8ba30202b89c070fe6ed2bea1771c1567e",
+      "normalized_sha256": "945fc883ec986fda2fd1ff034c8cb0d12af4ed49e364e02326c7db863794ae30"
     },
     "boundaries": {
-      "snapshot_sha256": "76355ef846b9d52cfe50efed99d42e265fb6609e4d917e073800f917499ab9d1",
-      "normalized_sha256": "44c05182fe053907fd8af620ad6d573ff83eeb01219f00ccea2006a8a8b9bd59"
+      "source": "boundaries",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "ffa3762387c09f9268b8b1f4fd9b537d7741f2d0583fd32a9547fed88f95aac6",
+      "normalized_sha256": "0c3dff3b6e3da4d2b270913b853cd14bfe38191f3e36f70e805a77b17f39000b"
     },
     "landclim": {
-      "snapshot_sha256": "e321e1561426a85a06a3f1c774add9a08a952f29d25900d5780f94dad6e6d9cb",
-      "normalized_sha256": "773e2f013da03cad6f87eaa310e9f00290d863c525891f86168a6ba27d44cc2e"
+      "source": "landclim",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "e064e8452ebf17ccd87a611f0544b44d6ba3a4b6973996b398c8f32784ac2be5",
+      "normalized_sha256": "f676c78aa91385f2213b6d68b268e539fef01fbade0ff29c6145c6becd72cb67"
     },
     "neotoma": {
-      "snapshot_sha256": "9f9394aa40861eac03c977d54ad3080471684496d515fca7f1e6b16f2456eeba",
-      "normalized_sha256": "8f078e95e6513d9e3a017f43fc2ef5d9cf0e7c41060c7ffa77e6f08489ffd1a7"
+      "source": "neotoma",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "ba90b49bee8ad0151fcef6d3b1791de08a41e6a9703a03393d15082baa4c948a",
+      "normalized_sha256": "ed1a51172ff3ce4b1853a3f9762465dcaa5bebc62d6cc9edef60cf16e68cc8aa"
     },
     "raa": {
-      "snapshot_sha256": "a84f4b99f96e4e237c4bbd8e984232433e4632ee554542552e987129141a94f7",
-      "normalized_sha256": "e484c1b9230922cecaa4169dbbc21c3aef82429280cbcf4f36092749b7d4a53a"
+      "source": "raa",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "da81d3ced756a1a065199590ad7924593973fce9626e500f03dd47e80ce8b069",
+      "normalized_sha256": "da96d624fa63f8fb1481bdb3e3abec706690a02205eb780f075f6694a50560d0"
     },
     "sead": {
-      "snapshot_sha256": "2c9dd2e27d87bdc026a5a9da78156e5427e2051f63db86c0044e53006736117e",
-      "normalized_sha256": "b3ea3f19732bbb61a22116c3d68bf8754c7836d588b74c404c7b7464082f3bf9"
+      "source": "sead",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "be731472d501e8506466fadcbd2814dc769dc10e53fc46600784dac939dbb988",
+      "normalized_sha256": "6d45ba6cb3a489a0fd221a53bfe9699796407c8f4d24f669adb9b7ef19d9f634"
     },
     "svar": {
-      "snapshot_sha256": "d7393e481d3cd836d1e902794c9a531d7177f74e3c8237114459c266b6901ce9",
-      "normalized_sha256": "631875550cf954c7136c78cc05296aaad4287a0f4537ffeb4d88575532034fae"
+      "source": "svar",
+      "inventory_encoding": "source-inventory-json.v2",
+      "snapshot_sha256": "9934da2f6861551c4f7cdc00f1ff46e8d3a3c9ff7d5416abb3f956c2d4872dc6",
+      "normalized_sha256": "0f12c34c461a17ef33380473d917246a096fba696abe88588134d973d1dd8dce"
     }
   },
   "source_provenance": {
@@ -113,8 +127,9 @@
       "acquisition_method": "unavailable",
       "snapshot_root": "data/aadr",
       "normalized_root": "data/aadr/normalized",
-      "snapshot_sha256": "1a87ce20bfd7e975ee71b059973099a47b5a514d0fce82a7a6226e589cd9d127",
-      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "snapshot_sha256": "4df2e742ef3a94b0154ddda70c4f1f8ba30202b89c070fe6ed2bea1771c1567e",
+      "normalized_sha256": "945fc883ec986fda2fd1ff034c8cb0d12af4ed49e364e02326c7db863794ae30",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "boundaries": {
       "source": "boundaries",
@@ -122,101 +137,107 @@
       "evidence_family": "geospatial_boundary_context",
       "version": "5.1.1",
       "license": "Natural Earth public domain",
-      "retrieved_on": "2026-09-04",
+      "retrieved_on": "2026-10-27",
       "acquisition_method": "unavailable",
       "snapshot_root": "data/boundaries",
       "normalized_root": "data/boundaries/normalized",
-      "snapshot_sha256": "76355ef846b9d52cfe50efed99d42e265fb6609e4d917e073800f917499ab9d1",
-      "normalized_sha256": "44c05182fe053907fd8af620ad6d573ff83eeb01219f00ccea2006a8a8b9bd59"
+      "snapshot_sha256": "ffa3762387c09f9268b8b1f4fd9b537d7741f2d0583fd32a9547fed88f95aac6",
+      "normalized_sha256": "0c3dff3b6e3da4d2b270913b853cd14bfe38191f3e36f70e805a77b17f39000b",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "landclim": {
       "source": "landclim",
       "display_name": "LandClim",
       "evidence_family": "pollen_paleoclimate_context",
-      "version": "v66",
+      "version": "unavailable",
       "license": "source-specific terms",
-      "retrieved_on": "2026-03-31",
+      "retrieved_on": "2026-11-15",
       "acquisition_method": "unavailable",
       "snapshot_root": "data/landclim",
       "normalized_root": "data/landclim/normalized",
-      "snapshot_sha256": "e321e1561426a85a06a3f1c774add9a08a952f29d25900d5780f94dad6e6d9cb",
-      "normalized_sha256": "773e2f013da03cad6f87eaa310e9f00290d863c525891f86168a6ba27d44cc2e"
+      "snapshot_sha256": "e064e8452ebf17ccd87a611f0544b44d6ba3a4b6973996b398c8f32784ac2be5",
+      "normalized_sha256": "f676c78aa91385f2213b6d68b268e539fef01fbade0ff29c6145c6becd72cb67",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "neotoma": {
       "source": "neotoma",
       "display_name": "Neotoma",
       "evidence_family": "pollen_context",
-      "version": "v66",
+      "version": "unavailable",
       "license": "source-specific terms",
       "retrieved_on": "2026-04-01",
       "acquisition_method": "unavailable",
       "snapshot_root": "data/neotoma",
       "normalized_root": "data/neotoma/normalized",
-      "snapshot_sha256": "9f9394aa40861eac03c977d54ad3080471684496d515fca7f1e6b16f2456eeba",
-      "normalized_sha256": "8f078e95e6513d9e3a017f43fc2ef5d9cf0e7c41060c7ffa77e6f08489ffd1a7"
+      "snapshot_sha256": "ba90b49bee8ad0151fcef6d3b1791de08a41e6a9703a03393d15082baa4c948a",
+      "normalized_sha256": "ed1a51172ff3ce4b1853a3f9762465dcaa5bebc62d6cc9edef60cf16e68cc8aa",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "raa": {
       "source": "raa",
       "display_name": "RAÄ",
       "evidence_family": "archaeology_context",
-      "version": "v66",
+      "version": "unavailable",
       "license": "open data terms",
       "retrieved_on": "unavailable",
       "acquisition_method": "unavailable",
       "snapshot_root": "data/raa",
       "normalized_root": "data/raa/normalized",
-      "snapshot_sha256": "a84f4b99f96e4e237c4bbd8e984232433e4632ee554542552e987129141a94f7",
-      "normalized_sha256": "e484c1b9230922cecaa4169dbbc21c3aef82429280cbcf4f36092749b7d4a53a"
+      "snapshot_sha256": "da81d3ced756a1a065199590ad7924593973fce9626e500f03dd47e80ce8b069",
+      "normalized_sha256": "da96d624fa63f8fb1481bdb3e3abec706690a02205eb780f075f6694a50560d0",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "sead": {
       "source": "sead",
       "display_name": "SEAD",
       "evidence_family": "environmental_archaeology_context",
-      "version": "v66",
+      "version": "unavailable",
       "license": "source-specific terms",
       "retrieved_on": "2026-09-05",
       "acquisition_method": "postgrest_dependency_scoped",
       "snapshot_root": "data/sead",
       "normalized_root": "data/sead/normalized",
-      "snapshot_sha256": "2c9dd2e27d87bdc026a5a9da78156e5427e2051f63db86c0044e53006736117e",
-      "normalized_sha256": "b3ea3f19732bbb61a22116c3d68bf8754c7836d588b74c404c7b7464082f3bf9"
+      "snapshot_sha256": "be731472d501e8506466fadcbd2814dc769dc10e53fc46600784dac939dbb988",
+      "normalized_sha256": "6d45ba6cb3a489a0fd221a53bfe9699796407c8f4d24f669adb9b7ef19d9f634",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "svar": {
       "source": "svar",
       "display_name": "SMHI SVAR",
       "evidence_family": "hydrography_context",
-      "version": "v66",
+      "version": "unavailable",
       "license": "open data terms",
       "retrieved_on": "2026-06-22",
       "acquisition_method": "unavailable",
       "snapshot_root": "data/svar",
       "normalized_root": "data/svar/normalized",
-      "snapshot_sha256": "d7393e481d3cd836d1e902794c9a531d7177f74e3c8237114459c266b6901ce9",
-      "normalized_sha256": "631875550cf954c7136c78cc05296aaad4287a0f4537ffeb4d88575532034fae"
+      "snapshot_sha256": "9934da2f6861551c4f7cdc00f1ff46e8d3a3c9ff7d5416abb3f956c2d4872dc6",
+      "normalized_sha256": "0f12c34c461a17ef33380473d917246a096fba696abe88588134d973d1dd8dce",
+      "inventory_encoding": "source-inventory-json.v2"
     }
   },
   "source_replacement_rules": {
     "aadr": {
       "source": "aadr",
-      "refresh_mode": "staging_swap",
+      "refresh_mode": "owned_callback_replacement",
       "final_output_root": "data/aadr",
-      "staging_output_root": "data/.aadr.staging",
+      "staging_output_root": null,
       "destructive_refresh": true,
       "preserves_previous_on_failure": true
     },
     "boundaries": {
       "source": "boundaries",
-      "refresh_mode": "staging_swap",
+      "refresh_mode": "owned_callback_replacement",
       "final_output_root": "data/boundaries",
-      "staging_output_root": "data/.boundaries.staging",
+      "staging_output_root": null,
       "destructive_refresh": true,
       "preserves_previous_on_failure": true
     },
     "landclim": {
       "source": "landclim",
-      "refresh_mode": "staging_swap",
+      "refresh_mode": "owned_callback_replacement",
       "final_output_root": "data/landclim",
-      "staging_output_root": "data/.landclim.staging",
+      "staging_output_root": null,
       "destructive_refresh": true,
       "preserves_previous_on_failure": true
     },
@@ -230,25 +251,25 @@
     },
     "raa": {
       "source": "raa",
-      "refresh_mode": "staging_swap",
+      "refresh_mode": "owned_callback_replacement",
       "final_output_root": "data/raa",
-      "staging_output_root": "data/.raa.staging",
+      "staging_output_root": null,
       "destructive_refresh": true,
       "preserves_previous_on_failure": true
     },
     "sead": {
       "source": "sead",
-      "refresh_mode": "staging_swap",
+      "refresh_mode": "owned_callback_replacement",
       "final_output_root": "data/sead",
-      "staging_output_root": "data/.sead.staging",
+      "staging_output_root": null,
       "destructive_refresh": true,
       "preserves_previous_on_failure": true
     },
     "svar": {
       "source": "svar",
-      "refresh_mode": "staging_swap",
+      "refresh_mode": "owned_callback_replacement",
       "final_output_root": "data/svar",
-      "staging_output_root": "data/.svar.staging",
+      "staging_output_root": null,
       "destructive_refresh": true,
       "preserves_previous_on_failure": true
     }
@@ -258,57 +279,64 @@
       "source": "aadr",
       "source_identity": "aadr",
       "source_version": "v66",
-      "snapshot_sha256": "1a87ce20bfd7e975ee71b059973099a47b5a514d0fce82a7a6226e589cd9d127",
-      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "dispute_token": "aadr@v66:1a87ce20bfd7"
+      "snapshot_sha256": "4df2e742ef3a94b0154ddda70c4f1f8ba30202b89c070fe6ed2bea1771c1567e",
+      "normalized_sha256": "945fc883ec986fda2fd1ff034c8cb0d12af4ed49e364e02326c7db863794ae30",
+      "dispute_token": "aadr@v66:4df2e742ef3a",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "boundaries": {
       "source": "boundaries",
       "source_identity": "boundaries",
       "source_version": "5.1.1",
-      "snapshot_sha256": "76355ef846b9d52cfe50efed99d42e265fb6609e4d917e073800f917499ab9d1",
-      "normalized_sha256": "44c05182fe053907fd8af620ad6d573ff83eeb01219f00ccea2006a8a8b9bd59",
-      "dispute_token": "boundaries@5.1.1:76355ef846b9"
+      "snapshot_sha256": "ffa3762387c09f9268b8b1f4fd9b537d7741f2d0583fd32a9547fed88f95aac6",
+      "normalized_sha256": "0c3dff3b6e3da4d2b270913b853cd14bfe38191f3e36f70e805a77b17f39000b",
+      "dispute_token": "boundaries@5.1.1:ffa3762387c0",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "landclim": {
       "source": "landclim",
       "source_identity": "landclim",
-      "source_version": "v66",
-      "snapshot_sha256": "e321e1561426a85a06a3f1c774add9a08a952f29d25900d5780f94dad6e6d9cb",
-      "normalized_sha256": "773e2f013da03cad6f87eaa310e9f00290d863c525891f86168a6ba27d44cc2e",
-      "dispute_token": "landclim@v66:e321e1561426"
+      "source_version": "unavailable",
+      "snapshot_sha256": "e064e8452ebf17ccd87a611f0544b44d6ba3a4b6973996b398c8f32784ac2be5",
+      "normalized_sha256": "f676c78aa91385f2213b6d68b268e539fef01fbade0ff29c6145c6becd72cb67",
+      "dispute_token": "landclim@unavailable:e064e8452ebf",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "neotoma": {
       "source": "neotoma",
       "source_identity": "neotoma",
-      "source_version": "v66",
-      "snapshot_sha256": "9f9394aa40861eac03c977d54ad3080471684496d515fca7f1e6b16f2456eeba",
-      "normalized_sha256": "8f078e95e6513d9e3a017f43fc2ef5d9cf0e7c41060c7ffa77e6f08489ffd1a7",
-      "dispute_token": "neotoma@v66:9f9394aa4086"
+      "source_version": "unavailable",
+      "snapshot_sha256": "ba90b49bee8ad0151fcef6d3b1791de08a41e6a9703a03393d15082baa4c948a",
+      "normalized_sha256": "ed1a51172ff3ce4b1853a3f9762465dcaa5bebc62d6cc9edef60cf16e68cc8aa",
+      "dispute_token": "neotoma@unavailable:ba90b49bee8a",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "raa": {
       "source": "raa",
       "source_identity": "raa",
-      "source_version": "v66",
-      "snapshot_sha256": "a84f4b99f96e4e237c4bbd8e984232433e4632ee554542552e987129141a94f7",
-      "normalized_sha256": "e484c1b9230922cecaa4169dbbc21c3aef82429280cbcf4f36092749b7d4a53a",
-      "dispute_token": "raa@v66:a84f4b99f96e"
+      "source_version": "unavailable",
+      "snapshot_sha256": "da81d3ced756a1a065199590ad7924593973fce9626e500f03dd47e80ce8b069",
+      "normalized_sha256": "da96d624fa63f8fb1481bdb3e3abec706690a02205eb780f075f6694a50560d0",
+      "dispute_token": "raa@unavailable:da81d3ced756",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "sead": {
       "source": "sead",
       "source_identity": "sead",
-      "source_version": "v66",
-      "snapshot_sha256": "2c9dd2e27d87bdc026a5a9da78156e5427e2051f63db86c0044e53006736117e",
-      "normalized_sha256": "b3ea3f19732bbb61a22116c3d68bf8754c7836d588b74c404c7b7464082f3bf9",
-      "dispute_token": "sead@v66:2c9dd2e27d87"
+      "source_version": "unavailable",
+      "snapshot_sha256": "be731472d501e8506466fadcbd2814dc769dc10e53fc46600784dac939dbb988",
+      "normalized_sha256": "6d45ba6cb3a489a0fd221a53bfe9699796407c8f4d24f669adb9b7ef19d9f634",
+      "dispute_token": "sead@unavailable:be731472d501",
+      "inventory_encoding": "source-inventory-json.v2"
     },
     "svar": {
       "source": "svar",
       "source_identity": "svar",
-      "source_version": "v66",
-      "snapshot_sha256": "d7393e481d3cd836d1e902794c9a531d7177f74e3c8237114459c266b6901ce9",
-      "normalized_sha256": "631875550cf954c7136c78cc05296aaad4287a0f4537ffeb4d88575532034fae",
-      "dispute_token": "svar@v66:d7393e481d3c"
+      "source_version": "unavailable",
+      "snapshot_sha256": "9934da2f6861551c4f7cdc00f1ff46e8d3a3c9ff7d5416abb3f956c2d4872dc6",
+      "normalized_sha256": "0f12c34c461a17ef33380473d917246a096fba696abe88588134d973d1dd8dce",
+      "dispute_token": "svar@unavailable:9934da2f6861",
+      "inventory_encoding": "source-inventory-json.v2"
     }
   },
   "contract_artifacts": {
@@ -340,7 +368,8 @@
         "landclim_grid_cell_count": 77,
         "landclim_temporal_grid_feature_count": 2515
       },
-      "blocking_reasons": []
+      "blocking_reasons": [],
+      "source_context_profile": null
     },
     {
       "source_key": "neotoma",
@@ -359,7 +388,8 @@
       "coverage_metrics": {
         "neotoma_point_count": 193
       },
-      "blocking_reasons": []
+      "blocking_reasons": [],
+      "source_context_profile": null
     },
     {
       "source_key": "sead",
@@ -378,7 +408,8 @@
       "coverage_metrics": {
         "sead_point_count": 2069
       },
-      "blocking_reasons": []
+      "blocking_reasons": [],
+      "source_context_profile": null
     },
     {
       "source_key": "raa",
@@ -396,7 +427,8 @@
       "authority_reasons": [
         "missing_raw_inventory",
         "missing_raw_summary",
-        "missing_scientific_review"
+        "missing_scientific_review",
+        "missing_density_membership"
       ],
       "coverage_metrics": {
         "raa_total_site_count": null,
@@ -408,8 +440,46 @@
         "missing_raw_inventory",
         "missing_raw_summary",
         "missing_scientific_review",
+        "missing_density_membership",
         "unavailable_governed_coverage_metrics"
-      ]
+      ],
+      "source_context_profile": {
+        "profile_id": "raa/lamningar-v1/native-source-context",
+        "source_id": "raa/lamningar-v1",
+        "status": "admitted_source_context",
+        "evidence_role": "source_context_only",
+        "source_identity": {
+          "sha256": "96bbe197a84c70b64f047873ded15ce5df568198dc0794870a782decb82fed0b",
+          "byte_count": 2291224576,
+          "captured_at_utc": "2026-09-13T01:14:04.983494+00:00",
+          "http_last_modified": "Sat, 12 Sep 2026 04:14:41 GMT"
+        },
+        "source_record_count": 764383,
+        "native_table_row_counts": {
+          "lamning": 764383,
+          "ingaendelamning": 143795,
+          "egenskap": 774466,
+          "point": 531617,
+          "linestring": 81434,
+          "polygon": 226012,
+          "lämningar_sverige_lägesosäkerhet": 764383
+        },
+        "geometry_occurrence_counts_by_role": {
+          "native_remains_geometry": 839063,
+          "positional_uncertainty": 764383
+        },
+        "coordinate_reference": "declared EPSG:3006; native XY easting/northing",
+        "country_scope": "Swedish national provider scope; no per-record country assignment inferred",
+        "rights_authority_url": "https://catalog.raa.se/store/1/resource/217",
+        "rights_authority_version": "3.0 (2026-02-02)",
+        "rights_scope": "RAÄ Kulturhistoriska lämningar product description v3.0 (2026-02-02) declares the dataset Public Domain with no access restriction; cite source and capture date on redistribution. Separately linked media are outside this decision.",
+        "scientific_admission": false,
+        "chronology_admission": false,
+        "event_admission": false,
+        "legacy_density_admission": false,
+        "publication_admission": false,
+        "archaeological_interpretation_admission": false
+      }
     },
     {
       "source_key": "boundaries",
@@ -433,7 +503,8 @@
       "blocking_reasons": [
         "source_authority_review_required",
         "qualified_boundary_inclusion_review_missing"
-      ]
+      ],
+      "source_context_profile": null
     },
     {
       "source_key": "svar",
@@ -459,7 +530,8 @@
         "source_authority_refused",
         "missing_or_invalid_svar_authority",
         "unavailable_governed_coverage_metrics"
-      ]
+      ],
+      "source_context_profile": null
     },
     {
       "source_key": "aadr",
@@ -478,13 +550,14 @@
         "qualified_human_adna_source_review_missing"
       ],
       "coverage_metrics": {
-        "aadr_file_count": 3
+        "aadr_file_count": 2
       },
       "blocking_reasons": [
         "missing_normalized_outputs",
         "source_authority_review_required",
         "qualified_human_adna_source_review_missing"
-      ]
+      ],
+      "source_context_profile": null
     },
     {
       "source_key": "animal_adna",
@@ -505,12 +578,13 @@
       "coverage_metrics": {
         "animal_species_count": 10,
         "animal_project_count": 40,
-        "animal_sample_count": 1468
+        "animal_sample_count": 1482
       },
       "blocking_reasons": [
         "source_authority_review_required",
         "qualified_animal_source_review_missing"
-      ]
+      ],
+      "source_context_profile": null
     },
     {
       "source_key": "hyde",
@@ -540,7 +614,8 @@
         "source_authority_refused",
         "hyde_35_native_release_admission_unimplemented",
         "unavailable_governed_coverage_metrics"
-      ]
+      ],
+      "source_context_profile": null
     },
     {
       "source_key": "empd2",
@@ -571,7 +646,8 @@
         "missing_published_surface",
         "source_authority_review_required",
         "qualified_empd2_source_review_missing"
-      ]
+      ],
+      "source_context_profile": null
     },
     {
       "source_key": "nfi",
@@ -601,7 +677,8 @@
         "missing_published_surface",
         "source_authority_review_required",
         "qualified_nfi_source_review_missing"
-      ]
+      ],
+      "source_context_profile": null
     }
   ],
   "boundary_source": "boundaries",

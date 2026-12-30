@@ -3,10 +3,15 @@ from __future__ import annotations
 from collections.abc import Mapping
 import json
 from pathlib import Path
+import re
 from typing import cast, get_type_hints
 
 from .cardinality import require_nonnegative_count
-from .models import DataCollectionSummary
+from .models import (
+    LEGACY_SOURCE_INVENTORY_ENCODING,
+    SOURCE_INVENTORY_ENCODING,
+    DataCollectionSummary,
+)
 
 __all__ = [
     "validate_collection_summary_file",
@@ -142,6 +147,14 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
                 f"collection summary missing traceability record for source: {source}"
             )
 
+        _validate_source_identity(
+            source,
+            source_metadata[source],
+            source_hashes[source],
+            source_provenance[source],
+            source_traceability[source],
+        )
+
     for artifact_key in (
         "source_family_contracts",
         "source_family_evidence_stage_matrix",
@@ -153,6 +166,85 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
             raise ValueError(
                 f"collection summary missing contract artifact path: {artifact_key}"
             )
+
+
+def _source_row(source: str, field: str, value: object) -> Mapping[str, object]:
+    if not isinstance(value, Mapping):
+        raise ValueError(
+            f"collection summary {field} is malformed for source: {source}"
+        )
+    if "source" in value and value["source"] != source:
+        raise ValueError(
+            f"collection summary {field} carries a different source identity: {source}"
+        )
+    return value
+
+
+def _validate_source_identity(
+    source: str,
+    metadata_value: object,
+    hashes_value: object,
+    provenance_value: object,
+    traceability_value: object,
+) -> None:
+    metadata = _source_row(source, "metadata", metadata_value)
+    hashes = _source_row(source, "hashes", hashes_value)
+    provenance = _source_row(source, "provenance", provenance_value)
+    traceability = _source_row(source, "traceability", traceability_value)
+    encoding = hashes.get("inventory_encoding", LEGACY_SOURCE_INVENTORY_ENCODING)
+    if encoding == LEGACY_SOURCE_INVENTORY_ENCODING:
+        # Retained summaries predate the versioned identity contract.
+        if any(
+            row.get("inventory_encoding", encoding) != encoding
+            for row in (provenance, traceability)
+        ):
+            raise ValueError(
+                f"collection summary mixes inventory encodings for source: {source}"
+            )
+        for key in ("snapshot_sha256", "normalized_sha256"):
+            claimed = tuple(
+                row[key] for row in (hashes, provenance, traceability) if key in row
+            )
+            if claimed and any(value != claimed[0] for value in claimed[1:]):
+                raise ValueError(
+                    f"collection summary {key} disagrees for source: {source}"
+                )
+        return
+    if encoding != SOURCE_INVENTORY_ENCODING or any(
+        row.get("source") != source
+        for row in (metadata, hashes, provenance, traceability)
+    ):
+        raise ValueError(
+            f"collection summary has mismatched versioned inventory identity: {source}"
+        )
+    version = metadata.get("version")
+    if (
+        not isinstance(version, str)
+        or not version.strip()
+        or provenance.get("version") != version
+        or traceability.get("source_version") != version
+        or traceability.get("source_identity") != source
+        or any(
+            row.get("inventory_encoding") != encoding
+            for row in (provenance, traceability)
+        )
+        or any(
+            provenance.get(key) != metadata.get(key)
+            for key in ("license", "retrieved_on", "acquisition_method")
+        )
+    ):
+        raise ValueError(
+            f"collection summary metadata and provenance disagree for source: {source}"
+        )
+    for key in ("snapshot_sha256", "normalized_sha256"):
+        digest = hashes.get(key)
+        if (
+            not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or provenance.get(key) != digest
+            or traceability.get(key) != digest
+        ):
+            raise ValueError(f"collection summary {key} disagrees for source: {source}")
 
 
 def _validate_collection_summary_counts(payload: Mapping[str, object]) -> None:
