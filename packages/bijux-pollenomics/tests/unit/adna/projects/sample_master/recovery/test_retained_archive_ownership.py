@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import csv
 import gzip
-import json
-import re
-from collections import Counter
 from hashlib import sha256
+import json
 from pathlib import Path
+import re
 
 import pytest
 
