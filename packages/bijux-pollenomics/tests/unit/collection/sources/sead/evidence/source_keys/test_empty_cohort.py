@@ -8,10 +8,14 @@ from datetime import UTC, datetime
 import hashlib
 import json
 from pathlib import Path
+import shutil
 from unittest.mock import patch
 
 import pytest
 
+from bijux_pollenomics.analysis.lra.materialization.sead.reading import (
+    read_sead_evidence,
+)
 from bijux_pollenomics.collection.sources.sead.acquisition.admission import (
     SeadAdmissionExpectedIdentity,
     materialize_sead_full_evidence_admission,
@@ -26,6 +30,10 @@ from bijux_pollenomics.collection.sources.sead.evidence.bundle import (
 )
 from bijux_pollenomics.collection.sources.sead.evidence.bundle import (
     publication as evidence_publication,
+)
+from bijux_pollenomics.collection.sources.sead.evidence.bundle.serialization import (
+    _canonical_bytes,
+    _stable_id,
 )
 from bijux_pollenomics.collection.sources.sead.evidence.source_keys import (
     validate_sead_source_key_ledger,
@@ -188,6 +196,40 @@ def test_empty_acquisition_admission_and_source_ledger_reconcile(
         admitted.output_root, single_root, expected_identity=expected
     )
     single = validate_sead_source_native_evidence_materialization(single_root)
+    read_sead_evidence(admitted.output_root, single_root, expected_identity=expected)
+    assert not single["multipart_documents"]
+    wrong_parent_root = tmp_path / "wrong-parent-evidence"
+    shutil.copytree(single_root, wrong_parent_root)
+    wrong_manifest = deepcopy(single)
+    wrong_manifest["parent_admission_sha256"] = "f" * 64
+    contents: dict[str, bytes] = {}
+    for record in wrong_manifest["files"]:
+        path = wrong_parent_root / record["path"]
+        document = json.loads(path.read_bytes())
+        if "parent_admission_sha256" in document:
+            document["parent_admission_sha256"] = "f" * 64
+        content = _canonical_bytes(document)
+        path.write_bytes(content)
+        record["byte_count"] = len(content)
+        record["sha256"] = hashlib.sha256(content).hexdigest()
+        contents[record["path"]] = content
+    wrong_manifest["file_set_sha256"] = _stable_id(
+        "sead-evidence-files",
+        *(
+            f"{name}:{hashlib.sha256(content).hexdigest()}:{len(content)}"
+            for name, content in sorted(contents.items())
+        ),
+    ).removeprefix("sead-evidence-files:")
+    (wrong_parent_root / "evidence_materialization_manifest.json").write_bytes(
+        _canonical_bytes(wrong_manifest)
+    )
+    validate_sead_source_native_evidence_materialization(wrong_parent_root)
+    with pytest.raises(
+        ValueError, match="raw projection differs from normalized metadata"
+    ):
+        read_sead_evidence(
+            admitted.output_root, wrong_parent_root, expected_identity=expected
+        )
     with (
         patch.object(evidence_publication, "_MAX_GOVERNED_FILE_BYTES", 16384),
         patch.object(evidence_publication, "_PART_TARGET_BYTES", 6144),
@@ -197,6 +239,9 @@ def test_empty_acquisition_admission_and_source_ledger_reconcile(
             admitted.output_root, multipart_root, expected_identity=expected
         )
         multipart = validate_sead_source_native_evidence_materialization(multipart_root)
+        read_sead_evidence(
+            admitted.output_root, multipart_root, expected_identity=expected
+        )
         assert multipart["multipart_documents"]
         for field in (
             "source_table_count",
