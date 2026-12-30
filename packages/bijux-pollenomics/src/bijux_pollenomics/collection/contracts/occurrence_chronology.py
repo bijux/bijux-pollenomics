@@ -101,6 +101,20 @@ def occurrence_support_interval(
         return None
 
 
+def occurrence_display_mean(
+    mean: int | None,
+    interval: BpInterval,
+    temporal_semantics: Mapping[str, object] | None,
+) -> int | None:
+    """Reconcile a displayed mean with its source declaration and admitted bounds."""
+    if type(mean) is not int or not interval.younger_bp <= mean <= interval.older_bp:
+        return None
+    declared = temporal_semantics.get("time_mean_bp") if temporal_semantics else None
+    if type(declared) is not int or declared != mean:
+        return None
+    return mean
+
+
 @dataclass(frozen=True)
 class ContextOccurrenceSupport:
     """One source-owned component retained independently of a spatial point hull."""
