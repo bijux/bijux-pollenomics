@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2470](https://github.com/bijux/bijux-pollenomics/pull/2470) — Reconcile empty SEAD cohorts
+
+- Support truthful empty source-key ledgers and retain legacy zero-count representation for [#1637](https://github.com/bijux/bijux-pollenomics/issues/1637).
+- Validate source-bound single and multipart evidence and refuse fabricated empty-cohort methods.
+
 ### [#2469](https://github.com/bijux/bijux-pollenomics/pull/2469) — Preserve extraction recovery state
 
 - Reserve staging paths and reject empty normalized members for [#2292](https://github.com/bijux/bijux-pollenomics/issues/2292).

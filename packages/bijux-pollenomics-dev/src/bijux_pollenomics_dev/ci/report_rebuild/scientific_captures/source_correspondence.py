@@ -897,6 +897,8 @@ def validated_current_scientific_source(
         return _author_default_source_correspondence(
             repository, historical, captured, body, logical, source_buffer
         )
+    if name == SEAD_SOURCE_KEY_VALIDATION_SOURCE:
+        return _sead_source_key_validation_correspondence(historical, captured, body)
     if name == INTAKE_SOURCE:
         return _intake_guard_correspondence(historical, captured, body)
     if name == INTAKE_INSPECTION_SOURCE:
@@ -912,10 +914,38 @@ def validated_current_scientific_source(
     )
 
 
+SEAD_SOURCE_KEY_VALIDATION_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/source_keys/validation.py"
 INTAKE_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/quarantine/extraction.py"
 INTAKE_INSPECTION_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/quarantine/inspection.py"
 
 NORDIC_SOURCE = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/nordic_static_basin.py"
+
+
+def _sead_source_key_validation_correspondence(
+    historical: JsonObject, old: bytes, current: bytes
+) -> JsonObject:
+    """Distinguish authenticated historical source from empty-cohort validation."""
+    expected = {
+        "path": SEAD_SOURCE_KEY_VALIDATION_SOURCE,
+        "bytes": 20897,
+        "sha256": "ff6af6864bf8c59fd8d74be3e433b603f0c7f7dbd6b7062290e61a3051d108f8",
+    }
+    current_sha256 = "c245ef6b93b161a7621de292372c3680c43910efe3f790ea649536adfea45d9a"
+    if (
+        historical != expected
+        or type(historical.get("bytes")) is not int
+        or len(old) != expected["bytes"]
+        or hashlib.sha256(old).hexdigest() != expected["sha256"]
+        or hashlib.sha256(current).hexdigest() != current_sha256
+    ):
+        raise ReportRebuildError("SEAD source-key validation correspondence differs")
+    return {
+        "path": SEAD_SOURCE_KEY_VALIDATION_SOURCE,
+        "classification": "sead_empty_cohort_validation",
+        "historical": expected,
+        "current_sha256": current_sha256,
+        "current_or_historical_execution_equivalence_claimed": False,
+    }
 
 
 def _intake_inspection_correspondence(
