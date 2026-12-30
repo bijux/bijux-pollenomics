@@ -17,9 +17,9 @@ SEAD_BROWSER_ROOT = "https://browser.sead.se"
 def build_sead_site_access_model(row: Mapping[str, object]) -> dict[str, object]:
     """Describe how one SEAD site can be inspected and what the repository mirrors."""
     raw_site_id = row.get("site_id")
-    site_id = (
-        optional_sead_identifier(raw_site_id) if raw_site_id not in (None, "") else None
-    )
+    if raw_site_id not in (None, ""):
+        optional_sead_identifier(raw_site_id)
+    site_id = clean_optional_text(raw_site_id)
     site_name = clean_optional_text(row.get("site_name"))
     site_page_url = f"{SEAD_BROWSER_ROOT}/site/{site_id}" if site_id else ""
     search_url = (

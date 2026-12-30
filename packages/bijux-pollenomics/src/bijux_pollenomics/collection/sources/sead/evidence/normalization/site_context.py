@@ -33,8 +33,8 @@ def normalize_sead_rows(
         country = classify_country(longitude, latitude, country_boundaries)
         if not country:
             continue
-        source_site_id = optional_sead_identifier(row.get("site_id"))
-        site_id = str(source_site_id) if source_site_id is not None else ""
+        optional_sead_identifier(row.get("site_id"))
+        site_id = clean_optional_text(row.get("site_id"))
         site_uuid = clean_optional_text(row.get("site_uuid"))
         if not site_uuid:
             raise ValueError(

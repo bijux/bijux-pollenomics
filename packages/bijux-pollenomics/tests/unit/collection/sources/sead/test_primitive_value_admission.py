@@ -263,3 +263,93 @@ def test_temporal_consumer_preserves_missing_site_link() -> None:
     assert record.source_url == ""
     assert record.name.startswith("SEAD site —")
     assert (record.time_start_bp, record.time_end_bp) == (200, 800)
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_temporal_consumer_refuses_boolean_site_id(value: bool) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        normalize_sead_temporal_evidence,
+    )
+
+    with pytest.raises(ValueError, match="Invalid SEAD source identifier"):
+        normalize_sead_temporal_evidence([{"site_id": value}], {})
+
+
+def test_temporal_consumer_preserves_numeric_site_id_representation() -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        normalize_sead_temporal_evidence,
+    )
+    from tests.support.context_data import NordicBoundaryTestCase
+
+    boundary = NordicBoundaryTestCase()
+    boundary.setUp()
+    site = {
+        "site_id": "0023",
+        "site_uuid": "uuid-23",
+        "latitude_dd": 56.05,
+        "longitude_dd": 14.28,
+        "dating_range_rows": [
+            {
+                "analysis_dating_range_id": 34,
+                "analysis_entity_id": 30,
+                "age_type": "calibrated years BP",
+                "time_start_bp": 200,
+                "time_end_bp": 800,
+            }
+        ],
+    }
+    [record] = normalize_sead_temporal_evidence([site], boundary.country_boundaries)
+    assert record.source_url.endswith("/site/0023")
+    assert record.record_id.startswith("0023:")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("latitude_dd", 91),
+        ("latitude_dd", -91),
+        ("longitude_dd", 181),
+        ("longitude_dd", -181),
+    ],
+)
+def test_out_of_range_temporal_coordinates_are_not_published(
+    field: str, value: int
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        normalize_sead_temporal_evidence,
+    )
+    from tests.support.context_data import NordicBoundaryTestCase
+
+    boundary = NordicBoundaryTestCase()
+    boundary.setUp()
+    site: dict[str, object] = {
+        "site_id": 23,
+        "site_uuid": "uuid-23",
+        "latitude_dd": 56.05,
+        "longitude_dd": 14.28,
+    }
+    site[field] = value
+    assert normalize_sead_temporal_evidence([site], boundary.country_boundaries) == []
+
+
+def test_site_consumer_preserves_numeric_site_id_representation() -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_context import (
+        normalize_sead_rows,
+    )
+    from tests.support.context_data import NordicBoundaryTestCase
+
+    boundary = NordicBoundaryTestCase()
+    boundary.setUp()
+    [record] = normalize_sead_rows(
+        [
+            {
+                "site_id": "0023",
+                "site_uuid": "uuid-23",
+                "latitude_dd": 56.05,
+                "longitude_dd": 14.28,
+            }
+        ],
+        boundary.country_boundaries,
+    )
+    assert record.record_id == "0023"
+    assert record.source_url.endswith("/site/0023")
