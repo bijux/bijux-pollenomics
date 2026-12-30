@@ -40,6 +40,8 @@ def verify_matched_arithmetic(
     younger: Sequence[Pair],
     reported_change: float | None,
     reported_exclusions: Mapping[str, float],
+    *,
+    reported_means: tuple[float | None, float | None],
 ) -> dict[str, object]:
     """Verify the paired identity and each eligible one-grid exclusion.
 
@@ -52,7 +54,11 @@ def verify_matched_arithmetic(
     if before.keys() != after.keys():
         raise ValueError("Matched arithmetic supports differ between windows")
     if not before:
-        if reported_change is not None or reported_exclusions:
+        if (
+            reported_change is not None
+            or reported_exclusions
+            or reported_means != (None, None)
+        ):
             raise ValueError("Empty matched support has a numerical contrast")
         return {"matched_change_pp": None, "leave_one_out_change_pp": {}}
     if any(weight != after[grid][0] for grid, (weight, _) in before.items()):
@@ -69,11 +75,21 @@ def verify_matched_arithmetic(
     }
     total_change = sum(changes.values())
     change = Fraction(total_change) / total_weight
-    if (
-        change
-        != Fraction(younger_sum) / total_weight - Fraction(older_sum) / total_weight
-    ):
+    mean_before = Fraction(older_sum) / total_weight
+    mean_after = Fraction(younger_sum) / total_weight
+    if change != mean_after - mean_before:
         raise ValueError("Matched means and paired differences disagree")
+    if any(
+        observed is None
+        or not isfinite(observed)
+        or abs(Fraction(observed) - expected) > TOLERANCE_PP
+        for observed, expected in zip(
+            reported_means, (mean_before, mean_after), strict=True
+        )
+    ):
+        raise ValueError(
+            "Reported matched endpoint means differ from exact represented arithmetic"
+        )
     if (
         reported_change is None
         or not isfinite(reported_change)

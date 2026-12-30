@@ -312,6 +312,10 @@ def analyze(
                             ),
                             metrics[metric]["matched_change_pp"],
                             metrics[metric]["leave_one_out_change_pp"],
+                            reported_means=(
+                                metrics[metric]["matched_older_mean"],
+                                metrics[metric]["matched_younger_mean"],
+                            ),
                         )
                     )
             results.append(

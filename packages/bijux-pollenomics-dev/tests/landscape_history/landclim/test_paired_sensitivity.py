@@ -634,7 +634,10 @@ def test_exact_arithmetic_requires_the_same_unique_support_and_weights() -> None
     older = [("a", 2.0, 10.0), ("b", 1.0, 20.0)]
     younger = [("a", 2.0, 13.0), ("b", 1.0, 17.0)]
     exclusions = {"a": -3.0, "b": 3.0}
-    assert verify_matched_arithmetic(older, younger[::-1], 1.0, exclusions) == {
+    expected_means = (40 / 3, 43 / 3)
+    assert verify_matched_arithmetic(
+        older, younger[::-1], 1.0, exclusions, reported_means=expected_means
+    ) == {
         "matched_change_pp": ["1.000000000000", "1.000000000000"],
         "leave_one_out_change_pp": {
             "a": ["-3.000000000000", "-3.000000000000"],
@@ -642,13 +645,36 @@ def test_exact_arithmetic_requires_the_same_unique_support_and_weights() -> None
         },
     }
     with pytest.raises(ValueError, match="supports differ"):
-        verify_matched_arithmetic(older, younger[1:], 1.0, exclusions)
+        verify_matched_arithmetic(
+            older, younger[1:], 1.0, exclusions, reported_means=expected_means
+        )
     with pytest.raises(ValueError, match="duplicate grid"):
-        verify_matched_arithmetic(older, [younger[0]] * 2, 1.0, exclusions)
+        verify_matched_arithmetic(
+            older, [younger[0]] * 2, 1.0, exclusions, reported_means=expected_means
+        )
     with pytest.raises(ValueError, match="weights differ"):
         verify_matched_arithmetic(
-            older, [("a", 3.0, 13.0), younger[1]], 1.0, exclusions
+            older,
+            [("a", 3.0, 13.0), younger[1]],
+            1.0,
+            exclusions,
+            reported_means=expected_means,
         )
     with pytest.raises(ValueError, match="grid exclusions differ"):
-        verify_matched_arithmetic(older, younger, 1.0, dict.fromkeys(exclusions, 1.0))
-    assert verify_matched_arithmetic([], [], None, {})["matched_change_pp"] is None
+        verify_matched_arithmetic(
+            older,
+            younger,
+            1.0,
+            dict.fromkeys(exclusions, 1.0),
+            reported_means=expected_means,
+        )
+    with pytest.raises(ValueError, match="endpoint means differ"):
+        verify_matched_arithmetic(
+            older, younger, 1.0, exclusions, reported_means=(43 / 3, 46 / 3)
+        )
+    assert (
+        verify_matched_arithmetic([], [], None, {}, reported_means=(None, None))[
+            "matched_change_pp"
+        ]
+        is None
+    )
