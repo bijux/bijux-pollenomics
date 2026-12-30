@@ -6,7 +6,11 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import isfinite
 
-from ....core.geospatial.distance import GeodesicDistance, wgs84_inverse_geodesic
+from ....core.geospatial.distance import (
+    GeodesicDistance,
+    reported_coordinates_coincident,
+    wgs84_inverse_geodesic,
+)
 from ....core.temporal_semantics import (
     BpInterval,
     canonical_bp_interval,
@@ -81,6 +85,13 @@ class CandidatePropagationAssessment:
     shared_location: bool
 
 
+@dataclass(frozen=True)
+class GeodesicCandidatePropagationAssessment(CandidatePropagationAssessment):
+    """Add coordinate coincidence without changing v1 reported identity."""
+
+    reported_coordinates_equal: bool
+
+
 def classify_candidate_propagation(
     *,
     distance_km_unrounded: float,
@@ -148,8 +159,11 @@ def assess_candidate_propagation(
     target_younger_bp: float | None,
     target_older_bp: float | None,
     scenario: CandidatePropagationScenario = DEFAULT_PROPAGATION_SCENARIO,
+    geodesic_coverage: bool = True,
 ) -> CandidatePropagationAssessment:
     """Evaluate one schema-compatible pair without inferring route or causation."""
+    if type(geodesic_coverage) is not bool:
+        raise ValueError("geodesic_coverage must be boolean")
     if (
         not isinstance(source_site_id, str)
         or not isinstance(target_site_id, str)
@@ -173,13 +187,29 @@ def assess_candidate_propagation(
         target_interval=target_interval,
         scenario=scenario,
     )
-    return CandidatePropagationAssessment(
+    assessment_type = (
+        GeodesicCandidatePropagationAssessment
+        if geodesic_coverage
+        else CandidatePropagationAssessment
+    )
+    reported_equal = (
+        source_latitude == target_latitude and source_longitude == target_longitude
+    )
+    canonical_coincidence = reported_coordinates_coincident(
+        latitude_a=source_latitude,
+        longitude_a=source_longitude,
+        latitude_b=target_latitude,
+        longitude_b=target_longitude,
+    )
+    extra = {"reported_coordinates_equal": reported_equal} if geodesic_coverage else {}
+    return assessment_type(
         scenario_id=scenario.scenario_id,
         distance=distance,
         status=status,
         shared_location=(
-            source_latitude == target_latitude
-            and source_longitude == target_longitude
-            and distance.distance_km_unrounded == 0.0
+            canonical_coincidence
+            if geodesic_coverage
+            else reported_equal and distance.distance_km_unrounded == 0.0
         ),
+        **extra,
     )

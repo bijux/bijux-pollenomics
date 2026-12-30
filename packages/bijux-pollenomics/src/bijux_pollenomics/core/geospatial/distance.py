@@ -18,6 +18,7 @@ __all__ = [
     "GeodesicDistance",
     "InvalidCoordinateError",
     "haversine_km",
+    "reported_coordinates_coincident",
     "wgs84_inverse_geodesic",
 ]
 
@@ -87,6 +88,29 @@ def _validated_coordinate(
             f"{field_name} must be between {minimum} and {maximum}"
         )
     return coordinate
+
+
+def reported_coordinates_coincident(
+    *, latitude_a: float, longitude_a: float, latitude_b: float, longitude_b: float
+) -> bool:
+    """Recognize WGS84 coordinate aliases without equating nearby locations."""
+    latitude_a = _validated_coordinate(
+        latitude_a, field_name="latitude_a", minimum=-90.0, maximum=90.0
+    )
+    longitude_a = _validated_coordinate(
+        longitude_a, field_name="longitude_a", minimum=-180.0, maximum=180.0
+    )
+    latitude_b = _validated_coordinate(
+        latitude_b, field_name="latitude_b", minimum=-90.0, maximum=90.0
+    )
+    longitude_b = _validated_coordinate(
+        longitude_b, field_name="longitude_b", minimum=-180.0, maximum=180.0
+    )
+    if latitude_a != latitude_b:
+        return False
+    if abs(latitude_a) == 90.0:
+        return True
+    return longitude_a == longitude_b or {longitude_a, longitude_b} == {-180.0, 180.0}
 
 
 def haversine_km(

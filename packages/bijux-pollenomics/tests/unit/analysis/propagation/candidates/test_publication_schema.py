@@ -43,7 +43,7 @@ def test_candidate_schema_requires_directional_mark_to_match_declared_status(
     schema = json.loads(
         (
             REPOSITORY_ROOT
-            / "configs/scientific-contracts/propagation-candidate.schema.json"
+            / "configs/scientific-contracts/propagation-candidate.v2.schema.json"
         ).read_bytes()
     )
     validator = Draft202012Validator(schema)

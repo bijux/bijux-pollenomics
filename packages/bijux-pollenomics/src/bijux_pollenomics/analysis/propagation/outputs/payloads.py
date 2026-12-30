@@ -12,6 +12,7 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 from bijux_pollenomics.analysis.propagation.network import (
     COUNTRY_CODES,
     EVIDENCE_DOMAINS,
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
     PROPAGATION_SENSITIVITY_SCENARIOS,
     PhenomenonEvent,
     PropagationNetworkResult,
@@ -23,7 +24,11 @@ from bijux_pollenomics.analysis.propagation.projection import (
 
 from .codec import _refuse
 from .inputs import _validate_records
-from .models import _CANDIDATE_SCHEMA_NAME, _EVENT_SCHEMA_NAME
+from .models import (
+    _CANDIDATE_SCHEMA_NAME,
+    _CANDIDATE_V2_SCHEMA_NAME,
+    _EVENT_SCHEMA_NAME,
+)
 
 
 def _build_payloads(
@@ -43,7 +48,11 @@ def _build_payloads(
     propagation_producer_digest: str,
 ) -> dict[str, dict[str, object]]:
     event_schema = schemas[_EVENT_SCHEMA_NAME]
-    candidate_schema = schemas[_CANDIDATE_SCHEMA_NAME]
+    candidate_schema = schemas[
+        _CANDIDATE_V2_SCHEMA_NAME
+        if propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION
+        else _CANDIDATE_SCHEMA_NAME
+    ]
     event_records = tuple(
         _event_schema_record(event, event_schema) for event in primary_network.events
     )

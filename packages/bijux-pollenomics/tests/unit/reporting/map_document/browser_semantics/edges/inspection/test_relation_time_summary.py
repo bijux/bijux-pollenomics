@@ -140,6 +140,8 @@ def test_actual_projection_preserves_zero_intervals_and_descriptive_gaps() -> No
 def test_exact_group_dimensions_cannot_silently_merge(field: str) -> None:
     first, second = edge(), edge("second")
     second[field] = "another" if field != "candidate_status" else "possible_candidate"
+    if field == "scenario_id":
+        second["relation_details"]["scenario_id"] = second[field]
     if field in {"resolution", "feature_key"}:
         for side in ("source", "target"):
             second[f"{side}_event"][field] = second[field]
@@ -305,6 +307,7 @@ def test_source_ids_are_escaped_and_publication_order_does_not_change_summary() 
     rows = [edge(), edge("second")]
     hostile = '<img src=x onerror="unsafe()">'
     rows[0]["scenario_id"] = rows[0]["signal_id"] = hostile
+    rows[0]["relation_details"]["scenario_id"] = hostile
     observed, reverse = summary(rows), summary(list(reversed(rows)))
     assert observed["data"] == reverse["data"]
     assert observed["html"] == reverse["html"]
@@ -319,8 +322,22 @@ def test_many_exact_groups_keep_complete_data_and_bound_displayed_rows() -> None
         {**base, "edge_id": f"edge-{index:03}", "scenario_id": f"scenario-{index:03}"}
         for index in range(40)
     ]
+    for row in rows:
+        row["relation_details"] = {
+            **row["relation_details"],
+            "scenario_id": row["scenario_id"],
+        }
     observed = summary(rows)
     assert len(observed["data"]["groups"]) == observed["data"]["sourceEdgeCount"] == 40
     assert len(ET.fromstring(observed["html"]).findall(".//tbody/tr")) == 50
     assert "first 25 of 40 exact groups" in observed["html"]
     assert "All groups remain in the retained selection" in observed["html"]
+
+
+def test_conflicting_scenario_thresholds_refuse_a_single_age_group() -> None:
+    rows = [edge(), edge("second")]
+    assert summary(rows)["data"]["status"] == "available"
+    rows[1]["relation_details"]["maximum_lag_years"] = 50
+    result = summary(rows)["data"]
+    assert result["status"] == "refused"
+    assert "conflicting" in result["reason"]

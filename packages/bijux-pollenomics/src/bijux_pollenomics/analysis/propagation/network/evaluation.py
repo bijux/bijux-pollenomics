@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from bijux_pollenomics.analysis.propagation.candidates import (
     DEFAULT_PROPAGATION_SCENARIO,
     CandidatePropagationScenario,
@@ -9,13 +11,16 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 )
 from bijux_pollenomics.core.geospatial.distance import (
     InvalidCoordinateError,
+    reported_coordinates_coincident,
     wgs84_inverse_geodesic,
 )
 
 from .codec import _event_manifest_digest, require_same_event_build
-from .identity import _stable_digest, _stable_id
+from .identity import _configuration_digest, _stable_id
 from .models import (
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
     PROPAGATION_CONTRACT_VERSION,
+    GeodesicPropagationCandidate,
     PhenomenonEvent,
     PropagationCandidate,
     PropagationPairRefusal,
@@ -29,16 +34,42 @@ def evaluate_propagation_pair(
     *,
     scenario: CandidatePropagationScenario = DEFAULT_PROPAGATION_SCENARIO,
     event_manifest_digest: str | None = None,
+    geodesic_coverage: bool = True,
 ) -> PropagationCandidate | PropagationPairRefusal:
     """Evaluate one oriented pair under the governed predicates."""
+    if type(geodesic_coverage) is not bool:
+        raise ValueError("geodesic_coverage must be boolean")
     require_same_event_build((source, target))
+    contract_version = (
+        GEODESIC_PROPAGATION_CONTRACT_VERSION
+        if geodesic_coverage
+        else PROPAGATION_CONTRACT_VERSION
+    )
     refusal_reason = _pair_refusal_reason(source, target)
     if refusal_reason is not None:
-        return _build_refusal(source, target, scenario, refusal_reason)
+        return _build_refusal(
+            source,
+            target,
+            scenario,
+            refusal_reason,
+            propagation_contract_version=contract_version,
+        )
     if source.latitude is None or source.longitude is None:
-        return _build_refusal(source, target, scenario, "invalid_or_missing_coordinate")
+        return _build_refusal(
+            source,
+            target,
+            scenario,
+            "invalid_or_missing_coordinate",
+            propagation_contract_version=contract_version,
+        )
     if target.latitude is None or target.longitude is None:
-        return _build_refusal(source, target, scenario, "invalid_or_missing_coordinate")
+        return _build_refusal(
+            source,
+            target,
+            scenario,
+            "invalid_or_missing_coordinate",
+            propagation_contract_version=contract_version,
+        )
     try:
         distance = wgs84_inverse_geodesic(
             latitude_a=source.latitude,
@@ -47,7 +78,13 @@ def evaluate_propagation_pair(
             longitude_b=target.longitude,
         )
     except InvalidCoordinateError:
-        return _build_refusal(source, target, scenario, "invalid_or_missing_coordinate")
+        return _build_refusal(
+            source,
+            target,
+            scenario,
+            "invalid_or_missing_coordinate",
+            propagation_contract_version=contract_version,
+        )
     relation_unresolved = (
         source.comparability_status == "unresolved"
         or target.comparability_status == "unresolved"
@@ -67,9 +104,24 @@ def evaluate_propagation_pair(
         source.feature_key,
         source.event_id,
         target.event_id,
-        PROPAGATION_CONTRACT_VERSION,
+        contract_version,
     )
-    return PropagationCandidate(
+    candidate_type = (
+        GeodesicPropagationCandidate if geodesic_coverage else PropagationCandidate
+    )
+    reported_equal = (
+        source.latitude == target.latitude and source.longitude == target.longitude
+    )
+    canonical_coincidence = reported_coordinates_coincident(
+        latitude_a=source.latitude,
+        longitude_a=source.longitude,
+        latitude_b=target.latitude,
+        longitude_b=target.longitude,
+    )
+    extra: dict[str, Any] = (
+        {"reported_coordinates_equal": reported_equal} if geodesic_coverage else {}
+    )
+    return candidate_type(
         edge_id=edge_id,
         source_event_id=source.event_id,
         target_event_id=target.event_id,
@@ -79,9 +131,9 @@ def evaluate_propagation_pair(
         target_country_code=target.country_code,
         cross_border=source.country_code != target.country_code,
         shared_location=(
-            source.latitude == target.latitude
-            and source.longitude == target.longitude
-            and distance.distance_km_unrounded == 0.0
+            canonical_coincidence
+            if geodesic_coverage
+            else reported_equal and distance.distance_km_unrounded == 0.0
         ),
         resolution=source.resolution,
         feature_key=source.feature_key,
@@ -99,11 +151,10 @@ def evaluate_propagation_pair(
         temporal_contract_version=source.temporal_contract_version,
         classification_contract_version=source.classification_contract_version,
         event_manifest_digest=manifest_digest,
-        config_digest=_stable_digest(
-            scenario.scenario_id,
-            source.config_digest,
-            target.config_digest,
+        config_digest=_configuration_digest(
+            scenario, source.config_digest, target.config_digest, contract_version
         ),
         build_id=source.build_id,
         directional_arrow_allowed=decision.directional_arrow_allowed,
+        **extra,
     )

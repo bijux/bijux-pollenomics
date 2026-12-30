@@ -761,6 +761,7 @@ def materialize_scientific_evidence(
             materialization_policy.propagation_producer.digest
         ),
         before_commit=verify_relational_source,
+        legacy_replay=True,
     )
     if materialization_policy.scenario_path != (
         propagation.output_root / "sensitivity_summary.json"

@@ -24,6 +24,8 @@ EVIDENCE_DOMAINS = (
     "animal_ancient_dna",
 )
 PROPAGATION_CONTRACT_VERSION = "1.0.0"
+GEODESIC_PROPAGATION_CONTRACT_VERSION = "2.0.0"
+GEODESIC_NETWORK_PRODUCER_VERSION = "propagation-network.v2"
 TEMPORAL_CONTRACT_VERSION = "1.0.0"
 EVENT_SCHEMA_VERSION = "1.0.0"
 EDGE_SCHEMA_VERSION = "1.0.0"
@@ -259,8 +261,8 @@ class PhenomenonEvent:
 class PropagationCandidate:
     """One evaluated oriented pair conforming to the candidate edge schema.
 
-    ``shared_location`` means exact reported numeric coordinate identity and
-    zero geodesic distance; it does not assert physical location or site identity.
+    In version 1, ``shared_location`` means exact reported numeric coordinate
+    identity and zero geodesic distance; it does not assert physical site identity.
     """
 
     edge_id: str
@@ -299,6 +301,16 @@ class PropagationCandidate:
 
     def as_dict(self) -> dict[str, object]:
         return dict(self.__dict__)
+
+
+@dataclass(frozen=True)
+class GeodesicPropagationCandidate(PropagationCandidate):
+    """Version 2 separates WGS84 coincidence from reported coordinate equality."""
+
+    reported_coordinates_equal: bool = False
+    schema_version: str = GEODESIC_PROPAGATION_CONTRACT_VERSION
+    propagation_contract_version: str = GEODESIC_PROPAGATION_CONTRACT_VERSION
+    producer_version: str = GEODESIC_NETWORK_PRODUCER_VERSION
 
 
 @dataclass(frozen=True)

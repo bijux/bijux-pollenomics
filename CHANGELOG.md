@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2480](https://github.com/bijux/bijux-pollenomics/pull/2480) — Reconcile scientific identities and spatial coverage
+
+- Bind current propagation evaluations to their thresholds and preserve eligible WGS84 candidate pairs.
+- Stabilize held-out refusal receipts and preserve signed coordinates in versioned aDNA locality identities.
+- Add source-bound Neotoma age-display reconciliation; public source rights and served-map verification remain outstanding.
+
 ### [#2479](https://github.com/bijux/bijux-pollenomics/pull/2479) — Reconcile source availability and receipt identity
 
 - Distinguish current source payload availability from receipt identity for [#1576](https://github.com/bijux/bijux-pollenomics/issues/1576).

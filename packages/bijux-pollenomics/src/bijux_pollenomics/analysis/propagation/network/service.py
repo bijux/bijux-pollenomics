@@ -12,7 +12,10 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 
 from .codec import _deduplicate_events, _event_manifest_digest, require_same_event_build
 from .evaluation import evaluate_propagation_pair
+from .geodesic_pairs import _geodesic_exhaustive_pair_rows, _geodesic_indexed_pair_rows
 from .models import (
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
+    PROPAGATION_CONTRACT_VERSION,
     PhenomenonEvent,
     PropagationCandidate,
     PropagationNetworkResult,
@@ -33,27 +36,36 @@ def generate_propagation_network(
     events: Sequence[PhenomenonEvent],
     *,
     scenarios: Sequence[CandidatePropagationScenario] = (DEFAULT_PROPAGATION_SCENARIO,),
+    geodesic_coverage: bool = True,
 ) -> PropagationNetworkResult:
     """Generate deterministic scenario results through a latitude-band index."""
-    return _generate_network(events, scenarios=scenarios, indexed=True)
+    return _generate_network(
+        events, scenarios=scenarios, indexed=True, geodesic_coverage=geodesic_coverage
+    )
 
 
 def generate_propagation_network_exhaustive(
     events: Sequence[PhenomenonEvent],
     *,
     scenarios: Sequence[CandidatePropagationScenario] = (DEFAULT_PROPAGATION_SCENARIO,),
+    geodesic_coverage: bool = True,
 ) -> PropagationNetworkResult:
     """Reference implementation for tests; do not use at Nordic production scale."""
-    return _generate_network(events, scenarios=scenarios, indexed=False)
+    return _generate_network(
+        events, scenarios=scenarios, indexed=False, geodesic_coverage=geodesic_coverage
+    )
 
 
 def run_propagation_sensitivity(
     events: Sequence[PhenomenonEvent],
+    *,
+    geodesic_coverage: bool = True,
 ) -> PropagationNetworkResult:
     """Execute every declared rectangular distance/lag sensitivity scenario."""
     return generate_propagation_network(
         events,
         scenarios=PROPAGATION_SENSITIVITY_SCENARIOS,
+        geodesic_coverage=geodesic_coverage,
     )
 
 
@@ -62,7 +74,10 @@ def _generate_network(
     *,
     scenarios: Sequence[CandidatePropagationScenario],
     indexed: bool,
+    geodesic_coverage: bool,
 ) -> PropagationNetworkResult:
+    if type(geodesic_coverage) is not bool:
+        raise ValueError("geodesic_coverage must be boolean")
     require_same_event_build(events)
     unique_events, duplicate_count = _deduplicate_events(events)
     unique_scenarios = {scenario.scenario_id: scenario for scenario in scenarios}
@@ -82,6 +97,7 @@ def _generate_network(
             scenario=scenario,
             event_manifest_digest=manifest_digest,
             indexed=indexed,
+            geodesic_coverage=geodesic_coverage,
         )
         for scenario in ordered_scenarios
     )
@@ -100,6 +116,7 @@ def _generate_scenario(
     scenario: CandidatePropagationScenario,
     event_manifest_digest: str,
     indexed: bool,
+    geodesic_coverage: bool,
 ) -> PropagationScenarioResult:
     pollen_events = tuple(
         event for event in events if event.evidence_domain == "pollen_context"
@@ -115,9 +132,23 @@ def _generate_scenario(
         )
         for source, target, reason in _preindexed_refusals(universe):
             pair_key = (source.event_id, target.event_id)
-            refusals[pair_key] = _build_refusal(source, target, scenario, reason)
+            refusals[pair_key] = _build_refusal(
+                source,
+                target,
+                scenario,
+                reason,
+                propagation_contract_version=GEODESIC_PROPAGATION_CONTRACT_VERSION
+                if geodesic_coverage
+                else PROPAGATION_CONTRACT_VERSION,
+            )
         pair_rows = (
-            _indexed_pair_rows(universe, scenario.maximum_distance_km)
+            (
+                _geodesic_indexed_pair_rows
+                if indexed
+                else _geodesic_exhaustive_pair_rows
+            )(universe, scenario.maximum_distance_km)
+            if geodesic_coverage
+            else _indexed_pair_rows(universe, scenario.maximum_distance_km)
             if indexed
             else _exhaustive_pair_rows(universe, scenario.maximum_distance_km)
         )
@@ -130,6 +161,7 @@ def _generate_scenario(
                 target,
                 scenario=scenario,
                 event_manifest_digest=event_manifest_digest,
+                geodesic_coverage=geodesic_coverage,
             )
             if isinstance(row, PropagationPairRefusal):
                 refusals[pair_key] = row

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ..network import PropagationNetworkResult
 from ..network.codec import _event_manifest_digest
+from ..network.identity import _configuration_digest
 from .geojson import candidate_geojson
 from .selection import PropagationSelection
 from .union import lower_level_union
@@ -72,6 +73,13 @@ def project_propagation_network(
             raise ValueError(
                 "projection candidate conflicts with governed endpoint identity"
             )
+        if row.config_digest != _configuration_digest(
+            result.scenario,
+            source.config_digest,
+            target.config_digest,
+            row.propagation_contract_version,
+        ):
+            raise ValueError("projection candidate conflicts with scenario identity")
         if row.candidate_status not in {
             "definite_candidate",
             "possible_candidate",
@@ -100,6 +108,22 @@ def project_propagation_network(
             or row.map_geometry_role != "endpoint_connection_only"
         ):
             raise ValueError("projection candidate has invalid arrow or route posture")
+    for row in result.refusals:
+        source = events.get(row.source_event_id)
+        target = events.get(row.target_event_id)
+        if (
+            source is None
+            or target is None
+            or row.scenario_id != result.scenario.scenario_id
+            or row.config_digest
+            != _configuration_digest(
+                result.scenario,
+                source.config_digest,
+                target.config_digest,
+                row.propagation_contract_version,
+            )
+        ):
+            raise ValueError("projection refusal conflicts with scenario identity")
     selected = [
         row
         for row in result.evaluated_pairs

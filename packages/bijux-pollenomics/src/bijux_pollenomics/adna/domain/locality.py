@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
 import re
@@ -57,6 +58,24 @@ def locality_group_key(locality: AdnaLocalitySummary) -> tuple[str, ...]:
     return ("fallback", locality.locality_namespace, sha256(encoded).hexdigest())
 
 
+def _coordinate_identity(value: str) -> tuple[str, ...]:
+    """Represent numeric source coordinates exactly without discarding signs."""
+    try:
+        number = Decimal(value.strip())
+    except (InvalidOperation, ValueError):
+        return ("source-text", value)
+    if not number.is_finite():
+        return ("source-text", value)
+    sign, digits, exponent = number.as_tuple()
+    if not any(digits):
+        return ("number", "+", "0", "0")
+    digits = list(digits)
+    while digits[-1] == 0:
+        digits.pop()
+        exponent += 1
+    return ("number", "-" if sign else "+", "".join(map(str, digits)), str(exponent))
+
+
 def build_locality_identity(
     *,
     species_name: str,
@@ -71,14 +90,71 @@ def build_locality_identity(
     locality_slug = _slugify(locality_text)
     political_slug = _slugify(political_entity)
     source_slug = _slugify(source_family)
-    coordinate_slug = _slugify(f"{latitude_text}:{longitude_text}")
-    stable_token = f"{species.slug}:{source_slug}:{political_slug}:{locality_slug}:{coordinate_slug}"
+    coordinate_fields = {
+        "latitude": _coordinate_identity(latitude_text),
+        "longitude": _coordinate_identity(longitude_text),
+    }
+    encoded = json.dumps(
+        coordinate_fields, sort_keys=True, separators=(",", ":")
+    ).encode()
+    coordinate_digest = sha256(encoded).hexdigest()
+    stable_token = f"{species.slug}:{source_slug}:{political_slug}:{locality_slug}:coordinate-v2:{coordinate_digest}"
     return AdnaLocalityIdentity(
         namespace=f"{species.slug}:locality",
         stable_token=stable_token,
         locality_text=locality_text,
         political_entity=political_entity,
         source_anchor_tokens=(source_family, latitude_text, longitude_text),
+    )
+
+
+def _same_locality_display(first: AdnaSampleRecord, other: AdnaSampleRecord) -> bool:
+    """Allow numeric spelling differences only for explicitly versioned anchors."""
+    if (first.species_common_name, first.locality) != (
+        other.species_common_name,
+        other.locality,
+    ):
+        return False
+    left, right = first.locality_identity, other.locality_identity
+    if ":coordinate-v2:" not in left.stable_token:
+        return left == right and first.coordinates == other.coordinates
+    if (
+        left.namespace,
+        left.stable_token,
+        left.locality_text,
+        left.political_entity,
+    ) != (
+        right.namespace,
+        right.stable_token,
+        right.locality_text,
+        right.political_entity,
+    ):
+        return False
+    if len(left.source_anchor_tokens) != 3 or len(right.source_anchor_tokens) != 3:
+        return False
+
+    def anchor(identity: AdnaLocalityIdentity) -> tuple[object, ...]:
+        family, latitude, longitude = identity.source_anchor_tokens
+        return (family, _coordinate_identity(latitude), _coordinate_identity(longitude))
+
+    return (
+        anchor(left) == anchor(right)
+        and anchor(left)[1:]
+        == (
+            _coordinate_identity(first.latitude_text),
+            _coordinate_identity(first.longitude_text),
+        )
+        and anchor(right)[1:]
+        == (
+            _coordinate_identity(other.latitude_text),
+            _coordinate_identity(other.longitude_text),
+        )
+        and (first.latitude, first.longitude, first.coordinate_confidence)
+        == (other.latitude, other.longitude, other.coordinate_confidence)
+        and _coordinate_identity(first.latitude_text)
+        == _coordinate_identity(other.latitude_text)
+        and _coordinate_identity(first.longitude_text)
+        == _coordinate_identity(other.longitude_text)
     )
 
 
@@ -102,22 +178,15 @@ def summarize_sample_localities(
 
     summaries: list[AdnaLocalitySummary] = []
     for records in grouped.values():
+        records.sort(
+            key=lambda record: (
+                record.genetic_id,
+                record.latitude_text,
+                record.longitude_text,
+            )
+        )
         first = records[0]
-        if any(
-            (
-                record.locality_identity,
-                record.species_common_name,
-                record.locality,
-                record.coordinates,
-            )
-            != (
-                first.locality_identity,
-                first.species_common_name,
-                first.locality,
-                first.coordinates,
-            )
-            for record in records[1:]
-        ):
+        if any(not _same_locality_display(first, record) for record in records[1:]):
             raise ValueError(
                 "Locality population has conflicting identity or display metadata"
             )

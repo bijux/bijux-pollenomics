@@ -292,15 +292,18 @@ def _score_row(
         for x in scope.external_inputs
         if x.role == "observed_source" and x.input_id in closure
     )
-    for key in observed_training:
-        support = supports[key]
-        if support is None:
-            return None, "missing_training_support", prediction_failure
+    training_supports = tuple(supports[key] for key in observed_training)
+    resolved = tuple(support for support in training_supports if support is not None)
+    # Missing evidence takes priority over time incompatibility and spatial overlap.
+    if len(resolved) != len(training_supports):
+        return None, "missing_training_support", prediction_failure
+    for support in resolved:
         if (
             support.younger_bp != site.support.younger_bp
             or support.older_bp != site.support.older_bp
         ):
             return None, "incompatible_training_time_support", prediction_failure
+    for support in resolved:
         if _distance(site.support, support) < policy.minimum_buffer_m:
             return None, "spatial_buffer_violation", prediction_failure
     if (
@@ -579,7 +582,7 @@ def _evaluate_final_ledger(
         "scope_sha256": scope.scope_sha256,
         "split_sha256": scope.split_sha256,
         "evidence_sha256": manifest_sha256(
-            [_evidence_row(row, generic) for row in rows]
+            [_evidence_row(row, generic) for row in sorted(rows, key=_key)]
         ),
         "cells": cells,
         "paired_evidence": paired_evidence,

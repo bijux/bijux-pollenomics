@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from ..candidates import CandidatePropagationScenario, classify_candidate_propagation
 from ..network import PhenomenonEvent, PropagationCandidate
+from ..network.identity import _configuration_digest
 from ..network.pairs import _pair_refusal_reason
 
 
@@ -54,6 +55,13 @@ def candidate_relation_details(
         source.build_id,
     ):
         raise ValueError("relation explanation conflicts with governed endpoints")
+    if row.config_digest != _configuration_digest(
+        scenario,
+        source.config_digest,
+        target.config_digest,
+        row.propagation_contract_version,
+    ):
+        raise ValueError("relation explanation conflicts with scenario identity")
     decision = classify_candidate_propagation(
         distance_km_unrounded=row.distance_km_unrounded,
         source_interval=source.interval,

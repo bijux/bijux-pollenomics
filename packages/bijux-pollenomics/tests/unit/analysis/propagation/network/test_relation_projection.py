@@ -143,7 +143,7 @@ def test_all_candidate_statuses_explain_only_reached_checks(
     assert row.as_dict() == original
     schema = json.loads(
         Path(
-            "configs/scientific-contracts/propagation-candidate.schema.json"
+            "configs/scientific-contracts/propagation-candidate.v2.schema.json"
         ).read_text()
     )
     Draft202012Validator(schema).validate(original)
@@ -176,7 +176,11 @@ def test_exact_zero_and_lag_limit_boundaries(
 def test_exact_distance_limit_is_inclusive() -> None:
     row, source, target, scenario = pair((5600, 5600), (5500, 5500))
     exact = replace(scenario, maximum_distance_km=row.distance_km_unrounded)
-    predicates = candidate_relation_details(row, source, target, exact)["predicates"]
+    revised = evaluate_propagation_pair(source, target, scenario=exact)
+    assert isinstance(revised, PropagationCandidate)
+    predicates = candidate_relation_details(revised, source, target, exact)[
+        "predicates"
+    ]
     assert isinstance(predicates, list)
     assert predicates[0]["status"] == "pass"
     assert predicates[0]["observed"] == predicates[0]["threshold"]
