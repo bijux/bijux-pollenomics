@@ -39,10 +39,12 @@ class ExactAreaSum:
     """Accumulate integer coefficients at the finest scale encountered."""
 
     def __init__(self) -> None:
+        """Start with zero area at unit scale."""
         self.coefficient = 0
         self.exponent = 0
 
     def add(self, value: Decimal) -> None:
+        """Add an admitted area without rounding its coefficient."""
         coefficient, exponent = _parts(value)
         shared_exponent = min(self.exponent, exponent)
         self.coefficient = self.coefficient * 10 ** (
@@ -51,6 +53,7 @@ class ExactAreaSum:
         self.exponent = shared_exponent
 
     def value(self) -> Decimal:
+        """Return the exact total at the accumulated scale."""
         sign, digits, _ = Decimal(self.coefficient).as_tuple()
         return Decimal((sign, digits, self.exponent))
 
