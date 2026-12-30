@@ -274,14 +274,20 @@ def analyze(
                         cohort_mean(fixed_new["grid_ids"], YOUNGER),
                     )
                 )
+                matched_older = mean(weights, older_values)
+                matched_younger = mean(weights, younger_values)
+                matched_change = mean(weights, changes)
+                exclusions = (
+                    dict(zip(ids, finite_loo, strict=True)) if finite_loo else {}
+                )
                 metrics[metric] = {
-                    "matched_older_mean": mean(weights, older_values),
-                    "matched_younger_mean": mean(weights, younger_values),
+                    "matched_older_mean": matched_older,
+                    "matched_younger_mean": matched_younger,
                     "available_older_mean": before,
                     "available_younger_mean": after,
                     "fixed_recent_older_mean": fixed_before,
                     "fixed_recent_younger_mean": fixed_after,
-                    "matched_change_pp": mean(weights, changes),
+                    "matched_change_pp": matched_change,
                     "available_change_pp": after - before
                     if after is not None and before is not None
                     else None,
@@ -291,9 +297,7 @@ def analyze(
                         "zero": sum(x == 0 for x in changes),
                         "positive": sum(x > 0 for x in changes),
                     },
-                    "leave_one_out_change_pp": dict(zip(ids, finite_loo, strict=True))
-                    if finite_loo
-                    else {},
+                    "leave_one_out_change_pp": exclusions,
                     "leave_one_out_range_pp": [min(finite_loo), max(finite_loo)]
                     if finite_loo
                     else None,
@@ -310,12 +314,9 @@ def analyze(
                                     strict=True,
                                 )
                             ),
-                            metrics[metric]["matched_change_pp"],
-                            metrics[metric]["leave_one_out_change_pp"],
-                            reported_means=(
-                                metrics[metric]["matched_older_mean"],
-                                metrics[metric]["matched_younger_mean"],
-                            ),
+                            matched_change,
+                            exclusions,
+                            reported_means=(matched_older, matched_younger),
                         )
                     )
             results.append(
