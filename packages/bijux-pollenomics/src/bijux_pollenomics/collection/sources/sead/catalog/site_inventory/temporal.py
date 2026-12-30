@@ -442,8 +442,9 @@ def sead_invalid_historical_year(value: object, *, age_type: str) -> bool:
 
 
 def _normalized_period_label(label: str, description: str) -> str:
-    """Leave multiple recognized period names unresolved, with source text intact."""
-    text = " ".join(part for part in (label, description) if part).strip()
+    """Classify the source period name without promoting descriptive prose."""
+    _ = description
+    text = label.strip()
     matches = [
         normalized
         for pattern, normalized in _PERIOD_LABEL_PATTERNS
@@ -454,17 +455,21 @@ def _normalized_period_label(label: str, description: str) -> str:
     return matches[0] if matches else "unmapped_period_label"
 
 
+def _reconciled_period_label(row: Mapping[str, object]) -> str:
+    """Recompute compound status without retaining a stale prose-derived conflict."""
+    previous = clean_optional_text(row.get("normalized_period_label"))
+    original = clean_optional_text(row.get("relative_age_label"))
+    description = clean_optional_text(row.get("relative_age_description"))
+    current = _normalized_period_label(original, description)
+    if "relative_age_label" not in row and not description:
+        return previous
+    return current
+
+
 def _normalized_period_labels(rows: list[dict[str, object]]) -> list[str]:
-    labels = []
+    labels: list[str] = []
     for row in rows:
-        label = clean_optional_text(row.get("normalized_period_label"))
-        original = clean_optional_text(row.get("relative_age_label"))
-        description = clean_optional_text(row.get("relative_age_description"))
-        if (
-            _normalized_period_label(original, description)
-            == "multiple_period_labels_unresolved"
-        ):
-            label = "multiple_period_labels_unresolved"
+        label = _reconciled_period_label(row)
         if label and label not in labels:
             labels.append(label)
     return labels
