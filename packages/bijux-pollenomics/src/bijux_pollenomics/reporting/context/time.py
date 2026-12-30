@@ -181,6 +181,12 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
             and "mean_outside_interval" in recovered_notes
         ):
             time_mean_bp = None
+    if (
+        isinstance(raw_semantics, dict)
+        and raw_semantics.get("mean_display_posture") == "unavailable"
+    ):
+        time_mean_bp = None
+        temporal_semantics["mean_display_posture"] = "unavailable"
     if "temporal_semantics" in properties and (
         not isinstance(raw_semantics, dict)
         or any(

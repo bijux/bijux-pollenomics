@@ -3425,11 +3425,34 @@ __URL_STATE_CONTROLLER__
       const centerReadout = document.getElementById('center-readout');
       const cursorReadout = document.getElementById('cursor-readout');
       const basemapReadout = document.getElementById('basemap-readout');
+      function sourceInspectionFromHash(params) {
+        const values = params.getAll('focus_source');
+        if (values.length === 1 && values[0] === 'unavailable') {
+          return {status:'epoch_unavailable', selection:null};
+        }
+        let selection = null;
+        if (values.length === 1 && values[0].length <= 8192) {
+          try {
+            const tuple = JSON.parse(values[0]);
+            if (Array.isArray(tuple) && tuple.length === 3 && typeof tuple[0] === 'string'
+              && /^[a-f0-9]{64}$/.test(tuple[0]) && sourceInspectionKey(tuple[1])
+              && (tuple[2] === null || sourceInspectionKey(tuple[2]))) selection = tuple;
+          } catch { /* Malformed choices remain explicitly unresolved. */ }
+        }
+        return {status:selection ? 'pending' : 'malformed', selection};
+      }
+      function writeSourceInspectionHash(params, inspection) {
+        params.set('focus_source', inspection.status === 'epoch_unavailable' && !inspection.selection
+          ? 'unavailable'
+          : JSON.stringify(inspection.selection));
+      }
       function parseHashState() {
         const raw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
         const params = new URLSearchParams(raw);
+        const focus = sourceRecordFocusFromHash(params, DETAIL_TAB_DEFINITIONS.map(([key]) => key));
+        if (focus && params.has('focus_source')) focus.sourceInspection = sourceInspectionFromHash(params);
         return {
-          focus: sourceRecordFocusFromHash(params, DETAIL_TAB_DEFINITIONS.map(([key]) => key)),
+          focus,
           edgeFocus: edgeFocusFromHash(params, DETAIL_TAB_DEFINITIONS.map(([key]) => key)),
           countries: params.get('countries'),
           layers: params.get('layers'),
@@ -5245,7 +5268,7 @@ __URL_STATE_CONTROLLER__
           .filter((element) => !element.hidden && getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden');
       }
       function syncHashState() {
-        if (pendingEdgeFocus || pendingPointFocus) return;
+        if (pendingEdgeFocus || pendingPointFocus || sourceInspectionPending(focusState)) return;
         if (!atlasURLState.canPublish()) return;
         const nextHash = atlasSelectionHashParams().toString();
         atlasURLState.publish(nextHash ? `#${nextHash}` : '');
@@ -5297,6 +5320,9 @@ __URL_STATE_CONTROLLER__
         if (nativeLraController) nativeLraController.writeHash(params);
         const pointFocus = pointFocusHashState();
         writeSourceRecordFocusHash(params, pointFocus.focus, pointFocus.tab);
+        if (pointFocus.focus?.sourceInspection) {
+          writeSourceInspectionHash(params, pointFocus.focus.sourceInspection);
+        }
         if (!focusCard.hidden) {
           writeEdgeFocusHash(params, focusState, activeFocusTab, publishedEdgeFocusBuild());
         }
@@ -5605,6 +5631,62 @@ __URL_STATE_CONTROLLER__
       }
       const pollenDepthSelections = new WeakMap();
       const pollenAgeSelections = new WeakMap();
+      const pollenInspectionEpochs = new WeakMap();
+      function sourceInspectionPending(focus) {
+        return ['pending','resolving'].includes(focus?.sourceInspection?.status);
+      }
+      function sourceInspectionKey(value) {
+        return typeof value === 'string' && value.length > 0 && value.length <= 4000;
+      }
+      function pollenInspectionEpoch(tabs, recordId) {
+        if (tabs?.overview?.site_id !== recordId || !tabs.provenance
+          || tabs.provenance.status === 'unavailable' || !detailTableShape(tabs.pollen_composition)
+          || !detailTableShape(tabs.chronology) || !detailTableShape(tabs.samples?.samples)) return Promise.resolve(null);
+        // Bind to the same source tables and provenance used to draw the source view.
+        if (!pollenInspectionEpochs.has(tabs)) {
+          pollenInspectionEpochs.set(tabs, staticAtlasSha256(JSON.stringify([
+            'source-inspection.v1', recordId, tabs.provenance, tabs.samples,
+            tabs.pollen_composition, tabs.chronology,
+          ])).catch(() => null));
+        }
+        return pollenInspectionEpochs.get(tabs);
+      }
+      function pollenInspection(tabs, variable, age = null) {
+        const focus = focusState;
+        if (focus?.kind !== 'point' || !sourceInspectionKey(variable) || (age !== null && !sourceInspectionKey(age))) {
+          if (focus) delete focus.sourceInspection;
+          return;
+        }
+        // A newer selection or record must win over an older asynchronous digest.
+        const inspection = {status:'resolving', selection:null};
+        focus.sourceInspection = inspection;
+        pollenInspectionEpoch(tabs, focus.recordId).then(epoch => {
+          if (focusState !== focus || focus.sourceInspection !== inspection) return;
+          focus.sourceInspection = epoch
+            ? {status:'resolved', selection:[epoch,variable,age]}
+            : {status:'epoch_unavailable', selection:null};
+          renderFocusDetail();
+        });
+      }
+      async function restorePollenInspection(focus, tabs, diagrams, inspection) {
+        if (inspection?.status !== 'pending') return;
+        const [epoch,variable,age] = inspection.selection;
+        const admittedEpoch = diagrams ? await pollenInspectionEpoch(tabs, focus.recordId) : null;
+        if (focusState !== focus || focus.sourceInspection !== inspection) return;
+        if (!admittedEpoch) inspection.status = 'epoch_unavailable';
+        else if (admittedEpoch !== epoch) inspection.status = 'stale_epoch';
+        else if (diagrams.pollenObservationDiagramData(tabs).groups.filter(group => group.key === variable).length !== 1) {
+          inspection.status = 'variable_unavailable';
+        } else if (age !== null && diagrams.pollenAgeAxisData(tabs, variable).options.filter(option => option.key === age).length !== 1) {
+          inspection.status = 'age_unavailable';
+        } else {
+          const {owner} = pollenDisplaySelection(tabs);
+          pollenDepthSelections.set(owner,variable);
+          if (age === null) pollenAgeSelections.delete(owner);
+          else pollenAgeSelections.set(owner,age);
+          inspection.status = 'resolved';
+        }
+      }
       function pollenDisplaySelection(tabs) {
         const signal = focusState?.sourceSignal;
         const owner = signal || tabs;
@@ -5616,6 +5698,19 @@ __URL_STATE_CONTROLLER__
         return {owner,signal,focused,key,requireExplicitAnchor};
       }
       function renderPollenObservationDiagram(tabs) {
+        const inspection = focusState?.sourceInspection;
+        if (inspection && !['resolved','resolving'].includes(inspection.status)) {
+          const messages = {
+            pending:'Checking shared source choices…',
+            malformed:'The shared source choices are malformed or ambiguous.',
+            epoch_unavailable:'The shared record source could not be verified.',
+            stale_epoch:'The shared choices belong to a different source edition.',
+            variable_unavailable:'The shared source observation group is unavailable.',
+            age_unavailable:'The shared age assignment group is unavailable for this variable.',
+          };
+          return `<p role="status">${messages[inspection.status]}</p>`
+            + (inspection.status === 'pending' ? '' : '<button type="button" data-clear-source-inspection>Choose a new source view</button>');
+        }
         const diagrams = sourceDiagrams();
         if (!diagrams) return sourceDiagramUnavailable();
         const selected = pollenDisplaySelection(tabs);
@@ -5686,8 +5781,10 @@ __URL_STATE_CONTROLLER__
           : sourceOverview + (activeFocusTab === 'chronology' ? sourceContext : '') + sourceDiagram + relationDetails + renderDetailValue(tabs[activeFocusTab], activeFocusTab) + sampleObservations + (activeFocusTab === 'chronology' ? '' : sourceContext);
         focusDetail.dataset.detailStatus = !fieldwork && tabs[activeFocusTab] && tabs[activeFocusTab].status === 'unavailable' ? 'unavailable' : 'available';
         focusExportButton.hidden = fieldwork;
-        focusExportButton.disabled = !sourcePollenExportAvailable(focusState);
-        focusCopyLinkButton.disabled = focusState?.kind !== 'point' && focusState?.edgeShareable !== true;
+        focusExportButton.disabled = !sourcePollenExportAvailable(focusState)
+          || sourceInspectionPending(focusState);
+        focusCopyLinkButton.disabled = sourceInspectionPending(focusState)
+          || (focusState?.kind !== 'point' && focusState?.edgeShareable !== true);
         focusExportStatus.textContent = fieldwork ? ''
           : focusExportButton.disabled
           ? 'Pollen record export unavailable: complete sample, chronology and source observation tables are required.'
@@ -5725,6 +5822,16 @@ __URL_STATE_CONTROLLER__
             if (edgeFocusLoadState.request === request && edgeFocusLoadState.generation === generation && (samePoint || sameEdge)) renderFocusDetail();
           });
         });
+        focusDetail.querySelectorAll('[data-clear-source-inspection]').forEach(button => {
+          button.addEventListener('click', () => {
+            const owner = focusState.sourceSignal || tabs;
+            pollenDepthSelections.delete(owner);
+            pollenAgeSelections.delete(owner);
+            delete focusState.sourceInspection;
+            renderFocusDetail();
+            (focusDetail.querySelector('[data-pollen-depth-group]') || focusDetail).focus({preventScroll:true});
+          });
+        });
         focusDetail.querySelectorAll('[data-pollen-depth-group]').forEach((select) => {
           select.addEventListener('change', () => {
             const {owner} = pollenDisplaySelection(tabs);
@@ -5734,6 +5841,7 @@ __URL_STATE_CONTROLLER__
             } else {
               pollenDepthSelections.delete(owner);
             }
+            pollenInspection(tabs, pollenDepthSelections.get(owner));
             renderFocusDetail();
             focusDetail.querySelectorAll('[data-pollen-depth-group]')[0]?.focus({ preventScroll: true });
           });
@@ -5750,6 +5858,7 @@ __URL_STATE_CONTROLLER__
             } else {
               pollenAgeSelections.delete(selected.owner);
             }
+            pollenInspection(tabs, nativeKey, pollenAgeSelections.get(selected.owner) ?? null);
             renderFocusDetail();
             focusDetail.querySelectorAll('[data-pollen-age-group]')[0]?.focus({ preventScroll: true });
           });
@@ -5817,7 +5926,7 @@ __URL_STATE_CONTROLLER__
         focusPreviousButton.disabled = !canStep;
         focusNextButton.disabled = !canStep;
       }
-      async function focusPointAtVisibleIndex(index, matchedIdentifiers = []) {
+      async function focusPointAtVisibleIndex(index, matchedIdentifiers = [], sourceInspection = null) {
         const entry = visiblePointEntries[index];
         if (!entry) return;
         const coordinates = featureCoordinatePair(entry.feature);
@@ -5850,6 +5959,7 @@ __URL_STATE_CONTROLLER__
           latitude: coordinates.latitude,
           longitude: coordinates.longitude,
           sourceSignal: entry.feature,
+          ...(sourceInspection ? {sourceInspection} : {}),
           detailTabs: entry.layer.key === 'fieldwork-documentation' ? {} : unavailableDetailTabs('detail_record_loading'),
         };
         setFocusState(nextFocus);
@@ -5872,7 +5982,11 @@ __URL_STATE_CONTROLLER__
         await toolsReady;
         if (focusState?.kind === 'point' && edgeFocusLoadState.request === request
           && focusState.layerKey === nextFocus.layerKey && focusState.featureKey === nextFocus.featureKey
-          && focusState.recordId === nextFocus.recordId && visiblePointEntryForFocus(focusState)) renderFocusDetail();
+          && focusState.recordId === nextFocus.recordId && visiblePointEntryForFocus(focusState)) {
+          const focus = focusState;
+          if (sourceInspection) await restorePollenInspection(focus, detailTabs, sourceDiagrams(), sourceInspection);
+          if (focusState === focus && visiblePointEntryForFocus(focus)) renderFocusDetail();
+        }
       }
       async function restorePointFocus(request, generation) {
         if (generation !== staticAtlasLoadGeneration || pendingPointFocus !== request || !atlasURLState.canPublish()) return;
@@ -5883,7 +5997,7 @@ __URL_STATE_CONTROLLER__
           topbarStatePill.setAttribute('role', 'status');
           return;
         }
-        const loading = focusPointAtVisibleIndex(visiblePointEntries.indexOf(entry));
+        const loading = focusPointAtVisibleIndex(visiblePointEntries.indexOf(entry), [], request.sourceInspection);
         activeFocusTab = request.tab;
         renderFocusDetail();
         await loading;
@@ -8714,6 +8828,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
           const selectedFocus = focusState;
           const tools = await loadEvidenceTools();
           if (focusCard.hidden || focusState !== selectedFocus) throw Error('The selected record changed while export tools were loading. Select it again to download.');
+          if (sourceInspectionPending(focusState)) throw Error('Source choices are still being verified. Try the download again.');
           syncHashState();
           const selection = {
             atlas_build_id: STATIC_ATLAS_BOOTSTRAP.build_id || null,
@@ -8727,6 +8842,12 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
             evidence_display: evidenceDisplayMetadata(activeEvidenceDisplay),
             map_window_bp: TIME_HAS_DATA ? [timeStartBp, timeWindowEndBp()] : null,
             selected_detail_section: activeFocusTab,
+            ...(focusState.sourceInspection ? {source_inspection: {
+              status:focusState.sourceInspection.status,
+              source_epoch_sha256:focusState.sourceInspection.selection?.[0] ?? null,
+              variable_group_key:focusState.sourceInspection.selection?.[1] ?? null,
+              age_assignment_group_key:focusState.sourceInspection.selection?.[2] ?? null,
+            }} : {}),
             basemap: currentBasemap,
           };
           const exportRecord = tools.sourceExport({tableAvailable:sourcePollenTableAvailable,exportAvailable:sourcePollenExportAvailable,decodeRow:decodeDetailTableRow});

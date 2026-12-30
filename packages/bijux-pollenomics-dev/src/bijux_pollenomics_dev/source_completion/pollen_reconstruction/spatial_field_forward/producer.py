@@ -37,7 +37,7 @@ from ..swedish_static_basin.sources import (
     read_bound,
     selected_age,
 )
-from . import geometry, inputs, prediction, scoring, sources
+from . import closed_distance, geometry, inputs, prediction, scoring, sources
 
 
 def source_revision(repository: Path, *, checked_forward: bool = False) -> str:
@@ -192,9 +192,7 @@ def publish(
     prediction_path.write_text(json.dumps(packet, indent=2, allow_nan=False) + "\n")
     observations = list(prepared["cells"].values())
     scored = (
-        scoring.score_frozen(
-            prediction_path, observations, expected_forward_profile=profile
-        )
+        closed_distance.score_checked_freeze(prediction_path, observations, profile)
         if profile is not None
         else scoring.score_frozen(prediction_path, observations)
     )

@@ -1,10 +1,13 @@
 """Regression controls for represented spatial prediction score enclosures."""
 
+from decimal import Decimal, localcontext
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
+    closed_distance,
     scoring,
     sources,
 )
@@ -217,3 +220,62 @@ def test_widened_zero_containing_comparison_cannot_claim_separation() -> None:
         lower, upper = detail["numerical_difference_range"]
         assert lower <= 0 <= upper
         assert detail["resolution"] == "numerically_unresolved"
+
+
+@pytest.mark.parametrize(
+    ("predicted", "observed"),
+    [
+        ([1.0, 0.0], [0.0, 1.0]),
+        ([1.0, 2.0**-55], [0.0, 1.0]),
+        ([0.9, 0.1], [0.9, 0.1]),
+        ([2.0**-1074, 1.0], [0.0, 1.0]),
+    ],
+)
+def test_closed_distance_profiles_preserve_residuals_and_enclose_reference(
+    predicted: list[float], observed: list[float]
+) -> None:
+    bounds = [[value, value] for value in predicted]
+    receipt = closed_distance.score(predicted, observed, bounds)
+    assert receipt["distance_profile"] == closed_distance.PROFILE
+    assert (
+        Fraction(receipt["prediction_raw_mass_residual"])
+        == sum(map(Fraction, predicted)) - 1
+    )
+    assert (
+        Fraction(receipt["observation_raw_mass_residual"])
+        == sum(map(Fraction, observed)) - 1
+    )
+    with localcontext() as context:
+        context.prec = 1100
+        p = list(map(Decimal.from_float, predicted))
+        q = list(map(Decimal.from_float, observed))
+        left = [value / sum(p) for value in p]
+        right = [value / sum(q) for value in q]
+        reference = {
+            "total_variation": sum(abs(a - b) for a, b in zip(left, right, strict=True))
+            / 2,
+            "hellinger_distance": (
+                sum(
+                    (
+                        (a.sqrt() - b.sqrt()) ** 2
+                        for a, b in zip(left, right, strict=True)
+                    ),
+                    Decimal(0),
+                )
+                / 2
+            ).sqrt(),
+        }
+    for key, value in reference.items():
+        lo, hi = receipt["numerical_ranges"][key]
+        assert 0 <= lo <= receipt[key] <= hi <= 1
+        assert Decimal.from_float(lo) <= value <= Decimal.from_float(hi)
+        assert receipt[key] == pytest.approx(float(value), rel=2e-15, abs=0)
+
+
+def test_closed_distance_refuses_overmass_beyond_binary64_conversion() -> None:
+    declared = [0.5, 0.5000000008]
+    residual = sum(map(Fraction, declared)) - 1
+    with pytest.raises(ValueError, match=f"exact signed residual {residual}"):
+        closed_distance.score(
+            declared, [0.0, 1.0], [[value, value] for value in declared]
+        )

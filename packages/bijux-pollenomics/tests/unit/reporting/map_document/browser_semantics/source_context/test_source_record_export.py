@@ -48,7 +48,8 @@ def test_download_waits_for_actual_lazy_factory_or_reports_load_failure(
         + ";const loadResult="
         + json.dumps(load_result)
         + """;
-const focusState={kind:'point',recordId:'neotoma:site:20',detailTabs:tabs};
+const focusState={kind:'point',recordId:'neotoma:site:20',detailTabs:tabs,
+ sourceInspection:{status:'resolved',selection:['a'.repeat(64),'native-variable','source-age']}};
 const focusCard={hidden:false},focusExportStatus={textContent:''};
 let callback,resolveLoad,rejectLoad,loadCalls=0,clicks=0;
 const blobs=[],focusExportButton={addEventListener(name,handler){callback=handler}};
@@ -76,6 +77,7 @@ function loadEvidenceTools(){loadCalls++;return new Promise((resolve,reject)=>{r
  await completion;
  const payload=blobs.length?JSON.parse(await blobs[0].text()):null;
  console.log(JSON.stringify({before,clicks,status:focusExportStatus.textContent,
+   inspection:payload?.selection.source_inspection??null,
    models:payload?.source_chronology_models.record_count??null,
    controls:payload?.source_chronology_controls.record_count??null}));
 })();
@@ -91,11 +93,18 @@ function loadEvidenceTools(){loadCalls++;return new Promise((resolve,reject)=>{r
                 if load_result == "refused"
                 else "The selected record changed while export tools were loading. Select it again to download."
             ),
+            "inspection": None,
             "models": None,
             "controls": None,
         }
     else:
         assert observed["clicks"] == 1
+        assert observed["inspection"] == {
+            "status": "resolved",
+            "source_epoch_sha256": "a" * 64,
+            "variable_group_key": "native-variable",
+            "age_assignment_group_key": "source-age",
+        }
         assert observed["models"] == 2
         assert observed["controls"] == 2
         assert "Download requested" in observed["status"]

@@ -5,10 +5,12 @@ from __future__ import annotations
 from copy import deepcopy
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field_forward import (
+    closed_distance,
     scoring,
 )
 
@@ -28,8 +30,16 @@ def test_producer_scores_only_exact_frozen_and_observed_axes(
         path = tmp_path / "published/prediction-freeze.json"
     packet = json.loads(path.read_bytes())
     profile = packet.get("forward_profile") if checked else None
-    kwargs = {"expected_forward_profile": profile} if checked else {}
-    baseline = scoring.score_frozen(path, result["observations"], **kwargs)
+
+    def run(observations: list[dict[str, Any]]) -> dict[str, Any]:
+        if checked:
+            assert isinstance(profile, dict)
+            return closed_distance.score_checked_freeze(path, observations, profile)
+        return scoring.score_frozen(path, observations)
+
+    baseline = run(result["observations"])
+    if checked:
+        assert result["distance_profile"] == closed_distance.PROFILE
     assert baseline["scores"] == result["scores"]
     assert len(baseline["scores"]) == 54
 
@@ -47,7 +57,7 @@ def test_producer_scores_only_exact_frozen_and_observed_axes(
             damaged["axis"] = damaged_axis
         path.write_text(json.dumps(damaged))
         with pytest.raises(ValueError, match="taxon axis"):
-            scoring.score_frozen(path, result["observations"], **kwargs)
+            run(result["observations"])
     path.write_text(json.dumps(packet))
 
     all_reversed = deepcopy(result["observations"])
@@ -55,7 +65,7 @@ def test_producer_scores_only_exact_frozen_and_observed_axes(
         observation["projected_axis"].reverse()
         observation["projected_counts"].reverse()
     with pytest.raises(ValueError, match="taxon axis"):
-        scoring.score_frozen(path, all_reversed, **kwargs)
+        run(all_reversed)
 
     for damage in (
         "reverse_labels_and_counts",
@@ -81,4 +91,4 @@ def test_producer_scores_only_exact_frozen_and_observed_axes(
         else:
             row["projected_counts"].pop()
         with pytest.raises(ValueError, match="taxon axis"):
-            scoring.score_frozen(path, observations, **kwargs)
+            run(observations)

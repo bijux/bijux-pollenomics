@@ -8,6 +8,7 @@ from typing import Any
 from .....adna.domain.locality import mapping_sample_chronologies
 from .....collection.contracts.cardinality import resolve_declared_count
 from .....collection.contracts.occurrence_chronology import ContextOccurrenceSupport
+from .....collection.sources.sead.catalog.discovery import DISCOVERY_LAYER_KEY
 from ....context.time import feature_time_payload
 from ....map_document.temporal_admission import feature_temporal_admission
 from ....source_chronology.charcoal import is_native_charcoal_context
@@ -19,6 +20,7 @@ def extract_context_points(
 ) -> tuple[Any, ...]:
     records = []
     for layer in point_layers:
+        layer_key = str(layer.get("key", ""))
         if is_animal_chronology_context(layer) or is_native_charcoal_context(layer):
             continue
         if str(layer.get("group", "")).strip() == "primary-evidence":
@@ -82,7 +84,22 @@ def extract_context_points(
                 if isinstance(source_id, (str, int)) and not isinstance(source_id, bool)
                 else ""
             )
-            if (
+            if layer_key in {DISCOVERY_LAYER_KEY, "sead-temporal-evidence"}:
+                # Map focus uses the parent site to retrieve its drawer. The
+                # dated contextual row owns its own ranking and chronology.
+                if not isinstance(native_record_id, str):
+                    raise ValueError("SEAD chronology context lacks a native row ID")
+                site_id, separator, row_id = native_record_id.partition(":")
+                if (
+                    not separator
+                    or not site_id.isascii()
+                    or not site_id.isdecimal()
+                    or not row_id.strip()
+                    or record_id not in ("", native_record_id, f"sead:site:{site_id}")
+                ):
+                    raise ValueError("SEAD chronology row differs from its mapped site")
+                record_id = native_record_id
+            elif (
                 (
                     not record_id
                     or raw_point.get("schema_version")
@@ -98,7 +115,7 @@ def extract_context_points(
             records.append(
                 surface.ContextPointRecord(
                     source=str(layer.get("source_name", "")),
-                    layer_key=str(layer.get("key", "")),
+                    layer_key=layer_key,
                     layer_label=str(layer.get("label", "")),
                     category=str(raw_point.get("subtitle", "")),
                     country=str(raw_point.get("country", "")),

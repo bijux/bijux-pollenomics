@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2504](https://github.com/bijux/bijux-pollenomics/pull/2504) — Preserve atlas evidence ownership and qualified scientific scores
+
+- [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Bound checked spatial composition distances on a closed two-taxon axis. Record signed raw mass residuals and refuse closure errors larger than binary64 conversion can explain. The historical score replay retains its arithmetic.
+- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Preserve the distinction between a SEAD source observation row and the parent site used to open its detail drawer.
+- [#1492](https://github.com/bijux/bijux-pollenomics/issues/1492) Verify that reviewed context passes the publication gate and that an unsupported affirmative claim fails the reference-grade check at its source line. Separate chronology precision findings remain.
+- [#1508](https://github.com/bijux/bijux-pollenomics/issues/1508) Carry the native variable and source-age choices through a shared record link and complete record export. Stale or unresolved choices are shown without substituting a view.
+- [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Describe mapped locality counts and direct sample-only support separately. Verify the JSON and Markdown decisions for all eight dated-support combinations.
+- [#1530](https://github.com/bijux/bijux-pollenomics/issues/1530) Derive direct fieldwork date labels from each admitted source interval. Retain unsupported point means as absent when the export is reopened.
+- [#1534](https://github.com/bijux/bijux-pollenomics/issues/1534) Count repeated copies of a SEAD chronology row once while preserving different source rows linked to the same site.
 
 ### [#2503](https://github.com/bijux/bijux-pollenomics/pull/2503) — Preserve report evidence and verify scientific publication boundaries
 
