@@ -24,8 +24,8 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m \
 ```
 
 The comparison returns a nonzero status for changed files, missing expected
-files or newly present files. Use it on the repository revision that supplied
-the retained report when checking historical identity. To examine current
+files or newly present files. For the retained report, use the repository tree at
+[`c95af0e83`](https://github.com/bijux/bijux-pollenomics/tree/c95af0e837d32a746dab1c71ed73a770511c73be). To examine current
 drift, run it against the current checkout and retain the differences. A
 present file with different bytes is reported as changed, including a
 same-length replacement.

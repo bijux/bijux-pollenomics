@@ -47,8 +47,8 @@ def validated_locality_values(
         raise ValueError("Locality coordinates must be a finite pair")
     return (
         tuple(cast(list[str], sample_ids)),
-        cast(int, sample_count),
-        cast(bool, inclusion),
+        sample_count,
+        inclusion,
         latitude,
         longitude,
     )
