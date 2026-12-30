@@ -19,17 +19,22 @@ important enough to curate while still lacking the evidence needed to place a
 sample on a map. Its absence from a map means *not yet admissible at that
 resolution*, not *no evidence exists*.
 
-## Collection Snapshot
+## Current atlas and retained intake review
 
-The current recovery review records:
+The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped
+in 167 locality features and 1,147 explicitly excluded.
 
-| Measure | Current value | Interpretation |
+The [animal entity account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md) reconciles this membership. The counts describe source identifiers.
+
+The historical recovery review of the 1,468-ID epoch records:
+
+| Measure | Retained value | Interpretation |
 | --- | ---: | --- |
 | tracked archive projects | 40 | declared project inventory, not sample count |
 | recovered raw sample-master rows | 1,475 | extracted project rows before final identity admission |
 | final sample-foundation rows | 1,468 | governed final sample population across 10 species and 22 contributing projects |
 | projects with exact expected counts | 4 | projects for which exact recovery completeness can be measured |
-| projects with implausibly low recovery | 0 | no current project is assigned this specific recovery status |
+| projects with implausibly low recovery | 0 | no project in that review was assigned this specific recovery status |
 | projects ready for publication review | 10 | projects that reached this lifecycle checkpoint |
 | blocked projects | 24 | tracked projects held before that checkpoint |
 
@@ -82,13 +87,10 @@ recovered raw project sample-master rows. The foundation classifies admitted
 sample evidence; the sample master also preserves rows that do not enter the
 final identity population.
 
-Our [animal entity account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md)
-checks that every final foundation ID has exactly one map decision: 322 IDs
-occur in 165 point features and 1,146 are retained in the existing map
-exclusion rows. Eight Nordic-labeled features contain 12 of the mapped IDs.
-The exclusion reasons concern map placement and do not reject the underlying
-source records. Mapped IDs do not acquire qualified country or ecological
-authority from this arithmetic.
+In the retained 1,468-ID epoch, 322 IDs occurred in 165 locality features
+and 1,146 were excluded from the map. Eight Nordic-labeled features contained
+12 of the mapped IDs. The historical partition is retained with the intake
+evidence. Map membership does not establish country or ecological authority.
 
 ```mermaid
 flowchart LR
@@ -108,22 +110,22 @@ from a published point.
 
 ### Intake And Point Populations Are Not The Same
 
-The current point-evidence surface separates two scientific scope postures
+The retained 165-feature point surface separates two scientific scope postures
 while requiring admitted sample backing for every feature:
 
 | Population | Count | Intake basis | Permitted description |
 | --- | ---: | --- | --- |
 | domesticated-core locality features | 117 | admitted samples with locality, coordinate, chronology, and scope support | domesticated-animal publication points |
 | wild or progenitor context locality features | 48 | admitted samples with the same evidence chain and an explicit context role | wild/progenitor-context publication points |
-| distinct samples represented | 322 | final admitted sample identities aggregated into the 165 locality features | sample denominator for the published layer |
+| distinct samples represented | 322 | final admitted sample identities aggregated into the 165 locality features | sample denominator for that retained layer |
 
 Wadi Halfa is not part of this point surface. Its stable project and place
-evidence remain in readiness accounting, but the current publication decision
+evidence remain in readiness accounting, and the retained publication decision
 is `no_admitted_sample_backed_locality_candidate`.
 
 This distinction preserves useful paper-backed context without assigning it
 to one of the recovered project samples. A query that requires samples
-uses the published sample population. The current map does not accept
+uses the published sample population. The retained point surface did not accept
 project-only context; it preserves that evidence as a not-materialized row.
 
 ## From Project To Publishable Sample

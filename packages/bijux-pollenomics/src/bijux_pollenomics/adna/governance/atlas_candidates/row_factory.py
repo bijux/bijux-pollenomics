@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from typing import cast
-
 from ....core.text import slugify
 from .chronology import _atlas_public_locality_chronology
+from .locality_values import validated_locality_values
 from .models import AnimalAtlasEvidenceRow
 from .sample_chronologies import _resolve_sample_chronologies
 from .sample_support import (
@@ -36,6 +35,11 @@ def _build_evidence_row(
     longitude: float,
     sample_rows: tuple[dict[str, object], ...],
 ) -> AnimalAtlasEvidenceRow:
+    sample_ids, sample_count, inclusion, source_latitude, source_longitude = (
+        validated_locality_values(locality)
+    )
+    if (latitude, longitude) != (source_latitude, source_longitude):
+        raise ValueError("Atlas coordinates must match the locality source")
     feature_token = slugify(site_record_id)
     evidence_token = slugify(
         f"{species_slug}:{primary_project_accession}:{site_record_id}"
@@ -48,7 +52,6 @@ def _build_evidence_row(
         taxon_alignment_statuses,
     ) = _source_native_taxonomy_for(sample_rows)
     supports = _resolve_sample_chronologies(locality, sample_rows)
-    sample_ids_raw = cast(list[str], locality["sample_ids"])
     return AnimalAtlasEvidenceRow(
         feature_id=f"animal-atlas-feature:{feature_token}",
         evidence_row_id=f"animal-atlas-row:{evidence_token}",
@@ -85,13 +88,13 @@ def _build_evidence_row(
         primary_project_accession=primary_project_accession,
         sample_record_ids=_sample_record_ids_for(sample_rows),
         sample_chronologies=supports,
-        sample_ids=tuple(sample_ids_raw),
+        sample_ids=sample_ids,
         sample_group_ids=_sample_group_ids_for(sample_rows),
         source_native_taxon_labels=source_native_taxon_labels,
         source_native_tax_ids=source_native_tax_ids,
         source_native_scientific_names=source_native_scientific_names,
         taxon_alignment_statuses=taxon_alignment_statuses,
-        sample_count=int(cast(str, locality.get("sample_count", 0) or 0)),
+        sample_count=sample_count,
         sample_namespace=str(locality.get("sample_namespace", "")),
         inclusion_statuses=_inclusion_statuses_for(sample_rows),
         inclusion_notes=_inclusion_notes_for(sample_rows),
@@ -110,7 +113,7 @@ def _build_evidence_row(
         source_locator=str(site_evidence.get("source_locator", "")),
         source_support_status=str(site_evidence.get("source_support_status", "")),
         exact_source_text=str(site_evidence.get("exact_source_text", "")),
-        nordic_inclusion=bool(locality.get("nordic_inclusion", False)),
+        nordic_inclusion=inclusion,
         nordic_inclusion_reason=str(locality.get("nordic_inclusion_reason", "")),
         interpretation_note=str(locality.get("interpretation_note", "")),
     )

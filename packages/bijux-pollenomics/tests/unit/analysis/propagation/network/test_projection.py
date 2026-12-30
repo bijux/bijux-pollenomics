@@ -224,3 +224,103 @@ def test_projection_rejects_stale_manifest_or_arrow_forgery() -> None:
 def test_selection_rejects_unknown_identity(selection: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         PropagationSelection(**selection)  # type: ignore[arg-type]
+
+
+def test_projection_checks_ordered_country_status_cells() -> None:
+    current = network()
+    scenario = current.scenario_results[0]
+    original = dict(scenario.reconciliation.ordered_country_pair_counts)
+    revised = {
+        **original,
+        "NO-SE": original["SE-NO"],
+        "SE-NO": original["NO-SE"],
+    }
+    forged = replace(
+        scenario,
+        reconciliation=replace(
+            scenario.reconciliation, ordered_country_pair_counts=tuple(revised.items())
+        ),
+    )
+    with pytest.raises(ValueError, match="ledger does not reconcile"):
+        project_propagation_network(replace(current, scenario_results=(forged,)))
+
+
+def test_projection_checks_eligible_roster_against_input_events() -> None:
+    current = network()
+    scenario = current.scenario_results[0]
+    original = scenario.reconciliation
+    revised = replace(
+        original,
+        input_event_count=original.input_event_count + 1,
+        eligible_event_count=original.eligible_event_count + 1,
+        evidence_domain_event_counts=tuple(
+            (domain, count + (domain == "pollen_context"))
+            for domain, count in original.evidence_domain_event_counts
+        ),
+    )
+    forged = replace(scenario, reconciliation=revised)
+    with pytest.raises(ValueError, match="ledger does not reconcile"):
+        project_propagation_network(replace(current, scenario_results=(forged,)))
+
+
+def test_projection_rejects_a_second_id_for_the_same_directed_pair() -> None:
+    current = network()
+    scenario = current.scenario_results[0]
+    duplicate = replace(scenario.evaluated_pairs[0], edge_id="different-edge-id")
+    forged = replace(scenario, evaluated_pairs=(*scenario.evaluated_pairs, duplicate))
+    with pytest.raises(ValueError, match="one decision per directed event pair"):
+        project_propagation_network(replace(current, scenario_results=(forged,)))
+
+
+def test_projection_checks_excluded_decisions_before_filtering() -> None:
+    older, younger, _ = source_events()
+    colocated = replace(younger, latitude=older.latitude, longitude=older.longitude)
+    current = generate_propagation_network((older, colocated))
+    scenario = current.scenario_results[0]
+    excluded = next(
+        row for row in scenario.evaluated_pairs if not row.directional_arrow_allowed
+    )
+    assert excluded.distance_km_unrounded == 0
+    forged = replace(
+        scenario,
+        evaluated_pairs=tuple(
+            replace(
+                row,
+                candidate_status="excluded_spatial",
+                reason_code="spatial_threshold_exceeded",
+            )
+            if row == excluded
+            else row
+            for row in scenario.evaluated_pairs
+        ),
+    )
+    with pytest.raises(ValueError, match="governed decision"):
+        project_propagation_network(
+            replace(current, scenario_results=(forged,)),
+            selection=PropagationSelection(signals=()),
+        )
+
+
+def test_projection_accepts_empty_governed_network() -> None:
+    products = project_propagation_network(generate_propagation_network(()))
+    assert products["directed_candidates.geojson"]["features"] == []
+
+
+def test_projection_rejects_a_plausible_but_wrong_endpoint_distance() -> None:
+    current = network()
+    scenario = current.scenario_results[0]
+    row = next(row for row in scenario.evaluated_pairs if row.directional_arrow_allowed)
+    assert row.distance_km_unrounded > 0
+    forged = replace(
+        scenario,
+        evaluated_pairs=tuple(
+            replace(candidate, distance_km_unrounded=0, distance_km_display=0)
+            if candidate == row
+            else candidate
+            for candidate in scenario.evaluated_pairs
+        ),
+    )
+    with pytest.raises(
+        ValueError, match="distance conflicts with governed coordinates"
+    ):
+        project_propagation_network(replace(current, scenario_results=(forged,)))

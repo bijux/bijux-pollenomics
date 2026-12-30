@@ -21,6 +21,9 @@ from bijux_pollenomics.analysis.propagation.network import (
 from bijux_pollenomics.analysis.propagation.projection import (
     project_propagation_network,
 )
+from bijux_pollenomics.analysis.propagation.projection.service import (
+    _validate_scenario_ledger,
+)
 
 from .codec import _refuse
 from .inputs import _validate_records
@@ -82,6 +85,29 @@ def _build_payloads(
         candidate_schema,
         record_kind="propagation candidate",
     )
+    if (
+        primary_network.events != sensitivity_network.events
+        or primary_network.excluded_non_pollen_events
+        != sensitivity_network.excluded_non_pollen_events
+    ):
+        _refuse("invalid_output_reconciliation", "sensitivity event roster differs")
+    if tuple(
+        result.scenario for result in sensitivity_network.scenario_results
+    ) != tuple(
+        sorted(PROPAGATION_SENSITIVITY_SCENARIOS, key=lambda row: row.scenario_id)
+    ):
+        _refuse(
+            "invalid_sensitivity_reconciliation",
+            "the materialized sensitivity set must contain all 16 declared scenarios",
+        )
+    for result in sensitivity_network.scenario_results:
+        try:
+            _validate_scenario_ledger(sensitivity_network, result)
+        except ValueError as error:
+            _refuse(
+                "invalid_output_reconciliation",
+                f"{result.scenario.scenario_id}: {error}",
+            )
     sensitivity_summaries = tuple(
         _sensitivity_scenario_summary(
             result,
@@ -93,11 +119,6 @@ def _build_payloads(
         for result in sensitivity_network.scenario_results
     )
     feature_stability = _feature_stability_across_scenarios(sensitivity_network)
-    if len(sensitivity_summaries) != len(PROPAGATION_SENSITIVITY_SCENARIOS):
-        _refuse(
-            "invalid_sensitivity_reconciliation",
-            "the materialized sensitivity set must contain all 16 declared scenarios",
-        )
     release_refused = accepted_classification_mapping_count == 0
     release_reason_codes = (
         ("no_accepted_classification_mappings",)
@@ -211,7 +232,11 @@ def _build_payloads(
         },
     }
 
-    for name, projection in project_propagation_network(primary_network).items():
+    try:
+        projections = project_propagation_network(primary_network)
+    except ValueError as error:
+        _refuse("invalid_output_reconciliation", str(error))
+    for name, projection in projections.items():
         payloads[name] = {**projection, "build_id": build_id}
     return payloads
 
@@ -388,81 +413,3 @@ def _feature_stability_across_scenarios(
             }
         )
     return tuple(rows)
-
-
-def _validate_scenario_reconciliation(
-    result: PropagationScenarioResult,
-    *,
-    events: Sequence[PhenomenonEvent],
-) -> None:
-    reconciliation = result.reconciliation
-    observed_status_counts = Counter(
-        row.candidate_status for row in result.evaluated_pairs
-    )
-    declared_status_counts = dict(reconciliation.status_counts)
-    domain_counts = dict(reconciliation.evidence_domain_event_counts)
-    if (
-        set(domain_counts) != set(EVIDENCE_DOMAINS)
-        or sum(domain_counts.values()) != reconciliation.input_event_count
-        or domain_counts["pollen_context"] != reconciliation.eligible_event_count
-        or reconciliation.input_event_count
-        != reconciliation.eligible_event_count
-        + reconciliation.excluded_non_pollen_event_count
-        or sum(declared_status_counts.values()) != len(result.evaluated_pairs)
-        or reconciliation.evaluated_pair_count != len(result.evaluated_pairs)
-        or reconciliation.refused_pair_count != len(result.refusals)
-        or any(
-            observed_status_counts[status] != count
-            for status, count in declared_status_counts.items()
-        )
-    ):
-        _refuse(
-            "invalid_output_reconciliation",
-            f"scenario counts do not reconcile: {result.scenario.scenario_id}",
-        )
-    country_counts = dict(reconciliation.ordered_country_pair_counts)
-    expected_country_pairs = {
-        f"{source}-{target}" for source in COUNTRY_CODES for target in COUNTRY_CODES
-    }
-    if set(country_counts) != expected_country_pairs:
-        _refuse(
-            "invalid_output_reconciliation",
-            f"ordered country pairs are incomplete: {result.scenario.scenario_id}",
-        )
-    country_total = sum(
-        sum(dict(statuses).values()) for statuses in country_counts.values()
-    )
-    if country_total != len(result.evaluated_pairs) + len(result.refusals):
-        _refuse(
-            "invalid_output_reconciliation",
-            f"country-pair counts do not reconcile: {result.scenario.scenario_id}",
-        )
-    partitions = _denominator_partitions(events, result)
-    required_partitions = {
-        "country_code",
-        "ordered_country_pair",
-        "source_family",
-        "evidence_domain",
-        "resolution",
-        "feature_key",
-        "candidate_status",
-        "scenario_id",
-        "threshold_profile_id",
-    }
-    if set(partitions) != required_partitions:
-        _refuse(
-            "invalid_output_reconciliation",
-            f"denominator partitions are incomplete: {result.scenario.scenario_id}",
-        )
-    for name, partition in partitions.items():
-        counts = partition["counts"]
-        if not isinstance(counts, dict):
-            _refuse(
-                "invalid_output_reconciliation",
-                f"denominator partition counts are invalid: {name}",
-            )
-        if sum(counts.values()) != partition["total_count"]:
-            _refuse(
-                "invalid_output_reconciliation",
-                f"denominator partition does not reconcile: {name}",
-            )

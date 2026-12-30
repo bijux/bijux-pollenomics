@@ -262,6 +262,42 @@ def test_null_chronology_text_does_not_become_the_literal_string_none() -> None:
     assert not _atlas_chronology_supports_publication(parsed)
 
 
+def test_refused_chronology_remains_refused_after_public_projection() -> None:
+    parsed = _parse_chronology(
+        {
+            "original_text": "10–20 BP",
+            "time_start_bp": 10,
+            "time_end_bp": 20,
+            "dating_basis": "radiocarbon",
+            "evidence_class": "direct_radiocarbon_date",
+            "precision_posture": "sample_precise_interval",
+            "refusal_reason_code": "source_refused",
+        }
+    )
+    assert (
+        parsed.as_temporal_semantics(source_family="animal_adna")[
+            "comparability_posture"
+        ]
+        == "refused"
+    )
+    projected = _atlas_public_chronology(parsed)
+    assert projected.refusal_reason_code == "source_refused"
+    assert (
+        projected.as_temporal_semantics(source_family="animal_adna")[
+            "comparability_posture"
+        ]
+        == "refused"
+    )
+    assert projected.time_start_bp is None
+    assert projected.time_end_bp is None
+
+
+@pytest.mark.parametrize("value", [True, 10.5, "10"])
+def test_chronology_parser_rejects_noninteger_bp(value: object) -> None:
+    with pytest.raises(TypeError, match="integer BP"):
+        _parse_chronology({"time_start_bp": value})
+
+
 def test_display_hull_preserves_source_metadata_without_specimen_admission() -> None:
     source = AdnaChronology(
         "literal source hull",

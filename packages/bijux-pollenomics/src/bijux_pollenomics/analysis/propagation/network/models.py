@@ -180,6 +180,8 @@ class PhenomenonEvent:
         ):
             _invalid("derived events require a governed sample-level sequence")
         event_id = self.event_id.strip()
+        if "\0" in event_id:
+            _invalid("event_id must not contain NUL")
         if not event_id:
             event_id = _stable_id(
                 "event",

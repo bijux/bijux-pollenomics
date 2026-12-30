@@ -12,6 +12,8 @@ def _stable_id(prefix: str, *values: str) -> str:
 def _stable_digest(*values: str) -> str:
     digest = hashlib.sha256()
     for value in values:
+        if "\0" in value:
+            raise ValueError("propagation identity components must not contain NUL")
         digest.update(value.encode("utf-8"))
         digest.update(b"\0")
     return digest.hexdigest()
