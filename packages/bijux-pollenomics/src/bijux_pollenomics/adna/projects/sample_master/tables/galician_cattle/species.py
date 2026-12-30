@@ -101,6 +101,39 @@ def _verified_paper_review(repository: Path) -> tuple[dict[str, Any], str]:
     return review, digest
 
 
+def _retained_v1_sample_payload(payload: dict[str, object]) -> dict[str, object]:
+    """Serialize the historical cattle sample schema without losing method evidence."""
+    samples = payload.get("samples")
+    if payload.get(
+        "schema_version"
+    ) != "adna-sample-record-export.v1" or not isinstance(samples, list):
+        raise ValueError("Galician retained sample export schema differs")
+    retained = []
+    for record in samples:
+        if not isinstance(record, dict) or not isinstance(
+            (chronology := record.get("chronology")), dict
+        ):
+            raise ValueError("Galician retained sample chronology is missing")
+        if (
+            "source_date_method" in chronology
+            and chronology["source_date_method"] != ""
+        ):
+            raise ValueError(
+                "Galician retained sample schema cannot represent the source date method"
+            )
+        retained.append(
+            {
+                **record,
+                "chronology": {
+                    key: value
+                    for key, value in chronology.items()
+                    if key != "source_date_method"
+                },
+            }
+        )
+    return {**payload, "samples": retained}
+
+
 def build_galician_sample_species_review(
     repository: Path,
 ) -> tuple[dict[str, Any], list[dict[str, object]]]:
@@ -254,7 +287,9 @@ def build_galician_sample_species_review(
         )
     normalized_outputs = {
         "sample_records.json": json.dumps(
-            _sample_records_payload(normalized_bundle), indent=2, ensure_ascii=False
+            _retained_v1_sample_payload(_sample_records_payload(normalized_bundle)),
+            indent=2,
+            ensure_ascii=False,
         ).encode(),
         "sample_records.csv": _render_sample_records_csv(normalized_bundle).encode(),
     }

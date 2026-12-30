@@ -14,6 +14,8 @@ from typing import Any, cast
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+from .hyde_decimal import area_difference, parse_area
+
 SCENARIOS = ("base", "lower", "upper")
 COUNTRIES = {
     "DK": ("Denmark", "208"),
@@ -241,13 +243,7 @@ def _table(data: bytes, codes: dict[str, str]) -> dict[tuple[str, int], Decimal]
         if country is None:
             continue
         for year, column in year_columns.items():
-            try:
-                area = Decimal(cells[column])
-            except InvalidOperation as exc:
-                raise ValueError("Non-numeric HYDE cropland total") from exc
-            if not area.is_finite() or area < 0:
-                raise ValueError("Invalid HYDE cropland total")
-            found[(country, year)] = area
+            found[(country, year)] = parse_area(cells[column])
     if len(found) != len(COUNTRIES) * len(YEARS):
         raise ValueError("Missing HYDE Nordic country/year total")
     return found
@@ -291,7 +287,7 @@ def publish(
                         "cropland_km2": str(value),
                         "difference_from_base_km2": "0"
                         if scenario == "base"
-                        else str(value - base),
+                        else str(area_difference(value, base)),
                     }
                 )
     support_report: dict[str, object] | None = None

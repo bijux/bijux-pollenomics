@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import csv
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 import hashlib
 from io import BytesIO, StringIO
 import json
@@ -22,6 +22,7 @@ from .hyde_country_cropland import (
     _country_codes,
     _table,
 )
+from .hyde_decimal import ExactAreaSum, area_difference, parse_area
 
 ZIP_PATH = "original/gbc2025_7apr_{scenario}/zip/{year}AD_lu.zip"
 ISO_MEMBER = "general_files/iso_cr.asc"
@@ -83,7 +84,7 @@ def _iso_positions(
 def _crop_totals(
     archive: bytes, positions: list[dict[str, list[int]]], member: str
 ) -> tuple[dict[str, Decimal], dict[str, int], dict[str, int]]:
-    totals = {country: Decimal(0) for country in COUNTRIES}
+    totals = {country: ExactAreaSum() for country in COUNTRIES}
     valid = dict.fromkeys(COUNTRIES, 0)
     zeros = dict.fromkeys(COUNTRIES, 0)
     _require_unique_member(archive, member)
@@ -95,22 +96,13 @@ def _crop_totals(
                 raise ValueError("HYDE cropland grid row width changed")
             for country, columns in selected.items():
                 for column in columns:
-                    try:
-                        value = Decimal(tokens[column].decode("ascii"))
-                    except InvalidOperation as exc:
-                        raise ValueError(
-                            "HYDE cropland grid value is not numeric"
-                        ) from exc
-                    if not value.is_finite() or value < 0:
-                        raise ValueError(
-                            "Missing or negative HYDE cropland inside selected ISO country"
-                        )
-                    totals[country] += value
+                    value = parse_area(tokens[column].decode("ascii"))
+                    totals[country].add(value)
                     valid[country] += 1
                     zeros[country] += value == 0
         if stream.read():
             raise ValueError("HYDE cropland grid has trailing data")
-    return totals, valid, zeros
+    return {country: total.value() for country, total in totals.items()}, valid, zeros
 
 
 def publish(source_root: Path, output: Path) -> dict[str, object]:
@@ -135,8 +127,8 @@ def publish(source_root: Path, output: Path) -> dict[str, object]:
             totals, valid, zeros = _crop_totals(archive, positions, member)
             for country in COUNTRIES:
                 expected = source_totals[(country, year)]
-                difference = totals[country] - expected
-                if valid[country] != cells[country] or abs(difference) > Decimal(
+                difference = area_difference(totals[country], expected)
+                if valid[country] != cells[country] or difference.copy_abs() > Decimal(
                     "0.000001"
                 ):
                     raise ValueError(

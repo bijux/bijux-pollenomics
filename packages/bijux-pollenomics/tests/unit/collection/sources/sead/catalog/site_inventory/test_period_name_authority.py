@@ -186,5 +186,6 @@ def test_period_name_survives_legacy_partial_period_comparison() -> None:
         row["value"] for row in rows if row["label"] == "Normalized period labels"
     )
     assert labels == "quaternary, medieval"
-    assert site["refreshed"]["interval_bp"] == [2700000.0, 2700000.0]
+    assert site["refreshed"]["declared_interval_bp"] == [2700000, 2700000]
+    assert site["refreshed"]["interval_bp"] is None
     assert site["reconciled"]["admission"] == "contextual"

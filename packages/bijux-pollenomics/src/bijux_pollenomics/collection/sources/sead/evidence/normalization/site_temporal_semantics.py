@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from ......core.bp_time import build_bp_interval_label, mean_bp_year_from_interval
-from ......core.temporal_semantics import (
-    build_temporal_semantics,
+from ......core.bp_time import (
+    build_bp_interval_label,
+    mean_bp_year_from_interval,
     normalize_bp_interval,
 )
+from ......core.temporal_semantics import build_temporal_semantics
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import _normalized_period_labels
@@ -150,4 +151,10 @@ def temporal_row_uncertainty_notes(row: Mapping[str, object]) -> list[str]:
             values.append(qualifier)
     if row.get("low_is_uncertain") or row.get("high_is_uncertain"):
         values.append("Upstream range bound marked uncertain")
+    parent = row.get("dating_parent")
+    if isinstance(parent, Mapping):
+        if parent.get("is_uncertain") is True:
+            values.append("Upstream parent analysis value marked uncertain")
+        elif parent.get("is_uncertain") is None:
+            values.append("Parent analysis-value uncertainty unspecified")
     return values

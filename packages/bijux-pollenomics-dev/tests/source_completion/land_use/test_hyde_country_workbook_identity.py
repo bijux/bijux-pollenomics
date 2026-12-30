@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+from decimal import Decimal, localcontext
 from io import BytesIO
 from pathlib import Path
 import warnings
@@ -10,8 +12,17 @@ from zipfile import ZipFile
 import pytest
 
 from bijux_pollenomics_dev.source_completion.hyde_country_cropland import (
+    TABLE,
     _country_codes,
     publish,
+)
+from bijux_pollenomics_dev.source_completion.hyde_country_grid_conservation import (
+    HEADER,
+    _crop_totals,
+)
+from bijux_pollenomics_dev.source_completion.hyde_decimal import (
+    ExactAreaSum,
+    parse_area,
 )
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -428,3 +439,68 @@ def test_public_publisher_refuses_chart_relationship_to_country_part(
     with pytest.raises(ValueError, match="multiple sheet owners"):
         publish(source, output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize("precision", [2, 6, 28])
+def test_country_publisher_preserves_signed_near_cancellation(
+    tmp_path: Path, precision: int
+) -> None:
+    source = _source_root(tmp_path / "source", _outer(_workbook()))
+    for scenario, value in (
+        ("base", "12345.12345678901234567890"),
+        ("lower", "12345.12345678901234567889"),
+        ("upper", "12345.12345678901234567891"),
+    ):
+        table = source / TABLE.format(scenario=scenario)
+        header, *country_rows = table.read_text().splitlines()
+        table.write_text(
+            "\n".join(
+                [header, *(row.replace(" 1", f" {value}") for row in country_rows)]
+            )
+            + "\n"
+        )
+    with localcontext(prec=precision):
+        result = publish(source, tmp_path / "product")
+    assert result["rows"] == 84
+    with (tmp_path / "product/country-years.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert {
+        row["difference_from_base_km2"] for row in rows if row["scenario"] == "lower"
+    } == {"-1E-20"}
+    assert {
+        row["difference_from_base_km2"] for row in rows if row["scenario"] == "upper"
+    } == {"1E-20"}
+
+
+def test_grid_accumulation_preserves_small_areas_and_native_zero_count() -> None:
+    tokens = ["1", "1e-28", "0.000"] + ["-9999"] * 4317
+    body = "\n".join(" ".join(pair) for pair in HEADER)
+    archive = _zip([("crop.asc", (body + "\n" + " ".join(tokens) + "\n").encode())])
+    with localcontext(prec=2):
+        totals, rows, zeros = _crop_totals(archive, [{"DK": [0, 1, 2]}], "crop.asc")
+    assert totals["DK"] == Decimal("1.0000000000000000000000000001")
+    assert rows["DK"] == 3 and zeros["DK"] == 1
+    assert rows["SE"] == 0 and zeros["SE"] == 0
+
+
+def test_bounded_decimal_accumulator_handles_large_finite_population() -> None:
+    total = ExactAreaSum()
+    with localcontext(prec=2):
+        large = parse_area("1e120")
+        small = parse_area("1e-180")
+        for _ in range(50_000):
+            total.add(large)
+            total.add(small)
+        assert total.value() == Decimal("5" + "0" * 299 + "5" + "0" * 4 + "e-180")
+
+
+@pytest.mark.parametrize(
+    "token", ["NaN", "sNaN", "Infinity", "-0.01", "1e-1025", "1" * 257]
+)
+def test_grid_refuses_invalid_or_excessive_selected_values(token: str) -> None:
+    body = "\n".join(" ".join(pair) for pair in HEADER)
+    archive = _zip(
+        [("crop.asc", (body + "\n" + " ".join([token] + ["0"] * 4319) + "\n").encode())]
+    )
+    with pytest.raises(ValueError, match="HYDE"):
+        _crop_totals(archive, [{"DK": [0]}], "crop.asc")

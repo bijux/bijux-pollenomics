@@ -251,4 +251,14 @@ def temporal_row_label(kind: str, row: Mapping[str, object]) -> str:
         return f"Radiometric age {lab_number}".strip()
     if kind == "dendrochronology":
         return clean_optional_text(row.get("age_type")) or "Dendrochronology"
+    parent = row.get("dating_parent")
+    if isinstance(parent, Mapping):
+        role = (
+            clean_optional_text(parent.get("value_class_name"))
+            or "Unclassified dating value"
+        )
+        identity = parent.get("value_class_id")
+        literal = clean_optional_text(parent.get("analysis_value"))
+        label = f"{role} (SEAD class {identity})" if identity is not None else role
+        return f"{label} · {literal}" if literal else label
     return clean_optional_text(row.get("age_type")) or "Dating range"

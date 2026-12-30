@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Mapping
 import hashlib
 import json
 import math
@@ -190,12 +191,12 @@ MAINTAINED_ROLE_PATHS = {
         "1975c162759ef73c9fc7dfbd570d457ff6a925578d49c9e13450c3a790b7bed8",
     ),
     "maintained_editorial": (
-        222,
-        "ba3dc785ca4303de1576c4d3c23b795d0fa2c6a932d4052f9769e7f44ec37be1",
+        236,
+        "830c2901aa72e2d810c291ba04efc4077ba9d6b135b78d83025b872f1f8b0202",
     ),
     "maintained_configuration": (
-        25,
-        "aa7b9be2fd461ced64a37ed26a71976d09b1261104a1dbd54f7baf5523e638de",
+        31,
+        "0771b95047d40b3076a56b7318803420c8f6b32f25b349d3b278414a679ab3e7",
     ),
 }
 SOURCE_FORMATS = {
@@ -243,6 +244,30 @@ def _head_blob(repository: Path, path: str) -> bytes:
     return result.stdout
 
 
+def _require_reviewed_membership(
+    role_paths: Mapping[str, list[str]], role_counts: Mapping[str, int]
+) -> None:
+    """Compare ownership to the independently reviewed path identities."""
+    changed_roles: list[str] = []
+    for role, (expected_count, expected_digest) in MAINTAINED_ROLE_PATHS.items():
+        paths = sorted(role_paths[role])
+        actual_digest = canonical_json_sha256(paths)
+        ownership_count = role_counts.get(role)
+        if (
+            len(paths) != expected_count
+            or actual_digest != expected_digest
+            or ownership_count != expected_count
+        ):
+            changed_roles.append(
+                f"reviewed {role} path set changed "
+                f"(expected_count={expected_count}, actual_count={len(paths)}, "
+                f"ownership_count={ownership_count}, expected_digest={expected_digest}, "
+                f"actual_digest={actual_digest})"
+            )
+    if changed_roles:
+        raise ReportRebuildError("; ".join(changed_roles))
+
+
 def validated_maintained_report_sources(
     repository: Path,
     tracked: tuple[InventoryEntry, ...],
@@ -284,24 +309,7 @@ def validated_maintained_report_sources(
         role_paths[role].extend(paths)
         role_owners[role][owner["owner_id"]] = paths
 
-    changed_roles: list[str] = []
-    for role, (expected_count, expected_digest) in MAINTAINED_ROLE_PATHS.items():
-        paths = sorted(role_paths[role])
-        actual_digest = canonical_json_sha256(paths)
-        ownership_count = ownership.role_counts.get(role)
-        if (
-            len(paths) != expected_count
-            or actual_digest != expected_digest
-            or ownership_count != expected_count
-        ):
-            changed_roles.append(
-                f"reviewed {role} path set changed "
-                f"(expected_count={expected_count}, actual_count={len(paths)}, "
-                f"ownership_count={ownership_count}, expected_digest={expected_digest}, "
-                f"actual_digest={actual_digest})"
-            )
-    if changed_roles:
-        raise ReportRebuildError("; ".join(changed_roles))
+    _require_reviewed_membership(role_paths, ownership.role_counts)
     for role in MAINTAINED_ROLE_PATHS:
         paths = role_paths[role]
         if any(Path(path).suffix not in SOURCE_FORMATS[role] for path in paths):

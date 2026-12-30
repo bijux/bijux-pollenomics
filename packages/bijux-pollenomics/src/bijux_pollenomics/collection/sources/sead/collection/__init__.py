@@ -106,7 +106,9 @@ def fetch_sead_site_inventory(
     )
     _validate_sead_rows("tbl_sites", rows)
     rows.sort(key=lambda row: _required_positive_int(row, "site_id", "tbl_sites"))
-    inventory_summary = populate_sead_site_inventory_fields(rows)
+    inventory_summary = populate_sead_site_inventory_fields(
+        rows, include_dating_parent_context=True
+    )
     return SeadSiteFetchResult(rows=rows, inventory_summary=inventory_summary)
 
 
@@ -170,12 +172,16 @@ def merge_sead_intervals(intervals: list[tuple[int, int]]) -> tuple[int, int] | 
 
 def populate_sead_site_inventory_fields(
     rows: list[dict[str, object]],
+    *,
+    include_dating_parent_context: bool = False,
 ) -> dict[str, int | str]:
     """Attach linked sample, dataset, and reference counts to SEAD site rows."""
     _validate_sead_rows("tbl_sites", rows)
     strict_fetch = _StrictSeadPageFetcher(fetch_json)
     summary = populate_sead_site_inventory_fields_from_api(
-        rows, fetch_json_fn=strict_fetch
+        rows,
+        fetch_json_fn=strict_fetch,
+        include_dating_parent_context=include_dating_parent_context,
     )
     _validate_sead_rows("tbl_sites", rows)
     return summary

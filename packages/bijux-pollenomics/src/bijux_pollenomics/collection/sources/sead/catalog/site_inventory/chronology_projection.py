@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
     optional_sead_identifier,
@@ -20,6 +20,7 @@ from .chronology_records import (
     _dendro_date_interval,
     _geochronology_interval,
 )
+from .dating_parents import dating_parent_evidence, dating_parent_interval_refusal
 from .source_data.lookups import SeadLookupIndex, lookup_optional_reference
 from .source_data.relations import SeadRelationIndex
 from .source_data.source_tables import SeadInventorySourceRows
@@ -51,6 +52,7 @@ class SeadChronologyProjection:
     analysis_entity_age_rows_by_site: dict[int, list[Row]]
     geochronology_rows_by_site: dict[int, list[Row]]
     dendro_date_rows_by_site: dict[int, list[Row]]
+    held_dating_parent_rows_by_site: dict[int, list[Row]] = field(default_factory=dict)
 
 
 def project_site_chronology(
@@ -216,6 +218,29 @@ def project_site_chronology(
                     ),
                 )
             )
+    classes = {
+        required_sead_identifier(row.get("value_class_id")): row
+        for row in source.dating_value_classes
+    }
+    parents = {
+        required_sead_identifier(row.get("analysis_value_id")): row
+        for row in source.analysis_values
+        if {"value_class_id", "analysis_value", "is_uncertain"} <= row.keys()
+    }
+    held_dating_parent_rows_by_site: dict[int, list[Row]] = {}
+    for unpaired_parent in source.unpaired_dating_values:
+        entity_id = required_sead_identifier(unpaired_parent.get("analysis_entity_id"))
+        held_site_id = relations.site_by_analysis_entity.get(entity_id)
+        if held_site_id is not None:
+            parent_context = dating_parent_evidence(
+                unpaired_parent, classes.get(15, {})
+            )
+            held_dating_parent_rows_by_site.setdefault(held_site_id, []).append(
+                {
+                    **parent_context,
+                    "disposition": "unsuccessful_suggestion_without_range",
+                }
+            )
     for dating_range in source.dating_ranges:
         analysis_value_id = required_sead_identifier(
             dating_range.get("analysis_value_id")
@@ -235,13 +260,19 @@ def project_site_chronology(
         )
         checked_range = dict(dating_range)
         checked_range["uncertainty_label"] = uncertainty.get("label", "")
+        parent = parents.get(analysis_value_id)
+        if site_id and parent is not None:
+            class_id = optional_sead_identifier(parent.get("value_class_id"))
+            checked_range["dating_parent"] = dating_parent_evidence(
+                parent, classes.get(class_id, {}) if class_id is not None else {}
+            )
         if uncertainty_id is not None:
             checked_range["uncertainty_reference_status"] = (
                 "source_reference_resolved"
                 if uncertainty_id in lookups.uncertainty_by_id
                 else "source_reference_not_found"
             )
-        reason = (
+        reason = dating_parent_interval_refusal(checked_range) or (
             sead_dating_uncertainty_reason(checked_range) if source_limits else None
         )
         interval = sead_dating_interval(
@@ -281,6 +312,8 @@ def project_site_chronology(
                     dataset_id_by_analysis_entity_id=relations.dataset_by_analysis_entity,
                 ),
             )
+            if "dating_parent" in checked_range:
+                projected["dating_parent"] = checked_range["dating_parent"]
             if source_limits and uncertainty_id is not None:
                 projected["uncertainty_reference_status"] = checked_range[
                     "uncertainty_reference_status"
@@ -321,6 +354,7 @@ def project_site_chronology(
         analysis_entity_age_rows_by_site=analysis_entity_age_rows_by_site,
         geochronology_rows_by_site=geochronology_rows_by_site,
         dendro_date_rows_by_site=dendro_date_rows_by_site,
+        held_dating_parent_rows_by_site=held_dating_parent_rows_by_site,
     )
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
     optional_sead_identifier,
@@ -36,10 +36,16 @@ class SeadInventorySourceRows:
     sample_group_references: list[Row]
     relative_age_references: list[Row]
     bibliography_rows: list[Row]
+    dating_value_classes: list[Row] = field(default_factory=list)
+    unpaired_dating_values: list[Row] = field(default_factory=list)
 
 
 def load_inventory_source_rows(
-    site_ids: list[int], *, reader: SeadTableReader
+    site_ids: list[int],
+    *,
+    reader: SeadTableReader,
+    include_dating_parent_context: bool = False,
+    include_unpaired_dating_parents: bool = False,
 ) -> SeadInventorySourceRows:
     """Retrieve the linked rows required by the declared site identity set."""
     sample_groups = reader.rows_by_ids(
@@ -159,10 +165,13 @@ def load_inventory_source_rows(
         if (analysis_value_id := optional_sead_identifier(row.get("analysis_value_id")))
         is not None
     }
+    analysis_value_fields = "analysis_value_id,analysis_entity_id"
+    if include_dating_parent_context:
+        analysis_value_fields += ",value_class_id,analysis_value,is_uncertain"
     analysis_values = (
         reader.rows_by_ids(
             "tbl_analysis_values",
-            select="analysis_value_id,analysis_entity_id",
+            select=analysis_value_fields,
             filter_field="analysis_value_id",
             ids=dating_analysis_value_ids,
             order_by=("analysis_entity_id", "analysis_value_id"),
@@ -186,6 +195,40 @@ def load_inventory_source_rows(
         if required_sead_identifier(row.get("analysis_value_id"))
         in analysis_entity_id_by_analysis_value_id
     ]
+    unpaired_dating_values = []
+    if include_unpaired_dating_parents and analysis_entity_id_set:
+        unpaired_dating_values = [
+            row
+            for row in reader.rows_by_ids(
+                "tbl_analysis_values",
+                select=analysis_value_fields,
+                filter_field="value_class_id",
+                ids=(15,),
+                order_by=("analysis_value_id",),
+            )
+            if optional_sead_identifier(row.get("value_class_id")) == 15
+            and required_sead_identifier(row.get("analysis_value_id"))
+            not in dating_analysis_value_ids
+            and optional_sead_identifier(row.get("analysis_entity_id"))
+            in analysis_entity_id_set
+        ]
+    dating_class_ids = {
+        identifier
+        for row in (*analysis_values, *unpaired_dating_values)
+        if (identifier := optional_sead_identifier(row.get("value_class_id")))
+        is not None
+    }
+    dating_value_classes = (
+        reader.rows_by_ids(
+            "tbl_value_classes",
+            select="value_class_id,name,description",
+            filter_field="value_class_id",
+            ids=dating_class_ids,
+            order_by=("value_class_id",),
+        )
+        if include_dating_parent_context and dating_class_ids
+        else []
+    )
     age_type_ids = [
         required_sead_identifier(row["age_type_id"])
         for row in (*dating_ranges, *dendro_dates)
@@ -361,6 +404,8 @@ def load_inventory_source_rows(
         geochronology_rows=geochronology_rows,
         dendro_dates=dendro_dates,
         analysis_values=analysis_values,
+        dating_value_classes=dating_value_classes,
+        unpaired_dating_values=unpaired_dating_values,
         dating_ranges=dating_ranges,
         age_types=age_types,
         relative_dates=relative_dates,

@@ -7,9 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from bijux_pollenomics_dev.ci.report_rebuild.contracts import canonical_json_sha256
+from bijux_pollenomics_dev.ci.report_rebuild.contracts import (
+    ReportRebuildError,
+    canonical_json_sha256,
+)
 from bijux_pollenomics_dev.ci.report_rebuild.maintained_sources import (
     MAINTAINED_ROLE_PATHS,
+    _require_reviewed_membership,
 )
 
 REPOSITORY = Path(__file__).resolve().parents[6]
@@ -61,3 +65,28 @@ def test_matched_physical_forward_protocol_has_one_configuration_owner() -> None
     assert matching[0]["paths"] == [path]
     assert matching[0]["producer_paths"] == []
     assert matching[0]["producer_inputs"] == []
+
+
+@pytest.mark.parametrize("change", ["same_count_replacement", "different_role"])
+def test_reviewed_admission_refuses_unreviewed_path_and_role_changes(
+    change: str,
+) -> None:
+    owners = json.loads((REPOSITORY / "configs/ci/report-ownership.json").read_bytes())[
+        "owners"
+    ]
+    paths = {
+        role: sorted(
+            path for owner in owners if owner["role"] == role for path in owner["paths"]
+        )
+        for role in MAINTAINED_ROLE_PATHS
+    }
+    original_counts = {role: len(rows) for role, rows in paths.items()}
+    _require_reviewed_membership(paths, original_counts)
+    if change == "same_count_replacement":
+        paths["maintained_configuration"][-1] = "docs/report/unreviewed/protocol.json"
+    else:
+        paths["maintained_configuration"].append(paths["maintained_editorial"].pop())
+    with pytest.raises(ReportRebuildError, match="reviewed .* path set changed"):
+        _require_reviewed_membership(
+            paths, {role: len(rows) for role, rows in paths.items()}
+        )

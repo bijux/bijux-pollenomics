@@ -262,3 +262,127 @@ def test_unknown_source_uncertainty_label_is_not_inferred(
     claim = next(x for x in _claims(result) if x["claim_type"] == "dating_range")
     assert claim["chronology_eligibility"] == "refused"
     assert "dating_uncertainty_label_unrecognized" in claim["reason_codes"]
+
+
+def test_parent_date_roles_survive_projection_refresh_and_claim_admission() -> None:
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.refresh import (
+        refresh_sead_repository_rows,
+    )
+    from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.service import (
+        build_sead_site_rows_from_acquisition_tables,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        group_site_temporal_rows,
+    )
+
+    tables = _tables()
+    original = build_sead_site_rows_from_acquisition_tables(tables)
+    tables["tbl_age_types"][0]["age_type"] = "AD"
+    tables["tbl_value_classes"] = [
+        {
+            "value_class_id": 17,
+            "name": "Outermost tree-ring date",
+            "description": "Observed ring",
+        },
+        {
+            "value_class_id": 14,
+            "name": "Estimated felling year",
+            "description": "Inferred felling",
+        },
+        {
+            "value_class_id": 15,
+            "name": "Possible estimated felling year",
+            "description": "Unsuccessful suggestion",
+        },
+    ]
+    entity = tables["tbl_analysis_values"][0]["analysis_entity_id"]
+    ranges = tables["tbl_analysis_dating_ranges"][0]
+    examples = (
+        (928, 963, 15, "V 1776/77", None, 1776, None),
+        (68126, 964, 14, "1508 ?", True, 1508, 1508),
+        (68127, 965, 17, "1508", False, 1508, 1508),
+        (68128, 966, 17, "V 1699/00", None, 1699, None),
+        (68129, 967, 17, "1699–1700", None, 1699, 1700),
+        (68130, 968, 17, "1699", False, 1699, None),
+        (68131, 969, 17, "V 1699/00", None, 1699, 1699),
+    )
+    tables["tbl_analysis_values"] = [
+        {
+            "analysis_value_id": parent,
+            "analysis_entity_id": entity,
+            "value_class_id": role,
+            "analysis_value": literal,
+            "is_uncertain": uncertain,
+        }
+        for parent, _, role, literal, uncertain, _, _ in examples
+    ] + [
+        {
+            "analysis_value_id": 70001,
+            "analysis_entity_id": entity,
+            "value_class_id": 15,
+            "analysis_value": "1745 eller 1748",
+            "is_uncertain": None,
+        }
+    ]
+    tables["tbl_analysis_dating_ranges"] = [
+        dict(
+            ranges,
+            analysis_dating_range_id=child,
+            analysis_value_id=parent,
+            low_value=low,
+            high_value=high,
+            dating_uncertainty_id=None,
+        )
+        for parent, child, _, _, _, low, high in examples
+    ]
+    sites, _ = build_sead_site_rows_from_acquisition_tables(
+        tables, include_dating_parent_context=True
+    )
+    site = sites[0]
+    refresh_sead_repository_rows(sites)
+    rows = {row["analysis_dating_range_id"]: row for row in site["dating_range_rows"]}
+    for parent, child, role, literal, uncertain, _, _ in examples:
+        qualification = rows[child]["dating_parent"]
+        assert qualification["analysis_value_id"] == parent
+        assert qualification["value_class_id"] == role
+        assert qualification["analysis_value"] == literal
+        assert qualification["is_uncertain"] is uncertain
+
+    assert [row["analysis_value_id"] for row in site["held_dating_parent_rows"]] == [
+        70001
+    ]
+    assert (
+        rows[963]["time_start_bp"]
+        is rows[966]["time_start_bp"]
+        is rows[969]["time_start_bp"]
+        is None
+    )
+    assert rows[967]["time_start_bp"] == 250 and rows[967]["time_end_bp"] == 251
+    assert rows[968]["time_start_bp"] == rows[968]["time_end_bp"] == 251
+    groups = group_site_temporal_rows(site)
+    assert any(
+        "Estimated felling year" in group["label"]
+        and group["source_record_ids"] == (964,)
+        for group in groups
+    )
+    assert any(
+        "Outermost tree-ring date" in group["label"]
+        and group["source_record_ids"] == (965,)
+        for group in groups
+    )
+    claims = normalize_sead_chronology_claims(
+        sites,
+        provenance_record_id="parent-role-fixture",
+        build_id="parent-role-fixture",
+    )
+    rejected = next(claim for claim in claims if claim["source_record_id"] == "963")
+    assert (
+        rejected["chronology_eligibility"]
+        == rejected["propagation_eligibility"]
+        == "refused"
+    )
+    assert "unsuccessful_dendrochronology_suggestion" in rejected["reason_codes"]
+    assert "dating_parent" not in original[0][0]["dating_range_rows"][0]
