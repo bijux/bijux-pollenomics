@@ -1,7 +1,7 @@
 """Retain each acquisition outcome independently of capture publication."""
 
 from dataclasses import replace
-from http.client import HTTPMessage
+from http.client import HTTPMessage, IncompleteRead
 import json
 from pathlib import Path
 from urllib.error import HTTPError
@@ -166,6 +166,7 @@ def test_policy_refusal_retains_request_identity_without_publishing(
     (run,) = (adna_root(tmp_path) / "source-acquisition-receipts").iterdir()
     rows = _read_attempts(run)
     assert rows and all(row["outcome"] == "refused" for row in rows)
+    assert all(row["transport_policy"] == "caller_managed" for row in rows)
     assert all(row["diagnostic"] == "redirect_outside_declared_source" for row in rows)
     assert all(len(row["request_sha256"]) == 64 for row in rows)
     assert all(row["rights_review"] == "not_established_by_acquisition" for row in rows)
@@ -175,16 +176,38 @@ def test_policy_refusal_retains_request_identity_without_publishing(
     )
 
 
+def test_caller_managed_incomplete_read_refuses_publication(
+    tmp_path: Path, bounded_sources: None
+) -> None:
+    def incomplete(_url: str) -> tuple[bytes, str]:
+        raise IncompleteRead(b"partial", 16)
+
+    with pytest.raises(ValueError, match="refused capture"):
+        refresh_source_library(tmp_path, downloader=incomplete)
+
+    (run,) = (adna_root(tmp_path) / "source-acquisition-receipts").iterdir()
+    rows = _read_attempts(run)
+    assert rows and all(row["outcome"] == "refused" for row in rows)
+    assert all(row["diagnostic"] == "response_body_refused" for row in rows)
+    assert all(row["transport_policy"] == "caller_managed" for row in rows)
+    summary = json.loads((run / "summary.json").read_text())
+    assert summary["capture_publication_status"] == "refused"
+    assert summary["outcomes"]["attempted"] == 0
+    assert not list(adna_root(tmp_path).rglob("*.metadata.json"))
+
+
 def test_receipt_records_rights_claim_without_secret_url(tmp_path: Path) -> None:
     receipts = AcquisitionReceipts(tmp_path, "2026-01-01T00:00:00Z")
     path, row = receipts.start(
         tmp_path / "article.pdf",
         "https://source.test/file?signature=private-secret",
+        transport_policy="built_in",
         metadata={
             "license_name": "CC BY 4.0",
             "license_url": "https://example.test/terms",
         },
     )
+    assert row["transport_policy"] == "built_in"
     assert row["source_rights_claims"] == {
         "license_name": "CC BY 4.0",
         "license_url": "https://example.test/terms",

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, datetime
 import hashlib
+from http.client import IncompleteRead
 import json
 from pathlib import Path
 from urllib.error import HTTPError
@@ -53,10 +54,15 @@ def refresh_source_library(
     *,
     downloader: Callable[[str], tuple[bytes, str]] | None = None,
 ) -> SourceAcquisitionReport:
-    """Refresh source captures and return evidence of every attempted request."""
+    """Refresh source captures and record each attempted request.
+
+    A supplied downloader owns its transfer policy. The acquisition pipeline
+    still checks the returned bytes and records its outcome.
+    """
     _clear_source_library_caches()
     output_root = Path(output_root).absolute()
     transport = _download_url if downloader is None else downloader
+    transport_policy = "built_in" if downloader is None else "caller_managed"
     source_root = adna_source_library_root(output_root)
     source_root.mkdir(parents=True, exist_ok=True)
     refusal_paths: list[Path] = []
@@ -73,15 +79,24 @@ def refresh_source_library(
         artifact_kind: str,
         metadata: dict[str, object],
     ) -> bool:
-        path, row = receipts.start(logical_path, source_url, metadata=metadata)
+        path, row = receipts.start(
+            logical_path,
+            source_url,
+            metadata=metadata,
+            transport_policy=transport_policy,
+        )
         try:
             payload, content_type = transport(source_url)
-        except SourceTransportPolicyError as error:
+        except (IncompleteRead, SourceTransportPolicyError) as error:
             receipts.record(
                 path,
                 row,
                 "refused",
-                diagnostic=error.reason,
+                diagnostic=(
+                    error.reason
+                    if isinstance(error, SourceTransportPolicyError)
+                    else "response_body_refused"
+                ),
                 existing_capture_present=source_artifact_exists(logical_path),
             )
             refusal_paths.append(path)
