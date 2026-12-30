@@ -11,6 +11,7 @@ import pytest
 from bijux_pollenomics_dev.landscape_history.landclim.quality_bounds import (
     QualityBounds,
     bound_quality,
+    complete_nested_cover,
     summarize_quality,
 )
 
@@ -150,5 +151,50 @@ def test_source_window_consumer_contains_exact_all_cell_pair() -> None:
             )
             assert len(point) == 2
             assert contains(vertices(output["bounds"]), (point[0], point[1]))
+            completion = complete_nested_cover(
+                output["bounds"]["joint_support"], point[0], point[1]
+            )
+            assert (completion is None) == all(c.quality == "high" for c in eligible)
+            values = completion if completion is not None else (F(), F())
+            for index, key in enumerate(("AL", "OL")):
+                rebuilt = (
+                    sum(
+                        (
+                            F.from_float(cell_area_km2(c.latitude))
+                            * (
+                                F.from_float(c.estimates[key])
+                                if c.quality == "high"
+                                else values[index]
+                            )
+                            for c in eligible
+                        ),
+                        F(),
+                    )
+                    / area
+                )
+                assert rebuilt == point[index]
             tested += 1
     assert tested > 0
+
+
+def test_targets_attainable_by_a_common_low_quality_assignment() -> None:
+    support = bound_quality([(1.0, True, 40.0, 10.0), (3.0, False, 20.0, 5.0)])[
+        "joint_support"
+    ]
+    for target in (
+        (F(5, 2), F(10)),
+        (F(5, 2), F(85)),
+        (F(155, 2), F(85)),
+        (F(25, 4), F(25)),
+    ):
+        witness = complete_nested_cover(support, *target)
+        assert witness is not None
+        al, ol = witness
+        assert 0 <= al <= ol <= 100
+        assert (F(5, 2) + F(3, 4) * al, F(10) + F(3, 4) * ol) == target
+    with pytest.raises(ValueError, match="outside"):
+        complete_nested_cover(support, F(55), F(60))
+    known = bound_quality([(1.0, True, 40.0, 10.0)])["joint_support"]
+    assert complete_nested_cover(known, F(10), F(40)) is None
+    with pytest.raises(ValueError, match="outside"):
+        complete_nested_cover(known, F(10), F(41))
