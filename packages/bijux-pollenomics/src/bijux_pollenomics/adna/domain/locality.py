@@ -29,6 +29,7 @@ from ...core.temporal_semantics import (
 )
 from ..species.definitions import resolve_species_definition
 from .models.localities import AdnaSampleChronologySupport
+from .source_text import optional_source_text
 
 __all__ = [
     "build_locality_identity",
@@ -64,12 +65,12 @@ def _coordinate_identity(value: str) -> tuple[str, ...]:
         number = Decimal(value.strip())
     except (InvalidOperation, ValueError):
         return ("source-text", value)
-    if not number.is_finite():
+    sign, source_digits, exponent = number.as_tuple()
+    if not isinstance(exponent, int):
         return ("source-text", value)
-    sign, digits, exponent = number.as_tuple()
-    if not any(digits):
+    if not any(source_digits):
         return ("number", "+", "0", "0")
-    digits = list(digits)
+    digits = list(source_digits)
     while digits[-1] == 0:
         digits.pop()
         exponent += 1
@@ -392,7 +393,7 @@ def mapping_sample_intervals(
     result: list[tuple[AdnaSampleChronologySupport, BpInterval]] = []
     for support in supports:
         semantics = support.chronology.as_temporal_semantics(
-            source_family=str(locality.get("source_family", ""))
+            source_family=optional_source_text(locality.get("source_family")) or ""
         )
         if semantics["comparability_posture"] not in {
             "numeric_interval",

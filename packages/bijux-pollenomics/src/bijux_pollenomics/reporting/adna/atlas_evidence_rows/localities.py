@@ -14,6 +14,10 @@ from ....adna import (
     build_species_support_matrix,
 )
 from ....adna.domain.models.localities import AdnaSampleChronologySupport
+from ....adna.domain.source_text import (
+    required_source_text,
+    source_text_or_empty,
+)
 from ....adna.governance.atlas_candidates.chronology import (
     _atlas_public_locality_chronology,
 )
@@ -122,58 +126,67 @@ def _parse_locality_summary(payload: dict[str, object]) -> AdnaLocalitySummary:
     )
     return AdnaLocalitySummary(
         identity=AdnaLocalityIdentity(
-            namespace=str(identity.get("namespace", "")),
-            stable_token=str(identity.get("stable_token", "")),
-            locality_text=str(identity.get("locality_text", "")),
+            namespace=source_text_or_empty(identity.get("namespace")),
+            stable_token=required_source_text(
+                identity.get("stable_token"), "stable_token"
+            ),
+            locality_text=source_text_or_empty(identity.get("locality_text")),
             political_entity=_optional_str(identity.get("political_entity")),
             source_anchor_tokens=tuple(
-                str(item)
+                required_source_text(item, "source_anchor_token")
                 for item in cast(
                     Iterable[object], identity.get("source_anchor_tokens", [])
                 )
             ),
         ),
-        species_latin_name=str(payload.get("species_latin_name", "")),
-        species_common_name=str(payload.get("species_common_name", "")),
-        source_family=str(payload.get("source_family", "")),
+        species_latin_name=required_source_text(
+            payload.get("species_latin_name"), "species_latin_name"
+        ),
+        species_common_name=source_text_or_empty(payload.get("species_common_name")),
+        source_family=source_text_or_empty(payload.get("source_family")),
         source_releases=tuple(
-            str(item)
+            required_source_text(item, "source_releases")
             for item in cast(Iterable[object], payload.get("source_releases", []))
         ),
         record_modalities=tuple(
-            str(item)
+            required_source_text(item, "record_modalities")
             for item in cast(Iterable[object], payload.get("record_modalities", []))
         ),
         review_strengths=tuple(
-            str(item)
+            required_source_text(item, "review_strengths")
             for item in cast(Iterable[object], payload.get("review_strengths", []))
         ),
         provenance_qualities=tuple(
-            str(item)
+            required_source_text(item, "provenance_qualities")
             for item in cast(Iterable[object], payload.get("provenance_qualities", []))
         ),
         locality=_optional_str(payload.get("locality")),
         coordinates=AdnaCoordinate(
             latitude=latitude,
             longitude=longitude,
-            latitude_text=str(coordinates.get("latitude_text", "")),
-            longitude_text=str(coordinates.get("longitude_text", "")),
-            confidence=str(coordinates.get("confidence", "unknown")),
+            latitude_text=source_text_or_empty(coordinates.get("latitude_text")),
+            longitude_text=source_text_or_empty(coordinates.get("longitude_text")),
+            confidence=source_text_or_empty(coordinates.get("confidence")) or "unknown",
         ),
         sample_count=sample_count,
         sample_ids=tuple(sample_ids),
         datasets=tuple(
-            str(item) for item in cast(Iterable[object], payload.get("datasets", []))
+            required_source_text(item, "datasets")
+            for item in cast(Iterable[object], payload.get("datasets", []))
         ),
         chronology=_atlas_public_locality_chronology(chronology),
         sample_chronologies=supports,
-        sample_namespace=str(payload.get("sample_namespace", "")),
+        sample_namespace=source_text_or_empty(payload.get("sample_namespace")),
         project_accessions=tuple(
-            str(item)
+            required_source_text(item, "project_accessions")
             for item in cast(Iterable[object], payload.get("project_accessions", []))
         ),
-        original_location_text=str(payload.get("original_location_text", "")),
+        original_location_text=source_text_or_empty(
+            payload.get("original_location_text")
+        ),
         nordic_inclusion=inclusion,
-        nordic_inclusion_reason=str(payload.get("nordic_inclusion_reason", "")),
-        interpretation_note=str(payload.get("interpretation_note", "")),
+        nordic_inclusion_reason=source_text_or_empty(
+            payload.get("nordic_inclusion_reason")
+        ),
+        interpretation_note=source_text_or_empty(payload.get("interpretation_note")),
     )

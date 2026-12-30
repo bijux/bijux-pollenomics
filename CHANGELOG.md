@@ -2,6 +2,14 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2505](https://github.com/bijux/bijux-pollenomics/pull/2505) — Preserve source period claims and validate evidence admission
+
+- [#2293](https://github.com/bijux/bijux-pollenomics/issues/2293) Classify periods using whole tokens in the SEAD source name. Retain competing period claims and preserve all 10,950 classifications in the checked Nordic inventory.
+- [#2295](https://github.com/bijux/bijux-pollenomics/issues/2295) Bound streaming reads and verify redirect origins in the built-in downloader. Require HTTPS for its NVA file acquisition. Refuse oversized returned bodies before publication and record the transport policy, request identity and declared rights.
+- [#2333](https://github.com/bijux/bijux-pollenomics/issues/2333) Preserve absent source values and require a declared path and locator for backing counts. The checked Nordic atlas, sample inventory and accountability outputs are unchanged.
+- [#2339](https://github.com/bijux/bijux-pollenomics/issues/2339) Admit only finite, nonnegative JSON numbers as native command durations. All 22 retained durations qualify. Current source custody and a fresh native replay remain open.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Refuse missing sample identities in animal projections. Cross-project specimen equivalence still requires a source-owned witness.
+
 ### [#2504](https://github.com/bijux/bijux-pollenomics/pull/2504) — Preserve atlas evidence ownership and qualified scientific scores
 
 - [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Bound checked spatial composition distances on a closed two-taxon axis. Record signed raw mass residuals and refuse closure errors larger than binary64 conversion can explain. The historical score replay retains its arithmetic.

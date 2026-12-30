@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ....adna.domain.source_text import required_source_text, source_text_or_empty
 from ....adna.governance.atlas_candidates.point_inputs import read_point_file
 
 
@@ -32,25 +33,24 @@ def _load_review_lookup(species_root: Path) -> dict[str, dict[str, str]]:
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            accession = str(row.get("project_accession", "")).strip()
-            if accession:
-                lookup[accession] = {
-                    "support_class": str(row.get("support_class", "")),
-                    "reason": str(row.get("reason", "")),
-                    "paper_title": _optional_str(row.get("paper_title")) or "",
-                    "paper_doi": _optional_str(row.get("paper_doi")) or "",
-                    "nordic_relevance": str(row.get("nordic_relevance", "")),
-                    "nordic_relevance_reason": str(
-                        row.get("nordic_relevance_reason", "")
-                    ),
-                }
+            accession = required_source_text(
+                row.get("project_accession"), "project_accession"
+            )
+            lookup[accession] = {
+                "support_class": source_text_or_empty(row.get("support_class")),
+                "reason": source_text_or_empty(row.get("reason")),
+                "paper_title": _optional_str(row.get("paper_title")) or "",
+                "paper_doi": _optional_str(row.get("paper_doi")) or "",
+                "nordic_relevance": source_text_or_empty(row.get("nordic_relevance")),
+                "nordic_relevance_reason": source_text_or_empty(
+                    row.get("nordic_relevance_reason")
+                ),
+            }
     return lookup
 
 
 def _optional_str(value: object) -> str | None:
-    if value is None:
-        return None
-    text = str(value).strip()
+    text = source_text_or_empty(value).strip()
     return text or None
 
 

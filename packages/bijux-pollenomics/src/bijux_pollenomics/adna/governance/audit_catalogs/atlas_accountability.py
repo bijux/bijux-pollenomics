@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
+from ...domain.source_text import source_reference
 from .contracts import AtlasAccountability, AtlasAccountabilityRow, AtlasMemberRefusal
 from .repository import _load_all_sample_rows_by_id, _nested_string
 
@@ -59,12 +60,12 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
             ):
                 wrong_owners.append(sample_id)
                 continue
-            lineage = _qualified_reference(sample, "sample_lineage")
+            lineage = source_reference(sample, "sample_lineage")
             if lineage is not None:
                 sample_lineage_paths.add(lineage[0])
             else:
                 missing_lineage.append(sample_id)
-            chronology = _qualified_reference(sample, "chronology_provenance")
+            chronology = source_reference(sample, "chronology_provenance")
             owner_id = sample.get("master_id")
             if chronology is None or not isinstance(owner_id, str) or not owner_id:
                 missing_chronology.append(sample_id)
@@ -140,18 +141,3 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
         "member_refusals": refusals,
         "rows": rows,
     }
-
-
-def _qualified_reference(
-    sample: dict[str, object], prefix: str
-) -> tuple[str, str] | None:
-    path = sample.get(f"{prefix}_path")
-    locator = sample.get(f"{prefix}_locator")
-    if (
-        isinstance(path, str)
-        and path.strip()
-        and isinstance(locator, str)
-        and locator.strip()
-    ):
-        return path.strip(), locator.strip()
-    return None

@@ -30,6 +30,10 @@ _LAYOUT_CODE_INPUTS = frozenset(
         "packages/bijux-pollenomics-lra/src/bijux_pollenomics_lra/reconstruction/uncertainty/two_taxon_counting.py",
     ]
 )
+_DURATION_RECEIPT_SOURCE = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+    "lra_validation/native_reference/command_receipt.py"
+)
 _LAYOUT_STATIC_DATA = frozenset(
     [
         "configs/ci/report-capture-projections/lra-uncertainty-source-layout.json",
@@ -112,8 +116,9 @@ def _consumer_inputs(
         or not isinstance(code, list)
         or not isinstance(data, list)
         or any(not isinstance(name, str) for name in code + data)
-        or len(code) != 124
+        or len(code) != 125
         or not set(code) >= _LAYOUT_CODE_INPUTS
+        or _DURATION_RECEIPT_SOURCE not in code
         or len(set(code)) != len(code)
         or len(data) != 290
         or not set(data) >= _LAYOUT_STATIC_DATA
