@@ -409,3 +409,22 @@ def test_unrelated_chart_sheet_does_not_claim_country_worksheet() -> None:
         ("xl/chartsheets/sheet1.xml", f'<chartsheet xmlns="{_MAIN}"/>'.encode())
     )
     assert _country_codes(_outer(_zip(entries)))["DK"] == "208"
+
+
+def test_public_publisher_refuses_chart_relationship_to_country_part(
+    tmp_path: Path,
+) -> None:
+    workbook = _workbook(extra_sheets=[("chart", _sheet())])
+    workbook = _rewrite_member(
+        workbook,
+        "xl/_rels/workbook.xml.rels",
+        lambda raw: raw.replace(
+            f'Type="{_WORKSHEET}" Target="worksheets/sheet2.xml"'.encode(),
+            f'Type="{_REL}/chartsheet" Target="worksheets/sheet1.xml"'.encode(),
+        ),
+    )
+    source = _source_root(tmp_path / "source", _outer(workbook))
+    output = tmp_path / "output"
+    with pytest.raises(ValueError, match="multiple sheet owners"):
+        publish(source, output)
+    assert not output.exists()

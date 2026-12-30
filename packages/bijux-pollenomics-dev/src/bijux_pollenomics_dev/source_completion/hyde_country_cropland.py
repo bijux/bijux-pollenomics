@@ -127,10 +127,10 @@ def _country_workbook_parts(workbook: ZipFile) -> tuple[str, str]:
         other = by_id.get(other_id)
         if other is None:
             raise ValueError("HYDE workbook sheet relationship is missing")
-        if (
-            other.attrib.get("Type") == _WORKSHEET_TYPE
-            and _relationship_target(other, _WORKSHEET_TYPE) == worksheet
-        ):
+        relationship_type = other.attrib.get("Type", "")
+        if not relationship_type:
+            raise ValueError("HYDE workbook sheet relationship type is missing")
+        if _relationship_target(other, relationship_type) == worksheet:
             raise ValueError(
                 "HYDE workbook country worksheet has multiple sheet owners"
             )
