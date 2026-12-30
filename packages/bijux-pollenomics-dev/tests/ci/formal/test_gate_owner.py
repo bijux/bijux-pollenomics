@@ -1171,6 +1171,40 @@ def test_neotoma_download_window_is_required_and_routed(tmp_path: Path) -> None:
     gate.validate_checker_results(report, required)
 
 
+def test_published_proxy_export_is_a_required_source_consumer() -> None:
+    path = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py"
+    name = "test_published_proxy_export_replays_pinned_source"
+    owner = (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
+        name,
+    )
+    assert f"{path}::{name}" in gate.CONSUMER_ARGS
+    assert owner in gate.REQUIRED_CONSUMER_TESTS
+    assert all(owner not in checker.tests for checker in gate.CHECKERS)
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    functions = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
+    assert any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_assert_published_proxy_export"
+        for node in ast.walk(functions[name])
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module
+        == "bijux_pollenomics_dev.source_completion.swedish_vegetation_proxy_export"
+        for node in ast.walk(functions["_assert_published_proxy_export"])
+    )
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_assert_published_proxy_export"
+        for node in ast.walk(functions["test_checked_retained_proxy_join_and_quality_counts"])
+    )
+
+
 def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
     paths = _workflow_paths()
     for changed in (
@@ -1180,6 +1214,9 @@ def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
         "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py",
         "packages/bijux-pollenomics/tests/support/repository.py",
         "docs/public/nordic-atlas/southern-sweden-land-use/index.md",
+        "docs/public/nordic-atlas/southern-sweden-land-use/vegetation-proxy-values.csv",
+        "docs/public/nordic-atlas/southern-sweden-land-use/vegetation-proxy-values.metadata.json",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_vegetation_proxy_export.py",
         "docs/report/countries/sweden/sweden_land_use_synthesis_v66.json",
         "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
     ):

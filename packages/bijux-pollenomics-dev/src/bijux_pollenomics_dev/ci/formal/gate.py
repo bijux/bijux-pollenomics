@@ -2766,6 +2766,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py::test_checked_maintained_common_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
+    "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_published_proxy_export_replays_pinned_source",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_adjacent_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_binary64.py",
@@ -4681,6 +4682,10 @@ REQUIRED_CHECKER_TESTS = tuple(
     dict.fromkeys(test for item in CHECKERS for test in item.tests)
 )
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
+        "test_published_proxy_export_replays_pinned_source",
+    ),
     (
         "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
         "test_finite_checker_boundaries_and_unshared_middle",
