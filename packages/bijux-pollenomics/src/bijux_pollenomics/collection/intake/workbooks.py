@@ -23,9 +23,12 @@ RELATIONSHIP_ATTRIBUTE = (
 CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]+)(\d+)")
 _MAX_WORKBOOK_XML_BYTES = 64_000_000
 _MAX_WORKBOOK_MEMBERS = 10_000
-# SpreadsheetML worksheet limits; also bound the materialized row-major view.
+# SpreadsheetML address limits.
 _MAX_WORKBOOK_COLUMNS = 16_384
 _MAX_WORKBOOK_ROW_NUMBER = 1_048_576
+# This reader intentionally admits a smaller row-major representation. XML tree
+# allocation is separately bounded by the uncompressed XML member size.
+_MAX_WORKBOOK_MATERIALIZED_ROWS = 100_000
 _MAX_WORKBOOK_DECODED_SLOTS = 2_000_000
 
 
@@ -52,6 +55,16 @@ def read_workbook_xml(workbook: ZipFile, name: str) -> Element[str]:
         return cast("Element[str]", parse_hardened_xml(workbook.read(name)))
     except ParseError as error:
         raise ValueError(f"Workbook XML is malformed: {name}") from error
+
+
+def iter_workbook_rows(worksheet: Element[str]) -> Iterator[Element[str]]:
+    """Iterate the supported worksheet rows without materializing an index."""
+    for index, row in enumerate(
+        worksheet.iterfind("main:sheetData/main:row", SPREADSHEET_NS), 1
+    ):
+        if index > _MAX_WORKBOOK_MATERIALIZED_ROWS:
+            raise ValueError("Worksheet rows exceed reader limit")
+        yield row
 
 
 @dataclass(frozen=True)
@@ -112,7 +125,7 @@ def _read_sheet_rows(
     rows: list[list[str]] = []
     seen_cells: set[tuple[int, int]] = set()
     decoded_slots = 0
-    for row in worksheet.findall("main:sheetData/main:row", SPREADSHEET_NS):
+    for row in iter_workbook_rows(worksheet):
         row_values: list[str] = []
         row_reference = row.get("r", "")
         if row_reference and (
@@ -122,7 +135,7 @@ def _read_sheet_rows(
         ):
             raise ValueError(f"Invalid worksheet row address: {row_reference}")
         row_number = int(row_reference) if row_reference else None
-        for cell in row.findall("main:c", SPREADSHEET_NS):
+        for cell in row.iterfind("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
             if (

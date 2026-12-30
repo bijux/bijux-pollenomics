@@ -8,6 +8,7 @@ import re
 
 from bijux_pollenomics.collection.intake.workbooks import (
     SPREADSHEET_NS,
+    iter_workbook_rows,
     load_sheet_targets,
     open_workbook,
     read_workbook_xml,
@@ -24,12 +25,11 @@ def _require_native_row_numbers(path: Path, sheet: str) -> None:
         if sheet not in targets:
             raise ValueError(f"LandClim I lineage worksheet missing: {sheet}")
         document = read_workbook_xml(workbook, targets[sheet])
-    rows = document.findall("main:sheetData/main:row", SPREADSHEET_NS)
-    if any(row.get("r") != str(index) for index, row in enumerate(rows, 1)):
-        raise ValueError(f"LandClim I lineage row numbers differ: {sheet}")
-    for index, row in enumerate(rows, 1):
+    for index, row in enumerate(iter_workbook_rows(document), 1):
+        if row.get("r") != str(index):
+            raise ValueError(f"LandClim I lineage row numbers differ: {sheet}")
         seen: set[str] = set()
-        for cell in row.findall("main:c", SPREADSHEET_NS):
+        for cell in row.iterfind("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             match = re.fullmatch(r"([A-Z]+)([1-9]\d*)", reference)
             if match is None or int(match[2]) != index or reference in seen:

@@ -144,3 +144,17 @@ def test_shared_reader_accepts_last_spreadsheet_column(tmp_path: Path) -> None:
     _replace_worksheet_cell_address(original, target, "XFD1")
     rows = workbooks.read_xlsx_sheet_rows(target, "Sheet1")
     assert len(rows) == 1 and len(rows[0]) == 16_384 and rows[0][-1] == "A"
+
+
+@pytest.mark.parametrize("reader", ["shared", "lineage"])
+def test_empty_rows_count_toward_supported_reader_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reader: str
+) -> None:
+    target = tmp_path / "empty-rows.xlsx"
+    write_xlsx(target, {"Sheet1": [[], []]})
+    monkeypatch.setattr(workbooks, "_MAX_WORKBOOK_MATERIALIZED_ROWS", 1)
+    with pytest.raises(ValueError, match="rows exceed reader limit"):
+        if reader == "shared":
+            workbooks.read_xlsx_sheet_rows(target, "Sheet1")
+        else:
+            _require_native_row_numbers(target, "Sheet1")
