@@ -72,6 +72,57 @@ def test_full_date_parser_keeps_signed_range_endpoints_visible() -> None:
     assert not hasattr(token, "older_bp")
 
 
+@pytest.mark.parametrize("text", ["34290±970-870 BP", "34290 +/- 970–870 BP"])
+def test_asymmetric_uncertainty_is_not_reported_as_an_independent_range(
+    text: str,
+) -> None:
+    evidence = parse_aadr_full_date(text)
+    assert evidence.status == "unparsed"
+    assert evidence.tokens == ()
+    assert evidence.raw_value == text
+
+
+def test_partial_date_evidence_keeps_independent_token_offsets() -> None:
+    from bijux_pollenomics.adna.species.homo_sapiens.materialization.projection import (
+        _project_full_date_token,
+    )
+
+    text = "  100 BCE–100 CE\t (34290±970-870 BP,   1000-500 BCE)"
+    evidence = parse_aadr_full_date(text)
+    assert evidence.status == "partial"
+    assert len(evidence.tokens) == 1
+    token = evidence.tokens[0]
+    assert token.kind == "range"
+    assert token.raw_value == "1000-500 BCE"
+    assert token.source_start is not None and token.source_end is not None
+    assert (
+        evidence.normalized_value[token.normalized_start : token.normalized_end]
+        == token.raw_value
+    )
+    assert text[token.source_start : token.source_end] == token.raw_value
+    assert token.source_start != token.normalized_start
+    projected = _project_full_date_token(token)
+    assert projected["source_start"] == token.source_start
+    assert projected["source_end"] == token.source_end
+
+
+def test_cross_era_without_other_tokens_is_unparsed() -> None:
+    evidence = parse_aadr_full_date("100 BCE–100 CE")
+    assert evidence.status == "unparsed"
+    assert evidence.tokens == ()
+
+
+def test_source_offsets_preserve_whitespace_within_a_token() -> None:
+    text = " \t1000  -\t500   BCE "
+    evidence = parse_aadr_full_date(text)
+    (token,) = evidence.tokens
+    assert token.source_start is not None and token.source_end is not None
+    assert text[token.source_start : token.source_end] == "1000  -\t500   BCE"
+    assert evidence.normalized_value[token.normalized_start : token.normalized_end] == (
+        "1000 - 500 BCE"
+    )
+
+
 @pytest.mark.parametrize(
     "method",
     ["Direct", "Context", "Modern", "Historical", "Method", "unclassified"],

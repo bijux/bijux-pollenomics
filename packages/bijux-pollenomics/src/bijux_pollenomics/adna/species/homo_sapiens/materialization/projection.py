@@ -343,6 +343,8 @@ def _project_full_date_token(token: AadrFullDateToken) -> dict[str, object]:
         "era": token.era,
         "normalized_start": token.normalized_start,
         "normalized_end": token.normalized_end,
+        "source_start": token.source_start,
+        "source_end": token.source_end,
     }
 
 

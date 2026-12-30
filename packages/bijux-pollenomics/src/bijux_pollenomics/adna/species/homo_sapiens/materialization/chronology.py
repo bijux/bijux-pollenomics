@@ -16,7 +16,7 @@ DateMethodFamily = Literal[
     "unclassified",
 ]
 NumericEvidenceStatus = Literal["parsed", "missing", "invalid", "non_finite"]
-FullDateEvidenceStatus = Literal["parsed", "missing", "unparsed"]
+FullDateEvidenceStatus = Literal["parsed", "partial", "missing", "unparsed"]
 FullDateTokenKind = Literal["range", "uncertainty"]
 ChronologyEvaluationStatus = Literal["review_required", "refused"]
 ChronologyRefusalReason = Literal[
@@ -35,6 +35,17 @@ _RANGE_RE = re.compile(
 _UNCERTAINTY_RE = re.compile(
     rf"(?P<first>{_NUMBER})\s*(?:\+/-|\+-|\N{{PLUS-MINUS SIGN}})\s*"
     rf"(?P<second>\d+(?:\.\d+)?)\s*(?P<era>{_ERA})(?![A-Za-z])",
+    re.IGNORECASE,
+)
+_ASYMMETRIC_UNCERTAINTY_RE = re.compile(
+    rf"{_NUMBER}\s*(?:\+/-|\+-|\N{{PLUS-MINUS SIGN}})\s*"
+    rf"\d+(?:\.\d+)?\s*[-\N{{EN DASH}}\N{{EM DASH}}]\s*"
+    rf"\d+(?:\.\d+)?\s*(?:{_ERA})(?![A-Za-z])",
+    re.IGNORECASE,
+)
+_CROSS_ERA_RE = re.compile(
+    rf"{_NUMBER}\s*(?:cal\s*)?(?:BCE|BC)\s*(?:-|\N{{EN DASH}}|\N{{EM DASH}}|to)\s*"
+    rf"{_NUMBER}\s*(?:cal\s*)?(?:CE|AD)(?![A-Za-z])",
     re.IGNORECASE,
 )
 
@@ -70,7 +81,7 @@ class AadrNumericEvidence:
 
 @dataclass(frozen=True, slots=True)
 class AadrFullDateToken:
-    """One syntactic range or uncertainty expression from a Full Date field."""
+    """One expression with half-open offsets into normalized and source text."""
 
     kind: FullDateTokenKind
     raw_value: str
@@ -79,6 +90,8 @@ class AadrFullDateToken:
     era: str
     normalized_start: int
     normalized_end: int
+    source_start: int | None = None
+    source_end: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,8 +153,14 @@ def parse_aadr_numeric_evidence(raw_value: str) -> AadrNumericEvidence:
 
 
 def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
-    """Extract date syntax while leaving calendar interpretation to policy."""
-    normalized_value = " ".join(raw_value.split())
+    """Extract date syntax without treating unsupported expressions as complete."""
+    words = tuple(re.finditer(r"\S+", raw_value))
+    normalized_value = " ".join(word.group() for word in words)
+    source_offsets: list[int] = []
+    for word in words:
+        if source_offsets:
+            source_offsets.append(word.start() - 1)
+        source_offsets.extend(range(word.start(), word.end()))
     if not normalized_value or normalized_value == "..":
         return AadrFullDateEvidence(
             raw_value=raw_value,
@@ -149,6 +168,11 @@ def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
             tokens=(),
             status="missing",
         )
+    unresolved = tuple(
+        (match.start(), match.end())
+        for pattern in (_ASYMMETRIC_UNCERTAINTY_RE, _CROSS_ERA_RE)
+        for match in pattern.finditer(normalized_value)
+    )
     matches = sorted(
         (
             *_RANGE_RE.finditer(normalized_value),
@@ -160,6 +184,11 @@ def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
     occupied_ranges: list[tuple[int, int]] = []
     for match in matches:
         source_range = (match.start(), match.end())
+        if any(
+            start < source_range[1] and source_range[0] < end
+            for start, end in unresolved
+        ):
+            continue
         if any(
             start < source_range[1] and source_range[0] < end
             for start, end in occupied_ranges
@@ -179,6 +208,8 @@ def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
                 era=" ".join(match.group("era").upper().split()),
                 normalized_start=match.start(),
                 normalized_end=match.end(),
+                source_start=source_offsets[match.start()],
+                source_end=source_offsets[match.end() - 1] + 1,
             )
         )
         occupied_ranges.append(source_range)
@@ -186,7 +217,9 @@ def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
         raw_value=raw_value,
         normalized_value=normalized_value,
         tokens=tuple(tokens),
-        status="parsed" if tokens else "unparsed",
+        status=(
+            "partial" if unresolved and tokens else "parsed" if tokens else "unparsed"
+        ),
     )
 
 

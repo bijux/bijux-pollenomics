@@ -36,6 +36,35 @@ def _partitions(receipt: dict[str, object]) -> dict[str, dict[str, object]]:
     }
 
 
+def test_incomplete_cross_era_syntax_is_counted_as_partial(tmp_path: Path) -> None:
+    table = source_table(
+        tmp_path,
+        "ho",
+        (
+            (
+                "ID-SE",
+                "Sweden",
+                "Direct",
+                "100",
+                "10",
+                "100 BCE–100 CE (100 ± 10 BP)",
+                "59",
+                "18",
+                "source",
+            ),
+        ),
+    )
+    receipt = build_aadr_source_accountability_receipt(
+        reconcile_aadr_panels((table,)), release_manifest=release_manifest_identity()
+    )
+    chronology = cast(
+        dict[str, object], _partitions(receipt)["SE"]["chronology_review"]
+    )
+    counts = cast(dict[str, int], chronology["full_date_status_counts"])
+    assert counts["partial"] == 1
+    validate_aadr_source_accountability_receipt(receipt)
+
+
 def test_underflow_coordinate_is_visible_as_refused_in_country_accountability(
     tmp_path: Path,
 ) -> None:
