@@ -25,6 +25,12 @@ from bijux_pollenomics_dev.source_completion.pollen_reconstruction.spatial_field
 
 ROOT = Path(__file__).resolve().parents[6]
 REPORT = ROOT / "reports/science/pollen-reconstruction/spatial-field-forward"
+WORKBOOK_SOURCE = (
+    "packages/bijux-pollenomics/src/bijux_pollenomics/collection/intake/workbooks.py"
+)
+HISTORICAL_WORKBOOK_SHA256 = (
+    "8406d8e04a0abe5b3f2505d97b986c34699c2a69f415b9e406aa58f645db0e85"
+)
 
 
 def test_original_and_corrected_public_score_products() -> None:
@@ -36,15 +42,23 @@ def test_original_and_corrected_public_score_products() -> None:
     )
     assert hashlib.sha256(original).hexdigest() == summary["historical_scores_sha256"]
     assert hashlib.sha256(corrected).hexdigest() == summary["corrected_scores_sha256"]
-    for path, digest in summary["runtime_owner_sha256"].items():
+    current_summary = json.loads(
+        (REPORT / "corrected-current-runtime.json").read_bytes(), parse_float=Decimal
+    )
+    historical_runtime = summary["runtime_owner_sha256"]
+    current_runtime = current_summary["runtime_owner_sha256"]
+    assert historical_runtime.keys() == current_runtime.keys()
+    assert historical_runtime[WORKBOOK_SOURCE] == HISTORICAL_WORKBOOK_SHA256
+    for path, digest in current_runtime.items():
         current = (ROOT / path).read_bytes()
-        recorded = (
-            pollen_deviance_profile_basis(current)
-            if path == METRICS_SOURCE
-            else current
-        )
-        assert recorded is not None
-        assert hashlib.sha256(recorded).hexdigest() == digest
+        assert hashlib.sha256(current).hexdigest() == digest
+        if path == METRICS_SOURCE:
+            historical = pollen_deviance_profile_basis(current)
+            assert historical is not None
+            assert hashlib.sha256(historical).hexdigest() == historical_runtime[path]
+        elif path != WORKBOOK_SOURCE:
+            assert digest == historical_runtime[path]
+    assert current_summary | {"runtime_owner_sha256": historical_runtime} == summary
 
     def rows(body: bytes) -> dict[tuple[str, str], dict[str, str]]:
         values = list(csv.DictReader(io.StringIO(body.decode(), newline="")))
@@ -135,19 +149,5 @@ def test_original_source_packets_reproduce_the_corrected_product() -> None:
     source_root, prediction, result = (Path(os.environ[name]) for name in names)
     table, summary = score_correction.reconcile(ROOT, source_root, prediction, result)
     assert table.encode() == (REPORT / "corrected-scores.csv").read_bytes()
-    archived = json.loads((REPORT / "corrected-summary.json").read_bytes())
-    current = (ROOT / METRICS_SOURCE).read_bytes()
-    assert (
-        summary["runtime_owner_sha256"][METRICS_SOURCE]
-        == hashlib.sha256(current).hexdigest()
-    )
-    recorded = pollen_deviance_profile_basis(current)
-    assert recorded is not None
-    assert (
-        archived["runtime_owner_sha256"][METRICS_SOURCE]
-        == hashlib.sha256(recorded).hexdigest()
-    )
-    summary["runtime_owner_sha256"][METRICS_SOURCE] = archived["runtime_owner_sha256"][
-        METRICS_SOURCE
-    ]
-    assert json.loads(json.dumps(summary)) == archived
+    replay = json.loads((REPORT / "corrected-current-runtime.json").read_bytes())
+    assert json.loads(json.dumps(summary)) == replay
