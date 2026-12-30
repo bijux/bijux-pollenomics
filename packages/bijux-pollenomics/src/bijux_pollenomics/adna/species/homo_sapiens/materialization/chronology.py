@@ -39,13 +39,13 @@ _UNCERTAINTY_RE = re.compile(
 )
 _ASYMMETRIC_UNCERTAINTY_RE = re.compile(
     rf"{_NUMBER}\s*(?:\+/-|\+-|\N{{PLUS-MINUS SIGN}})\s*"
-    rf"\d+(?:\.\d+)?\s*[-\N{{EN DASH}}\N{{EM DASH}}]\s*"
+    rf"\d+(?:\.\d+)?\s*[-\N{{MINUS SIGN}}\N{{EN DASH}}\N{{EM DASH}}]\s*"
     rf"\d+(?:\.\d+)?\s*(?:{_ERA})(?![A-Za-z])",
     re.IGNORECASE,
 )
-_CROSS_ERA_RE = re.compile(
+_NAMED_ERA_INTERVAL_RE = re.compile(
     rf"{_NUMBER}\s*(?:cal\s*)?(?P<first_era>BCE|BC|CE|AD)\s*"
-    rf"(?:-|\N{{EN DASH}}|\N{{EM DASH}}|to)\s*{_NUMBER}\s*"
+    rf"(?:-|\N{{MINUS SIGN}}|\N{{EN DASH}}|\N{{EM DASH}}|to)\s*{_NUMBER}\s*"
     rf"(?:cal\s*)?(?P<second_era>BCE|BC|CE|AD)(?![A-Za-z])",
     re.IGNORECASE,
 )
@@ -97,7 +97,11 @@ class AadrFullDateToken:
 
 @dataclass(frozen=True, slots=True)
 class AadrFullDateEvidence:
-    """Raw Full Date text and machine-readable tokens without BP conversion."""
+    """Extracted tokens without BP conversion or a claim of full-text coverage.
+
+    Partial denotes recognized unresolved date forms alongside extracted tokens.
+    Parsed does not classify all surrounding source prose.
+    """
 
     raw_value: str
     normalized_value: str
@@ -154,7 +158,7 @@ def parse_aadr_numeric_evidence(raw_value: str) -> AadrNumericEvidence:
 
 
 def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
-    """Extract date syntax without treating unsupported expressions as complete."""
+    """Extract recognized date syntax while retaining source text for review."""
     words = tuple(re.finditer(r"\S+", raw_value))
     normalized_value = " ".join(word.group() for word in words)
     source_offsets: list[int] = []
@@ -173,13 +177,11 @@ def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
         (match.start(), match.end())
         for match in _ASYMMETRIC_UNCERTAINTY_RE.finditer(normalized_value)
     )
-    cross_era = (
+    named_era_interval = (
         (match.start(), match.end())
-        for match in _CROSS_ERA_RE.finditer(normalized_value)
-        if (match.group("first_era").upper() in {"BCE", "BC"})
-        != (match.group("second_era").upper() in {"BCE", "BC"})
+        for match in _NAMED_ERA_INTERVAL_RE.finditer(normalized_value)
     )
-    unresolved = (*asymmetric, *cross_era)
+    unresolved = (*asymmetric, *named_era_interval)
     matches = sorted(
         (
             *_RANGE_RE.finditer(normalized_value),

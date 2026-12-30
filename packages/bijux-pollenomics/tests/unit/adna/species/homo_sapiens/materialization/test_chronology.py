@@ -74,7 +74,9 @@ def test_full_date_parser_keeps_signed_range_endpoints_visible() -> None:
     assert not hasattr(token, "older_bp")
 
 
-@pytest.mark.parametrize("text", ["34290±970-870 BP", "34290 +/- 970–870 BP"])
+@pytest.mark.parametrize(
+    "text", ["34290±970-870 BP", "34290 +/- 970–870 BP", "34290±970−870 BP"]
+)
 def test_asymmetric_uncertainty_is_not_reported_as_an_independent_range(
     text: str,
 ) -> None:
@@ -116,6 +118,20 @@ def test_cross_era_without_other_tokens_is_unparsed() -> None:
 
 def test_reverse_cross_era_with_independent_uncertainty_is_partial() -> None:
     evidence = parse_aadr_full_date("100 CE–100 BCE (100 ± 10 BP)")
+    assert evidence.status == "partial"
+    assert [token.kind for token in evidence.tokens] == ["uncertainty"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1000 BCE–500 BCE (100 ± 10 BP)",
+        "100 BCE−100 CE (100 ± 10 BP)",
+        "34290±970−870 BP (100 ± 10 BP)",
+    ],
+)
+def test_unresolved_date_next_to_supported_uncertainty_is_partial(text: str) -> None:
+    evidence = parse_aadr_full_date(text)
     assert evidence.status == "partial"
     assert [token.kind for token in evidence.tokens] == ["uncertainty"]
 
