@@ -36,8 +36,8 @@ def test_duplicate_merge_preserves_zero_and_younger_older_bp_order(
     merged = merge_duplicate_samples(left, right)
 
     assert (merged.time_start_bp, merged.time_end_bp) == (0, 300)
-    assert merged.time_mean_bp == 150
-    assert merged.time_label == "0-300 BP"
+    assert merged.time_mean_bp is None
+    assert merged.time_label == "0-300 BP (envelope of separate date claims)"
 
 
 def test_duplicate_merge_prefers_source_mean_and_label(
@@ -320,3 +320,56 @@ def test_different_refused_duplicate_chronologies_do_not_lose_source_evidence(
     for first, second in ((left, right), (right, left)):
         with pytest.raises(ValueError, match="conflicting refused chronologies"):
             merge_duplicate_samples(first, second)
+
+
+@pytest.mark.parametrize(
+    ("year", "expected"), [(1000, {"1240k"}), (2000, set()), (3000, {"ho"})]
+)
+def test_merged_aadr_date_filter_reads_source_claims(
+    human_sample: Callable[..., AdnaSampleRecord], year: int, expected: set[str]
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.adna import AdnaSampleQuery
+    from bijux_pollenomics.adna.species.homo_sapiens.loading import (
+        load_homo_sapiens_samples,
+    )
+    from bijux_pollenomics.adna.workflow.runtime import sample_matches_query
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=1000)
+    second = human_sample(dataset="ho", younger_bp=3000, older_bp=3000)
+    undated = human_sample(dataset="shotgun")
+    manifest = SimpleNamespace(species=SimpleNamespace(latin_name="Homo sapiens"))
+    query = AdnaSampleQuery(time_start_bp=year, time_end_bp=year)
+    for left, right in ((first, second), (second, first)):
+        merged = merge_duplicate_samples(merge_duplicate_samples(left, undated), right)
+        assert (merged.time_start_bp, merged.time_end_bp, merged.time_mean_bp) == (
+            1000,
+            3000,
+            None,
+        )
+        assert (
+            merged.chronology.as_temporal_semantics(source_family="AADR")[
+                "comparability_posture"
+            ]
+            == "contextual_label_only"
+        )
+        assert merged.as_dict()["source_date_claims"] == [
+            {"younger_bp": 1000, "older_bp": 1000, "datasets": ["1240k"]},
+            {"younger_bp": 3000, "older_bp": 3000, "datasets": ["ho"]},
+        ]
+        samples, counts = load_homo_sapiens_samples(
+            manifest=manifest,
+            query=query,
+            cache_key=(),
+            release_loader=lambda _: (left, undated, right),
+            country_loader=lambda _: {},
+            sample_matcher=sample_matches_query,
+        )
+        assert bool(samples) == sample_matches_query(merged, query) == bool(expected)
+        assert set(counts) == expected
+        for dataset in ("1240k", "ho", "shotgun"):
+            scoped = AdnaSampleQuery(
+                dataset_names=(dataset,), time_start_bp=year, time_end_bp=year
+            )
+            assert sample_matches_query(merged, scoped) == (dataset in expected)

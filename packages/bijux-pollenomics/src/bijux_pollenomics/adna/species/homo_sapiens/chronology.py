@@ -11,6 +11,11 @@ from bijux_pollenomics.adna.domain.models import (
 from bijux_pollenomics.core.bp_time import build_bp_interval_label, midpoint_bp_year
 
 from .coordinates import source_location
+from .date_claims import (
+    date_envelope,
+    has_date_gap,
+    merge_sample_time_interval as merge_sample_time_interval,
+)
 from .materialization.sample_claims import reconcile_sample_claims
 from .text import clean_text
 
@@ -46,9 +51,25 @@ def merge_duplicate_samples(
         if sample.chronology.refusal_reason_code
         else None
     )
-    merged_interval = (
-        None if refusal_reason else merge_sample_time_interval(existing, sample)
+    claims = (
+        ()
+        if refusal_reason
+        else tuple(
+            sorted(set(existing.source_date_claims() + sample.source_date_claims()))
+        )
     )
+    merged_interval = date_envelope(claims)
+    disjoint = has_date_gap(claims)
+    original_text = (
+        refused.original_text
+        if refused is not None
+        else pick_time_label(existing, sample, merged_interval)
+    )
+    if disjoint and merged_interval is not None:
+        original_text = (
+            f"{build_bp_interval_label(*merged_interval)} "
+            "(envelope of separate date claims)"
+        )
     return AdnaSampleRecord(
         identity=AdnaSampleIdentity(
             namespace=existing.sample_namespace,
@@ -91,25 +112,25 @@ def merge_duplicate_samples(
             else pick_value(existing.full_date, sample.full_date)
         ),
         chronology=AdnaChronology(
-            original_text=(
-                refused.original_text
-                if refused is not None
-                else pick_time_label(existing, sample, merged_interval)
-            ),
+            original_text=original_text,
             time_start_bp=merged_interval[0] if merged_interval is not None else None,
             time_end_bp=merged_interval[1] if merged_interval is not None else None,
             time_mean_bp=(
                 None
-                if refusal_reason
+                if refusal_reason or disjoint
                 else mean_bp_from_samples(existing, sample, merged_interval)
             ),
             date_stddev_bp=(
-                refused.date_stddev_bp
+                ""
+                if disjoint
+                else refused.date_stddev_bp
                 if refused is not None
                 else pick_value(existing.date_stddev_bp, sample.date_stddev_bp)
             ),
             source_mean_bp_text=(
-                refused.source_mean_bp_text
+                ""
+                if disjoint
+                else refused.source_mean_bp_text
                 if refused is not None
                 else pick_value(
                     existing.chronology.source_mean_bp_text,
@@ -131,9 +152,11 @@ def merge_duplicate_samples(
             precision_posture=(
                 refused.precision_posture
                 if refused is not None
+                else "sample_coverage_envelope"
+                if disjoint
                 else pick_value(
-                    existing.chronology.precision_posture,
-                    sample.chronology.precision_posture,
+                    _source_precision(existing),
+                    _source_precision(sample),
                 )
             ),
             refusal_reason_code=refusal_reason,
@@ -142,28 +165,14 @@ def merge_duplicate_samples(
         data_type=pick_value(existing.data_type, sample.data_type),
         molecular_sex=pick_value(existing.molecular_sex, sample.molecular_sex),
         datasets=merged_datasets,
+        merged_date_claims=claims,
     )
 
 
-def merge_sample_time_interval(
-    left: AdnaSampleRecord, right: AdnaSampleRecord
-) -> tuple[int, int] | None:
-    """Merge two sample intervals into one canonical younger/older BP span."""
-    intervals = [
-        interval
-        for interval in (
-            (left.time_start_bp, left.time_end_bp)
-            if left.time_start_bp is not None and left.time_end_bp is not None
-            else None,
-            (right.time_start_bp, right.time_end_bp)
-            if right.time_start_bp is not None and right.time_end_bp is not None
-            else None,
-        )
-        if interval is not None
-    ]
-    if not intervals:
-        return None
-    return (min(start for start, _ in intervals), max(end for _, end in intervals))
+def _source_precision(sample: AdnaSampleRecord) -> str:
+    if sample.chronology.precision_posture == "sample_coverage_envelope":
+        return ""
+    return sample.chronology.precision_posture
 
 
 def pick_value(left: str, right: str) -> str:
@@ -191,7 +200,12 @@ def pick_time_label(
     merged_interval: tuple[int, int] | None,
 ) -> str:
     """Preserve the strongest source label before deriving a BP interval label."""
-    for value in (left.time_label, right.time_label, left.full_date, right.full_date):
+    for value in (
+        left.time_label if _source_precision(left) else "",
+        right.time_label if _source_precision(right) else "",
+        left.full_date,
+        right.full_date,
+    ):
         if clean_text(value):
             return clean_text(value)
     if merged_interval is None:

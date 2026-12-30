@@ -17,7 +17,7 @@ from bijux_pollenomics.adna.workflow.normalization import (
 
 from ...config import DEFAULT_AADR_VERSION, DEFAULT_DATA_ROOT
 from ...core.temporal_semantics import (
-    InvalidBpIntervalError,
+    BpInterval,
     canonical_bp_interval,
     closed_bp_intervals_overlap,
 )
@@ -268,15 +268,12 @@ def sample_matches_query(sample: AdnaSampleRecord, query: AdnaSampleQuery) -> bo
         return False
     query_interval = canonical_bp_interval(query.time_start_bp, query.time_end_bp)
     if query_interval is not None:
-        try:
-            sample_interval = canonical_bp_interval(
-                sample.time_start_bp,
-                sample.time_end_bp,
+        return any(
+            closed_bp_intervals_overlap(
+                BpInterval(claim.younger_bp, claim.older_bp), query_interval
             )
-        except InvalidBpIntervalError:
-            return False
-        if sample_interval is None:
-            return False
-        if not closed_bp_intervals_overlap(sample_interval, query_interval):
-            return False
+            for claim in sample.source_date_claims()
+            if not query.dataset_names
+            or set(claim.datasets).intersection(query.dataset_names)
+        )
     return True

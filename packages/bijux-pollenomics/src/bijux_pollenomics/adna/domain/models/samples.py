@@ -4,8 +4,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ....core.temporal_semantics import admit_bp_interval
 from .chronology import AdnaChronology, AdnaCoordinate
 from .identity import AdnaLocalityIdentity, AdnaSampleIdentity
+
+
+@dataclass(frozen=True, order=True)
+class AdnaSourceDateClaim:
+    """An admitted BP interval associated with the source dataset membership."""
+
+    younger_bp: int
+    older_bp: int
+    datasets: tuple[str, ...]
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "younger_bp": self.younger_bp,
+            "older_bp": self.older_bp,
+            "datasets": list(self.datasets),
+        }
 
 
 @dataclass(frozen=True)
@@ -61,6 +78,18 @@ class AdnaSampleRecord:
     taxon_alignment_status: str = "not_reported"
     archive_native_experiment_id: str = ""
     source_native_identity_kind: str = "biological_sample"
+    merged_date_claims: tuple[AdnaSourceDateClaim, ...] = ()
+
+    def source_date_claims(self) -> tuple[AdnaSourceDateClaim, ...]:
+        """Read admitted source intervals without treating an aggregate as a claim."""
+        if self.chronology.refusal_reason_code:
+            return ()
+        if self.merged_date_claims:
+            return self.merged_date_claims
+        interval = admit_bp_interval(self.time_start_bp, self.time_end_bp).as_tuple()
+        if interval is None:
+            return ()
+        return (AdnaSourceDateClaim(*interval, tuple(sorted(set(self.datasets)))),)
 
     @property
     def genetic_id(self) -> str:
@@ -154,6 +183,21 @@ class AdnaSampleRecord:
             "year_first_published": self.year_first_published,
             "full_date": self.full_date,
             "chronology": self.chronology.as_dict(),
+            **(
+                {
+                    "source_date_claims": [
+                        claim.as_dict() for claim in self.merged_date_claims
+                    ]
+                }
+                if len(
+                    {
+                        (claim.younger_bp, claim.older_bp)
+                        for claim in self.merged_date_claims
+                    }
+                )
+                > 1
+                else {}
+            ),
             "data_type": self.data_type,
             "molecular_sex": self.molecular_sex,
             "datasets": list(self.datasets),
