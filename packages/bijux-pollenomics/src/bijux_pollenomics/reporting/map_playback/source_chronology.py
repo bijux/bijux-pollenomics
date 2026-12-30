@@ -314,6 +314,10 @@ def _partition_oldest_to_present(
             if ordinal == frame_count - 1
             else max(younger_bp, frame_older - width_bp)
         )
+        if frame_younger >= frame_older or frame_older - frame_younger > width_bp:
+            raise PlaybackContractError(
+                "source frame width cannot be represented at these bounds"
+            )
         frames.append(
             PlaybackFrame(
                 ordinal=ordinal,

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
-from pathlib import Path
 import re
+from dataclasses import dataclass
+from pathlib import Path
 from typing import cast
 
 from bijux_pollenomics_dev.ci.atlas_browser.contracts import AtlasCandidate
@@ -410,6 +410,7 @@ class SelectedStory:
                     "modeled story requires governed zero-mass counts"
                 )
         previous_younger: float | int | None = None
+        previous_older: float | int | None = None
         zero_width_count = 0
         for ordinal, frame in enumerate(self.frames):
             _validate_capture_frame(
@@ -422,11 +423,18 @@ class SelectedStory:
             )
             younger = cast("float | int", frame["time_start_bp"])
             older = cast("float | int", frame["time_end_bp"])
-            if previous_younger is not None and older != previous_younger:
+            if (
+                self.evidence_role == "observation_chronology"
+                and previous_younger is not None
+                and older != previous_younger
+            ):
                 raise AtlasMediaError(
                     "story frames must be exactly continuous from oldest to present"
                 )
+            if previous_older is not None and older > previous_older:
+                raise AtlasMediaError("story frames must be ordered oldest to present")
             previous_younger = younger
+            previous_older = older
             if younger == older:
                 zero_width_count += 1
             feature_count = frame.get("feature_count")

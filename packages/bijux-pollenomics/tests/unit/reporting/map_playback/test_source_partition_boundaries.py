@@ -83,3 +83,9 @@ def test_source_partition_covers_exact_outer_bounds_and_joins(
     assert frames[0].older_bp == older
     assert frames[-1].younger_bp == younger
     assert all(left.younger_bp == right.older_bp for left, right in pairwise(frames))
+
+
+def test_unrepresentable_frame_width_is_refused() -> None:
+    older = float(2**60)
+    with pytest.raises(PlaybackContractError, match="represent"):
+        _partition_oldest_to_present(older - 256, older, width_bp=100)
