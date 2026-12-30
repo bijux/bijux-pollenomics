@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from ...collection.contracts.country_bundle import country_aadr_artifact_names
 from ..presentation.text import slugify
 
 __all__ = [
@@ -14,19 +15,24 @@ __all__ = [
 ]
 
 
-def serialize_publication_path(path: Path) -> str:
-    """Serialize a public report path without leaking its build-machine prefix."""
-    candidate = Path(path)
-    parts = candidate.parts
-    for index in range(len(parts) - 1):
-        if parts[index : index + 2] == ("docs", "report"):
-            return Path(*parts[index:]).as_posix()
-    if not candidate.is_absolute():
-        return candidate.as_posix()
+def serialize_publication_path(path: Path, *, publication_root: Path) -> str:
+    """Identify a member within its publication mount.
+
+    The standard repository mount keeps the established ``docs/report`` prefix.
+    A custom mount uses paths relative to its own root, independent of the checkout.
+    """
+    root = Path(publication_root)
     try:
-        return candidate.relative_to(Path.cwd()).as_posix()
-    except ValueError:
-        return candidate.name
+        relative = Path(path).relative_to(root)
+    except ValueError as error:
+        raise ValueError("report member is outside its publication root") from error
+    if ".." in root.parts or ".." in relative.parts:
+        raise ValueError("report member is outside its publication root")
+    parts = root.parts
+    for index in range(len(parts) - 2, -1, -1):
+        if parts[index : index + 2] == ("docs", "report"):
+            return (Path(*parts[index:]) / relative).as_posix()
+    return relative.as_posix()
 
 
 @dataclass(frozen=True)
@@ -107,19 +113,18 @@ def build_country_bundle_paths(
     """Build the stable artifact paths for one country bundle."""
     output_dir = Path(output_dir)
     country_slug = slugify(country)
+    filenames = country_aadr_artifact_names(country_slug, version)
     return CountryBundlePaths(
         output_dir=output_dir,
         slug=country_slug,
         version=version,
-        readme_path=output_dir / "README.md",
-        bundle_manifest_path=output_dir / f"{country_slug}_aadr_{version}_bundle.json",
-        samples_csv_path=output_dir / f"{country_slug}_aadr_{version}_samples.csv",
-        localities_csv_path=output_dir
-        / f"{country_slug}_aadr_{version}_localities.csv",
-        samples_geojson_path=output_dir
-        / f"{country_slug}_aadr_{version}_samples.geojson",
-        samples_markdown_path=output_dir / f"{country_slug}_aadr_{version}_samples.md",
-        summary_json_path=output_dir / f"{country_slug}_aadr_{version}_summary.json",
+        readme_path=output_dir / filenames["readme"],
+        bundle_manifest_path=output_dir / filenames["bundle_manifest"],
+        samples_csv_path=output_dir / filenames["samples_csv"],
+        localities_csv_path=output_dir / filenames["localities_csv"],
+        samples_geojson_path=output_dir / filenames["samples_geojson"],
+        samples_markdown_path=output_dir / filenames["samples_markdown"],
+        summary_json_path=output_dir / filenames["summary_json"],
         animal_summary_json_path=output_dir
         / f"{country_slug}_animal_adna_{version}_summary.json",
         animal_samples_csv_path=output_dir

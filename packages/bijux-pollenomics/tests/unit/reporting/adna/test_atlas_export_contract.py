@@ -119,3 +119,66 @@ def test_retained_csv_and_json_share_the_evidence_row_population() -> None:
     assert [
         row["evidence_row_id"] for row in csv.DictReader(io.StringIO(csv_text))
     ] == ids
+
+
+def test_animal_generation_refusal_preserves_predecessor_and_empty_csv_schema(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashlib import sha256
+
+    sample = {"evidence_row_id": "atlas:old"}
+    atlas = _materialize_rows(tmp_path, monkeypatch, [sample])
+    root = atlas.parent
+    predecessor = {
+        path.relative_to(root): path.read_bytes()
+        for path in root.rglob("*")
+        if path.is_file()
+    }
+    empty = SimpleNamespace(
+        sample_rows=(), species_rows=(), localities=(), citations=(), warnings=()
+    )
+    calls = []
+
+    def last_country_refuses(*, country: str, version: str, **kwargs: object) -> object:
+        calls.append((country, version))
+        if country == "Denmark":
+            raise ValueError("unavailable last country")
+        return empty
+
+    monkeypatch.setattr(
+        materialization, "build_country_animal_output_bundle", last_country_refuses
+    )
+    monkeypatch.setattr(
+        materialization, "build_tracked_animal_atlas_evidence_rows", lambda _: ()
+    )
+    with pytest.raises(ValueError, match="unavailable last country"):
+        materialization.materialize_animal_publication_artifacts(tmp_path)
+    assert calls == [
+        (country, "v66") for country in ("Sweden", "Norway", "Finland", "Denmark")
+    ]
+    assert {
+        path.relative_to(root): path.read_bytes()
+        for path in root.rglob("*")
+        if path.is_file()
+    } == predecessor
+
+    csv_path = atlas / "animal_atlas_candidate_accountability.csv"
+    csv_path.write_text("evidence_row_id\nretired\n", encoding="utf-8")
+    retained = root / "archive-note.txt"
+    retained.write_text("retained reference", encoding="utf-8")
+    _materialize_rows(tmp_path, monkeypatch, [])
+    manifest = json.loads((root / "publication_generation.json").read_text())
+    assert set(manifest["members"]) == set(materialization.ANIMAL_PUBLICATION_MEMBERS)
+    assert all(
+        sha256((root / name).read_bytes()).hexdigest() == digest
+        for name, digest in manifest["members"].items()
+    )
+    assert len(csv_path.read_text().splitlines()) == 1
+    assert csv_path.read_text().startswith("evidence_row_id,")
+    assert retained.read_text() == "retained reference"
+    index = json.loads((root / "countries/country_publication_index.json").read_text())
+    assert index["reference_profile"] == {
+        "scope": "fixed_nordic_reference",
+        "countries": ["Sweden", "Norway", "Finland", "Denmark"],
+        "bundle_version": "v66",
+    }

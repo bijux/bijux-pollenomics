@@ -20,16 +20,32 @@ def build_sample_rows(
 ) -> list[dict[str, object]]:
     sample_rows: list[dict[str, object]] = []
     for locality in localities:
-        project_accession = str(locality.get("project_accession", "")).strip()
         locality_sample_record_ids = locality.get("sample_record_ids", [])
         if not isinstance(locality_sample_record_ids, list):
-            continue
-        for sample_record_id in locality_sample_record_ids:
-            sample_id = str(sample_record_id).strip()
-            sample = sample_lookup.get(sample_id, {})
+            raise ValueError("country locality sample membership is malformed")
+        for sample_id in locality_sample_record_ids:
+            if not isinstance(sample_id, str) or sample_id not in sample_lookup:
+                raise ValueError("country locality sample identity is unresolved")
+            sample = sample_lookup[sample_id]
+            project_accession = sample.get("project_accession")
+            projects = locality.get("project_accessions")
+            if (
+                not isinstance(project_accession, str)
+                or not isinstance(projects, list)
+                or project_accession not in projects
+                or sample.get("species_latin_name")
+                != locality.get("species_latin_name")
+                or _sample_locality_token(sample) != locality.get("site_record_id")
+            ):
+                raise ValueError("country locality sample ownership differs")
             chronology = _as_mapping(sample.get("chronology"))
             coordinates = _as_mapping(sample.get("coordinates"))
             identity = _as_mapping(sample.get("identity"))
+            paper_context = (
+                locality
+                if project_accession == locality.get("project_accession")
+                else {}
+            )
             sample_rows.append(
                 {
                     "country": country,
@@ -55,10 +71,11 @@ def build_sample_rows(
                     "site_record_id": str(locality.get("site_record_id", "")),
                     "project_accession": project_accession,
                     "paper_title": str(
-                        sample.get("publication") or locality.get("paper_title", "")
+                        sample.get("publication")
+                        or paper_context.get("paper_title", "")
                     ),
                     "paper_doi": str(
-                        sample.get("paper_doi") or locality.get("paper_doi", "")
+                        sample.get("paper_doi") or paper_context.get("paper_doi", "")
                     ),
                     "supplementary_source": str(sample.get("supplementary_source", "")),
                     "locality": str(
@@ -152,24 +169,32 @@ def build_sample_rows(
 
 
 def load_country_sample_lookup(data_root: Path) -> dict[str, dict[str, object]]:
+    """Read materialized records for a filesystem-backed country report.
+
+    The selected-input reader additionally validates the captured species and
+    locality inventory. Both paths verify ownership when projecting a member.
+    """
     lookup: dict[str, dict[str, object]] = {}
     species_root = adna_species_dir(Path(data_root))
     for sample_path in sorted(species_root.glob("*/normalized/sample_records.json")):
         payload = json.loads(sample_path.read_text(encoding="utf-8"))
-        rows = payload.get("samples", [])
-        if not isinstance(rows, list):
-            continue
-        for row in rows:
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("samples"), list
+        ):
+            raise ValueError("country animal sample inventory is malformed")
+        for row in payload["samples"]:
             if not isinstance(row, dict):
-                continue
+                raise ValueError("country animal sample row is malformed")
             identity = _as_mapping(row.get("identity"))
-            stable_token = str(identity.get("stable_token", "")).strip()
-            if stable_token:
-                if stable_token in lookup:
-                    raise ValueError(
-                        f"duplicate animal sample stable token: {stable_token}"
-                    )
-                lookup[stable_token] = row
+            token = identity.get("stable_token")
+            if not isinstance(token, str) or not token.strip():
+                raise ValueError("country animal sample identity is missing or invalid")
+            stable_token = token.strip()
+            if stable_token in lookup:
+                raise ValueError(
+                    f"duplicate animal sample stable token: {stable_token}"
+                )
+            lookup[stable_token] = row
     return lookup
 
 

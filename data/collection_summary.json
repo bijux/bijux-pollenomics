@@ -682,7 +682,7 @@
     }
   ],
   "boundary_source": "boundaries",
-  "aadr_file_count": 3,
+  "aadr_file_count": 2,
   "landclim_site_count": 490,
   "landclim_grid_cell_count": 77,
   "landclim_temporal_grid_feature_count": 2515,

@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2502](https://github.com/bijux/bijux-pollenomics/pull/2502) — Reconcile collection counts and publication contracts
+
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Validate nested collection receipts, count only qualified annotation panels for the selected AADR release, and distinguish empty from unavailable GeoJSON coverage. Collection contract products still have separate write boundaries.
+- [#1904](https://github.com/bijux/bijux-pollenomics/issues/1904) Publish the atlas and the fixed Nordic v66 country reference index as one generation. Record member digests and emit an accountability CSV header when no members qualify.
+- [#1908](https://github.com/bijux/bijux-pollenomics/issues/1908) Compare typed API documents against their pins and a verified base commit. Reject duplicate keys, missing history and removal of a v1 schema file. Propagate Make failures and install the API tools from workspace lock constraints before running the aggregate checks.
+- [#1925](https://github.com/bijux/bijux-pollenomics/issues/1925) Bind bundle, report index and animal audit references to declared publication roots. Preserve relative member identity when mounting the same products elsewhere. The wider diagnostic receipt audit remains open.
+- [#1926](https://github.com/bijux/bijux-pollenomics/issues/1926) Derive required country inventory paths from the producer names and validate each projected sample against its species, locality and project.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Preserve the project and available paper identity of each country sample in a multi-project locality. Cross-project archive specimen equivalence remains open.
+
 ### [#2501](https://github.com/bijux/bijux-pollenomics/pull/2501) — Reconcile source inventories and atlas sample ownership
 
 - [#1872](https://github.com/bijux/bijux-pollenomics/issues/1872) Reconcile saved project papers, recovery rows and supplement artifacts by DOI and artifact ID. Report missing recovery rows and distinguish file presence, expected absence and nonproject material. Source rights and qualified capture history remain open.

@@ -82,14 +82,22 @@
       "canonical_path_pattern": "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_bundle.json",
       "governing_surface_path": "data/source_fact_ownership_registry.json",
       "companion_surface_patterns": [
-        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>.csv",
-        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>.json"
+        "docs/report/countries/<country_slug>/README.md",
+        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_samples.csv",
+        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_localities.csv",
+        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_samples.geojson",
+        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_samples.md",
+        "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_summary.json"
       ],
       "purpose": "govern the durable published country delivery for one geography and version",
       "required_artifacts": [
-        "bundle.json",
-        "csv",
-        "json"
+        "README.md",
+        "<country_slug>_aadr_<version>_bundle.json",
+        "<country_slug>_aadr_<version>_samples.csv",
+        "<country_slug>_aadr_<version>_localities.csv",
+        "<country_slug>_aadr_<version>_samples.geojson",
+        "<country_slug>_aadr_<version>_samples.md",
+        "<country_slug>_aadr_<version>_summary.json"
       ]
     }
   ]

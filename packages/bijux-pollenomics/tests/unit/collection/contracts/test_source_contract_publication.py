@@ -415,3 +415,41 @@ class SourceContractPublicationTests(unittest.TestCase):
             project_contract["schema_version"],
             "source-library-project-surface-contract.v1",
         )
+
+
+def test_country_ownership_describes_every_required_producer_member() -> None:
+    from bijux_pollenomics.reporting.bundles.paths import build_country_bundle_paths
+
+    directory = Path("docs/report/countries/iceland")
+    bundle = build_country_bundle_paths(directory, "Iceland", "v81")
+    record = next(
+        row
+        for row in require_rows(build_evidence_artifact_contract_payload()["rows"])
+        if row["artifact_key"] == "country_publication_bundle"
+    )
+
+    def resolve(pattern: object) -> Path:
+        return Path(
+            str(pattern)
+            .replace("<country_slug>", "iceland")
+            .replace("<version>", "v81")
+        )
+
+    assert resolve(record["canonical_path_pattern"]) == bundle.bundle_manifest_path
+    assert set(map(resolve, record["companion_surface_patterns"])) == {
+        bundle.readme_path,
+        bundle.samples_csv_path,
+        bundle.localities_csv_path,
+        bundle.samples_geojson_path,
+        bundle.samples_markdown_path,
+        bundle.summary_json_path,
+    }
+    assert {resolve(name).name for name in record["required_artifacts"]} == {
+        bundle.bundle_manifest_path.name,
+        bundle.readme_path.name,
+        bundle.samples_csv_path.name,
+        bundle.localities_csv_path.name,
+        bundle.samples_geojson_path.name,
+        bundle.samples_markdown_path.name,
+        bundle.summary_json_path.name,
+    }

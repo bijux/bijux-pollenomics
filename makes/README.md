@@ -170,3 +170,16 @@ When `PACKAGE_INSTALL_STAMP` is enabled, the lock export is an order-only
 prerequisite of the stamp writer. The stamp also depends on `uv.lock`, so an
 unchanged lock retains the ordinary cached install while a changed lock requires
 installation again.
+
+## API freeze baseline
+
+`openapi-drift` compares the working schemas with `origin/main` by default.
+Set `API_BASE_REVISION` to the intended base commit when validating a series or
+using a shallow checkout. The commit must be available locally. A new v1
+schema is allowed, and removing a v1 schema file requires a separate retirement
+decision. Removing a declared property requires an increasing `info.version`.
+The aggregate `api` target finishes API tool installation before running the
+checks in parallel. It constrains the validator toolchain to the workspace
+development group in `uv.lock`. Baseline failures propagate through `openapi-drift`.
+The freeze check compares JSON scalar types, ignores object key order and uses
+UTF-8 with normalized newlines for the existing schema digest pins.

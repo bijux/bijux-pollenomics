@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from hashlib import md5
 import json
 from pathlib import Path
 import tempfile
@@ -88,7 +89,9 @@ class RepositorySnapshotUnitTests(unittest.TestCase):
             (
                 output_root / "neotoma" / "normalized" / "nordic_pollen_sites.geojson"
             ).write_text(
-                json.dumps({"features": [{}, {}]}),
+                json.dumps(
+                    {"type": "FeatureCollection", "features": [{"type": "Feature"}] * 2}
+                ),
                 encoding="utf-8",
             )
             (output_root / "sead" / "normalized").mkdir(parents=True, exist_ok=True)
@@ -98,7 +101,9 @@ class RepositorySnapshotUnitTests(unittest.TestCase):
                 / "normalized"
                 / "nordic_environmental_sites.geojson"
             ).write_text(
-                json.dumps({"features": [{}, {}, {}]}),
+                json.dumps(
+                    {"type": "FeatureCollection", "features": [{"type": "Feature"}] * 3}
+                ),
                 encoding="utf-8",
             )
             (output_root / "raa" / "normalized").mkdir(parents=True, exist_ok=True)
@@ -116,7 +121,7 @@ class RepositorySnapshotUnitTests(unittest.TestCase):
 
             counts = build_repository_source_counts(output_root)
 
-        self.assertEqual(counts["aadr_file_count"], 1)
+        self.assertEqual(counts["aadr_file_count"], 0)
         self.assertEqual(counts["landclim_site_count"], 4)
         self.assertEqual(counts["landclim_grid_cell_count"], 7)
         self.assertEqual(counts["landclim_temporal_grid_feature_count"], 13)
@@ -406,6 +411,7 @@ def test_versioned_summary_binds_source_rows_even_with_equal_license(
         "source_hashes",
         "source_provenance",
         "source_traceability",
+        "source_replacement_rules",
     ):
         original = payload[section][left]
         payload[section][left] = payload[section][right]
@@ -414,4 +420,105 @@ def test_versioned_summary_binds_source_rows_even_with_equal_license(
         payload[section][left] = original
     payload["source_hashes"][left]["snapshot_sha256"] = "f" * 64
     with pytest.raises(ValueError, match="snapshot_sha256 disagrees"):
+        validate_collection_summary_payload(payload)
+
+
+@pytest.mark.parametrize("value", [False, 1.5, "1", -1, None])
+def test_saved_count_boundary_rejects_inexact_declarations(
+    tmp_path: Path, value: object
+) -> None:
+    summary = tmp_path / "landclim/normalized/landclim_summary.json"
+    summary.parent.mkdir(parents=True)
+    summary.write_text(json.dumps({"site_count": value}), encoding="utf-8")
+    with pytest.raises(
+        ValueError, match="landclim_site_count must be a nonnegative integer"
+    ):
+        build_repository_source_counts(tmp_path)
+
+
+def test_snapshot_distinguishes_release_members_and_unavailable_features(
+    tmp_path: Path,
+) -> None:
+    for version, dataset in (("v66", "1240k"), ("v65", "ho")):
+        release = tmp_path / "aadr" / version
+        filename = f"{version}.{dataset}.aadr.PUB.anno"
+        panel = release / dataset / filename
+        panel.parent.mkdir(parents=True)
+        raw = f"retained {version} panel\n".encode()
+        panel.write_bytes(raw)
+        (release / "release_manifest.json").write_text(
+            json.dumps(
+                {
+                    "source": "AADR",
+                    "requested_version": version,
+                    "downloaded_files": [f"{dataset}/{filename}"],
+                    "anno_files": [
+                        {
+                            "dataset_name": dataset,
+                            "filename": filename,
+                            "filesize": len(raw),
+                            "md5": md5(raw, usedforsecurity=False).hexdigest(),
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+    (tmp_path / "aadr/reference.txt").write_text("auxiliary", encoding="utf-8")
+    source = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
+    source.parent.mkdir(parents=True)
+
+    def report(features: list[object]) -> tuple[int, int | None]:
+        source.write_text(
+            json.dumps({"type": "FeatureCollection", "features": features}),
+            encoding="utf-8",
+        )
+        result = build_repository_collection_summary(tmp_path, version="v66")
+        assert result.aadr_file_count == 1
+        metrics = next(
+            row.coverage_metrics
+            for row in result.source_family_state_rows
+            if row.source_key == "neotoma"
+        )
+        return result.neotoma_point_count, metrics["neotoma_point_count"]
+
+    assert report([]) == (0, 0)
+    assert report([{"type": "Feature"}, False, None]) == (0, None)
+    assert report([{"type": "Feature"}]) == (1, 1)
+    assert (
+        build_repository_source_counts(tmp_path, version="v65")["aadr_file_count"] == 1
+    )
+    assert (
+        build_repository_source_counts(tmp_path, version="v64")["aadr_file_count"] == 0
+    )
+
+
+def test_current_bare_or_mismatched_nested_summary_records_refuse(
+    tmp_path: Path,
+) -> None:
+    from copy import deepcopy
+
+    result = materialize_repository_source_summary_products(tmp_path)
+    valid = json.loads(result.summary_path.read_bytes())
+    validate_collection_summary_payload(valid)
+    for section, key, value in (
+        ("source_hashes", "normalized_sha256", None),
+        ("source_metadata", "retrieved_on", None),
+        ("source_provenance", "snapshot_root", "other-root"),
+        ("source_traceability", "dispute_token", None),
+        ("source_replacement_rules", "final_output_root", "other-root"),
+    ):
+        payload = deepcopy(valid)
+        payload[section]["aadr"][key] = value
+        with pytest.raises(ValueError, match="aadr"):
+            validate_collection_summary_payload(payload)
+    payload = deepcopy(valid)
+    payload["source_provenance"]["aadr"] = None
+    with pytest.raises(ValueError, match="provenance.*malformed"):
+        validate_collection_summary_payload(payload)
+    payload = deepcopy(valid)
+    payload["contract_artifacts"]["evidence_artifact_contracts"] = None
+    with pytest.raises(
+        ValueError, match="contract artifact path.*evidence_artifact_contracts"
+    ):
         validate_collection_summary_payload(payload)

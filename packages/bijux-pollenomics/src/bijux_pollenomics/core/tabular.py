@@ -7,11 +7,14 @@ import csv
 import io
 
 
-def render_csv_rows(rows: Sequence[Mapping[str, object]]) -> str:
+def render_csv_rows(
+    rows: Sequence[Mapping[str, object]], *, fieldnames: Sequence[str] | None = None
+) -> str:
     """Render homogeneous record rows as deterministic CSV text."""
-    if not rows:
-        return ""
-    fieldnames = tuple(rows[0].keys())
+    if fieldnames is None:
+        if not rows:
+            return ""
+        fieldnames = tuple(rows[0])
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=fieldnames, lineterminator="\n")
     writer.writeheader()

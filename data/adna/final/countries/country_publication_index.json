@@ -1,5 +1,15 @@
 {
   "schema_version": "animal-country-publication-index.v1",
+  "reference_profile": {
+    "scope": "fixed_nordic_reference",
+    "countries": [
+      "Sweden",
+      "Norway",
+      "Finland",
+      "Denmark"
+    ],
+    "bundle_version": "v66"
+  },
   "rows": [
     {
       "country": "Sweden",

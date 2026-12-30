@@ -18,7 +18,9 @@ def build_country_report_summary(
         "total_unique_samples": report.total_unique_samples,
         "total_unique_localities": report.total_unique_localities,
         "dataset_row_counts": report.dataset_row_counts,
-        "output_dir": serialize_publication_path(report.output_dir),
+        "output_dir": serialize_publication_path(
+            report.output_dir, publication_root=report.output_dir
+        ),
         "artifacts": {
             "bundle_manifest": bundle_paths.bundle_manifest_path.name,
             "readme": bundle_paths.readme_path.name,
@@ -91,7 +93,9 @@ def build_country_bundle_manifest(
         "dataset_row_counts": report.dataset_row_counts,
         "total_unique_samples": report.total_unique_samples,
         "total_unique_localities": report.total_unique_localities,
-        "output_dir": serialize_publication_path(report.output_dir),
+        "output_dir": serialize_publication_path(
+            report.output_dir, publication_root=report.output_dir
+        ),
         "artifacts": {
             "readme": bundle_paths.readme_path.name,
             "samples_csv": bundle_paths.samples_csv_path.name,
