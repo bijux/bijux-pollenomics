@@ -76,7 +76,12 @@ def extract_context_points(
                     for support in mapping_sample_chronologies(raw_point)
                 )
             native_record_id = raw_point.get("evidence_row_id")
-            record_id = str(raw_point.get("title", ""))
+            source_id = raw_point.get("record_id")
+            record_id = (
+                str(source_id)
+                if isinstance(source_id, (str, int)) and not isinstance(source_id, bool)
+                else ""
+            )
             if (
                 raw_point.get("schema_version")
                 in ("adna-sample-record-export.v2", "adna-locality-summary-export.v2")

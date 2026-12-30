@@ -65,6 +65,7 @@ def _ordinary_layer() -> dict[str, object]:
         "count": 1,
         "features": [
             {
+                "record_id": "source-record:ordinary",
                 "title": "ordinary",
                 "latitude": 59.0,
                 "longitude": 18.0,

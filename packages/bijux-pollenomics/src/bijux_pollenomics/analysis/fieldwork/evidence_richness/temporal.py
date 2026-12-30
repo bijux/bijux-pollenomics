@@ -14,6 +14,7 @@ from bijux_pollenomics.adna.domain.models.localities import AdnaSampleChronology
 from bijux_pollenomics.collection.contracts.cardinality import require_nonnegative_count
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
+    occurrence_display_mean,
     occurrence_support_intervals,
 )
 from bijux_pollenomics.core import (
@@ -286,7 +287,9 @@ def _summarize_candidate_temporal_context(
                 time_end_bp=int(interval.older_bp),
                 time_mean_bp=None
                 if point.occurrence_supports is not None
-                else point.time_mean_bp,
+                else occurrence_display_mean(
+                    point.time_mean_bp, interval, point.temporal_semantics
+                ),
             )
             if window_key != "unresolved":
                 groups.setdefault((point.source_layer_key, window_key), []).append(
@@ -321,13 +324,27 @@ def _summarize_candidate_temporal_context(
         else:
             time_start_bp, time_end_bp = governed_interval
         means = []
+        refused_means = 0
         for point in points:
             member_intervals = [
                 interval for member, interval in grouped_evidence if member is point
             ]
+            admitted_mean = (
+                occurrence_display_mean(
+                    point.time_mean_bp, member_intervals[0], point.temporal_semantics
+                )
+                if point.occurrence_supports is None
+                else None
+            )
+            if (
+                point.occurrence_supports is None
+                and point.time_mean_bp is not None
+                and admitted_mean is None
+            ):
+                refused_means += 1
             means.append(
-                point.time_mean_bp
-                if point.occurrence_supports is None and point.time_mean_bp is not None
+                admitted_mean
+                if admitted_mean is not None
                 else round(
                     sum(
                         (interval.younger_bp + interval.older_bp) / 2
@@ -357,6 +374,14 @@ def _summarize_candidate_temporal_context(
             "or independent dates. The published interval is the governed navigation "
             "window, not a merged date range or chronology measured from the lake."
         )
+        uncertainty_notes = [
+            "Underlying source intervals may extend beyond this navigation window.",
+            "The summary is nearby context and is not a lake-owned date.",
+        ]
+        if refused_means:
+            uncertainty_notes.append(
+                "Conflicting source means were omitted. Interval midpoints provide navigation only."
+            )
         semantics = build_temporal_semantics(
             source_family=source_layer_key,
             evidence_class="nearby_lake_context_summary",
@@ -370,15 +395,14 @@ def _summarize_candidate_temporal_context(
             original_labels=tuple(
                 sorted({point.time_label for point in points if point.time_label})
             ),
-            uncertainty_notes=(
-                "Underlying source intervals may extend beyond this navigation window.",
-                "The summary is nearby context and is not a lake-owned date.",
-            ),
+            uncertainty_notes=tuple(uncertainty_notes),
         ).as_dict()
         semantics["context_record_count"] = len(points)
         semantics["context_record_count_unit"] = (
             "distinct_source_qualified_records_per_layer_window"
         )
+        if refused_means:
+            semantics["refused_source_point_mean_count"] = refused_means
         semantics["context_sample_count"] = sum(point.sample_count for point in points)
         semantics["context_radius_km"] = 50
         semantics["representative_source_records"] = list(source_records[:25])

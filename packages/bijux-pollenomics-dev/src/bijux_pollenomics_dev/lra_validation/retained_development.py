@@ -44,6 +44,23 @@ _THREADS = dict.fromkeys(
 _METRICS = ["pollen_mae", "pollen_hellinger", "coverage_fraction"]
 _MODULE = "bijux_pollenomics_dev.lra_validation.retained_development"
 
+# Commitments derived from the authenticated author count tables using the
+# historical site folds and TW labels. The second covers the union of keys for
+# which retained predictions exist. The six universally refused keys contribute
+# their original totals to the first commitment without fabricated predictions.
+_AUTHOR_SOURCE_SHA256 = (
+    "48d853468f979a04636642c6c757e9d05edf708d799b29cbae4d2286a9ac0acb"
+)
+_ATTEMPTED_TOTALS_SHA256 = (
+    "91ea99817b8f0913e58d666e359b5bac03266fb0ca5186300abb8034a9879bd8"
+)
+_SCORED_OBSERVATIONS_SHA256 = (
+    "778a29efe0e50cd0ade20a4651060591ea1fd697c48b638aee03fc3e5cceebc2"
+)
+
+_SiteBin = tuple[str, str, str]
+_PredictionRows = dict[_SiteBin, list[dict[str, str]]]
+
 
 def _hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -138,11 +155,17 @@ def prepare(
     _, split_sha = _canonical_digest(split)
     with gzip.open(frozen / "predictions.csv.gz", "rt", newline="") as stream:
         prediction_rows = csv.DictReader(stream)
-        first_prediction = [next(prediction_rows) for _ in range(31)]
+        first = next(prediction_rows, None)
+        if first is None:
+            raise ValueError("retained_prediction_taxon_axis_changed")
+        first_prediction = [first]
+        first_prediction.extend(
+            row
+            for row in prediction_rows
+            if row["candidate_id"] == first["candidate_id"] and _key(row) == _key(first)
+        )
     taxon_names = sorted(row["taxon"] for row in first_prediction)
-    if len(set(taxon_names)) != 31 or any(
-        _key(row) != _key(first_prediction[0]) for row in first_prediction
-    ):
+    if len(taxon_names) != 31 or len(set(taxon_names)) != 31:
         raise ValueError("retained_prediction_taxon_axis_changed")
     scope = {
         "schema_version": "pollenomics-prior-exposed-development-scope.v1",
@@ -411,6 +434,84 @@ def _key(row: dict[str, str]) -> tuple[str, str, str]:
     return row["fold_id"], row["target_site_id"], row["bin_id_bp"]
 
 
+def _audited_panel(
+    historical: dict[str, Any],
+    score_rows: list[dict[str, str]],
+    prediction_path: Path,
+    taxon_names: list[str],
+    candidate_id: str,
+    fold_id: str,
+) -> tuple[list[dict[str, str]], _PredictionRows, set[_SiteBin]]:
+    if historical["source_manifest_sha256"] != _AUTHOR_SOURCE_SHA256:
+        raise ValueError("retained_author_observation_source_changed")
+    panels: dict[str, dict[_SiteBin, dict[str, str]]] = {
+        row["candidate_id"]: {} for row in historical["candidates"]
+    }
+    for row in score_rows:
+        key = _key(row)
+        panel = panels.get(row["candidate_id"])
+        if panel is None or key[1] not in historical["folds"].get(key[0], ()):
+            raise ValueError("retained_attempt_outside_declared_panel")
+        if key in panel:
+            raise ValueError("duplicate_retained_attempt")
+        if row["status"] not in {"scored", "refused"}:
+            raise ValueError("unknown_retained_attempt_status")
+        panel[key] = row
+
+    for panel in panels.values():
+        totals = [
+            (key, int(row["observed_total_count"]))
+            for key, row in sorted(panel.items())
+        ]
+        if (
+            len(totals) != historical["attempted_observed_site_bins"]
+            or _canonical_digest(totals)[1] != _ATTEMPTED_TOTALS_SHA256
+        ):
+            raise ValueError("retained_attempted_site_bin_roster_changed")
+
+    scored = {
+        candidate: {key for key, row in panel.items() if row["status"] == "scored"}
+        for candidate, panel in panels.items()
+    }
+    common = set.intersection(*scored.values())
+    if len(common) != historical["common_scored_site_bins"]:
+        raise ValueError("retained_common_scored_site_bin_count_changed")
+
+    observed: dict[_SiteBin, dict[str, int]] = {}
+    seen: set[tuple[str, _SiteBin, str]] = set()
+    predictions: _PredictionRows = {}
+    with gzip.open(prediction_path, "rt", newline="") as stream:
+        for row in csv.DictReader(stream):
+            candidate, key, taxon = row["candidate_id"], _key(row), row["taxon"]
+            identity = candidate, key, taxon
+            if (
+                key not in scored.get(candidate, ())
+                or taxon not in taxon_names
+                or identity in seen
+            ):
+                raise ValueError("retained_prediction_outside_scored_taxon_panel")
+            seen.add(identity)
+            count = int(row["observed_count"])
+            vector = observed.setdefault(key, {})
+            if vector.setdefault(taxon, count) != count:
+                raise ValueError("retained_observed_taxon_disagrees_across_candidates")
+            if candidate == candidate_id and key[0] == fold_id:
+                predictions.setdefault(key, []).append(row)
+    expected_predictions = sum(len(keys) for keys in scored.values()) * len(taxon_names)
+    observations = [
+        (key, sorted(counts.items())) for key, counts in sorted(observed.items())
+    ]
+    if (
+        len(seen) != expected_predictions
+        or _canonical_digest(observations)[1] != _SCORED_OBSERVATIONS_SHA256
+    ):
+        raise ValueError("retained_observed_taxon_panel_changed")
+    rows = [
+        row for key, row in sorted(panels[candidate_id].items()) if key[0] == fold_id
+    ]
+    return rows, predictions, common
+
+
 def _retained_score_error(recomputed: float, retained: str) -> float:
     try:
         expected = float(retained)
@@ -491,34 +592,19 @@ def audit(
         raise ValueError("audit_choice_not_declared")
     with (frozen / "scores.csv").open(newline="") as stream:
         all_rows = list(csv.DictReader(stream))
-    rows = [
-        row
-        for row in all_rows
-        if row["candidate_id"] == candidate_id and row["fold_id"] == fold_id
-    ]
-    common: set[tuple[str, str, str]] | None = None
-    for old in historical["candidates"]:
-        keys = {
-            _key(row)
-            for row in all_rows
-            if row["candidate_id"] == old["candidate_id"] and row["status"] == "scored"
-        }
-        common = keys if common is None else common & keys
-    common = common or set()
-    predictions: dict[tuple[str, str, str], list[dict[str, str]]] = {}
-    with gzip.open(frozen / "predictions.csv.gz", "rt", newline="") as stream:
-        for row in csv.DictReader(stream):
-            if row["candidate_id"] == candidate_id and row["fold_id"] == fold_id:
-                predictions.setdefault(_key(row), []).append(row)
+    rows, predictions, common = _audited_panel(
+        historical,
+        all_rows,
+        frozen / "predictions.csv.gz",
+        taxon_names,
+        candidate_id,
+        fold_id,
+    )
     retained: list[dict[str, str]] = []
     scored: dict[tuple[str, str, str], tuple[float, float]] = {}
     max_mae_error = max_hellinger_error = 0.0
     for row in rows:
-        if row["target_site_id"] not in historical["folds"][fold_id]:
-            raise ValueError("target_outside_declared_fold")
         key = _key(row)
-        if key in {_key(item) for item in retained}:
-            raise ValueError("duplicate_retained_attempt")
         if row["status"] == "refused":
             if (
                 key in predictions
@@ -528,12 +614,7 @@ def audit(
             ):
                 raise ValueError("refusal_has_score_or_prediction")
         elif row["status"] == "scored":
-            values = predictions.get(key, [])
-            if (
-                len(values) != 31
-                or sorted(item["taxon"] for item in values) != taxon_names
-            ):
-                raise ValueError("retained_prediction_taxon_axis_changed")
+            values = sorted(predictions[key], key=lambda item: item["taxon"])
             if any(
                 item["training_manifest_sha256"] != row["training_manifest_sha256"]
                 for item in values

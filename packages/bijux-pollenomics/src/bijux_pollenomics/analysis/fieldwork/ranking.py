@@ -154,7 +154,7 @@ def build_candidate_context(
     distance_by_coordinate: dict[tuple[float, float], float] = {}
     anchor_latitude = anchor.latitude
     anchor_longitude = anchor.longitude
-    for point in context_points:
+    for point in _distinct_context_points(context_points):
         if anchor_latitude is None or anchor_longitude is None:
             continue
         coordinate = (point.latitude, point.longitude)
@@ -190,6 +190,32 @@ def build_candidate_context(
         if nearest_context_distance_km is not None
         else None,
     )
+
+
+def _distinct_context_points(
+    context_points: Iterable[ContextPointRecord],
+) -> tuple[ContextPointRecord, ...]:
+    by_owner: dict[tuple[str, ...], ContextPointRecord] = {}
+    for point in context_points:
+        owner = (point.source, point.layer_key, point.record_id)
+        if any(not field.strip() for field in owner):
+            raise ValueError(
+                "Ranking context requires a source, layer and native record ID"
+            )
+        evidence = point.source_record or {}
+        epoch_fields = []
+        for field in ("source_release", "source_build_id"):
+            value = evidence.get(field)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"Ranking context has an invalid {field}")
+            epoch_fields.append(value or "")
+        key = (*owner, *epoch_fields)
+        previous = by_owner.setdefault(key, point)
+        if previous != point:
+            raise ValueError(
+                f"Conflicting ranking context for source record {point.record_id}"
+            )
+    return tuple(by_owner.values())
 
 
 def rank_localities(

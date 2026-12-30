@@ -88,3 +88,38 @@ def test_absent_unit_and_dataset_are_not_invented() -> None:
     semantics["source_unit_id"] = 8
     with pytest.raises(ValueError, match="absent source unit"):
         _compact_sead_observation(observation, **relations)
+
+
+@pytest.mark.parametrize(
+    ("owner_kind", "owner_id"),
+    [
+        ("analysis_entity", 21),
+        ("physical_sample", 22),
+        ("sample_group", 23),
+        ("analysis_value", 24),
+    ],
+)
+def test_existing_dimension_relation_must_belong_to_observation(
+    owner_kind: str, owner_id: int
+) -> None:
+    observation, relations = inputs()
+    observation.update(
+        source_table="tbl_analysis_taxon_counts",
+        source_record_id="25",
+        source_row={"analysis_value_id": 24},
+        dimension_relation_ids=["owned-dimension"],
+    )
+    relations["entity_by_id"]["e"].update(
+        analysis_entity_id=21,
+        physical_sample_id=22,
+        sample_group_id=23,
+    )
+    relation = {"owner_kind": owner_kind, "owner_id": owner_id}
+    relations["dimension_by_id"]["owned-dimension"] = relation
+    _, _, refs = _compact_sead_observation(observation, **relations)
+    assert refs[1] == ("owned-dimension",)
+
+    # The foreign dimension still exists and leaves the linked row count unchanged.
+    relation["owner_id"] = 30
+    with pytest.raises(ValueError, match="dimension relation owner"):
+        _compact_sead_observation(observation, **relations)

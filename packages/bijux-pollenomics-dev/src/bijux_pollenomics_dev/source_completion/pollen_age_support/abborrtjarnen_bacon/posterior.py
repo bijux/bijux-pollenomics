@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -50,13 +52,28 @@ def score_draws(
     bins: tuple[int, ...],
     width: int = 500,
 ) -> tuple[NDArray[np.float64], dict[str, Any], NDArray[np.int64]]:
-    """Score all requested bins per shared draw; preserve incomplete draws as NaN."""
+    """Score shared draws while keeping the existing MAE and population API."""
+    scores, population, support, _ = score_draws_with_order(
+        ages, counts, predictions, bins, width
+    )
+    return scores, population, support
+
+
+def score_draws_with_order(
+    ages: NDArray[np.float64],
+    counts: NDArray[np.int64],
+    predictions: NDArray[np.float64],
+    bins: tuple[int, ...],
+    width: int = 500,
+) -> tuple[NDArray[np.float64], dict[str, Any], NDArray[np.int64], NDArray[np.int64]]:
+    """Score shared draws and return the strict winner, or -1 for a tie or refusal."""
     if (
         ages.ndim != 2
         or counts.ndim != 2
         or ages.shape[1] != counts.shape[0]
         or predictions.ndim != 3
         or predictions.shape[1:] != (len(bins), counts.shape[1])
+        or not all(predictions.shape)
     ):
         raise ValueError("Draw, sample, bin and taxon axes differ")
     if (
@@ -71,6 +88,8 @@ def score_draws(
         raise ValueError("Finite ages/predictions and nonnegative counts required")
     if not np.allclose(predictions.sum(axis=2), 1, atol=1e-9, rtol=0):
         raise ValueError("Frozen prediction compositions are not closed")
+    if sum(int(value) for value in counts.flat) > np.iinfo(np.int64).max:
+        raise ValueError("Pooled counts exceed the supported integer range")
     if len(bins) != len(set(bins)):
         raise ValueError("Requested age bins are repeated")
     per_bin = np.full((ages.shape[0], len(bins), predictions.shape[0]), np.nan)
@@ -95,6 +114,7 @@ def score_draws(
     complete = np.all(np.isfinite(per_bin), axis=(1, 2))
     scores = np.full((ages.shape[0], predictions.shape[0]), np.nan)
     scores[complete] = np.mean(per_bin[complete], axis=1)
+    winners = _strict_winners(scores, complete, ages, counts, predictions, bins, width)
     return (
         scores,
         {
@@ -107,4 +127,69 @@ def score_draws(
             "ages_above_50000_bp": int(np.sum(ages > 50000)),
         },
         support,
+        winners,
     )
+
+
+def _strict_winners(
+    scores: NDArray[np.float64],
+    complete: NDArray[np.bool_],
+    ages: NDArray[np.float64],
+    counts: NDArray[np.int64],
+    predictions: NDArray[np.float64],
+    bins: tuple[int, ...],
+    width: int,
+) -> NDArray[np.int64]:
+    winners = np.full(len(scores), -1, dtype=np.int64)
+    available = scores[complete]
+    if not len(available):
+        return winners
+
+    # All operands and scores are bounded by one. Allow for rounding of both
+    # integer-to-float divisions, subtraction, and both mean reductions,
+    # even with sequential rather than pairwise addition.
+    guard = 4 * np.finfo(np.float64).eps * (counts.shape[1] + len(bins) + 4)
+    candidates = available <= np.min(available, axis=1, keepdims=True) + guard
+    complete_indices = np.flatnonzero(complete)
+    clear = np.count_nonzero(candidates, axis=1) == 1
+    winners[complete_indices[clear]] = np.argmin(available[clear], axis=1)
+    uncertain = complete_indices[~clear]
+    if not len(uncertain):
+        return winners
+
+    selected = ages[uncertain]
+    pools = [
+        ((selected >= bin_id * width) & (selected < (bin_id + 1) * width)).astype(
+            np.int64
+        )
+        @ counts
+        for bin_id in bins
+    ]
+    exact_predictions = tuple(
+        tuple(tuple(Fraction(float(value)) for value in row) for row in predictor)
+        for predictor in predictions
+    )
+
+    @lru_cache(maxsize=1024)
+    def exact_winner(pooled: tuple[tuple[int, ...], ...]) -> int:
+        observed = tuple(
+            tuple(Fraction(value, mass) for value in row)
+            for row, mass in zip(pooled, map(sum, pooled), strict=True)
+        )
+        # Every method has the same bin and taxon denominators.
+        losses = [
+            sum(
+                abs(value - predicted)
+                for values, model in zip(observed, predictor, strict=True)
+                for value, predicted in zip(values, model, strict=True)
+            )
+            for predictor in exact_predictions
+        ]
+        best = min(losses)
+        return losses.index(best) if losses.count(best) == 1 else -1
+
+    for index, pooled in zip(uncertain, zip(*pools, strict=True), strict=True):
+        winners[index] = exact_winner(
+            tuple(tuple(int(value) for value in row) for row in pooled)
+        )
+    return winners

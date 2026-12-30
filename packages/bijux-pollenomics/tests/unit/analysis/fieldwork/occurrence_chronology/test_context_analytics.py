@@ -633,3 +633,39 @@ def test_optimized_occurrence_index_matches_canonical_closed_relation_for_compon
         )
 
     check()
+
+
+def test_outside_point_mean_cannot_move_owned_support_to_another_window() -> None:
+    from tests.unit.analysis.fieldwork.lake_fieldwork_preparation.support import _report
+
+    candidate = _report().assessments[0].candidate
+    date = _context(
+        _semantics("source_reported_age_range", "reported_numeric_interval"),
+        layer="qualifying-occurrence",
+    )
+    assert date.temporal_semantics is not None
+    point = replace(
+        date,
+        latitude=candidate.latitude,
+        longitude=candidate.longitude,
+        time_start_bp=2400,
+        time_end_bp=3600,
+        time_mean_bp=6001,
+        temporal_semantics={
+            **date.temporal_semantics,
+            "time_start_bp": 2400,
+            "time_end_bp": 3600,
+            "time_mean_bp": 6001,
+        },
+    )
+    (result,) = _attach_temporal_context(
+        [candidate],
+        pollen_points=[point],
+        human_points=(),
+        animal_points=(),
+        sead_points=(),
+    )
+    (anchor,) = result.temporal_context_points
+    assert anchor.time_mean_bp == 3000
+    assert anchor.time_start_bp <= 3000 <= anchor.time_end_bp
+    assert anchor.temporal_semantics["refused_source_point_mean_count"] == 1

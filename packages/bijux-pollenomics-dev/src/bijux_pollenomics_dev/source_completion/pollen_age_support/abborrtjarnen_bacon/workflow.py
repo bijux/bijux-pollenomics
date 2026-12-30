@@ -23,7 +23,7 @@ from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
 
 from ..depth_order import abborrtjarne_prediction_sensitivity as frozen
 from .inputs import CURVE_SHA256, FULL_CURVE_SHA256, PROTOCOL, read_inputs
-from .posterior import physical_ages, score_draws
+from .posterior import physical_ages, score_draws_with_order
 from .sampler_accuracy import ACCURACY_PROTOCOL, account, prefix_checks, prepare_case
 
 
@@ -215,6 +215,7 @@ def run(
     prepared = []
     chains = []
     all_scores = []
+    all_winners = []
     for chain in fit["chains"]:
         native_path = Path(chain["native_output"])
         if not native_path.is_relative_to(destination):
@@ -310,7 +311,7 @@ def run(
         result["consumer_status"] = "computed_after_sampler_qualification"
     for chain, ages, residual, first in prepared:
         native_path = Path(chain["native_output"])
-        scores, population, support = score_draws(
+        scores, population, support, winners = score_draws_with_order(
             ages, case.counts, case.predictions, frozen.BINS
         )
         score_path = native_path.parents[1] / "draw-scores.csv.gz"
@@ -358,7 +359,9 @@ def run(
             }
         )
         all_scores.append(scores)
+        all_winners.append(winners)
     combined = np.concatenate(all_scores)
+    strict_winners = np.concatenate(all_winners)
     complete = np.all(np.isfinite(combined), axis=1)
     eligible = combined[complete]
     descriptive: dict[str, Any] = {}
@@ -371,16 +374,9 @@ def run(
             ).tolist()
             if len(eligible)
             else None,
-            "strict_lowest_score_fraction_of_all_requested_draws": float(
-                np.sum(
-                    np.all(
-                        eligible[:, i, None] < np.delete(eligible, i, axis=1), axis=1
-                    )
-                )
-            )
-            / len(combined)
-            if len(eligible)
-            else 0.0,
+            "strict_lowest_score_fraction_of_all_requested_draws": (
+                float(np.count_nonzero(strict_winners == i) / len(combined))
+            ),
         }
     result.update(
         scientific_status="conditional_model_diagnostics_passed"
@@ -393,7 +389,7 @@ def run(
         complete_four_bin_draws=int(complete.sum()),
         incomplete_draw_fraction=float(np.mean(~complete)),
         saved_ensemble_descriptors=descriptive,
-        interpretation="Only ABBO target chronology varies. Scores and ranking frequencies concern saved quantized states, fixed exposed predictions/counts, and the explicitly declared conditional model; incomplete draws stay in the all-draw denominator. Failed diagnostics prohibit a qualified posterior interpretation.",
+        interpretation="Only ABBO target chronology varies. Scores and ranking frequencies concern saved quantized states, fixed exposed predictions/counts, and the explicitly declared conditional model. Strict ordering resolves numerically ambiguous losses against the represented inputs. Tied and incomplete draws remain in the all-draw denominator without awarding a win. Failed diagnostics prohibit a qualified posterior interpretation.",
     )
     result["chain_accounting"] = [
         {"seed": chain["seed"], "status": "saved_states_ages_and_consumer_produced"}
