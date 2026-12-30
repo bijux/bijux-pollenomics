@@ -369,10 +369,17 @@ def test_actual_native_candidate_fields_survive_the_explicit_atlas_bridge() -> N
     canonical = dict(candidate.as_dict())
     schema = json.loads(
         Path(
+            "configs/scientific-contracts/propagation-candidate.v2.schema.json"
+        ).read_text()
+    )
+    legacy_schema = json.loads(
+        Path(
             "configs/scientific-contracts/propagation-candidate.schema.json"
         ).read_text()
     )
+    assert canonical["schema_version"] == "2.0.0"
     Draft202012Validator(schema).validate(canonical)
+    assert not Draft202012Validator(legacy_schema).is_valid(canonical)
     row = {
         **canonical,
         "signal_id": "taxon:fixture",
