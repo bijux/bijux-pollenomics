@@ -6,9 +6,10 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import cast
 
+from ..neotoma.concepts import _concept_id, _source_concept_identity
 from .constants import ACCEPTED_STATUSES, COUNTRY_PARTITION, MAPPING_STATUSES
 from .manifest import canonical_json_bytes
-from .partitions import country_partitions
+from .partitions import country_partitions, validate_concept_partitions
 from .values import mapping_sequence, refuse, required_text
 
 
@@ -42,6 +43,23 @@ def validated_accounting_rows(
         if concept_id in concept_ids:
             refuse("duplicate_concept_id", f"duplicate concept: {concept_id}")
         concept_ids.add(concept_id)
+        variable_id = required_text(
+            concept.get("source_variable_id"), field_name="source_variable_id"
+        )
+        identity = _source_concept_identity({**concept, "variable_id": variable_id})
+        if (
+            concept.get("source_family") != "neotoma"
+            or _concept_id(identity) != concept_id
+        ):
+            refuse(
+                "invalid_concept_identity",
+                f"source fields do not identify {concept_id}",
+            )
+        if type(concept.get("release_eligible", False)) is not bool:
+            refuse(
+                "invalid_classification_record",
+                f"release_eligible must be Boolean: {concept_id}",
+            )
         status = str(concept.get("mapping_status", ""))
         if status not in MAPPING_STATUSES:
             refuse("invalid_mapping_status", f"unsupported status: {status}")
@@ -120,25 +138,17 @@ def validate_accounting_reconciliation(
             str(row["mapping_status"]) in ACCEPTED_STATUSES for row in concepts
         ),
         "release_eligible_concept_count": sum(
-            bool(row.get("release_eligible", False)) for row in concepts
+            row.get("release_eligible") is True for row in concepts
         ),
     }
     for field_name, expected_count in expected_counts.items():
-        if reconciliation.get(field_name) != expected_count:
+        actual_count = reconciliation.get(field_name)
+        if type(actual_count) is not int or actual_count != expected_count:
             refuse(
                 "invalid_accounting_reconciliation",
                 f"{field_name} does not reconcile to {expected_count}",
             )
-    membership_counts = Counter(
-        str(row["classification_concept_id"]) for row in memberships
-    )
-    for concept in concepts:
-        concept_id = str(concept["classification_concept_id"])
-        if concept.get("observation_count") != membership_counts[concept_id]:
-            refuse(
-                "invalid_accounting_reconciliation",
-                f"concept observation count does not reconcile: {concept_id}",
-            )
+    validate_concept_partitions(concepts, memberships)
     expected_country_partitions = country_partitions(memberships)
     partitions = accounting.get("partitions")
     if not isinstance(partitions, Mapping):
