@@ -49,6 +49,7 @@ def test_atlas_candidates_retain_complete_evidence_accountability(
 def _sample(token: str, *, site: str = "locality") -> dict[str, object]:
     return {
         "identity": {"stable_token": token},
+        "master_id": token,
         "species_latin_name": "Bos taurus",
         "locality_identity": {"stable_token": site},
         "project_accession": "PRJEB123",
@@ -81,6 +82,14 @@ def test_accountability_requires_each_declared_member(
         source_locator="line5",
         coordinate_source_artifact_path="places.txt",
         coordinate_source_locator="line1",
+        sample_chronologies=tuple(
+            SimpleNamespace(
+                sample_id=sample_id,
+                provenance_path="dates.tsv",
+                provenance_locator="row2",
+            )
+            for sample_id in ("a", "b")
+        ),
     )
     monkeypatch.setattr(
         atlas_candidates, "build_tracked_animal_atlas_evidence_rows", lambda _: (row,)
@@ -121,6 +130,26 @@ def test_accountability_requires_each_declared_member(
             "reason": "missing_sample_lineage",
         }
     ]
+
+    _sample_inventory(
+        tmp_path, [first, {**second, "chronology_provenance_locator": "row7"}]
+    )
+    wrong_chronology = build_animal_atlas_candidate_accountability(tmp_path)
+    assert not wrong_chronology["overall_ok"]
+    assert wrong_chronology["member_refusals"] == [
+        {
+            "evidence_row_id": "atlas:1",
+            "sample_record_id": "b",
+            "reason": "conflicting_sample_chronology",
+        }
+    ]
+
+    _sample_inventory(tmp_path, [first, {**second, "master_id": "a"}])
+    duplicated_support = build_animal_atlas_candidate_accountability(tmp_path)
+    assert not duplicated_support["overall_ok"]
+    assert {
+        member["sample_record_id"] for member in duplicated_support["member_refusals"]
+    } == {"a", "b"}
 
     _sample_inventory(tmp_path, [first, second])
     complete = build_animal_atlas_candidate_accountability(tmp_path)

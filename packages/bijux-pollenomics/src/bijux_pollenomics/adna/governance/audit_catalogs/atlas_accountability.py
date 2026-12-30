@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 from .contracts import AtlasAccountability, AtlasAccountabilityRow, AtlasMemberRefusal
@@ -26,8 +27,25 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
         wrong_owners: list[str] = []
         missing_lineage: list[str] = []
         missing_chronology: list[str] = []
+        conflicting_chronology: list[str] = []
         chronology_paths: set[str] = set()
         sample_lineage_paths: set[str] = set()
+        source_owner_frequency = Counter(
+            owner
+            for sample_id in declared_ids
+            if isinstance(
+                owner := sample_lookup.get(sample_id, {}).get("master_id"), str
+            )
+            and owner
+        )
+        chronology_frequency = Counter(
+            support.sample_id for support in row.sample_chronologies
+        )
+        chronology_by_id = {
+            support.sample_id: (support.provenance_path, support.provenance_locator)
+            for support in row.sample_chronologies
+            if chronology_frequency[support.sample_id] == 1
+        }
         for sample_id in declared_ids:
             sample = sample_lookup.get(sample_id)
             if sample is None:
@@ -41,16 +59,22 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
             ):
                 wrong_owners.append(sample_id)
                 continue
-            lineage = _qualified_path(sample, "sample_lineage")
-            if lineage:
-                sample_lineage_paths.add(lineage)
+            lineage = _qualified_reference(sample, "sample_lineage")
+            if lineage is not None:
+                sample_lineage_paths.add(lineage[0])
             else:
                 missing_lineage.append(sample_id)
-            chronology = _qualified_path(sample, "chronology_provenance")
-            if chronology:
-                chronology_paths.add(chronology)
-            else:
+            chronology = _qualified_reference(sample, "chronology_provenance")
+            owner_id = sample.get("master_id")
+            if chronology is None or not isinstance(owner_id, str) or not owner_id:
                 missing_chronology.append(sample_id)
+            elif (
+                source_owner_frequency[owner_id] != 1
+                or chronology_by_id.get(owner_id) != chronology
+            ):
+                conflicting_chronology.append(sample_id)
+            else:
+                chronology_paths.add(chronology[0])
 
         owners_present = not missing_samples and not wrong_owners
         row_payload: AtlasAccountabilityRow = {
@@ -64,7 +88,9 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
             "site_evidence_present": bool(
                 row.source_artifact_path.strip() and row.source_locator.strip()
             ),
-            "chronology_evidence_present": owners_present and not missing_chronology,
+            "chronology_evidence_present": owners_present
+            and not missing_chronology
+            and not conflicting_chronology,
             "coordinate_provenance_present": bool(
                 row.coordinate_source_artifact_path.strip()
                 and row.coordinate_source_locator.strip()
@@ -93,6 +119,7 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
             ("conflicting_sample_owner", wrong_owners),
             ("missing_sample_lineage", missing_lineage),
             ("missing_sample_chronology", missing_chronology),
+            ("conflicting_sample_chronology", conflicting_chronology),
         ):
             refusals.extend(
                 {
@@ -115,9 +142,16 @@ def build_animal_atlas_candidate_accountability(data_root: Path) -> AtlasAccount
     }
 
 
-def _qualified_path(sample: dict[str, object], prefix: str) -> str:
+def _qualified_reference(
+    sample: dict[str, object], prefix: str
+) -> tuple[str, str] | None:
     path = sample.get(f"{prefix}_path")
     locator = sample.get(f"{prefix}_locator")
-    if isinstance(path, str) and isinstance(locator, str) and locator.strip():
-        return path.strip()
-    return ""
+    if (
+        isinstance(path, str)
+        and path.strip()
+        and isinstance(locator, str)
+        and locator.strip()
+    ):
+        return path.strip(), locator.strip()
+    return None
