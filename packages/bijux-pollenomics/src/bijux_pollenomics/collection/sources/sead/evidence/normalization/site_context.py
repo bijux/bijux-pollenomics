@@ -107,6 +107,11 @@ def normalize_sead_rows(
         ):
             if count:
                 popup_rows.append((label, str(count)))
+        held_parent_rows = row.get("held_dating_parent_rows")
+        if isinstance(held_parent_rows, list) and held_parent_rows:
+            popup_rows.append(
+                ("Held dating suggestions without a range", str(len(held_parent_rows)))
+            )
         if time_interval is not None:
             popup_rows.append(
                 ("Date coverage", build_bp_interval_label(*time_interval))

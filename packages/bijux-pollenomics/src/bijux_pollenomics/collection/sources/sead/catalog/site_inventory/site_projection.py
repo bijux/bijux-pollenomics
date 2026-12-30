@@ -68,6 +68,10 @@ def apply_site_inventory_projection(
         row["relative_date_count"] = len(
             chronology.relative_date_ids_by_site.get(site_id, set())
         )
+        if site_id in chronology.held_dating_parent_rows_by_site:
+            row["held_dating_parent_rows"] = chronology.held_dating_parent_rows_by_site[
+                site_id
+            ]
         row["dating_range_count"] = chronology.dating_range_counts_by_site.get(
             site_id, 0
         )

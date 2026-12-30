@@ -8,6 +8,7 @@ from .chronology_records import (
     _dendro_date_interval,
     _geochronology_interval,
 )
+from .dating_parents import dating_parent_interval_refusal
 from .temporal import (
     _normalize_optional_interval,
     _normalized_period_labels,
@@ -64,7 +65,9 @@ def refresh_sead_repository_rows(
                 age_type=clean_optional_text(dating_row.get("age_type")),
                 bounded=bounded,
             )
-            if source_limits and sead_dating_uncertainty_reason(dating_row) is not None:
+            if dating_parent_interval_refusal(dating_row) is not None or (
+                source_limits and sead_dating_uncertainty_reason(dating_row) is not None
+            ):
                 interval = None
             dating_row["time_start_bp"] = interval[0] if interval is not None else None
             dating_row["time_end_bp"] = interval[1] if interval is not None else None

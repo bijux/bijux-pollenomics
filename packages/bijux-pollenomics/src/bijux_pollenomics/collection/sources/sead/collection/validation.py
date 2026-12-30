@@ -22,6 +22,7 @@ _SEAD_PRIMARY_KEYS = {
     "tbl_geochronology": "geochron_id",
     "tbl_dendro_dates": "dendro_date_id",
     "tbl_analysis_values": "analysis_value_id",
+    "tbl_value_classes": "value_class_id",
     "tbl_analysis_dating_ranges": "analysis_dating_range_id",
     "tbl_age_types": "age_type_id",
     "tbl_relative_dates": "relative_date_id",

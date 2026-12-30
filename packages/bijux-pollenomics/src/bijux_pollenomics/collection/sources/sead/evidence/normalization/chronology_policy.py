@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from ......core.bp_time import normalize_bp_interval
 from ......core.text import clean_optional_text
 from ...acquisition.fetch import parse_optional_int
+from ...catalog.site_inventory.dating_parents import dating_parent_interval_refusal
 from ...catalog.site_inventory.temporal import (
     require_source_limit_epoch,
     sead_dating_has_qualified_single_bound,
@@ -97,10 +98,10 @@ def sead_claim_age_policy(
         )
 
     source_uncertainty_reason = (
-        sead_dating_uncertainty_reason(source_row)
-        if source_limits and kind == "dating_range"
-        else None
+        dating_parent_interval_refusal(source_row) if kind == "dating_range" else None
     )
+    if source_uncertainty_reason is None and source_limits and kind == "dating_range":
+        source_uncertainty_reason = sead_dating_uncertainty_reason(source_row)
     if source_uncertainty_reason is not None:
         return non_comparable_age_policy(
             source_age_type=source_age_type,
