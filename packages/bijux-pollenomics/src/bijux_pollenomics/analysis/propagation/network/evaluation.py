@@ -16,7 +16,7 @@ from bijux_pollenomics.core.geospatial.distance import (
 )
 
 from .codec import _event_manifest_digest, require_same_event_build
-from .identity import _stable_digest, _stable_id
+from .identity import _configuration_digest, _stable_id
 from .models import (
     GEODESIC_PROPAGATION_CONTRACT_VERSION,
     PROPAGATION_CONTRACT_VERSION,
@@ -151,10 +151,8 @@ def evaluate_propagation_pair(
         temporal_contract_version=source.temporal_contract_version,
         classification_contract_version=source.classification_contract_version,
         event_manifest_digest=manifest_digest,
-        config_digest=_stable_digest(
-            scenario.scenario_id,
-            source.config_digest,
-            target.config_digest,
+        config_digest=_configuration_digest(
+            scenario, source.config_digest, target.config_digest, contract_version
         ),
         build_id=source.build_id,
         directional_arrow_allowed=decision.directional_arrow_allowed,

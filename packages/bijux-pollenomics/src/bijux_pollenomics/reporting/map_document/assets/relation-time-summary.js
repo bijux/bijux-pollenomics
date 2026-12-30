@@ -7,7 +7,7 @@ function relationTimeSummaryData(edges) {
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const fields = ['scenario_id', 'signal_id', 'resolution', 'feature_key', 'candidate_status', 'temporal_contract_version'];
   const statuses = ['definite_candidate', 'possible_candidate', 'indeterminate_order', 'unresolved', 'excluded_spatial', 'excluded_temporal_nonpositive', 'excluded_temporal_too_large'];
-  const ids = new Set(), identities = new Map(), facts = new Map(), groups = new Map();
+  const ids = new Set(), identities = new Map(), facts = new Map(), groups = new Map(), scenarios = new Map();
   const endpoint = () => ({events: new Set(), comparable: new Set(), unresolved: new Set(), missingEndpointCount: 0, youngerBp: null, olderBp: null});
   for (const edge of edges) {
     if (!object(edge) || !text(edge.edge_id) || !fields.every(key => text(edge[key]))
@@ -15,6 +15,17 @@ function relationTimeSummaryData(edges) {
     if (ids.has(edge.edge_id)) return refused('A repeated relation ID makes the retained population ambiguous.');
     ids.add(edge.edge_id);
     if (edge.temporal_contract_version !== '1.0.0') return refused('Unknown or mixed temporal contracts cannot form a numeric BP envelope.');
+    const details = edge.relation_details;
+    if (details !== undefined) {
+      if (!object(details) || details.scenario_id !== edge.scenario_id
+        || details.basis !== 'derived_governed_evaluator_branch_explanation'
+        || ![details.maximum_distance_km, details.maximum_lag_years].every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0)
+        || (details.rule_type !== undefined && !text(details.rule_type))) return refused('Supplied scenario metadata conflicts with the relation.');
+      const definition = {distance: details.maximum_distance_km, lag: details.maximum_lag_years, rule: details.rule_type};
+      const previous = scenarios.get(edge.scenario_id);
+      if (previous && (previous.distance !== definition.distance || previous.lag !== definition.lag || (previous.rule !== undefined && definition.rule !== undefined && previous.rule !== definition.rule))) return refused('One scenario ID has conflicting distance, lag or rule definitions.');
+      scenarios.set(edge.scenario_id, {...definition, rule: definition.rule ?? previous?.rule});
+    }
     const key = JSON.stringify(fields.map(name => edge[name]));
     if (!groups.has(key)) groups.set(key, {...Object.fromEntries(fields.map(name => [name, edge[name]])), edgeCount: 0, events: new Set(), source: endpoint(), target: endpoint()});
     const group = groups.get(key);

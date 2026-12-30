@@ -11,7 +11,7 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 )
 
 from .errors import _invalid
-from .identity import _stable_digest, _stable_id
+from .identity import _configuration_digest, _stable_id
 from .models import (
     GEODESIC_NETWORK_PRODUCER_VERSION,
     GEODESIC_PROPAGATION_CONTRACT_VERSION,
@@ -217,7 +217,10 @@ def _build_refusal(
             if propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION
             else NETWORK_PRODUCER_VERSION
         ),
-        config_digest=_stable_digest(
-            scenario.scenario_id, source.config_digest, target.config_digest
+        config_digest=_configuration_digest(
+            scenario,
+            source.config_digest,
+            target.config_digest,
+            propagation_contract_version,
         ),
     )
