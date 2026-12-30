@@ -45,6 +45,8 @@ def build_sead_temporal_semantics(
         numeric_interval = None
     else:
         numeric_interval = time_interval
+    if numeric_interval is not None and numeric_interval != time_interval:
+        raise ValueError("SEAD numeric and displayed site intervals disagree")
     if numeric_interval is not None and has_period_rows:
         comparability_posture = "mixed_interval_and_context"
         comparison_note = (

@@ -60,3 +60,13 @@ def test_legacy_period_envelope_without_numeric_provenance_is_not_assumed_numeri
         ]
         == "contextual_label_only"
     )
+
+
+def test_numeric_provenance_cannot_admit_a_different_contextual_envelope() -> None:
+    row = {
+        "relative_period_rows": [{"relative_age_label": "Holocene"}],
+        "numeric_time_start_bp": 100,
+        "numeric_time_end_bp": 200,
+    }
+    with pytest.raises(ValueError, match="intervals disagree"):
+        build_sead_temporal_semantics(row, time_interval=(0, 10000))
