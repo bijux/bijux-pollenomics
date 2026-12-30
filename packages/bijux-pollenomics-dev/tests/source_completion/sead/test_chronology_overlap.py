@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path
 import tempfile
+from typing import Any
 import unittest
 from unittest.mock import patch
 
@@ -17,7 +18,9 @@ from bijux_pollenomics_dev.source_completion.sead.chronology_overlap import (
 )
 
 
-def example(kind: str, number: int, site: str, start: int | None, end: int | None):
+def example(
+    kind: str, number: int, site: str, start: int | None, end: int | None
+) -> tuple[dict[str, Any], dict[str, Any]]:
     table = (
         "tbl_dendro_dates"
         if kind == "dendrochronology"
@@ -52,7 +55,7 @@ def example(kind: str, number: int, site: str, start: int | None, end: int | Non
 
 
 class ChronologyOverlapTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         rows = [
             example("dendrochronology", 1, "a", 10, 10),
             example("dendrochronology", 2, "a", 10, 10),
@@ -64,7 +67,7 @@ class ChronologyOverlapTests(unittest.TestCase):
         self.reviews = [row[0] for row in rows]
         self.claims = [row[1] for row in rows]
 
-    def test_preserves_multiplicity_site_and_missing_support(self):
+    def test_preserves_multiplicity_site_and_missing_support(self) -> None:
         account = claim_overlap(self.reviews, self.claims)
         self.assertEqual(account["maximum_possible_pairings"], 2)
         self.assertEqual(account["dendro_with_candidate"], 2)
@@ -109,7 +112,7 @@ class ChronologyOverlapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             withdrawal_overlap(account, claim_id="missing")
 
-    def test_rejects_source_drift_and_duplicate_claims(self):
+    def test_rejects_source_drift_and_duplicate_claims(self) -> None:
         altered = deepcopy(self.claims)
         altered[0]["source_age_value"]["time_end_bp"] = 11
         with self.assertRaises(ValueError):
@@ -121,7 +124,7 @@ class ChronologyOverlapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             claim_overlap(false_review, self.claims)
 
-    def test_same_length_source_substitution_is_refused(self):
+    def test_same_length_source_substitution_is_refused(self) -> None:
         artifacts = Path(__file__).resolve().parents[5] / "artifacts"
         artifacts.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=artifacts) as temp:
@@ -137,8 +140,8 @@ class ChronologyOverlapTests(unittest.TestCase):
             ):
                 retained_account(root)
 
-    def test_lab_number_does_not_deduplicate_sample_owners(self):
-        rows = [
+    def test_lab_number_does_not_deduplicate_sample_owners(self) -> None:
+        rows: list[dict[str, Any]] = [
             {"geochron_id": 1, "analysis_entity_id": 1, "lab_number": "A", "age": 100},
             {"geochron_id": 2, "analysis_entity_id": 2, "lab_number": "A", "age": 110},
             {"geochron_id": 3, "analysis_entity_id": 3, "lab_number": "B", "age": 100},
@@ -159,7 +162,7 @@ class ChronologyOverlapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "physical sample owner is absent"):
             laboratory_groups(rows, entities, samples[:-1])
 
-    def test_native_owner_mutation_is_refused(self):
+    def test_native_owner_mutation_is_refused(self) -> None:
         review, claim = example("dendrochronology", 1, "a", 10, 10)
         claim["source_age_value"].update(
             {
@@ -178,7 +181,7 @@ class ChronologyOverlapTests(unittest.TestCase):
             "age_younger": None,
             "age_range": "[10,11)",
         }
-        tables = {
+        tables: dict[str, list[dict[str, Any]]] = {
             "tbl_dendro_dates": [native],
             "tbl_analysis_dating_ranges": [],
             "tbl_analysis_values": [],
@@ -210,7 +213,7 @@ class ChronologyOverlapTests(unittest.TestCase):
     @unittest.skipUnless(
         os.environ.get("BIJUX_SEAD_OVERLAP_SOURCE"), "Retained source not selected"
     )
-    def test_retained_claims_and_lab_owners(self):
+    def test_retained_claims_and_lab_owners(self) -> None:
         account = retained_account(Path(os.environ["BIJUX_SEAD_OVERLAP_SOURCE"]))
         self.assertEqual(account["dendro_rows"], 5825)
         self.assertEqual(account["dating_range_rows"], 7345)
