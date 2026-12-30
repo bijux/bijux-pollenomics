@@ -66,7 +66,7 @@ _DATE_METHOD_FAMILIES = (
 )
 _NUMERIC_STATUSES = ("parsed", "missing", "invalid", "non_finite")
 _NUMERIC_SIGNS = ("negative", "zero", "positive", "null")
-_FULL_DATE_STATUSES = ("parsed", "missing", "unparsed")
+_FULL_DATE_STATUSES = ("parsed", "partial", "missing", "unparsed")
 _POLITICAL_EVIDENCE_STATUSES = (
     "reported",
     "value_missing",
