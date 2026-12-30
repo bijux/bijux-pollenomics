@@ -365,3 +365,29 @@ console.log(JSON.stringify({url,replays,canPublish:replay.canPublish()}));
         "replays": 1,
         "canPublish": True,
     }
+
+
+def test_export_rechecks_selected_site_against_source_overview(tmp_path: Path) -> None:
+    tabs, _ = materialized(tmp_path, native_source())
+    result = run_node_json(
+        diagram_script()
+        + source_export_script()
+        + "const tabs="
+        + json.dumps(tabs)
+        + """;
+const before=JSON.stringify(tabs);
+const valid={kind:'point',recordId:'neotoma:site:20',detailTabs:tabs};
+const stale={...valid,recordId:'neotoma:site:12'};
+let error=null;
+try {buildSourcePollenRecordExport(stale,{},decodeDetailTableRow)} catch(e) {error=e.message}
+const legacy=structuredClone(tabs); delete legacy.overview.site_id;
+console.log(JSON.stringify({valid:sourcePollenExportAvailable(valid),stale:sourcePollenExportAvailable(stale),error,legacy:sourcePollenExportAvailable({...valid,detailTabs:legacy}),unchanged:before===JSON.stringify(tabs)}));
+"""
+    )
+    assert result == {
+        "valid": True,
+        "stale": False,
+        "error": "source_pollen_record_export_unavailable",
+        "legacy": True,
+        "unchanged": True,
+    }
