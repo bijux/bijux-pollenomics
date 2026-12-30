@@ -22,20 +22,31 @@ def geometry_to_representative_point(
     coordinates = geometry.get("coordinates")
     if coordinates is None:
         return None
-    if not _complete_positions(coordinates):
+    depths = {
+        "Point": 0,
+        "MultiPoint": 1,
+        "LineString": 1,
+        "MultiLineString": 2,
+        "Polygon": 2,
+        "MultiPolygon": 3,
+    }
+    depth = depths.get(geometry_type)
+    if depth is None or not _complete_positions(coordinates, depth):
         return None
 
     if geometry_type == "Point":
         point = parse_position(coordinates)
-        if point is not None:
-            return (*point, geometry_type)
+        return (*point, geometry_type) if point is not None else None
     if geometry_type == "Polygon":
         polygon = parse_polygon(coordinates)
         representative_point = (
             polygon_representative_point(polygon) if polygon is not None else None
         )
-        if representative_point is not None:
-            return (*representative_point, geometry_type)
+        return (
+            (*representative_point, geometry_type)
+            if representative_point is not None
+            else None
+        )
     if geometry_type == "MultiPolygon":
         multipolygon = parse_multipolygon(coordinates)
         representative_point = (
@@ -43,8 +54,11 @@ def geometry_to_representative_point(
             if multipolygon is not None
             else None
         )
-        if representative_point is not None:
-            return (*representative_point, geometry_type)
+        return (
+            (*representative_point, geometry_type)
+            if representative_point is not None
+            else None
+        )
 
     flattened = flatten_positions(coordinates)
     if not flattened:
@@ -73,22 +87,23 @@ def flatten_positions(coordinates: object) -> list[tuple[float, float]]:
     return positions
 
 
-def _complete_positions(value: object) -> bool:
-    """Refuse an incomplete coordinate tree before selecting a subset of points."""
+def _complete_positions(value: object, depth: int) -> bool:
+    """Validate positions at the depth declared by the GeoJSON geometry."""
     if not isinstance(value, (list, tuple)) or not value:
         return False
-    point = parse_position(value)
-    if point is not None:
-        for extra in value[2:]:
-            if isinstance(extra, bool) or not isinstance(extra, (int, float)):
+    if depth:
+        return all(_complete_positions(child, depth - 1) for child in value)
+    if parse_position(value) is None:
+        return False
+    for extra in value[2:]:
+        if isinstance(extra, bool) or not isinstance(extra, (int, float)):
+            return False
+        try:
+            if not math.isfinite(extra):
                 return False
-            try:
-                if not math.isfinite(extra):
-                    return False
-            except OverflowError:
-                return False
-        return True
-    return all(_complete_positions(child) for child in value)
+        except OverflowError:
+            return False
+    return True
 
 
 def polygon_representative_point(polygon: Polygon) -> tuple[float, float] | None:

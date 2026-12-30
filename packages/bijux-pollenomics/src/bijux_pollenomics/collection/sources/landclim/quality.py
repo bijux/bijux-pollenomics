@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 
 from ....core.text import clean_optional_text
-from ...intake.workbooks import read_xlsx_sheet_rows
+from ...intake.bounded_workbooks import read_xlsx_sheet_rows
 from .catalog import (
     LANDCLIM_II_EXPECTED_TIME_WINDOW_COUNT,
     time_window_from_tw_filename,

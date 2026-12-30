@@ -7,16 +7,17 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 from zipfile import ZipFile
 
-from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
-
-from ...intake.workbooks import (
+from ...intake.bounded_workbooks import (
     CELL_REFERENCE_PATTERN,
     SPREADSHEET_NS,
     cell_value,
+    column_index_from_reference,
     load_shared_strings,
     load_sheet_targets,
+    read_workbook_xml,
 )
 
 RECEIPT_SHA256 = "c2a34ecfc5fc83a811b9a7d84eb3ff4d44edce403f1c06d3de9cc43048ddf80e"
@@ -61,7 +62,7 @@ def native_sheet(
             raise ValueError(f"Publication worksheet is absent: {sheet}")
         shared = load_shared_strings(archive)
         if include_formats:
-            styles = ET.fromstring(archive.read("xl/styles.xml"))
+            styles = read_workbook_xml(archive, "xl/styles.xml")
             custom = {
                 item.get("numFmtId"): item.get("formatCode", "")
                 for item in styles.findall("main:numFmts/main:numFmt", SPREADSHEET_NS)
@@ -70,12 +71,15 @@ def native_sheet(
                 custom.get(item.get("numFmtId"), f"builtin:{item.get('numFmtId')}")
                 for item in styles.findall("main:cellXfs/main:xf", SPREADSHEET_NS)
             ]
-        document = ET.fromstring(archive.read(target))
+        document = read_workbook_xml(archive, target)
         rows = []
         seen: set[int] = set()
         for row in document.findall("main:sheetData/main:row", SPREADSHEET_NS):
             reference = row.get("r", "")
-            if not reference.isascii() or not reference.isdigit() or int(reference) < 1:
+            if (
+                re.fullmatch(r"[1-9][0-9]{0,6}", reference) is None
+                or int(reference) > 1_048_576
+            ):
                 raise ValueError("Publication worksheet row address is invalid")
             number = int(reference)
             if number in seen:
@@ -87,6 +91,7 @@ def native_sheet(
                 match = CELL_REFERENCE_PATTERN.fullmatch(cell.get("r", ""))
                 if match is None or int(match.group(2)) != number:
                     raise ValueError("Publication cell and row addresses differ")
+                column_index_from_reference(cell.get("r", ""))
                 column = match.group(1)
                 if column in values or cell.find("main:f", SPREADSHEET_NS) is not None:
                     raise ValueError("Publication cell is repeated or formula-derived")

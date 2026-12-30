@@ -12,7 +12,7 @@ from ......config import NORDIC_BBOX
 from ......core.geospatial.geojson import feature_list
 from ......core.text import clean_optional_text
 from .....contracts.models import ContextPointRecord
-from .....intake.workbooks import read_xlsx_sheet_rows
+from .....intake.bounded_workbooks import read_xlsx_sheet_rows
 from ....landclim.collection.site_inventory import read_repository_site_inventory
 from ....landclim.publication_rows import WORKSHEETS
 from ....landclim.site_artifacts import (

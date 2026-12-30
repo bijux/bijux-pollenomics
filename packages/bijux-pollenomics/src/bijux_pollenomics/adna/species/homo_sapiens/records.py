@@ -38,7 +38,7 @@ def iter_homo_sapiens_samples_from_anno(
     Missing or partial coordinates do not create a point. The source-accountability
     loader retains every original row, including rows without a usable identity.
     """
-    with path.open(encoding="utf-8", newline="") as handle:
+    with path.open(encoding="utf-8-sig", newline="") as handle:
         yield from _iter_samples_from_handle(
             handle,
             dataset_name=dataset_name,
@@ -60,7 +60,7 @@ def iter_homo_sapiens_samples_from_bytes(
     review_strength: str,
     provenance_quality: str,
 ) -> Iterable[AdnaSampleRecord]:
-    with io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8", newline="") as handle:
+    with io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig", newline="") as handle:
         yield from _iter_samples_from_handle(
             handle,
             dataset_name=dataset_name,
@@ -89,10 +89,14 @@ def _iter_samples_from_handle(
         name: headings.index(name) for name in schema.values() if name is not None
     }
     for values in reader:
-        row = {
-            name: values[index] if index < len(values) else ""
-            for name, index in selected.items()
-        }
+        if not values:
+            continue
+        if len(values) != len(headings):
+            raise ValueError(
+                f"AADR annotation row ending on line {reader.line_num} "
+                f"has {len(values)} fields; expected {len(headings)}"
+            )
+        row = {name: values[index] for name, index in selected.items()}
         record = _parse_sample_row(
             row,
             schema=schema,

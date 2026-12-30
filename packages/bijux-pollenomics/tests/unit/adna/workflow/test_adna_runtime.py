@@ -16,7 +16,7 @@ from bijux_pollenomics.adna import (
 from bijux_pollenomics.adna import (
     homo_sapiens as homo_sapiens_runtime,
 )
-from tests.support.aadr import AADR_HEADER, write_anno_file
+from tests.support.aadr import write_anno_file
 
 pytestmark = pytest.mark.generated_artifacts
 
@@ -186,7 +186,6 @@ class AdnaRuntimeUnitTests(unittest.TestCase):
                         ]
                     ),
                 ],
-                header=AADR_HEADER + "\tDate standard deviation in BP",
             )
             (release_dir / "release_manifest.json").write_text(
                 (
@@ -262,7 +261,6 @@ class AdnaRuntimeUnitTests(unittest.TestCase):
                         ]
                     ),
                 ],
-                header=AADR_HEADER + "\tDate standard deviation in BP",
             )
             (release_dir / "release_manifest.json").write_text(
                 (

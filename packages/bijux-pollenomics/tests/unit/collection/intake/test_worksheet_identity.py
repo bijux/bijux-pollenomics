@@ -9,7 +9,8 @@ from zipfile import ZipFile
 
 import pytest
 
-from bijux_pollenomics.collection.intake.workbooks import (
+from bijux_pollenomics.collection.intake import bounded_workbooks as workbooks
+from bijux_pollenomics.collection.intake.bounded_workbooks import (
     CapturedWorkbook,
     read_xlsx_sheet_rows,
     read_xlsx_sheet_rows_bytes,
@@ -17,6 +18,8 @@ from bijux_pollenomics.collection.intake.workbooks import (
 from bijux_pollenomics.collection.sources.landclim.grid import (
     landclim_ii_quality_lookup,
 )
+from bijux_pollenomics.collection.sources.quarantine import IntakeRefusal
+from bijux_pollenomics.collection.sources.rootsi.ooxml import read_first_worksheet
 
 write_xlsx = runpy.run_path(
     str(Path(__file__).resolve().parents[3] / "support/workbooks.py")
@@ -148,3 +151,119 @@ def test_worksheet_refuses_missing_or_malformed_cell_addresses(
     )
     with pytest.raises(ValueError, match="Invalid worksheet cell address"):
         read_xlsx_sheet_rows_bytes(altered, "Data")
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("owner", ["sheet", "relationship", "row"])
+def test_workbook_refuses_conflicting_owners_in_both_orders(
+    tmp_path: Path, owner: str, reverse: bool
+) -> None:
+    path = tmp_path / "source.xlsx"
+    write_xlsx(path, {"Data": [["label", "first"]], "Other": [["second"]]})
+    cases = {
+        "sheet": ("xl/workbook.xml", "repeated workbook sheet name"),
+        "relationship": (
+            "xl/_rels/workbook.xml.rels",
+            "repeated workbook relationship ID",
+        ),
+        "row": ("xl/worksheets/sheet1.xml", "Repeated physical worksheet row"),
+    }
+    member, expected = cases[owner]
+
+    def change(xml: bytes) -> bytes:
+        if owner == "row":
+            match = re.search(rb'<row r="1">.*?</row>', xml)
+            assert match is not None
+            row = match.group()
+            other = b'<row r="1"><c r="C1"><v>2</v></c></row>'
+            return xml.replace(row, other + row if reverse else row + other)
+        if owner == "sheet":
+            xml = xml.replace(b'name="Other"', b'name="Data"')
+        else:
+            xml = xml.replace(b'Id="rId2"', b'Id="rId1"')
+        if reverse:
+            expression = (
+                rb"<sheet [^>]+/>" if owner == "sheet" else rb"<Relationship [^>]+/>"
+            )
+            first, second = list(re.finditer(expression, xml))[:2]
+            return (
+                xml[: first.start()]
+                + second.group()
+                + xml[first.end() : second.start()]
+                + first.group()
+                + xml[second.end() :]
+            )
+        return xml
+
+    payload = _replace_member(path.read_bytes(), member, change)
+    with pytest.raises(ValueError, match=expected):
+        read_xlsx_sheet_rows_bytes(payload, "Data")
+
+
+@pytest.mark.parametrize("index", ["-1", "1"])
+def test_shared_labels_require_an_index_in_the_declared_table(
+    tmp_path: Path,
+    index: str,
+) -> None:
+    path = tmp_path / "source.xlsx"
+    write_xlsx(path, {"Data": [["source label"]]})
+    payload = _replace_member(
+        path.read_bytes(),
+        "xl/worksheets/sheet1.xml",
+        lambda xml: re.sub(
+            rb'<c r="A1"[^>]*>.*?</c>',
+            f'<c r="A1" t="s"><v>{index}</v></c>'.encode(),
+            xml,
+            count=1,
+        ),
+    )
+    payload = _replace_member(
+        payload,
+        "xl/sharedStrings.xml",
+        lambda _: (
+            b'<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>Only label</t></si></sst>'
+        ),
+    )
+    with pytest.raises(ValueError, match="shared-string index"):
+        read_xlsx_sheet_rows_bytes(payload, "Data")
+    with pytest.raises(IntakeRefusal, match="invalid_shared_string_reference"):
+        read_first_worksheet(BytesIO(payload))
+
+
+def test_sparse_inline_runs_exclude_phonetic_guides(tmp_path: Path) -> None:
+    path = tmp_path / "source.xlsx"
+    write_xlsx(path, {"Data": [[42]]})
+    altered = _replace_member(
+        path.read_bytes(),
+        "xl/worksheets/sheet1.xml",
+        lambda xml: re.sub(
+            rb'<c r="A1"[^>]*>.*?</c>',
+            b'<c r="C1" t="inlineStr"><is><r><t>First</t></r><rPh sb="0" eb="1"><t>guide</t></rPh><r><t> label</t></r></is></c>',
+            xml,
+            count=1,
+        ),
+    )
+    assert read_xlsx_sheet_rows_bytes(altered, "Data") == [["", "", "First label"]]
+
+
+def test_workbook_checks_declared_limits_before_resolving_source_rows(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = tmp_path / "source.xlsx"
+    write_xlsx(path, {"Data": [[42]]})
+    with ZipFile(path) as archive:
+        actual_size = sum(part.file_size for part in archive.infolist())
+    monkeypatch.setattr(workbooks, "_MAX_EXPANDED_BYTES", actual_size)
+    assert read_xlsx_sheet_rows(path, "Data") == [["42"]]
+    monkeypatch.setattr(workbooks, "_MAX_EXPANDED_BYTES", actual_size - 1)
+    with pytest.raises(ValueError, match="expanded size limit"):
+        read_xlsx_sheet_rows(path, "Data")
+
+
+def test_supported_worksheet_grid_limits() -> None:
+    assert workbooks.column_index_from_reference("XFD1048576") == 16_383
+    with pytest.raises(ValueError, match="column exceeds"):
+        workbooks.column_index_from_reference("XFE1")
+    with pytest.raises(ValueError, match="cell address"):
+        workbooks.column_index_from_reference("A1048577")

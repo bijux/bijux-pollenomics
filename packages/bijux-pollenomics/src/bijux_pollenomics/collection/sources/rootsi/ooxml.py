@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 import io
 from pathlib import PurePosixPath
 import re
@@ -13,10 +12,15 @@ from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
+from ...intake.bounded_workbooks import (
+    column_index_from_reference,
+    shared_string_at,
+    worksheet_display_text,
+)
 from ..quarantine import IntakeRefusal
 
 _MAIN_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-_CELL_REFERENCE = re.compile(r"(?P<column>[A-Z]+)[0-9]+")
+_CELL_REFERENCE = re.compile(r"(?P<column>[A-Z]{1,3})(?P<row>[1-9][0-9]{0,6})")
 _FORBIDDEN_PARTS = ("vbaproject.bin", "/embeddings/", "/externallinks/")
 _MAXIMUM_MEMBERS = 1_000
 _MAXIMUM_MEMBER_BYTES = 16_000_000
@@ -35,8 +39,6 @@ class _XmlElement(Protocol):
     def findall(self, path: str) -> list[_XmlElement]: ...
 
     def get(self, key: str, default: str | None = None) -> str | None: ...
-
-    def iter(self, tag: str | None = None) -> Iterator[_XmlElement]: ...
 
 
 def _canonical_path(name: str) -> str:
@@ -116,10 +118,7 @@ def _shared_strings(archive: ZipFile, parts: dict[str, ZipInfo]) -> tuple[str, .
     if info is None:
         return ()
     root = _parse_xml_part(_read_part(archive, info), part_name=name)
-    return tuple(
-        "".join(text.text or "" for text in item.iter(f"{_MAIN_NS}t"))
-        for item in root.findall(f"{_MAIN_NS}si")
-    )
+    return tuple(worksheet_display_text(item) for item in root.findall(f"{_MAIN_NS}si"))
 
 
 def _cell_value(cell: _XmlElement, shared: tuple[str, ...]) -> str | None:
@@ -129,15 +128,13 @@ def _cell_value(cell: _XmlElement, shared: tuple[str, ...]) -> str | None:
     raw = value.text if value is not None else None
     if cell.get("t") == "inlineStr":
         inline = cell.find(f"{_MAIN_NS}is")
-        return (
-            "".join(text.text or "" for text in inline.iter(f"{_MAIN_NS}t"))
-            if inline is not None
-            else None
-        )
-    if cell.get("t") == "s" and raw is not None:
+        return worksheet_display_text(inline) if inline is not None else None
+    if cell.get("t") == "s":
+        if raw is None:
+            raise IntakeRefusal("invalid_shared_string_reference", "missing index")
         try:
-            return shared[int(raw)]
-        except (IndexError, ValueError) as exc:
+            return shared_string_at(raw, shared)
+        except ValueError as exc:
             raise IntakeRefusal("invalid_shared_string_reference", raw) from exc
     return raw
 
@@ -157,16 +154,39 @@ def read_first_worksheet(stream: IO[bytes]) -> tuple[dict[str, str | None], ...]
     except BadZipFile as exc:
         raise IntakeRefusal("invalid_ooxml_workbook", str(exc)) from exc
     rows: list[dict[str, str | None]] = []
+    seen_rows: set[int] = set()
     for row in root.findall(f".//{_MAIN_NS}row"):
         values: dict[str, str | None] = {}
+        row_reference = row.get("r")
+        if (
+            row_reference is not None
+            and re.fullmatch(r"[1-9][0-9]{0,6}", row_reference) is None
+        ):
+            raise IntakeRefusal("invalid_worksheet_row", row_reference)
+        row_number = int(row_reference) if row_reference is not None else None
+        if row_number is not None and row_number > 1_048_576:
+            raise IntakeRefusal("invalid_worksheet_row", row_reference or "")
         for cell in row.findall(f"{_MAIN_NS}c"):
             reference = cell.get("r") or ""
             match = _CELL_REFERENCE.fullmatch(reference)
             if match is None:
                 raise IntakeRefusal("invalid_cell_reference", reference)
+            try:
+                column_index_from_reference(reference)
+            except ValueError as exc:
+                raise IntakeRefusal("invalid_cell_reference", reference) from exc
+            cell_row = int(match.group("row"))
+            if row_number is None:
+                row_number = cell_row
+            if cell_row != row_number:
+                raise IntakeRefusal("invalid_cell_reference", reference)
             column = match.group("column")
             if column in values:
                 raise IntakeRefusal("duplicate_cell_reference", reference)
             values[column] = _cell_value(cell, shared)
+        if row_number is not None:
+            if row_number in seen_rows:
+                raise IntakeRefusal("duplicate_worksheet_row", str(row_number))
+            seen_rows.add(row_number)
         rows.append(values)
     return tuple(rows)

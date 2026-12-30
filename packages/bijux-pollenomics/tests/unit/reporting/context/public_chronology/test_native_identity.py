@@ -174,7 +174,7 @@ def test_colocated_same_name_exports_keep_distinct_native_operational_identity(
     assert all(len(summary.representative_source_records) == 2 for summary in summaries)
 
 
-def test_generic_context_keeps_existing_title_identity_and_missing_locality_native_id_is_not_invented() -> (
+def test_generic_context_carries_native_identity_and_does_not_invent_missing_locality_id() -> (
     None
 ):
     generic = {"name": "Generic display", "record_id": "source-row"}
@@ -182,7 +182,7 @@ def test_generic_context_keeps_existing_title_identity_and_missing_locality_nati
     point = extract_context_points(
         [mapped], surface=SimpleNamespace(ContextPointRecord=ContextPointRecord)
     )[0]
-    assert point.record_id == "Generic display"
+    assert point.record_id == "source-row"
     legacy = _owned_locality_record()
     del legacy["locality_identity"]
     mapped = build_external_point_layer(_collection(legacy))

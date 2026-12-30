@@ -8,6 +8,7 @@ from ....collection.contracts.cardinality import require_nonnegative_count
 from ....collection.sources.landclim.site_admission import (
     validate_marquer_site_map_record,
 )
+from ....core.geospatial.geojson import parse_position
 from ...map_document.adna_exports import (
     LOCALITY_SCHEMA,
     SAMPLE_SCHEMA,
@@ -47,21 +48,19 @@ def build_external_point_layer(
             raise ValueError(
                 f"{source_label} point layers must contain only Point geometries"
             )
-        coordinates = geometry.get("coordinates", [])
-        if not isinstance(coordinates, list) or len(coordinates) < 2:
+        position = parse_position(geometry.get("coordinates"))
+        if position is None:
             raise ValueError(
-                f"{source_label} point layers must contain coordinate pairs"
+                f"{source_label} requires finite numeric point coordinates"
+            )
+        longitude, latitude = position
+        if not (-180 <= longitude <= 180 and -90 <= latitude <= 90):
+            raise ValueError(
+                f"{source_label} point coordinates are outside geographic bounds"
             )
         popup_rows = properties.get("popup_rows", [])
         if not isinstance(popup_rows, list):
             popup_rows = []
-        try:
-            longitude = float(coordinates[0])
-            latitude = float(coordinates[1])
-        except (TypeError, ValueError) as exc:
-            raise ValueError(
-                f"{source_label} contains a point with non-numeric coordinates"
-            ) from exc
         native_record_id, native_title = _export_record_identity(properties)
         mapped_feature = {
             "latitude": latitude,

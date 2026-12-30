@@ -394,3 +394,91 @@ class ExternalLayerTests(unittest.TestCase):
         )
 
         self.assertTrue(layer["applies_time_filter"])
+
+
+def _external_point(
+    *,
+    layer_key: object = "source-points",
+    coordinates: list[object] | None = None,
+    **properties: object,
+) -> dict[str, object]:
+    return {
+        "type": "Feature",
+        "geometry": {
+            "type": "Point",
+            "coordinates": [0, 0] if coordinates is None else coordinates,
+        },
+        "properties": {
+            "layer_key": layer_key,
+            "layer_label": "Source points",
+            **properties,
+        },
+    }
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("other_key", ["other-points", None])
+def test_external_projection_checks_all_layer_owners(
+    reverse: bool,
+    other_key: str | None,
+) -> None:
+    points = [_external_point(), _external_point(layer_key=other_key)]
+    if reverse:
+        points.reverse()
+    with pytest.raises(ValueError, match=r"layer identities|layer_key"):
+        build_external_point_layer({"type": "FeatureCollection", "features": points})
+
+
+@pytest.mark.parametrize(
+    "coordinates", [[False, 0], [0, True], ["0", 0], [181, 0], [0, 91]]
+)
+def test_external_projection_refuses_non_geographic_coordinates(
+    coordinates: list[object],
+) -> None:
+    with pytest.raises(ValueError, match=r"coordinates"):
+        build_external_point_layer(
+            {
+                "type": "FeatureCollection",
+                "features": [_external_point(coordinates=coordinates)],
+            }
+        )
+
+
+@pytest.mark.parametrize("year", [0, 123])
+def test_external_projection_preserves_declared_bp_point_alias(year: int) -> None:
+    layer = build_external_point_layer(
+        {
+            "type": "FeatureCollection",
+            "features": [
+                _external_point(
+                    time_year_bp=year,
+                    temporal_semantics={"comparability_posture": "numeric_interval"},
+                )
+            ],
+        }
+    )
+    feature = cast(list[dict[str, object]], layer["features"])[0]
+    assert (feature["longitude"], feature["latitude"]) == (0, 0)
+    assert feature["time_mean_bp"] == feature["time_year_bp"] == year
+    assert layer["applies_time_filter"] is True
+
+
+def test_external_projection_refuses_conflicting_bp_aliases() -> None:
+    layer = build_external_point_layer(
+        {
+            "type": "FeatureCollection",
+            "features": [
+                _external_point(
+                    time_year_bp=123,
+                    time_mean_bp=124,
+                    temporal_semantics={
+                        "comparability_posture": "numeric_interval",
+                    },
+                )
+            ],
+        }
+    )
+    feature = cast(list[dict[str, object]], layer["features"])[0]
+    semantics = cast(dict[str, object], feature["temporal_semantics"])
+    assert semantics["refusal_reason_code"] == "conflicting_temporal_mean"
+    assert layer["applies_time_filter"] is False

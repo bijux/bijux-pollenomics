@@ -66,7 +66,9 @@ from .records import (
 )
 from .records import (
     iter_homo_sapiens_samples_from_anno,
-    iter_homo_sapiens_samples_from_bytes,
+)
+from .records import (
+    iter_homo_sapiens_samples_from_bytes as iter_homo_sapiens_samples_from_bytes,
 )
 from .release import (
     ReleaseCacheKey,

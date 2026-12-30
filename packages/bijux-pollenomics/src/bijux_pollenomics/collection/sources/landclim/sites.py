@@ -23,7 +23,7 @@ from ....core.temporal_semantics import (
 )
 from ....core.text import clean_optional_text
 from ...contracts.models import ContextPointRecord
-from ...intake.workbooks import read_xlsx_sheet_rows
+from ...intake.bounded_workbooks import read_xlsx_sheet_rows
 from ...spatial import classify_country, point_in_bbox
 from .catalog import LANDCLIM_DATASET_METADATA
 from .site_worksheet import (

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from copy import deepcopy
 from dataclasses import dataclass
+import marshal
 from threading import RLock
 
 from ....core.geospatial.geojson import (
@@ -22,7 +23,7 @@ BoundarySegment = tuple[float, float, float, float, float, float, float, float]
 class _PreparedGeometry:
     source: JsonObject
     geometry_type: object
-    coordinates: object
+    coordinate_snapshot: bytes
     polygons: tuple[Polygon, ...]
     boundary_segments: tuple[BoundarySegment, ...]
 
@@ -55,16 +56,28 @@ def _cached_polygons_from_geometry(geometry: JsonObject) -> tuple[Polygon, ...]:
     return _prepare_geometry(geometry).polygons
 
 
+def _coordinate_snapshot(coordinates: object) -> bytes | None:
+    """Encode typed coordinate values without object-identity references."""
+    if not isinstance(coordinates, (list, tuple)):
+        return None
+    try:
+        return marshal.dumps(coordinates, 2)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def _prepare_geometry(geometry: JsonObject) -> _PreparedGeometry:
     geometry_type = geometry.get("type")
     coordinates = geometry.get("coordinates", [])
+    snapshot = _coordinate_snapshot(coordinates)
     key = id(geometry)
     cached = _PREPARED_GEOMETRIES.get(key)
     if (
         cached is not None
         and cached.source is geometry
         and cached.geometry_type == geometry_type
-        and cached.coordinates == coordinates
+        and snapshot is not None
+        and cached.coordinate_snapshot == snapshot
     ):
         _PREPARED_GEOMETRIES.move_to_end(key)
         return cached
@@ -73,7 +86,7 @@ def _prepare_geometry(geometry: JsonObject) -> _PreparedGeometry:
     prepared = _PreparedGeometry(
         source=geometry,
         geometry_type=geometry_type,
-        coordinates=deepcopy(coordinates),
+        coordinate_snapshot=snapshot or b"",
         polygons=polygons,
         boundary_segments=tuple(
             (
@@ -91,10 +104,11 @@ def _prepare_geometry(geometry: JsonObject) -> _PreparedGeometry:
             for start, end in zip(ring, ring[1:], strict=False)
         ),
     )
-    _PREPARED_GEOMETRIES[key] = prepared
-    _PREPARED_GEOMETRIES.move_to_end(key)
-    if len(_PREPARED_GEOMETRIES) > _CACHE_CAPACITY:
-        _PREPARED_GEOMETRIES.popitem(last=False)
+    if snapshot is not None:
+        _PREPARED_GEOMETRIES[key] = prepared
+        _PREPARED_GEOMETRIES.move_to_end(key)
+        if len(_PREPARED_GEOMETRIES) > _CACHE_CAPACITY:
+            _PREPARED_GEOMETRIES.popitem(last=False)
     return prepared
 
 
