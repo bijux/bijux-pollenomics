@@ -178,7 +178,9 @@ def test_exact_distance_limit_is_inclusive() -> None:
     exact = replace(scenario, maximum_distance_km=row.distance_km_unrounded)
     revised = evaluate_propagation_pair(source, target, scenario=exact)
     assert isinstance(revised, PropagationCandidate)
-    predicates = candidate_relation_details(revised, source, target, exact)["predicates"]
+    predicates = candidate_relation_details(revised, source, target, exact)[
+        "predicates"
+    ]
     assert isinstance(predicates, list)
     assert predicates[0]["status"] == "pass"
     assert predicates[0]["observed"] == predicates[0]["threshold"]
