@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2463](https://github.com/bijux/bijux-pollenomics/pull/2463) — Validate complete chronology expressions
+
+- Preserve supported prefixed intervals and reject malformed date units, mismatched wrappers and unsupported era year zero for [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
+- Interpret calibrated CE consistently with BCE; retained historical digest discrepancies remain unresolved on both baseline and candidate.
+
 ### [#2462](https://github.com/bijux/bijux-pollenomics/pull/2462) — Enforce distribution dependency roles
 
 - Enforce required and optional workspace dependency directions and declare the engine role for [#1922](https://github.com/bijux/bijux-pollenomics/issues/1922).
