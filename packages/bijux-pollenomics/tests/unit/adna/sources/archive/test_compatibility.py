@@ -47,10 +47,28 @@ class ArchiveCompatibilityTests(unittest.TestCase):
         payload = [row.as_dict() for row in archive.build_archive_project_catalog()]
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
-        self.assertEqual(len(canonical), 46_591)
+        self.assertEqual(len(canonical), 47_096)
         self.assertEqual(
             hashlib.sha256(canonical).hexdigest(),
-            "86f997d21d8956deadf2a63597ada0211141551238b73387f7e21122a00c891c",
+            "a0c385c2d558a533db1e8d2cfb77aab562718ce3747d1818319297d45c3fed03",
+        )
+
+    def test_analysis_profile_preserves_other_catalog_metadata(self) -> None:
+        payload = [row.as_dict() for row in archive.build_archive_project_catalog()]
+        projects = [row for row in payload if row["project_accession"] == "PRJEB55549"]
+        self.assertEqual(len(projects), 1)
+        project = projects[0]
+        url = project["metadata_url"]
+        assert isinstance(url, str)
+        self.assertEqual(url.count("submitted_ftp,submitted_format"), 1)
+        project["metadata_url"] = url.replace(
+            "submitted_ftp,submitted_format", "submitted_ftp,bam_ftp"
+        )
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(len(canonical), 47_087)
+        self.assertEqual(
+            hashlib.sha256(canonical).hexdigest(),
+            "4085dda5fe04c997fe439b47a2468ae7e1c0cd8d0a275283e501f3286a4fbe32",
         )
 
 

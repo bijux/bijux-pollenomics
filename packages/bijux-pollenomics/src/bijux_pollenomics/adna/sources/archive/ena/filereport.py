@@ -45,15 +45,29 @@ def parse_ena_filereport_tsv(
         _validate_required_values(row, query.result_kind, line_number)
         study_accession = _opt_field(row.get("study_accession", ""))
         sample_accession = _opt_field(row.get("sample_accession", ""))
+        sample_accessions = (
+            _positional_tokens(sample_accession or "", "sample_accession", line_number)
+            if query.result_kind == "analysis"
+            else ((sample_accession,) if sample_accession else ())
+        )
+        if len(set(sample_accessions)) != len(sample_accessions):
+            raise ValueError(
+                f"ENA filereport row {line_number} has duplicate sample accessions"
+            )
+        if len(sample_accessions) > 1:
+            sample_accession = None
         experiment_accession = _opt_field(row.get("experiment_accession", ""))
         run_accession = _opt_field(row.get("run_accession", ""))
         analysis_accession = _opt_field(row.get("analysis_accession", ""))
-        if not query.record_allowed(
-            study_accession,
-            sample_accession,
-            experiment_accession,
-            run_accession,
-            analysis_accession,
+        if not any(
+            query.record_allowed(
+                study_accession,
+                sample,
+                experiment_accession,
+                run_accession,
+                analysis_accession,
+            )
+            for sample in sample_accessions or (None,)
         ):
             continue
         fastq_bytes = _parse_int_list(
@@ -71,6 +85,9 @@ def parse_ena_filereport_tsv(
             AdnaEnaRecord(
                 study_accession=study_accession,
                 sample_accession=sample_accession,
+                sample_accessions=(
+                    sample_accessions if query.result_kind == "analysis" else ()
+                ),
                 experiment_accession=experiment_accession,
                 run_accession=run_accession,
                 analysis_accession=analysis_accession,
@@ -89,9 +106,22 @@ def parse_ena_filereport_tsv(
                 ),
                 fastq_bytes=fastq_bytes,
                 fastq_ftp=fastq_ftp,
-                submitted_ftp=_split_field(row.get("submitted_ftp", "")),
+                submitted_ftp=(
+                    _positional_tokens(
+                        row.get("submitted_ftp", ""), "submitted_ftp", line_number
+                    )
+                    if query.result_kind == "analysis"
+                    else _split_field(row.get("submitted_ftp", ""))
+                ),
                 sra_ftp=_split_field(row.get("sra_ftp", "")),
                 bam_ftp=_split_field(row.get("bam_ftp", "")),
+                submitted_format=(
+                    _positional_tokens(
+                        row.get("submitted_format", ""), "submitted_format", line_number
+                    )
+                    if query.result_kind == "analysis"
+                    else ()
+                ),
             )
         )
     return tuple(rows)
@@ -126,7 +156,7 @@ def _filereport_fields(result_kind: str) -> tuple[str, ...]:
         "tax_id",
         "scientific_name",
         "submitted_ftp",
-        "bam_ftp",
+        "submitted_format",
     )
 
 
@@ -160,7 +190,12 @@ def _validate_headers(headers: list[str], result_kind: str) -> None:
 def _validate_required_values(
     row: dict[str, str], result_kind: str, line_number: int
 ) -> None:
-    blank = [name for name in _required_headers(result_kind) if not row[name].strip()]
+    required_values = _required_headers(result_kind)
+    if result_kind == "analysis":
+        required_values = tuple(
+            name for name in required_values if name != "experiment_accession"
+        )
+    blank = [name for name in required_values if not row[name].strip()]
     if blank:
         names = ", ".join(blank)
         raise ValueError(
