@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2476](https://github.com/bijux/bijux-pollenomics/pull/2476) — Assess pollen taxonomy interoperability
+
+- Record a bounded Swedish cereal vocabulary question and defer outreach pending source-specific review for [#2279](https://github.com/bijux/bijux-pollenomics/issues/2279).
+- Verify that network alignment adds no fieldwork scoring weight or source admission.
+
 ### [#2475](https://github.com/bijux/bijux-pollenomics/pull/2475) — Reconcile RAÄ coordinate declarations
 
 - Apply a shared degree-coordinate reference policy to the RAÄ collector and archive authority for [#1680](https://github.com/bijux/bijux-pollenomics/issues/1680).
