@@ -12,16 +12,14 @@ def build_sead_recovery_requirements(
     generated_on: date | None = None,
 ) -> dict[str, object]:
     """Turn current SEAD legibility gaps into governed evidence requirements."""
-    inventory = _mapping_value(evidence_legibility_review, "inventory_summary")
     temporal_counts = _mapping_value(
         evidence_legibility_review, "temporal_strength_counts"
     )
     access_counts = _mapping_value(access_model_packet, "access_visibility_counts")
-    unresolved_count = _integer_value(
-        inventory.get(
-            "unresolved_site_count",
-            temporal_counts.get("inventory_only_or_unresolved", 0),
-        )
+    unresolved_strengths = ("inventory_only_or_unresolved", "period_label_only")
+    unresolved_count = sum(
+        _integer_value(temporal_counts.get(strength, 0))
+        for strength in unresolved_strengths
     )
     site_page_only_count = _integer_value(access_counts.get("site_page_only", 0))
     review_row_count = _integer_value(evidence_legibility_review.get("row_count", 0))
@@ -30,13 +28,14 @@ def build_sead_recovery_requirements(
     unresolved_site_uuids = _affected_site_uuids(
         row
         for row in evidence_rows
-        if row.get("temporal_strength")
-        in {"inventory_only_or_unresolved", "period_label_only"}
+        if row.get("temporal_strength") in unresolved_strengths
     )
     site_page_only_uuids = _affected_site_uuids(
         row for row in access_rows if row.get("access_visibility") == "site_page_only"
     )
     all_site_uuids = _affected_site_uuids(evidence_rows)
+    if _affected_site_uuids(access_rows) != all_site_uuids:
+        raise ValueError("SEAD access and evidence review site populations differ")
     _require_matching_gap_count(
         "unresolved_chronology_boundary", unresolved_count, unresolved_site_uuids
     )
@@ -54,8 +53,8 @@ def build_sead_recovery_requirements(
             "requirement_key": "unresolved_chronology_boundary",
             "evidence_gap_count": unresolved_count,
             "affected_site_uuids": unresolved_site_uuids,
-            "required_evidence": "Retain sites without captured upstream chronology as an explicit spatial-only population; add dates only when a linked SEAD chronology record supplies defensible bounds.",
-            "satisfaction_signal": "Every captured chronology row has normalized BP bounds, the temporal-evidence layer is fully time-filterable, and upstream-undated sites remain visibly unresolved.",
+            "required_evidence": "Retain contextual sites without interpretable numeric bounds; assign BP bounds only where the linked chronology supports them.",
+            "satisfaction_signal": "Publish defensible bounds for dateable chronology and distinguish undated sites, period labels and captured dates with unresolved interpretation.",
         },
         {
             "requirement_key": "unreferenced_site_boundary",

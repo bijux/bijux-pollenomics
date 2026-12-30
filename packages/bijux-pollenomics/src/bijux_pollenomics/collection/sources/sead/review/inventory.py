@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from bijux_pollenomics.collection.contracts.models import ContextPointRecord
+
 
 def site_uuid_for(row: Mapping[str, object]) -> str:
     """Return the required stable SEAD site identity for a review row."""
@@ -26,6 +28,37 @@ def validate_site_identities(rows: Sequence[Mapping[str, object]]) -> None:
             raise ValueError(f"SEAD review site_uuid is duplicated: {site_uuid}")
         site_ids.add(site_id)
         site_uuids.add(site_uuid)
+
+
+def projected_review_population(
+    captured: list[dict[str, object]], records: Sequence[ContextPointRecord]
+) -> tuple[list[dict[str, object]], dict[str, object]]:
+    """Partition captured sites using the normalized site collection."""
+    validate_site_identities(captured)
+    by_id = {str(row["site_id"]).strip(): row for row in captured}
+    projected: set[str] = set()
+    for record in records:
+        site_id = record.record_id
+        if record.source != "SEAD" or site_id not in by_id or site_id in projected:
+            raise ValueError(f"SEAD projected site identity is invalid: {site_id}")
+        source_uuids = [
+            value for label, value in record.popup_rows if label == "Site UUID"
+        ]
+        if source_uuids and source_uuids != [site_uuid_for(by_id[site_id])]:
+            raise ValueError(
+                f"SEAD projected site UUID differs from capture: {site_id}"
+            )
+        projected.add(site_id)
+
+    return [row for site_id, row in by_id.items() if site_id in projected], {
+        "basis": "geographically_projected_sites",
+        "captured_site_count": len(captured),
+        "projected_site_count": len(projected),
+        "excluded_site_uuids": sorted(
+            site_uuid_for(by_id[site_id]) for site_id in by_id.keys() - projected
+        ),
+        "exclusion_disposition": "retained_in_capture_outside_projected_population",
+    }
 
 
 def inventory_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
