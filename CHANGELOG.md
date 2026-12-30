@@ -2,6 +2,17 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2506](https://github.com/bijux/bijux-pollenomics/pull/2506) — Align source evidence and report admission
+
+- [#1487](https://github.com/bijux/bijux-pollenomics/issues/1487) and [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Reconcile animal atlas readiness with the feature roster produced in the same report generation. The current v66 candidate accounts for 167 points and 310 mappable coordinate records. The retained generation remains at 165 points.
+- [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Locate all 129 numeric precision findings in atlas locality envelopes marked display-only. The candidate country locality projection yields zero findings for that check.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Carry a disconnected AADR sample's source datasets and date claims into atlas selection. The display extent covers both claims and the time filter excludes their gap.
+- [#1545](https://github.com/bijux/bijux-pollenomics/issues/1545) Verify both supported BP point aliases through external point intake and atlas admission.
+- [#1554](https://github.com/bijux/bijux-pollenomics/issues/1554) Replay supplied evaluation terminals before calculating paired bootstrap intervals. Refuse changes, omissions and duplicates in the replayed ledger.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Write the evidence-stage rows from the prepared collection summary. Cross-file transaction ownership remains open.
+- [#2290](https://github.com/bijux/bijux-pollenomics/issues/2290) Reserve verification output directories through JUnit cleanup, exact command execution and evidence recording. Refuse overlapping CLI and direct gate calls.
+- [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291) Keep the LandClim renderer outside the site's static files and link to its exact source. The local reader boundary passed. Qualified deployment remains open.
+
 ### [#2504](https://github.com/bijux/bijux-pollenomics/pull/2504) — Preserve atlas evidence ownership and qualified scientific scores
 
 - [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Bound checked spatial composition distances on a closed two-taxon axis. Record signed raw mass residuals and refuse closure errors larger than binary64 conversion can explain. The historical score replay retains its arithmetic.
