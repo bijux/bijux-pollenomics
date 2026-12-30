@@ -2,6 +2,13 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2482](https://github.com/bijux/bijux-pollenomics/pull/2482) — Reconcile chronology, lake rankings and composition distances
+
+- Keep contextual SEAD periods and one-sided dendro evidence distinct from independent numeric chronology.
+- Identify article paraphrases and preserve source-qualified temporal record counts.
+- Apply declared lake-ranking priorities, distinguish neighboring lake associations from pollen records, and retain complete scenario ranks.
+- Refuse over-unit composition distances without silently clipping the result.
+
 ### [#2480](https://github.com/bijux/bijux-pollenomics/pull/2480) — Reconcile scientific identities and spatial coverage
 
 - Bind current propagation evaluations to their thresholds and preserve eligible WGS84 candidate pairs.
