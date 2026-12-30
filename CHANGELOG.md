@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2474](https://github.com/bijux/bijux-pollenomics/pull/2474) — Verify fieldwork density snapshot consistency
+
+- Exercise the admitted RAÄ density snapshot through the fieldwork report for [#1679](https://github.com/bijux/bijux-pollenomics/issues/1679).
+- Check that a source replacement after admission cannot mix the captured authority and band counts.
+
 ### [#2473](https://github.com/bijux/bijux-pollenomics/pull/2473) — Qualify regional cover axes
 
 - Declare and validate conditional total-mass semantics for saved regional estimates for [#2384](https://github.com/bijux/bijux-pollenomics/issues/2384).
