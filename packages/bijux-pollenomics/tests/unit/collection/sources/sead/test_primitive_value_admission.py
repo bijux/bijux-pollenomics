@@ -184,7 +184,11 @@ def test_out_of_range_site_coordinates_are_not_published(
         "longitude_dd": 14.28,
     }
     site[field] = value
-    assert normalize_sead_rows([site], boundary.country_boundaries) == []
+    reason = (
+        "latitude_out_of_range" if field == "latitude_dd" else "longitude_out_of_range"
+    )
+    with pytest.raises(ValueError, match=reason):
+        normalize_sead_rows([site], boundary.country_boundaries)
 
 
 @pytest.mark.parametrize(
@@ -329,7 +333,11 @@ def test_out_of_range_temporal_coordinates_are_not_published(
         "longitude_dd": 14.28,
     }
     site[field] = value
-    assert normalize_sead_temporal_evidence([site], boundary.country_boundaries) == []
+    reason = (
+        "latitude_out_of_range" if field == "latitude_dd" else "longitude_out_of_range"
+    )
+    with pytest.raises(ValueError, match=reason):
+        normalize_sead_temporal_evidence([site], boundary.country_boundaries)
 
 
 def test_site_consumer_preserves_numeric_site_id_representation() -> None:
@@ -353,3 +361,45 @@ def test_site_consumer_preserves_numeric_site_id_representation() -> None:
     )
     assert record.record_id == "0023"
     assert record.source_url.endswith("/site/0023")
+
+
+@pytest.mark.parametrize("coordinate", ["latitude_dd", "longitude_dd"])
+@pytest.mark.parametrize("missing", [None, ""])
+def test_missing_coordinate_is_preserved_as_absence(
+    coordinate: str, missing: object
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_context import (
+        normalize_sead_rows,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        normalize_sead_temporal_evidence,
+    )
+
+    site: dict[str, object] = {
+        "site_id": 23,
+        "latitude_dd": 56.05,
+        "longitude_dd": 14.28,
+    }
+    site[coordinate] = missing
+    assert normalize_sead_rows([site], {}) == []
+    assert normalize_sead_temporal_evidence([site], {}) == []
+
+
+@pytest.mark.parametrize(
+    ("latitude", "longitude", "reason"),
+    [(None, 181, "longitude_out_of_range"), (91, None, "latitude_out_of_range")],
+)
+def test_missing_coordinate_does_not_hide_invalid_other_axis(
+    latitude: int | None, longitude: int | None, reason: str
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_context import (
+        normalize_sead_rows,
+    )
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.temporal_evidence import (
+        normalize_sead_temporal_evidence,
+    )
+
+    site = {"site_id": 23, "latitude_dd": latitude, "longitude_dd": longitude}
+    for consumer in (normalize_sead_rows, normalize_sead_temporal_evidence):
+        with pytest.raises(ValueError, match=reason):
+            consumer([site], {})

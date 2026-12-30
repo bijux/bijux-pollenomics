@@ -23,7 +23,7 @@ from .chronology_claims import validate_chronology_native_identities
 from .chronology_policy import sead_claim_age_policy
 from .models import TemporalRowGroup
 from .site_temporal_semantics import temporal_row_uncertainty_notes
-from .values import parse_optional_float
+from .values import parse_site_coordinates
 
 TEMPORAL_ROW_SPECS = (
     ("dating_range_rows", "dating_range", "analysis_dating_range_id"),
@@ -54,10 +54,10 @@ def normalize_sead_temporal_evidence(
     records: list[ContextPointRecord] = []
     for site_row in rows:
         optional_sead_identifier(site_row.get("site_id"))
-        latitude = parse_optional_float(site_row.get("latitude_dd"))
-        longitude = parse_optional_float(site_row.get("longitude_dd"))
-        if latitude is None or longitude is None:
+        coordinates = parse_site_coordinates(site_row)
+        if coordinates is None:
             continue
+        latitude, longitude = coordinates
         country = classify_country(longitude, latitude, country_boundaries)
         if not country:
             continue

@@ -16,7 +16,7 @@ from ...acquisition.access import build_sead_site_access_model
 from ...acquisition.fetch import parse_optional_int
 from ...acquisition.identifiers import optional_sead_identifier
 from .site_temporal_semantics import build_sead_temporal_semantics
-from .values import parse_int_or_default, parse_optional_float
+from .values import parse_int_or_default, parse_site_coordinates
 
 
 def normalize_sead_rows(
@@ -26,10 +26,10 @@ def normalize_sead_rows(
     """Convert SEAD site rows into compact environmental archaeology records."""
     records: list[ContextPointRecord] = []
     for row in rows:
-        latitude = parse_optional_float(row.get("latitude_dd"))
-        longitude = parse_optional_float(row.get("longitude_dd"))
-        if latitude is None or longitude is None:
+        coordinates = parse_site_coordinates(row)
+        if coordinates is None:
             continue
+        latitude, longitude = coordinates
         country = classify_country(longitude, latitude, country_boundaries)
         if not country:
             continue
