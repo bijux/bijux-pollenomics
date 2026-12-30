@@ -79,16 +79,17 @@ def _connected_component_count(rows: tuple[PropagationCandidate, ...]) -> int:
 
 
 def _universe_key(event: PhenomenonEvent) -> tuple[str, ...]:
+    # Method, measurement and temporal compatibility are pair decisions.
+    # Keep incidental taxon metadata outside aggregate-resolution identity.
+    taxon = (
+        (event.accepted_taxon_concept_id or "", event.taxonomic_qualifier or "")
+        if event.resolution == "taxon"
+        else ("", "")
+    )
     return (
         event.evidence_domain,
         event.resolution,
         event.feature_key,
-        event.accepted_taxon_concept_id or "",
-        event.taxonomic_qualifier or "",
-        event.threshold_profile_id,
+        *taxon,
         event.classification_contract_version or "",
-        event.event_type,
-        event.measurement_semantics_id,
-        event.method_compatibility_key,
-        event.temporal_contract_version,
     )

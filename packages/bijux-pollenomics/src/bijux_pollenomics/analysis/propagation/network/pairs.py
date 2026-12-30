@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
+from itertools import chain, permutations
 from math import cos, floor, radians
 
 from bijux_pollenomics.analysis.propagation.candidates import (
@@ -107,43 +108,40 @@ def _required_event_coordinates(event: PhenomenonEvent) -> tuple[float, float]:
 def _preindexed_refusals(
     events: tuple[PhenomenonEvent, ...],
 ) -> Iterable[tuple[PhenomenonEvent, PhenomenonEvent, str]]:
-    emitted: set[tuple[str, str]] = set()
     by_site: dict[str, list[PhenomenonEvent]] = defaultdict(list)
     by_observation: dict[str, list[PhenomenonEvent]] = defaultdict(list)
     for event in events:
         by_site[event.site_id].append(event)
         for observation_id in event.observation_ids:
             by_observation[observation_id].append(event)
-    for rows, reason in (
-        (by_site.values(), "same_governed_site"),
-        (by_observation.values(), "duplicate_underlying_observation"),
-    ):
-        for group in rows:
-            for source in group:
-                for target in group:
-                    pair_key = (source.event_id, target.event_id)
-                    if source.event_id == target.event_id or pair_key in emitted:
-                        continue
-                    emitted.add(pair_key)
-                    yield source, target, reason
-    invalid_events = tuple(
+
+    shared_owner_pairs = (
+        pair
+        for group in chain(by_site.values(), by_observation.values())
+        for pair in permutations(group, 2)
+    )
+    invalid_events = (
         event
         for event in events
         if not event.has_valid_coordinates or not event.preaggregation_valid
     )
-    for invalid_event in invalid_events:
-        reason = (
-            "invalid_or_missing_coordinate"
-            if not invalid_event.has_valid_coordinates
-            else "invalid_preaggregation"
-        )
-        for other in events:
-            for source, target in ((invalid_event, other), (other, invalid_event)):
-                pair_key = (source.event_id, target.event_id)
-                if source.event_id == target.event_id or pair_key in emitted:
-                    continue
-                emitted.add(pair_key)
-                yield source, target, reason
+    invalid_pairs = (
+        pair
+        for invalid in invalid_events
+        for other in events
+        if invalid.event_id != other.event_id
+        for pair in ((invalid, other), (other, invalid))
+    )
+
+    emitted: set[tuple[str, str]] = set()
+    for source, target in chain(shared_owner_pairs, invalid_pairs):
+        pair_key = (source.event_id, target.event_id)
+        if pair_key in emitted:
+            continue
+        reason = _pair_refusal_reason(source, target)
+        if reason is not None:
+            emitted.add(pair_key)
+            yield source, target, reason
 
 
 def _pair_refusal_reason(
