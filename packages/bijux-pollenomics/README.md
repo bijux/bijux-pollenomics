@@ -153,6 +153,18 @@ revision, governed object IDs, decision IDs, product manifest and members, and
 focused verification. A dataframe, GeoJSON file, or rendered map without that
 packet is a transport form, not a complete evidence product.
 
+## Locality token migration
+
+Human aDNA locality tokens use a `coordinate-v2` identity over separately encoded
+latitude and longitude. Coordinate signs are retained; equivalent decimal
+spellings and signed zero have the same numerical identity. Original coordinate
+text remains on each sample. Previously stored locality tokens cannot safely be
+converted from the token alone because the earlier representation discarded
+signs. Rebuild tokens from the original species, source, place and coordinate
+fields, refresh dependent filters and derived indexes together, and retain the
+previous artifact for rollback. A legacy token is not accepted as an alias for
+the new token.
+
 ## Canonical And Short Names
 
 `bijux-pollenomics` and `bijux_pollenomics` are the canonical distribution,
