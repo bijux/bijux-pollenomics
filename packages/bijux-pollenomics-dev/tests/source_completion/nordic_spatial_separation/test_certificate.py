@@ -331,6 +331,54 @@ def test_checker_mutation_between_countries_is_refused(
     assert calls == 3
 
 
+def test_receipt_qualifies_selected_model_file_not_loaded_code(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Check receipt wording with synthetic replay results, not a checker proof."""
+    import csv
+    import gzip
+    import io
+
+    from bijux_pollenomics_dev.source_completion.nordic import (
+        spatial_selection_account as account,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    raw = gzip.decompress(
+        (root / (account.REPORT + "trial-scores.csv.gz")).read_bytes()
+    )
+    ledger = list(csv.DictReader(io.StringIO(raw.decode())))
+    checker = tmp_path / "checker"
+    checker.write_bytes(b"controlled-checker")
+
+    def stub_replay(
+        country: str, _profiles: object, folds: dict[str, int]
+    ) -> tuple[list[dict[str, object]], list[tuple[str, float]], str]:
+        rows: list[dict[str, object]] = []
+        captured: list[tuple[str, float]] = []
+        for row in ledger:
+            if row["outer_country"] != country:
+                continue
+            item: dict[str, object] = dict(row)
+            item["inner_fold"] = folds[row["target_site_id"]] + 1
+            item["mae_fraction"] = float(row["mae_fraction"])
+            item["training_sites"] = int(row["training_sites"])
+            rows.append(item)
+            captured.append(("0" * 64, float(row["mae_fraction"])))
+        return rows, captured, "0" * 64
+
+    monkeypatch.setattr(account, "checked_certificate", lambda *_args: None)
+    monkeypatch.setattr(account, "_run", stub_replay)
+    result = account.inspect_source(root, checker)
+    assert (
+        result["source_pins"][account._REPLAY_MODEL]
+        == account.PINS[account._REPLAY_MODEL]
+    )
+    assert result["selected_model_file_sha256"] == account.CURRENT_REPLAY_MODEL_SHA256
+    assert "non-atomic endpoints" in result["scope"]
+    assert "not attestation of already-loaded code" in result["scope"]
+
+
 def test_trial_country_labels_are_bound_to_source_site() -> None:
     """Refuse an altered held-out country or a foreign target-country label."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
