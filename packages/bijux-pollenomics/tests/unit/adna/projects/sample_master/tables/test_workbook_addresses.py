@@ -19,9 +19,14 @@ def workbook(
             "xl/workbook.xml",
             '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" r:id="r1"/></sheets></workbook>',
         )
+        shared_rel = (
+            '<Relationship Id="r2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>'
+            if shared
+            else ""
+        )
         archive.writestr(
             "xl/_rels/workbook.xml.rels",
-            f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Target="{target}"/></Relationships>',
+            f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="{target}"/>{shared_rel}</Relationships>',
         )
         archive.writestr(
             "xl/worksheets/sheet.xml",
@@ -121,7 +126,7 @@ def test_worksheet_with_dtd_is_refused() -> None:
 
 
 def test_relationship_cannot_escape_package() -> None:
-    with pytest.raises(ValueError, match="invalid worksheet relationship"):
+    with pytest.raises(ValueError, match="invalid workbook relationship"):
         _read_xlsx_payload_rows(
             workbook('<row r="1"/>', target="../../outside.xml"), sheet_name="Data"
         )
@@ -155,3 +160,60 @@ def test_contradictory_cell_encodings_are_refused(cell: str) -> None:
             workbook(f'<row r="1">{cell}</row>', shared="<si><t>one</t></si>"),
             sheet_name="Data",
         )
+
+
+def test_shared_string_relationship_selects_declared_part() -> None:
+    payload = workbook(
+        '<row r="1"><c r="A1" t="s"><v>0</v></c></row>', shared="<si><t>decoy</t></si>"
+    )
+    changed = BytesIO()
+    with ZipFile(BytesIO(payload)) as original, ZipFile(changed, "w") as rebuilt:
+        for entry in original.infolist():
+            content = original.read(entry)
+            if entry.filename == "xl/_rels/workbook.xml.rels":
+                content = content.replace(
+                    b'Target="sharedStrings.xml"', b'Target="strings/source.xml"'
+                )
+            rebuilt.writestr(entry.filename, content)
+        rebuilt.writestr(
+            "xl/strings/source.xml",
+            '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>authority</t></si></sst>',
+        )
+    assert _read_xlsx_payload_rows(changed.getvalue(), sheet_name="Data") == (
+        ("authority",),
+    )
+
+
+def test_selected_worksheet_relationship_requires_worksheet_type() -> None:
+    payload = workbook('<row r="1"><c r="A1"><v>123</v></c></row>')
+    changed = BytesIO()
+    with ZipFile(BytesIO(payload)) as original, ZipFile(changed, "w") as rebuilt:
+        for entry in original.infolist():
+            content = original.read(entry)
+            if entry.filename == "xl/_rels/workbook.xml.rels":
+                content = content.replace(
+                    b"/relationships/worksheet", b"/relationships/styles"
+                )
+            rebuilt.writestr(entry.filename, content)
+    with pytest.raises(ValueError, match="worksheet relationship type"):
+        _read_xlsx_payload_rows(changed.getvalue(), sheet_name="Data")
+
+
+def test_hidden_selected_sheet_ignores_unrelated_chartsheet() -> None:
+    payload = workbook('<row r="1"><c r="A1"><v>7</v></c></row>')
+    changed = BytesIO()
+    with ZipFile(BytesIO(payload)) as original, ZipFile(changed, "w") as rebuilt:
+        for entry in original.infolist():
+            content = original.read(entry)
+            if entry.filename == "xl/workbook.xml":
+                content = content.replace(
+                    b'<sheet name="Data" r:id="r1"/>',
+                    b'<sheet name="Plot" r:id="r3"/><sheet name="Data" state="veryHidden" r:id="r1"/>',
+                )
+            if entry.filename == "xl/_rels/workbook.xml.rels":
+                content = content.replace(
+                    b"</Relationships>",
+                    b'<Relationship Id="r3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet" Target="chartsheets/plot.xml"/></Relationships>',
+                )
+            rebuilt.writestr(entry.filename, content)
+    assert _read_xlsx_payload_rows(changed.getvalue(), sheet_name="Data") == (("7",),)

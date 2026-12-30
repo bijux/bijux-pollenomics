@@ -87,8 +87,9 @@ def _cached_xlsx_rows(cache_key: tuple[bytes, str]) -> tuple[tuple[str, ...], ..
 
 def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...], ...]:
     with zipfile.ZipFile(BytesIO(payload)) as workbook:
-        shared_strings = _xlsx_shared_strings(workbook)
-        sheet_targets = _xlsx_sheet_targets(workbook)
+        relationships = _xlsx_relationships(workbook)
+        shared_strings = _xlsx_shared_strings(workbook, relationships)
+        sheet_targets = _xlsx_sheet_targets(workbook, relationships, sheet_name)
         target = sheet_targets[sheet_name]
         root = _parse_xml(_read_member(workbook, target))
         sheet_data = root.findall("a:sheetData", _XLSX_NS)
@@ -160,47 +161,76 @@ def clear_workbook_caches() -> None:
     _cached_xlsx_member_rows.cache_clear()
 
 
-def _xlsx_shared_strings(workbook: zipfile.ZipFile) -> tuple[str, ...]:
-    if "xl/sharedStrings.xml" not in workbook.namelist():
-        return ()
-    root = _parse_xml(_read_member(workbook, "xl/sharedStrings.xml"))
-    strings = []
-    for item in root.findall("a:si", _XLSX_NS):
-        strings.append(_rich_text(item))
-    return tuple(strings)
-
-
-def _xlsx_sheet_targets(workbook: zipfile.ZipFile) -> dict[str, str]:
-    workbook_root = _parse_xml(_read_member(workbook, "xl/workbook.xml"))
-    rels_root = _parse_xml(_read_member(workbook, "xl/_rels/workbook.xml.rels"))
+def _xlsx_relationships(workbook: zipfile.ZipFile) -> dict:
+    root = _parse_xml(_read_member(workbook, "xl/_rels/workbook.xml.rels"))
     rel_map = {}
-    for rel in rels_root.findall("p:Relationship", _XLSX_NS):
+    for rel in root.findall("p:Relationship", _XLSX_NS):
         rel_id = rel.attrib["Id"]
         if rel_id in rel_map:
             raise ValueError("duplicate workbook relationship")
         rel_map[rel_id] = rel
+    return rel_map
+
+
+def _xlsx_shared_strings(
+    workbook: zipfile.ZipFile, relationships: dict
+) -> tuple[str, ...]:
+    targets = [
+        rel
+        for rel in relationships.values()
+        if rel.attrib.get("Type")
+        == "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"
+    ]
+    if len(targets) > 1:
+        raise ValueError("duplicate shared string relationships")
+    if not targets:
+        return ()
+    root = _parse_xml(_read_member(workbook, _relationship_target(targets[0])))
+    if root.tag != f"{{{_XLSX_NS['a']}}}sst":
+        raise ValueError("selected XML member is not a shared string table")
+    return tuple(_rich_text(item) for item in root.findall("a:si", _XLSX_NS))
+
+
+def _xlsx_sheet_targets(
+    workbook: zipfile.ZipFile, relationships: dict, sheet_name: str
+) -> dict[str, str]:
+    workbook_root = _parse_xml(_read_member(workbook, "xl/workbook.xml"))
     mapping: dict[str, str] = {}
+    names: set[str] = set()
     sheets = workbook_root.find("a:sheets", _XLSX_NS)
     if sheets is None:
         return mapping
     for sheet in sheets:
+        name = sheet.attrib["name"]
+        if name in names:
+            raise ValueError("duplicate worksheet name")
+        names.add(name)
+        if name != sheet_name:
+            continue
         relationship_id = sheet.attrib[
             "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
         ]
-        rel = rel_map[relationship_id]
-        target = rel.attrib["Target"]
-        if rel.attrib.get("TargetMode") == "External" or "\\" in target:
-            raise ValueError("external worksheet relationship")
-        path = posixpath.normpath(
-            target.lstrip("/") if target.startswith("/") else f"xl/{target}"
-        )
-        if not path.startswith("xl/") or not path.endswith(".xml"):
-            raise ValueError("invalid worksheet relationship")
-        name = sheet.attrib["name"]
-        if name in mapping:
-            raise ValueError("duplicate worksheet name")
+        relationship = relationships[relationship_id]
+        if (
+            relationship.attrib.get("Type")
+            != "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+        ):
+            raise ValueError("invalid worksheet relationship type")
+        path = _relationship_target(relationship)
         mapping[name] = path
     return mapping
+
+
+def _relationship_target(rel) -> str:
+    target = rel.attrib["Target"]
+    if rel.attrib.get("TargetMode") == "External" or "\\" in target:
+        raise ValueError("external workbook relationship")
+    path = posixpath.normpath(
+        target.lstrip("/") if target.startswith("/") else f"xl/{target}"
+    )
+    if not path.startswith("xl/") or not path.endswith(".xml"):
+        raise ValueError("invalid workbook relationship")
+    return path
 
 
 def _read_member(archive: zipfile.ZipFile, name: str) -> bytes:
