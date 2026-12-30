@@ -6,6 +6,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 - Check that unrecognized geometry cannot supply a point, country, chronology coordinate or map binding, while retaining supported geometry controls.
 - Correct the conflicting expectation exposed by the formal consumer after #2491.
+- Preserve historical spatial model pins and identify the reviewed current source file separately in Nordic and Swedish ridge replays after #2493. These endpoint checks do not attest already-loaded code.
 
 ### [#2493](https://github.com/bijux/bijux-pollenomics/pull/2493) — Reconcile source claims and trial outcomes
 
