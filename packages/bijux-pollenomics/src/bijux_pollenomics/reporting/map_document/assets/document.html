@@ -3427,6 +3427,9 @@ __URL_STATE_CONTROLLER__
       const basemapReadout = document.getElementById('basemap-readout');
       function sourceInspectionFromHash(params) {
         const values = params.getAll('focus_source');
+        if (values.length === 1 && values[0] === 'unavailable') {
+          return {status:'epoch_unavailable', selection:null};
+        }
         let selection = null;
         if (values.length === 1 && values[0].length <= 8192) {
           try {
@@ -3439,7 +3442,9 @@ __URL_STATE_CONTROLLER__
         return {status:selection ? 'pending' : 'malformed', selection};
       }
       function writeSourceInspectionHash(params, inspection) {
-        params.set('focus_source', JSON.stringify(inspection.selection));
+        params.set('focus_source', inspection.status === 'epoch_unavailable' && !inspection.selection
+          ? 'unavailable'
+          : JSON.stringify(inspection.selection));
       }
       function parseHashState() {
         const raw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
@@ -5263,7 +5268,7 @@ __URL_STATE_CONTROLLER__
           .filter((element) => !element.hidden && getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden');
       }
       function syncHashState() {
-        if (pendingEdgeFocus || pendingPointFocus || focusState?.sourceInspection?.status === 'resolving') return;
+        if (pendingEdgeFocus || pendingPointFocus || sourceInspectionPending(focusState)) return;
         if (!atlasURLState.canPublish()) return;
         const nextHash = atlasSelectionHashParams().toString();
         atlasURLState.publish(nextHash ? `#${nextHash}` : '');
@@ -5627,6 +5632,9 @@ __URL_STATE_CONTROLLER__
       const pollenDepthSelections = new WeakMap();
       const pollenAgeSelections = new WeakMap();
       const pollenInspectionEpochs = new WeakMap();
+      function sourceInspectionPending(focus) {
+        return ['pending','resolving'].includes(focus?.sourceInspection?.status);
+      }
       function sourceInspectionKey(value) {
         return typeof value === 'string' && value.length > 0 && value.length <= 4000;
       }
@@ -5774,8 +5782,8 @@ __URL_STATE_CONTROLLER__
         focusDetail.dataset.detailStatus = !fieldwork && tabs[activeFocusTab] && tabs[activeFocusTab].status === 'unavailable' ? 'unavailable' : 'available';
         focusExportButton.hidden = fieldwork;
         focusExportButton.disabled = !sourcePollenExportAvailable(focusState)
-          || focusState?.sourceInspection?.status === 'resolving';
-        focusCopyLinkButton.disabled = focusState?.sourceInspection?.status === 'resolving'
+          || sourceInspectionPending(focusState);
+        focusCopyLinkButton.disabled = sourceInspectionPending(focusState)
           || (focusState?.kind !== 'point' && focusState?.edgeShareable !== true);
         focusExportStatus.textContent = fieldwork ? ''
           : focusExportButton.disabled
@@ -8820,7 +8828,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
           const selectedFocus = focusState;
           const tools = await loadEvidenceTools();
           if (focusCard.hidden || focusState !== selectedFocus) throw Error('The selected record changed while export tools were loading. Select it again to download.');
-          if (focusState.sourceInspection?.status === 'resolving') throw Error('Source choices are still being verified. Try the download again.');
+          if (sourceInspectionPending(focusState)) throw Error('Source choices are still being verified. Try the download again.');
           syncHashState();
           const selection = {
             atlas_build_id: STATIC_ATLAS_BOOTSTRAP.build_id || null,

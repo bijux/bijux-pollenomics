@@ -413,12 +413,21 @@ await focusPointAtVisibleIndex(0,[],invalidVariable);snapshot('missingVariable')
 const invalidAge = sourceInspectionFromHash(firstParams);
 invalidAge.selection[2]='unavailable assignment';
 await focusPointAtVisibleIndex(0,[],invalidAge);snapshot('missingAge');
+const unavailable = new URLSearchParams();
+writeSourceInspectionHash(unavailable,{status:'epoch_unavailable', selection:null});
+const pending = focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(firstParams));
+snapshots.pendingGuards = [
+  sourceInspectionPending(focusState),focusExportButton.disabled,focusCopyLinkButton.disabled,
+];
+await pending;
+await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(unavailable));snapshot('unverified');
 detailTabsForFeature=async()=>({...original,provenance:{...original.provenance,epoch:'changed'}});
 await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(firstParams));snapshot('stale');
 """,
     )
     observed = output["snapshots"]
     first, second = observed["firstParameters"], observed["secondParameters"]
+    assert observed["pendingGuards"] == [True, True, True]
     assert first[0] == second[0] and len(first[0]) == 64
     assert first[1] != second[1] and first[2] != second[2]
     assert anchor(observed["first"]) != anchor(observed["second"])
@@ -426,6 +435,7 @@ await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(firstParams));snaps
     assert "Chosen source assignment group" in observed["second"]
     for key, explanation in {
         "malformed": "malformed or ambiguous",
+        "unverified": "shared record source could not be verified",
         "missingVariable": "observation group is unavailable",
         "missingAge": "age assignment group is unavailable",
         "stale": "different source edition",
