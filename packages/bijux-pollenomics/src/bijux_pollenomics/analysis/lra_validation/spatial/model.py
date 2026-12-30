@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 import json
-from math import exp, fsum, isfinite
+from math import exp, expm1, fsum, isfinite, sqrt, ulp
 
 from ..contracts import (
     Fold,
@@ -263,6 +263,23 @@ def fit_spatial_model(
         [[_basis(d, config.length_scale_km) for d in row] for row in distances],
         dtype=np.float64,
     )
+    # A collapsed feature row is material when the omitted diagonal contrast
+    # can affect the ridge fit at binary64 precision. Coincident centres have
+    # zero contrast, and ordinary penalties can suppress sub-resolution gaps.
+    ridge_resolution = sqrt(config.ridge_penalty) * sqrt(ulp(1.0))
+    for i, group in enumerate(groups):
+        for j, other in enumerate(groups[:i]):
+            if features[i, j] != 1 or compositions[group] == compositions[other]:
+                continue
+            separation = distances[i][j] / config.length_scale_km
+            contrast = -expm1(-0.5 * separation * separation)
+            if contrast >= ridge_resolution and np.array_equal(
+                features[i], features[j]
+            ):
+                raise ValidationRefusal(
+                    "spatial_solver_unresolved",
+                    "Distinct training centres with different compositions have identical represented Gaussian features",
+                )
     logs = np.log(
         np.asarray(
             [[compositions[g][t] for t in taxa] for g in groups], dtype=np.float64

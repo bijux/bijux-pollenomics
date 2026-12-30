@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, replace
 import json
-from math import exp, isclose, log, sqrt
+from math import exp, expm1, isclose, log, sqrt
 from typing import Any
 
 import pytest
@@ -335,3 +335,23 @@ def test_changed_training_admission_cannot_retain_fitted_identity() -> None:
         replace(model, training_admission=changed)
     with pytest.raises(ValidationRefusal):
         replace(model, training_admission=None)
+
+
+def test_distinct_subresolution_gaussian_centres_refuse_erased_contrast() -> None:
+    coordinates = {"g1": SiteCoordinate(0, 0), "g2": SiteCoordinate(0, 5e-9)}
+    distance = wgs84_inverse_geodesic(
+        latitude_a=0, longitude_a=0, latitude_b=0, longitude_b=5e-9
+    ).distance_km_unrounded
+    ridge = 1e-36
+    contrast = -expm1(-0.5 * (distance / 100) ** 2)
+    shrinkage = contrast**2 / (contrast**2 + ridge)
+    assert 1 / (1 + exp(-log(3) * shrinkage)) == pytest.approx(0.7491440878)
+    with pytest.raises(
+        ValidationRefusal, match="identical represented Gaussian features"
+    ):
+        fit(coordinates=coordinates, penalty=ridge)
+    coincident = fit(
+        coordinates={"g1": SiteCoordinate(0, 0), "g2": SiteCoordinate(0, 0)},
+        penalty=ridge,
+    )
+    assert dict(prediction(coincident).fractions)["a"] == pytest.approx(0.5)
