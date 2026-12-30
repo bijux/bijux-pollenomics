@@ -96,6 +96,10 @@ def test_committed_neotoma_projection_builds_complete_real_story_inventory() -> 
     }
     assert len(exact_taxa) == 972
     assert len({taxon.feature_key for taxon in exact_taxa}) == 972
+    for taxon in exact_taxa:
+        story = build_exact_taxon_storyboard(taxon, countries=NORDIC_COUNTRIES)
+        assert story.frames[0].older_bp == taxon.older_bp
+        assert story.frames[-1].younger_bp == taxon.younger_bp
 
     fractional = next(
         taxon

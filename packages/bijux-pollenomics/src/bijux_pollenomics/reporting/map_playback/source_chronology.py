@@ -294,7 +294,7 @@ def _partition_oldest_to_present(
     *,
     width_bp: int,
 ) -> tuple[PlaybackFrame, ...]:
-    if isinstance(width_bp, bool) or width_bp <= 0:
+    if isinstance(width_bp, bool) or not isinstance(width_bp, int) or width_bp <= 0:
         raise PlaybackContractError("source frame width must be a positive integer")
     if younger_bp == older_bp:
         return (
@@ -302,24 +302,38 @@ def _partition_oldest_to_present(
                 ordinal=0,
                 younger_bp=younger_bp,
                 older_bp=older_bp,
-                label=f"{younger_bp:g} BP",
+                label=f"{_source_bound_label(younger_bp)} BP",
             ),
         )
     frame_count = math.ceil((older_bp - younger_bp) / width_bp)
     frames: list[PlaybackFrame] = []
     frame_older = older_bp
     for ordinal in range(frame_count):
-        frame_younger = max(younger_bp, frame_older - width_bp)
+        frame_younger = (
+            younger_bp
+            if ordinal == frame_count - 1
+            else max(younger_bp, frame_older - width_bp)
+        )
+        if frame_younger >= frame_older or frame_older - frame_younger > width_bp:
+            raise PlaybackContractError(
+                "source frame width cannot be represented at these bounds"
+            )
         frames.append(
             PlaybackFrame(
                 ordinal=ordinal,
                 younger_bp=frame_younger,
                 older_bp=frame_older,
-                label=f"{frame_younger:g}–{frame_older:g} BP",
+                label=f"{_source_bound_label(frame_younger)}–{_source_bound_label(frame_older)} BP",
             )
         )
         frame_older = frame_younger
     return tuple(frames)
+
+
+def _source_bound_label(value: float) -> str:
+    if isinstance(value, int) or value.is_integer():
+        return str(int(value))
+    return str(value)
 
 
 def _closed_interval(row: Mapping[str, object]) -> tuple[float | int, float | int]:

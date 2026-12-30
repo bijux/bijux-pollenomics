@@ -9,6 +9,12 @@ import math
 from pathlib import Path
 from typing import cast
 
+from bijux_pollenomics.reporting.map_playback import (
+    ExactTaxonDiscovery,
+    PlaybackContractError,
+    build_exact_taxon_storyboard,
+)
+
 from .catalog import CORE_SOURCE_STORIES, PUBLICATION_STORIES
 from .contracts import AtlasMediaError, SelectedStory, StorySelection
 from .source_authority import (
@@ -277,6 +283,7 @@ def _selected_story(
         raise AtlasMediaError("story frame denominator differs")
     normalized: list[dict[str, object]] = []
     previous_younger: float | int | None = None
+    previous_older: float | int | None = None
     for ordinal, frame in enumerate(frames):
         if frame.get("ordinal") != ordinal:
             raise AtlasMediaError("story frame ordinals are not contiguous")
@@ -284,11 +291,18 @@ def _selected_story(
         older = _number(frame, "time_end_bp")
         if younger > older:
             raise AtlasMediaError("story frame has a reversed BP interval")
-        if previous_younger is not None and older != previous_younger:
+        if (
+            evidence_role == "observation_chronology"
+            and previous_younger is not None
+            and older != previous_younger
+        ):
             raise AtlasMediaError(
                 "story frames must be exactly continuous from oldest to present"
             )
+        if previous_older is not None and older > previous_older:
+            raise AtlasMediaError("story frames must be ordered oldest to present")
         previous_younger = younger
+        previous_older = older
         if frame.get("basemap") != "none" or frame.get("countries") != list(countries):
             raise AtlasMediaError("story frame lacks deterministic capture state")
         expected_kind = (
@@ -514,76 +528,20 @@ def _exact_taxon_story(
     older = _number(facet, "time_end_bp")
     if younger > older:
         raise AtlasMediaError("exact taxon discovery interval is reversed")
-    frames: list[dict[str, object]] = []
-    frame_older = older
-    while frame_older > younger:
-        frame_younger = max(younger, frame_older - 100)
-        frames.append(
-            _taxon_frame(
-                ordinal=len(frames),
-                feature_key=feature_key,
-                younger=frame_younger,
-                older=frame_older,
-                countries=countries,
-            )
+    try:
+        taxon = ExactTaxonDiscovery(
+            feature_key=feature_key,
+            source_taxon_id=taxon_id,
+            label=label,
+            site_count=_positive_int(facet, "site_count"),
+            node_count=_positive_int(facet, "node_count"),
+            observation_denominator=_positive_int(facet, "observation_denominator"),
+            younger_bp=younger,
+            older_bp=older,
         )
-        frame_older = frame_younger
-    if not frames:
-        frames.append(
-            _taxon_frame(
-                ordinal=0,
-                feature_key=feature_key,
-                younger=younger,
-                older=older,
-                countries=countries,
-            )
-        )
-    return {
-        "story_id": f"neotoma-source-taxon-{taxon_id}",
-        "title": f"Neotoma exact source-reported taxon — {label}",
-        "dataset_id": "neotoma",
-        "evidence_role": "observation_chronology",
-        "countries": list(countries),
-        "selector": {
-            "kind": "source_taxon",
-            "value": feature_key,
-            "family": None,
-        },
-        "temporal_direction": "oldest_to_present",
-        "interval_semantics": "[younger_bp, older_bp]",
-        "interpolation_allowed": False,
-        "propagation_claim_allowed": False,
-        "edge_count": 0,
-        "site_count": _positive_int(facet, "site_count"),
-        "node_count": _positive_int(facet, "node_count"),
-        "observation_denominator": _positive_int(facet, "observation_denominator"),
-        "frame_count": len(frames),
-        "frames": frames,
-    }
-
-
-def _taxon_frame(
-    *,
-    ordinal: int,
-    feature_key: str,
-    younger: float,
-    older: float,
-    countries: tuple[str, ...],
-) -> dict[str, object]:
-    label = f"{younger:g} BP" if younger == older else f"{younger:g}–{older:g} BP"
-    return {
-        "ordinal": ordinal,
-        "time_start_bp": younger,
-        "time_end_bp": older,
-        "label": label,
-        "source_window_label": None,
-        "feature_count": None,
-        "basemap": "none",
-        "countries": list(countries),
-        "story_kind": "source_chronology",
-        "source_level": "source_taxon",
-        "source_taxon": feature_key,
-    }
+        return build_exact_taxon_storyboard(taxon, countries=countries).as_dict()
+    except PlaybackContractError as error:
+        raise AtlasMediaError("exact taxon playback is invalid") from error
 
 
 def _canonical_storyboard_bytes(value: object) -> bytes:

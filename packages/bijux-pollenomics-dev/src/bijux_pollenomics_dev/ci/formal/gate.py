@@ -2209,6 +2209,11 @@ AUDITS = (
         "reveals-mixed-decision-axioms.txt",
     ),
     Audit(
+        "Tests/Time/PlaybackPartitionAudit.lean",
+        "Pollenomics.PlaybackPartition.request_sound",
+        "playback-partition-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/AgeWindowAudit.lean",
         "Pollenomics.pointCheck_sound",
         "age-window-axioms.txt",
@@ -2889,6 +2894,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "playback-partition-checker",
+        "Pollenomics.Commands.Time.PlaybackPartition",
+        "BIJUX_LRA_PLAYBACK_PARTITION_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.ci.formal.test_checker_branch_decisions",
+                "test_playback_partition_matches_source_producer",
+            ),
+        ),
+    ),
     Checker(
         "joint-age-scenario-checker",
         "Pollenomics.Commands.Propagation.JointAgeScenarios",
