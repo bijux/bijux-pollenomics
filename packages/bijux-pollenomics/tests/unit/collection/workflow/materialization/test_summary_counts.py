@@ -81,3 +81,40 @@ def test_invalid_count_does_not_create_summary(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="landclim_site_count"):
         write_collection_summary(summary)
     assert not path.exists()
+
+
+def test_stage_matrix_keeps_the_summary_population_after_source_changes(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.collection.workflow.materialization.contracts import (
+        write_source_family_state_matrix,
+    )
+    from bijux_pollenomics.collection.workflow.materialization.repository_snapshot import (
+        build_repository_collection_summary,
+    )
+
+    root = tmp_path / "data"
+    root.mkdir()
+    summary = build_repository_collection_summary(root)
+    contract = Path(summary.contract_artifacts["source_family_evidence_stage_matrix"])
+    normalized = root / "neotoma/normalized/nordic_pollen_sites.geojson"
+    normalized.parent.mkdir(parents=True)
+    normalized.write_text(
+        '{"type":"FeatureCollection","features":[]}', encoding="utf-8"
+    )
+    changed = build_repository_collection_summary(root)
+    assert changed.source_family_state_rows != summary.source_family_state_rows
+
+    write_source_family_state_matrix(summary)
+    write_collection_summary(summary)
+    matrix = json.loads(contract.read_bytes())
+    persisted = validate_collection_summary_file(summary.summary_path)
+    assert matrix["row_count"] == len(persisted["source_family_state_rows"])
+    assert matrix["rows"] == [
+        {
+            key: value
+            for key, value in row.items()
+            if key != "source_context_profile" or value is not None
+        }
+        for row in persisted["source_family_state_rows"]
+    ]

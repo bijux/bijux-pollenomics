@@ -20,6 +20,46 @@ from .adna_exports import (
 )
 
 
+def _aadr_claim_intervals(
+    feature: Mapping[str, object], semantics: object
+) -> tuple[tuple[float, float], ...]:
+    """Admit only the AADR sample's declared components within its display envelope."""
+    raw = feature.get("aadr_date_claim_components")
+    owner = feature.get("record_id")
+    if (
+        not isinstance(semantics, Mapping)
+        or semantics.get("source_family") != "aadr"
+        or semantics.get("precision_posture") != "sample_coverage_envelope"
+        or not isinstance(owner, str)
+        or not owner.strip()
+        or not isinstance(raw, (list, tuple))
+        or len(raw) < 2
+        or any(feature.get(key) is not None for key in ("time_year_bp", "time_mean_bp"))
+    ):
+        return ()
+    intervals: list[tuple[float, float]] = []
+    for claim in raw:
+        if not isinstance(claim, Mapping):
+            return ()
+        younger, older = claim.get("younger_bp"), claim.get("older_bp")
+        datasets = claim.get("datasets")
+        if (
+            type(younger) is not int
+            or type(older) is not int
+            or not 0 <= younger <= older <= 2**53 - 1
+            or not isinstance(datasets, (list, tuple))
+            or not datasets
+            or any(not isinstance(name, str) or not name.strip() for name in datasets)
+        ):
+            return ()
+        intervals.append((float(younger), float(older)))
+    if finite_number(feature.get("time_start_bp")) != min(
+        young for young, _ in intervals
+    ) or finite_number(feature.get("time_end_bp")) != max(old for _, old in intervals):
+        return ()
+    return tuple(intervals)
+
+
 def feature_temporal_admission(
     feature: Mapping[str, object],
     *,
@@ -73,6 +113,14 @@ def feature_temporal_admission(
         return ("refused", None)
     if posture == "refused" or refusal_reason:
         return ("refused", None)
+    if "aadr_date_claim_components" in feature:
+        components = _aadr_claim_intervals(feature, temporal_semantics)
+        if not components:
+            return ("refused", None)
+        return (
+            "admitted",
+            (min(young for young, _ in components), max(old for _, old in components)),
+        )
     exported_semantics = exported_record_semantics(feature)
     owned_locality = (
         "sample_chronologies" in feature
@@ -377,6 +425,8 @@ def feature_occurrence_intervals(
             if isinstance(properties, Mapping)
             else ()
         )
+    if temporal_profile is None and "aadr_date_claim_components" in feature:
+        return _aadr_claim_intervals(feature, feature.get("temporal_semantics"))
     if temporal_profile is None and "sample_chronologies" in feature:
         if feature.get("chronology_role") != "locality_sample_coverage_hull":
             return ()

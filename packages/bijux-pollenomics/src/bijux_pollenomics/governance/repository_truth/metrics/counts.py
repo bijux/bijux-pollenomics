@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any, cast
@@ -21,6 +22,97 @@ from .filesystem import (
 )
 
 __all__: list[str] = []
+
+
+def _report_animal_readiness(report_root: Path) -> dict[str, int] | None:
+    """Use the readiness and feature roster produced in the same report tree."""
+    path = report_root / "animal_atlas_readiness.json"
+    if not path.is_file():
+        return None
+    readiness = _load_json(path)
+    if readiness.get("schema_version") != "animal-atlas-readiness.v2":
+        raise ValueError("Unsupported animal atlas readiness report")
+    denominators = readiness.get("reconciled_denominators")
+    rows = readiness.get("rows")
+    if not isinstance(denominators, dict) or not isinstance(rows, list):
+        raise ValueError("Animal atlas readiness report lacks reconciled populations")
+
+    projected: dict[str, int] = {}
+    publication_counts: dict[str, int] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Animal atlas readiness requires species rows")
+        species = row.get("species_latin_name")
+        if (
+            not isinstance(species, str)
+            or not species.strip()
+            or species in publication_counts
+        ):
+            raise ValueError(
+                "Animal atlas readiness requires distinct species identities"
+            )
+        published = _require_surface_count(
+            _surface_count(row, "publication_candidate_count", available=True),
+            "publication_candidate_count",
+        )
+        if published != _surface_count(row, "candidate_point_count", available=True):
+            raise ValueError(
+                "Animal readiness candidate counts differ within a species"
+            )
+        publication_counts[species] = published
+
+    points = _load_json(report_root / "animal_point_evidence_review.json")
+    point_rows = points.get("rows")
+    if points.get(
+        "schema_version"
+    ) != "animal-point-evidence-review.v1" or not isinstance(point_rows, list):
+        raise ValueError(
+            "Animal point evidence review lacks a supported feature roster"
+        )
+    seen: set[str] = set()
+    point_counts: Counter[str] = Counter()
+    for point in point_rows:
+        if not isinstance(point, dict):
+            raise ValueError("Animal point evidence review requires feature rows")
+        feature_id, species = point.get("feature_id"), point.get("species_latin_name")
+        if (
+            not isinstance(feature_id, str)
+            or not feature_id.strip()
+            or feature_id in seen
+            or not isinstance(species, str)
+            or species not in publication_counts
+        ):
+            raise ValueError(
+                "Animal point evidence review has an invalid feature owner"
+            )
+        seen.add(feature_id)
+        point_counts[species] += 1
+    if _surface_count(points, "row_count", available=True) != len(seen) or any(
+        point_counts[species] != count for species, count in publication_counts.items()
+    ):
+        raise ValueError(
+            "Animal point roster and atlas readiness counts do not reconcile"
+        )
+
+    for population, field, key in (
+        ("coordinate_provenance", "denominator", "coordinate_provenance_row_count"),
+        ("coordinate_provenance", "mappable", "coordinate_provenance_mappable_count"),
+        ("coordinate_provenance", "refused", "refused_coordinate_provenance_count"),
+        ("publication", "published", "publication_candidate_count"),
+        ("publication", "not_materialized", "not_materialized_count"),
+        ("samples", "unresolved_subset_of_blocked", "unresolved_sample_count"),
+    ):
+        measures = denominators.get(population)
+        if not isinstance(measures, dict):
+            raise ValueError(f"Animal atlas readiness lacks {population} accounting")
+        projected[key] = _require_surface_count(
+            _surface_count(measures, field, available=True), field
+        )
+    if projected["publication_candidate_count"] != len(seen):
+        raise ValueError(
+            "Animal readiness publication total differs from the feature roster"
+        )
+    return projected
 
 
 def _build_core_counts(
@@ -50,17 +142,6 @@ def _build_core_counts(
     )
     map_readiness_path = (
         data_root / "adna" / "governance" / "cross_species_map_readiness.json"
-    )
-    map_readiness = _load_json_or_default(
-        map_readiness_path,
-        {
-            "totals": {
-                "direct_coordinate_backed": 0,
-                "indirectly_geocoded": 0,
-                "unresolved_sample_count": 0,
-                "refused_coordinate_provenance_count": 0,
-            }
-        },
     )
     sample_database_review_path = report_root / "animal_sample_database_review.json"
     sample_database_review = _load_json_or_default(
@@ -111,7 +192,15 @@ def _build_core_counts(
     raa_authority = assess_raa_density_authority(data_root)
 
     paper_rows = list(cast(Iterable[dict[str, object]], paper_registry.get("rows", [])))
-    totals = dict(cast(Mapping[str, object], map_readiness.get("totals", {})))
+    report_readiness = _report_animal_readiness(report_root)
+    totals: Mapping[str, object] = (
+        report_readiness
+        if report_readiness is not None
+        else cast(
+            Mapping[str, object],
+            _load_json_or_default(map_readiness_path, {}).get("totals", {}),
+        )
+    )
     zero_collection_surfaces = [
         key
         for key in (
@@ -126,7 +215,9 @@ def _build_core_counts(
         and _surface_count(collection_summary, key, available=True) == 0
     ]
     sample_counts = cast(Mapping[str, object], sample_database_review.get("counts", {}))
-    map_readiness_available = map_readiness_path.is_file()
+    map_readiness_available = (
+        report_readiness is not None or map_readiness_path.is_file()
+    )
     sample_database_review_available = sample_database_review_path.is_file()
     tracked_sample_count = _surface_count(
         sample_counts,

@@ -6802,6 +6802,27 @@ __URL_STATE_CONTROLLER__
           if (!semantics || typeof semantics !== 'object' || Array.isArray(semantics)) return {status:'refused',window:null};
         }
         if (posture === 'refused' || refusalReason) return {status:'refused',window:null};
+        if (Object.prototype.hasOwnProperty.call(feature,'aadr_date_claim_components')) {
+          const claims = feature.aadr_date_claim_components;
+          if (semantics?.source_family !== 'aadr' || semantics.precision_posture !== 'sample_coverage_envelope'
+              || typeof feature.record_id !== 'string' || !feature.record_id.trim()
+              || !Array.isArray(claims) || claims.length < 2
+              || feature.time_year_bp != null || feature.time_mean_bp != null) return {status:'refused',window:null};
+          const windows = [];
+          let start = Infinity, end = -Infinity;
+          for (const claim of claims) {
+            if (!claim || typeof claim !== 'object' || Array.isArray(claim)
+                || !Number.isSafeInteger(claim.younger_bp) || !Number.isSafeInteger(claim.older_bp)
+                || claim.younger_bp < 0 || claim.younger_bp > claim.older_bp
+                || !Array.isArray(claim.datasets) || !claim.datasets.length
+                || claim.datasets.some(name => typeof name !== 'string' || !name.trim())) return {status:'refused',window:null};
+            windows.push({start:claim.younger_bp,end:claim.older_bp});
+            start = Math.min(start, claim.younger_bp);
+            end = Math.max(end, claim.older_bp);
+          }
+          if (feature.time_start_bp !== start || feature.time_end_bp !== end) return {status:'refused',window:null};
+          return {status:'valid',window:{start,end},windows};
+        }
         const exportSchema = feature.schema_version;
         const reservedExport = typeof exportSchema === 'string' && ['adna-sample-record-export.','adna-locality-summary-export.','adna-sample-geojson.','adna-sample-geojson-collection.'].some(prefix=>exportSchema.startsWith(prefix));
         const sequenceCoverage = isSequenceCoverageContext(feature);

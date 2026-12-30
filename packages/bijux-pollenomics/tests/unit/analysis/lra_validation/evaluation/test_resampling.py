@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -19,8 +21,21 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.api import (
 from bijux_pollenomics.analysis.lra_validation.evaluation.contracts import (
     EvaluationResult,
 )
+from bijux_pollenomics.analysis.lra_validation.evaluation.observation_product.scoring import (
+    _retain_source_terminals,
+)
+from bijux_pollenomics.analysis.lra_validation.evaluation.scoring import (
+    _evaluate_authenticated_final,
+)
 
-from .support import bind_prediction, policy_fixture, rows_fixture, scope_fixture
+from .support import (
+    bind_prediction,
+    policy_fixture,
+    rows_fixture,
+    scope_fixture,
+    typed_policy_fixture,
+    typed_rows_fixture,
+)
 
 
 def _generic_result(result: EvaluationResult, version: str = "v3") -> EvaluationResult:
@@ -579,3 +594,109 @@ def test_gain_allows_producer_rounding_and_is_derived_from_losses() -> None:
         receipt["unit_group_sums"][row["group_id"]]["improvement_pp"]
         == row["baseline_mae_pp"] - row["model_mae_pp"]
     )
+
+
+def test_terminal_replay_refuses_consistent_but_substituted_paired_losses() -> None:
+    scope = scope_fixture()
+    policy = policy_fixture(scope)
+    terminals = rows_fixture(scope)
+    result = evaluate_final(policy, scope=scope, rows=terminals)
+    bootstrap = partial(
+        resample_independent_units,
+        scope=scope,
+        policy=policy,
+        cell_id="vegetation_cover",
+        unit="site",
+        resamples=10,
+        seed=3,
+        confidence_level=0.8,
+    )
+    replay = bootstrap(result, terminal_rows=tuple(reversed(terminals)))
+    assert replay["scored_terminal_replay"] == "evaluate-final-exact.v1"
+    assert replay["schema_version"] == "pollenomics-conditional-unit-bootstrap.v3"
+    metadata_only = bootstrap(result)
+    assert replay["draws"] == metadata_only["draws"]
+    assert replay["bootstrap_distribution"] == metadata_only["bootstrap_distribution"]
+
+    payload = json.loads(result.canonical_result_json)
+    pair = next(
+        row
+        for row in payload["paired_evidence"]
+        if row["cell_id"] == "vegetation_cover"
+    )
+    pair["model_mae_pp"] += 1.0
+    pair["baseline_mae_pp"] += 1.0
+    changed = _rehash(result, payload)
+    with pytest.raises(
+        ValidationRefusal, match="differs from the supplied scored terminals"
+    ):
+        bootstrap(changed, terminal_rows=terminals)
+
+    for wrong in (terminals[1:], (*terminals, terminals[0])):
+        with pytest.raises(ValidationRefusal, match="Requested evidence universe"):
+            bootstrap(result, terminal_rows=wrong)
+
+
+@pytest.mark.parametrize("typed", [False, True])
+def test_legacy_scores_keep_receipt_only_resampling(typed: bool) -> None:
+    scope = scope_fixture()
+    policy = typed_policy_fixture(scope) if typed else policy_fixture(scope)
+    rows = typed_rows_fixture(scope) if typed else rows_fixture(scope)
+    historical = _evaluate_authenticated_final(
+        policy, scope=scope, rows=rows, legacy=True
+    )
+    assert (
+        _bootstrap(historical, scope, policy)["result_sha256"]
+        == historical.result_sha256
+    )
+
+    current = evaluate_final(policy, scope=scope, rows=rows)
+    bootstrap = partial(
+        resample_independent_units,
+        scope=scope,
+        policy=policy,
+        cell_id="vegetation_cover",
+        unit="site",
+        resamples=10,
+        seed=3,
+        confidence_level=0.8,
+        terminal_rows=rows,
+    )
+    assert bootstrap(current)["scored_terminal_replay"] == "evaluate-final-exact.v1"
+    with pytest.raises(ValidationRefusal, match="current v4/v5 scoring profile"):
+        bootstrap(historical)
+
+
+def test_terminal_replay_requires_source_refinements_to_be_reproduced() -> None:
+    scope = scope_fixture()
+    policy = policy_fixture(scope)
+    attachments = tuple(
+        SimpleNamespace(
+            row=replace(row, observation=None)
+            if row.target == "pollen_composition" and row.record_id == "p2"
+            else row,
+            observation_status="refused"
+            if row.target == "pollen_composition" and row.record_id == "p2"
+            else "available",
+        )
+        for row in rows_fixture(scope)
+    )
+    terminals = tuple(value.row for value in attachments)
+    generic = evaluate_final(policy, scope=scope, rows=terminals)
+    refined = _retain_source_terminals(generic, attachments)
+    assert "refused_source" in refined.canonical_result_json
+    assert _bootstrap(refined, scope, policy)["result_sha256"] == refined.result_sha256
+    with pytest.raises(
+        ValidationRefusal, match="differs from the supplied scored terminals"
+    ):
+        resample_independent_units(
+            refined,
+            scope=scope,
+            policy=policy,
+            cell_id="vegetation_cover",
+            unit="site",
+            resamples=10,
+            seed=3,
+            confidence_level=0.8,
+            terminal_rows=terminals,
+        )

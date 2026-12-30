@@ -108,3 +108,47 @@ def test_owned_support_does_not_bypass_existing_feature_refusal() -> None:
     assert observed == {"status": "refused", "window": None}
     assert feature_temporal_admission(feature) == ("refused", None)
     assert feature_occurrence_intervals(feature) == ()
+
+
+def test_aadr_browser_and_index_keep_claim_gaps_and_dataset_ownership() -> None:
+    feature = {
+        "record_id": "aadr:held-sample",
+        "time_start_bp": 1000,
+        "time_end_bp": 3000,
+        "time_mean_bp": None,
+        "time_year_bp": None,
+        "temporal_semantics": {
+            "source_family": "aadr",
+            "precision_posture": "sample_coverage_envelope",
+            "comparability_posture": "contextual_label_only",
+        },
+        "aadr_date_claim_components": [
+            {"younger_bp": 1000, "older_bp": 1000, "datasets": ["1240k"]},
+            {"younger_bp": 3000, "older_bp": 3000, "datasets": ["ho"]},
+        ],
+    }
+    claimed = feature_occurrence_intervals(feature)
+    assert claimed == ((1000, 1000), (3000, 3000))
+    assert feature_temporal_admission(feature) == ("admitted", (1000, 3000))
+    assert build_indexes([{"key": "aadr", "features": [feature]}])[
+        "time_interval_feature_indexes"
+    ] == [
+        [1000, 1000, "aadr", 0],
+        [3000, 3000, "aadr", 0],
+    ]
+    contradictory = feature | {"time_start_bp": 1200}
+    assert feature_temporal_admission(contradictory) == ("refused", None)
+    observed = run_node_json(
+        "const TIME_HAS_DATA=true;let timeStartBp=1000;"
+        "function timeWindowEndBp(){return timeStartBp;}"
+        "function timeFilterUsesFullExtent(){return false;}"
+        + template_block(
+            "function finiteTimeValue", "function pointFeatureInTimeWindow"
+        )
+        + "\nconst feature="
+        + json.dumps(feature)
+        + ";const matches=[1000,2000,3000].map(value=>{timeStartBp=value;"
+        "return featureInTimeWindow({applies_time_filter:true},feature);});"
+        "console.log(JSON.stringify([matches,featureTimeAdmission({...feature,time_start_bp:1200})]));"
+    )
+    assert observed == [[True, False, True], {"status": "refused", "window": None}]

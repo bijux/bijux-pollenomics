@@ -14,11 +14,13 @@ from ..splits import assert_allowed_inputs
 from .contracts import (
     EvaluationPolicy,
     EvaluationResult,
+    EvaluationRow,
     EvaluationScope,
     digest,
     refuse,
 )
 from .policy import validate_evaluation_policy
+from .scoring import evaluate_final
 
 
 def _quantile(values: list[float], probability: float) -> float:
@@ -177,12 +179,18 @@ def resample_independent_units(
     resamples: int,
     seed: int,
     confidence_level: float,
+    terminal_rows: tuple[EvaluationRow, ...] | None = None,
 ) -> dict[str, object]:
     """Persist shared unit draws for conditional error/improvement summaries.
 
     A validated original policy, single external holdout fold, complete scored
     cohort, and common fitted model/inputs are required. Older v2/v3 scored
-    receipts require their original policy; hashes do not authenticate outcomes.
+    receipts require their original policy and support receipt-only resampling.
+    Supplied terminal rows must reproduce the exact current scorer result.
+    This checks consistency with those rows. Authentication of their origin,
+    historical scoring, and observed-product source refinements require their
+    respective source authorities. Receipt-only calls check the declared cohort
+    and arithmetic consistency without establishing the terminal rows.
     Overlapping cross-validation fits are refused.
     The percentile summary does not propagate fitting/PPE/chronology uncertainty
     or establish coverage for a population; these are not predictive intervals.
@@ -223,6 +231,15 @@ def resample_independent_units(
         != policy.first_test_access_at.isoformat()
     ):
         refuse("Resampling evidence identity or scope differs")
+    if terminal_rows is not None:
+        if payload["schema_version"] in {
+            "pollenomics-final-evaluation-result.v2",
+            "pollenomics-final-evaluation-result.v3",
+        }:
+            refuse("Terminal replay requires the current v4/v5 scoring profile")
+        reproduced = evaluate_final(policy, scope=scope, rows=terminal_rows)
+        if reproduced != result:
+            refuse("Evaluation result differs from the supplied scored terminals")
     if len(scope.folds) != 1:
         refuse("Overlapping-fold cross-validation is not a fixed-model external cohort")
     if (
@@ -398,5 +415,8 @@ def resample_independent_units(
         "population_coverage_verified": False,
         "predictive_interval": False,
     }
+    if terminal_rows is not None:
+        receipt["schema_version"] = "pollenomics-conditional-unit-bootstrap.v3"
+        receipt["scored_terminal_replay"] = "evaluate-final-exact.v1"
     canonical_json(receipt)
     return receipt

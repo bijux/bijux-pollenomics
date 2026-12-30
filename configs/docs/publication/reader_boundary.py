@@ -12,7 +12,8 @@ _REQUIRED_READER_FILES = (
     "public/pollenomics/interfaces/cli-surface/index.html",
     "assets/javascripts/mermaid-init.js",
 )
-_EXCLUDED_PATHS = {"badges", "badges.html", "badges.md", "internal"}
+_EXCLUDED_ROOTS = {"badges", "badges.html", "badges.md", "internal"}
+_EXCLUDED_FILES = {"public/pollenomics/science/landclim-peak-openness/render.py"}
 
 
 def verify_reader_boundary(site: Path) -> None:
@@ -20,7 +21,11 @@ def verify_reader_boundary(site: Path) -> None:
     missing = [path for path in _REQUIRED_READER_FILES if not (site / path).is_file()]
     if missing:
         raise ValueError(f"Required public reader files are missing: {missing}")
-    unexpected = sorted(path for path in _EXCLUDED_PATHS if (site / path).exists())
+    unexpected = sorted(
+        path
+        for path in _EXCLUDED_ROOTS | _EXCLUDED_FILES
+        if (site / path).exists() or (site / path).is_symlink()
+    )
     if unexpected:
         raise ValueError(f"Excluded reader paths were built: {unexpected}")
 
@@ -29,7 +34,10 @@ def verify_reader_boundary(site: Path) -> None:
         unquote(urlsplit(row["location"]).path).lstrip("/") for row in index["docs"]
     }
     excluded = sorted(
-        path for path in locations if path.partition("/")[0] in _EXCLUDED_PATHS
+        path
+        for path in locations
+        if path.rstrip("/") in _EXCLUDED_FILES
+        or path.partition("/")[0] in _EXCLUDED_ROOTS
     )
     if excluded:
         raise ValueError(f"Excluded reader paths were indexed: {excluded}")

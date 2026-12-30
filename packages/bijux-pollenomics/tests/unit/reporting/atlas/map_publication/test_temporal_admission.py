@@ -213,11 +213,9 @@ def test_generic_point_fallback_respects_populated_nested_support(
     layer = build_external_point_layer(collection)
     features = layer["features"]
     assert isinstance(features, list) and len(features) == 1
-    # External intake supports mean fallback, not the direct map's year alias.
-    intake_expected = expected if key == "time_mean_bp" else ("refused", None)
-    assert feature_temporal_admission(qualified) == intake_expected
-    assert feature_temporal_admission(features[0]) == intake_expected
-    if key == "time_mean_bp" and point == 5000:
+    assert feature_temporal_admission(qualified) == expected
+    assert feature_temporal_admission(features[0]) == expected
+    if point == 5000:
         semantics = qualified["temporal_semantics"]
         assert isinstance(semantics, dict)
         assert semantics["refusal_reason_code"] == "conflicting_temporal_bounds"

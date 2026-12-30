@@ -222,6 +222,61 @@ def test_animal_accounting_refuses_cross_surface_drift(
         _build_core_counts(*roots)
 
 
+@pytest.mark.parametrize(
+    "change", ["none", "wrong_species", "duplicate_feature", "wrong_total"]
+)
+def test_report_accounting_uses_same_generation_feature_roster(
+    tmp_path: Path, change: str
+) -> None:
+    roots = _write_animal_accounting(tmp_path, published=4)
+    report_root = roots[2]
+    readiness = {
+        "schema_version": "animal-atlas-readiness.v2",
+        "reconciled_denominators": {
+            "samples": {"unresolved_subset_of_blocked": 4},
+            "coordinate_provenance": {"denominator": 8, "mappable": 6, "refused": 2},
+            "publication": {
+                "published": 3 if change == "wrong_total" else 4,
+                "not_materialized": 2,
+            },
+        },
+        "rows": [
+            {
+                "species_latin_name": species,
+                "publication_candidate_count": count,
+                "candidate_point_count": count,
+            }
+            for species, count in (("Equus caballus", 3), ("Capra hircus", 1))
+        ],
+    }
+    features = [
+        {"feature_id": str(i), "species_latin_name": species}
+        for i, species in enumerate(["Equus caballus"] * 3 + ["Capra hircus"])
+    ]
+    if change == "wrong_species":
+        features[0]["species_latin_name"] = "Capra hircus"
+    if change == "duplicate_feature":
+        features[1]["feature_id"] = features[0]["feature_id"]
+    (report_root / "animal_atlas_readiness.json").write_text(json.dumps(readiness))
+    (report_root / "animal_point_evidence_review.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "animal-point-evidence-review.v1",
+                "row_count": 4,
+                "rows": features,
+            }
+        )
+    )
+    if change != "none":
+        with pytest.raises(ValueError, match="Animal"):
+            _build_core_counts(*roots)
+    else:
+        counts = _build_core_counts(*roots)
+        assert counts["published_atlas_point_count"] == 4
+        assert counts["animal_coordinate_provenance_count"] == 8
+        assert counts["animal_coordinate_mappable_provenance_count"] == 6
+
+
 def test_missing_animal_accounting_remains_unavailable(tmp_path: Path) -> None:
     counts = _build_core_counts(
         tmp_path / "data",

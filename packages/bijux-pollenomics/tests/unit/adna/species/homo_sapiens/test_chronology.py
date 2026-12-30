@@ -373,3 +373,27 @@ def test_merged_aadr_date_filter_reads_source_claims(
                 dataset_names=(dataset,), time_start_bp=year, time_end_bp=year
             )
             assert sample_matches_query(merged, scoped) == (dataset in expected)
+
+
+def test_aadr_map_projection_retains_dataset_claim_components(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from typing import Any, cast
+
+    from bijux_pollenomics.reporting.context.points.aadr import build_aadr_point_layer
+    from bijux_pollenomics.reporting.map_document.temporal_admission import (
+        feature_occurrence_intervals,
+    )
+
+    first = human_sample(dataset="1240k", younger_bp=1000, older_bp=1000)
+    second = human_sample(dataset="ho", younger_bp=3000, older_bp=3000)
+    third = human_sample(dataset="other")
+    merged = merge_duplicate_samples(merge_duplicate_samples(first, second), third)
+    layer = build_aadr_point_layer([merged], version="controlled")
+    (feature,) = cast(list[dict[str, Any]], layer["features"])
+    assert feature["aadr_date_claim_components"] == [
+        {"younger_bp": 1000, "older_bp": 1000, "datasets": ["1240k"]},
+        {"younger_bp": 3000, "older_bp": 3000, "datasets": ["ho"]},
+    ]
+    assert feature["time_mean_bp"] is None
+    assert feature_occurrence_intervals(feature) == ((1000, 1000), (3000, 3000))

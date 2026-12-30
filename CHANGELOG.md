@@ -2,6 +2,17 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2506](https://github.com/bijux/bijux-pollenomics/pull/2506) — Align source evidence and report admission
+
+- [#1487](https://github.com/bijux/bijux-pollenomics/issues/1487) and [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Reconcile animal atlas readiness with the feature roster produced in the same report generation. The current v66 candidate accounts for 167 points and 310 mappable coordinate records. The retained generation remains at 165 points.
+- [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Locate all 129 numeric precision findings in atlas locality envelopes marked display-only. The candidate country locality projection yields zero findings for that check.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Carry a disconnected AADR sample's source datasets and date claims into atlas selection. The display extent covers both claims and the time filter excludes their gap.
+- [#1545](https://github.com/bijux/bijux-pollenomics/issues/1545) Verify both supported BP point aliases through external point intake and atlas admission.
+- [#1554](https://github.com/bijux/bijux-pollenomics/issues/1554) Check that supplied terminals reproduce the current scorer result before calculating paired bootstrap intervals. Historical receipts retain receipt-only resampling. Observation source authentication remains with the governed product.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Write the evidence-stage rows from the prepared collection summary. Cross-file transaction ownership remains open.
+- [#2290](https://github.com/bijux/bijux-pollenomics/issues/2290) Reserve verification output names across JUnit cleanup, execution and recording for cooperating CLI and direct gate calls. Independent gates can share a directory. Ownership against other writers remains open.
+- [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291) Keep the LandClim renderer outside the site's static files and link to its exact source. The local reader boundary passed. Qualified deployment remains open.
+
 ### [#2505](https://github.com/bijux/bijux-pollenomics/pull/2505) — Preserve source period claims and validate evidence admission
 
 - [#2293](https://github.com/bijux/bijux-pollenomics/issues/2293) Classify periods using whole tokens in the SEAD source name. Retain competing period claims and preserve all 10,950 classifications in the checked Nordic inventory.

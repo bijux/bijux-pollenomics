@@ -277,6 +277,7 @@ exclude_docs: |
   /gallery/2026-02-26-data-collection.mov
   /gallery/nordic-atlas/chronology/publication-manifest.sha256
   /report/**/*.py
+  /public/pollenomics/science/landclim-peak-openness/render.py
   /report/**/*.R
   /report/**/*.npz
   /report/**/*.npy
