@@ -32,10 +32,15 @@ class Evidence:
 
 @dataclass(frozen=True)
 class Qualification:
-    """Explicit reader-specific facts, without inferring scientific admission."""
+    """Explicit reader-specific facts, without inferring scientific admission.
+
+    Reference-grade context kinds are reviewed declarations, not machine proofs
+    of meaning. New or changed declarations require substantive scientific review.
+    """
 
     fields: tuple[tuple[str, str], ...]
     evidence: tuple[Evidence, ...]
+    reference_grade_contexts: tuple[tuple[str, str, str], ...] = ()
 
 
 def _digest(value: object) -> str:
@@ -70,10 +75,11 @@ def parse_qualification(value: Any) -> Qualification | None:
     """Refuse incomplete qualifications while keeping unreviewed routes distinct."""
     if value is None:
         return None
-    if not isinstance(value, dict) or set(value) != {
-        "fields",
-        "evidence_pins",
-    }:
+    if (
+        not isinstance(value, dict)
+        or not {"fields", "evidence_pins"} <= set(value)
+        or set(value) - {"fields", "evidence_pins", "reference_grade_contexts"}
+    ):
         raise ValueError("Scientific qualification record is malformed")
     fields = value["fields"]
     if not isinstance(fields, dict) or set(fields) != {key for key, _ in FIELDS}:
@@ -109,7 +115,34 @@ def parse_qualification(value: Any) -> Qualification | None:
                 path, None if is_maintained_reference(path) else _digest(pin["sha256"])
             )
         )
-    return Qualification(tuple(qualified), tuple(evidence))
+    contexts = value.get("reference_grade_contexts", [])
+    if not isinstance(contexts, list):
+        raise ValueError("Reference-grade contexts must be a list")
+    reviewed: list[tuple[str, str, str]] = []
+    for context in contexts:
+        if not isinstance(context, dict) or set(context) != {"field", "kind", "sha256"}:
+            raise ValueError("Reference-grade context is malformed")
+        field = context["field"]
+        kind = context["kind"]
+        if (
+            not isinstance(field, str)
+            or field not in fields
+            or not isinstance(kind, str)
+            or kind not in {"denial", "future_requirement", "quotation", "policy"}
+        ):
+            raise ValueError("Reference-grade context is not qualified")
+        digest = _digest(context["sha256"])
+        text = fields[field]
+        if (
+            "reference-grade" not in text.casefold()
+            or hashlib.sha256(text.encode()).hexdigest() != digest
+        ):
+            raise ValueError("Reference-grade context differs from reviewed field")
+        label = dict(FIELDS)[field]
+        if any(item[0] == label for item in reviewed):
+            raise ValueError("Reference-grade context field is duplicated")
+        reviewed.append((label, kind, text))
+    return Qualification(tuple(qualified), tuple(evidence), tuple(reviewed))
 
 
 def validate_evidence(
