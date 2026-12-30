@@ -65,6 +65,8 @@ def write_lake_evidence_richness_band_csv(
         "temporal_context_evidence",
         "aggregate_rank",
         "aggregate_score",
+        "scenario_count",
+        "scenario_ranked_count",
         "scenario_top20_presence_count",
         "scenario_top20_labels",
         "scenario_best_rank",
@@ -150,6 +152,10 @@ def write_lake_evidence_richness_band_csv(
                         ),
                         "aggregate_rank": assessment.aggregate_rank,
                         "aggregate_score": assessment.aggregate_score,
+                        "scenario_count": scenario_metric["scenario_count"],
+                        "scenario_ranked_count": scenario_metric[
+                            "scenario_ranked_count"
+                        ],
                         "scenario_top20_presence_count": scenario_metric[
                             "scenario_top20_presence_count"
                         ],
@@ -209,6 +215,8 @@ def write_lake_evidence_richness_registry_csv(
         "google_maps_url",
         "aggregate_rank",
         "aggregate_score",
+        "scenario_count",
+        "scenario_ranked_count",
         "scenario_top20_presence_count",
         "scenario_top20_labels",
         "scenario_best_rank",
@@ -263,6 +271,8 @@ def write_lake_evidence_richness_registry_csv(
                     ),
                     "aggregate_rank": assessment.aggregate_rank,
                     "aggregate_score": assessment.aggregate_score,
+                    "scenario_count": scenario_metric["scenario_count"],
+                    "scenario_ranked_count": scenario_metric["scenario_ranked_count"],
                     "scenario_top20_presence_count": scenario_metric[
                         "scenario_top20_presence_count"
                     ],
@@ -338,6 +348,8 @@ def write_lake_evidence_richness_scenario_csv(
         "google_maps_url",
         "aggregate_rank",
         "aggregate_score",
+        "scenario_count",
+        "scenario_ranked_count",
         "scenario_top20_presence_count",
         "scenario_top20_labels",
         "lake_registry_id",
@@ -385,6 +397,8 @@ def _scenario_rows(report: LakeEvidenceRichnessReport) -> list[dict[str, object]
                 ),
                 "aggregate_rank": assessment.aggregate_rank,
                 "aggregate_score": assessment.aggregate_score,
+                "scenario_count": scenario_metric["scenario_count"],
+                "scenario_ranked_count": scenario_metric["scenario_ranked_count"],
                 "scenario_top20_presence_count": scenario_metric[
                     "scenario_top20_presence_count"
                 ],
@@ -437,6 +451,8 @@ def _scenario_rows(report: LakeEvidenceRichnessReport) -> list[dict[str, object]
                     ),
                     "aggregate_rank": assessment.aggregate_rank,
                     "aggregate_score": assessment.aggregate_score,
+                    "scenario_count": scenario_metric["scenario_count"],
+                    "scenario_ranked_count": scenario_metric["scenario_ranked_count"],
                     "scenario_top20_presence_count": scenario_metric[
                         "scenario_top20_presence_count"
                     ],
@@ -486,6 +502,8 @@ def _scenario_rows(report: LakeEvidenceRichnessReport) -> list[dict[str, object]
                 ),
                 "aggregate_rank": assessment.aggregate_rank,
                 "aggregate_score": assessment.aggregate_score,
+                "scenario_count": scenario_metric["scenario_count"],
+                "scenario_ranked_count": scenario_metric["scenario_ranked_count"],
                 "scenario_top20_presence_count": scenario_metric[
                     "scenario_top20_presence_count"
                 ],

@@ -130,6 +130,7 @@ def _build_scenario_feature_collection(
     scenario: LakeEvidenceScenario,
 ) -> dict[str, object]:
     features = []
+    scenario_metrics = _scenario_metric_map(report)
     rows = scenario["rows"]
     rank_getter = scenario["rank_getter"]
     score_getter = scenario["score_getter"]
@@ -158,6 +159,15 @@ def _build_scenario_feature_collection(
                         or _candidate_description(candidate),
                         "source_url": candidate.representative_source_url,
                         "record_count": 1,
+                        "scenario_count": scenario_metrics[candidate.lake_token][
+                            "scenario_count"
+                        ],
+                        "scenario_ranked_count": scenario_metrics[candidate.lake_token][
+                            "scenario_ranked_count"
+                        ],
+                        "scenario_top20_presence_count": scenario_metrics[
+                            candidate.lake_token
+                        ]["scenario_top20_presence_count"],
                         "media_links": _candidate_media_links(candidate),
                         "popup_rows": [
                             {
