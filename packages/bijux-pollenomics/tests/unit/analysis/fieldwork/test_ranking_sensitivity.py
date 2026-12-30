@@ -230,8 +230,8 @@ def test_shared_anchor_refuses_incompatible_coordinates() -> None:
 def test_shared_anchor_uses_a_complete_source_coordinate_pair() -> None:
     complete = _locality("Lake", 59.0, 18.0, token="shared", sample_count=1)
     incomplete = replace(
-        complete,
-        sample_count=3,
+        _locality("Lake", 59.0, 18.0, token="shared", sample_count=3),
+        sample_namespace="separate:archive",
         coordinates=replace(complete.coordinates, latitude=None),
     )
     point = _point("context", 59.01, 18.02)
@@ -245,7 +245,9 @@ def test_partial_coordinate_rows_do_not_invent_a_complete_anchor() -> None:
         complete, coordinates=replace(complete.coordinates, longitude=None)
     )
     longitude_only = replace(
-        complete, coordinates=replace(complete.coordinates, latitude=None)
+        complete,
+        sample_namespace="separate:archive",
+        coordinates=replace(complete.coordinates, latitude=None),
     )
     point = _point("context", 59.01, 18.02)
     for rows in ((latitude_only, longitude_only), (longitude_only, latitude_only)):

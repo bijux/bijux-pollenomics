@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 
 from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
@@ -8,7 +9,8 @@ from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
     LakeEvidenceSourceAnchor,
 )
 from bijux_pollenomics.collection.contracts.occurrence_chronology import (
-    occurrence_support_interval,
+    occurrence_display_mean,
+    occurrence_support_intervals,
 )
 
 from ..lake_fieldwork_priority import optional_band_score
@@ -177,17 +179,57 @@ def _candidate_temporal_sources(
 def _candidate_direct_temporal_sources(
     candidate: LakeEvidenceCandidate,
 ) -> tuple[LakeEvidenceSourceAnchor, ...]:
-    return tuple(
-        source_point
-        for source_point in candidate.supporting_source_points
-        if occurrence_support_interval(
-            source_layer_key=source_point.source_layer_key,
-            temporal_semantics=source_point.temporal_semantics,
-            time_start_bp=source_point.time_start_bp,
-            time_end_bp=source_point.time_end_bp,
+    projected = []
+    for anchor in candidate.supporting_source_points:
+        intervals = occurrence_support_intervals(
+            source_layer_key=anchor.source_layer_key,
+            temporal_semantics=anchor.temporal_semantics,
+            time_start_bp=anchor.time_start_bp,
+            time_end_bp=anchor.time_end_bp,
+            occurrence_supports=anchor.occurrence_supports,
         )
-        is not None
-    )
+        # A direct export row has one closed range. Disjoint components remain
+        # separate in the upstream source and cannot be represented by its hull.
+        if len(intervals) != 1:
+            continue
+        (interval,) = intervals
+        start, end = int(interval.younger_bp), int(interval.older_bp)
+        if anchor.occurrence_supports is None:
+            mean = occurrence_display_mean(
+                anchor.time_mean_bp, interval, anchor.temporal_semantics
+            )
+            if mean == anchor.time_mean_bp:
+                projected.append(anchor)
+                continue
+            semantics = {
+                **(anchor.temporal_semantics or {}),
+                "time_mean_bp": None,
+                "comparison_note": "The source point mean disagrees with the admitted bounds or declaration.",
+            }
+        else:
+            mean = None
+            # Project only the admitted bounds. The component's native ID and
+            # restricted source metadata belong to the source's own export.
+            semantics = {
+                "comparability_posture": "numeric_interval_with_caveat",
+                "evidence_class": "source_owned_occurrence_bounds",
+                "chronology_role": "direct_occurrence_support",
+                "time_start_bp": start,
+                "time_end_bp": end,
+                "time_mean_bp": None,
+                "comparison_note": "These bounds describe one admitted source occurrence.",
+            }
+        projected.append(
+            replace(
+                anchor,
+                time_start_bp=start,
+                time_end_bp=end,
+                time_mean_bp=mean,
+                time_label=f"{start}–{end} BP" if start != end else f"{start} BP",
+                temporal_semantics=semantics,
+            )
+        )
+    return tuple(projected)
 
 
 def _render_temporal_evidence_json(candidate: LakeEvidenceCandidate) -> str:

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import csv
+import gzip
+import json
 from pathlib import Path
 
 import pytest
@@ -58,3 +61,75 @@ def test_audit_rejects_a_swapped_trial_before_source_access(
             attempt_id=attempt,
         )
     assert not result.parent.exists()
+
+
+@pytest.mark.parametrize(
+    ("control", "error"),
+    [
+        ("permuted", None),
+        ("missing_refusal", "retained_attempted_site_bin_roster_changed"),
+        ("substituted_bin", "retained_attempted_site_bin_roster_changed"),
+        ("single_count_swap", "retained_observed_taxon_disagrees_across_candidates"),
+        ("joint_count_swap", "retained_observed_taxon_panel_changed"),
+    ],
+)
+def test_retained_panel_reconciles_source_bins_and_taxa(
+    tmp_path: Path, control: str, error: str | None
+) -> None:
+    assets = Path(__file__).resolve().parents[4] / "docs/report/pollen-reconstruction"
+    design = json.loads((assets / "author-development-design.json").read_text())
+    with (assets / "scores.csv").open(newline="") as stream:
+        scores = list(csv.DictReader(stream))
+    with gzip.open(
+        assets / "author-development-predictions.csv.gz", "rt", newline=""
+    ) as stream:
+        predictions = list(csv.DictReader(stream))
+    taxon_names = sorted({row["taxon"] for row in predictions})
+    target = ("site-fold-1", "BECKHAM", "50")
+    if control == "permuted":
+        scores.reverse()
+        predictions.reverse()
+    if control == "missing_refusal":
+        refused = next(
+            row
+            for row in scores
+            if subject._key(row) == ("site-fold-2", "COMERSLA", "8500")
+            and row["status"] == "refused"
+        )
+        scores.remove(refused)
+    if control == "substituted_bin":
+        for row in (*scores, *predictions):
+            if subject._key(row) == target:
+                row["bin_id_bp"] = "51"
+    if control in {"single_count_swap", "joint_count_swap"}:
+        for row in predictions:
+            if subject._key(row) != target:
+                continue
+            if (
+                control == "single_count_swap"
+                and row["candidate_id"] != "training_mean"
+            ):
+                continue
+            if row["taxon"] in {"Abies alba", "Poaceae"}:
+                row["observed_count"] = {"Abies alba": "603", "Poaceae": "0"}[
+                    row["taxon"]
+                ]
+    path = tmp_path / "predictions.csv.gz"
+    with gzip.open(path, "wt", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(predictions[0]))
+        writer.writeheader()
+        writer.writerows(predictions)
+
+    if error:
+        with pytest.raises(ValueError, match=error):
+            subject._audited_panel(
+                design, scores, path, taxon_names, "training_mean", "site-fold-1"
+            )
+    else:
+        attempts, fitted, common = subject._audited_panel(
+            design, scores, path, taxon_names, "clr_rbf_q25_ridge_0.001", "site-fold-2"
+        )
+        assert len(common) == 174
+        assert len(attempts) == 62
+        assert len(fitted) == 61
+        assert ("site-fold-2", "COMERSLA", "8500") not in fitted
