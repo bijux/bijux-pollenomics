@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+
+import pytest
 
 from bijux_pollenomics.reporting.bundles.paths import (
     build_atlas_bundle_paths,
@@ -52,7 +55,7 @@ class PublicationGeographyTests(unittest.TestCase):
         )
         self.assertEqual(
             serialize_publication_path(Path("/private/build/report-output")),
-            "report-output",
+            ".",
         )
 
     def test_infer_publication_scope_prefers_narrowest_governed_region(self) -> None:
@@ -463,3 +466,49 @@ class PublicationGeographyTests(unittest.TestCase):
                     encoding="utf-8"
                 ),
             )
+
+
+def test_report_summary_relocates_without_collapsing_product_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = build_published_geography_plan(("Sweden",))
+    map_report = MultiCountryMapReport(
+        title="World Evidence Surface",
+        slug="world",
+        version="v81",
+        generated_on="2030-04-01",
+        countries=("Sweden",),
+        country_sample_counts={"Sweden": 0},
+        total_unique_samples=0,
+        output_dir=Path("world"),
+    )
+
+    def publish(root: Path) -> dict[str, object]:
+        report = PublishedReportsReport(
+            version="v81",
+            generated_on="2030-04-01",
+            countries=("Sweden",),
+            shared_map_dir=root / "world",
+            summary_path=root / "published_reports_summary.json",
+            regional_output_dirs=(root / "region/nordic/report",),
+            country_output_dirs=(root / "country/sweden/report",),
+            country_output_root=root / "country",
+        )
+        monkeypatch.chdir(root.parent)
+        return build_published_reports_summary(
+            report, replace(map_report, output_dir=report.shared_map_dir), plan=plan
+        )
+
+    first = tmp_path / "first-checkout/custom-output"
+    second = tmp_path / "second-checkout/other-output"
+    first.mkdir(parents=True)
+    second.mkdir(parents=True)
+    output = publish(first)
+    assert output == publish(second)
+    assert str(tmp_path) not in json.dumps(output)
+    assert output["regional_output_dirs"] == ["region/nordic/report"]
+    assert output["country_output_dirs"] == ["country/sweden/report"]
+    with pytest.raises(ValueError, match="outside its publication root"):
+        serialize_publication_path(second / "report", publication_root=first)
+    with pytest.raises(ValueError, match="outside its publication root"):
+        serialize_publication_path(first / "../report", publication_root=first)

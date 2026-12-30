@@ -10,6 +10,7 @@ from .capabilities import (
     SEAD_NORMALIZED_OBSERVATIONS,
     SEAD_NORMALIZED_RELATIONS,
 )
+from .country_bundle import country_aadr_artifact_names
 
 __all__ = [
     "DataFactOwnershipRecord",
@@ -314,6 +315,9 @@ def build_source_fact_ownership_payload() -> dict[str, object]:
 
 def build_evidence_artifact_contract_payload() -> dict[str, object]:
     """Build the file-contract standard for recurring artifact scopes."""
+    country_root = "docs/report/countries/<country_slug>"
+    country_members = country_aadr_artifact_names("<country_slug>", "<version>")
+    country_manifest = country_members["bundle_manifest"]
     rows = (
         EvidenceArtifactContractRecord(
             artifact_key="project_source_bundle",
@@ -385,14 +389,15 @@ def build_evidence_artifact_contract_payload() -> dict[str, object]:
         EvidenceArtifactContractRecord(
             artifact_key="country_publication_bundle",
             artifact_scope="country",
-            canonical_path_pattern="docs/report/countries/<country_slug>/<country_slug>_aadr_<version>_bundle.json",
+            canonical_path_pattern=f"{country_root}/{country_manifest}",
             governing_surface_path="data/source_fact_ownership_registry.json",
-            companion_surface_patterns=(
-                "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>.csv",
-                "docs/report/countries/<country_slug>/<country_slug>_aadr_<version>.json",
+            companion_surface_patterns=tuple(
+                f"{country_root}/{member}"
+                for member in country_members.values()
+                if member != country_manifest
             ),
             purpose="govern the durable published country delivery for one geography and version",
-            required_artifacts=("bundle.json", "csv", "json"),
+            required_artifacts=tuple(country_members.values()),
         ),
     )
     return {
