@@ -144,7 +144,11 @@ def sample_chronology(
             else "sample_approximate_or_modeled"
             if is_direct
             and time_interval is not None
-            and (method_folded in _DIRECT_CAVEATED or rounded_uncertainty)
+            and (
+                method_folded in _DIRECT_CAVEATED
+                or rounded_uncertainty
+                or deviation in ("", "..")
+            )
             else "sample_precise_interval"
             if is_direct and time_interval is not None
             else "unresolved"

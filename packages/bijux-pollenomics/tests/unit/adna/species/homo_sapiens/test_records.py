@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
-from bijux_pollenomics.adna.species.homo_sapiens import (
+from bijux_pollenomics.adna.species.homo_sapiens.records import (
     iter_homo_sapiens_samples_from_anno,
     iter_homo_sapiens_samples_from_bytes,
 )
@@ -138,6 +138,8 @@ def test_invalid_source_deviation_cannot_become_a_point_date(
         ("..", (1000, 1000)),
         ("0", (1000, 1000)),
         ("0.4", (1000, 1000)),
+        ("0.50", (1000, 1000)),
+        ("0.51", (998, 1002)),
         ("30", (940, 1060)),
     ],
 )
@@ -161,7 +163,7 @@ def test_existing_missing_zero_and_positive_deviation_behaviour(
     )
     assert sample.chronology.precision_posture == (
         "sample_approximate_or_modeled"
-        if stddev == "0.4"
+        if stddev in {"", "..", "0.4", "0.50"}
         else "sample_precise_interval"
     )
 
