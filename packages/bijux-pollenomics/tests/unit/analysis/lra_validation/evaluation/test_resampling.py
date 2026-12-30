@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from functools import partial
 import json
 
 import pytest
@@ -579,3 +580,44 @@ def test_gain_allows_producer_rounding_and_is_derived_from_losses() -> None:
         receipt["unit_group_sums"][row["group_id"]]["improvement_pp"]
         == row["baseline_mae_pp"] - row["model_mae_pp"]
     )
+
+
+def test_terminal_replay_refuses_consistent_but_substituted_paired_losses() -> None:
+    scope = scope_fixture()
+    policy = policy_fixture(scope)
+    terminals = rows_fixture(scope)
+    result = evaluate_final(policy, scope=scope, rows=terminals)
+    bootstrap = partial(
+        resample_independent_units,
+        scope=scope,
+        policy=policy,
+        cell_id="vegetation_cover",
+        unit="site",
+        resamples=10,
+        seed=3,
+        confidence_level=0.8,
+    )
+    replay = bootstrap(result, terminal_rows=tuple(reversed(terminals)))
+    assert replay["scored_terminal_replay"] == "evaluate-final-exact.v1"
+    assert replay["schema_version"] == "pollenomics-conditional-unit-bootstrap.v3"
+    metadata_only = bootstrap(result)
+    assert replay["draws"] == metadata_only["draws"]
+    assert replay["bootstrap_distribution"] == metadata_only["bootstrap_distribution"]
+
+    payload = json.loads(result.canonical_result_json)
+    pair = next(
+        row
+        for row in payload["paired_evidence"]
+        if row["cell_id"] == "vegetation_cover"
+    )
+    pair["model_mae_pp"] += 1.0
+    pair["baseline_mae_pp"] += 1.0
+    changed = _rehash(result, payload)
+    with pytest.raises(
+        ValidationRefusal, match="differs from the supplied scored terminals"
+    ):
+        bootstrap(changed, terminal_rows=terminals)
+
+    for wrong in (terminals[1:], (*terminals, terminals[0])):
+        with pytest.raises(ValidationRefusal, match="Requested evidence universe"):
+            bootstrap(result, terminal_rows=wrong)
