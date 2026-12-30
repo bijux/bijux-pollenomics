@@ -204,13 +204,19 @@ def _project_direct_interval(
         mean = occurrence_display_mean(
             anchor.time_mean_bp, interval, anchor.temporal_semantics
         )
-        if mean == anchor.time_mean_bp:
-            return anchor
-        semantics = {
-            **(anchor.temporal_semantics or {}),
-            "time_mean_bp": None,
-            "comparison_note": "The source point mean disagrees with the admitted bounds or declaration.",
-        }
+        semantics = anchor.temporal_semantics
+        if mean is None:
+            semantics = {
+                **(semantics or {}),
+                "time_mean_bp": None,
+                "mean_display_posture": "unavailable",
+            }
+            if anchor.time_mean_bp is not None:
+                note = "The source point mean is not admitted for display."
+                prior = semantics.get("comparison_note")
+                semantics["comparison_note"] = (
+                    f"{prior} {note}" if isinstance(prior, str) and prior else note
+                )
     else:
         mean = None
         # Expose admitted bounds while keeping native member IDs with the source.
@@ -221,6 +227,7 @@ def _project_direct_interval(
             "time_start_bp": start,
             "time_end_bp": end,
             "time_mean_bp": None,
+            "mean_display_posture": "unavailable",
             "comparison_note": "These bounds describe one admitted source occurrence.",
         }
     return replace(

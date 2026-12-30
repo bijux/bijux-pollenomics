@@ -162,3 +162,72 @@ def test_disjoint_direct_intervals_reach_the_atlas_without_merging_source_owners
         posture, interval = feature_temporal_admission(feature)
         assert posture == "admitted"
         assert interval is not None and not interval[0] <= 200 <= interval[1]
+
+
+@pytest.mark.parametrize(
+    ("mean", "declared_mean", "admitted_mean"),
+    [(None, None, None), (None, 3000, None), (6001, 6001, None), (3000, 3000, 3000)],
+)
+@pytest.mark.parametrize("label", ["6001 BP", "2500–3500 BP"])
+def test_direct_source_labels_follow_admitted_bounds_in_exports_and_popups(
+    tmp_path: Path,
+    mean: int | None,
+    declared_mean: int | None,
+    admitted_mean: int | None,
+    label: str,
+) -> None:
+    from bijux_pollenomics.analysis.review.fieldwork.lake_evidence_richness_packets.candidate_features import (
+        _build_candidate_features,
+    )
+    from bijux_pollenomics.reporting.bundles.sweden_lake_layers import (
+        _parse_temporal_evidence,
+        _temporal_popup_rows,
+    )
+    from bijux_pollenomics.reporting.context.time import feature_time_payload
+
+    report = _report()
+    first = report.assessments[0]
+    semantics = _semantics("individual_source_date", "source_numeric_interval")
+    semantics["time_mean_bp"] = declared_mean
+    anchor = replace(
+        first.candidate.supporting_source_points[0],
+        source_layer_key="landclim-sites",
+        time_start_bp=2500,
+        time_end_bp=3500,
+        time_mean_bp=mean,
+        time_label=label,
+        temporal_semantics=semantics,
+        occurrence_supports=None,
+    )
+    candidate = replace(
+        first.candidate, supporting_source_points=(anchor,), temporal_context_points=()
+    )
+    assessment = replace(first, candidate=candidate)
+    expected_label = "2500–3500 BP"
+    (feature,) = _build_candidate_features(assessment)
+    properties = feature["properties"]
+    assert properties["time_label"] == expected_label
+    assert properties["time_mean_bp"] == admitted_mean
+    normalized = feature_time_payload(properties)
+    assert normalized["time_mean_bp"] == admitted_mean
+    assert feature_time_payload(normalized)["time_mean_bp"] == admitted_mean
+    assert any(
+        expected_label in row["value"]
+        for row in properties["popup_rows"]
+        if row["label"] == "Temporal support"
+    )
+    path = tmp_path / "registry.csv"
+    write_lake_evidence_richness_registry_csv(
+        path, replace(report, assessments=(assessment,))
+    )
+    with path.open(encoding="utf-8", newline="") as stream:
+        csv_row = next(csv.DictReader(stream))
+    (exported,) = json.loads(csv_row["direct_pollen_temporal_evidence"])
+    assert exported["time_label"] == expected_label
+    assert exported["time_mean_bp"] == admitted_mean
+    assert feature_time_payload(exported)["time_mean_bp"] == admitted_mean
+    assert expected_label in _temporal_popup_rows(exported)[0]["value"]
+    (reader_row,) = _parse_temporal_evidence(csv_row)
+    assert reader_row["time_label"] == expected_label
+    assert reader_row["time_mean_bp"] == admitted_mean
+    assert anchor.time_label == label
