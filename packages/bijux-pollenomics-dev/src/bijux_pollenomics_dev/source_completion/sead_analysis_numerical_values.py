@@ -129,6 +129,13 @@ def _value_states(
 ) -> tuple[str, str, str, str]:
     typed = numerical["value"]
     source_text = parent["analysis_value"]
+    typed_decimal = None
+    if typed is not None:
+        if isinstance(typed, bool) or not isinstance(typed, int | float):
+            raise ValueError("SEAD typed numerical value is not numeric or null")
+        typed_decimal = Decimal(str(typed))
+        if not typed_decimal.is_finite():
+            raise ValueError("SEAD typed numerical value is not finite")
     typed_state = "source_null" if typed is None else "reported"
     parent_state = "source_null" if source_text is None else "reported"
     if source_text is None:
@@ -141,13 +148,33 @@ def _value_states(
         return typed_state, parent_state, "parse_failed", "not_comparable"
     if typed is None:
         return typed_state, parent_state, "parsed_numeric", "not_comparable"
-    if isinstance(typed, bool) or not isinstance(typed, int | float):
-        raise ValueError("SEAD typed numerical value is not numeric or null")
-    typed_decimal = Decimal(str(typed))
-    if not typed_decimal.is_finite():
-        raise ValueError("SEAD typed numerical value is not finite")
-    comparison = "numeric_equal" if typed_decimal == parsed else "precision_difference"
+    comparison = "numeric_equal" if typed_decimal == parsed else "numeric_difference"
     return typed_state, parent_state, "parsed_numeric", comparison
+
+
+def _same_json_value(left: object, right: object) -> bool:
+    """Compare parsed JSON values without treating booleans as numbers."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is bool and type(right) is bool and left == right
+    if isinstance(left, int | float) and isinstance(right, int | float):
+        return (
+            Decimal(str(left)).is_finite()
+            and Decimal(str(right)).is_finite()
+            and left == right
+        )
+    if isinstance(left, dict) and isinstance(right, dict):
+        return (
+            all(isinstance(key, str) for key in left)
+            and left.keys() == right.keys()
+            and all(_same_json_value(left[key], right[key]) for key in left)
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _same_json_value(a, b) for a, b in zip(left, right, strict=True)
+        )
+    if left is None or right is None:
+        return left is None and right is None
+    return isinstance(left, str) and isinstance(right, str) and left == right
 
 
 def _reconcile_component(
@@ -161,15 +188,15 @@ def _reconcile_component(
         observation["source_table"] != "tbl_analysis_values"
         or observation["source_record_id"] != str(parent_id)
         or observation["source_payload_sha256"] != parent_digest
-        or observation["source_row"] != parent
+        or not _same_json_value(observation["source_row"], parent)
         or observation["source_value_field"] != "analysis_value"
-        or observation["source_value"] != parent["analysis_value"]
+        or not _same_json_value(observation["source_value"], parent["analysis_value"])
         or observation["source_value_state"]
         != ("source_null" if parent["analysis_value"] is None else "reported")
     ):
         raise ValueError(f"SEAD parent observation differs from raw: {parent_id}")
     components = observation["source_components"]["tbl_analysis_numerical_values"]
-    if components != [numerical]:
+    if not _same_json_value(components, [numerical]):
         raise ValueError(f"SEAD numerical component differs from raw: {parent_id}")
     if observation["event_eligibility"] != "refused" or (
         "source_classification_not_accepted"
@@ -395,7 +422,7 @@ def build_report(data_root: Path) -> tuple[dict[str, Any], str]:
         )
     csv_text = output.getvalue()
     report = {
-        "schema_version": "sead-analysis-numerical-value-lineage.v1",
+        "schema_version": "sead-analysis-numerical-value-lineage.v2",
         "source_run_id": SEAD_GOVERNED_EVIDENCE_RUN_ID,
         "build_id": SEAD_GOVERNED_BUILD_ID,
         "raw_admission_sha256": SEAD_GOVERNED_ADMISSION_SHA256,
@@ -435,7 +462,7 @@ def build_report(data_root: Path) -> tuple[dict[str, Any], str]:
         "value_state_counts": dict(sorted(states.items())),
         "event_admission_status": "refused",
         "eligible_event_count": 0,
-        "interpretation": "Typed source numerical values and parent display strings are retained separately. Differences in precision are source facts, not conversion errors or approved scientific measurements.",
+        "interpretation": "Typed numerical values and parent display strings are retained separately. Unequal values do not establish a rounding rule, source cause or scientific admission.",
         "values_csv": "values.csv",
         "values_csv_sha256": _sha(csv_text.encode("utf-8")),
     }

@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2481](https://github.com/bijux/bijux-pollenomics/pull/2481) — Preserve typed SEAD numerical reconciliation
+
+- Validate numerical children and parsed JSON types independently of parent display values for [#1649](https://github.com/bijux/bijux-pollenomics/issues/1649).
+- Report unequal values without inferring rounding, and version the revised comparison vocabulary.
+- Preserve historical source custody; the full optimizer replay remains blocked at an earlier LandClim source boundary.
+
 ### [#2480](https://github.com/bijux/bijux-pollenomics/pull/2480) — Reconcile scientific identities and spatial coverage
 
 - Bind current propagation evaluations to their thresholds and preserve eligible WGS84 candidate pairs.
