@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from typing import Literal
 
 
@@ -223,6 +223,13 @@ class PlaybackStory:
         ):
             raise PlaybackContractError("frame ordinals must be contiguous from zero")
         for older, newer in zip(self.frames, self.frames[1:], strict=False):
+            if (
+                self.evidence_role == "observation_chronology"
+                and newer.older_bp != older.younger_bp
+            ):
+                raise PlaybackContractError(
+                    "source chronology frames must form a contiguous partition"
+                )
             if newer.older_bp > older.older_bp:
                 raise PlaybackContractError(
                     "playback frames must be ordered from oldest to present"
