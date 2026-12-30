@@ -1,13 +1,19 @@
 # Human and animal ancient-DNA source scope
 
-The [source-bound review](report.json) checks the current AADR human release and
-animal ancient-DNA point surface for identity, chronology, source lineage, and
+The [source-bound review](report.json) checks AADR v66 and the
+retained 165-feature animal dated-point surface for identity, chronology, source lineage, and
 claim separation. Its six governed JSON inputs and ten animal source
 artifacts are bound by byte counts and SHA-256 digests. The producer also
 rechecks all three AADR captured-input digests declared by the human
 accountability review.
 
-| Population | Unit and current count | Authority limit |
+The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped
+in 167 locality features and 1,147 explicitly excluded.
+
+The [animal entity account](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/animal-entity-capability/README.md) documents the current map partition. The table below describes the inputs
+to the separate retained DNA-scope review.
+
+| Population | Unit and retained count | Authority limit |
 | --- | --- | --- |
 | AADR v66 | 51,005 annotation rows across 1240K and HO; 27,755 Genetic IDs | Source accountability only; no scientific or genotype-analysis admission |
 | Animal foundation | 1,468 final sample rows | Preparation population; validation is not wholly passing |
@@ -37,10 +43,10 @@ The point-accountability ledger passes for its 165 features, but that does
 not clear the broader 1,468-row foundation or qualified source review.
 
 Five PRJEB31613 horse points and their nine sample memberships are excluded
-from this current dated point surface because their source age support was
+from this retained dated-point surface because their source age support was
 not qualified. The 245 normalized PRJEB31613 sample rows and original source bytes remain
 retained. The preceding 170-feature/331-sample scope is preserved in its
-original report revision; it is not the current point denominator.
+original report revision and precedes the 165-feature scope receipt.
 
 No cross-source association, pollen evidence, or scientific completion is
 admitted by this review. Human and animal denominators, source versions,
@@ -111,7 +117,7 @@ still need their own review.
 
 Native DNA specimen/publication/chronology scope and unsupported ecological or pollen extension.
 
-**Supported claim.** The current source-bound scope consumer separates AADR v66 annotation accountability from animal aDNA foundation and current dated point evidence.
+**Supported claim.** The retained scope consumer separates AADR v66 annotation accountability from dated animal point evidence at the 1,468-ID epoch.
 
 **Unsupported claim.** Source accountability and dated point membership do not establish genotype-analysis admission, biological taxon truth, pollen evidence, vegetation accuracy or cross-source scientific comparability.
 
@@ -119,15 +125,15 @@ Native DNA specimen/publication/chronology scope and unsupported ecological or p
 
 **Remaining input or review.** Eleven Galician foundation paper-link rows, source-owned chronology and biological identity decisions, and qualified scientific/use review remain unresolved. Removal of unqualified-age points does not clear the 1,468-row foundation.
 
-**Cause category.** Current source-population reconciliation with unresolved biological, chronological and scientific admission.
+**Cause category.** Distinct dated-point and atlas cohorts with open biological and scientific decisions.
 
-**Consequence.** Use the current 165-feature/322-sample dated surface while retaining all 1,468 foundation rows and excluded original source evidence. Neither source-family denominator is a pollen cohort or an accuracy population.
+**Consequence.** The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped in 167 locality features and 1,147 explicitly excluded. Keep the historical 165-feature dated-point result with its own input receipt.
 
-**Precise next acceptance route.** Review and adopt the actual regenerated scope and its current source identities; qualify the eleven Galician paper-link rows and each intended chronology/biological use separately. Re-execute this consumer if its governed source inputs change.
+**Precise next acceptance route.** Qualify the eleven Galician paper-link rows and each intended chronology or biological use separately. Re-execute this consumer if its governed source inputs change.
 
 **Negative or refused result.** Both human scientific admission and cross-source/pollen admission are false; foundation validation is false.
 
-**Matched denominator.** AADR: 51,005 annotation rows/27,755 Genetic IDs. Animal: 1,468 foundation rows, 165 locality features/322 distinct sample IDs, eight project/paper pairs and ten point-referenced source artifacts; Nordic subset eight features/12 sample IDs. No new observations.
+**Matched denominator.** Retained DNA scope: 51,005 AADR annotation rows and 27,755 Genetic IDs. The historical animal scope uses 1,468 foundation rows and 322 distinct sample IDs in 165 locality features, with eight project/paper pairs and ten point-referenced source artifacts. Its Nordic subset is eight features and 12 IDs.
 
 - [Retained qualification evidence: docs/report/source-relations/dna-scope/report.json](report.json) (SHA-256 `dd88281f34bd1c685b4abda3ba46565c704d9769849d17f83eab97f805ae653d`).
 

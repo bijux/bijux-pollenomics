@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from bijux_pollenomics.adna import AdnaChronology
 from bijux_pollenomics.adna.governance.atlas_candidates.chronology import (
     _atlas_public_locality_chronology,

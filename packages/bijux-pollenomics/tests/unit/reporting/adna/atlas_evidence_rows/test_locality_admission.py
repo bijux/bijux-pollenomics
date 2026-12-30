@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
 from bijux_pollenomics.adna import AdnaChronology
 from bijux_pollenomics.adna.domain.models.localities import AdnaSampleChronologySupport
 from bijux_pollenomics.adna.governance.atlas_candidates.row_factory import (
