@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2468](https://github.com/bijux/bijux-pollenomics/pull/2468) — Preserve workbook source addresses
+
+- Preserve sparse worksheet row and column positions and resolve declared workbook parts for [#2285](https://github.com/bijux/bijux-pollenomics/issues/2285).
+- Decode inline and shared strings and refuse malformed selected worksheets without changing the workbook facade signatures.
+
 ### [#2467](https://github.com/bijux/bijux-pollenomics/pull/2467) — Preserve source chronology extents
 
 - Anchor and validate observation playback partitions, preserve fractional labels and retain modeled-window overlap for [#1381](https://github.com/bijux/bijux-pollenomics/issues/1381).
