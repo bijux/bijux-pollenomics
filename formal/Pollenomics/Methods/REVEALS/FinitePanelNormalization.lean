@@ -289,6 +289,57 @@ theorem panelCheck_scaled (entries : List Entry) (scale total k : Nat)
     rw [hs]
     exact congrArg (fun x => k * x) totalEq
 
+/-- Apply a common positive rational PPE scale, preserving each represented share. -/
+def productivityScaledEntry (e : Entry) (num den : Nat) : Entry :=
+  { e with ppeNum := num * e.ppeNum, ppeDen := den * e.ppeDen, weight := den * e.weight }
+
+theorem entryValid_productivityScaled (e : Entry) (scale total num den : Nat)
+    (hn : 0 < num) (hd : 0 < den) (valid : entryValid scale total e = true) :
+    entryValid (num * scale) (den * total) (productivityScaledEntry e num den) = true := by
+  unfold entryValid at valid ⊢
+  obtain ⟨id, a, b, c, d, shareDen, weight, share⟩ := of_decide_eq_true valid
+  apply decide_eq_true
+  refine ⟨id, Nat.mul_pos hn a, Nat.mul_pos hd b, c, d, shareDen, ?_, ?_⟩
+  · change (den * e.weight) * (num * e.ppeNum) * e.depositionNum =
+      e.count * (den * e.ppeDen) * e.depositionDen * (num * scale)
+    have h := congrArg (fun x : Nat => den * num * x) weight
+    simpa only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using h
+  · change e.shareNum * (den * total) = (den * e.weight) * e.shareDen
+    have h := congrArg (fun x : Nat => den * x) share
+    simpa only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using h
+
+/-- The same positive rational PPE scale on every axis preserves panel admission. -/
+theorem panelCheck_productivityScaled (entries : List Entry) (scale total num den : Nat)
+    (hn : 0 < num) (hd : 0 < den) (accepted : panelCheck entries scale total = true) :
+    panelCheck (entries.map (fun e => productivityScaledEntry e num den))
+      (num * scale) (den * total) = true := by
+  obtain ⟨nonempty, size, unique, scalePositive, totalPositive, totalEq, valid⟩ :=
+    panelCheck_sound entries scale total accepted
+  have mappedNonempty : entries.map (fun e => productivityScaledEntry e num den) ≠ [] :=
+    fun h => nonempty (List.map_eq_nil_iff.mp h)
+  have mappedUnique : ((entries.map (fun e => productivityScaledEntry e num den)).map
+      (fun e => e.id)).Nodup := by
+    simpa only [List.map_map] using unique
+  have mappedValid : (entries.map (fun e => productivityScaledEntry e num den)).all
+      (entryValid (num * scale) (den * total)) = true := by
+    simp only [List.all_eq_true, List.mem_map]
+    intro item existsEntry
+    obtain ⟨e, member, eq⟩ := existsEntry
+    subst item
+    exact entryValid_productivityScaled e scale total num den hn hd
+      ((List.all_eq_true.mp valid) e member)
+  unfold panelCheck
+  apply decide_eq_true
+  refine ⟨mappedNonempty, ?_, mappedUnique, Nat.mul_pos hn scalePositive,
+    Nat.mul_pos hd totalPositive, ?_, mappedValid⟩
+  · simpa only [List.length_map] using size
+  · simp only [List.map_map]
+    change den * total = (entries.map (fun e => den * e.weight)).sum
+    have hs := sum_scaled (entries.map (fun e => e.weight)) den
+    simp only [List.map_map, Function.comp_def] at hs
+    rw [hs]
+    exact congrArg (fun x => den * x) totalEq
+
 theorem entry_inverse_forward (e : Entry) (scale total : Nat)
     (valid : entryValid scale total e = true) :
     (e.shareNum * e.ppeNum * e.depositionNum) * total =
