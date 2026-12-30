@@ -7,6 +7,7 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 CONTRACT = Path("data/source_family_contracts.json")
@@ -49,6 +50,66 @@ def _safe_path(root: Path, relative: str) -> Path:
     return root / path
 
 
+def compare_retained_evidence(
+    root: Path, reference: dict[str, Any]
+) -> dict[str, list[str]]:
+    """Compare present bytes and expected absence against a retained review manifest."""
+    if reference.get("schema_version") != "source-capability-evidence-review.v1":
+        raise ValueError("Unsupported retained capability review schema")
+    present = reference["evidence_paths"]
+    missing = reference["missing_evidence_paths"]
+    inputs = reference["inputs"]
+    if (
+        len(present) != reference["evidence_path_count"]
+        or len(missing) != reference["missing_evidence_path_count"]
+        or {entry["path"] for entry in inputs}
+        != {CONTRACT.as_posix(), STAGES.as_posix()}
+        or len(inputs) != 2
+    ):
+        raise ValueError("Invalid retained capability evidence roster")
+    expected = {}
+    for entry in (*inputs, *present):
+        path = entry["path"]
+        size = entry["bytes"]
+        digest = entry["sha256"]
+        if (
+            path in expected
+            or type(size) is not int
+            or size < 0
+            or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        ):
+            raise ValueError(f"Invalid retained capability evidence identity: {path}")
+        expected[path] = {"bytes": size, "sha256": digest}
+    if len(set(missing)) != len(missing) or set(missing) & expected.keys():
+        raise ValueError("Invalid retained capability evidence absence roster")
+    findings: dict[str, list[str]] = {
+        "matched": [],
+        "changed": [],
+        "missing": [],
+        "matched_absence": [],
+        "unexpected_presence": [],
+    }
+    for name, identity in sorted(expected.items()):
+        path = _safe_path(root, name)
+        status = (
+            "missing"
+            if not path.is_file()
+            else "matched"
+            if _digest(path) == identity
+            else "changed"
+        )
+        findings[status].append(name)
+    for name in sorted(missing):
+        status = (
+            "unexpected_presence"
+            if _safe_path(root, name).is_file()
+            else "matched_absence"
+        )
+        findings[status].append(name)
+    return findings
+
+
 def derive(
     root: Path,
     contract: dict[str, Any],
@@ -85,6 +146,13 @@ def derive(
     if len(actual) != len(expected) or set(actual) != expected:
         raise ValueError("Capability audit cube is incomplete or duplicated")
     contract_by_source = {source["source_key"]: source for source in sources}
+    stage_rows = stage["rows"]
+    stage_metrics = {row["source_key"]: row["coverage_metrics"] for row in stage_rows}
+    if (
+        len(stage_metrics) != len(stage_rows)
+        or not set(source_keys) <= stage_metrics.keys()
+    ):
+        raise ValueError("Capability source-stage roster is incomplete or duplicated")
     path_digests: dict[str, dict[str, int | str]] = {}
     missing_paths: set[str] = set()
     materialization_counts: Counter[str] = Counter()
@@ -138,6 +206,17 @@ def derive(
             for value in row["coverage_metrics"].values()
         ):
             raise ValueError("Capability coverage metric invalid")
+        metrics = row["coverage_metrics"]
+        producer_metrics = stage_metrics[row["source_key"]]
+        if any(
+            type(metrics[key]) is not type(producer_metrics[key])
+            or metrics[key] != producer_metrics[key]
+            for key in metrics.keys() & producer_metrics.keys()
+        ):
+            raise ValueError(
+                f"Capability coverage differs from source-stage metric: "
+                f"{row['source_key']}:{dimension}"
+            )
         for name in present:
             if name not in path_digests:
                 path_digests[name] = _digest(_safe_path(root, name))
@@ -201,8 +280,17 @@ def main() -> None:
     """Run the CLI to re-audit every governed source capability against present evidence bytes."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path)
+    mode.add_argument("--verify-retained", type=Path)
     args = parser.parse_args()
+    if args.verify_retained is not None:
+        reference = json.loads(args.verify_retained.read_bytes())
+        findings = compare_retained_evidence(args.repository.resolve(), reference)
+        print(json.dumps(findings, indent=2, sort_keys=True))
+        if any(findings[key] for key in ("changed", "missing", "unexpected_presence")):
+            raise SystemExit(1)
+        return
     report = build(args.repository.resolve(), args.output.resolve())
     print(
         json.dumps(

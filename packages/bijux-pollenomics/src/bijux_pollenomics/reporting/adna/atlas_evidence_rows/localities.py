@@ -17,12 +17,12 @@ from ....adna.domain.models.localities import AdnaSampleChronologySupport
 from ....adna.governance.atlas_candidates.chronology import (
     _atlas_public_locality_chronology,
 )
+from ....adna.governance.atlas_candidates.locality_values import (
+    validated_locality_values,
+)
 from ....adna.governance.atlas_candidates.point_inputs import read_point_file
 from ....adna.workflow.paths import adna_species_dir
-from .chronology import (
-    _optional_float,
-    _optional_str,
-)
+from .chronology import _optional_str
 from .service import build_tracked_animal_atlas_evidence_rows
 
 
@@ -30,11 +30,14 @@ def load_tracked_animal_mappable_localities(
     data_root: Path,
 ) -> tuple[AdnaLocalitySummary, ...]:
     """Load only the locality rows that are actually eligible for point publication."""
-    visible_sites = {
-        row.site_record_id: row
-        for row in build_tracked_animal_atlas_evidence_rows(data_root)
-    }
+    visible_sites = {}
+    for visible_row in build_tracked_animal_atlas_evidence_rows(data_root):
+        key = (visible_row.species_latin_name, visible_row.site_record_id)
+        if not all(key) or key in visible_sites:
+            raise ValueError(f"Duplicate or missing atlas locality owner: {key!r}")
+        visible_sites[key] = visible_row
     localities: list[AdnaLocalitySummary] = []
+    seen: set[tuple[str, str]] = set()
     species_dir = adna_species_dir(Path(data_root))
     for species in build_species_support_matrix():
         if species.latin_name == "Homo sapiens":
@@ -51,7 +54,16 @@ def load_tracked_animal_mappable_localities(
             identity = row.get("identity", {})
             if not isinstance(identity, dict):
                 continue
-            admitted = visible_sites.get(str(identity.get("stable_token", "")).strip())
+            token = identity.get("stable_token")
+            if not isinstance(token, str) or not token.strip():
+                raise ValueError("Locality identity requires a stable token")
+            key = (species.latin_name, token.strip())
+            if row.get("species_latin_name") != species.latin_name:
+                raise ValueError(f"Locality species conflicts with owner: {key!r}")
+            if key in seen:
+                raise ValueError(f"Duplicate source locality owner: {key!r}")
+            seen.add(key)
+            admitted = visible_sites.get(key)
             if admitted is None:
                 continue
             if "sample_chronologies" not in row:
@@ -60,7 +72,23 @@ def load_tracked_animal_mappable_localities(
                         support.as_dict() for support in admitted.sample_chronologies
                     ]
                 }
-            localities.append(_parse_locality_summary(row))
+            locality = _parse_locality_summary(row)
+            if (
+                set(locality.sample_ids) != set(admitted.sample_ids)
+                or locality.sample_count != admitted.sample_count
+                or locality.nordic_inclusion is not admitted.nordic_inclusion
+                or (locality.coordinates.latitude, locality.coordinates.longitude)
+                != (admitted.latitude, admitted.longitude)
+            ):
+                raise ValueError(
+                    f"Atlas locality evidence conflicts with visible owner: {key!r}"
+                )
+            localities.append(locality)
+    missing = set(visible_sites).difference(seen)
+    if missing:
+        raise ValueError(
+            f"Visible atlas locality owners missing from source: {sorted(missing)!r}"
+        )
     localities.sort(
         key=lambda locality: (
             locality.species_latin_name,
@@ -89,6 +117,9 @@ def _parse_locality_summary(payload: dict[str, object]) -> AdnaLocalitySummary:
     ):
         raise TypeError("Tracked sample chronologies must be a list of objects")
     supports = tuple(AdnaSampleChronologySupport.from_dict(row) for row in support_rows)
+    sample_ids, sample_count, inclusion, latitude, longitude = (
+        validated_locality_values(payload)
+    )
     return AdnaLocalitySummary(
         identity=AdnaLocalityIdentity(
             namespace=str(identity.get("namespace", "")),
@@ -123,16 +154,14 @@ def _parse_locality_summary(payload: dict[str, object]) -> AdnaLocalitySummary:
         ),
         locality=_optional_str(payload.get("locality")),
         coordinates=AdnaCoordinate(
-            latitude=_optional_float(coordinates.get("latitude")),
-            longitude=_optional_float(coordinates.get("longitude")),
+            latitude=latitude,
+            longitude=longitude,
             latitude_text=str(coordinates.get("latitude_text", "")),
             longitude_text=str(coordinates.get("longitude_text", "")),
             confidence=str(coordinates.get("confidence", "unknown")),
         ),
-        sample_count=int(cast(str, payload.get("sample_count", 0) or 0)),
-        sample_ids=tuple(
-            str(item) for item in cast(Iterable[object], payload.get("sample_ids", []))
-        ),
+        sample_count=sample_count,
+        sample_ids=tuple(sample_ids),
         datasets=tuple(
             str(item) for item in cast(Iterable[object], payload.get("datasets", []))
         ),
@@ -144,7 +173,7 @@ def _parse_locality_summary(payload: dict[str, object]) -> AdnaLocalitySummary:
             for item in cast(Iterable[object], payload.get("project_accessions", []))
         ),
         original_location_text=str(payload.get("original_location_text", "")),
-        nordic_inclusion=bool(payload.get("nordic_inclusion", False)),
+        nordic_inclusion=inclusion,
         nordic_inclusion_reason=str(payload.get("nordic_inclusion_reason", "")),
         interpretation_note=str(payload.get("interpretation_note", "")),
     )

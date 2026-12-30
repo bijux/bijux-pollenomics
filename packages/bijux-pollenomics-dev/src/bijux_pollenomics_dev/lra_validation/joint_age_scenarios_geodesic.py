@@ -54,9 +54,13 @@ GEODESIC_REFERENCE_PINS = {
     historical.DEV
     + "joint_age_scenarios.py": "713a6d95f15d467011ae66c9a3c625e0ea717210b5b806df76342ff7ecdc68a9",
 }
-# The current search reconciles eligibility and ordered refusals. The retained
-# synthetic report is still checked independently before the finite age proof.
+# Current pair search and identity admission preserve the supported endpoint ledger.
+# The retained synthetic account is checked independently before the finite age proof.
 CURRENT_PAIR_SEARCH_PINS = {
+    historical.PROP
+    + "network/identity.py": "2779d5fccc3291c1cf0259c83168d69abf52fd694fd15702500463fbb3b069b5",
+    historical.PROP
+    + "network/models.py": "f3a29a8a663775f26a739e6c58b12bbbb476ed3355ecdb68558fcea213d1e27a",
     historical.PROP
     + "network/pairs.py": "ba31a4deea26a396c36e621b9d505196b91ce0b286763b537e081586f5dc48a6",
     historical.PROP

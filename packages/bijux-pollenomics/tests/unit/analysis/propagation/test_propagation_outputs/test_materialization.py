@@ -7,6 +7,11 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
+from bijux_pollenomics.analysis.propagation.outputs import PropagationOutputRefusalError
+from bijux_pollenomics.analysis.propagation.outputs import service as output_service
+
 from .support import (
     _PROPAGATION_CONTRACT_DIGEST,
     _PROPAGATION_CONTRACT_VERSION,
@@ -228,3 +233,36 @@ def test_fixture_materialization_preserves_cross_border_projection_properties(
     assert indeterminate["record_count"] == 0
     assert union["feature_edge_count"] == 1
     assert union["endpoint_set_relation_count"] == 1
+
+
+def test_sensitivity_duplicate_ordered_decision_refuses_publication(
+    tmp_path: Path, schema_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    generated = output_service.run_propagation_sensitivity(
+        (_event("source", country_code="NO"), _event("target", country_code="SE")),
+        geodesic_coverage=False,
+    )
+    scenario = generated.scenario_results[0]
+    duplicate = replace(scenario.evaluated_pairs[0], edge_id="alternate-edge-id")
+    corrupted = replace(
+        generated,
+        scenario_results=(
+            replace(scenario, evaluated_pairs=(*scenario.evaluated_pairs, duplicate)),
+            *generated.scenario_results[1:],
+        ),
+    )
+    monkeypatch.setattr(
+        output_service, "run_propagation_sensitivity", lambda *args, **kwargs: corrupted
+    )
+    target = tmp_path / "propagation"
+    with pytest.raises(
+        PropagationOutputRefusalError, match="one decision per directed event pair"
+    ):
+        _materialize(
+            output_root=target,
+            allowed_output_parent=tmp_path,
+            schema_root=schema_root,
+            events=generated.events,
+            accepted_mapping_count=1,
+        )
+    assert not target.exists()

@@ -19,7 +19,7 @@
           "actual_verification_performed": "The unchanged saved atlas producer at 7e1f7bd8a38283decbf76401092fb64b8bf74c5b emits 40 files in 4.514 s / RSS 155942912 B / 16729101 B. An independent 2.645 s / RSS 107331584 B source, child, support, CSV and output comparison passed. HEAD, index, tracked resources, saved data and reads were stable; all 21 scoped locality outputs and mapped candidate JSON and CSV were exact. No new source, date, model, map or index generation was performed. Current entity reconciliation at a1801f5be43845a9d34b0cd09be4607958ba09ac completed in 0.127 s / RSS 43696128 B; 13 inputs, producer, HEAD and index were stable: 1482 source IDs = 335 mapped + 1147 excluded / 167 features. Only BER11_L is added as one excluded source; all old mapped IDs, Nordic 12 IDs, 8 features and false admissions are unchanged. No original country, map, source, chronology or model producer was rerun; previous actuals retain their source epochs.",
           "remaining_input_or_review": "Each excluded native sample needs its named locality, coordinate provenance, dating or source-lineage gap resolved with exact source evidence and qualified review.",
           "cause_category": "Sample-owned publication refusals from incomplete source evidence or chronology.",
-          "consequence": "The atlas remains a selected 324-sample subset; plotting an excluded row would exceed its governed identity/time support.",
+          "consequence": "The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped in 167 locality features and 1,147 explicitly excluded. Plotting an excluded row requires separate identity and chronology evidence.",
           "precise_next_acceptance_route": "Resolve each explicit sample-level reason, retain source text and uncertainty, then pass the maintained atlas/publication contract before changing the published population.",
           "negative_or_refused_result": "The current 1,147 exclusions remain explicit. The earlier seventeen-owner source recovery remains historical: Seventeen recovered source owners add eleven mapped records and six exclusions; no ambiguous identity, unsupported locality or chronology is made acceptable to increase coverage.",
           "matched_denominator": "1482 normalized source records = 335 mapped + 1147 excluded; 167 locality features. World: 236 individual intervals / 67 gaps; regional: 8 features / 12 owners / 11 intervals unchanged. Existing taxonomic disagreements and scientific, field and biological refusals remain; these are not independent animals."
@@ -60,7 +60,7 @@
           "consequence": "73 horse locality features representing 148 samples do not imply 208 distinct eligible sampling sites; coordinate-provenance records and atlas features use different denominators.",
           "precise_next_acceptance_route": "Resolve species-owned missing identity/date/coordinate evidence and replay the publication contract; retain separate feature, sample and coordinate-provenance counts rather than ranking by a mixed share.",
           "negative_or_refused_result": "Four species remain blocked; two thin surfaces have only two locality features each. No readiness label grants scientific admission.",
-          "matched_denominator": "Historical readiness capture: 10 tracked-species rows=4 publishable+2 thin+4 blocked, 165 candidate localities and 322 mapped samples. Horse 73/148, goat 27/82, cat 39/54, cattle 22/31, sheep 2/5, pig 2/2 remain that capture; current entity 163/324 is separate."
+          "matched_denominator": "Historical readiness capture: 10 tracked-species rows = 4 publishable + 2 thin + 4 blocked, with 165 candidate localities and 322 mapped samples. Horse 73/148, goat 27/82, cat 39/54, cattle 22/31, sheep 2/5 and pig 2/2 remain specific to that capture. The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped in 167 locality features and 1,147 explicitly excluded."
         },
         "evidence_pins": [
           {
@@ -7135,15 +7135,15 @@
       "scope_reason": "Native DNA specimen/publication/chronology scope and unsupported ecological or pollen extension.",
       "qualification": {
         "fields": {
-          "supported_claim": "The current source-bound scope consumer separates AADR v66 annotation accountability from animal aDNA foundation and current dated point evidence.",
+          "supported_claim": "The retained scope consumer separates AADR v66 annotation accountability from dated animal point evidence at the 1,468-ID epoch.",
           "unsupported_claim": "Source accountability and dated point membership do not establish genotype-analysis admission, biological taxon truth, pollen evidence, vegetation accuracy or cross-source scientific comparability.",
           "actual_verification_performed": "Two actual ordinary configured producers regenerated this scope report from its six current governed inputs. Independent source comparison confirms 165 unchanged retained point rows and 322 unique sample IDs; exactly five PRJEB31613 points and nine memberships were removed from the historical 170/331 surface. Human-source values are unchanged and all current input hashes/bytes were checked. Native producers returned zero; old tracked-byte checkers refused the correctly changed output. No acquisition, genotype analysis or qualified human source review was performed.",
           "remaining_input_or_review": "Eleven Galician foundation paper-link rows, source-owned chronology and biological identity decisions, and qualified scientific/use review remain unresolved. Removal of unqualified-age points does not clear the 1,468-row foundation.",
-          "cause_category": "Current source-population reconciliation with unresolved biological, chronological and scientific admission.",
-          "consequence": "Use the current 165-feature/322-sample dated surface while retaining all 1,468 foundation rows and excluded original source evidence. Neither source-family denominator is a pollen cohort or an accuracy population.",
-          "precise_next_acceptance_route": "Review and adopt the actual regenerated scope and its current source identities; qualify the eleven Galician paper-link rows and each intended chronology/biological use separately. Re-execute this consumer if its governed source inputs change.",
+          "cause_category": "Distinct dated-point and atlas cohorts with open biological and scientific decisions.",
+          "consequence": "The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped in 167 locality features and 1,147 explicitly excluded. Keep the historical 165-feature dated-point result with its own input receipt.",
+          "precise_next_acceptance_route": "Qualify the eleven Galician paper-link rows and each intended chronology or biological use separately. Re-execute this consumer if its governed source inputs change.",
           "negative_or_refused_result": "Both human scientific admission and cross-source/pollen admission are false; foundation validation is false.",
-          "matched_denominator": "AADR: 51,005 annotation rows/27,755 Genetic IDs. Animal: 1,468 foundation rows, 165 locality features/322 distinct sample IDs, eight project/paper pairs and ten point-referenced source artifacts; Nordic subset eight features/12 sample IDs. No new observations."
+          "matched_denominator": "Retained DNA scope: 51,005 AADR annotation rows and 27,755 Genetic IDs. The historical animal scope uses 1,468 foundation rows and 322 distinct sample IDs in 165 locality features, with eight project/paper pairs and ten point-referenced source artifacts. Its Nordic subset is eight features and 12 IDs."
         },
         "evidence_pins": [
           {

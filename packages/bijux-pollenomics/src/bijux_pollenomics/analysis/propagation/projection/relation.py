@@ -12,19 +12,12 @@ from ..network.identity import _configuration_digest
 from ..network.pairs import _pair_refusal_reason
 
 
-def candidate_relation_details(
+def _require_candidate_decision(
     row: PropagationCandidate,
     source: PhenomenonEvent,
     target: PhenomenonEvent,
     scenario: CandidatePropagationScenario,
-) -> dict[str, object]:
-    """Explain the reached checks without assigning outcomes to skipped checks.
-
-    The network projection separately authenticates the complete event manifest.
-    Here exact endpoint identities and the stored decision must agree with the
-    current pair eligibility and pure classification contracts. No distance or
-    scientific eligibility is newly estimated by this presentation.
-    """
+) -> None:
     if _pair_refusal_reason(source, target) is not None or (
         row.source_event_id,
         row.target_event_id,
@@ -62,10 +55,14 @@ def candidate_relation_details(
         row.propagation_contract_version,
     ):
         raise ValueError("relation explanation conflicts with scenario identity")
+    unresolved = "unresolved" in (
+        source.comparability_status,
+        target.comparability_status,
+    )
     decision = classify_candidate_propagation(
         distance_km_unrounded=row.distance_km_unrounded,
-        source_interval=source.interval,
-        target_interval=target.interval,
+        source_interval=None if unresolved else source.interval,
+        target_interval=None if unresolved else target.interval,
         scenario=scenario,
     )
     if any(
@@ -79,6 +76,22 @@ def candidate_relation_details(
         )
     ):
         raise ValueError("relation explanation conflicts with governed decision")
+
+
+def candidate_relation_details(
+    row: PropagationCandidate,
+    source: PhenomenonEvent,
+    target: PhenomenonEvent,
+    scenario: CandidatePropagationScenario,
+) -> dict[str, object]:
+    """Explain the reached checks without assigning outcomes to skipped checks.
+
+    The network projection separately authenticates the complete event manifest.
+    Here exact endpoint identities and the stored decision must agree with the
+    current pair eligibility and pure classification contracts. No distance or
+    scientific eligibility is newly estimated by this presentation.
+    """
+    _require_candidate_decision(row, source, target, scenario)
 
     checks: list[dict[str, object]] = []
     reached = True

@@ -1168,7 +1168,7 @@ Actual normalized animal entity/map populations and distinct chronology/event ac
 
 **Cause category.** Sample-owned publication refusals from incomplete source evidence or chronology.
 
-**Consequence.** The atlas remains a selected 324-sample subset; plotting an excluded row would exceed its governed identity/time support.
+**Consequence.** The current animal atlas accounts for 1,482 normalized source IDs: 335 mapped in 167 locality features and 1,147 explicitly excluded. Plotting an excluded row requires separate identity and chronology evidence.
 
 **Precise next acceptance route.** Resolve each explicit sample-level reason, retain source text and uncertainty, then pass the maintained atlas/publication contract before changing the published population.
 
