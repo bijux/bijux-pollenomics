@@ -21,7 +21,7 @@ from bijux_pollenomics.analysis.propagation.network import (
 from bijux_pollenomics.analysis.propagation.projection import (
     project_propagation_network,
 )
-from bijux_pollenomics.analysis.propagation.projection.ledger import (
+from bijux_pollenomics.analysis.propagation.projection.service import (
     _validate_scenario_ledger,
 )
 
