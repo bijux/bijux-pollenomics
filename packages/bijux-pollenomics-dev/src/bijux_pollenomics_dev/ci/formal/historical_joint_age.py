@@ -371,6 +371,7 @@ def run_test(name: str, repository: Path) -> None:
 
 
 def main() -> None:
+    """Create or authenticate a bounded historical source capsule."""
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=("create", "extract"))
     parser.add_argument("source", type=Path)

@@ -16,6 +16,7 @@ class Observer:
     """Bind one test call to the exact checker supplied by the parent gate."""
 
     def __init__(self, test: str, checker: str, receipt: Path) -> None:
+        """Bind the expected test, checker and observation destination."""
         self.test = test
         self.checker = checker
         self.receipt = receipt
@@ -25,6 +26,7 @@ class Observer:
         self.started = False
 
     def audit(self, event: str, args: tuple[object, ...]) -> None:
+        """Record attempts to start the expected checker during the test."""
         if event != "subprocess.Popen" or not self.active or not args:
             return
         executable = args[0]
@@ -36,6 +38,7 @@ class Observer:
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_call(self, item: pytest.Item) -> Any:
+        """Require an observed checker process during the selected test."""
         if item.name != self.test or self.active:
             raise ValueError("Historical checker test identity differs")
         self.visits += 1
@@ -48,6 +51,7 @@ class Observer:
             )
 
     def pytest_sessionfinish(self, session: pytest.Session) -> None:
+        """Write a receipt only for one successful, observed test."""
         if (
             self.visits != 1
             or not self.started
@@ -65,6 +69,7 @@ class Observer:
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    """Install the observer before the historical test is imported."""
     test = os.environ["BIJUX_HISTORICAL_CHECKER_TEST"]
     checker = os.environ["BIJUX_LRA_JOINT_AGE_SCENARIO_CHECKER"]
     receipt = Path(os.environ["BIJUX_HISTORICAL_CHECKER_RECEIPT"])
