@@ -27,7 +27,6 @@ from .inputs import (
     _finite_coordinate,
     load_cells,
 )
-from .paired_arithmetic import verify_matched_arithmetic
 from .source_correspondence import (
     PREDECESSOR_RECEIPT,
     SOURCE_MODULES,
@@ -67,7 +66,6 @@ OLDER = (100, 350)
 YOUNGER = (0, 100)
 CALCULATION_MODULES = (
     "bijux_pollenomics_dev.landscape_history.landclim.paired_sensitivity",
-    "bijux_pollenomics_dev.landscape_history.landclim.paired_arithmetic",
     "bijux_pollenomics_dev.landscape_history.landclim.aggregation",
     "bijux_pollenomics_dev.landscape_history.landclim.classification",
     "bijux_pollenomics_dev.landscape_history.landclim.partition_check",
@@ -132,7 +130,6 @@ def analyze(
     dispositions: list[dict[str, str]],
     *,
     cereal_components: bool = False,
-    verify_exact: bool = False,
     _area_weights: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Compare support after reconciling caller-supplied data.
@@ -214,11 +211,7 @@ def analyze(
                     )
 
                 weights = [area(a) for a, _ in pairs]
-                older_values = [value(a) for a, _ in pairs]
-                younger_values = [value(b) for _, b in pairs]
-                changes = [
-                    b - a for a, b in zip(older_values, younger_values, strict=True)
-                ]
+                changes = [value(b) - value(a) for a, b in pairs]
 
                 def mean(ws: list[float], vs: list[float]) -> float | None:
                     return (
@@ -274,20 +267,14 @@ def analyze(
                         cohort_mean(fixed_new["grid_ids"], YOUNGER),
                     )
                 )
-                matched_older = mean(weights, older_values)
-                matched_younger = mean(weights, younger_values)
-                matched_change = mean(weights, changes)
-                exclusions = (
-                    dict(zip(ids, finite_loo, strict=True)) if finite_loo else {}
-                )
                 metrics[metric] = {
-                    "matched_older_mean": matched_older,
-                    "matched_younger_mean": matched_younger,
+                    "matched_older_mean": mean(weights, [value(a) for a, _ in pairs]),
+                    "matched_younger_mean": mean(weights, [value(b) for _, b in pairs]),
                     "available_older_mean": before,
                     "available_younger_mean": after,
                     "fixed_recent_older_mean": fixed_before,
                     "fixed_recent_younger_mean": fixed_after,
-                    "matched_change_pp": matched_change,
+                    "matched_change_pp": mean(weights, changes),
                     "available_change_pp": after - before
                     if after is not None and before is not None
                     else None,
@@ -297,28 +284,13 @@ def analyze(
                         "zero": sum(x == 0 for x in changes),
                         "positive": sum(x > 0 for x in changes),
                     },
-                    "leave_one_out_change_pp": exclusions,
+                    "leave_one_out_change_pp": dict(zip(ids, finite_loo, strict=True))
+                    if finite_loo
+                    else {},
                     "leave_one_out_range_pp": [min(finite_loo), max(finite_loo)]
                     if finite_loo
                     else None,
                 }
-                if verify_exact:
-                    metrics[metric]["represented_arithmetic_bounds_pp"] = (
-                        verify_matched_arithmetic(
-                            list(zip(ids, weights, older_values, strict=True)),
-                            list(
-                                zip(
-                                    ids,
-                                    (area(b) for _, b in pairs),
-                                    younger_values,
-                                    strict=True,
-                                )
-                            ),
-                            matched_change,
-                            exclusions,
-                            reported_means=(matched_older, matched_younger),
-                        )
-                    )
             results.append(
                 {
                     "band_count": n,
@@ -359,11 +331,7 @@ def _calculation_pins() -> dict[str, str]:
 
 
 def diagnostic(
-    repository: Path,
-    *,
-    cereal_components: bool = False,
-    country_weights: bool = False,
-    verify_exact: bool = False,
+    repository: Path, *, cereal_components: bool = False, country_weights: bool = False
 ) -> dict[str, Any]:
     """Return a source-pinned diagnostic without publishing a file."""
     repository = repository.resolve()
@@ -402,13 +370,7 @@ def diagnostic(
     rows = read_base_rows(repository / BASE_CSV)
     with (repository / DISPOSITIONS).open(newline="", encoding="utf-8") as stream:
         dispositions = list(csv.DictReader(stream))
-    results = analyze(
-        cells,
-        rows,
-        dispositions,
-        cereal_components=cereal_components,
-        verify_exact=verify_exact,
-    )
+    results = analyze(cells, rows, dispositions, cereal_components=cereal_components)
     country_result: dict[str, Any] = {}
     if country_weights:
         from . import country_weights as country_geometry
@@ -434,7 +396,6 @@ def diagnostic(
             rows,
             dispositions,
             cereal_components=cereal_components,
-            verify_exact=verify_exact,
             _area_weights={
                 grid: item["represented_m2"] for grid, item in areas.items()
             },
@@ -527,11 +488,6 @@ def main() -> None:
         action="store_true",
         help="Compare unchanged cohorts using represented Swedish polygon area.",
     )
-    parser.add_argument(
-        "--verify-exact",
-        action="store_true",
-        help="Check and enclose matched contrasts and grid exclusions on the represented values.",
-    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -539,7 +495,6 @@ def main() -> None:
                 args.repository,
                 cereal_components=args.cereal_components,
                 country_weights=args.country_weights,
-                verify_exact=args.verify_exact,
             ),
             indent=2,
             allow_nan=False,

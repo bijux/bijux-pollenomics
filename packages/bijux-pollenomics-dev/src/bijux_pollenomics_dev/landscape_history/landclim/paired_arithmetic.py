@@ -2,10 +2,21 @@
 
 from __future__ import annotations
 
+import argparse
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from fractions import Fraction
+import hashlib
+import json
 from math import isfinite
+from pathlib import Path
+from typing import Any
+
+from .aggregation import BAND_COUNTS, band_index, cell_area_km2
+from .classification import classify_means
+from .inputs import SOURCE, CellWindow, load_cells
+from .paired_sensitivity import OLDER, YOUNGER, diagnostic
 
 Pair = tuple[str, float, float]
 TOLERANCE_PP = Fraction(1, 10**10)
@@ -118,3 +129,151 @@ def verify_matched_arithmetic(
             grid: _enclose(exact) for grid, exact in exclusions.items()
         },
     }
+
+
+def _cover(cell: CellWindow, metric: str) -> float:
+    if metric == "rye":
+        return cell.estimates["Secale"]
+    if metric == "other_cereals":
+        return cell.estimates["Cerealia.t"]
+    value = classify_means(cell.estimates)[metric]
+    if value is None:
+        raise ValueError("Matched modeled cover is unavailable")
+    return value
+
+
+def verify_bands(
+    cells: tuple[CellWindow, ...],
+    bands: Sequence[dict[str, Any]],
+    *,
+    weights: Mapping[str, float] | None = None,
+) -> list[dict[str, Any]]:
+    """Check the diagnostic population and values without changing its receipt."""
+    by_grid: dict[str, dict[tuple[int, int], CellWindow]] = defaultdict(dict)
+    for cell in cells:
+        window = (cell.younger_bp, cell.older_bp)
+        if window in by_grid[cell.grid_id]:
+            raise ValueError("Duplicate source grid/window")
+        by_grid[cell.grid_id][window] = cell
+    paired = {
+        grid: (windows[OLDER], windows[YOUNGER])
+        for grid, windows in by_grid.items()
+        if all(
+            window in windows and windows[window].status == "eligible"
+            for window in (OLDER, YOUNGER)
+        )
+    }
+
+    def area(cell: CellWindow) -> float:
+        return (
+            cell_area_km2(cell.latitude) if weights is None else weights[cell.grid_id]
+        )
+
+    expected_bands = {(count, index) for count in BAND_COUNTS for index in range(count)}
+    reported_bands = [(band["band_count"], band["band_index"]) for band in bands]
+    if (
+        len(reported_bands) != len(expected_bands)
+        or set(reported_bands) != expected_bands
+    ):
+        raise ValueError("Matched band roster differs from the declared layouts")
+    verified = []
+    for band in bands:
+        count, index = band["band_count"], band["band_index"]
+        grids = sorted(
+            grid
+            for grid, (older, _) in paired.items()
+            if band_index(older.latitude, count) == index
+        )
+        if grids != band["matched_grid_ids"] or any(
+            (paired[grid][0].latitude, paired[grid][0].longitude)
+            != (paired[grid][1].latitude, paired[grid][1].longitude)
+            for grid in grids
+        ):
+            raise ValueError("Matched grid/window support differs from the source")
+        metrics = {}
+        for metric, reported in band["metrics"].items():
+            endpoints = [
+                [
+                    (grid, area(paired[grid][i]), _cover(paired[grid][i], metric))
+                    for grid in grids
+                ]
+                for i in (0, 1)
+            ]
+            metrics[metric] = verify_matched_arithmetic(
+                endpoints[0],
+                endpoints[1],
+                reported["matched_change_pp"],
+                reported["leave_one_out_change_pp"],
+                reported_means=(
+                    reported["matched_older_mean"],
+                    reported["matched_younger_mean"],
+                ),
+            )
+        verified.append(
+            {
+                "band_count": count,
+                "band_index": index,
+                "matched_grid_ids": grids,
+                "fixed_recent_status": band["fixed_recent_status"],
+                "metrics": metrics,
+            }
+        )
+    return verified
+
+
+def verify_source_contrasts(
+    repository: Path, *, country_weights: bool
+) -> dict[str, Any]:
+    """Qualify the emitted whole-cell and optional represented-area contrasts."""
+    report = diagnostic(
+        repository, cereal_components=True, country_weights=country_weights
+    )
+    source = repository / SOURCE
+    expected_source = report["input_sha256"][SOURCE]
+    if hashlib.sha256(source.read_bytes()).hexdigest() != expected_source:
+        raise ValueError("Modeled cover changed after paired diagnostic")
+    cells = load_cells(repository)
+    if hashlib.sha256(source.read_bytes()).hexdigest() != expected_source:
+        raise ValueError("Modeled cover changed during exact arithmetic verification")
+    result = {
+        "schema_version": "landclim-represented-matched-arithmetic.v1",
+        "source_sha256": expected_source,
+        "diagnostic_sha256": hashlib.sha256(
+            json.dumps(report, sort_keys=True, allow_nan=False).encode()
+        ).hexdigest(),
+        "diagnostic_owner_sha256": report["calculation_sha256"],
+        "verification_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "whole_cell": verify_bands(cells, report["bands"]),
+    }
+    if country_weights:
+        represented = report["country_weighted"]
+        result["country_weighted"] = verify_bands(
+            cells,
+            represented["bands"],
+            weights={
+                grid: row["represented_m2"]
+                for grid, row in represented["cell_areas"].items()
+            },
+        )
+    return result
+
+
+def main() -> None:
+    """Write a bounded exact arithmetic receipt to stdout."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", type=Path, required=True)
+    parser.add_argument("--country-weights", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            verify_source_contrasts(
+                args.repository, country_weights=args.country_weights
+            ),
+            indent=2,
+            allow_nan=False,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

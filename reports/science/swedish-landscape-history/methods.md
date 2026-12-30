@@ -432,7 +432,9 @@ labels, all 15 whole-weighted and represented-area comparisons, and unchanged
 cohort identities. The existing default mode does not require the extra.
 
 
-Add `--verify-exact` to check the matched change and each leave-one-grid-out
+Run `python -m bijux_pollenomics_dev.landscape_history.landclim.paired_arithmetic
+--repository . --country-weights` to verify the paired diagnostic. The verifier
+checks both endpoint means, the matched change and each leave-one-grid-out
 value with rational arithmetic on the represented covers and weights. The
 check requires common grid identities and common weights at both endpoints.
 It compares the difference of weighted means with the weighted paired
