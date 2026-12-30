@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 import pytest
+
 from bijux_pollenomics.reporting.map_playback import PlaybackFrame, PlaybackStory
 from bijux_pollenomics_dev.ci.atlas_media.contracts import AtlasMediaError
 from bijux_pollenomics_dev.ci.atlas_media.source_authority import (

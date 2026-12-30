@@ -4,6 +4,7 @@ from dataclasses import replace
 from itertools import pairwise
 
 import pytest
+
 from bijux_pollenomics.reporting.map_playback import (
     PlaybackContractError,
     build_source_chronology_storyboards,
@@ -12,7 +13,6 @@ from bijux_pollenomics.reporting.map_playback.contracts import PlaybackFrame
 from bijux_pollenomics.reporting.map_playback.source_chronology import (
     _partition_oldest_to_present,
 )
-
 from tests.unit.reporting.map_playback.support import NORDIC_COUNTRIES, source_layers
 
 

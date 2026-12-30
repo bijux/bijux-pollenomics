@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
+import math
 from typing import Any, cast
 
 from bijux_pollenomics.reporting.source_chronology.facet_accountability import (
