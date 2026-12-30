@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2471](https://github.com/bijux/bijux-pollenomics/pull/2471) — Reconcile HYDE workbook identities
+
+- Resolve the country worksheet and shared strings through their declared relationships for [#1683](https://github.com/bijux/bijux-pollenomics/issues/1683).
+- Reject ambiguous archive members, cell ownership and invalid cell types while preserving the retained country output.
+
 ### [#2470](https://github.com/bijux/bijux-pollenomics/pull/2470) — Reconcile empty SEAD cohorts
 
 - Support truthful empty source-key ledgers and retain legacy zero-count representation for [#1637](https://github.com/bijux/bijux-pollenomics/issues/1637).
