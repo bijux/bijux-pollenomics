@@ -35,15 +35,21 @@ def parse_int_or_default(value: object, *, default: int = 0) -> int:
     if isinstance(value, float):
         if not math.isfinite(value) or not value.is_integer():
             raise ValueError("Invalid SEAD integer value")
-        return int(value)
-    try:
-        return int(text)
-    except (OverflowError, ValueError) as error:
-        raise ValueError("Invalid SEAD integer value") from error
+        result = int(value)
+    else:
+        try:
+            result = int(text)
+        except (OverflowError, ValueError) as error:
+            raise ValueError("Invalid SEAD integer value") from error
+    if result < 0:
+        raise ValueError("Invalid SEAD integer value: negative count")
+    return result
 
 
-def parse_site_coordinates(row: Mapping[str, object]) -> tuple[float, float] | None:
-    """Keep absent coordinates distinct from malformed geographic positions."""
+def parse_coordinate_components(
+    row: Mapping[str, object],
+) -> tuple[float | None, float | None]:
+    """Validate declared geographic axes while retaining independently missing values."""
     latitude = parse_optional_float(row.get("latitude_dd"))
     longitude = parse_optional_float(row.get("longitude_dd"))
     # Validate each declared coordinate even when the other is absent.
@@ -53,6 +59,10 @@ def parse_site_coordinates(row: Mapping[str, object]) -> tuple[float, float] | N
     )
     if reason is not None:
         raise ValueError(f"Invalid SEAD coordinates: {reason}")
-    if latitude is None or longitude is None:
-        return None
     return latitude, longitude
+
+
+def parse_site_coordinates(row: Mapping[str, object]) -> tuple[float, float] | None:
+    """Admit a complete position, keeping partial positions distinct from invalid values."""
+    latitude, longitude = parse_coordinate_components(row)
+    return None if latitude is None or longitude is None else (latitude, longitude)

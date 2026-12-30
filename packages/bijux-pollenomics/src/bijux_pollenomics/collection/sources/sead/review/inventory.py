@@ -45,8 +45,7 @@ def inventory_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
     numeric_interval_row_count = sum(
         1
         for row in rows
-        if isinstance(row.get("time_start_bp"), int)
-        and isinstance(row.get("time_end_bp"), int)
+        if type(row.get("time_start_bp")) is int and type(row.get("time_end_bp")) is int
     )
     temporal_row_keys = (
         "dating_range_rows",

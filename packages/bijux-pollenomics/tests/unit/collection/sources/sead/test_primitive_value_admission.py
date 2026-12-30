@@ -403,3 +403,148 @@ def test_missing_coordinate_does_not_hide_invalid_other_axis(
     for consumer in (normalize_sead_rows, normalize_sead_temporal_evidence):
         with pytest.raises(ValueError, match=reason):
             consumer([site], {})
+
+
+@pytest.mark.parametrize(
+    ("latitude", "longitude", "reason"),
+    [
+        (91, 14, "latitude_out_of_range"),
+        (56, 181, "longitude_out_of_range"),
+        (91, None, "latitude_out_of_range"),
+        (None, 181, "longitude_out_of_range"),
+    ],
+)
+def test_chronology_claim_refuses_invalid_geographic_axis(
+    latitude: int | None, longitude: int | None, reason: str
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+
+    site = {
+        "site_id": 23,
+        "site_uuid": "uuid-23",
+        "latitude_dd": latitude,
+        "longitude_dd": longitude,
+        "dating_range_rows": [
+            {
+                "analysis_dating_range_id": 34,
+                "analysis_entity_id": 30,
+                "age_type": "calibrated years BP",
+                "time_start_bp": 200,
+                "time_end_bp": 800,
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match=reason):
+        normalize_sead_chronology_claims(
+            [site], provenance_record_id="synthetic", build_id="test"
+        )
+
+
+def test_chronology_claim_preserves_partial_coordinate() -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
+        normalize_sead_chronology_claims,
+    )
+
+    site = {
+        "site_id": 23,
+        "site_uuid": "uuid-23",
+        "latitude_dd": None,
+        "longitude_dd": 14,
+        "dating_range_rows": [
+            {
+                "analysis_dating_range_id": 34,
+                "analysis_entity_id": 30,
+                "age_type": "calibrated years BP",
+                "time_start_bp": 200,
+                "time_end_bp": 800,
+            }
+        ],
+    }
+    [claim] = normalize_sead_chronology_claims(
+        [site], provenance_record_id="synthetic", build_id="test"
+    )
+    assert claim["latitude_dd"] is None
+    assert claim["longitude_dd"] == 14.0
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_citation_review_refuses_boolean_id_before_bibliography_lookup(
+    value: bool,
+) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.review.service import (
+        _citation_audit,
+    )
+
+    systems = [{"ecocode_system_id": 1, "name": "System", "biblio_id": value}]
+    bibliography = [{"biblio_id": 1, "title": "Actual reference", "doi": None}]
+    with pytest.raises(ValueError, match="Invalid SEAD source identifier"):
+        _citation_audit(systems, bibliography)
+
+
+def test_citation_review_preserves_valid_and_missing_authorities() -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.review.service import (
+        _citation_audit,
+    )
+
+    systems = [
+        {"ecocode_system_id": 1, "name": "One", "biblio_id": 1},
+        {"ecocode_system_id": 2, "name": "Two", "biblio_id": None},
+    ]
+    bibliography = [
+        {"biblio_id": 1, "title": "Actual reference", "doi": "10.1/example"}
+    ]
+    present, missing = _citation_audit(systems, bibliography)
+    assert present["citation_title"] == "Actual reference"
+    assert present["biblio_id"] == 1
+    assert missing["citation_status"] == "missing"
+    assert missing["citation_title"] is None
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_boolean_interval_is_not_counted_by_inventory_consumers(value: bool) -> None:
+    from bijux_pollenomics.collection.sources.sead.collection.repository import (
+        build_repository_inventory_summary,
+    )
+    from bijux_pollenomics.collection.sources.sead.review.inventory import (
+        inventory_summary,
+    )
+    from bijux_pollenomics.collection.sources.sead.review.legibility import (
+        duration_posture_for,
+    )
+
+    row = {"time_start_bp": value, "time_end_bp": 200}
+    for consumer in (inventory_summary, build_repository_inventory_summary):
+        assert consumer([row])["numeric_interval_row_count"] == 0
+        assert (
+            consumer([{"time_start_bp": 0, "time_end_bp": 200}])[
+                "numeric_interval_row_count"
+            ]
+            == 1
+        )
+    assert duration_posture_for({}, row) == "duration_not_available"
+    assert (
+        duration_posture_for({}, {"time_start_bp": 0, "time_end_bp": 200})
+        == "duration_span_visible"
+    )
+
+
+@pytest.mark.parametrize("value", [-1, -1.0, "-1"])
+def test_site_consumer_refuses_negative_dataset_count(value: object) -> None:
+    from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_context import (
+        normalize_sead_rows,
+    )
+    from tests.support.context_data import NordicBoundaryTestCase
+
+    boundary = NordicBoundaryTestCase()
+    boundary.setUp()
+    site = {
+        "site_id": 23,
+        "site_uuid": "uuid-23",
+        "latitude_dd": 56.05,
+        "longitude_dd": 14.28,
+        "dataset_count": value,
+    }
+    with pytest.raises(ValueError, match="negative count"):
+        normalize_sead_rows([site], boundary.country_boundaries)
