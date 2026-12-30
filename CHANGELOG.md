@@ -2,6 +2,23 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2510](https://github.com/bijux/bijux-pollenomics/pull/2510) — Verify pollen inference and landscape support
+
+- [#1298](https://github.com/bijux/bijux-pollenomics/issues/1298) Check the retained 192-grain fixed-background comparison. The two stated Betula alternatives give 35.124920% exact minimum average classification error and a 31.5782% affinity bound.
+- [#1297](https://github.com/bijux/bijux-pollenomics/issues/1297) Construct exact two-component moment laws and refuse negative raw joint moments even when the covariance is PSD and respects closure.
+- [#1288](https://github.com/bijux/bijux-pollenomics/issues/1288) Verify equal-window and duration-weighted indices, path variation and grouping over fixed LandClim grid cohorts. Retain the empty band.
+- [#1287](https://github.com/bijux/bijux-pollenomics/issues/1287) Enclose all 13 two-taxon common-cover roots and report the represented fit error separately from the geometry-correct pooled estimate.
+- [#1273](https://github.com/bijux/bijux-pollenomics/issues/1273) Verify two attainable five-group couplings per southern grid. The weighted limits are 18.548601% and 88.027840% under arbitrary within-grid reassignment.
+- [#1271](https://github.com/bijux/bijux-pollenomics/issues/1271) Verify six Abborrtjärnen tree-share directions under arbitrary shared positive responses. Three directions remain positive in the declared 10% independent-window box.
+- [#1270](https://github.com/bijux/bijux-pollenomics/issues/1270) Reproduce the 49–661, 73–622 and 97–560 grain ranges on the retained Bökesjön response and background.
+- [#1253](https://github.com/bijux/bijux-pollenomics/issues/1253) Reconcile 32 within-site simulation dispositions and their 13 matched across-site comparisons. Reproduce the BUS 4700–5200 BP simulation and retain exact inclusive ties.
+- [#1252](https://github.com/bijux/bijux-pollenomics/issues/1252) Verify five response-robust rejections, nine retrospective Holm rejections and the finite marginal cover-odds brackets for 0–100 BP.
+- [#1248](https://github.com/bijux/bijux-pollenomics/issues/1248) Bound finite scalar variance completions and preserve the single robust Betula window contrast under the declared unrestricted missing support.
+- [#1225](https://github.com/bijux/bijux-pollenomics/issues/1225) Check the two-owner finite bootstrap expectation from the ordered draw law for lengths one through eight in all 13 retained windows.
+- [#1094](https://github.com/bijux/bijux-pollenomics/issues/1094) Replay the Bökesjön half-background gap and distinguish the binary64 diagnostic from the exact normalized simplex bound.
+- [#1080](https://github.com/bijux/bijux-pollenomics/issues/1080) Construct an attaining AL and OL assignment for every point in the eligible-area support triangle.
+- [#1068](https://github.com/bijux/bijux-pollenomics/issues/1068) Refuse Boolean areas and covers in the Betula scenarios and replay the source-bound classification intervals.
+
 ### [#2509](https://github.com/bijux/bijux-pollenomics/pull/2509) — Verify REVEALS source normalization and uncertainty
 
 - [#1050](https://github.com/bijux/bijux-pollenomics/issues/1050) Verify common productivity scaling against the retained 31-taxon author input and preserve the two- and three-taxon source controls.
