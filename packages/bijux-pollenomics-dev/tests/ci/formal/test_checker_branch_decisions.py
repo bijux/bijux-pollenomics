@@ -134,7 +134,7 @@ def test_sead_capture_posture_matches_source_producer() -> None:
         "geochronology_rows",
         "dendro_date_rows",
     )
-    scalar_examples = [
+    scalar_examples: list[tuple[dict[str, object], int]] = [
         ({"time_start_bp": 10, "time_end_bp": 10}, 1),
         ({"time_start_bp": 50, "time_end_bp": 10}, 1),
         ({"time_start_bp": -10, "time_end_bp": 0}, 1),
@@ -145,7 +145,11 @@ def test_sead_capture_posture_matches_source_producer() -> None:
     # Legacy capture counts integer endpoints without validating chronology.
     for row, expected in scalar_examples:
         assert inventory_summary([row])["numeric_interval_row_count"] == expected
-    examples = [[], [{}], *[[row] for row, _ in scalar_examples]]
+    examples: list[list[dict[str, object]]] = [
+        [],
+        [{}],
+        *[[row] for row, _ in scalar_examples],
+    ]
     examples.extend([[{family: [{}]}] for family in families])
     for rows in examples:
         summary = inventory_summary(rows)
