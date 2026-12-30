@@ -2,6 +2,16 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2499](https://github.com/bijux/bijux-pollenomics/pull/2499) — Reconcile atlas evidence admission and provenance
+
+- [#1852](https://github.com/bijux/bijux-pollenomics/issues/1852) Reconcile the event roster, ordered country/status cells and distinct directed decisions before publishing projected features or sensitivity summaries. Compare each evaluated distance and status with its governed endpoint coordinates and scenario.
+- [#1853](https://github.com/bijux/bijux-pollenomics/issues/1853) Preserve animal chronology refusals and validate locality owner, sample membership, inclusion and coordinates.
+- [#1857](https://github.com/bijux/bijux-pollenomics/issues/1857) Reject NUL within propagation identifiers at admission and key construction. Existing valid edge IDs retain their encoding.
+- [#1869](https://github.com/bijux/bijux-pollenomics/issues/1869) Bind the current reader claims to 1,482 normalized source IDs, with 335 mapped in 167 localities and 1,147 excluded. Retain the separate historical dated-point cohort.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Verify retained evidence identities and distinguish changed bytes from absence. Reconcile shared source-stage metrics and distinguish site, grid-cell and file counts. Source-specific admission and unbound metrics still require review.
+- [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Preserve source chronology refusals at atlas admission. The default importer and retained dating-method cutover remain open.
+- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Verify candidate distances against governed endpoint coordinates before atlas materialization. Live-publication verification remains open.
+
 ### [#2497](https://github.com/bijux/bijux-pollenomics/pull/2497) — Reconcile source membership and propagation decisions
 
 - [#1638](https://github.com/bijux/bijux-pollenomics/issues/1638) Reconcile published SEAD site IDs, UUIDs and country decisions, and count age claims within the selected publication scope.
