@@ -152,6 +152,8 @@ def test_governed_numerical_export_reconciles_all_source_rows() -> None:
         "numeric_equal": 43,
         "numeric_difference": 17,
     }
+    assert sum(row["value_comparison"] == "numeric_difference" for row in rows) == 17
+    assert all(row["value_comparison"] != "precision_difference" for row in rows)
     assert report["eligible_event_count"] == 0
     assert report["value_class_count"] == 9
     assert report["value_type_count"] == 2
