@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2469](https://github.com/bijux/bijux-pollenomics/pull/2469) — Preserve extraction recovery state
+
+- Reserve staging paths and reject empty normalized members for [#2292](https://github.com/bijux/bijux-pollenomics/issues/2292).
+- Report incomplete placement and cleanup with an inspectable recovery disposition.
+
 ### [#2468](https://github.com/bijux/bijux-pollenomics/pull/2468) — Preserve workbook source addresses
 
 - Preserve sparse worksheet row and column positions and resolve declared workbook parts for [#2285](https://github.com/bijux/bijux-pollenomics/issues/2285).
