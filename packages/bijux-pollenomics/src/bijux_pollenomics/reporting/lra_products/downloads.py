@@ -77,6 +77,7 @@ def write_downloads(
     fields: tuple[str, ...] = (
         "row_id",
         "role",
+        "regional_cover_axis",
         "site_id",
         "sample_id",
         "bin_id",

@@ -16,6 +16,7 @@ from jsonschema.exceptions import ValidationError as SchemaValidationError
 
 from ...analysis.lra.api import read_lra_product
 from ...analysis.lra.inputs.point_age_schema import POINT_REVEALS_SCHEMA
+from ...analysis.lra.inputs.regional_axis import regional_axis_posture
 from ...analysis.lra.inputs.regional_draw_love import REGIONAL_DRAW_LOVE_REQUEST_SCHEMA
 from ...analysis.lra.inputs.schema import REQUEST_SCHEMA
 from ...core.geospatial.geojson import JsonObject
@@ -105,6 +106,13 @@ def _report(
         .get("compatibility_mode")
     )
     if request["operation"] in {"reveals", "lra", "series"}:
+        axis = regional_axis_posture(request)
+        estimate_scope += (
+            f"<p>Regional taxon-axis posture: {text(axis['status'])}. "
+            f"{text(axis['limitation'])} "
+            "Conditional bounds do not establish taxon identity, scientific validity "
+            "or a complete vegetation composition.</p>"
+        )
         estimate_scope += (
             "<p>Recorded regional parameters match the engine's typed input digest. "
             "This does not authenticate source data or validate the estimator.</p>"

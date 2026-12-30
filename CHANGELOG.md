@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2473](https://github.com/bijux/bijux-pollenomics/pull/2473) — Qualify regional cover axes
+
+- Declare and validate conditional total-mass semantics for saved regional estimates for [#2384](https://github.com/bijux/bijux-pollenomics/issues/2384).
+- Preserve missing values and report limitations for undeclared, overlapping or otherwise unqualified component axes.
+
 ### [#2472](https://github.com/bijux/bijux-pollenomics/pull/2472) — Reconcile RAÄ density display
 
 - Validate displayed count labels and country tags against admitted cells for [#1681](https://github.com/bijux/bijux-pollenomics/issues/1681).

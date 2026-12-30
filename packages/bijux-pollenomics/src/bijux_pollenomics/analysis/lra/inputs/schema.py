@@ -95,6 +95,31 @@ RING = _object(
     }
 )
 
+REGIONAL_AXIS_SCHEMA = _object(
+    {
+        "schema_version": {"const": "regional-cover-axis.v1"},
+        "relationship": {"enum": ["mutually_exclusive", "overlapping", "unresolved"]},
+        "coverage": {"enum": ["exhaustive", "partial", "unknown"]},
+        "mean_population": {"enum": ["identical_replicates", "unverified"]},
+        "replicate_values": {"enum": ["exact_parts", "unverified"]},
+        "whole_basis": {"enum": ["common_nonnegative_total", "unverified"]},
+        "mean_rounding": {"const": "nearest_decimal"},
+        "mean_decimal_places": {"type": "integer", "minimum": 0, "maximum": 12},
+        "taxonomy_evidence_id": IDENTITY,
+        "decision_evidence_id": IDENTITY,
+    },
+    (
+        "schema_version",
+        "relationship",
+        "coverage",
+        "mean_population",
+        "replicate_values",
+        "whole_basis",
+        "taxonomy_evidence_id",
+        "decision_evidence_id",
+    ),
+)
+
 REQUEST_SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://bijux.io/bijux-pollenomics/schemas/lra-request.v1.json",
@@ -120,6 +145,7 @@ REQUEST_SCHEMA = {
                 "minItems": 1,
                 "uniqueItems": True,
             },
+            "regional_cover_axis": REGIONAL_AXIS_SCHEMA,
             "regional": POLLEN,
             "local": POLLEN,
             "parameters": {"type": "array", "items": PARAMETER, "minItems": 1},

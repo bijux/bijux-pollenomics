@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
 import io
 from pathlib import PurePosixPath
 from typing import Any
 
+from ...analysis.lra.inputs.regional_axis import regional_axis_posture
 from .contracts import (
     TemporalProfile,
     calendar_supports,
@@ -56,6 +58,7 @@ def model_rows(
     if request["operation"] not in {"lra", "reveals"}:
         return []
     bins = {row["bin_id"]: row for row in request["temporal_matching"]["bins"]}
+    axis_posture = regional_axis_posture(request)
     projected = []
     for table in tables:
         member = table["member"]
@@ -121,6 +124,9 @@ def model_rows(
                             )
                         ),
                         "role": role,
+                        "regional_cover_axis": (
+                            deepcopy(axis_posture) if regional else None
+                        ),
                         "site_id": sample["site_id"],
                         "sample_id": sample["sample_id"],
                         "bin_id": sample["bin_id"],
