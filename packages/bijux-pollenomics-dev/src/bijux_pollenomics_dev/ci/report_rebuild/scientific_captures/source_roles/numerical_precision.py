@@ -142,8 +142,216 @@ def score_pollen(
 )
 
 
+_UNIT_DISTANCE_METRICS_SHA256 = (
+    "7b8865346d3880a169c3c07b007a8f128f7ccb58fb736b9ce26add660308b88e"
+)
+_PRE_UNIT_DISTANCE_METRICS_SHA256 = (
+    "d78c21139d920a782301765c03fea2de1dc033bd6953c57dbcb05f66c24b0915"
+)
+
+_UNIT_DISTANCE_SPANS: tuple[tuple[bytes, bytes], ...] = (
+    (
+        (
+            b"from dataclasses import dataclass, replace\n"
+            b"from itertools import chain\n"
+            b"from math import fsum, hypot, isclose, isqrt, ldexp, log, sqrt\n"
+            b"from sys import float_info\n"
+        ),
+        (
+            b"from dataclasses import dataclass, replace\n"
+            b"from math import hypot, isclose, isqrt, ldexp, log, sqrt\n"
+            b"from sys import float_info\n"
+        ),
+    ),
+    (
+        (
+            b"\n"
+            b"def _require_unit_distance_mass(values: Mapping[str, float]) -> None:\n"
+            b"    # Summing against -1 preserves the signed residual even when the total\n"
+            b"    # itself rounds to one. A one-ULP allowance covers binary64 conversion.\n"
+            b"    residual = fsum(chain(values.values(), (-1.0,)))\n"
+            b"    if abs(residual) > float_info.epsilon:\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "unclosed_composition",\n'
+            b'            f"Unit-distance composition has signed mass residual {residual:.17g}",\n'
+            b"        )\n"
+            b"\n"
+            b"\n"
+            b"def _checked_unit_distance(value: float, method: str) -> float:\n"
+            b"    if not 0.0 <= value <= 1.0:\n"
+            b"        raise ValidationRefusal(\n"
+            b'            "distance_outside_unit_interval",\n'
+            b'            f"{method} is outside [0, 1]: {value:.17g}",\n'
+            b"        )\n"
+            b"    return value\n"
+            b"\n"
+            b"\n"
+            b'HellingerArithmeticProfile = Literal["stable", "source-compatible-22c6e480"]\n'
+        ),
+        (
+            b"\n"
+            b'HellingerArithmeticProfile = Literal["stable", "source-compatible-22c6e480"]\n'
+        ),
+    ),
+    (
+        (
+            b"\n"
+            b"    The stable default checks roundoff-scale mass closure and preserves small\n"
+            b"    representable distances. The source-compatible\n"
+            b"    profile retains the arithmetic order of the named historical source, including\n"
+        ),
+        (
+            b"\n"
+            b"    The stable default preserves small representable distances. The source-compatible\n"
+            b"    profile retains the arithmetic order of the named historical source, including\n"
+        ),
+    ),
+    (
+        (
+            b"        return sqrt(0.5 * total)\n"
+            b"    _require_unit_distance_mass(prediction)\n"
+            b"    _require_unit_distance_mass(observation)\n"
+            b"    # Rationalize the root difference before taking its scaled Euclidean norm.\n"
+        ),
+        (
+            b"        return sqrt(0.5 * total)\n"
+            b"    # Rationalize the root difference before taking its scaled Euclidean norm.\n"
+        ),
+    ),
+    (
+        (
+            b"    # squaring a representable root difference can underflow before the norm.\n"
+            b"    distance = hypot(\n"
+            b"        *(\n"
+        ),
+        (
+            b"    # squaring a representable root difference can underflow before the norm.\n"
+            b"    return hypot(\n"
+            b"        *(\n"
+        ),
+    ),
+    (
+        (
+            b"    ) / sqrt(2.0)\n"
+            b'    return _checked_unit_distance(distance, "Hellinger distance")\n'
+            b"\n"
+        ),
+        (b"    ) / sqrt(2.0)\n\n"),
+    ),
+    (
+        (
+            b"def _score(\n"
+            b"    target: str,\n"
+            b"    predicted: Mapping[str, float],\n"
+            b"    observed: Mapping[str, float | None],\n"
+            b"    *,\n"
+            b"    historical_arithmetic: bool = False,\n"
+            b") -> CompositionScore:\n"
+            b"    prediction = closed_composition(predicted)\n"
+            b"    if not historical_arithmetic:\n"
+            b"        _require_unit_distance_mass(prediction)\n"
+            b"    if set(prediction) != set(observed):\n"
+        ),
+        (
+            b"def _score(\n"
+            b"    target: str, predicted: Mapping[str, float], observed: Mapping[str, float | None]\n"
+            b") -> CompositionScore:\n"
+            b"    prediction = closed_composition(predicted)\n"
+            b"    if set(prediction) != set(observed):\n"
+        ),
+    ),
+    (
+        (
+            b"    closed_composition(present)\n"
+            b"    if not historical_arithmetic:\n"
+            b"        _require_unit_distance_mass(present)\n"
+            b"    errors = [prediction[key] - present[key] for key in sorted(prediction)]\n"
+        ),
+        (
+            b"    closed_composition(present)\n"
+            b"    errors = [prediction[key] - present[key] for key in sorted(prediction)]\n"
+        ),
+    ),
+    (
+        (
+            b"            rmse = _round_subnormal_boundary_rmse(errors)\n"
+            b"    absolute_error = [abs(value) for value in errors]\n"
+            b"    variation = 0.5 * sum(absolute_error)\n"
+            b"    if not historical_arithmetic and variation > 1.0:\n"
+            b"        variation = _checked_unit_distance(\n"
+            b'            0.5 * fsum(absolute_error), "Total variation"\n'
+            b"        )\n"
+            b"    return CompositionScore(\n"
+        ),
+        (
+            b"            rmse = _round_subnormal_boundary_rmse(errors)\n"
+            b"    return CompositionScore(\n"
+        ),
+    ),
+    (
+        (
+            b"        (),\n"
+            b"        sum(absolute_error) / n,\n"
+            b"        rmse,\n"
+            b"        sum(errors) / n,\n"
+            b"        variation,\n"
+            b"        signed_error_by_taxon=tuple(\n"
+        ),
+        (
+            b"        (),\n"
+            b"        sum(abs(value) for value in errors) / n,\n"
+            b"        rmse,\n"
+            b"        sum(errors) / n,\n"
+            b"        0.5 * sum(abs(value) for value in errors),\n"
+            b"        signed_error_by_taxon=tuple(\n"
+        ),
+    ),
+    (
+        (
+            b"    prediction = closed_composition(predicted)\n"
+            b'    historical_arithmetic = deviance_profile == "source-compatible-f2c3fd6d"\n'
+            b"    if not historical_arithmetic:\n"
+            b"        _require_unit_distance_mass(prediction)\n"
+            b"    if set(prediction) != set(observed_counts):\n"
+        ),
+        (
+            b"    prediction = closed_composition(predicted)\n"
+            b"    if set(prediction) != set(observed_counts):\n"
+        ),
+    ),
+    (
+        (
+            b"        {key: count / total for key, count in counts.items()},\n"
+            b"        historical_arithmetic=historical_arithmetic,\n"
+            b"    )\n"
+        ),
+        (b"        {key: count / total for key, count in counts.items()},\n    )\n"),
+    ),
+)
+
+
+def _unit_distance_basis(current: bytes) -> bytes | None:
+    """Reconstruct the reviewed predecessor without altering any archived source."""
+    if b"def _require_unit_distance_mass(" not in current:
+        return current
+    if hashlib.sha256(current).hexdigest() != _UNIT_DISTANCE_METRICS_SHA256:
+        return None
+    basis = current
+    for inserted, original in _UNIT_DISTANCE_SPANS:
+        if basis.count(inserted) != 1:
+            return None
+        basis = basis.replace(inserted, original, 1)
+    if hashlib.sha256(basis).hexdigest() != _PRE_UNIT_DISTANCE_METRICS_SHA256:
+        return None
+    return basis
+
+
 def pollen_deviance_profile_basis(current: bytes) -> bytes | None:
-    """Reverse the exact reviewed deviance wrapper without changing other bytes."""
+    """Reverse the declared distance and deviance changes in order."""
+    current_basis = _unit_distance_basis(current)
+    if current_basis is None:
+        return None
+    current = current_basis
     if b"PollenDevianceProfile" not in current:
         return current
     if len(current) > 16 * 1024:
@@ -258,6 +466,11 @@ def validated_hellinger_precision_source(
         **(
             {"historical_pollen_deviance_profile": "source-compatible-f2c3fd6d"}
             if b"PollenDevianceProfile" in current
+            else {}
+        ),
+        **(
+            {"current_unit_distance_admission": "signed_mass_residual_within_one_ulp"}
+            if b"def _require_unit_distance_mass(" in current
             else {}
         ),
         "historical_native_software_equal_current_claimed": False,
