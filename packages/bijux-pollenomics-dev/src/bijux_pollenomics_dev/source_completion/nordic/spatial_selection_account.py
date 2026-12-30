@@ -82,7 +82,7 @@ _REPLAY_DECLARATIONS_SHA256 = (
 # This executed owner keeps the original scoring routine under an explicit profile.
 CURRENT_REPLAY_SCORE_PINS = {
     ANALYSIS
-    + "metrics.py": "d78c21139d920a782301765c03fea2de1dc033bd6953c57dbcb05f66c24b0915"
+    + "metrics.py": "461498f2a52e6f50046f181b8a4339d2d5c754421245c46df9b0ac181036c60a"
 }
 _REPLAY_MODEL = ANALYSIS + "spatial/model.py"
 CURRENT_REPLAY_MODEL_SHA256 = (
