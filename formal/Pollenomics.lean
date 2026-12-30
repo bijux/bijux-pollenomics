@@ -211,6 +211,7 @@ import Pollenomics.Methods.REVEALS.OwnerDeletion
 import Pollenomics.Statistics.DenominatorEnvelope
 
 import Pollenomics.Methods.REVEALS.BusBinomial
+import Pollenomics.Methods.REVEALS.WaldCoverage
 
 import Pollenomics.Data.ConditionalOwnerIncidence
 

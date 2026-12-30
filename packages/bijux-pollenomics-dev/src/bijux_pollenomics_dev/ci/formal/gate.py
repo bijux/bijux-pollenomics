@@ -231,6 +231,26 @@ AUDITS = (
         "bus-binomial-check-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/REVEALS/WaldCoverageBinomialZeroAudit.lean",
+        "Pollenomics.WaldCoverage.binomial_zero",
+        "reveals-wald-binomial-zero-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/WaldCoverageZeroCheckAudit.lean",
+        "Pollenomics.WaldCoverage.zeroCheck_sound",
+        "reveals-wald-zero-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/WaldCoverageMomentCheckAudit.lean",
+        "Pollenomics.WaldCoverage.momentCheck_sound",
+        "reveals-wald-moment-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/WaldCoverageShiftedSquareAudit.lean",
+        "Pollenomics.WaldCoverage.shifted_square_lower",
+        "reveals-wald-shifted-square-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/DenominatorEnvelopePassAudit.lean",
         "Pollenomics.DenominatorEnvelope.passCheck_sound",
         "denominator-envelope-pass-axioms.txt",
@@ -2822,6 +2842,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_shared_ppe_direction.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_checked_joint_propagation.py",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_counting_coverage.py::test_checked_draw_pairing_at_counting_review",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/test_wald_coverage_bounds.py::test_retained_wald_cases_with_compiled_checker",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_depth_gap_certificate_checks_real_consumer",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_affine_endpoint_witnesses_use_exact_source_depths",
     "packages/bijux-pollenomics-dev/tests/lra_validation/test_depth_chronology.py::test_compiled_affine_conflict_rejects_every_scaled_rational_slope",
@@ -3046,6 +3067,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.test_bussjosjon_binomial",
                 "test_compiled_checker_accepts_source_law_and_refuses_tampering",
+            ),
+        ),
+    ),
+    Checker(
+        "reveals-wald-coverage-checker",
+        "Pollenomics.Commands.Methods.REVEALS.WaldCoverage",
+        "BIJUX_LRA_REVEALS_WALD_COVERAGE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.lra_validation.test_wald_coverage_bounds",
+                "test_retained_wald_cases_with_compiled_checker",
             ),
         ),
     ),
