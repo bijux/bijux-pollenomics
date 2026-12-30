@@ -100,6 +100,7 @@ def test_retained_source_with_compiled_checker() -> None:
     """Replay actual predictions and score identities for both fixed designs."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
         CURRENT_REPLAY_IMPORT_PINS,
+        CURRENT_REPLAY_MODEL_SHA256,
         CURRENT_REPLAY_SCORE_PINS,
         PINS,
         inspect_source,
@@ -113,6 +114,7 @@ def test_retained_source_with_compiled_checker() -> None:
     assert result["source_pins"] == PINS
     assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
     assert result["live_replay_score_pins"] == CURRENT_REPLAY_SCORE_PINS
+    assert result["live_replay_model_sha256"] == CURRENT_REPLAY_MODEL_SHA256
     assert result["retained_pollen_deviance_profile"] == "source-compatible-f2c3fd6d"
     countries = result["countries"]
     assert sum(value["trials"] for value in countries.values()) == 40932
@@ -158,7 +160,7 @@ def test_wrong_checkout_is_refused(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "relative", ["contracts.py", "spatial/counts.py", "metrics.py"]
+    "relative", ["contracts.py", "spatial/counts.py", "spatial/model.py", "metrics.py"]
 )
 def test_selected_owner_bytes_are_pinned(
     monkeypatch: pytest.MonkeyPatch, relative: str
@@ -213,6 +215,7 @@ def test_replay_refuses_mixed_import_generations() -> None:
     """Keep the exact historical and qualified current import pairs separate."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
         CURRENT_REPLAY_IMPORT_PINS,
+        CURRENT_REPLAY_MODEL_SHA256,
         CURRENT_REPLAY_SCORE_PINS,
         PINS,
         PREVIOUS_REPLAY_IMPORT_PINS,
@@ -223,6 +226,12 @@ def test_replay_refuses_mixed_import_generations() -> None:
     _verify_source_pins(live)
     _verify_source_pins(live | PREVIOUS_REPLAY_IMPORT_PINS)
     _verify_source_pins(live | CURRENT_REPLAY_IMPORT_PINS)
+    model = next(name for name in PINS if name.endswith("spatial/model.py"))
+    _verify_source_pins(
+        live | CURRENT_REPLAY_IMPORT_PINS | {model: CURRENT_REPLAY_MODEL_SHA256}
+    )
+    with pytest.raises(ValueError, match="producer changed"):
+        _verify_source_pins(live | CURRENT_REPLAY_IMPORT_PINS | {model: "0" * 64})
     for imports in (PREVIOUS_REPLAY_IMPORT_PINS, CURRENT_REPLAY_IMPORT_PINS):
         for name, digest in imports.items():
             with pytest.raises(ValueError, match="producer changed"):
