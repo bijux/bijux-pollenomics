@@ -13,6 +13,7 @@ from ..lake_fieldwork_priority import band_score, fieldwork_rows
 
 class ScenarioMetrics(TypedDict):
     scenario_count: int
+    scenario_ranked_count: int
     scenario_top20_presence_count: int
     scenario_top20_labels: tuple[str, ...]
     scenario_best_rank: int | None
@@ -26,7 +27,7 @@ def scenario_metric_map(
     """Summarize each candidate's rank stability across declared scenarios."""
     scenario_orders: list[tuple[str, list[LakeEvidenceRichnessAssessment]]] = [
         ("aggregate", sorted(report.assessments, key=lambda item: item.aggregate_rank)),
-        ("fieldwork shortlist", fieldwork_rows(report, top_n=20)),
+        ("fieldwork shortlist", fieldwork_rows(report, top_n=len(report.assessments))),
     ]
     for radius in report.radii_km:
         scenario_orders.append(
@@ -62,6 +63,7 @@ def scenario_metric_map(
                 top20_labels.append(label)
         metrics[lake_token] = {
             "scenario_count": len(scenario_orders),
+            "scenario_ranked_count": len(ranks),
             "scenario_top20_presence_count": len(top20_labels),
             "scenario_top20_labels": tuple(top20_labels),
             "scenario_best_rank": min(ranks) if ranks else None,

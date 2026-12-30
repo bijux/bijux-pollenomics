@@ -136,6 +136,12 @@ def _build_methodology(
                 "pollen and archaeology context, with sampling fit and blended score "
                 "used as later tie-breakers."
             ),
+            "pollen_counting_rule": (
+                "Nearby pollen lake counts use distinct SVAR IDs with unique direct-proximity matches, "
+                "exclude the candidate lake itself and omit unmatched or ambiguous ownership; "
+                "direct pollen records remain separate. Direct and nearby pollen form one "
+                "evidence family."
+            ),
             "temporal_alignment_rule": (
                 "Neotoma pollen and SEAD archaeology remain lake-anchored context "
                 "layers, but their stronger chronology contribution comes only from "

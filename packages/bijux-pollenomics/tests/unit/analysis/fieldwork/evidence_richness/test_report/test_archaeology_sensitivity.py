@@ -250,14 +250,8 @@ def test_zero_weight_radius_cannot_produce_a_sensitivity_rank(
             radii_km=radii,
         )
 
-    unweighted = report_for((15,))
-    assert unweighted.candidate_count > 0
-    assert unweighted.methodology["aggregate_radius_weights"] == {"15": 0.0}
-    assert all(
-        assessment.aggregate_score == 0.0 for assessment in unweighted.assessments
-    )
-    with pytest.raises(ValueError, match="positively weighted radius"):
-        build_lake_archaeology_sensitivity_payload(unweighted)
+    with pytest.raises(ValueError, match="positive aggregate weight"):
+        report_for((15,))
 
     mixed = report_for((10, 15))
     baseline = build_lake_archaeology_sensitivity_payload(mixed)

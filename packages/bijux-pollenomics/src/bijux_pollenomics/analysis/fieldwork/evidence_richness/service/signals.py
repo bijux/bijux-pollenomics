@@ -113,7 +113,7 @@ def _build_band_score(
         human=human,
         animal=animal,
         archaeology=archaeology,
-        diversity=round(raw["evidence_family_count"] / 5.0, 4),
+        diversity=round(raw["evidence_family_count"] / 4.0, 4),
     )
     return LakeEvidenceBandScore(
         radius_km=radius_km,

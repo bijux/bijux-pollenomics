@@ -34,6 +34,7 @@ def _build_raw_band_metrics(
     *,
     radius_km: int,
     pollen_points: Sequence[ContextPointRecord] | None = None,
+    pollen_lake_owners: Sequence[tuple[str, ContextPointRecord]] | None = None,
 ) -> dict[str, int]:
     nearby_human_points = tuple(
         point
@@ -65,10 +66,15 @@ def _build_raw_band_metrics(
             for other in nearby_candidates
         )
     else:
-        nearby_pollen_points = tuple(
-            point
-            for point in pollen_points
-            if haversine_km(
+        if pollen_points and pollen_lake_owners is None:
+            raise ValueError(
+                "Qualified pollen lake ownership is required for SVAR scoring"
+            )
+        nearby_owned_points = tuple(
+            (owner, point)
+            for owner, point in (pollen_lake_owners or ())
+            if owner != candidate.lake_registry_id
+            and haversine_km(
                 latitude_a=candidate.latitude,
                 longitude_a=candidate.longitude,
                 latitude_b=point.latitude,
@@ -76,7 +82,8 @@ def _build_raw_band_metrics(
             )
             <= radius_km
         )
-        nearby_pollen_lake_count = len(nearby_pollen_points)
+        nearby_pollen_points = tuple(point for _, point in nearby_owned_points)
+        nearby_pollen_lake_count = len({owner for owner, _ in nearby_owned_points})
         time_aware_pollen_site_count = sum(
             1
             for point in nearby_pollen_points
@@ -133,10 +140,10 @@ def _build_raw_band_metrics(
         for cell in raa_cells
         if _distance_to_density_cell(candidate, cell) <= radius_km
     )
-    evidence_family_count = (1 if candidate.direct_pollen_signal > 0 else 0) + sum(
+    evidence_family_count = sum(
         1
         for has_evidence in (
-            nearby_pollen_lake_count > 0,
+            candidate.direct_pollen_signal > 0 or nearby_pollen_lake_count > 0,
             human_locality_count > 0,
             animal_locality_count > 0,
             sead_site_count > 0 or raa_density_site_count > 0,

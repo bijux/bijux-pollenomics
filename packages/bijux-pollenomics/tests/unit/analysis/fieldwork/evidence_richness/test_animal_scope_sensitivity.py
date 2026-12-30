@@ -183,9 +183,9 @@ def test_real_wild_scope_changes_existing_score_without_source_excerpts() -> Non
         "unknown": {"localities": 0, "samples": 0, "numeric_samples": 0},
         "comparator": {"localities": 0, "samples": 0, "numeric_samples": 0},
     }
-    assert result["historical_input"][0]["bands"][0]["score"] == 0.1908
-    assert result["all_scopes"][0]["bands"][0]["score"] == 0.1908
-    assert result["domesticated_only"][0]["bands"][0]["score"] == 0.1468
+    assert result["historical_input"][0]["bands"][0]["score"] == 0.1928
+    assert result["all_scopes"][0]["bands"][0]["score"] == 0.1928
+    assert result["domesticated_only"][0]["bands"][0]["score"] == 0.1478
     serialized = json.dumps(result)
     assert "Nevishög" not in serialized
     scrubbed = deepcopy(result)
