@@ -136,3 +136,46 @@ def test_accountability_requires_each_declared_member(
     _sample_inventory(tmp_path, [first, {"identity": {"stable_token": None}}])
     with pytest.raises(ValueError, match="Missing canonical sample identity"):
         build_animal_atlas_candidate_accountability(tmp_path)
+
+
+def test_atlas_source_readers_distinguish_duplicate_provenance_and_secondary_roles(
+    tmp_path: Path,
+) -> None:
+    from bijux_pollenomics.adna.governance.atlas_candidates import source_records
+
+    def write(relative: str, payload: object) -> None:
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload))
+
+    first = {"project_accession": "PRJEB123", "site_label": "Locality", "latitude": 62}
+    write(
+        "normalized/coordinate_provenance.json",
+        {"coordinate_provenance": [first, first]},
+    )
+    assert source_records._load_coordinate_provenance_lookup(tmp_path) == {
+        ("PRJEB123", "Locality"): first
+    }
+    write(
+        "normalized/coordinate_provenance.json",
+        {"coordinate_provenance": [first, {**first, "latitude": 56}]},
+    )
+    with pytest.raises(ValueError, match="Conflicting animal locality provenance"):
+        source_records._load_coordinate_provenance_lookup(tmp_path)
+
+    accepted = {"project_accession": "PRJEB123", "support_class": "accepted_primary"}
+    write(
+        "review/species_review.json",
+        {
+            "accepted_projects": [accepted],
+            "nordic_unmapped_leads": [{**accepted, "support_class": "secondary_lead"}],
+        },
+    )
+    assert (
+        source_records._load_review_lookup(tmp_path)["PRJEB123"]["support_class"]
+        == "accepted_primary"
+    )
+
+    write("normalized/sample_records.json", {"samples": [_sample("a"), None]})
+    with pytest.raises(ValueError, match="entry to be an object"):
+        source_records._load_sample_rows(tmp_path)
