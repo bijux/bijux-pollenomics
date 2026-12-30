@@ -39,7 +39,11 @@ from .models import (
     _SourceCaptureAssessment,
     _SourceCaptureDisposition,
 )
-from .receipts.acquisition import AcquisitionReceipts, SourceAcquisitionReport
+from .receipts.acquisition import (
+    AcquisitionReceipts,
+    SourceAcquisitionReport,
+    TransportPolicy,
+)
 from .receipts.metadata import _official_source_receipt_metadata
 from .specifications import (
     _expand_remote_assets,
@@ -62,7 +66,9 @@ def refresh_source_library(
     _clear_source_library_caches()
     output_root = Path(output_root).absolute()
     transport = _download_url if downloader is None else downloader
-    transport_policy = "built_in" if downloader is None else "caller_managed"
+    transport_policy: TransportPolicy = (
+        "built_in" if downloader is None else "caller_managed"
+    )
     source_root = adna_source_library_root(output_root)
     source_root.mkdir(parents=True, exist_ok=True)
     refusal_paths: list[Path] = []
