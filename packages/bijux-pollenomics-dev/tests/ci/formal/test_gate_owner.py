@@ -1,5 +1,6 @@
 """The formal gate must execute, not merely enumerate, each named audit."""
 
+import ast
 from dataclasses import replace
 from pathlib import Path
 import re
@@ -453,6 +454,75 @@ def test_gate_refuses_a_missing_build_proof(tmp_path: Path) -> None:
     (tmp_path / "Pollenomics/Methods/LOVE/Covariance.lean").unlink()
     with pytest.raises(ValueError, match="source"):
         gate.validate_build_sources(ROOT / "formal", tmp_path)
+
+
+def test_selected_consumers_bind_their_triggered_source_dependencies() -> None:
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    imports = (
+        (
+            "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/country/test_site_geometry.py",
+            "test_malformed_geometries_do_not_supply_source_points",
+            "bijux_pollenomics.reporting.map_document.evidence_projection.neotoma_site_binding",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py",
+            "test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+            "bijux_pollenomics.reporting.lra_products.contracts",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py",
+            "test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+            "bijux_pollenomics.reporting.lra_products.workflow",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py",
+            "test_comparison_confidence_is_independent_of_locality_order",
+            "bijux_pollenomics.reporting.models",
+        ),
+    )
+    for source, name, module in imports:
+        assert source in gate.CONSUMER_ARGS or f"{source}::{name}" in gate.CONSUMER_ARGS
+        tree = ast.parse((ROOT / source).read_text(encoding="utf-8"))
+        selected_nodes = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == name
+        ]
+        assert len(selected_nodes) == 1
+        selected = selected_nodes[0]
+        statements = [node for node in tree.body if isinstance(node, ast.ImportFrom)]
+        statements.extend(
+            node for node in ast.walk(selected) if isinstance(node, ast.ImportFrom)
+        )
+        assert any(node.module == module for node in statements)
+        assert (
+            "packages/bijux-pollenomics/src/" + module.replace(".", "/") + ".py"
+            in paths
+        )
+
+    source = "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py"
+    name = "test_retained_bus_input_and_independent_weight_recurrence"
+    resource = (
+        "reports/science/pollen-reconstruction/common-cover/conditional-adequacy.csv"
+    )
+    assert source in gate.CONSUMER_ARGS or f"{source}::{name}" in gate.CONSUMER_ARGS
+    tree = ast.parse((ROOT / source).read_text(encoding="utf-8"))
+    selected_nodes = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == name
+    ]
+    assert len(selected_nodes) == 1
+    selected = selected_nodes[0]
+    assert any(
+        isinstance(node, ast.Constant) and node.value == resource
+        for node in ast.walk(selected)
+    )
+    assert resource in paths
 
 
 def test_taxon_contraction_is_a_required_directional_consumer() -> None:
