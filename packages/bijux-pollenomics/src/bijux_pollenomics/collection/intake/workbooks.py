@@ -26,8 +26,8 @@ _MAX_WORKBOOK_MEMBERS = 10_000
 # SpreadsheetML address limits.
 _MAX_WORKBOOK_COLUMNS = 16_384
 _MAX_WORKBOOK_ROW_NUMBER = 1_048_576
-# This reader intentionally admits a smaller row-major representation. XML tree
-# allocation is separately bounded by the uncompressed XML member size.
+# This reader admits a smaller row-major representation than the file format.
+# XML input is capped separately; the parsed tree can use more memory.
 _MAX_WORKBOOK_MATERIALIZED_ROWS = 100_000
 _MAX_WORKBOOK_DECODED_SLOTS = 2_000_000
 
