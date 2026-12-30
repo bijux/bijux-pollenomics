@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2467](https://github.com/bijux/bijux-pollenomics/pull/2467) — Preserve source chronology extents
+
+- Anchor and validate observation playback partitions, preserve fractional labels and retain modeled-window overlap for [#1381](https://github.com/bijux/bijux-pollenomics/issues/1381).
+- Share frame construction with the media consumer and check finite scaled-chain coverage with the governed Lean gate.
+
 ### [#2466](https://github.com/bijux/bijux-pollenomics/pull/2466) — Classify SEAD periods from source names
 
 - Preserve source period names and descriptive geography separately for [#1236](https://github.com/bijux/bijux-pollenomics/issues/1236).
