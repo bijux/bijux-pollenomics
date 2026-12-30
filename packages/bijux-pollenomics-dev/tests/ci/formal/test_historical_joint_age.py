@@ -81,7 +81,7 @@ def test_skip_is_not_reported_as_a_passing_historical_test(
         )
         return subprocess.CompletedProcess(args, 0, "", "")
 
-    monkeypatch.setattr(custody.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(AssertionError, match="skipped"):
         custody.run_test("test_sample", tmp_path)
 
@@ -166,7 +166,7 @@ def test_failed_inner_test_is_not_reported_as_passing(
         del kwargs
         return subprocess.CompletedProcess(args, 1, "actual historical failure", "")
 
-    monkeypatch.setattr(custody.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(AssertionError, match="actual historical failure"):
         custody.run_test("test_sample", tmp_path)
 
@@ -256,7 +256,7 @@ def test_missing_checker_observation_is_refused(
         report.write_text(f'<testsuite><testcase name="{name}"/></testsuite>')
         return subprocess.CompletedProcess(args, 0, "", "")
 
-    monkeypatch.setattr(custody.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(AssertionError, match="observation is missing"):
         custody.run_test(name, tmp_path)
 
@@ -286,7 +286,7 @@ def test_tampered_checker_observation_is_refused(
         )
         return subprocess.CompletedProcess(args, 0, "", "")
 
-    monkeypatch.setattr(custody.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(AssertionError, match="observation differs"):
         custody.run_test(name, tmp_path)
 

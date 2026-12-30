@@ -66,7 +66,7 @@ def test_geodesic_report_accounts_for_all_versioned_pairs() -> None:
     result = geodesic.compare_report_epochs(before, current)
     assert result["pair_ledger_entries"] == 896
     assert len(result["membership_transitions"]) == 24
-    changed = copy.deepcopy(current)
+    changed: Any = copy.deepcopy(current)
     changed["scenarios"][0]["complete_pair_ledger"][0]["output"][
         "directional_arrow_allowed"
     ] ^= True
