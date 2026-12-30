@@ -247,3 +247,37 @@ def test_axis_posture_survives_native_python_and_browser_selection(tmp_path: Pat
         for row in observed["payload"]["rows"]
         if row["role"] == "local"
     )
+
+
+def test_projection_qualifies_axis_once_without_sharing_mutable_rows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    from bijux_pollenomics.reporting.lra_products import tables as table_owner
+
+    product, request = product_fixture(tmp_path)
+    request["regional_cover_axis"] = declaration(relationship="unresolved")
+    rebind(product, request)
+    files = {
+        path.relative_to(product).as_posix(): path.read_bytes()
+        for path in product.rglob("*")
+        if path.is_file()
+    }
+    calls = 0
+    original = table_owner.regional_axis_posture
+
+    def track(payload):
+        nonlocal calls
+        calls += 1
+        return original(payload)
+
+    monkeypatch.setattr(table_owner, "regional_axis_posture", track)
+    rows = table_owner.model_rows(
+        table_owner.numerical_tables(files), request, request_sha256="0" * 64
+    )
+    regional = [row for row in rows if row["role"] == "regional"]
+    assert calls == 1 and len(regional) > 1
+    regional[0]["regional_cover_axis"]["declaration"]["relationship"] = "changed"
+    assert (
+        regional[1]["regional_cover_axis"]["declaration"]["relationship"]
+        == "unresolved"
+    )

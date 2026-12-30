@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+from copy import deepcopy
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -57,6 +58,7 @@ def model_rows(
     if request["operation"] not in {"lra", "reveals"}:
         return []
     bins = {row["bin_id"]: row for row in request["temporal_matching"]["bins"]}
+    axis_posture = regional_axis_posture(request)
     projected = []
     for table in tables:
         member = table["member"]
@@ -123,7 +125,7 @@ def model_rows(
                         ),
                         "role": role,
                         "regional_cover_axis": (
-                            regional_axis_posture(request) if regional else None
+                            deepcopy(axis_posture) if regional else None
                         ),
                         "site_id": sample["site_id"],
                         "sample_id": sample["sample_id"],
