@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2485](https://github.com/bijux/bijux-pollenomics/pull/2485) — Qualify animal chronology and atlas search counts
+
+- Preserve the precision-posture fallback for missing animal chronology fields.
+- Display the total number of matching atlas search results alongside the display limit.
+- Add retained archive ownership and sample-identity regression controls; source-qualified alias acceptance remains open.
+
 ### [#2481](https://github.com/bijux/bijux-pollenomics/pull/2481) — Preserve typed SEAD numerical reconciliation
 
 - Validate numerical children and parsed JSON types independently of parent display values for [#1649](https://github.com/bijux/bijux-pollenomics/issues/1649).
