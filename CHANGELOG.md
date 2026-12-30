@@ -2,6 +2,14 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2490](https://github.com/bijux/bijux-pollenomics/pull/2490) — Reconcile source support and score ordering
+
+- [#1401](https://github.com/bijux/bijux-pollenomics/issues/1401) Bind the English replay to 184 author site-bin attempts, 174 common scored bins and source-keyed taxon counts. Keep refused attempts in the coverage denominator.
+- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Refuse SEAD dimension links owned by a different observation or sample. Served-map reconciliation remains open.
+- [#1404](https://github.com/bijux/bijux-pollenomics/issues/1404) Resolve ambiguous four-bin losses against the represented inputs. Exact ties and incomplete draws award no strict win.
+- [#1530](https://github.com/bijux/bijux-pollenomics/issues/1530) Use admitted occurrence bounds in the fieldwork registry and withhold contradictory display means. Disjoint support still requires a component-aware export.
+- [#1534](https://github.com/bijux/bijux-pollenomics/issues/1534) Count repeated sample and context evidence once per source owner and refuse conflicting claims.
+
 ### [#2489](https://github.com/bijux/bijux-pollenomics/pull/2489) — Qualify source and publication evidence
 
 - Withhold locality points when sample coordinate claims disagree and retain the sample identities needed to trace those claims.
