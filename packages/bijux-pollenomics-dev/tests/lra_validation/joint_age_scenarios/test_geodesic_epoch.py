@@ -78,12 +78,13 @@ def test_geodesic_report_accounts_for_all_versioned_pairs() -> None:
         geodesic.compare_report_epochs(before, changed)
 
 
+@pytest.mark.parametrize("module", ("evaluation.py", "pairs.py", "reconciliation.py"))
 def test_geodesic_snapshot_rejects_changed_source(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, module: str
 ) -> None:
     """A named producer cannot change silently within the declared epoch."""
     geodesic._snapshot(ROOT)
-    target = (ROOT / (historical.PROP + "network/evaluation.py")).resolve()
+    target = (ROOT / (historical.PROP + "network/" + module)).resolve()
     read = Path.read_bytes
 
     def changed(path: Path) -> bytes:
@@ -104,6 +105,10 @@ def test_geodesic_epoch_uses_the_audited_joint_age_checker() -> None:
     assert result["checker_binding"] == "audited_formal_build_receipt"
     assert result["pair_decision_field"] == "directional_arrow_allowed"
     assert result["ledger_compared_fields"] == list(geodesic.DECISION_FIELDS)
+    assert result["current_pair_search_pins"] == geodesic.CURRENT_PAIR_SEARCH_PINS
+    assert result["reference_geodesic_pair_source_sha256"] == (
+        "6e3bee55a58cfa931d29e6bd2f85528b860c88916dbf515e41c4b3a8a9ff0158"
+    )
     assert result["source_hashing"] == "before_and_after_not_atomic"
     assert result["age_scenarios"] == 4141
     assert result["policy_cases"] == 8282
