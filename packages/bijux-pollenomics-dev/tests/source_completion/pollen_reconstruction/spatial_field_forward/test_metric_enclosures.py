@@ -256,7 +256,11 @@ def test_closed_distance_profiles_preserve_residuals_and_enclose_reference(
             / 2,
             "hellinger_distance": (
                 sum(
-                    (a.sqrt() - b.sqrt()) ** 2 for a, b in zip(left, right, strict=True)
+                    (
+                        (a.sqrt() - b.sqrt()) ** 2
+                        for a, b in zip(left, right, strict=True)
+                    ),
+                    Decimal(0),
                 )
                 / 2
             ).sqrt(),
