@@ -237,6 +237,15 @@ _OPTIMIZER_ATLAS_SOURCES: dict[str, tuple[str, int, str]] = {
 }
 
 
+_NUMERICAL_COLLECTOR = (
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/"
+    "source_completion/sead_analysis_numerical_values.py"
+)
+_REVIEWED_NUMERICAL_COLLECTOR = (
+    "885c5f73456d3cee6f515d3aa189e65df0857b6ef646e1dbd6f8c21c400ef2ef",
+    22042,
+)
+
 _OPTIMIZER_SEAD_SOURCES: dict[str, tuple[str, int, str]] = {
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/boolean_values.py": (
         "10ce8bd19fe39ff466a8e8531b80d50a0a87346c88d2c5156f9d004caf28716f",
@@ -258,7 +267,7 @@ _OPTIMIZER_SEAD_SOURCES: dict[str, tuple[str, int, str]] = {
         15108,
         "historical_source_collector_input",
     ),
-    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead_analysis_numerical_values.py": (
+    _NUMERICAL_COLLECTOR: (
         "494218705ec4df283a6d7c6ecb8b922ccf4529d5093dfeeddb3e32e8b54a426d",
         20827,
         "historical_source_collector_input",
@@ -314,6 +323,14 @@ def _optimizer_source_input_correspondence(
     resolver.fresh()
     if body == captured:
         return None
+    if (
+        name == _NUMERICAL_COLLECTOR
+        and (hashlib.sha256(body).hexdigest(), len(body))
+        != _REVIEWED_NUMERICAL_COLLECTOR
+    ):
+        raise ReportRebuildError(
+            "Optimizer numerical collector revision is not reviewed"
+        )
     if name == (
         "packages/bijux-pollenomics/src/bijux_pollenomics/"
         "reporting/map_document/payload.py"
@@ -334,7 +351,7 @@ def _optimizer_source_input_correspondence(
         raise ReportRebuildError(
             "Optimizer Atlas source differs beyond named asset or provider additions"
         )
-    return {
+    result: JsonObject = {
         "path": name,
         "classification": (
             "optimizer_sead_source_custody"
@@ -349,6 +366,10 @@ def _optimizer_source_input_correspondence(
         "finite_old_byte_law_required": role == "finite_atlas_extension",
         "current_browser_native_or_mathematical_equivalence_claimed": False,
     }
+    if name == _NUMERICAL_COLLECTOR:
+        result["reviewed_current_sha256"] = _REVIEWED_NUMERICAL_COLLECTOR[0]
+        result["reviewed_current_bytes"] = _REVIEWED_NUMERICAL_COLLECTOR[1]
+    return result
 
 
 def _optimizer_projection_accounting(
