@@ -11,10 +11,26 @@ def band_score(
     assessment: LakeEvidenceRichnessAssessment,
     radius_km: int,
 ) -> LakeEvidenceBandScore:
-    for score in assessment.band_scores:
-        if score.radius_km == radius_km:
-            return score
-    raise ValueError(f"Missing band score for radius {radius_km}")
+    score = optional_band_score(assessment, radius_km)
+    if score is None:
+        raise ValueError(f"Missing band score for radius {radius_km}")
+    return score
+
+
+def optional_band_score(
+    assessment: LakeEvidenceRichnessAssessment,
+    radius_km: int,
+) -> LakeEvidenceBandScore | None:
+    """Return a represented band without assigning a value to an omitted radius."""
+    return next(
+        (score for score in assessment.band_scores if score.radius_km == radius_km),
+        None,
+    )
+
+
+def fieldwork_shortlist_available(report: LakeEvidenceRichnessReport) -> bool:
+    """The published shortlist requires each radius used by its ranking policy."""
+    return {10, 20, 30, 50}.issubset(report.radii_km)
 
 
 def human_context_posture(assessment: LakeEvidenceRichnessAssessment) -> str:

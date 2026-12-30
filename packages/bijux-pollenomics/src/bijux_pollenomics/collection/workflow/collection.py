@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from ...adna.species.tracked_data import materialize_tracked_species_adna
 from ...config import DEFAULT_AADR_VERSION
 from ..catalog.hashes import build_source_hashes
 from ..catalog.metadata import build_source_metadata
@@ -11,6 +10,7 @@ from ..catalog.provenance import build_source_provenance
 from ..catalog.replacement import build_source_replacement_rules
 from ..catalog.traceability import build_source_traceability_records
 from ..catalog.validation import validate_source_snapshot
+from ..contracts.families.metrics import retained_coverage_counts
 from ..contracts.layout import (
     build_source_layout_contract,
     validate_source_layout_contract,
@@ -29,7 +29,7 @@ from ..sources.raa.collection import collect_raa_data
 from ..sources.sead.collection import collect_sead_data
 from ..sources.svar.collection import collect_svar_data
 from .context_collection import collect_context_source
-from .materialization.contracts import write_data_contract_surfaces
+from .materialization.contracts import write_selected_data_contract_surfaces
 from .materialization.reports import (
     build_data_collection_report,
     build_data_collection_summary,
@@ -149,15 +149,15 @@ def collect_data(
         source_traceability=source_traceability,
         boundary_source=boundary_source,
         counts=counts,
+        coverage_counts=retained_coverage_counts(output_root, version=version),
     )
     output_root.mkdir(parents=True, exist_ok=True)
     for source_dir in AVAILABLE_SOURCES:
         (output_root / source_dir).mkdir(parents=True, exist_ok=True)
     ensure_homo_sapiens_adna_layout(output_root, version=version)
     ensure_curated_species_adna_layout(output_root)
-    materialize_tracked_species_adna(output_root)
     write_data_directory_readme(output_root, version=version)
-    write_data_contract_surfaces(summary)
+    write_selected_data_contract_surfaces(summary)
     write_collection_summary(summary)
     validate_source_layout_contract(build_source_layout_contract(output_root))
     validate_source_snapshot(

@@ -9,6 +9,7 @@ from ...catalog.metadata import build_repository_source_metadata
 from ...catalog.provenance import build_source_provenance
 from ...catalog.replacement import build_source_replacement_rules
 from ...catalog.traceability import build_source_traceability_records
+from ...contracts.families.metrics import retained_coverage_counts
 from ...contracts.models import DataCollectionSummary
 from ..planning.layout import AVAILABLE_SOURCES, build_source_output_roots
 from .contracts import (
@@ -124,6 +125,7 @@ def build_repository_collection_summary(
         source_traceability=source_traceability,
         boundary_source="boundaries" if (output_root / "boundaries").is_dir() else None,
         counts=build_repository_source_counts(output_root),
+        coverage_counts=retained_coverage_counts(output_root, version=version),
     )
 
 

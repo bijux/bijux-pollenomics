@@ -218,11 +218,11 @@ def test_refresh_invalidates_same_stat_workbook_and_nested_member(
             )
             archive.writestr(
                 "xl/_rels/workbook.xml.rels",
-                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
             )
             archive.writestr(
                 "xl/worksheets/sheet1.xml",
-                f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row><c><v>{value}</v></c></row></sheetData></worksheet>',
+                f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>{value}</v></c></row></sheetData></worksheet>',
             )
         return result.getvalue()
 

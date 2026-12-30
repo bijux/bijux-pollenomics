@@ -8,7 +8,9 @@ from ...adna import (
     build_species_normalization_bundle,
     build_species_support_matrix,
 )
+from ...adna.domain.locality import locality_sample_intervals
 from ...collection.contracts.models import ContextPointRecord
+from ...collection.contracts.occurrence_chronology import occurrence_support_intervals
 from ..models import AtlasEvidenceSpeciesRow
 from .posture import (
     _chronology_posture_for,
@@ -24,27 +26,50 @@ def _build_human_species_row(
     human_localities: tuple[AdnaLocalitySummary, ...],
     context_points: tuple[ContextPointRecord, ...],
 ) -> AtlasEvidenceSpeciesRow:
+    dated_human = any(locality_sample_intervals(row) for row in human_localities)
+    dated_context = any(
+        occurrence_support_intervals(
+            source_layer_key=point.layer_key,
+            temporal_semantics=point.temporal_semantics,
+            time_start_bp=point.time_start_bp,
+            time_end_bp=point.time_end_bp,
+            occurrence_supports=point.occurrence_supports,
+        )
+        for point in context_points
+    )
     return AtlasEvidenceSpeciesRow(
         species_latin_name="Homo sapiens",
         species_common_name="human",
         support_status="supported",
         product_role="human_reference",
         dataset_bucket="paper_pinned_core",
-        contribution_role="direct",
+        contribution_role="direct" if human_localities else "too_weak",
         interaction_posture="increases_confidence"
-        if context_points
-        else "suggestive_only",
+        if human_localities and dated_human and dated_context
+        else "suggestive_only"
+        if human_localities
+        else "refused",
         mapped_direct_record_count=len(human_localities),
         curated_project_count=0,
         study_summary_count=0,
-        chronology_posture="mapped_sample_chronology_available",
-        geography_posture="mapped_locality_points",
+        chronology_posture=(
+            "mapped_sample_chronology_available"
+            if dated_human
+            else "mapped_human_chronology_unavailable"
+            if human_localities
+            else "no_mapped_human_chronology"
+        ),
+        geography_posture="mapped_locality_points"
+        if human_localities
+        else "no_mapped_human_localities",
         contextual_layer_dependencies=tuple(
             sorted({point.layer_key for point in context_points})
         ),
         blocking_reasons=(),
         rationale=(
-            "Homo sapiens atlas evidence is direct because the runtime owns mapped sample and locality metadata.",
+            "Homo sapiens atlas evidence is direct because the runtime owns mapped sample and locality metadata."
+            if human_localities
+            else "No mapped Homo sapiens locality rows are present in this evidence surface.",
             "The current human layer remains metadata-only and does not imply genotype-aware interpretation.",
         ),
     )
@@ -85,7 +110,13 @@ def _build_nonhuman_species_rows(
             mapped_locality_count=len(species_localities),
             has_human_direct=bool(human_localities),
             has_time_aware_context=any(
-                point.time_start_bp is not None and point.time_end_bp is not None
+                occurrence_support_intervals(
+                    source_layer_key=point.layer_key,
+                    temporal_semantics=point.temporal_semantics,
+                    time_start_bp=point.time_start_bp,
+                    time_end_bp=point.time_end_bp,
+                    occurrence_supports=point.occurrence_supports,
+                )
                 for point in context_points
             ),
         )

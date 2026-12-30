@@ -16,7 +16,7 @@ from .registry import build_source_family_contracts
 def build_source_family_state_rows(
     output_root: Path,
     *,
-    counts: Mapping[str, int],
+    counts: Mapping[str, int | None],
     version: str = DEFAULT_AADR_VERSION,
 ) -> tuple[SourceFamilyStateRow, ...]:
     """Build one durable state row per tracked source family."""
@@ -88,7 +88,7 @@ def build_source_family_state_rows(
 def build_source_family_state_matrix_payload(
     output_root: Path,
     *,
-    counts: Mapping[str, int],
+    counts: Mapping[str, int | None],
     version: str = DEFAULT_AADR_VERSION,
 ) -> dict[str, object]:
     """Build a machine-readable evidence-stage matrix across tracked source families."""
@@ -231,7 +231,7 @@ def _blocking_reasons(
     governed_values = [
         value for value in coverage_metrics.values() if value is not None
     ]
-    if coverage_metrics and not governed_values:
+    if coverage_metrics and any(value is None for value in coverage_metrics.values()):
         reasons.append("unavailable_governed_coverage_metrics")
     elif not coverage_metrics or not any(value > 0 for value in governed_values):
         reasons.append("zero_coverage_metrics")

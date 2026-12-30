@@ -174,10 +174,13 @@ class RepositorySnapshotUnitTests(unittest.TestCase):
         self.assertEqual(
             landclim_row["coverage_metrics"],
             {
-                "landclim_site_count": 490,
-                "landclim_grid_cell_count": 77,
-                "landclim_temporal_grid_feature_count": 2_515,
+                "landclim_site_count": None,
+                "landclim_grid_cell_count": None,
+                "landclim_temporal_grid_feature_count": None,
             },
+        )
+        self.assertIn(
+            "unavailable_governed_coverage_metrics", landclim_row["blocking_reasons"]
         )
         landclim_contract = next(
             row for row in contract_payload["rows"] if row["source_key"] == "landclim"

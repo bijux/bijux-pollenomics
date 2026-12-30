@@ -367,11 +367,11 @@ def write_lake_evidence_richness_scenario_csv(
         "direct_pollen_temporal_evidence",
         "temporal_context_evidence",
     )
+    rows = _scenario_rows(report)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
-        for row in _scenario_rows(report):
-            writer.writerow(row)
+        writer.writerows(rows)
 
 
 def _scenario_rows(report: LakeEvidenceRichnessReport) -> list[dict[str, object]]:

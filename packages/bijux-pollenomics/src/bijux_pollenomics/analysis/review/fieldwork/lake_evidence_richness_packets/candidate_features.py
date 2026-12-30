@@ -11,7 +11,7 @@ from bijux_pollenomics.collection.contracts.occurrence_chronology import (
     occurrence_support_interval,
 )
 
-from ..lake_fieldwork_priority import band_score as _band_score
+from ..lake_fieldwork_priority import optional_band_score
 from .presentation import (
     _candidate_description,
     _candidate_media_links,
@@ -62,6 +62,8 @@ def _candidate_popup_rows(
     assessment: LakeEvidenceRichnessAssessment,
 ) -> list[dict[str, str]]:
     candidate = assessment.candidate
+    band_20 = optional_band_score(assessment, 20)
+    unavailable = "Unavailable for requested radii"
     return [
         {"label": "Aggregate rank", "value": str(assessment.aggregate_rank)},
         {"label": "Aggregate score", "value": f"{assessment.aggregate_score:.4f}"},
@@ -123,19 +125,27 @@ def _candidate_popup_rows(
         },
         {
             "label": "20 km pollen with numeric chronology",
-            "value": str(_band_score(assessment, 20).time_aware_pollen_site_count),
+            "value": str(band_20.time_aware_pollen_site_count)
+            if band_20 is not None
+            else unavailable,
         },
         {
             "label": "20 km pollen overlapping nearby human chronology",
-            "value": str(_band_score(assessment, 20).human_overlap_pollen_site_count),
+            "value": str(band_20.human_overlap_pollen_site_count)
+            if band_20 is not None
+            else unavailable,
         },
         {
             "label": "20 km SEAD with numeric chronology",
-            "value": str(_band_score(assessment, 20).time_aware_sead_site_count),
+            "value": str(band_20.time_aware_sead_site_count)
+            if band_20 is not None
+            else unavailable,
         },
         {
             "label": "20 km SEAD overlapping nearby human chronology",
-            "value": str(_band_score(assessment, 20).human_overlap_sead_site_count),
+            "value": str(band_20.human_overlap_sead_site_count)
+            if band_20 is not None
+            else unavailable,
         },
         {
             "label": "Duplicate Sweden names",

@@ -14,6 +14,7 @@ from ....adna.projects.evidence.localities import (
 )
 from ....adna.projects.registry.sample_truth import build_project_locality_count_drift
 from ..atlas_evidence_rows import build_tracked_animal_atlas_evidence_rows
+from .reference_claims import reference_grade_findings
 from .repository import (
     _load_all_project_sample_chronology_rows,
     _load_all_project_sample_site_rows,
@@ -43,7 +44,7 @@ def build_animal_publication_release_gate(
         "all-species animal map readiness" in docs_text
         or "all species animal map readiness" in docs_text
     )
-    reference_grade_claim = "reference-grade" in docs_text
+    reference_grade_claims = reference_grade_findings(docs_root)
     country_payloads = _load_country_payloads(report_root)
     try:
         atlas_rows: list[dict[str, Any]] = [
@@ -265,9 +266,9 @@ def build_animal_publication_release_gate(
         ),
         _check_row(
             "docs_do_not_claim_reference_grade_without_support",
-            not (reference_grade_claim and not reference_grade_support_ready),
+            not (reference_grade_claims and not reference_grade_support_ready),
             "Public docs do not claim the strongest posture before the sample database, evidence reviews, and map outputs all support it.",
-            ["docs_claim_reference_grade"] if reference_grade_claim else [],
+            reference_grade_claims if not reference_grade_support_ready else [],
         ),
     ]
     overall_ok = all(bool(check["passed"]) for check in checks)
