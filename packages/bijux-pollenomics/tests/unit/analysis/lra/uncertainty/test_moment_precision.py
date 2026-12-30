@@ -1,5 +1,6 @@
 """Preserve finite-law support and verify versioned product compatibility."""
 
+from fractions import Fraction
 from importlib import import_module
 from importlib.util import find_spec
 from pathlib import Path
@@ -43,6 +44,34 @@ def test_true_zero_and_representable_tiny_variance_remain_numbers() -> None:
     assert result["population_covariance"][0][0] > 0
     assert result["population_covariance"][1][1] == 0
     assert "covariance_precision" not in result
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_adjacent_closed_compositions_preserve_the_covariance_null_direction(
+    reverse: bool,
+) -> None:
+    spacing = 2.0**-53
+    vectors = [[0.5, 0.5], [0.5 + spacing, 0.5 - spacing]]
+    assert all(sum(map(Fraction, values)) == 1 for values in vectors)
+    if reverse:
+        vectors.reverse()
+    rows = [
+        {
+            "bin_id": "b",
+            "status": "success",
+            "mass": {"numerator": 1, "denominator": 2},
+            "coordinates": [{}, {}],
+            "values": values,
+        }
+        for values in vectors
+    ]
+    exact_variance = float(Fraction(spacing) ** 2 / 4)
+    covariance = summaries(rows, ["b"])["b"]["population_covariance"]
+    assert covariance == [
+        [exact_variance, -exact_variance],
+        [-exact_variance, exact_variance],
+    ]
+    assert list(map(sum, covariance)) == [0.0, 0.0]
 
 
 def test_exact_cancellation_and_budget_exhaustion(

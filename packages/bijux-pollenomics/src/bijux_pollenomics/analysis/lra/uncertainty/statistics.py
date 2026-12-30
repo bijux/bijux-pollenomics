@@ -192,17 +192,38 @@ def summaries(
                     exact_means[axis] = exact
                     rounded = float(exact)
                     means[axis] = None if exact and rounded == 0 else rounded
+            # Center small differences before subtracting the rounded output mean.
+            # Otherwise adjacent source values can share or lose a half-spacing.
+            anchors: list[float] = []
+            centers: list[float | None] = []
+            for i, mean in enumerate(means):
+                anchor = vectors[0][i] if varying[i] else 0.0
+                if anchor and not all(isfinite(x[i] - anchor) for x in vectors):
+                    anchor = 0.0
+                anchors.append(anchor)
+                centers.append(
+                    fsum(
+                        w * (x[i] - anchor)
+                        for w, x in zip(weights, vectors, strict=True)
+                    )
+                    if mean is not None and anchor
+                    else mean
+                )
             covariance: list[list[float | None]] = []
             for i in range(len(coordinates)):
                 line: list[float | None] = []
                 for j in range(len(coordinates)):
-                    if means[i] is None or means[j] is None:
+                    if (left_center := centers[i]) is None or (
+                        right_center := centers[j]
+                    ) is None:
                         line.append(None)
                     elif not varying[i] or not varying[j]:
                         line.append(0.0)
                     else:
                         value = fsum(
-                            w * (x[i] - means[i]) * (x[j] - means[j])
+                            w
+                            * ((x[i] - anchors[i]) - left_center)
+                            * ((x[j] - anchors[j]) - right_center)
                             for w, x in zip(weights, vectors, strict=True)
                         )
                         if not isfinite(value):
