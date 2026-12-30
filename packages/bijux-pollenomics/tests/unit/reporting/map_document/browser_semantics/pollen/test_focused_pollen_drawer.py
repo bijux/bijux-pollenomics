@@ -433,3 +433,148 @@ await focusPointAtVisibleIndex(0,[],sourceInspectionFromHash(firstParams));snaps
         assert explanation in observed[key]
         assert "<svg" not in observed[key]
     assert output["unchanged"]
+
+
+def test_browser_reopens_and_exports_the_exact_published_source_choices(
+    tabs: dict[str, Any], tmp_path: Path
+) -> None:
+    from bijux_pollenomics.reporting.map_document.render import (
+        write_static_map_document,
+    )
+    from bijux_pollenomics.reporting.map_document.static_assets import (
+        write_static_atlas_assets,
+    )
+    from bijux_pollenomics.reporting.scope_policy import MAP_SCOPE_POLICIES
+
+    from ....atlas.static_assets.fixtures.layers import build_point_layers
+    from ..source_context.source_resources.conftest import build_browser_probe
+
+    root = tmp_path / "source-reader"
+    root.mkdir()
+    record_id = tabs["overview"]["site_id"]
+    layers = build_point_layers()
+    features = cast(list[dict[str, Any]], layers[0]["features"])
+    features[0]["record_id"] = record_id
+    layers[0]["style"] = {"stroke": "#14532d", "fill": "#16a34a"}
+    layers[0]["applies_country_filter"] = True
+    assets = write_static_atlas_assets(
+        root,
+        slug="source-reader",
+        version="fixture",
+        point_layers=layers,
+        polygon_layers=[],
+        detail_records=[{"record_id": record_id, "tabs": tabs}],
+    )
+    write_static_map_document(
+        root / "index.html",
+        "Source inspection control",
+        "fixture",
+        "Controlled fixture",
+        ("Sweden", "Norway"),
+        MAP_SCOPE_POLICIES["custom"],
+        layers,
+        [],
+        "_map_assets",
+        assets,
+    )
+    focus = {
+        "focus_layer": "pollen-sites",
+        "focus_feature": f"record:{record_id}",
+        "focus_record": record_id,
+        "focus_tab": "pollen_composition",
+    }
+    probe = build_browser_probe({"root": root, "routes": {}}, tmp_path)
+    observed = probe(
+        "",
+        width=1440,
+        driver="const focus="
+        + json.dumps(focus)
+        + r""";
+async function open(url) {
+  const loaded = cdp.waitFor('Page.loadEventFired', 15000);
+  await cdp.send('Page.navigate', {url});
+  await loaded;
+}
+async function until(expression) {
+  const deadline = Date.now() + 10000;
+  for (;;) {
+    const value = await evaluate(cdp, expression);
+    if (value) return value;
+    if (Date.now() >= deadline) {
+      const state = await evaluate(cdp, "({hash:location.hash,status:document.getElementById('topbar-state-pill')?.textContent,detail:document.querySelector('#focus-detail')?.textContent?.slice(0,240)})");
+      throw Error('Source reader did not reach ' + expression + ' ' + JSON.stringify({state,failures}));
+    }
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+}
+await open(origin+'/index.html?fixture=original#'+new URLSearchParams({...focus,basemap:'none',layers:'pollen-sites'}));
+const links = [];
+for (const index of [0, 1]) {
+  await until("document.querySelector('[data-pollen-depth-group]')?.options.length >= 2");
+  const intended = await evaluate(cdp, `(() => {
+    const input = document.querySelector('[data-pollen-depth-group]');
+    input.selectedIndex = ${index};
+    input.dispatchEvent(new Event('change'));
+    const age = document.querySelector('[data-pollen-age-group]');
+    age.selectedIndex = ${index + 1};
+    const choices = [input.value, age.value];
+    age.dispatchEvent(new Event('change'));
+    return choices;
+  })()`);
+  const selected = await until(`(() => {
+    const parsed = JSON.parse(new URLSearchParams(location.hash.slice(1)).get('focus_source'));
+    return parsed && JSON.stringify(parsed.slice(1)) === ${JSON.stringify(JSON.stringify(intended))} ? location.href : null;
+  })()`);
+  links.push(selected);
+}
+const views = [];
+for (const [index, link] of links.entries()) {
+  const url = new URL(link);
+  url.searchParams.set('fixture', 'shared-'+index);
+  await open(url.href);
+  views.push(await until("(() => { const group=document.querySelector('[data-pollen-depth-group]')?.value;const age=document.querySelector('[data-pollen-age-group]')?.value;return group && age ? [group,age] : null })()"));
+}
+await evaluate(cdp, "document.getElementById('focus-export').click()");
+const deadline = Date.now() + 10000;
+while (!(await readdir(downloadDirectory)).some(name => name.endsWith('.pollen-series.json'))) {
+  if (Date.now() >= deadline) throw Error('Source record download did not complete');
+  await new Promise(resolve => setTimeout(resolve, 20));
+}
+const bad = new URL(links[0]);
+bad.searchParams.set('fixture', 'stale');
+const stale = new URLSearchParams(bad.hash.slice(1));
+const selection = JSON.parse(stale.get('focus_source'));
+selection[0] = '0'.repeat(64);
+stale.set('focus_source', JSON.stringify(selection));
+bad.hash = stale.toString();
+await open(bad.href);
+const refused = await until("document.querySelector('#focus-detail [role=status]')?.textContent?.includes('different source edition')");
+return {links,views,refused,staleHasDiagram:await evaluate(cdp,"Boolean(document.querySelector('#focus-detail svg'))")};
+""",
+    )
+    assert observed["failures"] == []
+    results = observed["result"]
+    assert results["refused"] is True and results["staleHasDiagram"] is False
+    from urllib.parse import parse_qs, urlsplit
+
+    selections = [
+        json.loads(parse_qs(urlsplit(link).fragment)["focus_source"][0])
+        for link in results["links"]
+    ]
+    assert selections[0][0] == selections[1][0]
+    assert selections[0][1] != selections[1][1]
+    assert selections[0][2] != selections[1][2]
+    assert results["views"] == [entry[1:] for entry in selections]
+    (download,) = observed["downloads"]
+    payload = json.loads(bytes(download["bytes"]))
+    assert payload["selection"]["source_inspection"] == {
+        "status": "resolved",
+        "source_epoch_sha256": selections[1][0],
+        "variable_group_key": selections[1][1],
+        "age_assignment_group_key": selections[1][2],
+    }
+    assert payload["record_id"] == record_id
+    assert (
+        len(payload["pollen_observations"]["records"])
+        == tabs["pollen_composition"]["record_count"]
+    )
