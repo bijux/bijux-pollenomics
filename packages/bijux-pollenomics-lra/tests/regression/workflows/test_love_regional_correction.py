@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
 from fractions import Fraction
 import hashlib
@@ -68,6 +69,42 @@ def _requests(
     return requests
 
 
+def _factor_request(
+    taxa: list[str],
+    cover: np.ndarray,
+    local: np.ndarray,
+    regional: np.ndarray,
+    corrections: list[dict[str, Any]],
+) -> dict[str, Any]:
+    covers = [_fraction(value) for value in cover]
+    local_factors = [_fraction(value) for value in local]
+    regional_factors = [_fraction(value) for value in regional]
+    cover_scale = math.lcm(*(value.denominator for value in covers))
+    kernel_scale = math.lcm(
+        *(value.denominator for value in local_factors + regional_factors)
+    )
+    factors = [
+        {
+            "id": taxon,
+            "cover": int(value * cover_scale),
+            "localKernel": int(a * kernel_scale),
+            "regionalKernel": int(b * kernel_scale),
+            "correctionNum": request["result"],
+            "correctionDen": request["resultDen"],
+        }
+        for taxon, value, a, b, request in zip(
+            taxa, covers, local_factors, regional_factors, corrections, strict=True
+        )
+    ]
+    return {
+        "source_panel": {
+            "axis": taxa,
+            "factors": factors,
+            "denominator": sum(row["cover"] * row["localKernel"] for row in factors),
+        }
+    }
+
+
 def test_retained_love_regional_corrections(monkeypatch: pytest.MonkeyPatch) -> None:
     regional_draws: list[np.ndarray] = []
     corrections: list[np.ndarray] = []
@@ -123,14 +160,64 @@ def test_retained_love_regional_corrections(monkeypatch: pytest.MonkeyPatch) -> 
         rows = [row for row in csv.DictReader(stream) if row["scenario"] == "baseline"]
     assert len(rows) == 100
     assert all(bool(row["mean"]) == (int(row["ring"]) > 7) for row in rows)
+    traced = {(int(row["ring"]), row["taxon"]): row["mean"] for row in rows}
+    assert len(traced) == len(rows)
     requests = []
+    factor_requests = []
     for i in range(3):
         ring_regional = regional_k.iloc[i + 7].to_numpy(dtype=float)
         ring_local = local_k.iloc[i + 7].to_numpy(dtype=float)
         np.testing.assert_array_equal(result.cover["mean"].iloc[i + 7], outputs[i])
-        requests.extend(
-            _requests(regional_draws[0], ring_local, ring_regional, corrections[i])
+        ring_requests = _requests(
+            regional_draws[0], ring_local, ring_regional, corrections[i]
         )
+        requests.extend(ring_requests)
+        factor_requests.append(
+            _factor_request(
+                local_k.columns.tolist(),
+                regional_draws[0],
+                ring_local,
+                ring_regional,
+                ring_requests,
+            )
+        )
+        regional_exact = [
+            Fraction(row["result"], row["resultDen"]) for row in ring_requests
+        ]
+        local_weight = [
+            _fraction(count) / _fraction(ppe)
+            for count, ppe in zip(
+                local.iloc[0, 1:], parameters["ppes"]["ppe"], strict=True
+            )
+        ]
+        q = [weight / sum(local_weight) for weight in local_weight]
+        exact = [
+            weight * (1 + sum(regional_exact)) - correction
+            for weight, correction in zip(q, regional_exact, strict=True)
+        ]
+        assert sum(exact) == 1 and any(value < 0 for value in exact)
+        actual_correction = [_fraction(value) for value in corrections[i]]
+        delta = [
+            actual - expected
+            for actual, expected in zip(actual_correction, regional_exact, strict=True)
+        ]
+        l1 = sum(abs(value) for value in delta)
+        shifted = [
+            weight * (1 + sum(actual_correction)) - correction
+            for weight, correction in zip(q, actual_correction, strict=True)
+        ]
+        assert sum(abs(b - a) for a, b in zip(exact, shifted, strict=True)) <= 2 * l1
+        for j, taxon in enumerate(local_k.columns):
+            perturbation_bound = q[j] * l1 + abs(delta[j])
+            assert shifted[j] - exact[j] == q[j] * sum(delta) - delta[j]
+            assert abs(shifted[j] - exact[j]) <= perturbation_bound
+            observed = _fraction(outputs[i][j])
+            evaluation_error = abs(observed - shifted[j])
+            assert evaluation_error + perturbation_bound < Fraction(1, 10**12)
+            if exact[j] != 0:
+                assert evaluation_error + perturbation_bound < abs(exact[j])
+                assert (observed > 0) == (exact[j] > 0)
+            assert abs(observed - Fraction(traced[i + 8, taxon])) < Fraction(3, 10**10)
         with pytest.raises(ValueError, match="correction residual"):
             _requests(
                 regional_draws[0], ring_local, ring_regional, np.roll(corrections[i], 1)
@@ -167,6 +254,22 @@ def test_retained_love_regional_corrections(monkeypatch: pytest.MonkeyPatch) -> 
 
         for request in requests:
             assert invoke(request) == (0, b"accepted\n")
+        for request in factor_requests:
+            assert invoke(request) == (0, b"accepted\n")
+        for damage in ("axis", "missing", "local", "regional"):
+            changed_factor = deepcopy(factor_requests[0])
+            panel = changed_factor["source_panel"]
+            if damage == "axis":
+                panel["axis"] = panel["axis"][1:] + panel["axis"][:1]
+            elif damage == "missing":
+                panel["factors"].pop()
+            elif damage == "local":
+                value = next(row for row in panel["factors"] if row["cover"] > 0)
+                value["localKernel"] = 0
+            else:
+                value = next(row for row in panel["factors"] if row["cover"] > 0)
+                value["regionalKernel"] += 1
+            assert invoke(changed_factor) == (1, b"rejected\n")
         first = requests[0]
         for changed in (
             {**first, "denominator": 0},
