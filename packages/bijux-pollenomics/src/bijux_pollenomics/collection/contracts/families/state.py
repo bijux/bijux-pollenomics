@@ -95,6 +95,13 @@ def build_source_family_state_matrix_payload(
     state_rows = build_source_family_state_rows(
         output_root, counts=counts, version=version
     )
+    return source_family_state_matrix_payload(output_root, state_rows)
+
+
+def source_family_state_matrix_payload(
+    output_root: Path, state_rows: tuple[SourceFamilyStateRow, ...]
+) -> dict[str, object]:
+    """Serialize one prepared source-family population and its capability audit."""
     rows = [asdict(row) for row in state_rows]
     for row in rows:
         if row["source_context_profile"] is None:

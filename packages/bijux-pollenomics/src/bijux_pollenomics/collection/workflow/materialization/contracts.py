@@ -11,10 +11,8 @@ from ....core.files import write_json
 from ...catalog.spatiotemporal import (
     build_source_spatiotemporal_posture_payload,
 )
-from ...contracts.families import (
-    build_source_family_contract_payload,
-    build_source_family_state_matrix_payload,
-)
+from ...contracts.families import build_source_family_contract_payload
+from ...contracts.families.state import source_family_state_matrix_payload
 from ...contracts.models import DataCollectionSummary
 from ...contracts.repository import (
     build_evidence_artifact_contract_payload,
@@ -65,14 +63,8 @@ def write_source_family_state_matrix(summary: DataCollectionSummary) -> None:
     """Write the source-family state matrix from one collection summary."""
     write_json(
         Path(summary.contract_artifacts["source_family_evidence_stage_matrix"]),
-        build_source_family_state_matrix_payload(
-            summary.output_root,
-            version=summary.version,
-            counts={
-                key: value
-                for row in summary.source_family_state_rows
-                for key, value in row.coverage_metrics.items()
-            },
+        source_family_state_matrix_payload(
+            summary.output_root, summary.source_family_state_rows
         ),
     )
 
