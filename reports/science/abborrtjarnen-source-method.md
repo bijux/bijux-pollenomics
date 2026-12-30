@@ -299,6 +299,16 @@ replays remain unavailable; a digest cannot recover its bytes. The other
 request evidence must also be present with its recorded identity. Counting
 requires the recorded SciPy version (1.18.1 for the retained observations).
 
+The counting replay also checks the historical dependency lock. If the
+checkout lock has changed, stage the paths listed in the
+[counting request](pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/request.json)
+under a separate input root. Use `git show 8f941dcae03f48b8dd6feff5fb57905d2c1b7660:uv.lock`
+for that root's `uv.lock`, and pass the root to `replay.py --input-root`.
+The request validator checks every staged digest. Run the byte-exact replay
+with the build declared in the [source product](pollen-reconstruction/abborrtjarnen-counting-sensitivity/source-product/manifest.json).
+A newer build can reproduce the count matrix while producing different draw
+identities because the declaration includes the engine version.
+
 The [replay](pollen-reconstruction/abborrtjarnen-counting-sensitivity/replay.py)
 checks the source-bound product, observation-draw reader, fixed-total law,
 seeded replay and exact enumeration against the retained
