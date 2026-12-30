@@ -74,6 +74,11 @@ def load_tracked_animal_mappable_localities(
                     ]
                 }
             localities.append(_parse_locality_summary(row))
+    missing = set(visible_sites).difference(seen)
+    if missing:
+        raise ValueError(
+            f"Visible atlas locality owners missing from source: {sorted(missing)!r}"
+        )
     localities.sort(
         key=lambda locality: (
             locality.species_latin_name,

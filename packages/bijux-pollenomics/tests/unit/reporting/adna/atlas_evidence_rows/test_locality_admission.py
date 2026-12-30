@@ -80,6 +80,17 @@ def test_duplicate_visible_owner_is_refused(monkeypatch: pytest.MonkeyPatch) -> 
         localities.load_tracked_animal_mappable_localities(Path("/source"))
 
 
+def test_missing_visible_owner_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    visible = SimpleNamespace(species_latin_name="Canis lupus", site_record_id="same")
+    monkeypatch.setattr(
+        localities, "build_tracked_animal_atlas_evidence_rows", lambda _: [visible]
+    )
+    monkeypatch.setattr(localities, "build_species_support_matrix", list)
+    monkeypatch.setattr(localities, "adna_species_dir", lambda _: Path("/source"))
+    with pytest.raises(ValueError, match="owners missing from source"):
+        localities.load_tracked_animal_mappable_localities(Path("/source"))
+
+
 @pytest.mark.parametrize("conflicting", [False, True])
 def test_duplicate_or_conflicting_source_owner_is_refused(
     monkeypatch: pytest.MonkeyPatch, conflicting: bool
