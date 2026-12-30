@@ -60,6 +60,7 @@ def claim_overlap(
         lambda: {kind: [] for kind in _TABLES}
     )
     missing = Counter()
+    excluded = []
     for row in reviews:
         kind = row["claim_type"]
         if kind not in _TABLES:
@@ -78,28 +79,35 @@ def claim_overlap(
         if row["chronology_eligibility"] != "eligible":
             continue
         value = claim["source_age_value"]
+        site = claim["site_uuid"]
+        if not site or row["chronology_claim_id"].split(":")[1] != site:
+            raise ValueError("Claim site identity differs")
+        member = {
+            "claim_id": row["chronology_claim_id"],
+            "source_record_id": row["source_record_id"],
+            "analysis_entity_id": claim.get("analysis_entity_id"),
+            "physical_sample_id": claim.get("physical_sample_id"),
+            "source_age_value": value,
+        }
         start, end = value.get("time_start_bp"), value.get("time_end_bp")
         if start is None or end is None:
             if row["captured_bp_endpoints"]:
                 raise ValueError("Review claims endpoints absent from source")
             missing[kind] += 1
+            excluded.append(
+                {
+                    "site_uuid": site,
+                    "claim_type": kind,
+                    "reason": "missing_endpoint",
+                    **member,
+                }
+            )
             continue
         if type(start) is not int or type(end) is not int or start > end:
             raise ValueError("Invalid source-owned endpoints")
         if row["captured_bp_endpoints"] != f"{start};{end}":
             raise ValueError("Reviewed and source-owned endpoints differ")
-        key = (claim["site_uuid"], start, end)
-        if not key[0] or row["chronology_claim_id"].split(":")[1] != key[0]:
-            raise ValueError("Claim site identity differs")
-        grouped[key][kind].append(
-            {
-                "claim_id": row["chronology_claim_id"],
-                "source_record_id": row["source_record_id"],
-                "analysis_entity_id": claim.get("analysis_entity_id"),
-                "physical_sample_id": claim.get("physical_sample_id"),
-                "source_age_value": value,
-            }
-        )
+        grouped[(site, start, end)][kind].append(member)
     result = []
     for (site, start, end), sides in sorted(grouped.items()):
         dendro, dating = sides["dendrochronology"], sides["dating_range"]
@@ -115,6 +123,9 @@ def claim_overlap(
         )
     return {
         "groups": result,
+        "excluded_missing_endpoints": sorted(
+            excluded, key=lambda item: item["claim_id"]
+        ),
         "missing_endpoints": dict(sorted(missing.items())),
         "dendro_rows": sum(len(x["dendrochronology"]) for x in result),
         "dating_range_rows": sum(len(x["dating_range"]) for x in result),
@@ -157,6 +168,12 @@ def withdrawal_overlap(
             counts[kind] = len(kept)
             remaining[kind] += len(kept)
         matchable += min(counts.values())
+    for row in account["excluded_missing_endpoints"]:
+        kind = row["claim_type"]
+        if source_table == _TABLES[kind] or claim_id == row["claim_id"]:
+            removed += 1
+        else:
+            remaining[kind] += 1
     if not removed or (claim_id is not None and removed != 1):
         raise ValueError("Withdrawal must identify an existing source owner")
     return {
@@ -168,7 +185,9 @@ def withdrawal_overlap(
 
 
 def laboratory_groups(
-    rows: list[dict[str, Any]], entities: list[dict[str, Any]]
+    rows: list[dict[str, Any]],
+    entities: list[dict[str, Any]],
+    physical_samples: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Retain each geochronology row and its recorded physical-sample owner."""
     by_entity = {row["analysis_entity_id"]: row for row in entities}
@@ -176,11 +195,16 @@ def laboratory_groups(
         {row["geochron_id"] for row in rows}
     ) != len(rows):
         raise ValueError("Duplicate native row identity")
+    sample_ids = {row["physical_sample_id"] for row in physical_samples}
+    if len(sample_ids) != len(physical_samples):
+        raise ValueError("Duplicate native physical sample identity")
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         lab = row.get("lab_number")
         lab = lab.strip() if isinstance(lab, str) else ""
         entity = by_entity.get(row.get("analysis_entity_id"))
+        if entity is None or entity.get("physical_sample_id") not in sample_ids:
+            raise ValueError("Geochronology physical sample owner is absent")
         groups[lab].append(
             {
                 "geochron_id": row["geochron_id"],
@@ -223,7 +247,14 @@ def validate_native_owners(
     samples = index(tables["tbl_physical_samples"], "physical_sample_id")
     sample_groups = index(tables["tbl_sample_groups"], "sample_group_id")
     sites = index(tables["tbl_sites"], "site_id")
-    for group in account["groups"]:
+    excluded_groups = [
+        {
+            "site_uuid": row["site_uuid"],
+            **{kind: [row] if row["claim_type"] == kind else [] for kind in _TABLES},
+        }
+        for row in account["excluded_missing_endpoints"]
+    ]
+    for group in [*account["groups"], *excluded_groups]:
         for kind in _TABLES:
             for claim in group[kind]:
                 native_id = int(claim["source_record_id"])
@@ -310,7 +341,9 @@ def retained_account(root: Path) -> dict[str, Any]:
         )
     }
     validate_native_owners(account, entities, tables)
-    account["laboratory_groups"] = laboratory_groups(geo, entities)
+    account["laboratory_groups"] = laboratory_groups(
+        geo, entities, tables["tbl_physical_samples"]
+    )
     account["source_table_withdrawals"] = {
         table: withdrawal_overlap(account, source_table=table)
         for table in _TABLES.values()

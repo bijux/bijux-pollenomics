@@ -70,6 +70,20 @@ class ChronologyOverlapTests(unittest.TestCase):
         self.assertEqual(account["dendro_with_candidate"], 2)
         self.assertEqual(account["dendro_with_multiple_candidates"], 2)
         self.assertEqual(account["missing_endpoints"], {"dendrochronology": 1})
+        missing = account["excluded_missing_endpoints"]
+        self.assertEqual(len(missing), 1)
+        self.assertEqual(missing[0]["claim_id"], "sead:a:dendrochronology:6")
+        self.assertEqual(missing[0]["physical_sample_id"], 106)
+        self.assertEqual(missing[0]["reason"], "missing_endpoint")
+        self.assertEqual(
+            withdrawal_overlap(account, claim_id="sead:a:dendrochronology:6"),
+            {
+                "removed_claims": 1,
+                "dendrochronology": 2,
+                "dating_range": 3,
+                "maximum_possible_pairings": 2,
+            },
+        )
         group = account["groups"][0]
         self.assertEqual(
             [row["physical_sample_id"] for row in group["dendrochronology"]], [101, 102]
@@ -85,6 +99,12 @@ class ChronologyOverlapTests(unittest.TestCase):
                 "maximum_possible_pairings"
             ],
             0,
+        )
+        self.assertEqual(
+            withdrawal_overlap(account, source_table="tbl_dendro_dates")[
+                "removed_claims"
+            ],
+            3,
         )
         with self.assertRaises(ValueError):
             withdrawal_overlap(account, claim_id="missing")
@@ -128,13 +148,16 @@ class ChronologyOverlapTests(unittest.TestCase):
             {"analysis_entity_id": i, "physical_sample_id": i + 100}
             for i in range(1, 5)
         ]
+        samples = [{"physical_sample_id": i + 100} for i in range(1, 5)]
         groups = {
             group["lab_number"]: group["rows"]
-            for group in laboratory_groups(rows, entities)
+            for group in laboratory_groups(rows, entities, samples)
         }
         self.assertEqual([row["physical_sample_id"] for row in groups["A"]], [101, 102])
         self.assertEqual([row["age"] for row in groups["A"]], [100, 110])
         self.assertEqual(groups["B"][0]["age"], groups[None][0]["age"])
+        with self.assertRaisesRegex(ValueError, "physical sample owner is absent"):
+            laboratory_groups(rows, entities, samples[:-1])
 
     def test_native_owner_mutation_is_refused(self):
         review, claim = example("dendrochronology", 1, "a", 10, 10)
@@ -174,6 +197,15 @@ class ChronologyOverlapTests(unittest.TestCase):
         tables["tbl_sites"][0]["site_uuid"] = "other"
         with self.assertRaises(ValueError):
             validate_native_owners(account, entities, tables)
+        tables["tbl_sites"][0]["site_uuid"] = "a"
+        missing_review, missing_claim = example("dendrochronology", 1, "a", None, 10)
+        missing_claim["source_age_value"].update(claim["source_age_value"])
+        missing_claim["source_age_value"]["time_start_bp"] = None
+        missing_account = claim_overlap([missing_review], [missing_claim])
+        validate_native_owners(missing_account, entities, tables)
+        entities[0]["physical_sample_id"] = 999
+        with self.assertRaises(ValueError):
+            validate_native_owners(missing_account, entities, tables)
 
     @unittest.skipUnless(
         os.environ.get("BIJUX_SEAD_OVERLAP_SOURCE"), "Retained source not selected"

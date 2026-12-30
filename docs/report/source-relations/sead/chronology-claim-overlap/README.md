@@ -12,7 +12,9 @@ site and date can match while the recorded physical-sample identities differ.
 The account retains each source row, analysis entity and physical sample, as
 well as native age values. It does not collapse equal dates or assert that the
 candidate rows are copies, independent assays or evidence of a dated event.
-Propagation remains refused by the underlying review.
+Eligible claims with a missing endpoint remain separately inspectable and can
+be withdrawn, but cannot contribute a match. Propagation remains refused by
+the underlying review.
 
 Withdrawing either complete source table leaves no cross-table pairings; this
 does not say that the remaining table has no chronological support. The same
@@ -21,6 +23,8 @@ The retained geochronology source also contains 43 rows labelled `AAR-1511`
 and six labelled `St-5703`. Their analysis entities resolve to 43 and six
 distinct recorded physical-sample IDs, respectively. A repeated laboratory
 number alone establishes neither independent assays nor a copied measurement.
+Each laboratory row's entity and physical sample are checked against the
+captured tables before its recorded owner is included.
 
 To reproduce the machine-readable account with all identified candidate groups
 and laboratory rows, provide a checkout containing the retained SEAD source
