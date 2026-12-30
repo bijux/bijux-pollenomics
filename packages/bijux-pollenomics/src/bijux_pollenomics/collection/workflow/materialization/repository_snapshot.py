@@ -89,10 +89,7 @@ def build_repository_collection_summary(
         source_output_roots=source_output_roots,
     )
     source_hashes = {
-        source: {
-            "snapshot_sha256": hashes.snapshot_sha256,
-            "normalized_sha256": hashes.normalized_sha256,
-        }
+        source: hashes.as_receipt()
         for source, hashes in build_source_hashes(
             source_output_roots=source_output_roots,
             selected_sources=selected_sources,

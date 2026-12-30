@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from ..contracts.models import SourceAcquisitionMetadata, SourceTraceabilityRecord
+from ..contracts.models import (
+    LEGACY_SOURCE_INVENTORY_ENCODING,
+    SourceAcquisitionMetadata,
+    SourceTraceabilityRecord,
+)
 from .identity import resolve_source_identity
 
 __all__ = ["build_source_traceability_records"]
@@ -24,6 +28,9 @@ def build_source_traceability_records(
             source_version=metadata.version,
             snapshot_sha256=hashes["snapshot_sha256"],
             normalized_sha256=hashes["normalized_sha256"],
+            inventory_encoding=hashes.get(
+                "inventory_encoding", LEGACY_SOURCE_INVENTORY_ENCODING
+            ),
             dispute_token=_build_dispute_token(
                 source=source,
                 version=metadata.version,

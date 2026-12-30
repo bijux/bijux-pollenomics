@@ -69,7 +69,9 @@ def build_source_metadata(
     for source in selected_sources:
         metadata[source] = SourceAcquisitionMetadata(
             source=source,
-            version=_SOURCE_VERSIONS.get(source, version),
+            version=version
+            if source == "aadr"
+            else _SOURCE_VERSIONS.get(source, _UNAVAILABLE),
             license=_SOURCE_LICENSES.get(source, "source-specific terms"),
             retrieved_on=retrieved_on,
             acquisition_method="collector_pipeline",
@@ -84,13 +86,16 @@ def build_repository_source_metadata(
     source_output_roots: dict[str, str],
 ) -> dict[str, SourceAcquisitionMetadata]:
     """Recover acquisition metadata from immutable repository source receipts."""
+    # The version argument selects the workflow's AADR view; recorded releases
+    # describe the whole source root independently of that selection.
+    del version
     metadata: dict[str, SourceAcquisitionMetadata] = {}
     for source in selected_sources:
         source_root = Path(source_output_roots[source])
         retrieved_on, acquisition_method = _repository_acquisition(source, source_root)
         metadata[source] = SourceAcquisitionMetadata(
             source=source,
-            version=_SOURCE_VERSIONS.get(source, version),
+            version=_repository_release(source, source_root),
             license=_SOURCE_LICENSES.get(source, "source-specific terms"),
             retrieved_on=retrieved_on,
             acquisition_method=acquisition_method,
@@ -98,17 +103,45 @@ def build_repository_source_metadata(
     return metadata
 
 
-def _repository_acquisition(source: str, source_root: Path) -> tuple[str, str]:
-    if source == "sead":
-        return _sead_acquisition(source_root)
+def _repository_release(source: str, source_root: Path) -> str:
+    if source == "boundaries":
+        receipt = _source_receipt(source, source_root)
+        release = receipt.get("version") if receipt else None
+        return release if isinstance(release, str) and release.strip() else _UNAVAILABLE
+    if source != "aadr":
+        return _UNAVAILABLE
+    releases = set()
+    for path in sorted(source_root.glob("*/release_manifest.json")):
+        manifest = _read_json_object(path)
+        if manifest is None or (
+            manifest.get("source"),
+            manifest.get("requested_version"),
+        ) != ("AADR", path.parent.name):
+            return _UNAVAILABLE
+        releases.add(path.parent.name)
+    if len(releases) > 1:
+        return "mixed"
+    return next(iter(releases), _UNAVAILABLE)
+
+
+def _source_receipt(source: str, source_root: Path) -> dict[str, object] | None:
     receipt_spec = _DATED_SOURCE_RECEIPTS.get(source)
     if receipt_spec is None:
-        return _UNAVAILABLE, _UNAVAILABLE
+        return None
     relative_path, expected_values = receipt_spec
     payload = _read_json_object(source_root / relative_path)
     if payload is None or any(
         payload.get(field) != expected for field, expected in expected_values.items()
     ):
+        return None
+    return payload
+
+
+def _repository_acquisition(source: str, source_root: Path) -> tuple[str, str]:
+    if source == "sead":
+        return _sead_acquisition(source_root)
+    payload = _source_receipt(source, source_root)
+    if payload is None:
         return _UNAVAILABLE, _UNAVAILABLE
     retrieved_on = _date_value(payload.get("generated_on"))
     if retrieved_on is None:

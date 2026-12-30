@@ -4,7 +4,13 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from bijux_pollenomics.collection.catalog.hashes import build_source_hashes
+import pytest
+
+from bijux_pollenomics.collection.catalog import hashes as hashes_module
+from bijux_pollenomics.collection.catalog.hashes import (
+    SourceHashes,
+    build_source_hashes,
+)
 
 
 class SourceHashesUnitTests(unittest.TestCase):
@@ -91,3 +97,63 @@ class SourceHashesUnitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_inventory_encoding_preserves_binary_and_path_boundaries(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+    import json
+
+    root = tmp_path / "landclim"
+    normalized = root / "normalized"
+    normalized.mkdir(parents=True)
+    files = {"b.txt": b"", 'a"b.dat': b"\x00\xff\n"}
+    for name, body in files.items():
+        (normalized / name).write_bytes(body)
+
+    def capture() -> SourceHashes:
+        return build_source_hashes(
+            source_output_roots={"landclim": str(root)},
+            selected_sources=("landclim",),
+        )["landclim"]
+
+    original = capture()
+    receipt = original.as_receipt()
+    expected = [
+        [name, len(files[name]), hashlib.sha256(files[name]).hexdigest()]
+        for name in sorted(files)
+    ]
+    payload = json.dumps(
+        [receipt["inventory_encoding"], expected], separators=(",", ":")
+    )
+    assert receipt["inventory_encoding"] == "source-inventory-json.v2"
+    assert original.normalized_sha256 == hashlib.sha256(payload.encode()).hexdigest()
+    for name in files:
+        (normalized / name).unlink()
+    for name in reversed(files):
+        (normalized / name).write_bytes(files[name])
+    assert capture() == original
+    (normalized / "b.txt").rename(normalized / "c.txt")
+    assert capture().normalized_sha256 != original.normalized_sha256
+
+
+def test_inventory_refuses_changes_after_a_member_is_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "sead"
+    root.mkdir()
+    path = root / "evidence.txt"
+    path.write_text("original")
+    real_digest = hashes_module._file_digest
+
+    def change_after_read(member: Path, signature: tuple[int, ...]) -> str:
+        digest = real_digest(member, signature)
+        member.write_text("changed")
+        return digest
+
+    monkeypatch.setattr(hashes_module, "_file_digest", change_after_read)
+    with pytest.raises(ValueError, match="inventory changed during capture"):
+        build_source_hashes(
+            source_output_roots={"sead": str(root)}, selected_sources=("sead",)
+        )

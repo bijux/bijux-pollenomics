@@ -10,6 +10,9 @@ from .cardinality import require_nonnegative_count
 from .families import SourceFamilyStateRow
 from .occurrence_chronology import ContextOccurrenceSupport
 
+SOURCE_INVENTORY_ENCODING = "source-inventory-json.v2"
+LEGACY_SOURCE_INVENTORY_ENCODING = "source-inventory-nul.v1"
+
 
 @dataclass(frozen=True)
 class SourceAcquisitionMetadata:
@@ -37,6 +40,7 @@ class SourceProvenanceRecord:
     normalized_root: str
     snapshot_sha256: str
     normalized_sha256: str
+    inventory_encoding: str = LEGACY_SOURCE_INVENTORY_ENCODING
 
 
 @dataclass(frozen=True)
@@ -65,6 +69,7 @@ class SourceTraceabilityRecord:
     snapshot_sha256: str
     normalized_sha256: str
     dispute_token: str
+    inventory_encoding: str = LEGACY_SOURCE_INVENTORY_ENCODING
 
 
 @dataclass(frozen=True)

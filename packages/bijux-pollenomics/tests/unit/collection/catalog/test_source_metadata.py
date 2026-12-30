@@ -315,3 +315,20 @@ class SourceMetadataUnitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_repository_versions_follow_owned_receipts(tmp_path: Path) -> None:
+    aadr = tmp_path / "aadr"
+    first = aadr / "v66" / "release_manifest.json"
+    _write_json(first, {"source": "AADR", "requested_version": "v66"})
+    assert _repository_metadata("aadr", aadr).version == "v66"
+    second = aadr / "v62" / "release_manifest.json"
+    _write_json(second, {"source": "AADR", "requested_version": "v62"})
+    assert _repository_metadata("aadr", aadr).version == "mixed"
+    _write_json(second, {"source": "Other source", "requested_version": "v62"})
+    assert _repository_metadata("aadr", aadr).version == "unavailable"
+    assert _repository_metadata("landclim", tmp_path).version == "unavailable"
+    assert (
+        build_source_metadata(selected_sources=("svar",), version="v66")["svar"].version
+        == "unavailable"
+    )
