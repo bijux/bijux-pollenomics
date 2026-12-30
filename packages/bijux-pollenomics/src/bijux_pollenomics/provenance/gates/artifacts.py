@@ -8,6 +8,7 @@ from pathlib import Path
 import stat
 import tempfile
 
+from ...core.filesystem.anchors import DirectoryAnchor, identity
 from ..release_evidence import ReleaseEvidenceError
 from .validation import _relative_parts
 
@@ -55,6 +56,47 @@ def _artifact_member(
     if path.exists() or path.is_symlink():
         raise ReleaseEvidenceError(f"{field} must not reuse existing evidence")
     return path
+
+
+def remove_previous_junit(
+    root: Path, *, artifacts_directory: str, junit_path: str
+) -> None:
+    """Remove a previous regular JUnit output through its held parent directory."""
+    root = root.resolve(strict=True)
+    directory_parts = _relative_parts(artifacts_directory)
+    if not directory_parts or directory_parts[0] != "artifacts":
+        raise ReleaseEvidenceError("gate artifacts directory must be under artifacts/")
+    directory = root.joinpath(*directory_parts)
+    junit = root.joinpath(*_relative_parts(junit_path))
+    if directory not in junit.parents:
+        raise ReleaseEvidenceError(
+            "JUnit path must be inside the gate artifacts directory"
+        )
+    try:
+        anchor = DirectoryAnchor(junit.parent)
+    except ValueError as error:
+        if isinstance(error.__cause__, FileNotFoundError):
+            return
+        raise ReleaseEvidenceError("unsafe JUnit parent directory") from error
+    try:
+        with anchor:
+            try:
+                before = os.stat(junit.name, dir_fd=anchor.fd, follow_symlinks=False)
+            except FileNotFoundError:
+                return
+            if not stat.S_ISREG(before.st_mode):
+                raise ReleaseEvidenceError("existing JUnit path is not a regular file")
+            anchor.check()
+            current = os.stat(junit.name, dir_fd=anchor.fd, follow_symlinks=False)
+            if identity(current) != identity(before):
+                raise ReleaseEvidenceError("existing JUnit identity changed")
+            # Use the held descriptor even if the path is redirected after the check.
+            os.unlink(junit.name, dir_fd=anchor.fd)
+            anchor.check()
+    except ReleaseEvidenceError:
+        raise
+    except ValueError as error:
+        raise ReleaseEvidenceError("JUnit parent directory changed") from error
 
 
 def _temporary_path(directory: Path, name: str) -> Path:

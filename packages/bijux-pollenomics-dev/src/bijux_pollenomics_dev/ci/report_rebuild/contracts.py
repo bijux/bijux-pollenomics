@@ -18,13 +18,26 @@ class ReportRebuildError(RuntimeError):
     """Raised when partitioned report evidence is incomplete or inconsistent."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class RebuildBinding:
     """Content identity shared by every job in one rebuild DAG."""
 
     policy_sha256: str
-    repository: JsonObject
+    _repository_json: str
     inputs_sha256: str
+
+    def __init__(
+        self, policy_sha256: str, repository: JsonObject, inputs_sha256: str
+    ) -> None:
+        """Capture a detached repository identity at admission."""
+        object.__setattr__(self, "policy_sha256", policy_sha256)
+        object.__setattr__(self, "_repository_json", _canonical_json(repository))
+        object.__setattr__(self, "inputs_sha256", inputs_sha256)
+
+    @property
+    def repository(self) -> JsonObject:
+        """Return an independent copy of the bound repository identity."""
+        return cast(JsonObject, json.loads(self._repository_json))
 
     def as_json(self) -> JsonObject:
         """Return the stable serialized binding."""
@@ -42,9 +55,11 @@ def sha256_bytes(payload: bytes) -> str:
 
 def canonical_json_sha256(value: object) -> str:
     """Digest one JSON value using a stable encoding."""
-    return sha256_bytes(
-        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
-    )
+    return sha256_bytes(_canonical_json(value).encode("utf-8"))
+
+
+def _canonical_json(value: object) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 def require_mapping(value: object, label: str) -> JsonObject:

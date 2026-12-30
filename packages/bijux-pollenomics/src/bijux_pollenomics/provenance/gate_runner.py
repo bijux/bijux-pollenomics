@@ -5,11 +5,11 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 import json
-from pathlib import Path, PurePosixPath
-import stat
+from pathlib import Path
 import sys
 
 from .gates import run_recorded_gate
+from .gates.artifacts import remove_previous_junit
 from .release_evidence import ReleaseEvidenceError
 
 __all__ = ["main"]
@@ -24,7 +24,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             command = command[1:]
         environment = _environment(args.environment)
         root = Path(args.repository_root)
-        _remove_previous_junit(
+        remove_previous_junit(
             root,
             artifacts_directory=args.artifacts_directory,
             junit_path=args.junit_path,
@@ -61,45 +61,6 @@ def _environment(values: Sequence[str]) -> dict[str, str]:
             )
         result[key] = value
     return result
-
-
-def _remove_previous_junit(
-    repository_root: Path, *, artifacts_directory: str, junit_path: str
-) -> None:
-    root = repository_root.resolve(strict=True)
-    directory_parts = _relative_parts(artifacts_directory)
-    junit_parts = _relative_parts(junit_path)
-    if not directory_parts or directory_parts[0] != "artifacts":
-        raise ReleaseEvidenceError("gate artifacts directory must be under artifacts/")
-    directory = root.joinpath(*directory_parts)
-    junit = root.joinpath(*junit_parts)
-    try:
-        junit.relative_to(directory)
-    except ValueError as error:
-        raise ReleaseEvidenceError(
-            "JUnit path must be inside the gate artifacts directory"
-        ) from error
-    if not junit.exists() and not junit.is_symlink():
-        return
-    mode = junit.lstat().st_mode
-    if stat.S_ISLNK(mode) or not stat.S_ISREG(mode):
-        raise ReleaseEvidenceError("existing JUnit path is not a regular file")
-    junit.unlink()
-
-
-def _relative_parts(relative_path: str) -> tuple[str, ...]:
-    if not relative_path or "\\" in relative_path:
-        raise ReleaseEvidenceError(
-            f"invalid repository-relative path: {relative_path!r}"
-        )
-    pure = PurePosixPath(relative_path)
-    if pure.is_absolute() or pure.as_posix() != relative_path:
-        raise ReleaseEvidenceError(
-            f"invalid repository-relative path: {relative_path!r}"
-        )
-    if any(part in {"", ".", ".."} for part in pure.parts):
-        raise ReleaseEvidenceError(f"path escapes repository root: {relative_path!r}")
-    return pure.parts
 
 
 def _parser() -> argparse.ArgumentParser:

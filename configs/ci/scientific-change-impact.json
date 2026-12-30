@@ -180,7 +180,7 @@
       "id": "taxon-group-role-classification",
       "paths": [
         "packages/bijux-pollenomics/src/bijux_pollenomics/evidence/classification/**",
-        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/classification/events",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/classification/events/**",
         "data/**/*crosswalk*",
         "data/**/*classification*"
       ],
@@ -197,10 +197,8 @@
     {
       "id": "scientific-scenarios-and-configuration",
       "paths": [
-        "configs/science/**",
-        "configs/**/*scenario*",
-        "packages/bijux-pollenomics/src/bijux_pollenomics/**/*scenario*.py",
-        "data/**/*scenario*"
+        "configs/scientific-contracts/**",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/**/*scenario*.py"
       ],
       "gates": [
         "path-selection",

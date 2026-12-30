@@ -107,6 +107,35 @@ def test_two_builds_and_tracked_tree_must_match(tmp_path: Path) -> None:
     assert (root / "artifacts/evidence/diff.txt").is_file()
 
 
+def test_evidence_refuses_policy_replacement_outside_its_inventory(
+    tmp_path: Path,
+) -> None:
+    root, policy_path = _fixture_repo(tmp_path)
+    policy = load_policy(policy_path)
+    policy["input_paths"] = ["source.txt"]
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
+    original_bytes = policy_path.read_bytes()
+    payload: dict[str, object] = {"records": 3}
+    (root / "docs/report/report.json").write_text(json.dumps(payload) + "\n")
+    produce = _runner_with([payload, payload])
+
+    def replace_policy(command: Sequence[str], cwd: Path) -> CommandResult:
+        policy_path.write_bytes(original_bytes + b"\n")
+        return produce(command, cwd)
+
+    report = verify_reproducible_reports(
+        repo_root=root,
+        policy_path=policy_path,
+        evidence_root=root / "artifacts/evidence",
+        runner=replace_policy,
+    )
+    assert report["status"] == "FAIL"
+    assert report["policy_sha256"] == hashlib.sha256(original_bytes).hexdigest()
+    assert report["differences"] == [
+        {"comparison": "policy", "path": "policy.json", "kind": "changed_during_build"}
+    ]
+
+
 def test_replay_content_change_fails(tmp_path: Path) -> None:
     root, policy = _fixture_repo(tmp_path)
     payload: dict[str, object] = {"records": 3}

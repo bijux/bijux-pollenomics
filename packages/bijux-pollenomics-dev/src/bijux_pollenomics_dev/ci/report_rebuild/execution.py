@@ -295,7 +295,7 @@ def build_partition(
         raise ReportRebuildError(
             "runtime partition result does not match the materialized output inventory"
         )
-    binding_after, _ = current_binding(repo_root, policy_path, policy)
+    binding_after, _ = current_binding(repo_root, policy_path)
     require_exact_binding(binding_after, binding, f"{partition_id} post-build")
     manifest: JsonObject = {
         "schema_version": FRAGMENT_SCHEMA,
@@ -529,7 +529,7 @@ def assemble_partition_lane(
         raise ReportRebuildError(
             "assembly did not materialize any reducer-owned outputs"
         )
-    binding_after, _ = current_binding(repo_root, policy_path, policy)
+    binding_after, _ = current_binding(repo_root, policy_path)
     require_exact_binding(binding_after, binding, f"{lane} post-assembly")
     manifest: JsonObject = {
         "schema_version": (

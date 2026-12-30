@@ -122,3 +122,46 @@ def test_runner_refuses_duplicate_environment_and_unsafe_junit(
     assert duplicate_result == unsafe_result == 2
     assert "duplicate environment" in duplicate_error
     assert "JUnit path" in unsafe_error
+
+
+@pytest.mark.parametrize(
+    "directory",
+    [
+        "artifacts",
+        "artifacts/release-verification",
+        "artifacts/release-verification/gates",
+    ],
+)
+def test_runner_refuses_an_aliased_output_directory(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str], directory: str
+) -> None:
+    root = tmp_path / "checkout"
+    output = root / directory
+    output.parent.mkdir(parents=True)
+    alias_target = tmp_path / "another-output"
+    alias_target.mkdir()
+    marker = alias_target / "marker.txt"
+    marker.write_text("unrelated output\n", encoding="utf-8")
+    output.symlink_to(alias_target, target_is_directory=True)
+
+    assert main(_arguments(root, [sys.executable, "-c", "raise SystemExit(0)"])) == 2
+    assert "unsafe JUnit parent directory" in capfd.readouterr().err
+    assert list(alias_target.iterdir()) == [marker]
+    assert marker.read_text(encoding="utf-8") == "unrelated output\n"
+
+
+def test_runner_refuses_an_aliased_junit_leaf(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    junit = tmp_path / "artifacts/release-verification/gates/science.junit.xml"
+    junit.parent.mkdir(parents=True)
+    marker = tmp_path / "separate-output.txt"
+    marker.write_text("separate output\n", encoding="utf-8")
+    junit.symlink_to(marker)
+
+    assert (
+        main(_arguments(tmp_path, [sys.executable, "-c", "raise SystemExit(0)"])) == 2
+    )
+    assert "not a regular file" in capfd.readouterr().err
+    assert junit.is_symlink()
+    assert marker.read_text(encoding="utf-8") == "separate output\n"

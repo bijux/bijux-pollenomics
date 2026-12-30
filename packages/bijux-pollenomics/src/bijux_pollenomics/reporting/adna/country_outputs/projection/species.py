@@ -4,6 +4,8 @@ from bijux_pollenomics.adna.domain.models.vocabularies import (
     ADNA_APPROXIMATE_COORDINATE_CONFIDENCE,
 )
 
+from .projects import supporting_projects
+
 
 def build_species_rows(
     country: str,
@@ -21,13 +23,7 @@ def build_species_rows(
     species_rows: list[dict[str, object]] = []
     for (species_name, animal_scope), rows in sorted(grouped.items()):
         species_sample_rows = sample_grouped.get((species_name, animal_scope), [])
-        project_accessions = sorted(
-            {
-                str(row["project_accession"])
-                for row in rows
-                if str(row["project_accession"]).strip()
-            }
-        )
+        project_accessions = supporting_projects(rows, species_sample_rows)
         assignment_confidences = {
             str(row["country_assignment_confidence"]) for row in rows
         }
