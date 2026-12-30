@@ -17,8 +17,8 @@ from .....core.temporal_semantics import (
     build_temporal_semantics as build_temporal_semantics,
 )
 from .....core.text import clean_optional_text as clean_optional_text
-from ....intake.workbooks import list_xlsx_sheet_names as list_xlsx_sheet_names
-from ....intake.workbooks import read_xlsx_sheet_rows as read_xlsx_sheet_rows
+from ....intake.bounded_workbooks import list_xlsx_sheet_names as list_xlsx_sheet_names
+from ....intake.bounded_workbooks import read_xlsx_sheet_rows as read_xlsx_sheet_rows
 from ....spatial import classify_country as classify_country
 from ....spatial import point_in_bbox as point_in_bbox
 from ..catalog import LANDCLIM_DATASET_METADATA as LANDCLIM_DATASET_METADATA
@@ -164,7 +164,7 @@ def build_landclim_temporal_grid_geojson(
     }
     if nonspatial:
         result["nonspatial_records"] = nonspatial
-        from ....intake.workbooks import CapturedWorkbook
+        from ....intake.bounded_workbooks import CapturedWorkbook
         from .marquer_candidate import compare_gc17_candidate
 
         if isinstance(pft_capture, CapturedWorkbook):

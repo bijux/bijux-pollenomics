@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#2491](https://github.com/bijux/bijux-pollenomics/pull/2491) — Verify source evidence at reader boundaries
 
-- [#1539](https://github.com/bijux/bijux-pollenomics/issues/1539) Bound workbook XML and worksheet allocation. Refuse repeated source owners and invalid shared-string references while preserving sparse cells and displayed rich text. Sample-master archive diagnostics remain open.
+- [#1539](https://github.com/bijux/bijux-pollenomics/issues/1539) Bound workbook XML and worksheet allocation in maintained intake, preserving the historical score reader. Refuse repeated source owners and invalid shared-string references while preserving sparse cells and displayed rich text. Sample-master archive diagnostics remain open.
 - [#1540](https://github.com/bijux/bijux-pollenomics/issues/1540) Validate AADR annotation row widths, accept a leading UTF-8 BOM and qualify missing or rounded uncertainty.
 - [#1543](https://github.com/bijux/bijux-pollenomics/issues/1543) Group Neotoma nodes by admitted source identities and keep ecological associations unresolved when pollen correspondence is absent.
 - [#1544](https://github.com/bijux/bijux-pollenomics/issues/1544) Bind geographic cache reuse to typed coordinates, refuse conflicting country aliases and require geometry-specific coordinate nesting.

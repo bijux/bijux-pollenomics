@@ -9,8 +9,8 @@ from zipfile import ZipFile
 
 import pytest
 
-from bijux_pollenomics.collection.intake import workbooks
-from bijux_pollenomics.collection.intake.workbooks import (
+from bijux_pollenomics.collection.intake import bounded_workbooks as workbooks
+from bijux_pollenomics.collection.intake.bounded_workbooks import (
     CapturedWorkbook,
     read_xlsx_sheet_rows,
     read_xlsx_sheet_rows_bytes,

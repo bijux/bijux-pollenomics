@@ -6,7 +6,10 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 from pathlib import Path
 
-from ....intake.workbooks import read_xlsx_sheet_rows, read_xlsx_sheet_rows_bytes
+from ....intake.bounded_workbooks import (
+    read_xlsx_sheet_rows,
+    read_xlsx_sheet_rows_bytes,
+)
 from ..catalog import LANDCLIM_DATASET_METADATA
 from ..collection.receipt.predecessor import capture_receipt_views
 from ..collection.receipt.validation import validate_landclim_raw_receipt

@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
-from ...intake.workbooks import (
+from ...intake.bounded_workbooks import (
     CELL_REFERENCE_PATTERN,
     SPREADSHEET_NS,
     cell_value,

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -16,79 +15,7 @@ PACKAGE_NS = {"pkg": "http://schemas.openxmlformats.org/package/2006/relationshi
 RELATIONSHIP_ATTRIBUTE = (
     "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 )
-CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]{1,3})([1-9][0-9]{0,6})")
-_MAX_ROWS = 1_048_576
-_MAX_COLUMNS = 16_384
-_MAX_PROJECTED_CELLS = 2_000_000
-_MAX_XML_BYTES = 64 * 1024 * 1024
-_MAX_EXPANDED_BYTES = 256 * 1024 * 1024
-_MAX_MEMBERS = 4096
-
-
-def read_workbook_xml(workbook: ZipFile, member: str) -> ET.Element:
-    """Parse a single owned XML part under the workbook's expanded size limits."""
-    entries = workbook.infolist()
-    if len(entries) > _MAX_MEMBERS:
-        raise ValueError("Workbook exceeds the member limit")
-    if sum(entry.file_size for entry in entries) > _MAX_EXPANDED_BYTES:
-        raise ValueError("Workbook exceeds the expanded size limit")
-    for entry in entries:
-        if (
-            entry.filename.casefold().endswith((".xml", ".rels"))
-            and entry.file_size > _MAX_XML_BYTES
-        ):
-            raise ValueError(
-                f"Workbook XML member exceeds the size limit: {entry.filename}"
-            )
-    matches = [entry for entry in entries if entry.filename == member]
-    if len(matches) != 1:
-        raise ValueError(f"Missing or repeated workbook XML member: {member}")
-    (entry,) = matches
-    if entry.file_size > _MAX_XML_BYTES:
-        raise ValueError(f"Workbook XML member exceeds the size limit: {member}")
-    with workbook.open(entry) as stream:
-        content = stream.read(entry.file_size + 1)
-    if len(content) != entry.file_size:
-        raise ValueError(f"Workbook XML member size differs: {member}")
-    return ET.fromstring(
-        content, forbid_dtd=True, forbid_entities=True, forbid_external=True
-    )
-
-
-def shared_string_at(value: str, shared_strings: Sequence[str]) -> str:
-    """Resolve one unsigned source index in the declared shared-string table."""
-    if re.fullmatch(r"[0-9]{1,10}", value) is None:
-        raise ValueError("Invalid workbook shared-string index")
-    index = int(value)
-    if index >= len(shared_strings):
-        raise ValueError("Workbook shared-string index is out of range")
-    return shared_strings[index]
-
-
-def worksheet_display_text(element: ET.Element) -> str:
-    """Read displayed text and rich runs without adjoining phonetic guides."""
-    text: list[str] = []
-    for child in element:
-        if child.tag == f"{{{SPREADSHEET_NS['main']}}}t":
-            text.append(child.text or "")
-        elif child.tag == f"{{{SPREADSHEET_NS['main']}}}r":
-            text.extend(
-                node.text or "" for node in child.findall("main:t", SPREADSHEET_NS)
-            )
-    return "".join(text)
-
-
-def _worksheet_names(document: ET.Element) -> dict[str, str]:
-    """Keep display order while refusing workbook names with competing owners."""
-    names: dict[str, str] = {}
-    seen: set[str] = set()
-    for sheet in document.findall("main:sheets/main:sheet", SPREADSHEET_NS):
-        name = sheet.get("name", "")
-        if not name.strip() or name.casefold() in seen:
-            raise ValueError(f"Missing or repeated workbook sheet name: {name}")
-        seen.add(name.casefold())
-        names[name] = sheet.get(RELATIONSHIP_ATTRIBUTE, "")
-    return names
+CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]+)(\d+)")
 
 
 @dataclass(frozen=True)
@@ -107,7 +34,15 @@ def list_xlsx_sheet_names(path: Path | CapturedWorkbook) -> list[str]:
     """Return workbook sheet names in display order."""
     source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
     with ZipFile(source) as workbook:
-        return list(_worksheet_names(read_workbook_xml(workbook, "xl/workbook.xml")))
+        workbook_document = ET.fromstring(workbook.read("xl/workbook.xml"))
+        sheets = workbook_document.find("main:sheets", SPREADSHEET_NS)
+        if sheets is None:
+            return []
+        return [
+            sheet.attrib.get("name", "")
+            for sheet in sheets
+            if sheet.attrib.get("name", "")
+        ]
 
 
 def read_xlsx_sheet_rows(
@@ -137,29 +72,23 @@ def _read_sheet_rows(
     if target is None:
         raise KeyError(f"Worksheet not found in {source}: {sheet_name}")
 
-    worksheet = read_workbook_xml(workbook, target)
-    sheet_data = worksheet.findall("main:sheetData", SPREADSHEET_NS)
-    if (
-        worksheet.tag != f"{{{SPREADSHEET_NS['main']}}}worksheet"
-        or len(sheet_data) != 1
-    ):
-        raise ValueError(f"Selected workbook member is not a worksheet: {target}")
+    worksheet = ET.fromstring(workbook.read(target))
     rows: list[list[str]] = []
-    seen_rows: set[int] = set()
-    allocated = 0
-    for row in sheet_data[0].findall("main:row", SPREADSHEET_NS):
-        cells: dict[int, str] = {}
-        row_reference = row.get("r")
-        if row_reference is not None and (
-            re.fullmatch(r"[1-9][0-9]{0,6}", row_reference) is None
-            or int(row_reference) > _MAX_ROWS
+    seen_cells: set[tuple[int, int]] = set()
+    for row in worksheet.findall("main:sheetData/main:row", SPREADSHEET_NS):
+        row_values: list[str] = []
+        row_reference = row.get("r", "")
+        if row_reference and (
+            not row_reference.isascii()
+            or not row_reference.isdigit()
+            or int(row_reference) < 1
         ):
             raise ValueError(f"Invalid worksheet row address: {row_reference}")
-        row_number = int(row_reference) if row_reference is not None else None
+        row_number = int(row_reference) if row_reference else None
         for cell in row.findall("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
-            if match is None or int(match.group(2)) > _MAX_ROWS:
+            if match is None or int(match.group(2)) < 1:
                 raise ValueError(f"Invalid worksheet cell address: {reference}")
             cell_row = int(match.group(2))
             if row_number is None:
@@ -169,20 +98,13 @@ def _read_sheet_rows(
                     f"Worksheet cell address conflicts with row: {reference}"
                 )
             column_index = column_index_from_reference(reference)
-            if column_index in cells:
+            position = (cell_row, column_index)
+            if position in seen_cells:
                 raise ValueError(f"Repeated worksheet cell address: {reference}")
-            cells[column_index] = cell_value(cell, shared_strings)
-        if row_number is not None:
-            if row_number in seen_rows:
-                raise ValueError(f"Repeated physical worksheet row: {row_number}")
-            seen_rows.add(row_number)
-        width = max(cells, default=-1) + 1
-        allocated += width
-        if allocated > _MAX_PROJECTED_CELLS:
-            raise ValueError("Workbook worksheet exceeds the projected cell limit")
-        row_values = [""] * width
-        for column_index, value in cells.items():
-            row_values[column_index] = value
+            seen_cells.add(position)
+            while len(row_values) <= column_index:
+                row_values.append("")
+            row_values[column_index] = cell_value(cell, shared_strings)
         rows.append(trim_trailing_empty_values(row_values))
     return rows
 
@@ -191,81 +113,76 @@ def load_shared_strings(workbook: ZipFile) -> list[str]:
     """Load the workbook shared-string table."""
     if "xl/sharedStrings.xml" not in workbook.namelist():
         return []
-    document = read_workbook_xml(workbook, "xl/sharedStrings.xml")
-    return [
-        worksheet_display_text(item)
-        for item in document.findall("main:si", SPREADSHEET_NS)
-    ]
+    document = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
+    values: list[str] = []
+    for item in document.findall("main:si", SPREADSHEET_NS):
+        values.append(
+            "".join(
+                node.text or "" for node in item.findall(".//main:t", SPREADSHEET_NS)
+            )
+        )
+    return values
 
 
 def load_sheet_targets(workbook: ZipFile) -> dict[str, str]:
-    """Resolve unique workbook sheet and relationship identities."""
-    names = _worksheet_names(read_workbook_xml(workbook, "xl/workbook.xml"))
-    relationships = read_workbook_xml(workbook, "xl/_rels/workbook.xml.rels")
-    relationship_targets: dict[str, ET.Element] = {}
-    for relationship in relationships.findall("pkg:Relationship", PACKAGE_NS):
-        ident = relationship.get("Id", "")
-        if not ident or ident in relationship_targets:
-            raise ValueError(f"Missing or repeated workbook relationship ID: {ident}")
-        relationship_targets[ident] = relationship
+    """Resolve workbook sheet names to internal worksheet XML targets."""
+    workbook_document = ET.fromstring(workbook.read("xl/workbook.xml"))
+    relationships = ET.fromstring(workbook.read("xl/_rels/workbook.xml.rels"))
+    relationship_targets = {
+        relationship.attrib["Id"]: relationship.attrib["Target"]
+        for relationship in relationships.findall("pkg:Relationship", PACKAGE_NS)
+    }
+
     targets: dict[str, str] = {}
-    for name, relationship_id in names.items():
-        relationship = relationship_targets.get(relationship_id)
-        if relationship is None:
-            raise ValueError(f"Missing worksheet relationship: {name}")
-        target = relationship.get("Target", "")
-        if not target or "\\" in target or relationship.get("TargetMode") == "External":
-            raise ValueError(f"Invalid worksheet relationship target: {name}")
-        path = posixpath.normpath(
-            target.lstrip("/")
-            if target.startswith("/")
-            else posixpath.join("xl", target)
-        )
-        if not path.startswith("xl/") or not path.endswith(".xml"):
-            raise ValueError(f"Invalid worksheet XML target: {name}")
-        if path in targets.values():
-            raise ValueError(f"Multiple sheet names identify one worksheet: {name}")
-        targets[name] = path
+    sheets = workbook_document.find("main:sheets", SPREADSHEET_NS)
+    if sheets is None:
+        return targets
+
+    for sheet in sheets:
+        name = sheet.attrib.get("name", "")
+        relationship_id = sheet.attrib.get(RELATIONSHIP_ATTRIBUTE, "")
+        target = relationship_targets.get(relationship_id, "")
+        if name and target:
+            targets[name] = posixpath.normpath(
+                target.lstrip("/")
+                if target.startswith("/")
+                else posixpath.join("xl", target)
+            )
     return targets
 
 
 def column_index_from_reference(reference: str) -> int:
-    """Convert a bounded XLSX address such as H3 to a zero-based column."""
+    """Convert an XLSX cell reference such as `H3` to a zero-based column index."""
     match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
-    if match is None or int(match.group(2)) > _MAX_ROWS:
-        raise ValueError(f"Invalid worksheet cell address: {reference}")
+    if match is None:
+        return 0
+    letters = match.group(1)
     index = 0
-    for letter in match.group(1):
-        index = index * 26 + ord(letter) - ord("A") + 1
-    if index > _MAX_COLUMNS:
-        raise ValueError(f"Worksheet column exceeds the supported range: {reference}")
-    return index - 1
+    for letter in letters:
+        index = index * 26 + (ord(letter) - ord("A") + 1)
+    return max(index - 1, 0)
 
 
 def cell_value(cell: ET.Element, shared_strings: list[str]) -> str:
-    """Decode a literal value while preserving missing cells and inline runs."""
-    inline_nodes = cell.findall("main:is", SPREADSHEET_NS)
-    value_nodes = cell.findall("main:v", SPREADSHEET_NS)
-    if len(inline_nodes) > 1 or len(value_nodes) > 1:
-        raise ValueError("Repeated workbook cell value")
-    cell_type = cell.get("t", "")
-    if cell_type == "inlineStr":
-        if not value_nodes and len(inline_nodes) == 1:
-            return worksheet_display_text(inline_nodes[0])
-        raise ValueError("Conflicting inline workbook value")
-    if inline_nodes:
-        raise ValueError("Inline value on non-inline workbook cell")
-    value_node = value_nodes[0] if value_nodes else None
+    """Decode one worksheet cell into a string value."""
+    inline_text = "".join(
+        node.text or "" for node in cell.findall("main:is//main:t", SPREADSHEET_NS)
+    )
+    if inline_text:
+        return inline_text
+
+    value_node = cell.find("main:v", SPREADSHEET_NS)
     if value_node is None or value_node.text is None:
-        if cell_type == "s":
-            raise ValueError("Missing workbook shared-string index")
         return ""
+
     value = value_node.text
+    cell_type = cell.get("t", "")
     if cell_type == "s":
-        return shared_string_at(value, shared_strings)
+        try:
+            return shared_strings[int(value)]
+        except (IndexError, ValueError):
+            return ""
     if cell_type == "b":
-        if value not in ("0", "1"):
-            raise ValueError("Invalid workbook Boolean encoding")
         return "TRUE" if value == "1" else "FALSE"
     return cast(str, value)
 

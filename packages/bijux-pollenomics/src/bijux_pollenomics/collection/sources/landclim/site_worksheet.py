@@ -11,7 +11,7 @@ import re
 from ....core.bp_time import BP_WINDOW_PATTERN
 from ....core.filesystem import read_regular_file
 from ....core.text import clean_optional_text
-from ...intake.workbooks import CapturedWorkbook, list_xlsx_sheet_names
+from ...intake.bounded_workbooks import CapturedWorkbook, list_xlsx_sheet_names
 from .publication_rows import native_sheet
 
 

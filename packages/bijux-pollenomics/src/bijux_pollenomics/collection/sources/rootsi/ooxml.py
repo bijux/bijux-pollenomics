@@ -12,7 +12,7 @@ from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
-from ...intake.workbooks import (
+from ...intake.bounded_workbooks import (
     column_index_from_reference,
     shared_string_at,
     worksheet_display_text,
