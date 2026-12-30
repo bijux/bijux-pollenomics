@@ -32,6 +32,7 @@ def write_country_animal_samples_csv(
         "country_assignment_confidence",
         "country_assignment_reason",
         "coordinate_basis",
+        "coordinate_claim_owner",
         "coordinate_confidence",
         "latitude_text",
         "longitude_text",

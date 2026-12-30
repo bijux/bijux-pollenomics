@@ -23,6 +23,7 @@ gh-docs-build: ## Build and qualify the exact production documentation artifact
 	  SITE_URL="$(DOCS_PUBLICATION_SITE_URL)" "$(DOCS_PUBLICATION_PYTHON)" "configs/docs/publication/admission.py" build;'
 
 gh-docs-verify: ## Reconstruct accepted source and verify the publication artifact
+	@"$(DOCS_PUBLICATION_PYTHON)" configs/docs/publication/reader_boundary.py "$(DOCS_PUBLICATION_SITE_DIR)"
 	@SITE_URL="$(DOCS_PUBLICATION_SITE_URL)" "$(DOCS_PUBLICATION_PYTHON)" "configs/docs/publication/admission.py" verify
 
 .PHONY: docs-publication-controls

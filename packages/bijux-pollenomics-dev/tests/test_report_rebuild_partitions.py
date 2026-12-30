@@ -16,12 +16,14 @@ from bijux_pollenomics_dev.ci.rebuild_reports import (
     InventoryEntry,
     JsonObject,
     ReproducibleReportError,
+    inventory_inputs,
     inventory_reports,
     load_policy,
 )
 from bijux_pollenomics_dev.ci.report_rebuild import planning as rebuild_planning
 from bijux_pollenomics_dev.ci.report_rebuild import verification as rebuild_verification
 from bijux_pollenomics_dev.ci.report_rebuild.contracts import (
+    RebuildBinding,
     ReportRebuildError,
     parse_binding,
     sha256_bytes,
@@ -208,6 +210,63 @@ def _fragment(
         ),
         encoding="utf-8",
     )
+
+
+def test_binding_detaches_admitted_and_emitted_repository_identity() -> None:
+    repository = {"head": "original", "members": [{"path": "source.txt"}]}
+    binding = RebuildBinding("a" * 64, cast(JsonObject, repository), "b" * 64)
+    repository["head"] = "new"
+    cast(list[dict[str, str]], repository["members"])[0]["path"] = "new.txt"
+    emitted = cast(JsonObject, binding.as_json()["repository"])
+    emitted["head"] = "other"
+    cast(list[dict[str, str]], binding.repository["members"])[0]["path"] = "other.txt"
+    assert binding.repository == {
+        "head": "original",
+        "members": [{"path": "source.txt"}],
+    }
+
+
+def test_partition_plan_binds_the_policy_generation_it_used(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, policy_path, _ = _fixture(tmp_path)
+    original_policy = load_policy(policy_path)
+    original_policy["input_paths"] = ["source.txt"]
+    policy_path.write_text(json.dumps(original_policy), encoding="utf-8")
+    original_bytes = policy_path.read_bytes()
+    different_policy = dict(original_policy, input_paths=["different.txt"])
+    (root / "different.txt").write_text("another inventory", encoding="utf-8")
+
+    def replace_before_inventory(
+        repo_root: Path, policy: JsonObject
+    ) -> tuple[InventoryEntry, ...]:
+        policy_path.write_text(json.dumps(different_policy), encoding="utf-8")
+        return inventory_inputs(repo_root, policy)
+
+    output = root / "artifacts/plan.json"
+    with monkeypatch.context() as patched:
+        patched.setattr(rebuild_planning, "inventory_inputs", replace_before_inventory)
+        snapshot_plan = build_partition_plan(
+            repo_root=root, policy_path=policy_path, output_path=output
+        )
+
+    claimed = parse_binding(snapshot_plan["binding"], "fixture binding")
+    assert claimed.policy_sha256 == sha256_bytes(original_bytes)
+    with pytest.raises(ReportRebuildError, match="binding does not match"):
+        rebuild_planning.require_current_binding(
+            repo_root=root, policy_path=policy_path, plan=snapshot_plan
+        )
+    with pytest.raises(ReportRebuildError, match="binding does not match"):
+        rebuild_planning.require_owner_plan_binding(
+            repo_root=root, policy_path=policy_path, plan=snapshot_plan
+        )
+
+    policy_path.write_bytes(original_bytes)
+    _, verified, inputs = rebuild_planning.require_current_binding(
+        repo_root=root, policy_path=policy_path, plan=snapshot_plan
+    )
+    assert verified == claimed
+    assert [entry.path for entry in inputs] == ["source.txt"]
 
 
 def test_runtime_plan_has_exact_default_partition_dag(tmp_path: Path) -> None:

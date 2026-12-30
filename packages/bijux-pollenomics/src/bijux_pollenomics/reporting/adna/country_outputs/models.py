@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .projection.projects import supporting_projects
+
 
 @dataclass(frozen=True)
 class CountryAnimalOutputBundle:
@@ -35,11 +37,7 @@ class CountryAnimalOutputBundle:
             ),
             "total_localities": len(self.localities),
             "total_projects": len(
-                {
-                    str(row.get("project_accession", "")).strip()
-                    for row in self.localities
-                    if str(row.get("project_accession", "")).strip()
-                }
+                supporting_projects(self.localities, self.sample_rows)
             ),
             "evidence_quality_summary": self.evidence_quality_summary,
             "traceability_summary": self.traceability_summary,
