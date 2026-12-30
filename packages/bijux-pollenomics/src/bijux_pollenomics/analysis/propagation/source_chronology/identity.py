@@ -26,6 +26,14 @@ def optional_text(value: object) -> str | None:
     return value.strip()
 
 
+def required_source_text(row: Mapping[str, object], field: str) -> str:
+    """Carry an already admitted source identity into node construction."""
+    identity = optional_text(row.get(field))
+    if identity is None:
+        raise AssertionError(f"admitted source identity lost {field}")
+    return identity
+
+
 def finite_number(value: object) -> TypeGuard[float | int]:
     """Return whether a value is a finite real number, excluding booleans."""
     return (

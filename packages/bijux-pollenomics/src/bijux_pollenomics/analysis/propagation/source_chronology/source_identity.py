@@ -19,16 +19,24 @@ def _taxon_id(value: object) -> int | str | None:
     return optional_text(value)
 
 
-def _semantic_codes(variable: Mapping[str, object]) -> set[str]:
+def _semantic_codes(variable: Mapping[str, object], *, pollen_only: bool) -> set[str]:
     semantics = variable.get("source_semantics")
     if not isinstance(semantics, list):
         return set()
-    return {
-        code
-        for row in semantics
-        if isinstance(row, Mapping)
-        if (code := optional_text(row.get("source_ecological_group"))) is not None
-    }
+    codes: set[str] = set()
+    for row in semantics:
+        if not isinstance(row, Mapping):
+            continue
+        element = optional_text(row.get("source_element"))
+        if pollen_only and (
+            optional_text(row.get("source_element_type")) != "pollen"
+            or (element is not None and element.casefold() != "pollen")
+        ):
+            continue
+        code = optional_text(row.get("source_ecological_group"))
+        if code is not None:
+            codes.add(code)
+    return codes
 
 
 def enrich_source_identity(
@@ -79,15 +87,20 @@ def enrich_source_identity(
         return enriched, "source_variable_unit_mismatch"
 
     observed_code = optional_text(observation.get("source_ecological_group"))
-    variable_codes = _semantic_codes(variable)
+    variable_codes = _semantic_codes(variable, pollen_only=False)
+    pollen_codes = _semantic_codes(variable, pollen_only=True)
     if (
         observed_code is not None
         and variable_codes
         and observed_code not in variable_codes
     ):
         return enriched, "source_variable_identity_mismatch"
-    if observed_code is None and len(variable_codes) == 1:
-        enriched["source_ecological_group"] = next(iter(variable_codes))
+    if (observed_code is not None and observed_code not in pollen_codes) or (
+        observed_code is None and variable_codes and len(pollen_codes) != 1
+    ):
+        enriched["source_ecological_correspondence"] = "unresolved"
+    elif observed_code is None and len(pollen_codes) == 1:
+        enriched["source_ecological_group"] = next(iter(pollen_codes))
     return enriched, None
 
 

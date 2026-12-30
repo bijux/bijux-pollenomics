@@ -11,7 +11,7 @@ from bijux_pollenomics.evidence.sources.neotoma.taxon_identity import (
 )
 
 from .admission import canonical_claim_interval, source_coordinate
-from .identity import digest, optional_text
+from .identity import digest, optional_text, required_source_text
 from .models import SourceChronologyNode, SourceNodeContext, SourceNodeFacetRefusal
 from .source_identity import _taxon_id as _source_taxon_id
 
@@ -33,17 +33,19 @@ def _features(
     taxon_name = optional_text(observation.get("source_reported_name"))
     variable_id = optional_text(observation.get("variable_id"))
     features: list[_Feature] = [
-        (
-            "source_sample_presence",
-            "source:neotoma:pollen-presence",
-            None,
-            None,
-            None,
-        )
+        ("source_sample_presence", "source:neotoma:pollen-presence", None, None, None)
     ]
     refusals: list[tuple[str, str]] = []
-    if code is None:
-        refusals.append(("source_ecological_code", "source_ecological_code_missing"))
+    if (
+        code is None
+        or observation.get("source_ecological_correspondence") == "unresolved"
+    ):
+        reason = (
+            "source_ecological_element_unresolved"
+            if observation.get("source_ecological_correspondence") == "unresolved"
+            else "source_ecological_code_missing"
+        )
+        refusals.append(("source_ecological_code", reason))
     else:
         features.append(
             (
@@ -88,30 +90,30 @@ def build_source_chronology_nodes(
         longitude, latitude, coordinate_quality = point
         younger_bp, older_bp = interval
         common = (
-            observation["sample_id"],
-            observation["site_id"],
-            observation["country_code"],
+            required_source_text(observation, "sample_id"),
+            required_source_text(observation, "site_id"),
+            required_source_text(observation, "country_code"),
             latitude,
             longitude,
             coordinate_quality,
-            claim["chronology_claim_id"],
+            required_source_text(claim, "chronology_claim_id"),
             optional_text(claim.get("chronology_id")),
             optional_text(claim.get("chronology_name")),
             claim.get("is_default_chronology") is True,
             selection_posture,
             younger_bp,
             older_bp,
-            observation["source_snapshot_id"],
-            observation["build_id"],
+            required_source_text(observation, "source_snapshot_id"),
+            required_source_text(observation, "build_id"),
             source_unit,
-            claim["provenance_record_id"],
+            required_source_text(claim, "provenance_record_id"),
         )
         features, feature_refusals = _features(observation)
         for level, reason in feature_refusals:
             facet_refusals.append(
                 SourceNodeFacetRefusal(
-                    observation_id=str(observation["observation_id"]),
-                    country_code=str(observation["country_code"]),
+                    observation_id=required_source_text(observation, "observation_id"),
+                    country_code=required_source_text(observation, "country_code"),
                     node_level=level,
                     reason_code=reason,
                 )
@@ -148,7 +150,9 @@ def _build_node(
     context: SourceNodeContext,
 ) -> SourceChronologyNode:
     sample, site, claim = relations
-    observation_ids = tuple(sorted(str(row["observation_id"]) for row in observations))
+    observation_ids = tuple(
+        sorted(required_source_text(row, "observation_id") for row in observations)
+    )
     node_level = str(key[17])
     feature_key = str(key[18])
     refusal_reason = {
