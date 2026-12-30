@@ -17,6 +17,7 @@ from bijux_pollenomics.collection.sources.sead.evidence.normalization.site_conte
 from bijux_pollenomics.reporting.context.points.external import (
     build_external_point_layer,
 )
+from bijux_pollenomics.reporting.context.time import validate_feature_collection
 from bijux_pollenomics.reporting.map_document.temporal_admission import (
     feature_temporal_admission,
 )
@@ -102,18 +103,33 @@ def compare_partial_period_sites(
             != change["refreshed_baseline"]
         ):
             raise ValueError("SEAD partial-period refreshed site differs")
+    retained_path = Path("nordic_environmental_sites.geojson")
     original_layer = build_external_point_layer(
-        retained_sites, source_path=Path("nordic_environmental_sites.geojson")
+        retained_sites, source_path=retained_path
     )
     original_features = original_layer["features"]
     if not isinstance(original_features, list):
         raise ValueError("SEAD partial-period retained site layer differs")
+    raw_features = validate_feature_collection(
+        retained_sites, source_path=retained_path
+    )
     original: dict[str, dict[str, Any]] = {}
-    for feature in original_features:
+    declared_bounds: dict[str, list[object]] = {}
+    for raw, feature in zip(raw_features, original_features, strict=True):
         key = feature.get("evidence_row_id")
-        if not isinstance(key, str) or key in original:
+        properties = raw.get("properties")
+        if (
+            not isinstance(key, str)
+            or key in original
+            or not isinstance(properties, Mapping)
+            or str(properties.get("record_id", "")).strip() != key
+        ):
             raise ValueError("SEAD partial-period retained site identity differs")
         original[key] = feature
+        declared_bounds[key] = [
+            properties.get("time_start_bp"),
+            properties.get("time_end_bp"),
+        ]
 
     def project(site_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         records = normalize_sead_rows(site_rows, country_boundaries)
@@ -132,13 +148,14 @@ def compare_partial_period_sites(
         row["time_start_bp"], row["time_end_bp"] = by_id[row["site_id"]]["revised"]
     revised = project(revised_rows)
 
-    def describe(feature: dict[str, Any]) -> dict[str, object]:
+    def describe(feature: dict[str, Any], declared: list[object]) -> dict[str, object]:
         status, interval = feature_temporal_admission(feature)
         semantics = feature.get("temporal_semantics")
         return {
             "admission": status,
+            "declared_interval_bp": declared,
             "interval_bp": list(interval) if interval is not None else None,
-            "time_label": feature.get("time_label"),
+            "time_label": feature.get("time_label") if interval is not None else "",
             "summary_label": semantics.get("summary_label")
             if isinstance(semantics, dict)
             else None,
@@ -152,8 +169,8 @@ def compare_partial_period_sites(
         if (
             feature is None
             or feature.get("site_uuid") != change["site_uuid"]
-            or [feature.get("time_start_bp"), feature.get("time_end_bp")]
-            != change["previous"]
+            or any(type(bound) is bool for bound in declared_bounds[key])
+            or declared_bounds[key] != change["previous"]
         ):
             raise ValueError("SEAD partial-period retained site differs")
         for projected in (refreshed[key], revised[key]):
@@ -166,9 +183,9 @@ def compare_partial_period_sites(
             {
                 "site_id": site_id,
                 "site_uuid": change["site_uuid"],
-                "retained": describe(feature),
-                "refreshed": describe(refreshed[key]),
-                "reconciled": describe(revised[key]),
+                "retained": describe(feature, declared_bounds[key]),
+                "refreshed": describe(refreshed[key], change["refreshed_baseline"]),
+                "reconciled": describe(revised[key], change["revised"]),
             }
         )
     return {

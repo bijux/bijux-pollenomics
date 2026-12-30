@@ -89,8 +89,10 @@ def test_comparison_uses_native_projection_without_mutating_inputs():
     result = compare_partial_period_sites(*args)
     assert args == original
     [site] = result["sites"]
-    assert site["retained"]["interval_bp"] == [2700000.0, 2700000.0]
-    assert site["refreshed"]["admission"] == "admitted"
+    assert site["retained"]["declared_interval_bp"] == [2700000, 2700000]
+    assert site["retained"]["interval_bp"] is None
+    assert site["refreshed"]["declared_interval_bp"] == [2700000, 2700000]
+    assert site["refreshed"]["admission"] == "contextual"
     assert site["reconciled"]["admission"] == "contextual"
     assert site["reconciled"]["summary_label"] == "Quaternary"
     assert site["reconciled"]["time_label"] == ""
@@ -131,15 +133,16 @@ def test_comparison_refuses_unmatched_or_incomplete_site_changes(mutation):
         compare_partial_period_sites(cache, retained, reconciliation, boundaries)
 
 
-def test_complete_reconciled_interval_remains_comparable():
+def test_complete_reconciled_context_stays_outside_the_time_filter():
     cache, retained, reconciliation, boundaries = inputs()
     reconciliation["sites"][0]["revised"] = [100, 200]
     [site] = compare_partial_period_sites(cache, retained, reconciliation, boundaries)[
         "sites"
     ]
-    assert site["reconciled"]["admission"] == "admitted"
-    assert site["reconciled"]["interval_bp"] == [100.0, 200.0]
-    assert site["reconciled"]["time_label"] == "100-200 BP"
+    assert site["reconciled"]["admission"] == "contextual"
+    assert site["reconciled"]["declared_interval_bp"] == [100, 200]
+    assert site["reconciled"]["interval_bp"] is None
+    assert site["reconciled"]["time_label"] == ""
 
 
 def test_historical_comparison_preserves_signed_label_baseline():
@@ -148,5 +151,6 @@ def test_historical_comparison_preserves_signed_label_baseline():
     [site] = compare_partial_period_sites(cache, retained, reconciliation, boundaries)[
         "sites"
     ]
-    assert site["refreshed"]["interval_bp"] == [2700000.0, 2700000.0]
+    assert site["refreshed"]["declared_interval_bp"] == [2700000, 2700000]
+    assert site["refreshed"]["interval_bp"] is None
     assert site["reconciled"]["admission"] == "contextual"
