@@ -62,6 +62,7 @@ def _relationship_target(link: ElementTree.Element, expected_type: str) -> str:
         or path.as_posix() != target
         or "\\" in target
         or ":" in target
+        or "%" in target
         or path.suffix != ".xml"
     ):
         raise ValueError("HYDE workbook relationship target is unsafe")
@@ -113,6 +114,26 @@ def _country_workbook_parts(workbook: ZipFile) -> tuple[str, str]:
     worksheet = _relationship_target(matches[0], _WORKSHEET_TYPE)
     if not worksheet.startswith("xl/worksheets/"):
         raise ValueError("HYDE workbook country worksheet relationship is unsafe")
+    sheet_relationship_ids = [sheet.attrib.get(f"{_REL_NS}id", "") for sheet in sheets]
+    if any(not value for value in sheet_relationship_ids) or len(
+        sheet_relationship_ids
+    ) != len(set(sheet_relationship_ids)):
+        raise ValueError("HYDE workbook sheet relationships are ambiguous")
+    by_id = {link.attrib["Id"]: link for link in links}
+    for sheet in sheets:
+        other_id = sheet.attrib[f"{_REL_NS}id"]
+        if other_id == relationship_id:
+            continue
+        other = by_id.get(other_id)
+        if other is None:
+            raise ValueError("HYDE workbook sheet relationship is missing")
+        if (
+            other.attrib.get("Type") == _WORKSHEET_TYPE
+            and _relationship_target(other, _WORKSHEET_TYPE) == worksheet
+        ):
+            raise ValueError(
+                "HYDE workbook country worksheet has multiple sheet owners"
+            )
     string_links = [
         link for link in links if link.attrib.get("Type") == _SHARED_STRINGS_TYPE
     ]

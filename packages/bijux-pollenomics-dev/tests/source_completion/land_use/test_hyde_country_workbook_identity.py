@@ -368,3 +368,44 @@ def test_wrong_native_cell_type_refuses_country_identity(
     )
     with pytest.raises(ValueError, match=message):
         _country_codes(_outer(workbook))
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["worksheets/sheet1.xml", "worksheets//sheet1.xml", "worksheets/%73heet1.xml"],
+)
+def test_public_publisher_refuses_a_shared_or_aliased_country_worksheet(
+    tmp_path: Path,
+    target: str,
+) -> None:
+    workbook = _workbook(extra_sheets=[("other", _sheet())])
+    workbook = _rewrite_member(
+        workbook,
+        "xl/_rels/workbook.xml.rels",
+        lambda raw: raw.replace(
+            b'Target="worksheets/sheet2.xml"', f'Target="{target}"'.encode()
+        ),
+    )
+    source = _source_root(tmp_path / "source", _outer(workbook))
+    output = tmp_path / "output"
+    with pytest.raises(ValueError, match="worksheet|relationship"):
+        publish(source, output)
+    assert not output.exists()
+
+
+def test_unrelated_chart_sheet_does_not_claim_country_worksheet() -> None:
+    workbook = _workbook(extra_sheets=[("chart", _sheet())])
+    workbook = _rewrite_member(
+        workbook,
+        "xl/_rels/workbook.xml.rels",
+        lambda raw: raw.replace(
+            f'Type="{_WORKSHEET}" Target="worksheets/sheet2.xml"'.encode(),
+            f'Type="{_REL}/chartsheet" Target="chartsheets/sheet1.xml"'.encode(),
+        ),
+    )
+    with ZipFile(BytesIO(workbook)) as archive:
+        entries = [(info.filename, archive.read(info)) for info in archive.infolist()]
+    entries.append(
+        ("xl/chartsheets/sheet1.xml", f'<chartsheet xmlns="{_MAIN}"/>'.encode())
+    )
+    assert _country_codes(_outer(_zip(entries)))["DK"] == "208"
