@@ -179,6 +179,7 @@ using a shallow checkout. The commit must be available locally. A new v1
 schema is allowed, and removing a v1 schema file requires a separate retirement
 decision. Removing a declared property requires an increasing `info.version`.
 The aggregate `api` target finishes API tool installation before running the
-checks in parallel. Baseline failures propagate through `openapi-drift`.
+checks in parallel. It constrains the validator toolchain to the workspace
+development group in `uv.lock`. Baseline failures propagate through `openapi-drift`.
 The freeze check compares JSON scalar types, ignores object key order and uses
 UTF-8 with normalized newlines for the existing schema digest pins.
