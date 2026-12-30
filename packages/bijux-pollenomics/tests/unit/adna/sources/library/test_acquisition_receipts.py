@@ -196,6 +196,25 @@ def test_caller_managed_incomplete_read_refuses_publication(
     assert not list(adna_root(tmp_path).rglob("*.metadata.json"))
 
 
+def test_caller_managed_oversized_body_refuses_publication(
+    tmp_path: Path, bounded_sources: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(acquisition, "BINARY_MAX_BYTES", 8)
+
+    def oversized(_url: str) -> tuple[bytes, str]:
+        return b"123456789", "text/plain"
+
+    with pytest.raises(ValueError, match="refused capture"):
+        refresh_source_library(tmp_path, downloader=oversized)
+
+    (run,) = (adna_root(tmp_path) / "source-acquisition-receipts").iterdir()
+    rows = _read_attempts(run)
+    assert rows and all(row["outcome"] == "refused" for row in rows)
+    assert all(row["diagnostic"] == "response_size_limit" for row in rows)
+    assert all(row["transport_policy"] == "caller_managed" for row in rows)
+    assert not list(adna_root(tmp_path).rglob("*.metadata.json"))
+
+
 def test_receipt_records_rights_claim_without_secret_url(tmp_path: Path) -> None:
     receipts = AcquisitionReceipts(tmp_path, "2026-01-01T00:00:00Z")
     path, row = receipts.start(

@@ -25,6 +25,7 @@ from bijux_pollenomics.adna.workflow.source_artifacts import (
     write_source_artifact_bytes,
 )
 from bijux_pollenomics.core.files import write_json
+from bijux_pollenomics.core.http import BINARY_MAX_BYTES
 from bijux_pollenomics.core.xml_security import (
     UnsafeXmlSourceError,
     parse_hardened_xml,
@@ -61,7 +62,7 @@ def refresh_source_library(
     """Refresh source captures and record each attempted request.
 
     A supplied downloader owns its transfer policy. The acquisition pipeline
-    still checks the returned bytes and records its outcome.
+    limits the returned body before publication and records the outcome.
     """
     _clear_source_library_caches()
     output_root = Path(output_root).absolute()
@@ -93,6 +94,8 @@ def refresh_source_library(
         )
         try:
             payload, content_type = transport(source_url)
+            if len(payload) > BINARY_MAX_BYTES:
+                raise SourceTransportPolicyError("response_size_limit")
         except (IncompleteRead, SourceTransportPolicyError) as error:
             receipts.record(
                 path,

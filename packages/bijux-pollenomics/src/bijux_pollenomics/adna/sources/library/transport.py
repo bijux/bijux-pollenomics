@@ -30,6 +30,7 @@ class SourceTransportPolicyError(ValueError):
             "redirect_outside_declared_source",
             "redirect_limit",
             "response_body_refused",
+            "response_size_limit",
             "response_identity_mismatch",
             "nva_api_identity_mismatch",
             "invalid_nva_link_response",
