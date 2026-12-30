@@ -100,27 +100,47 @@ def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...],
         rows: list[tuple[str, ...]] = []
         allocated = 0
         for row in sheet_data[0].findall("a:row", _XLSX_NS):
-            row_text = row.attrib.get("r", "")
-            if (
-                not re.fullmatch(r"[1-9][0-9]{0,6}", row_text)
-                or int(row_text) > _MAX_ROWS
-            ):
+            row_text = row.attrib.get("r")
+            if row_text is None:
+                anchors = set()
+                for cell in row.findall("a:c", _XLSX_NS):
+                    address = cell.attrib.get("r")
+                    if address is not None:
+                        match = _CELL_ADDRESS.fullmatch(address)
+                        if match is None:
+                            raise ValueError("invalid worksheet cell address")
+                        anchors.add(int(match.group(2)))
+                if len(anchors) != 1:
+                    raise ValueError("worksheet row lacks a unique address anchor")
+                row_number = anchors.pop()
+            elif re.fullmatch(r"[1-9][0-9]{0,6}", row_text):
+                row_number = int(row_text)
+            else:
                 raise ValueError("invalid worksheet row address")
-            row_number = int(row_text)
+            if row_number > _MAX_ROWS:
+                raise ValueError("invalid worksheet row address")
             if row_number <= len(rows):
                 raise ValueError("duplicate or unordered worksheet row")
             rows.extend([()] * (row_number - len(rows) - 1))
             values: list[str] = []
+            previous_column = 0
             seen: set[int] = set()
             for cell in row.findall("a:c", _XLSX_NS):
-                match = _CELL_ADDRESS.fullmatch(cell.attrib.get("r", ""))
-                if match is None or int(match.group(2)) != row_number:
-                    raise ValueError("invalid or inconsistent worksheet cell address")
-                column = 0
-                for letter in match.group(1):
-                    column = column * 26 + ord(letter) - ord("A") + 1
+                address = cell.attrib.get("r")
+                if address is None:
+                    column = previous_column + 1
+                else:
+                    match = _CELL_ADDRESS.fullmatch(address)
+                    if match is None or int(match.group(2)) != row_number:
+                        raise ValueError(
+                            "invalid or inconsistent worksheet cell address"
+                        )
+                    column = 0
+                    for letter in match.group(1):
+                        column = column * 26 + ord(letter) - ord("A") + 1
                 if column > _MAX_COLUMNS or column in seen:
                     raise ValueError("duplicate or out-of-bounds worksheet cell")
+                previous_column = column
                 seen.add(column)
                 if column > len(values):
                     allocated += column - len(values)

@@ -43,7 +43,7 @@ def workbook(
 
 def test_sparse_rows_columns_and_rich_strings_keep_source_addresses() -> None:
     payload = workbook(
-        '<row r="1"><c r="C1" t="inlineStr"><is><r><t>open</t></r><r><t> land</t></r></is></c><c r="A1" t="s"><v>0</v></c></row><row r="3"><c r="B3"><v>7</v></c></row>',
+        '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="inlineStr"><is><r><t>open</t></r><r><t> land</t></r></is></c></row><row r="3"><c r="B3"><v>7</v></c></row>',
         target="/xl/worksheets/sheet.xml",
         shared="<si><t>first</t></si>",
     )
@@ -219,3 +219,39 @@ def test_hidden_selected_sheet_ignores_unrelated_chartsheet() -> None:
                 )
             rebuilt.writestr(entry.filename, content)
     assert _read_xlsx_payload_rows(changed.getvalue(), sheet_name="Data") == (("7",),)
+
+
+def test_omitted_addresses_follow_xml_cell_order_with_row_anchors() -> None:
+    rows = '<row><c r="C1"><v>third</v></c><c><v>fourth</v></c><c r="A1"><v>first</v></c><c><v>second</v></c></row><row r="3"><c r="B3"><v>later</v></c></row><row><c r="A5"><v>anchored</v></c><c><v>next</v></c></row>'
+    assert _read_xlsx_payload_rows(workbook(rows), sheet_name="Data") == (
+        ("first", "second", "third", "fourth"),
+        (),
+        ("", "later"),
+        (),
+        ("anchored", "next"),
+    )
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        "<row><c/><c/></row>",
+        '<row><c r="A1"/><c r="B2"/></row>',
+        '<row><c/><c r="A1"/></row>',
+        '<row r="1"><c r="A2"/></row>',
+        '<row r="1"><c r="XFD1"/><c/></row>',
+        '<row r="2"/><row r="2"/>',
+    ],
+)
+def test_omitted_addresses_refuse_missing_anchors_collisions_or_overflow(
+    rows: str,
+) -> None:
+    with pytest.raises(ValueError):
+        _read_xlsx_payload_rows(workbook(rows), sheet_name="Data")
+
+
+def test_implicit_cells_on_explicit_row_use_consecutive_columns() -> None:
+    rows = '<row r="1"><c><v>alpha</v></c><c><v>beta</v></c></row>'
+    assert _read_xlsx_payload_rows(workbook(rows), sheet_name="Data") == (
+        ("alpha", "beta"),
+    )
