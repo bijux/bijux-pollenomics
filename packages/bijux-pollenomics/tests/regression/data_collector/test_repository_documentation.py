@@ -78,7 +78,7 @@ class RepositoryDocumentationTests(unittest.TestCase):
             )
             self.assertEqual(
                 summary["source_replacement_rules"]["aadr"]["refresh_mode"],
-                "staging_swap",
+                "owned_callback_replacement",
             )
             self.assertIn("source_traceability", summary)
             self.assertEqual(
