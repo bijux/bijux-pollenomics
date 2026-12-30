@@ -29,6 +29,7 @@ from .temporal import (
     sead_dating_interval,
     sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
+    sead_dendro_unknown_single_bound,
     sead_interval_is_canonical,
 )
 from .values import parse_optional_int
@@ -169,6 +170,7 @@ def project_site_chronology(
             and sead_interval_is_canonical(interval)
             and not uncertainty_missing
             and not sead_dendro_is_open_ended(uncertainty.get("label"))
+            and not sead_dendro_unknown_single_bound(projected)
         ):
             numeric_dating_intervals_by_site.setdefault(site_id, []).append(interval)
     for relative_date in source.relative_dates:
