@@ -107,7 +107,12 @@ def test_declared_ppe_propagation_retains_each_coupled_value() -> None:
         total = sum(values)
         return ForwardResult(tuple(value / total for value in values))
 
-    sources = ("local_reconstruction", "ppe", "training_count")
+    sources = (
+        "local_reconstruction",
+        "ppe",
+        "regional_reconstruction",
+        "training_count",
+    )
     result = run(
         draws,
         upstream_sources=sources,
@@ -120,7 +125,13 @@ def test_declared_ppe_propagation_retains_each_coupled_value() -> None:
         result["omission_consistency"]["ppe_comparison"]
         == "not_assessed_ppe_propagated"
     )
-    assert "regional_reconstruction" in result["omitted_sources"]
+    assert "regional_reconstruction" in result["upstream_declared_sources"]
+    assert (
+        result["omission_consistency"]["represented_inputs"]["regional_deposition"][
+            "comparison"
+        ]
+        == "observed_variation_among_available_atoms"
+    )
     assert [row["status"] for row in result["rows"]] == ["success", "success"]
     assert result["rows"][0]["values"][2:] != result["rows"][1]["values"][2:]
     assert [row["forward_inputs"]["ppe"] for row in result["rows"]] == [
