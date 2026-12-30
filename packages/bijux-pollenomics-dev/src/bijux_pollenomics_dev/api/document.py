@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Hashable
 import json
 from typing import Any
 
@@ -22,18 +23,22 @@ def _unique_object(pairs: list[tuple[object, Any]]) -> dict[str, Any]:
 class _OpenAPILoader(yaml.SafeLoader):
     def construct_mapping(
         self, node: yaml.MappingNode, deep: bool = False
-    ) -> dict[str, Any]:
-        return _unique_object(
-            [
-                (self.construct_object(key, deep), self.construct_object(value, deep))
-                for key, value in node.value
-            ]
-        )
+    ) -> dict[Hashable, Any]:
+        pairs = self.construct_pairs(node, deep)  # type: ignore[no-untyped-call]
+        result: dict[Hashable, Any] = {}
+        result.update(_unique_object(pairs))
+        return result
+
+
+def _timestamp_text(loader: _OpenAPILoader, node: yaml.Node) -> str:
+    if not isinstance(node, yaml.ScalarNode):
+        raise ValueError("OpenAPI timestamp must be a scalar")
+    return loader.construct_scalar(node)
 
 
 # OpenAPI dates are JSON strings, even when a YAML scalar looks like a date.
-_OpenAPILoader.add_constructor(
-    "tag:yaml.org,2002:timestamp", yaml.SafeLoader.construct_scalar
+yaml.add_constructor(
+    "tag:yaml.org,2002:timestamp", _timestamp_text, Loader=_OpenAPILoader
 )
 
 
