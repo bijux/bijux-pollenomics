@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 import re
+from collections.abc import Mapping
 from typing import cast
 
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology
@@ -38,6 +38,9 @@ _BP_EXPRESSION_RE = re.compile(
     r"(?:-?\d{1,9}\s*-\s*-?\d{1,9}|[+-]?\d{1,9}(?:\s*(?:±|\+/-)\s*\d{1,9})?)"
 )
 _CALENDAR_EXPRESSION_RE = re.compile(r"\d{1,9}(?:\s*-\s*\d{1,9})?")
+_ATTACHED_UNIT_SUFFIX_RE = re.compile(
+    r"\d\s*(?:BP|(?:cal\s*)?(?:BCE|CE))(?=\w)", re.IGNORECASE
+)
 
 
 _BP_MEAN_STDDEV_RE = re.compile(
@@ -67,12 +70,14 @@ _BCE_SINGLE_RE = re.compile(
 
 
 _CE_RANGE_RE = re.compile(
-    r"(?<![\w.,+\-−])(?P<start>\d{1,9})\s*-\s*(?P<end>\d{1,9})\s*CE",
+    r"(?<![\w.,+\-−])(?P<start>\d{1,9})\s*-\s*(?P<end>\d{1,9})\s*(?:cal\s*)?CE",
     re.IGNORECASE,
 )
 
 
-_CE_SINGLE_RE = re.compile(r"(?<![\w.,+\-−])(?P<year>\d{1,9})\s*CE", re.IGNORECASE)
+_CE_SINGLE_RE = re.compile(
+    r"(?<![\w.,+\-−])(?P<year>\d{1,9})\s*(?:cal\s*)?CE", re.IGNORECASE
+)
 
 
 def normalize_chronology_text(
@@ -114,11 +119,15 @@ def normalize_chronology_text(
     # Validate each complete numeric expression before searching for a date;
     # otherwise a suffix of an unsupported form can look like a valid point.
     numeric_claims = tuple(_DATED_NUMERIC_EXPRESSION_RE.finditer(text))
-    if len(numeric_claims) > 1 or (
-        numeric_claims
-        and (
-            not _DATE_PREFIX_RE.fullmatch(text[: numeric_claims[0].start()])
-            or not _DATE_SUFFIX_RE.fullmatch(text[numeric_claims[0].end() :])
+    if (
+        (not numeric_claims and _ATTACHED_UNIT_SUFFIX_RE.search(text))
+        or len(numeric_claims) > 1
+        or (
+            numeric_claims
+            and (
+                not _DATE_PREFIX_RE.fullmatch(text[: numeric_claims[0].start()])
+                or not _DATE_SUFFIX_RE.fullmatch(text[numeric_claims[0].end() :])
+            )
         )
     ):
         return AdnaChronology(
@@ -137,6 +146,17 @@ def normalize_chronology_text(
             else _CALENDAR_EXPRESSION_RE
         )
         if pattern.fullmatch(expression):
+            if pattern is _CALENDAR_EXPRESSION_RE and any(
+                int(year) == 0 for year in re.findall(r"\d+", expression)
+            ):
+                return AdnaChronology(
+                    original_text=text,
+                    time_start_bp=None,
+                    time_end_bp=None,
+                    time_mean_bp=None,
+                    dating_basis=basis,
+                    refusal_reason_code="source_chronology_numeric_form_unsupported",
+                )
             continue
         if re.search(r"\d{10,}", expression):
             reason = "source_chronology_numeric_width_unsupported"
@@ -152,7 +172,8 @@ def normalize_chronology_text(
             dating_basis=basis,
             refusal_reason_code=reason,
         )
-    if bp_window := parse_bp_window_label(text):
+    expression_text = numeric_claims[0].group().strip() if numeric_claims else text
+    if bp_window := parse_bp_window_label(expression_text):
         return AdnaChronology(
             original_text=text,
             time_start_bp=bp_window[0],
