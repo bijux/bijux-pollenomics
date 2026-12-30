@@ -18,6 +18,9 @@ from bijux_pollenomics.analysis.propagation.network import (
     PropagationNetworkResult,
     PropagationScenarioResult,
 )
+from bijux_pollenomics.analysis.propagation.network.reconciliation import (
+    _build_reconciliation,
+)
 from bijux_pollenomics.analysis.propagation.projection import (
     project_propagation_network,
 )
@@ -395,47 +398,16 @@ def _validate_scenario_reconciliation(
     *,
     events: Sequence[PhenomenonEvent],
 ) -> None:
-    reconciliation = result.reconciliation
-    observed_status_counts = Counter(
-        row.candidate_status for row in result.evaluated_pairs
+    expected = _build_reconciliation(
+        tuple(events),
+        tuple(event for event in events if event.evidence_domain == "pollen_context"),
+        result.evaluated_pairs,
+        result.refusals,
     )
-    declared_status_counts = dict(reconciliation.status_counts)
-    domain_counts = dict(reconciliation.evidence_domain_event_counts)
-    if (
-        set(domain_counts) != set(EVIDENCE_DOMAINS)
-        or sum(domain_counts.values()) != reconciliation.input_event_count
-        or domain_counts["pollen_context"] != reconciliation.eligible_event_count
-        or reconciliation.input_event_count
-        != reconciliation.eligible_event_count
-        + reconciliation.excluded_non_pollen_event_count
-        or sum(declared_status_counts.values()) != len(result.evaluated_pairs)
-        or reconciliation.evaluated_pair_count != len(result.evaluated_pairs)
-        or reconciliation.refused_pair_count != len(result.refusals)
-        or any(
-            observed_status_counts[status] != count
-            for status, count in declared_status_counts.items()
-        )
-    ):
+    if result.reconciliation != expected:
         _refuse(
             "invalid_output_reconciliation",
             f"scenario counts do not reconcile: {result.scenario.scenario_id}",
-        )
-    country_counts = dict(reconciliation.ordered_country_pair_counts)
-    expected_country_pairs = {
-        f"{source}-{target}" for source in COUNTRY_CODES for target in COUNTRY_CODES
-    }
-    if set(country_counts) != expected_country_pairs:
-        _refuse(
-            "invalid_output_reconciliation",
-            f"ordered country pairs are incomplete: {result.scenario.scenario_id}",
-        )
-    country_total = sum(
-        sum(dict(statuses).values()) for statuses in country_counts.values()
-    )
-    if country_total != len(result.evaluated_pairs) + len(result.refusals):
-        _refuse(
-            "invalid_output_reconciliation",
-            f"country-pair counts do not reconcile: {result.scenario.scenario_id}",
         )
     partitions = _denominator_partitions(events, result)
     required_partitions = {
