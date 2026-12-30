@@ -2,6 +2,11 @@ name: scientific verification
 
 on:
   workflow_dispatch:
+    inputs:
+      base_sha:
+        description: "Compare against this ancestor commit; omit to run all gates"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -38,6 +43,7 @@ jobs:
           MERGE_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           CANDIDATE_SHA: ${{ github.sha }}
+          MANUAL_BASE_SHA: ${{ inputs.base_sha }}
         run: |
           set -euo pipefail
           output="artifacts/execution-control/ci/changed-paths.txt"
@@ -57,8 +63,18 @@ jobs:
               fi
               ;;
             workflow_dispatch)
-              : > "${output}"
-              echo "select_all=true" >> "${GITHUB_OUTPUT}"
+              if [[ -z "${MANUAL_BASE_SHA}" ]]; then
+                : > "${output}"
+                echo "select_all=true" >> "${GITHUB_OUTPUT}"
+              else
+                if [[ ! "${MANUAL_BASE_SHA}" =~ ^[0-9a-f]{40}$ ]] ||
+                    ! git merge-base --is-ancestor "${MANUAL_BASE_SHA}" "${CANDIDATE_SHA}"; then
+                  echo "The requested base must be an ancestor commit SHA." >&2
+                  exit 2
+                fi
+                git diff --no-renames --name-only "${MANUAL_BASE_SHA}" "${CANDIDATE_SHA}" > "${output}"
+                echo "select_all=false" >> "${GITHUB_OUTPUT}"
+              fi
               ;;
             *)
               echo "Unsupported event: ${EVENT_NAME}" >&2

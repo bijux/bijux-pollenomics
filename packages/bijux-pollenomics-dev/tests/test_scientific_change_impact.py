@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 from zipfile import ZipFile
 
 import pytest
@@ -18,6 +19,7 @@ from bijux_pollenomics_dev.ci.path_selection import (
     ChangeImpactContract,
     ContractError,
     Gate,
+    _glob_regex,
     load_contract,
     select_changed_paths,
 )
@@ -74,7 +76,7 @@ def _contract() -> ChangeImpactContract:
         ),
         (
             "scientific-scenarios-and-configuration",
-            "configs/science/propagation-scenario.json",
+            "configs/scientific-contracts/propagation-model.v1.yaml",
         ),
         ("country-boundaries-and-scope", "data/boundaries/raw/sweden.geojson"),
         (
@@ -107,6 +109,63 @@ def test_contract_contains_every_required_repository_surface() -> None:
     contract = _contract()
 
     assert {surface.surface_id for surface in contract.surfaces} >= REQUIRED_SURFACE_IDS
+
+
+def test_required_patterns_select_maintained_repository_paths() -> None:
+    # New optional surfaces can qualify their exceptions here with an owner and rationale.
+    optional_patterns: dict[tuple[str, str], str] = {}
+    tracked = (
+        subprocess.run(
+            ["git", "ls-files", "-z"], cwd=REPO_ROOT, check=True, capture_output=True
+        )
+        .stdout.decode("utf-8")
+        .rstrip("\0")
+        .split("\0")
+    )
+    contract = _contract()
+    configured = {
+        (surface.surface_id, pattern)
+        for surface in contract.surfaces
+        for pattern in surface.paths
+    }
+    assert optional_patterns.keys() <= configured
+    unmatched = set()
+    for surface_id, pattern in configured:
+        match = _glob_regex(pattern).fullmatch
+        if not any(match(path) for path in tracked):
+            unmatched.add((surface_id, pattern))
+    assert unmatched <= optional_patterns.keys()
+
+
+@pytest.mark.parametrize(
+    ("path", "surface"),
+    [
+        (
+            "configs/scientific-contracts/ecological-classification.v1.yaml",
+            "scientific-scenarios-and-configuration",
+        ),
+        (
+            "configs/scientific-contracts/propagation-model.v1.yaml",
+            "scientific-scenarios-and-configuration",
+        ),
+        (
+            "configs/scientific-contracts/map-visual-profile.v1.yaml",
+            "scientific-scenarios-and-configuration",
+        ),
+        (
+            "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/classification/events/admission.py",
+            "taxon-group-role-classification",
+        ),
+    ],
+)
+def test_scientific_contract_edits_select_and_attribute_all_required_gates(
+    path: str, surface: str
+) -> None:
+    assert (REPO_ROOT / path).is_file()
+    result = select_changed_paths(_contract(), [path])
+    assert set(result.selected_gates) == DATA_GATES | {"path-selection"}
+    assert surface in result.matched_surfaces
+    assert not result.fail_closed
 
 
 @pytest.mark.parametrize(
@@ -189,7 +248,7 @@ def test_workflow_has_no_path_filter_and_uses_selector_as_authority() -> None:
     events = workflow["on"]
 
     assert set(events) == {"workflow_dispatch"}
-    assert events["workflow_dispatch"] == ""
+    assert set(events["workflow_dispatch"]["inputs"]) == {"base_sha"}
     select_step = next(
         step
         for step in workflow["jobs"]["impact"]["steps"]
@@ -236,7 +295,7 @@ def test_workflow_preserves_both_rename_endpoints_and_push_endpoint_diffs() -> N
     )
     script = resolve_step["run"]
 
-    assert script.count("--no-renames") == 4
+    assert script.count("--no-renames") == 5
     assert '"${PUSH_BEFORE_SHA}" "${CANDIDATE_SHA}"' in script
     assert '"${PUSH_BEFORE_SHA}...${CANDIDATE_SHA}"' not in script
 
@@ -818,12 +877,12 @@ def test_workflow_selection_and_recorded_science_inventory_cover_core_file(
     assert "bijux_pollenomics_dev.ci.path_selection" in command
 
 
-def test_controlled_workflow_shell_routes_changed_core_file(tmp_path: Path) -> None:
+@pytest.mark.parametrize("event", ["pull_request", "workflow_dispatch"])
+def test_controlled_workflow_routes_scientific_contract_rename_and_deletion(
+    tmp_path: Path, event: str
+) -> None:
     """Exercise the authored producer and selector shells against synthetic Git history."""
     import os
-    import subprocess
-
-    from bijux_pollenomics.provenance.gates import build_product_gate_specification
 
     def git(*args: str) -> str:
         return subprocess.run(
@@ -844,19 +903,22 @@ def test_controlled_workflow_shell_routes_changed_core_file(tmp_path: Path) -> N
         ).stdout.strip()
 
     git("init", "-q")
-    path = "packages/bijux-pollenomics/src/bijux_pollenomics/core/temporal_semantics.py"
-    source = tmp_path / path
+    old = "configs/scientific-contracts/map-visual-profile.v1.yaml"
+    renamed = "configs/scientific-contracts/map-visual-profile.v2.yaml"
+    removed = "configs/scientific-contracts/ecological-classification.v1.yaml"
+    source = tmp_path / old
     source.parent.mkdir(parents=True)
-    source.write_text("old\n")
-    git("add", path)
+    source.write_text("rename fixture\n")
+    (tmp_path / removed).write_text("deletion fixture\n")
+    git("add", old, removed)
     git("commit", "-qm", "fixture base")
     base = git("rev-parse", "HEAD")
-    source.write_text("new\n")
-    git("add", path)
+    git("mv", old, renamed)
+    git("rm", removed)
     git("commit", "-qm", "fixture change")
     head = git("rev-parse", "HEAD")
     config = tmp_path / "configs/ci/scientific-change-impact.json"
-    config.parent.mkdir(parents=True)
+    config.parent.mkdir(parents=True, exist_ok=True)
     config.write_bytes(CONTRACT_PATH.read_bytes())
     module = tmp_path / "packages/bijux-pollenomics-dev/src"
     module.parent.mkdir(parents=True)
@@ -871,7 +933,9 @@ def test_controlled_workflow_shell_routes_changed_core_file(tmp_path: Path) -> N
     output.touch()
     env = dict(
         os.environ,
-        EVENT_NAME="pull_request",
+        EVENT_NAME=event,
+        MANUAL_BASE_SHA=base,
+        CANDIDATE_SHA=head,
         PR_BASE_SHA=base,
         PR_HEAD_SHA=head,
         SELECT_ALL="false",
@@ -887,11 +951,19 @@ def test_controlled_workflow_shell_routes_changed_core_file(tmp_path: Path) -> N
             text=True,
         )
     changed = tmp_path / "artifacts/execution-control/ci/changed-paths.txt"
-    assert changed.read_text().splitlines() == [path]
+    assert set(changed.read_text().splitlines()) == {old, renamed, removed}
     impact = json.loads(
         (
             tmp_path / "artifacts/execution-control/ci/path-impact-results.json"
         ).read_text()
     )
-    assert "science" in impact["selected_gates"]
-    assert path in build_product_gate_specification(REPO_ROOT, "science").input_paths
+    assert not impact["fail_closed"]
+    assert "scientific-scenarios-and-configuration" in impact["matched_surfaces"]
+    assert set(impact["selected_gates"]) == DATA_GATES | {"path-selection"}
+    github_outputs = dict(
+        line.split("=", 1) for line in output.read_text().splitlines()
+    )
+    assert github_outputs["select_all"] == "false"
+    assert set(json.loads(github_outputs["available_gates"])) == set(
+        impact["selected_gates"]
+    )
