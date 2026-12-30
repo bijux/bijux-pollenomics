@@ -39,6 +39,17 @@ def test_network_alignment_does_not_change_fieldwork_score_or_order(
         ]
 
 
+def test_network_alignment_is_not_an_admitted_source_family() -> None:
+    from bijux_pollenomics.collection.contracts.families.registry import (
+        build_source_family_contracts,
+    )
+
+    source_keys = {row.source_key for row in build_source_family_contracts()}
+    assert "neotoma" in source_keys
+    assert "sead" in source_keys
+    assert "palaeopen" not in source_keys
+
+
 def test_lake_fieldwork_preparation_payload_keeps_identity_and_interoperability_visible() -> (
     None
 ):
