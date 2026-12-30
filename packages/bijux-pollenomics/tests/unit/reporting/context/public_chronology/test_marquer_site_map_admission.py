@@ -177,5 +177,6 @@ def test_inconsistent_marquer_identity_is_refused(field: str, remove: bool) -> N
     features = collection["features"]
     assert isinstance(features, list)
     features.extend(_collection(record)["features"])
-    with pytest.raises(ValueError, match="Marquer.*site"):
+    reason = r"layer identities|layer_key" if field == "layer_key" else "Marquer.*site"
+    with pytest.raises(ValueError, match=reason):
         build_external_point_layer(collection)

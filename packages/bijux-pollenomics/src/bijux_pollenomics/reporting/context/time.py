@@ -90,10 +90,19 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
     raw_start_bp = properties.get("time_start_bp")
     raw_end_bp = properties.get("time_end_bp")
     raw_mean_bp = properties.get("time_mean_bp")
+    raw_year_bp = properties.get("time_year_bp")
+    alias_mean_bp = parse_year_bp(raw_year_bp)
+    alias_conflict = (
+        raw_mean_bp is not None
+        and raw_year_bp is not None
+        and (alias_mean_bp is None or alias_mean_bp != parse_year_bp(raw_mean_bp))
+    )
+    if raw_mean_bp is None:
+        raw_mean_bp = raw_year_bp
     interval_declared = (
         "time_start_bp" in properties or "time_end_bp" in properties
     ) and (raw_start_bp is not None or raw_end_bp is not None)
-    mean_declared = "time_mean_bp" in properties and raw_mean_bp is not None
+    mean_declared = raw_mean_bp is not None
     time_start_bp = parse_year_bp(raw_start_bp)
     time_end_bp = parse_year_bp(raw_end_bp)
     time_mean_bp = parse_year_bp(raw_mean_bp)
@@ -132,6 +141,9 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
             mean_issue = "mean_outside_interval"
     elif mean_declared and time_mean_bp is None:
         refusal_reason = bp_refusal_reason(raw_mean_bp)
+    if alias_conflict and not refusal_reason:
+        refusal_reason = "conflicting_temporal_mean"
+        time_start_bp = time_end_bp = time_mean_bp = None
     time_label = str(properties.get("time_label", "")).strip()
     if not time_label and time_start_bp is not None and time_end_bp is not None:
         time_label = build_bp_interval_label(time_start_bp, time_end_bp)
@@ -172,9 +184,7 @@ def feature_time_payload(properties: JsonObject) -> dict[str, object]:
     if "temporal_semantics" in properties and (
         not isinstance(raw_semantics, dict)
         or any(
-            key in raw_semantics
-            and not isinstance(raw_semantics[key], str)
-            and not (key == "refusal_reason_code" and raw_semantics[key] is None)
+            key in raw_semantics and not isinstance(raw_semantics[key], str)
             for key in (
                 "schema_version",
                 "comparability_posture",
@@ -303,9 +313,7 @@ def _public_export_time_payload(properties: JsonObject) -> dict[str, object]:
     if "temporal_semantics" in properties:
         normalized = normalize_temporal_semantics_payload(supplied)
         if not isinstance(supplied, dict) or any(
-            key in supplied
-            and not isinstance(supplied[key], str)
-            and not (key == "refusal_reason_code" and supplied[key] is None)
+            key in supplied and not isinstance(supplied[key], str)
             for key in (
                 "schema_version",
                 "comparability_posture",
@@ -408,18 +416,31 @@ def extract_layer_identity(
     *,
     source_path: Path | None,
 ) -> tuple[JsonObject, str, str]:
-    """Extract and validate shared layer metadata from the first feature."""
+    """Require every feature to declare the same layer key and label."""
     source_label = str(source_path) if source_path is not None else "External GeoJSON"
+
+    def identity(properties: JsonObject) -> tuple[str, str]:
+        key, label = properties.get("layer_key"), properties.get("layer_label")
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError(
+                f"{source_label} is missing a non-empty layer_key property"
+            )
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError(
+                f"{source_label} is missing a non-empty layer_label property"
+            )
+        return key.strip(), label.strip()
+
     sample_properties = as_mapping(raw_features[0].get("properties"))
     if sample_properties is None:
         raise ValueError(f"{source_label} properties must be an object")
-
-    layer_key = str(sample_properties.get("layer_key", "")).strip()
-    layer_label = str(sample_properties.get("layer_label", "")).strip()
-    if not layer_key:
-        raise ValueError(f"{source_label} is missing a non-empty layer_key property")
-    if not layer_label:
-        raise ValueError(f"{source_label} is missing a non-empty layer_label property")
+    layer_key, layer_label = identity(sample_properties)
+    for feature in raw_features[1:]:
+        properties = as_mapping(feature.get("properties"))
+        if properties is None:
+            raise ValueError(f"{source_label} properties must be an object")
+        if identity(properties) != (layer_key, layer_label):
+            raise ValueError(f"{source_label} contains conflicting layer identities")
     return sample_properties, layer_key, layer_label
 
 

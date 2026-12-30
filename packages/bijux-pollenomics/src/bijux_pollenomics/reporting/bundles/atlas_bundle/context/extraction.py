@@ -83,8 +83,14 @@ def extract_context_points(
                 else ""
             )
             if (
-                raw_point.get("schema_version")
-                in ("adna-sample-record-export.v2", "adna-locality-summary-export.v2")
+                (
+                    not record_id
+                    or raw_point.get("schema_version")
+                    in (
+                        "adna-sample-record-export.v2",
+                        "adna-locality-summary-export.v2",
+                    )
+                )
                 and isinstance(native_record_id, str)
                 and native_record_id.strip()
             ):
