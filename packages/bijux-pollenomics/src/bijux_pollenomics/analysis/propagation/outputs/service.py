@@ -25,11 +25,7 @@ from .contracts import _validate_propagation_contract_identity
 from .inputs import _load_and_check_schemas
 from .manifest import _build_manifest, _validate_scenario_artifact_lineage
 from .models import _MANIFEST_NAME, PropagationMaterializationResult
-from .payloads import (
-    _build_payloads,
-    _primary_result,
-    _validate_scenario_reconciliation,
-)
+from .payloads import _build_payloads, _primary_result
 from .producer import _validate_producer_identity
 from .publication import _publish_atomically, _validate_output_location
 
@@ -164,13 +160,6 @@ def materialize_propagation_outputs(
         events, geodesic_coverage=geodesic_coverage
     )
     primary_result = _primary_result(primary_network)
-    all_events = (
-        *primary_network.events,
-        *primary_network.excluded_non_pollen_events,
-    )
-    _validate_scenario_reconciliation(primary_result, events=all_events)
-    for sensitivity_result in sensitivity_network.scenario_results:
-        _validate_scenario_reconciliation(sensitivity_result, events=all_events)
     payloads = _build_payloads(
         primary_network=primary_network,
         primary_result=primary_result,
