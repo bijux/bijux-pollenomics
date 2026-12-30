@@ -20,7 +20,10 @@ def test_payload_uses_surface_selection_and_row_builder(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assessment = cast(LakeEvidenceRichnessAssessment, object())
-    report = cast(LakeEvidenceRichnessReport, SimpleNamespace(country="Sweden"))
+    report = cast(
+        LakeEvidenceRichnessReport,
+        SimpleNamespace(country="Sweden", radii_km=(10, 20, 30, 40, 50)),
+    )
 
     def select_rows(
         selected_report: LakeEvidenceRichnessReport, *, top_n: int

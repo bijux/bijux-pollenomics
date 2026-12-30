@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from bijux_pollenomics.analysis.fieldwork.evidence_richness import (
+    LakeEvidenceRichnessAssessment,
     LakeEvidenceRichnessReport,
 )
 from bijux_pollenomics.reporting.context.points import build_external_point_layer
@@ -13,6 +14,7 @@ from bijux_pollenomics.reporting.map_publication import resolve_map_scope_policy
 from bijux_pollenomics.reporting.rendering.artifacts import copy_map_assets
 
 from ..lake_fieldwork_priority import band_score as _band_score
+from ..lake_fieldwork_priority import optional_band_score
 from ..lake_report_contract import require_legacy_lake_report
 from .methodology import (
     _is_registry_backed_report,
@@ -74,6 +76,11 @@ def render_lake_evidence_richness_markdown(
     sampling_note = _render_optional_methodology_note(report, "sampling_note")
     sampling_note_row = f"- Sampling note: {sampling_note}" if sampling_note else ""
     temporal_navigation = _render_temporal_navigation(report)
+    optional_band_note = (
+        "Missing distance bands are shown as — in the aggregate table."
+        if not {20, 50}.issubset(report.radii_km)
+        else ""
+    )
     overall_rows = (
         "\n".join(
             (
@@ -86,9 +93,7 @@ def render_lake_evidence_richness_markdown(
                 f"{scenario_metrics[assessment.candidate.lake_token]['scenario_count']} | "
                 f"{_render_ambiguity_cell(assessment.candidate.ambiguity_flags)} | "
                 f"{', '.join(assessment.candidate.pollen_sources) or 'none'} | "
-                f"{_band_score(assessment, 20).human_adna_locality_count} | "
-                f"{_band_score(assessment, 20).sead_site_count} | "
-                f"{_band_score(assessment, 50).domesticated_animal_locality_count} |"
+                f"{_render_fixed_band_counts(assessment)} |"
             )
             for assessment in report.assessments[:20]
         )
@@ -130,6 +135,8 @@ This report ranks Sweden lake candidates by the richness of tracked pollen, arch
 - RAÄ density counts are unavailable when source authority is not admitted: JSON uses null, CSV leaves the count empty, and this table uses —. A numeric zero requires admitted RAÄ density evidence.
 
 ## Aggregate Ranking
+
+{optional_band_note}
 
 | Rank | Lake | Coordinates | Lake registry id | Name status | Aggregate score | Top-20 scenario presence | Identity diagnostics | Pollen sources | Human localities within 20 km | SEAD sites within 20 km | Domesticated animal localities within 50 km |
 | ---: | --- | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: |
@@ -227,6 +234,15 @@ def render_lake_evidence_richness_section(
 - Sweden lake evidence markdown: [`{markdown_name}`](./{markdown_name})
 - Chronology caveat: the linked markdown report keeps source-by-source temporal guardrails explicit; zero-interval context layers remain spatial evidence only.
 """
+
+
+def _render_fixed_band_counts(assessment: LakeEvidenceRichnessAssessment) -> str:
+    band_20 = optional_band_score(assessment, 20)
+    band_50 = optional_band_score(assessment, 50)
+    human = band_20.human_adna_locality_count if band_20 else "—"
+    sead = band_20.sead_site_count if band_20 else "—"
+    animal = band_50.domesticated_animal_locality_count if band_50 else "—"
+    return f"{human} | {sead} | {animal}"
 
 
 def _render_raa_density_count(count: int | None) -> str:

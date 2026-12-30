@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from bijux_pollenomics.analysis import (
     LakeEvidenceBandScore,
     LakeEvidenceCandidate,
@@ -201,4 +203,21 @@ def _report() -> LakeEvidenceRichnessReport:
         methodology={},
         candidate_count=2,
         assessments=(strong, ambiguous),
+    )
+
+
+def _report_with_radii(radii: tuple[int, ...]) -> LakeEvidenceRichnessReport:
+    report = _report()
+    return replace(
+        report,
+        radii_km=radii,
+        assessments=tuple(
+            replace(
+                assessment,
+                band_scores=tuple(
+                    band for band in assessment.band_scores if band.radius_km in radii
+                ),
+            )
+            for assessment in report.assessments
+        ),
     )
