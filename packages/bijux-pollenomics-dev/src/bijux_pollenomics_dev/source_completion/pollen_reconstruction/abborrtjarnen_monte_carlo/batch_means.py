@@ -65,7 +65,10 @@ def prepare(covers: Array, defined: NDArray[np.bool_], batch_size: int) -> Chain
     with np.errstate(over="ignore", invalid="ignore"):
         joint_mean = joint.mean(axis=0)
         batches = joint.reshape(rows // batch_size, batch_size, -1).mean(axis=1)
-        deviations = batches - joint_mean
+        # Center equal-sized batch means around a represented batch first.
+        # A separately rounded row mean can introduce variation into identical batches.
+        shifted = batches - batches[0]
+        deviations = shifted - shifted.mean(axis=0)
     require(
         bool(np.isfinite(joint_mean).all()) and bool(np.isfinite(deviations).all()),
         "Nonfinite joint batch arithmetic",
