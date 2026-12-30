@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+
 from bijux_pollenomics.reporting.map_document.static_assets import (
     write_static_atlas_assets,
 )
