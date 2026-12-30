@@ -1916,6 +1916,11 @@ AUDITS = (
         "love-forward-shell-additivity-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/AcceptedEventClockAudit.lean",
+        "Pollenomics.AcceptedEventClock.stationary_accepted",
+        "accepted-event-clock-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/SharedLakeGapAudit.lean",
         "Pollenomics.SharedLakeGap.check_minimum",
         "shared-lake-gap-axioms.txt",
