@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from bijux_pollenomics.governance import (
     build_repository_docs_recovery_review,
     build_repository_docs_restoration_ledger,
@@ -8,6 +12,8 @@ from bijux_pollenomics.governance import (
     render_repository_docs_restoration_ledger_markdown,
     render_repository_docs_scope_validation_markdown,
 )
+
+from bijux_pollenomics.governance.repository_truth import documentation
 
 from .support import (
     RepositoryTruthTestCase,
@@ -72,3 +78,49 @@ class RepositoryDocumentationTests(RepositoryTruthTestCase):
             "# Repository docs recovery review",
             render_repository_docs_recovery_review_markdown(review_payload),
         )
+
+
+def test_scope_check_admits_visible_routes_and_rejects_hidden_examples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "docs"
+    root.mkdir()
+    page = root / "index.md"
+    target = root / "guide" / "index.md"
+    target.parent.mkdir()
+    target.write_text("# Reading guide\n")
+    monkeypatch.setattr(
+        documentation,
+        "_docs_breadth_expectations",
+        lambda: [
+            {
+                "section_key": "guide",
+                "display_name": "Guide",
+                "landing_path": "docs/index.md",
+                "required_pages": ["docs/guide/index.md"],
+                "required_link_snippets": ["guide/"],
+                "required_topic_snippets": ["Source context"],
+            }
+        ],
+    )
+
+    def check(text: str) -> dict[str, object]:
+        page.write_text(text)
+        return build_repository_docs_scope_validation(
+            data_root=tmp_path / "data", docs_root=root, report_root=root / "report"
+        )
+
+    visible = "# Source context\n\n[Reading guide](guide/)\n"
+    assert check(visible)["overall_ok"] is True
+    assert (
+        check('<a href="guide/">Reading guide</a>\n\nSource context')["overall_ok"]
+        is True
+    )
+    for hidden in (
+        f"<!--\n{visible}-->",
+        f"````markdown\n{visible}```\n{visible}````",
+        f"<div hidden>\n{visible}</div>",
+        visible.replace("(guide/)", "(guide/missing.md)"),
+        visible.replace("(guide/)", "(https://example.com/guide/)"),
+    ):
+        assert check(hidden)["overall_ok"] is False

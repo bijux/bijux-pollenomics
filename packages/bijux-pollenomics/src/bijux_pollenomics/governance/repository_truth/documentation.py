@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
+from .documentation_visibility import inspect_landing
 from .metrics import _docs_breadth_expectations, _docs_restoration_expectations
 
 __all__ = [
@@ -145,7 +146,7 @@ def build_repository_docs_scope_validation(
     docs_root: Path,
     report_root: Path,
 ) -> dict[str, object]:
-    """Enforce that major handbook rewrites keep breadth present and linked."""
+    """Check visible handbook topics and resolvable local index routes."""
     _ = data_root
     _ = report_root
     repo_root = docs_root.parent
@@ -155,20 +156,28 @@ def build_repository_docs_scope_validation(
         landing_text = (
             landing_path.read_text(encoding="utf-8") if landing_path.exists() else ""
         )
+        visible_text, destinations = inspect_landing(
+            landing_text, landing_path, docs_root
+        )
         missing_pages = [
             path
             for path in _required_texts(row, "required_pages")
-            if not (repo_root / path).exists()
+            if not (repo_root / path).is_file()
         ]
         missing_links = [
             snippet
             for snippet in _required_texts(row, "required_link_snippets")
-            if snippet not in landing_text
+            if not any(
+                target.startswith(snippet)
+                if snippet.endswith("/")
+                else target == snippet
+                for target in destinations
+            )
         ]
         missing_snippets = [
             snippet
             for snippet in _required_texts(row, "required_topic_snippets")
-            if snippet not in landing_text
+            if snippet not in visible_text
         ]
         overall_ok = not missing_pages and not missing_links and not missing_snippets
         rows.append(
