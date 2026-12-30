@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2483](https://github.com/bijux/bijux-pollenomics/pull/2483) — Preserve recorded-gate failure evidence
+
+- Retain failure records for refused gate XML and apply bounded XML handling to workbook readers for [#2294](https://github.com/bijux/bijux-pollenomics/issues/2294).
+- Bound worksheet addresses and materialization while preserving the retained workbook results tested.
+- Authenticate historical gate-source custody separately; the full optimizer replay retains its earlier source refusal.
+
 ### [#2481](https://github.com/bijux/bijux-pollenomics/pull/2481) — Preserve typed SEAD numerical reconciliation
 
 - Validate numerical children and parsed JSON types independently of parent display values for [#1649](https://github.com/bijux/bijux-pollenomics/issues/1649).
