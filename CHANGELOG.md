@@ -8,6 +8,8 @@ Repository changes are recorded by pull request, newest merge first.
 - Bound worksheet addresses and materialization while preserving the retained workbook results tested.
 - Authenticate historical gate-source custody separately; the full optimizer replay retains its earlier source refusal.
 - Record a source-backed spatial score replay with current runtime identities while retaining the historical receipt.
+- Preserve historical and current propagation replay as distinct source-bound epochs for the formal consumer.
+- Require separately reviewed reference-grade context approvals and reject altered or undeclared claims.
 
 ### [#2488](https://github.com/bijux/bijux-pollenomics/pull/2488) — Preserve retained coverage and fieldwork exports
 
