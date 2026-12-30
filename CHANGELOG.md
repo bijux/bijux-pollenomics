@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2488](https://github.com/bijux/bijux-pollenomics/pull/2488) — Preserve retained coverage and fieldwork exports
+
+- Keep selected collection independent of the animal foundation refresh and retain coverage from available source exports.
+- Bind reviewed reference-grade context to exact reader statements and qualify mapped and sample-only atlas evidence.
+- Preserve preparation CSVs on write failure and report unavailable fixed-radius metrics in sparse fieldwork exports.
+
 ### [#2487](https://github.com/bijux/bijux-pollenomics/pull/2487) — Preserve source ownership and scoring boundaries
 
 - Bind map observations, exports and relations to their source identities and qualify animal locality chronology.
