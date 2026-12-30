@@ -1201,7 +1201,9 @@ def test_published_proxy_export_is_a_required_source_consumer() -> None:
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
         and node.func.id == "_assert_published_proxy_export"
-        for node in ast.walk(functions["test_checked_retained_proxy_join_and_quality_counts"])
+        for node in ast.walk(
+            functions["test_checked_retained_proxy_join_and_quality_counts"]
+        )
     )
 
 
