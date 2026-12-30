@@ -28,7 +28,8 @@ CORE_PATH = Path(
     "packages/bijux-pollenomics/src/bijux_pollenomics/"
     "adna/projects/sample_master/tables/galician_cattle/species.py"
 )
-CORE_SHA256 = "9edcf344c8e2c563b41e27b53c3d8909d599c5bcd7c30caf8fae22cfd97ad091"
+# Implementation of the retained v1 replay; the capture pins remain independent.
+CORE_SHA256 = "1c2ada603671774485d8bcc32d1d7fa17f513b8d4d7c3fcc36775c8a17687a52"
 OUTPUTS = frozenset({"report.json", "samples.csv"})
 ADMISSION = {
     "sample_species_resolved": True,

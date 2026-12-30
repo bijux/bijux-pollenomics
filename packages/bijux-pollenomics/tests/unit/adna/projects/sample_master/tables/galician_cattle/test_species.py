@@ -23,6 +23,9 @@ from bijux_pollenomics.adna.projects.sample_master.tables.galician_cattle import
     validate_galician_archive_samples,
     write_galician_sample_species_review,
 )
+from bijux_pollenomics.adna.projects.sample_master.tables.galician_cattle.species import (
+    _retained_v1_sample_payload,
+)
 from bijux_pollenomics.adna.workflow.normalization import (
     build_species_normalization_bundle,
 )
@@ -185,3 +188,18 @@ def test_missing_native_taxon_refuses_even_with_known_accession() -> None:
     )
     with pytest.raises(ValueError, match="taxon unreviewed"):
         resolve_galician_sample_species(sample)
+
+
+def test_retained_sample_v1_omits_only_an_empty_method() -> None:
+    chronology = {"original_text": "", "source_date_method": ""}
+    payload = {
+        "schema_version": "adna-sample-record-export.v1",
+        "samples": [{"chronology": chronology}],
+    }
+    assert _retained_v1_sample_payload(payload)["samples"] == [
+        {"chronology": {"original_text": ""}}
+    ]
+    assert chronology["source_date_method"] == ""
+    chronology["source_date_method"] = "reported radiocarbon"
+    with pytest.raises(ValueError, match="cannot represent the source date method"):
+        _retained_v1_sample_payload(payload)
