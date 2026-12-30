@@ -31,6 +31,24 @@ def test_distinct_sample_namespaces_and_context_ids_survive_at_one_location() ->
     assert row.nearby_context_points == 2
 
 
+def test_context_owners_distinguish_source_epochs_at_one_location() -> None:
+    locality = _locality("A", 55, 14)
+    first = replace(
+        _point("native:25", 55, 14),
+        source_record={"source_release": "release-a", "source_build_id": "build-a"},
+    )
+    assert first.source_record is not None
+    second = replace(
+        first, source_record={**first.source_record, "source_build_id": "build-b"}
+    )
+    third = replace(
+        first, source_record={**first.source_record, "source_release": "release-b"}
+    )
+    expected = rank_localities([locality], [first, second, third])
+    assert rank_localities([locality], [third, second, first, second]) == expected
+    assert expected[0].nearby_context_points == 3
+
+
 def test_conflicting_context_owner_is_refused_in_either_order() -> None:
     locality = _locality("A", 55, 14)
     point = _point("native:25", 55, 14)
