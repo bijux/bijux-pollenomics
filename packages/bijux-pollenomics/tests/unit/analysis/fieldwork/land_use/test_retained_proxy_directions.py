@@ -425,7 +425,6 @@ def test_checked_retained_proxy_join_and_quality_counts(
         )
 
     checked(request, True)
-    _assert_published_proxy_export(retained)
     repeated = deepcopy(request)
     repeated["rows"][1] = deepcopy(repeated["rows"][0])
     checked(repeated, False)

@@ -158,7 +158,7 @@ def test_observation_parser_refuses_wrong_execution_identity(
         shard_count=1,
     )
     payload = {
-        "schema_version": "formal-consumer-observation.v1",
+        "schema_version": "formal-consumer-observation.v2",
         "plan_digest": p.digest,
         "head": p.head,
         "receipt_sha256": p.receipt_sha256,
@@ -190,3 +190,91 @@ def test_extra_checker_does_not_replace_or_expand_primary_attestation(
     )
     assert result.observed == p.checkers
     validate_results(p, (result,), head=HEAD, receipt_sha256=RECEIPT)
+
+
+@pytest.mark.parametrize(
+    "action,accepted",
+    [
+        (
+            "subprocess.run([os.environ['CHECK_A'], '-c', 'pass'], check=True); subprocess.run([os.environ['CHECK_B']], check=True)",
+            True,
+        ),
+        ("subprocess.run([os.environ['CHECK_A'], '-c', 'pass'], check=True)", False),
+        ("subprocess.run([os.environ['CHECK_B']], check=True)", False),
+        ("subprocess.run(['/usr/bin/false'], check=False)", False),
+        ("pytest.skip('checker input unavailable')", False),
+    ],
+)
+def test_shared_consumer_observes_each_owned_checker(
+    tmp_path: Path, action: str, accepted: bool
+) -> None:
+    (tmp_path / "test_sample.py").write_text(
+        "import os, subprocess, pytest\ndef test_checker():\n    " + action + "\n"
+    )
+    checker_a = str(Path(sys.executable).resolve())
+    checker_b = "/usr/bin/true"
+    plan = build_plan(
+        head=HEAD,
+        receipt_sha256=RECEIPT,
+        nodes=(NODE,),
+        required=(NODE,),
+        checkers=((NODE, checker_a), (NODE, checker_b)),
+        shard_count=1,
+    )
+    plan_path = tmp_path / "plan.json"
+    plan_path.write_bytes(encode_plan(plan))
+    observation = tmp_path / "observation.json"
+    junit = tmp_path / "junit.xml"
+    launcher = tmp_path / "launch.py"
+    launcher.write_text(
+        "import sys, pytest\n"
+        "from bijux_pollenomics_dev.ci.formal import gate\n"
+        "gate.CHECKERS = (gate.Checker('a','a','CHECK_A',(('test_sample','test_checker'),)),"
+        "gate.Checker('b','b','CHECK_B',(('test_sample','test_checker'),)))\n"
+        "gate.REQUIRED_CONSUMER_TESTS = (('test_sample','test_checker'),)\n"
+        "raise SystemExit(pytest.main(sys.argv[1:]))\n"
+    )
+    environment = dict(
+        os.environ,
+        BIJUX_FORMAL_SHARD_PLAN=str(plan_path),
+        BIJUX_FORMAL_SHARD_INDEX="0",
+        BIJUX_FORMAL_OBSERVATION_PATH=str(observation),
+        CHECK_A=checker_a,
+        CHECK_B=checker_b,
+    )
+    process = subprocess.run(
+        [
+            sys.executable,
+            str(launcher),
+            "-c",
+            "/dev/null",
+            f"--rootdir={tmp_path}",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-p",
+            "bijux_pollenomics_dev.ci.formal.consumer_junit",
+            "-p",
+            "bijux_pollenomics_dev.ci.formal.consumer_observation",
+            f"--junitxml={junit}",
+            NODE,
+        ],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (process.returncode == 0) is accepted, process.stdout + process.stderr
+    if accepted:
+        result = result_from_observation(
+            plan=plan,
+            shard=0,
+            exit_code=process.returncode,
+            junit=junit.read_bytes(),
+            raw=observation.read_bytes(),
+        )
+        assert result.observed == plan.checkers
+        validate_results(plan, (result,), head=HEAD, receipt_sha256=RECEIPT)
+    else:
+        assert not observation.exists()

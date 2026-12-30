@@ -6,17 +6,36 @@ module does not run tests, authenticate workers, or enable gate concurrency.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import PurePath, PurePosixPath
 import re
+from types import MappingProxyType
 from xml.etree import ElementTree
 
 from .consumer_costs import CONSUMER_COST_HINTS
+from .consumer_costs_retained import RETAINED_CONSUMER_COST_HINTS
 
 MAX_EXPERIMENTAL_WORKERS = 4
 MAX_CONSUMER_SHARDS = 12
+RETAINED_PLACEMENT = "retained-v1"
+PLAN_RETAINED = "formal-consumer-shard-plan.v1"
+PLAN_SINGLE_CHECKER = "formal-consumer-shard-plan.v2"
+PLAN_MULTI_CHECKER = "formal-consumer-shard-plan.v3"
+
+
+def _placement_digest(costs: Mapping[str, int]) -> str:
+    """Bind a placement profile to its exact canonical weights."""
+    return hashlib.sha256(
+        json.dumps(dict(costs), sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+CURRENT_PLACEMENT = _placement_digest(CONSUMER_COST_HINTS)
+# A future cost refresh must retain its predecessor here under its content digest.
+HISTORICAL_PLACEMENTS: Mapping[str, Mapping[str, int]] = MappingProxyType({})
 
 
 @dataclass(frozen=True)
@@ -30,6 +49,8 @@ class ConsumerPlan:
     checkers: tuple[tuple[str, str], ...]
     assignments: tuple[tuple[str, ...], ...]
     digest: str
+    placement: str = CURRENT_PLACEMENT
+    schema: str = PLAN_MULTI_CHECKER
 
 
 @dataclass(frozen=True)
@@ -127,9 +148,11 @@ def _plan_digest(
     required: tuple[str, ...],
     checkers: tuple[tuple[str, str], ...],
     assignments: tuple[tuple[str, ...], ...],
+    placement: str,
+    schema: str,
 ) -> str:
     payload = {
-        "schema_version": "formal-consumer-shard-plan.v1",
+        "schema_version": schema,
         "head": head,
         "receipt_sha256": receipt_sha256,
         "nodes": nodes,
@@ -137,6 +160,8 @@ def _plan_digest(
         "checkers": checkers,
         "assignments": assignments,
     }
+    if placement != RETAINED_PLACEMENT:
+        payload["placement"] = placement
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
 
@@ -149,8 +174,18 @@ def build_plan(
     required: tuple[str, ...],
     checkers: tuple[tuple[str, str], ...],
     shard_count: int,
+    placement: str = CURRENT_PLACEMENT,
+    schema: str | None = None,
 ) -> ConsumerPlan:
     """Partition a trusted, complete ordered collection without losing nodes."""
+    if schema is None:
+        schema = (
+            PLAN_RETAINED if placement == RETAINED_PLACEMENT else PLAN_MULTI_CHECKER
+        )
+    if schema not in (PLAN_RETAINED, PLAN_SINGLE_CHECKER, PLAN_MULTI_CHECKER) or (
+        (schema == PLAN_RETAINED) != (placement == RETAINED_PLACEMENT)
+    ):
+        raise ValueError("Consumer plan schema and placement differ")
     if not _identity(head, 40) or not _identity(receipt_sha256, 64):
         raise ValueError("Invalid checkout or proof receipt identity")
     if (
@@ -170,6 +205,7 @@ def build_plan(
     if type(checkers) is not tuple:
         raise ValueError("Checker ownership must be an exact tuple")
     owners: set[str] = set()
+    ownership_pairs: set[tuple[str, str]] = set()
     for pair in checkers:
         if type(pair) is not tuple or len(pair) != 2:
             raise ValueError("Invalid checker ownership entry")
@@ -178,35 +214,56 @@ def build_plan(
             not _node(node)
             or node not in nodes
             or node not in required
-            or node in owners
             or type(binary) is not str
             or not PurePath(binary).is_absolute()
             or any(ord(char) < 32 or ord(char) == 127 for char in binary)
+            or pair in ownership_pairs
+            or (schema != PLAN_MULTI_CHECKER and node in owners)
         ):
             raise ValueError(
                 "Checker ownership must identify one selected node and executable"
             )
         owners.add(node)
+        ownership_pairs.add(pair)
     if type(shard_count) is not int or not 1 <= shard_count <= min(
         MAX_CONSUMER_SHARDS, len(nodes)
     ):
         raise ValueError("Shard count exceeds the supported nonempty workers")
+    costs: Mapping[str, int]
+    if placement == RETAINED_PLACEMENT:
+        costs = RETAINED_CONSUMER_COST_HINTS
+    elif placement == CURRENT_PLACEMENT:
+        costs = CONSUMER_COST_HINTS
+    elif placement in HISTORICAL_PLACEMENTS:
+        costs = HISTORICAL_PLACEMENTS[placement]
+        if _placement_digest(costs) != placement:
+            raise ValueError("Historical consumer placement identity differs")
+    else:
+        raise ValueError("Unknown consumer placement profile")
     # Costs affect placement only; the full collected population remains binding.
     rank = {node: index for index, node in enumerate(nodes)}
     assigned: list[list[str]] = [[] for _ in range(shard_count)]
     loads = [0] * shard_count
-    for node in sorted(
-        nodes, key=lambda item: (-CONSUMER_COST_HINTS.get(item, 1), rank[item])
-    ):
+    for node in sorted(nodes, key=lambda item: (-costs.get(item, 1), rank[item])):
         shard = min(range(shard_count), key=lambda index: (loads[index], index))
         assigned[shard].append(node)
-        loads[shard] += CONSUMER_COST_HINTS.get(node, 1)
+        loads[shard] += costs.get(node, 1)
     assignments = tuple(
         tuple(sorted(group, key=rank.__getitem__)) for group in assigned
     )
-    digest = _plan_digest(head, receipt_sha256, nodes, required, checkers, assignments)
+    digest = _plan_digest(
+        head, receipt_sha256, nodes, required, checkers, assignments, placement, schema
+    )
     return ConsumerPlan(
-        head, receipt_sha256, nodes, required, checkers, assignments, digest
+        head,
+        receipt_sha256,
+        nodes,
+        required,
+        checkers,
+        assignments,
+        digest,
+        placement,
+        schema,
     )
 
 
@@ -219,11 +276,13 @@ def encode_plan(plan: ConsumerPlan) -> bytes:
         required=plan.required,
         checkers=plan.checkers,
         shard_count=len(plan.assignments),
+        placement=plan.placement,
+        schema=plan.schema,
     )
     if rebuilt != plan:
         raise ValueError("Cannot encode an inconsistent shard plan")
     payload = {
-        "schema_version": "formal-consumer-shard-plan.v1",
+        "schema_version": plan.schema,
         "head": plan.head,
         "receipt_sha256": plan.receipt_sha256,
         "nodes": plan.nodes,
@@ -232,6 +291,8 @@ def encode_plan(plan: ConsumerPlan) -> bytes:
         "assignments": plan.assignments,
         "digest": plan.digest,
     }
+    if plan.placement != RETAINED_PLACEMENT:
+        payload["placement"] = plan.placement
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
 
@@ -252,20 +313,37 @@ def parse_plan(raw: bytes) -> ConsumerPlan:
         payload = json.loads(raw, object_pairs_hook=unique)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError("Shard plan is malformed") from error
+    if type(payload) is not dict:
+        raise ValueError("Shard plan has an invalid structure")
+    schema = payload.get("schema_version")
+    placement = (
+        RETAINED_PLACEMENT if schema == PLAN_RETAINED else payload.get("placement")
+    )
+    fields = {
+        "schema_version",
+        "head",
+        "receipt_sha256",
+        "nodes",
+        "required",
+        "checkers",
+        "assignments",
+        "digest",
+    }
+    if schema in (PLAN_SINGLE_CHECKER, PLAN_MULTI_CHECKER):
+        fields.add("placement")
     if (
         type(payload) is not dict
-        or set(payload)
-        != {
-            "schema_version",
-            "head",
-            "receipt_sha256",
-            "nodes",
-            "required",
-            "checkers",
-            "assignments",
-            "digest",
-        }
-        or payload["schema_version"] != "formal-consumer-shard-plan.v1"
+        or set(payload) != fields
+        or type(schema) is not str
+        or schema not in (PLAN_RETAINED, PLAN_SINGLE_CHECKER, PLAN_MULTI_CHECKER)
+        or (
+            schema in (PLAN_SINGLE_CHECKER, PLAN_MULTI_CHECKER)
+            and type(placement) is not str
+        )
+        or (
+            schema in (PLAN_SINGLE_CHECKER, PLAN_MULTI_CHECKER)
+            and placement == RETAINED_PLACEMENT
+        )
         or type(payload["nodes"]) is not list
         or type(payload["required"]) is not list
         or type(payload["checkers"]) is not list
@@ -274,6 +352,8 @@ def parse_plan(raw: bytes) -> ConsumerPlan:
         or any(type(shard) is not list for shard in payload["assignments"])
     ):
         raise ValueError("Shard plan has an invalid structure")
+    if type(placement) is not str:
+        raise ValueError("Shard plan has an invalid placement profile")
     plan = build_plan(
         head=payload["head"],
         receipt_sha256=payload["receipt_sha256"],
@@ -281,6 +361,8 @@ def parse_plan(raw: bytes) -> ConsumerPlan:
         required=tuple(payload["required"]),
         checkers=tuple(tuple(pair) for pair in payload["checkers"]),
         shard_count=len(payload["assignments"]),
+        placement=placement,
+        schema=schema,
     )
     if payload["digest"] != plan.digest or payload["assignments"] != [
         list(shard) for shard in plan.assignments
@@ -366,6 +448,8 @@ def validate_results(
         required=plan.required,
         checkers=plan.checkers,
         shard_count=len(plan.assignments),
+        placement=plan.placement,
+        schema=plan.schema,
     )
     if plan != rebuilt or head != plan.head or receipt_sha256 != plan.receipt_sha256:
         raise ValueError("Plan, checkout or proof receipt identity differs")
@@ -449,7 +533,12 @@ def result_from_observation(
             "shard",
             "observed",
         }
-        or payload["schema_version"] != "formal-consumer-observation.v1"
+        or payload["schema_version"]
+        != (
+            "formal-consumer-observation.v1"
+            if plan.schema != PLAN_MULTI_CHECKER
+            else "formal-consumer-observation.v2"
+        )
         or payload["plan_digest"] != plan.digest
         or payload["head"] != plan.head
         or payload["receipt_sha256"] != plan.receipt_sha256
