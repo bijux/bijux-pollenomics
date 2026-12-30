@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2501](https://github.com/bijux/bijux-pollenomics/pull/2501) — Reconcile source inventories and atlas sample ownership
+
+- [#1872](https://github.com/bijux/bijux-pollenomics/issues/1872) Reconcile saved project papers, recovery rows and supplement artifacts by DOI and artifact ID. Report missing recovery rows and distinguish file presence, expected absence and nonproject material. Source rights and qualified capture history remain open.
+- [#1876](https://github.com/bijux/bijux-pollenomics/issues/1876) Require visible handbook content and resolvable local routes, with controls for comments, examples and broken links.
+- [#1893](https://github.com/bijux/bijux-pollenomics/issues/1893) Record versioned file-inventory digests for the source and normalized views. Preserve the meaning of retained digest receipts.
+- [#1894](https://github.com/bijux/bijux-pollenomics/issues/1894) Bind metadata, hashes and traceability to their source. Resolve recorded release labels independently of the collection run's AADR selector.
+- [#1901](https://github.com/bijux/bijux-pollenomics/issues/1901) Require every atlas sample to match its governed species, project, locality and lineage. List member refusals individually and refuse duplicate canonical identities.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Check canonical sample ownership in the atlas consumer. Cross-project archive specimen equivalence still requires a source-owned witness.
+
 ### [#2499](https://github.com/bijux/bijux-pollenomics/pull/2499) — Reconcile atlas evidence admission and provenance
 
 - [#1852](https://github.com/bijux/bijux-pollenomics/issues/1852) Reconcile the event roster, ordered country/status cells and distinct directed decisions before publishing projected features or sensitivity summaries. Compare each evaluated distance and status with its governed endpoint coordinates and scenario.
