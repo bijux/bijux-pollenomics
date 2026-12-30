@@ -307,6 +307,7 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission() -> N
         (68128, 966, 17, "V 1699/00", None, 1699, None),
         (68129, 967, 17, "1699–1700", None, 1699, 1700),
         (68130, 968, 17, "1699", False, 1699, None),
+        (68131, 969, 17, "V 1699/00", None, 1699, 1699),
     )
     tables["tbl_analysis_values"] = [
         {
@@ -353,7 +354,12 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission() -> N
     assert [row["analysis_value_id"] for row in site["held_dating_parent_rows"]] == [
         70001
     ]
-    assert rows[963]["time_start_bp"] is rows[966]["time_start_bp"] is None
+    assert (
+        rows[963]["time_start_bp"]
+        is rows[966]["time_start_bp"]
+        is rows[969]["time_start_bp"]
+        is None
+    )
     assert rows[967]["time_start_bp"] == 250 and rows[967]["time_end_bp"] == 251
     assert rows[968]["time_start_bp"] == rows[968]["time_end_bp"] == 251
     groups = group_site_temporal_rows(site)
