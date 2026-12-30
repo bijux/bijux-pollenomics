@@ -2,10 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
-### [#2496](https://github.com/bijux/bijux-pollenomics/pull/2496) — Verify collection publication ownership
+### [#2496](https://github.com/bijux/bijux-pollenomics/pull/2496) — Reconcile collection checks and report source ownership
 
 - Check destination-bound collection candidates, retained predecessors, failed callbacks and Neotoma source refusal.
 - Distinguish unrequested animal evidence from governance scaffolds; the broader animal publication integration remains open.
+- Bind the report source lock to the reviewed owner routing from #2495; the private Swedish pair replay remains open.
 
 ### [#2495](https://github.com/bijux/bijux-pollenomics/pull/2495) — Preserve report replay and chronology ownership
 
