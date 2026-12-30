@@ -4,6 +4,7 @@ from collections.abc import Mapping
 import json
 from pathlib import Path
 
+from .....adna.domain.source_text import source_text_or_empty
 from .....adna.governance.atlas_candidates.point_inputs import AnimalPointInputs
 from .....adna.governance.atlas_candidates.sample_support import (
     _atlas_admitted_sample_rows,
@@ -31,6 +32,8 @@ def build_sample_rows(
             projects = locality.get("project_accessions")
             if (
                 not isinstance(project_accession, str)
+                or not project_accession.strip()
+                or not _sample_locality_token(sample)
                 or not isinstance(projects, list)
                 or project_accession not in projects
                 or sample.get("species_latin_name")
@@ -40,118 +43,147 @@ def build_sample_rows(
                 raise ValueError("country locality sample ownership differs")
             chronology = _as_mapping(sample.get("chronology"))
             identity = _as_mapping(sample.get("identity"))
-            paper_title = str(sample.get("publication") or "")
-            paper_doi = str(sample.get("paper_doi") or "")
+            paper_title = source_text_or_empty(sample.get("publication"))
+            paper_doi = source_text_or_empty(sample.get("paper_doi"))
             if not (paper_title or paper_doi) and project_accession == locality.get(
                 "project_accession"
             ):
-                paper_title = str(locality.get("paper_title") or "")
-                paper_doi = str(locality.get("paper_doi") or "")
+                paper_title = source_text_or_empty(locality.get("paper_title") or "")
+                paper_doi = source_text_or_empty(locality.get("paper_doi"))
             # Country sample rows use the admitted locality coordinate claim. A
             # normalized sample coordinate has no independently bound locator here.
-            latitude = str(locality.get("latitude_text") or "")
-            longitude = str(locality.get("longitude_text") or "")
+            latitude = source_text_or_empty(locality.get("latitude_text") or "")
+            longitude = source_text_or_empty(locality.get("longitude_text") or "")
             if not (latitude and longitude):
                 latitude = longitude = ""
             sample_rows.append(
                 {
                     "country": country,
-                    "species_latin_name": str(locality.get("species_latin_name", "")),
-                    "species_common_name": str(locality.get("species_common_name", "")),
-                    "animal_scope": str(locality.get("animal_scope", "")),
-                    "source_native_tax_id": str(sample.get("source_native_tax_id", "")),
-                    "source_native_scientific_name": str(
-                        sample.get("source_native_scientific_name", "")
+                    "species_latin_name": source_text_or_empty(
+                        locality.get("species_latin_name")
                     ),
-                    "taxon_alignment_status": str(
-                        sample.get("taxon_alignment_status", "")
+                    "species_common_name": source_text_or_empty(
+                        locality.get("species_common_name")
+                    ),
+                    "animal_scope": source_text_or_empty(locality.get("animal_scope")),
+                    "source_native_tax_id": source_text_or_empty(
+                        sample.get("source_native_tax_id")
+                    ),
+                    "source_native_scientific_name": source_text_or_empty(
+                        sample.get("source_native_scientific_name")
+                    ),
+                    "taxon_alignment_status": source_text_or_empty(
+                        sample.get("taxon_alignment_status")
                     ),
                     "sample_record_id": sample_id,
-                    "sample_group_id": str(
+                    "sample_group_id": source_text_or_empty(
                         sample.get("group_id")
                         or sample.get("master_id")
                         or project_accession
                     ),
-                    "sample_namespace": str(identity.get("namespace", "")),
-                    "feature_id": str(locality.get("feature_id", "")),
-                    "evidence_row_id": str(locality.get("evidence_row_id", "")),
-                    "site_record_id": str(locality.get("site_record_id", "")),
+                    "sample_namespace": source_text_or_empty(identity.get("namespace")),
+                    "feature_id": source_text_or_empty(locality.get("feature_id")),
+                    "evidence_row_id": source_text_or_empty(
+                        locality.get("evidence_row_id")
+                    ),
+                    "site_record_id": source_text_or_empty(
+                        locality.get("site_record_id")
+                    ),
                     "project_accession": project_accession,
                     "paper_title": paper_title,
                     "paper_doi": paper_doi,
-                    "supplementary_source": str(sample.get("supplementary_source", "")),
-                    "locality": str(
-                        sample.get("locality") or locality.get("locality", "")
+                    "supplementary_source": source_text_or_empty(
+                        sample.get("supplementary_source")
                     ),
-                    "country_assignment_confidence": str(
-                        locality.get("country_assignment_confidence", "")
+                    "locality": source_text_or_empty(
+                        sample.get("locality") or locality.get("locality")
                     ),
-                    "country_assignment_reason": str(
-                        locality.get("country_assignment_reason", "")
+                    "country_assignment_confidence": source_text_or_empty(
+                        locality.get("country_assignment_confidence")
                     ),
-                    "coordinate_basis": str(locality.get("coordinate_basis", "")),
-                    "coordinate_confidence": str(
-                        locality.get("coordinate_confidence", "")
+                    "country_assignment_reason": source_text_or_empty(
+                        locality.get("country_assignment_reason")
                     ),
-                    "source_locator": str(locality.get("source_locator", "")),
-                    "source_support_status": str(
-                        locality.get("source_support_status", "")
+                    "coordinate_basis": source_text_or_empty(
+                        locality.get("coordinate_basis")
                     ),
-                    "sample_evidence_status": str(
-                        sample.get("sample_evidence_status", "")
+                    "coordinate_confidence": source_text_or_empty(
+                        locality.get("coordinate_confidence")
                     ),
-                    "sample_lineage_path": str(sample.get("sample_lineage_path", "")),
-                    "sample_lineage_locator": str(
-                        sample.get("sample_lineage_locator", "")
+                    "source_locator": source_text_or_empty(
+                        locality.get("source_locator")
                     ),
-                    "sample_lineage_excerpt": str(
-                        sample.get("sample_lineage_excerpt", "")
+                    "source_support_status": source_text_or_empty(
+                        locality.get("source_support_status")
                     ),
-                    "site_evidence_path": str(locality.get("source_artifact_path", "")),
-                    "site_evidence_kind": str(locality.get("source_artifact_kind", "")),
-                    "site_evidence_locator": str(locality.get("source_locator", "")),
-                    "site_evidence_text": str(locality.get("exact_source_text", "")),
-                    "time_label": str(
-                        chronology.get("original_text")
-                        or locality.get("time_label", "")
+                    "sample_evidence_status": source_text_or_empty(
+                        sample.get("sample_evidence_status")
                     ),
-                    "chronology_evidence_class": str(
+                    "sample_lineage_path": source_text_or_empty(
+                        sample.get("sample_lineage_path")
+                    ),
+                    "sample_lineage_locator": source_text_or_empty(
+                        sample.get("sample_lineage_locator")
+                    ),
+                    "sample_lineage_excerpt": source_text_or_empty(
+                        sample.get("sample_lineage_excerpt")
+                    ),
+                    "site_evidence_path": source_text_or_empty(
+                        locality.get("source_artifact_path")
+                    ),
+                    "site_evidence_kind": source_text_or_empty(
+                        locality.get("source_artifact_kind")
+                    ),
+                    "site_evidence_locator": source_text_or_empty(
+                        locality.get("source_locator")
+                    ),
+                    "site_evidence_text": source_text_or_empty(
+                        locality.get("exact_source_text")
+                    ),
+                    "time_label": source_text_or_empty(
+                        chronology.get("original_text") or locality.get("time_label")
+                    ),
+                    "chronology_evidence_class": source_text_or_empty(
                         chronology.get("evidence_class")
-                        or locality.get("chronology_evidence_class", "")
+                        or locality.get("chronology_evidence_class")
                     ),
-                    "chronology_precision_posture": str(
+                    "chronology_precision_posture": source_text_or_empty(
                         chronology.get("precision_posture")
-                        or locality.get("chronology_precision_posture", "")
+                        or locality.get("chronology_precision_posture")
                     ),
-                    "chronology_normalization_status": str(
-                        sample.get("chronology_normalization_status", "")
+                    "chronology_normalization_status": source_text_or_empty(
+                        sample.get("chronology_normalization_status")
                     ),
-                    "chronology_provenance_path": str(
-                        sample.get("chronology_provenance_path", "")
+                    "chronology_provenance_path": source_text_or_empty(
+                        sample.get("chronology_provenance_path")
                     ),
-                    "chronology_provenance_kind": str(
-                        sample.get("chronology_provenance_kind", "")
+                    "chronology_provenance_kind": source_text_or_empty(
+                        sample.get("chronology_provenance_kind")
                     ),
-                    "chronology_provenance_locator": str(
-                        sample.get("chronology_provenance_locator", "")
+                    "chronology_provenance_locator": source_text_or_empty(
+                        sample.get("chronology_provenance_locator")
                     ),
-                    "chronology_provenance_text": str(
-                        sample.get("chronology_provenance_text", "")
+                    "chronology_provenance_text": source_text_or_empty(
+                        sample.get("chronology_provenance_text")
                     ),
-                    "inclusion_status": str(sample.get("inclusion_status", "")),
-                    "inclusion_note": str(sample.get("inclusion_note", "")),
-                    "sample_basis": str(sample.get("sample_basis", "")),
+                    "inclusion_status": source_text_or_empty(
+                        sample.get("inclusion_status")
+                    ),
+                    "inclusion_note": source_text_or_empty(
+                        sample.get("inclusion_note")
+                    ),
+                    "sample_basis": source_text_or_empty(sample.get("sample_basis")),
                     "latitude_text": latitude,
                     "longitude_text": longitude,
                     "coordinate_claim_owner": "locality",
-                    "coordinate_provenance_path": str(
-                        locality.get("coordinate_source_artifact_path", "")
+                    "coordinate_provenance_path": source_text_or_empty(
+                        locality.get("coordinate_source_artifact_path")
                     ),
-                    "coordinate_provenance_locator": str(
-                        locality.get("coordinate_source_locator", "")
+                    "coordinate_provenance_locator": source_text_or_empty(
+                        locality.get("coordinate_source_locator")
                     ),
-                    "coordinate_provenance_note": str(
-                        locality.get("coordinate_support_gap_note", "")
+                    "coordinate_provenance_note": source_text_or_empty(
+                        locality.get("coordinate_support_gap_note")
                     ),
                 }
             )

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from ....core.records import require_record_rows
+from ...domain.source_text import required_source_text, source_text_or_empty
 from .point_inputs import read_point_file
 
 _PROJECT_SCOPE_RULES = {
@@ -89,16 +90,11 @@ def _index_locality_provenance(
 ) -> dict[tuple[str, str], dict[str, object]]:
     lookup: dict[tuple[str, str], dict[str, object]] = {}
     for row in rows:
-        accession, site = row.get("project_accession"), row.get("site_label")
-        if (
-            not isinstance(accession, str)
-            or not accession.strip()
-            or not isinstance(site, str)
-        ):
-            raise ValueError(
-                "Animal locality provenance lacks a project or source site label"
-            )
-        key = (accession.strip(), site.strip())
+        accession = required_source_text(
+            row.get("project_accession"), "project_accession"
+        )
+        site = required_source_text(row.get("site_label"), "site_label")
+        key = (accession, site)
         if key in lookup and lookup[key] != row:
             raise ValueError(f"Conflicting animal locality provenance: {key!r}")
         lookup[key] = row
@@ -123,14 +119,16 @@ def _load_citation_lookup(species_root: Path) -> dict[str, dict[str, str]]:
     with io.StringIO(raw.decode("utf-8"), newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
-            accession = str(row.get("project_accession", "")).strip()
-            if not accession:
-                continue
+            accession = required_source_text(
+                row.get("project_accession"), "project_accession"
+            )
             lookup[accession] = {
-                "paper_title": str(row.get("paper_title", "")).strip(),
-                "paper_doi": str(row.get("paper_doi", "")).strip(),
-                "publication_year": str(row.get("publication_year", "")).strip(),
-                "journal_title": str(row.get("journal_title", "")).strip(),
+                "paper_title": source_text_or_empty(row.get("paper_title")).strip(),
+                "paper_doi": source_text_or_empty(row.get("paper_doi")).strip(),
+                "publication_year": source_text_or_empty(
+                    row.get("publication_year")
+                ).strip(),
+                "journal_title": source_text_or_empty(row.get("journal_title")).strip(),
             }
     return lookup
 
@@ -155,24 +153,24 @@ def _load_review_lookup(species_root: Path) -> dict[str, dict[str, str]]:
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            raw_accession = row.get("project_accession")
-            accession = raw_accession.strip() if isinstance(raw_accession, str) else ""
-            if accession:
-                qualified = {
-                    "support_class": str(row.get("support_class", "")),
-                    "reason": str(row.get("reason", "")),
-                    "paper_title": str(row.get("paper_title", "")),
-                    "paper_doi": str(row.get("paper_doi", "")),
-                }
-                if key == "nordic_unmapped_leads":
-                    # This secondary view cannot replace a recorded review decision.
-                    lookup.setdefault(accession, qualified)
-                elif accession in lookup and lookup[accession] != qualified:
-                    raise ValueError(
-                        f"Conflicting primary animal project review: {accession}"
-                    )
-                else:
-                    lookup[accession] = qualified
+            accession = required_source_text(
+                row.get("project_accession"), "project_accession"
+            )
+            qualified = {
+                "support_class": source_text_or_empty(row.get("support_class", "")),
+                "reason": source_text_or_empty(row.get("reason", "")),
+                "paper_title": source_text_or_empty(row.get("paper_title", "")),
+                "paper_doi": source_text_or_empty(row.get("paper_doi", "")),
+            }
+            if key == "nordic_unmapped_leads":
+                # This secondary view cannot replace a recorded review decision.
+                lookup.setdefault(accession, qualified)
+            elif accession in lookup and lookup[accession] != qualified:
+                raise ValueError(
+                    f"Conflicting primary animal project review: {accession}"
+                )
+            else:
+                lookup[accession] = qualified
     return lookup
 
 
@@ -192,9 +190,9 @@ def _load_project_animal_scope_lookup(species_root: Path) -> dict[str, str] | No
     for row in rows:
         if not isinstance(row, dict):
             continue
-        accession = str(row.get("project_accession", "")).strip()
-        if not accession:
-            continue
+        accession = required_source_text(
+            row.get("project_accession"), "project_accession"
+        )
         if accession in seen_accessions:
             lookup.pop(accession, None)
             continue
@@ -203,8 +201,8 @@ def _load_project_animal_scope_lookup(species_root: Path) -> dict[str, str] | No
         if not isinstance(comparator_status, bool):
             continue
         rule = (
-            str(row.get("support_class", "")).strip(),
-            str(row.get("domestication_scope", "")).strip(),
+            source_text_or_empty(row.get("support_class")).strip(),
+            source_text_or_empty(row.get("domestication_scope")).strip(),
             comparator_status,
         )
         scope = _PROJECT_SCOPE_RULES.get(rule)
@@ -222,6 +220,7 @@ def _animal_scope_for(species_root: Path) -> str:
     return (
         "comparator"
         if isinstance(dataset_review, dict)
-        and str(dataset_review.get("product_role", "")).strip() == "comparator"
+        and source_text_or_empty(dataset_review.get("product_role")).strip()
+        == "comparator"
         else "domesticated_core"
     )
