@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2464](https://github.com/bijux/bijux-pollenomics/pull/2464) — Preserve full date review evidence
+
+- Keep asymmetric uncertainty and unresolved named-era intervals from producing misleading tokens for [#1215](https://github.com/bijux/bijux-pollenomics/issues/1215).
+- Preserve decoded source-field offsets; regenerated review streams can differ from retained captures.
+
 ### [#2463](https://github.com/bijux/bijux-pollenomics/pull/2463) — Validate complete chronology expressions
 
 - Preserve supported prefixed intervals and reject malformed date units, mismatched wrappers and unsupported era year zero for [#1241](https://github.com/bijux/bijux-pollenomics/issues/1241).
