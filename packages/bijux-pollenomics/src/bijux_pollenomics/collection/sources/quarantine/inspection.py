@@ -44,7 +44,7 @@ def sha256_stream(stream: IO[bytes]) -> str:
 def _safe_member_path(name: str) -> PurePosixPath:
     normalized = name.replace("\\", "/")
     path = PurePosixPath(normalized)
-    if not normalized or path.is_absolute() or ".." in path.parts:
+    if not normalized or not path.parts or path.is_absolute() or ".." in path.parts:
         raise IntakeRefusal("unsafe_archive_path", repr(name))
     if path.parts and path.parts[0].endswith(":"):
         raise IntakeRefusal("unsafe_archive_path", repr(name))

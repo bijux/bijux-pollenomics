@@ -26,7 +26,12 @@ def extract_zip_members(
     *,
     limits: ArchiveLimits | None = None,
 ) -> tuple[Path, ...]:
-    """Copy explicitly selected regular members after fresh validation."""
+    """Copy selected members after validation; retain partial placement on failure.
+
+    On placement or cleanup failure, placed outputs remain and staging may be
+    partial or absent. Inspect the destination before retrying. No paths are
+    returned unless all selected outputs were placed and staging was removed.
+    """
     limits = limits or ArchiveLimits()
     if (
         destination.is_symlink()
@@ -65,7 +70,10 @@ def extract_zip_members(
                 member = by_path.get(name)
                 if member is None or member.is_directory:
                     raise IntakeRefusal("unsupported_member_selection", name)
-                selected.append((name, _safe_member_path(name)))
+                relative = _safe_member_path(name)
+                if relative.parts[0].casefold() == staging.name.casefold():
+                    raise IntakeRefusal("reserved_extraction_path", name)
+                selected.append((name, relative))
             stream.seek(0)
             with ZipFile(stream) as archive:
                 for name, relative in selected:
@@ -80,16 +88,30 @@ def extract_zip_members(
                     "archive_changed_during_extraction", str(archive_path)
                 )
     except Exception:
-        shutil.rmtree(staging)
+        try:
+            shutil.rmtree(staging)
+        except OSError as cleanup_error:
+            raise IntakeRefusal(
+                "extraction_cleanup_incomplete",
+                f"Staging cleanup failed; inspect destination {destination} "
+                f"and any remaining staging at {staging} before retrying",
+            ) from cleanup_error
         raise
-    for staged_output, output in zip(
-        (staging.joinpath(*relative.parts) for _, relative in selected),
-        outputs,
-        strict=True,
-    ):
-        output.parent.mkdir(parents=True, exist_ok=True)
-        staged_output.replace(output)
-    shutil.rmtree(staging)
+    try:
+        for staged_output, output in zip(
+            (staging.joinpath(*relative.parts) for _, relative in selected),
+            outputs,
+            strict=True,
+        ):
+            output.parent.mkdir(parents=True, exist_ok=True)
+            staged_output.replace(output)
+        shutil.rmtree(staging)
+    except OSError as exc:
+        raise IntakeRefusal(
+            "extraction_commit_incomplete",
+            f"Placement or cleanup failed; inspect destination {destination} "
+            f"and any remaining staging at {staging} before retrying",
+        ) from exc
     return tuple(outputs)
 
 
