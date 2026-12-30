@@ -95,6 +95,7 @@ class AdnaCoordinateProvenanceRecord:
     domestication_context: str = ""
     interpretation_note: str = ""
     support_gap_note: str = ""
+    coordinate_claim_sample_ids: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -126,4 +127,9 @@ class AdnaCoordinateProvenanceRecord:
             "domestication_context": self.domestication_context,
             "interpretation_note": self.interpretation_note,
             "support_gap_note": self.support_gap_note,
+            **(
+                {"coordinate_claim_sample_ids": list(self.coordinate_claim_sample_ids)}
+                if self.coordinate_claim_sample_ids
+                else {}
+            ),
         }

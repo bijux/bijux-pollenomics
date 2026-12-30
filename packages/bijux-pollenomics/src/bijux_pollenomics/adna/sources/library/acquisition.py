@@ -40,6 +40,7 @@ from .models import (
     _SourceCaptureAssessment,
     _SourceCaptureDisposition,
 )
+from .receipts.acquisition import AcquisitionReceipts, SourceAcquisitionReport
 from .receipts.metadata import _official_source_receipt_metadata
 from .specifications import (
     _expand_remote_assets,
@@ -52,11 +53,11 @@ def refresh_source_library(
     output_root: Path,
     *,
     downloader: Callable[[str], tuple[bytes, str]] | None = None,
-) -> None:
-    """Download or refresh local paper and supplementary artifacts."""
+) -> SourceAcquisitionReport:
+    """Refresh source captures and return evidence of every attempted request."""
     _clear_source_library_caches()
-    output_root = Path(output_root)
-    downloader = _download_url if downloader is None else downloader
+    output_root = Path(output_root).absolute()
+    transport = _download_url if downloader is None else downloader
     source_root = adna_source_library_root(output_root)
     source_root.mkdir(parents=True, exist_ok=True)
     refusal_paths: list[Path] = []
@@ -64,131 +65,138 @@ def refresh_source_library(
     retrieved_at_utc = (
         datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     )
+    receipts = AcquisitionReceipts(output_root, retrieved_at_utc)
 
-    for project in build_archive_project_catalog():
-        project_dir = source_root / "projects" / project.project_accession
+    def acquire(
+        logical_path: Path,
+        source_url: str,
+        *,
+        artifact_kind: str,
+        metadata: dict[str, object],
+    ) -> bool:
+        path, row = receipts.start(logical_path, source_url)
         try:
-            payload, content_type = downloader(project.metadata_url)
-        except (HTTPError, URLError, TimeoutError, ValueError):
-            pass
-        else:
-            archive_path = project_dir / "archive_metadata.html"
-            assessment = _assess_downloaded_source_capture(
-                output_root=output_root,
-                logical_path=archive_path,
-                source_url=project.metadata_url,
-                payload=payload,
-                content_type=content_type,
+            payload, content_type = transport(source_url)
+        except (HTTPError, URLError, TimeoutError, ValueError) as error:
+            if isinstance(error, HTTPError):
+                diagnostic = "http_error"
+                http_status = error.code if type(error.code) is int else None
+            else:
+                diagnostic = (
+                    "timeout"
+                    if isinstance(error, TimeoutError)
+                    else "transport_error"
+                    if isinstance(error, URLError)
+                    else "invalid_request"
+                )
+                http_status = None
+            receipts.record(
+                path,
+                row,
+                "unavailable",
+                diagnostic=diagnostic,
+                http_status=http_status,
+                existing_capture_present=source_artifact_exists(logical_path),
             )
-            if assessment.disposition is _SourceCaptureDisposition.REFUSED:
-                if assessment.refusal_path is None:
-                    raise RuntimeError("aDNA source refusal lacks an evidence path")
-                refusal_paths.append(assessment.refusal_path)
-                continue
-            if assessment.disposition is _SourceCaptureDisposition.IDENTICAL_EXISTING:
-                continue
+            return True
+
+        assessment = _assess_downloaded_source_capture(
+            output_root=output_root,
+            logical_path=logical_path,
+            source_url=source_url,
+            payload=payload,
+            content_type=content_type,
+        )
+        refused = assessment.disposition is _SourceCaptureDisposition.REFUSED
+        receipts.record(
+            path,
+            row,
+            "refused" if refused else "succeeded",
+            diagnostic=assessment.disposition.value,
+            byte_size=len(payload),
+            response_sha256=hashlib.sha256(payload).hexdigest(),
+            refusal_path=(
+                assessment.refusal_path.relative_to(output_root).as_posix()
+                if assessment.refusal_path is not None
+                else None
+            ),
+        )
+        if refused:
+            if assessment.refusal_path is None:
+                raise RuntimeError("aDNA source refusal lacks an evidence path")
+            refusal_paths.append(assessment.refusal_path)
+            return False
+        if assessment.disposition is _SourceCaptureDisposition.NEW_CAPTURE:
             pending_captures.append(
                 _PendingSourceCapture(
-                    logical_path=archive_path,
+                    logical_path=logical_path,
                     payload=payload,
                     metadata={
                         "schema_version": SOURCE_LIBRARY_SCHEMA_VERSION,
-                        "source_url": project.metadata_url,
-                        "artifact_kind": "archive_metadata_html",
+                        "source_url": source_url,
+                        "artifact_kind": artifact_kind,
                         "content_type": content_type,
                         "byte_size": len(payload),
-                        "project_accession": project.project_accession,
+                        **metadata,
                     },
                 )
             )
-        for asset in _project_remote_assets(project.project_accession):
-            local_path = source_root / asset.relative_path
-            try:
-                payload, content_type = downloader(asset.source_url)
-            except (HTTPError, URLError, TimeoutError, ValueError):
+        return True
+
+    try:
+        projects = build_archive_project_catalog()
+        for project in projects:
+            if not acquire(
+                source_root
+                / "projects"
+                / project.project_accession
+                / "archive_metadata.html",
+                project.metadata_url,
+                artifact_kind="archive_metadata_html",
+                metadata={"project_accession": project.project_accession},
+            ):
                 continue
-            assessment = _assess_downloaded_source_capture(
-                output_root=output_root,
-                logical_path=local_path,
-                source_url=asset.source_url,
-                payload=payload,
-                content_type=content_type,
-            )
-            if assessment.disposition is _SourceCaptureDisposition.REFUSED:
-                if assessment.refusal_path is None:
-                    raise RuntimeError("aDNA source refusal lacks an evidence path")
-                refusal_paths.append(assessment.refusal_path)
-                continue
-            if assessment.disposition is _SourceCaptureDisposition.IDENTICAL_EXISTING:
-                continue
-            pending_captures.append(
-                _PendingSourceCapture(
-                    logical_path=local_path,
-                    payload=payload,
+            for asset in _project_remote_assets(project.project_accession):
+                acquire(
+                    source_root / asset.relative_path,
+                    asset.source_url,
+                    artifact_kind=asset.artifact_kind,
                     metadata={
-                        "schema_version": SOURCE_LIBRARY_SCHEMA_VERSION,
-                        "source_url": asset.source_url,
-                        "artifact_kind": asset.artifact_kind,
-                        "content_type": content_type,
-                        "byte_size": len(payload),
                         "project_accession": project.project_accession,
                         **_official_source_receipt_metadata(
-                            asset,
-                            retrieved_at_utc=retrieved_at_utc,
+                            asset, retrieved_at_utc=retrieved_at_utc
                         ),
                     },
                 )
-            )
-
-    for doi, spec in _paper_source_specs().items():
-        for asset in _expand_remote_assets(spec, build_archive_project_catalog()):
-            local_path = source_root / asset.relative_path
-            try:
-                payload, content_type = downloader(asset.source_url)
-            except (HTTPError, URLError, TimeoutError, ValueError):
-                continue
-            assessment = _assess_downloaded_source_capture(
-                output_root=output_root,
-                logical_path=local_path,
-                source_url=asset.source_url,
-                payload=payload,
-                content_type=content_type,
-            )
-            if assessment.disposition is _SourceCaptureDisposition.REFUSED:
-                if assessment.refusal_path is None:
-                    raise RuntimeError("aDNA source refusal lacks an evidence path")
-                refusal_paths.append(assessment.refusal_path)
-                continue
-            if assessment.disposition is _SourceCaptureDisposition.IDENTICAL_EXISTING:
-                continue
-            pending_captures.append(
-                _PendingSourceCapture(
-                    logical_path=local_path,
-                    payload=payload,
+        for doi, spec in _paper_source_specs().items():
+            for asset in _expand_remote_assets(spec, projects):
+                acquire(
+                    source_root / asset.relative_path,
+                    asset.source_url,
+                    artifact_kind=asset.artifact_kind,
                     metadata={
-                        "schema_version": SOURCE_LIBRARY_SCHEMA_VERSION,
-                        "source_url": asset.source_url,
-                        "artifact_kind": asset.artifact_kind,
-                        "content_type": content_type,
-                        "byte_size": len(payload),
                         "paper_doi": doi,
                         **_official_source_receipt_metadata(
-                            asset,
-                            retrieved_at_utc=retrieved_at_utc,
+                            asset, retrieved_at_utc=retrieved_at_utc
                         ),
                     },
                 )
+        if refusal_paths:
+            receipts.finish("refused")
+            relative_paths = sorted(
+                str(path.relative_to(output_root)) for path in refusal_paths
             )
-    if refusal_paths:
+            raise ValueError(
+                "aDNA source refresh refused capture(s): " + ", ".join(relative_paths)
+            )
+        try:
+            _publish_source_captures(output_root, pending_captures)
+        except Exception:
+            receipts.finish("failed")
+            raise
+        return receipts.finish("published" if pending_captures else "no_new_captures")
+    finally:
         _clear_source_library_caches()
-        relative_paths = sorted(
-            str(path.relative_to(output_root)) for path in refusal_paths
-        )
-        raise ValueError(
-            "aDNA source refresh refused capture(s): " + ", ".join(relative_paths)
-        )
-    _publish_source_captures(output_root, pending_captures)
-    _clear_source_library_caches()
 
 
 def _assess_downloaded_source_capture(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import isfinite
 from pathlib import Path
 from typing import Any, cast
 
@@ -166,20 +167,41 @@ def build_animal_publication_release_gate(
             if _unsupported_numeric_chronology_exposed(row.get("chronology", {}))
         }
     )
-    point_row_count = int(
-        point_payload.get("row_count", len(point_payload.get("rows", [])))
+    malformed_point_ids = sorted(
+        {
+            str(point.get("feature_id", "")).strip()
+            for point in point_payload["rows"]
+            for sample in point.get("sample_rows", [])
+            if _invalid_sample_scalars(sample)
+        }
+    )
+    malformed_country_sample_ids = sorted(
+        {
+            str(sample.get("sample_record_id", "")).strip()
+            for payload in country_payloads
+            for sample in payload.get("sample_rows", [])
+            if _invalid_sample_scalars(sample)
+        }
+    )
+    point_row_count = len(point_payload["rows"])
+    declared_point_count = point_payload.get("row_count", point_row_count)
+    point_count_matches = (
+        type(declared_point_count) is int and declared_point_count == point_row_count
     )
     reference_grade_support_requirements = {
-        "sample_database_artifacts_present": bool(
-            sample_database_review_payload["sample_database_claim_supported"]
-        ),
-        "sample_evidence_reviews_present": bool(point_row_count),
-        "map_outputs_present": bool(
-            sample_database_review_payload["nordic_view_supported_now"]
-        ),
+        "sample_database_artifacts_present": sample_database_review_payload[
+            "sample_database_claim_supported"
+        ]
+        is True,
+        "sample_evidence_reviews_present": bool(point_row_count)
+        and point_count_matches,
+        "map_outputs_present": sample_database_review_payload[
+            "nordic_view_supported_now"
+        ]
+        is True,
     }
     reference_grade_support_ready = bool(
-        review_payload["reference_grade_claim_allowed"]
+        review_payload["reference_grade_claim_allowed"] is True
         and all(reference_grade_support_requirements.values())
     )
     temporal_feature_findings = list(
@@ -253,6 +275,18 @@ def build_animal_publication_release_gate(
             + unsupported_numeric_atlas_chronology_rows,
         ),
         _check_row(
+            "published_sample_coordinates_and_ages_use_finite_numbers",
+            not (malformed_point_ids or malformed_country_sample_ids),
+            "Published coordinate and age fields use finite numbers or explicit missing values.",
+            malformed_point_ids + malformed_country_sample_ids,
+        ),
+        _check_row(
+            "point_review_count_matches_its_rows",
+            point_count_matches,
+            "The reviewed point count agrees with the actual point inventory.",
+            [] if point_count_matches else ["point_row_count_mismatch"],
+        ),
+        _check_row(
             "temporal_semantics_keep_contextual_rows_from_looking_numeric",
             not temporal_feature_findings,
             "Published animal and context GeoJSON layers must carry temporal semantics and must not expose contextual-only rows as numeric comparisons.",
@@ -295,12 +329,38 @@ def _chronology_row_blocks_publication(row: dict[str, Any]) -> bool:
     )
 
 
+_AGE_FIELDS = ("time_start_bp", "time_end_bp", "time_mean_bp")
+
+
+def _finite_number(value: object) -> bool:
+    return type(value) is int or (isinstance(value, float) and isfinite(value))
+
+
+def _invalid_sample_scalars(row: dict[str, Any]) -> bool:
+    coordinates = row.get("coordinates")
+    chronology = row.get("chronology", row)
+    for payload, fields in (
+        (coordinates, ("latitude", "longitude")),
+        (chronology, _AGE_FIELDS),
+    ):
+        if payload is None:
+            continue
+        if not isinstance(payload, dict):
+            return True
+        if any(
+            payload.get(field) is not None and not _finite_number(payload[field])
+            for field in fields
+        ):
+            return True
+    return False
+
+
 def _sample_row_has_numeric_coordinates(row: dict[str, Any]) -> bool:
     coordinates = row.get("coordinates", {})
     if not isinstance(coordinates, dict):
         return False
-    return isinstance(coordinates.get("latitude"), (int, float)) and isinstance(
-        coordinates.get("longitude"), (int, float)
+    return _finite_number(coordinates.get("latitude")) and _finite_number(
+        coordinates.get("longitude")
     )
 
 
@@ -316,10 +376,7 @@ def _sample_row_has_numeric_chronology(row: dict[str, Any]) -> bool:
     chronology = row.get("chronology", row)
     if not isinstance(chronology, dict):
         return False
-    return any(
-        isinstance(chronology.get(field), (int, float))
-        for field in ("time_start_bp", "time_end_bp", "time_mean_bp")
-    )
+    return any(_finite_number(chronology.get(field)) for field in _AGE_FIELDS)
 
 
 def _unsupported_numeric_chronology_exposed(payload: dict[str, Any]) -> bool:
@@ -332,6 +389,9 @@ def _unsupported_numeric_chronology_exposed(payload: dict[str, Any]) -> bool:
         or (isinstance(explicit_posture, str) and not precision_posture)
     ) and isinstance(payload.get("precision_posture"), str):
         precision_posture = str(payload.get("precision_posture", "")).strip()
+    values = [payload[field] for field in _AGE_FIELDS if payload.get(field) is not None]
+    if any(not _finite_number(value) for value in values):
+        return True
     if precision_posture in {
         "sample_precise_point",
         "sample_precise_interval",
@@ -339,7 +399,4 @@ def _unsupported_numeric_chronology_exposed(payload: dict[str, Any]) -> bool:
         "contextual_interval",
     }:
         return False
-    return any(
-        payload.get(field) is not None
-        for field in ("time_start_bp", "time_end_bp", "time_mean_bp")
-    )
+    return bool(values)

@@ -8,6 +8,7 @@ from ....core.repository import repository_data_root
 from ...sources.archive import build_archive_project_catalog
 from ...sources.library import build_project_registry
 from ..sample_master import AdnaProjectSampleMasterRow, build_project_sample_master_rows
+from ..sample_master.coordinate_claims import reconcile_coordinate_claims
 from ..sample_master.tables.aurochs_natural_history.evidence import (
     AUROCHS_NATURAL_HISTORY_SHEET,
     AUROCHS_NATURAL_HISTORY_WORKBOOK_PATH,
@@ -137,7 +138,11 @@ def _direct_sample_coordinate_rows(
     except KeyError:
         return ()
     for row in sample_rows:
-        if not row.locality_text or not row.latitude_text or not row.longitude_text:
+        if not row.locality_text or not (
+            row.latitude_text
+            or row.longitude_text
+            or "Coordinate claims withheld;" in row.sample_ambiguity_note
+        ):
             continue
         key = _normalized_group_key(row.locality_text, row.political_entity)
         grouped.setdefault(key, []).append(row)
@@ -162,7 +167,44 @@ def _direct_sample_coordinate_rows(
     )
     records: list[AdnaCoordinateProvenanceRecord] = []
     for group_key, rows in grouped.items():
-        first = rows[0]
+        rows.sort(
+            key=lambda row: (row.repo_stable_sample_id, row.sample_lineage_locator)
+        )
+        latitude, longitude, conflict = reconcile_coordinate_claims(rows)
+        sample_ids = tuple(sorted({row.repo_stable_sample_id for row in rows}))
+        if conflict or not (latitude and longitude):
+            representative = rows[0]
+            records.append(
+                AdnaCoordinateProvenanceRecord(
+                    project_accession=project_accession,
+                    species_latin_name=representative.species_latin_name,
+                    species_common_name=representative.species_common_name,
+                    site_label=representative.locality_text,
+                    original_place_text=representative.locality_text,
+                    resolved_place_text=representative.locality_text,
+                    political_entity=representative.political_entity or None,
+                    source_artifact_path="",
+                    source_locator="",
+                    coordinate_basis="",
+                    mapping_posture="refused_unresolved_location",
+                    paper_doi=paper_doi,
+                    paper_url=paper_url,
+                    comparator_context=comparator_context,
+                    domestication_context=project_scope,
+                    support_gap_note=(
+                        "The locality has no supported coordinate pair in common "
+                        "across its contributing sample claims. See the sample "
+                        "master for " + ", ".join(sample_ids) + "."
+                    ),
+                    coordinate_claim_sample_ids=sample_ids,
+                )
+            )
+            continue
+        first = next(
+            row
+            for row in rows
+            if (row.latitude_text, row.longitude_text) == (latitude, longitude)
+        )
         pig_site = pig_evidence.get(group_key)
         baltic_sheep_sample = baltic_sheep_evidence.get(first.archive_native_sample_id)
         pig_chronology_bp = _pig_chronology_bp(first.chronology_text, pig_site)
@@ -209,6 +251,7 @@ def _direct_sample_coordinate_rows(
                 mapping_posture="mappable_point",
                 latitude_text=first.latitude_text,
                 longitude_text=first.longitude_text,
+                coordinate_claim_sample_ids=sample_ids if len(sample_ids) > 1 else (),
                 geocoding_method=(
                     "direct_ena_sample_coordinate_capture"
                     if baltic_sheep_sample is not None

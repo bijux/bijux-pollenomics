@@ -78,12 +78,13 @@ for source candidates; the relevant geographic publication contract determines
 which members appear on its map.
 
 In a newly generated sample database review, `nordic_view_supported_now`
-summarizes the declared evidence-depth thresholds; it can be true while the
-project recovery guard reports a blocker. It is one input to the reference-grade
-support checks, not a publication approval. The region-agnostic readiness flag
-also requires the review and recovery-guard blockers to be clear. The separate
-publication release gate checks the recovery guard and other requirements.
-Mapped-share thresholds use the underlying counts; the displayed share is rounded.
+summarizes the declared evidence-depth thresholds. The publication gate uses
+this flag alongside the sample database evidence, the reviewed point inventory
+and the scientific review's permission for the strongest public claim. It also
+checks the recovery guard independently, so an evidence-depth pass can
+coexist with a recovery blocker. The region-agnostic readiness flag requires
+both the review and recovery blockers to be clear. Mapped-share thresholds use
+the underlying counts. The displayed share is rounded.
 
 Point publication requires admitted sample backing, with `domesticated_core`
 and `wild_or_progenitor_context` roles kept separate. This does not establish

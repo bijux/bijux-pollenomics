@@ -125,7 +125,7 @@ def test_invalid_review_counts_remain_unknown_in_consumers(tmp_path) -> None:
     assert sead.detail_metrics["unresolved_site_count"] is None
     assert sead.detail_metrics["captured_chronology_record_count"] is None
     assert "invalid_or_missing_review_count" in sead.refusal_reasons
-    assert neotoma.numeric_interval_record_count is None
+    assert neotoma.numeric_interval_record_count == 0
     assert "invalid_or_missing_review_count" in neotoma.refusal_reasons
 
 
@@ -225,3 +225,64 @@ def test_registry_consumer_preserves_refusal_and_partial_support(tmp_path) -> No
     assert landclim["numeric_interval_record_count"] == 1
     assert landclim["source_document_status"]["temporal_grid"] == "missing"
     assert landclim["availability_status"] == "available_with_limitations"
+
+
+def test_neotoma_registry_does_not_transfer_counts_between_populations(
+    tmp_path,
+) -> None:
+    import json
+
+    from bijux_pollenomics.collection.catalog.spatiotemporal.pollen_sources import (
+        _build_neotoma_row,
+    )
+
+    normalized = tmp_path / "neotoma/normalized/nordic_pollen_sites.geojson"
+    review = tmp_path / "neotoma/review/temporal_review.json"
+    normalized.parent.mkdir(parents=True)
+    review.parent.mkdir(parents=True)
+    feature = {"properties": {"record_id": "12", "time_start_bp": 0, "time_end_bp": 12}}
+    normalized.write_text(
+        json.dumps({"type": "FeatureCollection", "features": [feature]})
+    )
+    coverage = {
+        "site_count_with_source_bp_labelled_context": 1,
+        "site_count_without_source_bp_labelled_context": 0,
+        "site_count_with_calendar_comparable_bp_system_context": 1,
+        "site_count_with_compact_chronology_rows": 0,
+        "site_count_without_age_range_context": 0,
+        "compact_numeric_site_interval_count": 3,
+    }
+    rows = [{"projection_status": "governed_country_projection", "site_id": "12"}]
+
+    def project():
+        review.write_text(
+            json.dumps(
+                {
+                    "governed_country_projected_site_count": 1,
+                    "coverage_summary": coverage,
+                    "rows": rows,
+                }
+            )
+        )
+        return _build_neotoma_row(tmp_path)
+
+    row = project()
+    assert row.record_count == row.numeric_interval_record_count == 1
+    assert "review_interval_count_mismatch" in row.refusal_reasons
+    assert row.detail_metrics["review_numeric_interval_record_count"] == 3
+
+    coverage["compact_numeric_site_interval_count"] = 1
+    assert project().refusal_reasons == ()
+    rows[0]["site_id"] = "13"
+    row = project()
+    assert row.numeric_interval_record_count == 1
+    assert "review_site_roster_mismatch" in row.refusal_reasons
+    assert row.detail_metrics["site_count_with_source_bp_labelled_context"] is None
+
+    feature["properties"]["time_end_bp"] = None
+    normalized.write_text(
+        json.dumps({"type": "FeatureCollection", "features": [feature]})
+    )
+    row = project()
+    assert row.numeric_interval_record_count == 0
+    assert row.temporal_dispositions == {"partial": 1}

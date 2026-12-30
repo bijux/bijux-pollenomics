@@ -11,6 +11,14 @@ Repository changes are recorded by pull request, newest merge first.
 - Preserve historical and current propagation replay as distinct source-bound epochs for the formal consumer.
 - Require separately reviewed reference-grade context approvals and reject altered or undeclared claims.
 
+### [#2489](https://github.com/bijux/bijux-pollenomics/pull/2489) — Qualify source and publication evidence
+
+- Withhold locality points when sample coordinate claims disagree and retain the sample identities needed to trace those claims.
+- Record animal source acquisition attempts and distinguish response assessment from capture publication.
+- Derive Neotoma interval counts from the projected site layer and reconcile review totals and site identities.
+- Render missing fieldwork metrics explicitly and refuse incomplete preparation packets before replacing exports.
+- Reject malformed animal publication scalars and check the declared point count against the reviewed rows.
+
 ### [#2488](https://github.com/bijux/bijux-pollenomics/pull/2488) — Preserve retained coverage and fieldwork exports
 
 - Keep selected collection independent of the animal foundation refresh and retain coverage from available source exports.
