@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from bijux_pollenomics.adna.workflow.paths import adna_species_dir, adna_species_root
+from bijux_pollenomics.core.records import require_record_rows
 
 
 def _species_root(data_root: Path, species_name: str) -> Path:
@@ -38,12 +39,17 @@ def _load_coordinate_provenance_rows(species_root: Path) -> list[dict[str, objec
 def _load_all_sample_rows_by_id(data_root: Path) -> dict[str, dict[str, object]]:
     lookup: dict[str, dict[str, object]] = {}
     species_root = adna_species_dir(Path(data_root))
-    for sample_path in species_root.glob("*/normalized/sample_records.json"):
-        rows = _load_sample_rows(sample_path.parent.parent)
-        for row in rows:
+    for sample_path in sorted(species_root.glob("*/normalized/sample_records.json")):
+        payload = json.loads(sample_path.read_bytes())
+        if not isinstance(payload, dict):
+            raise ValueError(f"Invalid sample inventory: {sample_path}")
+        for row in require_record_rows(payload, "samples"):
             stable_token = _nested_string(row, "identity", "stable_token")
-            if stable_token:
-                lookup[stable_token] = row
+            if not stable_token:
+                raise ValueError(f"Missing canonical sample identity: {sample_path}")
+            if stable_token in lookup:
+                raise ValueError(f"Duplicate canonical sample identity: {stable_token}")
+            lookup[stable_token] = row
     return lookup
 
 
@@ -169,4 +175,5 @@ def _nested_string(row: dict[str, object], parent: str, key: str) -> str:
     nested = row.get(parent)
     if not isinstance(nested, dict):
         return ""
-    return str(nested.get(key, "")).strip()
+    value = nested.get(key)
+    return value.strip() if isinstance(value, str) else ""

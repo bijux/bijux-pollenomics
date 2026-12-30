@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 
+from ....core.records import require_record_rows
 from .point_inputs import read_point_file
 
 _PROJECT_SCOPE_RULES = {
@@ -38,8 +39,9 @@ def _load_sample_rows(species_root: Path) -> list[dict[str, object]]:
     if raw is None:
         return []
     payload = json.loads(raw.decode("utf-8"))
-    rows = payload.get("samples", [])
-    return [row for row in rows if isinstance(row, dict)]
+    if not isinstance(payload, dict):
+        raise ValueError("Animal atlas sample inventory must be an object")
+    return list(require_record_rows(payload, "samples"))
 
 
 def _load_coordinate_provenance_lookup(
@@ -50,17 +52,11 @@ def _load_coordinate_provenance_lookup(
     if raw is None:
         return {}
     payload = json.loads(raw.decode("utf-8"))
-    rows = payload.get("coordinate_provenance", [])
-    lookup: dict[tuple[str, str], dict[str, object]] = {}
-    for row in rows:
-        if not isinstance(row, dict):
-            continue
-        project_accession = str(row.get("project_accession", "")).strip()
-        if not project_accession:
-            continue
-        site_label = str(row.get("site_label", "")).strip()
-        lookup[(project_accession, site_label)] = row
-    return lookup
+    if not isinstance(payload, dict):
+        raise ValueError("Animal locality provenance must be an object")
+    return _index_locality_provenance(
+        require_record_rows(payload, "coordinate_provenance")
+    )
 
 
 def _load_site_evidence_lookup(
@@ -71,16 +67,29 @@ def _load_site_evidence_lookup(
     if raw is None:
         return {}
     payload = json.loads(raw.decode("utf-8"))
-    rows = payload.get("site_evidence", [])
+    if not isinstance(payload, dict):
+        raise ValueError("Animal locality provenance must be an object")
+    return _index_locality_provenance(require_record_rows(payload, "site_evidence"))
+
+
+def _index_locality_provenance(
+    rows: tuple[dict[str, object], ...],
+) -> dict[tuple[str, str], dict[str, object]]:
     lookup: dict[tuple[str, str], dict[str, object]] = {}
     for row in rows:
-        if not isinstance(row, dict):
-            continue
-        project_accession = str(row.get("project_accession", "")).strip()
-        if not project_accession:
-            continue
-        site_label = str(row.get("site_label", "")).strip()
-        lookup[(project_accession, site_label)] = row
+        accession, site = row.get("project_accession"), row.get("site_label")
+        if (
+            not isinstance(accession, str)
+            or not accession.strip()
+            or not isinstance(site, str)
+        ):
+            raise ValueError(
+                "Animal locality provenance lacks a project or source site label"
+            )
+        key = (accession.strip(), site.strip())
+        if key in lookup and lookup[key] != row:
+            raise ValueError(f"Conflicting animal locality provenance: {key!r}")
+        lookup[key] = row
     return lookup
 
 
@@ -136,12 +145,21 @@ def _load_review_lookup(species_root: Path) -> dict[str, dict[str, str]]:
                 continue
             accession = str(row.get("project_accession", "")).strip()
             if accession:
-                lookup[accession] = {
+                qualified = {
                     "support_class": str(row.get("support_class", "")),
                     "reason": str(row.get("reason", "")),
                     "paper_title": str(row.get("paper_title", "")),
                     "paper_doi": str(row.get("paper_doi", "")),
                 }
+                if key == "nordic_unmapped_leads":
+                    # This secondary view cannot replace a recorded review decision.
+                    lookup.setdefault(accession, qualified)
+                elif accession in lookup and lookup[accession] != qualified:
+                    raise ValueError(
+                        f"Conflicting primary animal project review: {accession}"
+                    )
+                else:
+                    lookup[accession] = qualified
     return lookup
 
 

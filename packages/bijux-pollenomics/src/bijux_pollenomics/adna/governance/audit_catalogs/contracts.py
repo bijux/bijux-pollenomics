@@ -195,9 +195,16 @@ class AtlasAccountabilityRow(TypedDict):
     fully_accountable: bool
 
 
+class AtlasMemberRefusal(TypedDict):
+    evidence_row_id: str
+    sample_record_id: str
+    reason: str
+
+
 class AtlasAccountability(TypedDict):
     schema_version: str
     candidate_row_count: int
     passed_row_count: int
     overall_ok: bool
+    member_refusals: list[AtlasMemberRefusal]
     rows: list[AtlasAccountabilityRow]
