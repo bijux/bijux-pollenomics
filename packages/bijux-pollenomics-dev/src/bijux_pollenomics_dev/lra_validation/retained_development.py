@@ -411,6 +411,19 @@ def _key(row: dict[str, str]) -> tuple[str, str, str]:
     return row["fold_id"], row["target_site_id"], row["bin_id_bp"]
 
 
+def _retained_score_error(recomputed: float, retained: str) -> float:
+    try:
+        expected = float(retained)
+    except ValueError as exc:
+        raise ValueError("retained_score_not_finite") from exc
+    error = abs(recomputed - expected)
+    if not math.isfinite(error):
+        raise ValueError("retained_score_not_finite")
+    if error > 1e-14:
+        raise ValueError("retained_score_disagrees_with_counts_and_predictions")
+    return error
+
+
 def audit(
     frozen: Path, candidate_id: str, fold_id: str, result_path: Path, *, attempt_id: str
 ) -> None:
@@ -424,6 +437,14 @@ def audit(
         for row in read_development_attempts(frozen.parent / "ledger")
         if row["start"]["run_id"] == run_id
     )
+    parameters = start["hyperparameters"]
+    if (
+        parameters.get("historical_candidate_id") != candidate_id
+        or parameters.get("fold_id") != fold_id
+        or start["fold_id"] != fold_id
+        or Path(start["invocation"]["result_path"]) != result_path
+    ):
+        raise ValueError("retained_development_trial_identity_changed")
     manifest = _inputs(frozen)
     if (
         _canonical_digest(manifest)[1]
@@ -540,12 +561,12 @@ def audit(
                     for p, n in zip(fractions, counts, strict=True)
                 )
             )
-            mae_error = abs(mae - float(row["mae_fraction"]))
-            hellinger_error = abs(hellinger - float(row["hellinger_distance"]))
+            mae_error = _retained_score_error(mae, row["mae_fraction"])
+            hellinger_error = _retained_score_error(
+                hellinger, row["hellinger_distance"]
+            )
             max_mae_error = max(max_mae_error, mae_error)
             max_hellinger_error = max(max_hellinger_error, hellinger_error)
-            if mae_error > 1e-14 or hellinger_error > 1e-14:
-                raise ValueError("retained_score_disagrees_with_counts_and_predictions")
             scored[key] = mae, hellinger
         else:
             raise ValueError("unknown_retained_attempt_status")

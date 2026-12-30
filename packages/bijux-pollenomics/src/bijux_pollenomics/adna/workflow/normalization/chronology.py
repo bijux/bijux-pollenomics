@@ -314,6 +314,12 @@ def _aggregate_locality_chronology(
     ]
     for row in chronology_rows:
         validate_optional_bp_endpoints(row.time_start_bp, row.time_end_bp)
+        if (
+            row.time_start_bp is not None
+            and row.time_end_bp is not None
+            and row.time_start_bp > row.time_end_bp
+        ):
+            raise ValueError("Sample BP windows must be ordered younger-to-older")
     interval_rows = [
         row
         for row in chronology_rows

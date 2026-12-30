@@ -24,7 +24,7 @@ from tests.support.sead_evidence import (
 from ..fixtures.common import _decode_dictionary_table, _decode_sead_claim_table
 
 _CANONICAL_PROJECTION_SHA256 = (
-    "453d56a01a3f4f51763b8ee5df1526b6ec65f7019387cfd3cef86fa62d6c922d"
+    "23b0e307a0cc49d4900fd2606af7440be1ddc163f499ad5c15b7897ab0efa538"
 )
 
 

@@ -130,3 +130,28 @@ def test_leaflet_primitives_and_readout_follow_viewport_and_zoom() -> None:
     assert summary_tag.count("aria-live=") == 1
     move_handler = template_block("map.on('moveend'", "map.on('mousemove'")
     assert "renderMapState();" in move_handler
+
+
+def test_duplicate_endpoint_coordinates_do_not_depend_on_layer_order() -> None:
+    source = (
+        RENDER_SETUP
+        + edge_rendering_helpers()
+        + r"""
+zoom=8;
+function count(){renderedEdgeLayers.length=0;captured.length=0;renderEdgeLayers();return edgeRenderSummary.viewport_count}
+const originalCount=count();
+const duplicate={feature:{record_id:'a1',latitude:64,longitude:-10}};
+visiblePointEntries.push(duplicate);
+const conflicted=count();
+visiblePointEntries.reverse();
+const reversed=count();
+duplicate.feature.latitude=50;
+const colocated=count();
+assert.equal(originalCount,199);
+assert.equal(conflicted,198);
+assert.equal(reversed,198);
+assert.equal(colocated,199);
+console.log(JSON.stringify({passed:true}));
+"""
+    )
+    assert run_node_json(source) == {"passed": True}

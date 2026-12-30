@@ -8,6 +8,10 @@ from .chronology_comparisons import _interval_from_row
 def _build_first_appearance_by_country(
     country_payloads: list[dict[str, object]],
 ) -> dict[str, object]:
+    """Select the oldest admitted endpoint; ties use a stable source identity order.
+
+    A representative of tied endpoints does not establish the oldest realized age.
+    """
     rows: list[dict[str, object]] = []
     input_locality_count = 0
     dated_locality_count = 0
@@ -44,7 +48,22 @@ def _build_first_appearance_by_country(
             )
             if not dated_rows:
                 continue
-            oldest_row, first_signal_bp = max(dated_rows, key=lambda item: item[1])
+            oldest_row, first_signal_bp = min(
+                dated_rows,
+                key=lambda item: (
+                    -item[1],
+                    *(
+                        str(item[0].get(field, ""))
+                        for field in (
+                            "project_accession",
+                            "locality",
+                            "time_label",
+                            "country_assignment_confidence",
+                            "species_common_name",
+                        )
+                    ),
+                ),
+            )
             rows.append(
                 {
                     "country": country,

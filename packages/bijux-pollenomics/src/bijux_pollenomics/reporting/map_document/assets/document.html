@@ -7342,11 +7342,7 @@ async function openSourceResources(selection = {}) {
       function renderEdgeLayers() {
         edgeRenderSummary = { shown: 0, viewport_count: 0, limit: 128 };
         if (STATIC_ATLAS_INLINE || STATIC_ATLAS_CHUNKS.edges.status !== 'available') return;
-        const entriesByRecordId = new Map(
-          visiblePointEntries
-            .filter((entry) => entry.feature.record_id)
-            .map((entry) => [String(entry.feature.record_id), entry])
-        );
+        const entriesByRecordId = atlasEdgePointEntries(visiblePointEntries, featureCoordinatePair);
         const selection = atlasEdgeRenderSelection(
           visibleGovernedEdges(), entriesByRecordId,
           map._loaded ? map.getZoom() : 0, featureCoordinatePair,
@@ -7737,7 +7733,7 @@ function renderSelectionEmptyStatePanel(loadStatus = 'ready') {
             : polygonGeometryIsAdmitted(feature) && polygonFeatureVisible(layer, feature.properties || {}),
           relations: () => ({retained_count: GOVERNED_EDGE_RECORDS.length, records: visibleGovernedEdges()}),
           endpointEligible: (edge, entries) => atlasEdgeRenderSelection([edge],
-            new Map(entries.filter(entry => entry.feature.record_id).map(entry => [String(entry.feature.record_id), entry])),
+            atlasEdgePointEntries(entries, featureCoordinatePair),
             map.getZoom(), featureCoordinatePair, null).rows.length === 1};
       }
       async function downloadAtlasSelection() {

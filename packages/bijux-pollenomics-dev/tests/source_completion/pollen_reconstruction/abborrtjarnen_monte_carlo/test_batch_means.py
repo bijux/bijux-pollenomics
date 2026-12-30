@@ -142,6 +142,17 @@ def test_correlated_components_cancel_before_contrast_square_root() -> None:
     assert variances[0] + variances[1] > 0
 
 
+def test_constant_chain_has_zero_component_and_contrast_variance() -> None:
+    covers = np.full((16000, 20), 0.2)
+    defined = np.ones(16000, dtype=bool)
+    chain = batch_means.prepare(covers, defined, 128)
+    estimated = batch_means.estimate([chain, chain], batch_means.scalar_map())
+
+    np.testing.assert_array_equal(estimated["pooled_variances"], np.zeros(50))
+    np.testing.assert_array_equal(estimated["difference_variances"], np.zeros(50))
+    assert estimated["pooled_probability_variance"] == 0.0
+
+
 def test_fixed_block_membership_preserves_serial_dependence() -> None:
     block = np.array([[0.0]] * 4 + [[1.0]] * 4)
     alternating = np.array([[0.0], [1.0]] * 4)

@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2487](https://github.com/bijux/bijux-pollenomics/pull/2487) — Preserve source ownership and scoring boundaries
+
+- Bind map observations, exports and relations to their source identities and qualify animal locality chronology.
+- Verify finite English audit scores against reserved trials and make development alias refusals order independent.
+- Preserve zero estimated variance for constant batch means.
+
 ### [#2485](https://github.com/bijux/bijux-pollenomics/pull/2485) — Qualify animal chronology and atlas search counts
 
 - Preserve the precision-posture fallback for missing animal chronology fields.

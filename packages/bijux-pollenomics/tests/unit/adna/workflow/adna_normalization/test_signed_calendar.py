@@ -350,3 +350,28 @@ def test_structured_bp_sample_consumer_rejects_before_published_wording(
             ),
             output_root=tmp_path,
         )
+
+
+def test_locality_refuses_inverted_sample_even_inside_valid_envelope() -> None:
+    samples = cast(
+        tuple[AdnaCuratedSampleRow, ...],
+        (
+            SimpleNamespace(stable_sample_id="valid"),
+            SimpleNamespace(stable_sample_id="inverted"),
+        ),
+    )
+    rows = {
+        "valid": SimpleNamespace(time_start_bp=10, time_end_bp=50, chronology_text=""),
+        "inverted": SimpleNamespace(
+            time_start_bp=30, time_end_bp=20, chronology_text=""
+        ),
+    }
+    with pytest.raises(ValueError, match="Sample BP windows must be ordered"):
+        _aggregate_locality_chronology(
+            sample_rows=samples,
+            chronology_lookup=cast(dict[str, AdnaProjectSampleChronologyRow], rows),
+            fallback_text="",
+            fallback_start_bp=None,
+            fallback_end_bp=None,
+            dating_basis="bp_window",
+        )

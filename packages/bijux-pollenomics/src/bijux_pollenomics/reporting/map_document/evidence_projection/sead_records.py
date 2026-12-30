@@ -100,6 +100,22 @@ def _compact_sead_observation(
         raise ValueError("SEAD dataset semantics identity and status disagree")
     if dataset_id is not None and dataset_id not in dataset_semantic_by_id:
         raise ValueError("SEAD observation references unknown dataset semantics")
+    if dataset_id is not None:
+        dataset_semantics = dataset_semantic_by_id[dataset_id]
+        dataset = _mapping(dataset_semantics.get("dataset"), "SEAD source dataset")
+        entity_dataset = _identifier_text(
+            entity.get("dataset_id"), "SEAD entity dataset ID"
+        )
+        source_dataset = _identifier_text(
+            dataset.get("dataset_id"), "SEAD source dataset ID"
+        )
+        if (
+            source_dataset != entity_dataset
+            or dataset_id != f"sead-dataset:{source_dataset}"
+        ):
+            raise ValueError(
+                "SEAD dataset semantics disagree with entity dataset identity"
+            )
     value_id_value = semantics.get("value_semantics_id")
     value_id = (
         None
@@ -108,6 +124,25 @@ def _compact_sead_observation(
     )
     if value_id is not None and value_id not in value_semantic_by_id:
         raise ValueError("SEAD observation references unknown value semantics")
+    value_semantics = (
+        value_semantic_by_id.get(value_id) if value_id is not None else None
+    )
+    source_unit = (
+        value_semantics.get("source_unit") if value_semantics is not None else None
+    )
+    unit_status = semantics.get("unit_status")
+    source_unit_id = semantics.get("source_unit_id")
+    if source_unit is None:
+        if source_unit_id is not None or unit_status != "not_exposed_by_relation":
+            raise ValueError("SEAD observation unit disagrees with absent source unit")
+    else:
+        unit = _mapping(source_unit, "SEAD value source unit")
+        if unit_status != "source_native_linked" or _identifier_text(
+            source_unit_id, "SEAD observation unit ID"
+        ) != _identifier_text(unit.get("unit_id"), "SEAD value source unit ID"):
+            raise ValueError(
+                "SEAD observation unit disagrees with source value semantics"
+            )
     taxon_id_value = observation.get("taxon_relation_id")
     taxon_id = (
         None
