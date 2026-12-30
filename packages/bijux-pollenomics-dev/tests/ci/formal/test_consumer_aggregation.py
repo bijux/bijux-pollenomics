@@ -17,6 +17,8 @@ from bijux_pollenomics_dev.ci.formal.consumer_aggregation import (
 )
 from bijux_pollenomics_dev.ci.formal.consumer_shards import (
     CURRENT_PLACEMENT,
+    PLAN_MULTI_CHECKER,
+    PLAN_SINGLE_CHECKER,
     RETAINED_PLACEMENT,
     build_plan,
     encode_plan,
@@ -32,6 +34,7 @@ CHECKERS = ((NODES[0], "/proof/checker"),)
 def evidence(
     required: tuple[str, ...] = NODES,
     placement: str = CURRENT_PLACEMENT,
+    schema: str | None = None,
 ) -> tuple[bytes, tuple[tuple[bytes, bytes, bytes], ...]]:
     plan = build_plan(
         head=HEAD,
@@ -41,6 +44,7 @@ def evidence(
         checkers=CHECKERS,
         shard_count=2,
         placement=placement,
+        schema=schema,
     )
     shards = []
     for index, nodes in enumerate(plan.assignments):
@@ -55,7 +59,7 @@ def evidence(
             {
                 "schema_version": (
                     "formal-consumer-observation.v1"
-                    if placement == RETAINED_PLACEMENT
+                    if plan.schema != PLAN_MULTI_CHECKER
                     else "formal-consumer-observation.v2"
                 ),
                 "plan_digest": plan.digest,
@@ -108,8 +112,31 @@ def test_current_gate_refuses_complete_retained_placement() -> None:
         validate_distributed_results(**arguments, expected_placement=CURRENT_PLACEMENT)
 
 
-def test_current_aggregate_cli_rejects_complete_retained_plan(tmp_path: Path) -> None:
-    audit, retained = evidence(placement=RETAINED_PLACEMENT)
+def test_current_gate_refuses_earlier_single_checker_epoch() -> None:
+    audit, retained = evidence(schema=PLAN_SINGLE_CHECKER)
+    arguments = {
+        "head": HEAD,
+        "build_receipt": BUILD,
+        "audit_receipt": audit,
+        "reference_plan": retained[0][0],
+        "shards": retained,
+    }
+    validate_distributed_results(**arguments)
+    with pytest.raises(ValueError, match="plan schema"):
+        validate_distributed_results(**arguments, expected_schema=PLAN_MULTI_CHECKER)
+
+
+@pytest.mark.parametrize(
+    "placement,schema,reason",
+    [
+        (RETAINED_PLACEMENT, None, "Consumer placement profile differs"),
+        (CURRENT_PLACEMENT, PLAN_SINGLE_CHECKER, "Consumer plan schema differs"),
+    ],
+)
+def test_current_aggregate_cli_rejects_earlier_plan_epochs(
+    tmp_path: Path, placement: str, schema: str | None, reason: str
+) -> None:
+    audit, retained = evidence(placement=placement, schema=schema)
     audit_dir = tmp_path / "audit"
     audit_dir.mkdir()
     (audit_dir / "build.json").write_bytes(BUILD)
@@ -136,7 +163,7 @@ def test_current_aggregate_cli_rejects_complete_retained_plan(tmp_path: Path) ->
         command.extend(("--shard", str(folder)))
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     assert result.returncode != 0
-    assert "Consumer placement profile differs" in result.stderr
+    assert reason in result.stderr
 
 
 @pytest.mark.parametrize(

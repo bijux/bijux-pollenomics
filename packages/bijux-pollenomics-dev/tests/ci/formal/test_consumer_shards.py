@@ -14,6 +14,8 @@ import pytest
 from bijux_pollenomics_dev.ci.formal import consumer_shards
 from bijux_pollenomics_dev.ci.formal.consumer_shards import (
     CURRENT_PLACEMENT,
+    PLAN_MULTI_CHECKER,
+    PLAN_SINGLE_CHECKER,
     RETAINED_PLACEMENT,
     ConsumerPlan,
     ConsumerResult,
@@ -181,6 +183,20 @@ def test_one_consumer_requires_both_checker_owners() -> None:
         plan(checkers=(owners[0], owners[0]))
     with pytest.raises(ValueError, match="ownership"):
         plan(checkers=owners, placement=RETAINED_PLACEMENT)
+    with pytest.raises(ValueError, match="ownership"):
+        plan(checkers=owners, schema=PLAN_SINGLE_CHECKER)
+
+
+def test_single_checker_plan_epoch_keeps_its_observation_contract() -> None:
+    old = plan(schema=PLAN_SINGLE_CHECKER)
+    current = plan(schema=PLAN_MULTI_CHECKER)
+    assert old.digest != current.digest
+    assert parse_plan(encode_plan(old)) == old
+    validate_results(old, results(old), head=HEAD, receipt_sha256=RECEIPT)
+    changed = json.loads(encode_plan(old))
+    changed["schema_version"] = PLAN_MULTI_CHECKER
+    with pytest.raises(ValueError, match="digest or assignment"):
+        parse_plan(json.dumps(changed).encode())
 
 
 def test_registered_historical_placement_is_bound_to_its_weights(

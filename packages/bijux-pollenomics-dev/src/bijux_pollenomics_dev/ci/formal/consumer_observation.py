@@ -16,7 +16,7 @@ import pytest
 from . import gate
 from .checker_observation import CheckerLaunchObserver
 from .consumer_shards import (
-    RETAINED_PLACEMENT,
+    PLAN_MULTI_CHECKER,
     ConsumerPlan,
     parse_plan,
     resolve_registry_node,
@@ -71,7 +71,7 @@ class _ShardOutput:
         payload = {
             "schema_version": (
                 "formal-consumer-observation.v1"
-                if self.plan.placement == RETAINED_PLACEMENT
+                if self.plan.schema != PLAN_MULTI_CHECKER
                 else "formal-consumer-observation.v2"
             ),
             "plan_digest": self.plan.digest,
