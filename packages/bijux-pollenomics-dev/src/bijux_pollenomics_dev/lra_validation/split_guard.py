@@ -145,9 +145,11 @@ def build_candidate_split(
         assert isinstance(aliases, list)
         for alias in aliases:
             alias_owners.setdefault(str(alias), set()).add(record_id)
+    # Evaluate ambiguous target identities before alias unions can change groups.
+    identity_roots = {record_id: root(record_id) for record_id in by_id}
     for alias, owners in sorted(alias_owners.items()):
         targets = identity_values.get(alias, set())
-        target_groups = {root(target) for target in targets}
+        target_groups = {identity_roots[target] for target in targets}
         if len(target_groups) > 1:
             raise SplitGuardError("ambiguous_alias_reference")
         if not targets and len(owners) < 2:

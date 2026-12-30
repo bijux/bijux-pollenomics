@@ -234,3 +234,22 @@ def test_cli_publishes_once_without_labels(tmp_path: Path) -> None:
     assert json.loads(output.read_text())["status"] == "candidate_unreviewed"
     with pytest.raises(SplitGuardError, match="output_already_exists"):
         main([str(plan)])
+
+
+@pytest.mark.parametrize("connector", ["src:aaa", "src:zzz"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_fresh_alias_name_and_row_order_cannot_resolve_ambiguous_target(
+    connector: str, reverse: bool
+) -> None:
+    records = [
+        row("src:test", "test", "pollen", "east"),
+        row("src:a", "src:target", "vegetation", "west", alias=[connector]),
+        row("src:target", "different", "pollen", "west", alias=[connector]),
+        row("src:d", "train", "vegetation", "west", alias=["src:target"]),
+    ]
+    if reverse:
+        records.reverse()
+    with pytest.raises(SplitGuardError, match="ambiguous_alias_reference"):
+        build_candidate_split(
+            records, test_record_id="src:test", target="withheld_pollen_prediction"
+        )
