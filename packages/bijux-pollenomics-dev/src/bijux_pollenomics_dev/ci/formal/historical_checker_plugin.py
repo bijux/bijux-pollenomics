@@ -80,5 +80,5 @@ def pytest_configure(config: pytest.Config) -> None:
             if observer.active and observer.attempts > before and self.pid > 0:
                 observer.started = True
 
-    setattr(subprocess, "Popen", ObservedPopen)
+    subprocess.Popen = ObservedPopen  # type: ignore[misc]
     config.pluginmanager.register(observer, "historical-checker-observer")

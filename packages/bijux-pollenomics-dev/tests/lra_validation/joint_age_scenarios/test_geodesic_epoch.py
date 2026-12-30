@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import copy
 from fractions import Fraction
-import subprocess
-from typing import Any
 import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
+from typing import Any
 
 import pytest
 import yaml
