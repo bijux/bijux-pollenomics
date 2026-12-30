@@ -219,6 +219,20 @@ def test_concurrent_runner_cannot_remove_in_flight_junit(
                     junit_path=junit.relative_to(tmp_path).as_posix(),
                 )
             assert junit.read_text() == "<testsuite/>\n"
+            independent_junit = junit.with_name("independent.junit.xml")
+            independent = list(second[: second.index("--") + 1]) + [
+                sys.executable,
+                "-c",
+                "from pathlib import Path; import sys; Path(sys.argv[1]).write_text('<testsuite/>')",
+                str(independent_junit),
+            ]
+            independent[independent.index("--gate-id") + 1] = "independent"
+            independent[independent.index("--junit-path") + 1] = (
+                independent_junit.relative_to(tmp_path).as_posix()
+            )
+            assert main(independent) == 0
+            assert independent_junit.read_text() == "<testsuite/>"
+            assert junit.read_text() == "<testsuite/>\n"
         finally:
             release.touch()
         assert active.result(timeout=10) == 0

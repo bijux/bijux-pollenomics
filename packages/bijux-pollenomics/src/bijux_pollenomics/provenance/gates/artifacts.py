@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager, suppress
+from hashlib import sha256
 import os
 from pathlib import Path
 import stat
@@ -80,35 +81,70 @@ def _junit_location(
     return directory, junit
 
 
+_RESERVATION_DIRECTORY = ".gate-reservations"
+
+
 @contextmanager
 def reserve_gate_output(
-    root: Path, *, artifacts_directory: str, junit_path: str | None
+    root: Path, *, gate_id: str, artifacts_directory: str, junit_path: str | None
 ) -> Iterator[None]:
-    """Hold the output and JUnit directories from cleanup through recording."""
-    if junit_path is None:
-        parts = _relative_parts(artifacts_directory)
-        if not parts or parts[0] != "artifacts":
-            raise ReleaseEvidenceError("gate evidence must be under artifacts/")
-        directory = root.joinpath(*parts)
-        junit_parent = directory
-    else:
-        directory, junit = _junit_location(
+    """Reserve exact artifact names while independent gates use the same directory."""
+    directory_parts = _relative_parts(artifacts_directory)
+    if not directory_parts or directory_parts[0] != "artifacts":
+        raise ReleaseEvidenceError("gate evidence must be under artifacts/")
+    directory = root.joinpath(*directory_parts)
+    members = [
+        directory / f"{gate_id}{suffix}"
+        for suffix in (".json", ".stdout.log", ".stderr.log")
+    ]
+    if junit_path is not None:
+        _, junit = _junit_location(
             root, artifacts_directory=artifacts_directory, junit_path=junit_path
         )
-        junit_parent = junit.parent
+        if junit in members:
+            raise ReleaseEvidenceError(
+                "JUnit path must be distinct from gate logs and record"
+            )
+        members.append(junit)
+    if any(
+        _RESERVATION_DIRECTORY in member.relative_to(root).parts for member in members
+    ):
+        raise ReleaseEvidenceError("gate output cannot use the reservation directory")
     if fcntl is None:
-        raise ReleaseEvidenceError("exclusive JUnit output requires advisory locking")
+        raise ReleaseEvidenceError("exclusive gate output requires advisory locking")
+
     with ExitStack() as stack:
         try:
-            owners = [stack.enter_context(DirectoryAnchor(directory, create=True))]
-            if junit_parent != directory:
-                owners.append(stack.enter_context(DirectoryAnchor(junit_parent)))
+            output_owner = stack.enter_context(DirectoryAnchor(directory, create=True))
+            parents = {directory: output_owner}
+            for member in members:
+                if member.parent not in parents:
+                    parents[member.parent] = stack.enter_context(
+                        DirectoryAnchor(member.parent)
+                    )
+            reservations = {
+                parent: stack.enter_context(
+                    DirectoryAnchor(parent / _RESERVATION_DIRECTORY, create=True)
+                )
+                for parent in parents
+            }
         except ValueError as error:
             raise ReleaseEvidenceError("unsafe JUnit parent directory") from error
-        for owner in owners:
+
+        held: list[tuple[DirectoryAnchor, str, int]] = []
+        for member in sorted(members):
+            owner = reservations[member.parent]
+            lock_name = sha256(member.name.encode("utf-8")).hexdigest()
             try:
-                fcntl.flock(owner.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                owner.check()
+                descriptor = os.open(
+                    lock_name,
+                    os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK,
+                    0o600,
+                    dir_fd=owner.fd,
+                )
+                stack.callback(os.close, descriptor)
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _check_gate_reservation(owner, lock_name, descriptor)
             except BlockingIOError as error:
                 raise ReleaseEvidenceError(
                     "verification output is already reserved"
@@ -117,14 +153,27 @@ def reserve_gate_output(
                 raise ReleaseEvidenceError(
                     "cannot reserve verification output"
                 ) from error
+            held.append((owner, lock_name, descriptor))
         yield
         try:
-            for owner in owners:
-                owner.check()
-        except ValueError as error:
+            for owner, name, descriptor in held:
+                _check_gate_reservation(owner, name, descriptor)
+        except (OSError, ValueError) as error:
             raise ReleaseEvidenceError(
                 "verification output attachment changed"
             ) from error
+
+
+def _check_gate_reservation(owner: DirectoryAnchor, name: str, descriptor: int) -> None:
+    owner.check()
+    attached = os.stat(name, dir_fd=owner.fd, follow_symlinks=False)
+    opened = os.fstat(descriptor)
+    if (
+        not stat.S_ISREG(attached.st_mode)
+        or attached.st_nlink != 1
+        or identity(attached) != identity(opened)
+    ):
+        raise ValueError("gate reservation no longer owns its name")
 
 
 def remove_previous_junit(

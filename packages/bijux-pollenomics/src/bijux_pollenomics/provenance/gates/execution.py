@@ -53,7 +53,10 @@ def run_recorded_gate(
     ):
         raise ReleaseEvidenceError("timeout_seconds must be positive or null")
     with reserve_gate_output(
-        root, artifacts_directory=artifacts_directory, junit_path=junit_path
+        root,
+        gate_id=gate_id,
+        artifacts_directory=artifacts_directory,
+        junit_path=junit_path,
     ):
         return _run_reserved_gate(
             root,

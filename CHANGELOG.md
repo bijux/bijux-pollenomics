@@ -10,7 +10,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1545](https://github.com/bijux/bijux-pollenomics/issues/1545) Verify both supported BP point aliases through external point intake and atlas admission.
 - [#1554](https://github.com/bijux/bijux-pollenomics/issues/1554) Replay supplied evaluation terminals before calculating paired bootstrap intervals. Refuse changes, omissions and duplicates in the replayed ledger.
 - [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Write the evidence-stage rows from the prepared collection summary. Cross-file transaction ownership remains open.
-- [#2290](https://github.com/bijux/bijux-pollenomics/issues/2290) Reserve verification output directories through JUnit cleanup, exact command execution and evidence recording. Refuse overlapping CLI and direct gate calls.
+- [#2290](https://github.com/bijux/bijux-pollenomics/issues/2290) Reserve each verification output name through JUnit cleanup, execution and recording. Refuse overlapping CLI and direct calls while independent gates share the directory.
 - [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291) Keep the LandClim renderer outside the site's static files and link to its exact source. The local reader boundary passed. Qualified deployment remains open.
 
 ### [#2504](https://github.com/bijux/bijux-pollenomics/pull/2504) — Preserve atlas evidence ownership and qualified scientific scores
