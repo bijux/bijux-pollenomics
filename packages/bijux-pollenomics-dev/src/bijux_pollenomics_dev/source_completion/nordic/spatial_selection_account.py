@@ -567,7 +567,7 @@ def _inspect_source(
         "roster_sha256": roster_sha256,
         "fold_labels_in_sorted_site_order": SPATIAL_FOLDS,
         "source_pins": PINS,
-        "source_pins_scope": "historical reference identities; replay-specific source identities are recorded separately",
+        "source_pins_scope": "historical reference identities; selected source-file identities are recorded separately",
         "live_replay_import_pins": {
             name: hashlib.sha256(data[name]).hexdigest()
             for name in CURRENT_REPLAY_IMPORT_PINS
@@ -576,9 +576,9 @@ def _inspect_source(
             name: hashlib.sha256(data[name]).hexdigest()
             for name in CURRENT_REPLAY_SCORE_PINS
         },
-        "live_replay_model_sha256": hashlib.sha256(data[_REPLAY_MODEL]).hexdigest(),
+        "selected_model_file_sha256": hashlib.sha256(data[_REPLAY_MODEL]).hexdigest(),
         "retained_pollen_deviance_profile": _RETAINED_DEVIANCE_PROFILE,
-        "scope": "represented WGS84 centre distances and fixed source groups; retained baseline scores are compared within 1e-11, not proof of identical historical predictions; live model identity is recorded separately; endpoint checks are non-atomic",
+        "scope": "represented WGS84 centre distances and fixed source groups; retained baseline scores are compared within 1e-11, not proof of identical historical predictions; model file and owner path are checked at non-atomic endpoints, not attestation of already-loaded code",
     }
 
 

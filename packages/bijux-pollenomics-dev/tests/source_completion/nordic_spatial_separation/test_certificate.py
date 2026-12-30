@@ -115,7 +115,8 @@ def test_retained_source_with_compiled_checker() -> None:
     assert "historical reference" in result["source_pins_scope"]
     assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
     assert result["live_replay_score_pins"] == CURRENT_REPLAY_SCORE_PINS
-    assert result["live_replay_model_sha256"] == CURRENT_REPLAY_MODEL_SHA256
+    assert result["selected_model_file_sha256"] == CURRENT_REPLAY_MODEL_SHA256
+    assert "not attestation of already-loaded code" in result["scope"]
     assert result["retained_pollen_deviance_profile"] == "source-compatible-f2c3fd6d"
     countries = result["countries"]
     assert sum(value["trials"] for value in countries.values()) == 40932
