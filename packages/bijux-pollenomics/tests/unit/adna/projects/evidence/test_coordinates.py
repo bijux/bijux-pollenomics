@@ -240,3 +240,38 @@ def test_locality_coordinate_consensus_retains_source_owners(
         ("A", "58"),
         ("B", "58.0001"),
     }
+
+
+def test_retained_llano_disagreement_stays_with_its_sample_owners() -> None:
+    from bijux_pollenomics.adna.projects.registry.localities import (
+        resolve_project_locality_leads,
+    )
+    from bijux_pollenomics.adna.projects.sample_master import (
+        build_project_sample_master_rows,
+    )
+    from tests.support.repository import REPOSITORY_ROOT
+
+    root = REPOSITORY_ROOT / "data"
+    project = "PRJEB90261"
+    locality = "Llano del Sombrero"
+    rows = [
+        row
+        for row in build_project_sample_master_rows(root, project)
+        if row.locality_text == locality
+    ]
+    assert len({(row.latitude_text, row.longitude_text) for row in rows}) == 2
+    (provenance,) = [
+        item
+        for item in resolve_project_coordinate_provenance(project, output_root=root)
+        if item.site_label == locality
+    ]
+    assert provenance.mapping_posture == "refused_unresolved_location"
+    assert set(provenance.coordinate_claim_sample_ids) == {
+        row.repo_stable_sample_id for row in rows
+    }
+    (lead,) = [
+        item
+        for item in resolve_project_locality_leads(project, output_root=root)
+        if item.locality_text == locality
+    ]
+    assert lead.latitude_text == lead.longitude_text == ""
