@@ -14,8 +14,8 @@ from ...catalog.site_inventory.temporal import (
     sead_dating_interval,
     sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
-    sead_dendro_unknown_single_bound,
     sead_dendro_uncertainty_reference_reason,
+    sead_dendro_unknown_single_bound,
     sead_invalid_historical_year,
     sead_rounding_hides_negative_bp,
 )
