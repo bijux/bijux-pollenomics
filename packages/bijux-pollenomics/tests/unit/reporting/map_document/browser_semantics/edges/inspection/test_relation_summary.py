@@ -535,3 +535,22 @@ def test_summary_refuses_foreign_endpoint_record_but_accepts_no_detail(
     assert summary([changed])["data"]["status"] == "refused"
     del changed[f"{side}_event"]
     assert summary([changed])["data"]["status"] == "available"
+
+
+@pytest.mark.parametrize("side", ["source", "target"])
+def test_country_summary_keeps_event_record_ownership_without_endpoint_details(
+    side: str,
+) -> None:
+    original = edge()
+    original[f"{side}_record_id"] = original.pop(f"{side}_event")["source_record_id"]
+    repeated = dict(original, edge_id="other-relation")
+    assert summary([original, repeated])["data"]["edgeCount"] == 2
+
+    conflicting = dict(repeated, **{f"{side}_record_id": "foreign-record"})
+    for rows in ([original, conflicting], [conflicting, original]):
+        assert summary(rows)["data"]["status"] == "refused"
+
+    legacy = dict(repeated)
+    legacy.pop(f"{side}_record_id")
+    for rows in ([original, legacy], [legacy, original]):
+        assert summary(rows)["data"]["edgeCount"] == 2

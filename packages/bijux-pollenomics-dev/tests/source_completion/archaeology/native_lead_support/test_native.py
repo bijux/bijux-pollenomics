@@ -11,6 +11,8 @@ import tempfile
 from typing import cast
 import unittest
 
+from pyproj import CRS, Transformer
+
 from bijux_pollenomics.collection.sources.raa.geometry.binary import describe_geometry
 from bijux_pollenomics.collection.sources.raa.materialization.contracts import (
     GEOMETRY_TYPES,
@@ -19,17 +21,26 @@ from bijux_pollenomics.collection.sources.raa.materialization.contracts import (
 from bijux_pollenomics.collection.sources.raa.materialization.reading import (
     quote_identifier,
     read_only_database,
+    read_only_indexed_database,
 )
 from bijux_pollenomics_dev.source_completion.archaeology.native_lead_support.geometry import (
     envelope_distances,
     support_class,
 )
+from bijux_pollenomics_dev.source_completion.archaeology.native_lead_support.independent import (
+    verify,
+)
 from bijux_pollenomics_dev.source_completion.archaeology.native_lead_support.native import (
-    allow_native_rtree_reads,
     candidates,
     indexed_rows,
     inspect_local_schema,
     native,
+)
+from bijux_pollenomics_dev.source_completion.archaeology.native_lead_support.producer import (
+    build_private,
+)
+from bijux_pollenomics_dev.source_completion.archaeology.native_lead_support.report import (
+    aggregate,
 )
 
 ROOT = Path(__file__).resolve().parents[6]
@@ -64,8 +75,6 @@ class LocalSupport(unittest.TestCase):
             connection.execute(
                 f"CREATE VIRTUAL TABLE {quote_identifier('rtree_' + table + '_geometri')} USING rtree(id,minx,maxx,miny,maxy)"
             )
-        from pyproj import CRS
-
         connection.execute("PRAGMA application_id=1196444487")
         connection.execute("PRAGMA user_version=10400")
         connection.execute("CREATE TABLE gpkg_contents(table_name TEXT)")
@@ -157,10 +166,9 @@ class LocalSupport(unittest.TestCase):
         )
 
     def test_indexed_candidate_and_uuid_selection(self) -> None:
-        with read_only_database(
+        with read_only_indexed_database(
             self.path, expected_sha256=self.digest, expected_byte_count=self.size
-        ) as c:
-            allow_native_rtree_reads(c)
+        ) as (c, _):
             selected = list(candidates(c, "point", (100, 200), 5, 5))
             self.assertEqual(len(selected), 1)
             self.assertEqual(
@@ -171,6 +179,50 @@ class LocalSupport(unittest.TestCase):
             self.assertEqual(status["status"], "indexed_native_rows")
             self.assertEqual(rows[0]["publiceringsdatum"], "2026-09-12")
             self.assertIn("Järnålder", str(rows[0]["beskrivning"]))
+
+    def test_source_to_public_replay_preserves_native_input_and_claim_scope(
+        self,
+    ) -> None:
+        root = self.path.parent / "repository"
+        protocol_path = (
+            root / "reports/science/archaeology-native-lead-support/protocol.json"
+        )
+        protocol_path.parent.mkdir(parents=True)
+        protocol = json.loads((ROOT / protocol_path.relative_to(root)).read_bytes())
+        for item in protocol["inputs"]:
+            source_input = root / item["path"]
+            source_input.parent.mkdir(parents=True, exist_ok=True)
+            source_input.write_bytes(b"bounded local fixture")
+            item["sha256"] = sha256(source_input.read_bytes()).hexdigest()
+        source_root = self.path.parent / "source"
+        source_root.mkdir()
+        self.path.rename(source_root / self.path.name)
+        protocol["source"] = dict(
+            protocol["source"],
+            relative_path=self.path.name,
+            sha256=self.digest,
+            bytes=self.size,
+        )
+        longitude, latitude = Transformer.from_crs(
+            3006, 4326, always_xy=True
+        ).transform(100, 200)
+        for lead in protocol["lead_population"]:
+            if lead["lead_id"] != "uppakra-lund":
+                lead["longitude"], lead["latitude"] = longitude, latitude
+        protocol_path.write_text(json.dumps(protocol))
+        private = root / "artifacts/native-witness"
+        private.parent.mkdir()
+        report = build_private(root, source_root, private)
+        verify(private, private / "independent-audit.json")
+        assert report["unique_geometry_occurrences"] == 1
+        assert report["unique_native_uuids"] == 1
+        assert report["chronology_admission"] is False
+        with self.assertRaisesRegex(ValueError, "source identity differs"):
+            aggregate(private)
+        assert (
+            sha256((source_root / self.path.name).read_bytes()).hexdigest()
+            == self.digest
+        )
 
     def test_unindexed_child_lookup_refuses_without_scanning(self) -> None:
         with read_only_database(
@@ -188,10 +240,9 @@ class LocalSupport(unittest.TestCase):
         c.close()
 
     def test_rtree_adapter_preserves_all_write_and_runtime_guards(self) -> None:
-        with read_only_database(
+        with read_only_indexed_database(
             self.path, expected_sha256=self.digest, expected_byte_count=self.size
-        ) as c:
-            observed = allow_native_rtree_reads(c)
+        ) as (c, observed):
             list(candidates(c, "point", (100, 200), 5, 5))
             self.assertTrue(observed)
             c.isolation_level = None

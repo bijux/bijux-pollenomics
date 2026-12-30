@@ -19,7 +19,7 @@ from bijux_pollenomics.collection.sources.raa.materialization.contracts import (
     GEOMETRY_TYPES,
 )
 from bijux_pollenomics.collection.sources.raa.materialization.reading import (
-    read_only_database,
+    read_only_indexed_database,
 )
 from bijux_pollenomics_dev.ci.report_rebuild.retained_source.objects import (
     GitSourceMember,
@@ -28,7 +28,6 @@ from bijux_pollenomics_dev.ci.report_rebuild.retained_source.objects import (
 
 from .geometry import envelope_distances, support_class
 from .native import (
-    allow_native_rtree_reads,
     candidates,
     indexed_rows,
     inspect_local_schema,
@@ -151,11 +150,11 @@ def build_private(
     source_fields: Counter[str] = Counter()
     lookup_statuses: Counter[str] = Counter()
     decoded = WitnessBudget(bounds["max_decoded_witness_bytes"])
-    with read_only_database(
+    with read_only_indexed_database(
         source_path,
         expected_sha256=source["sha256"],
         expected_byte_count=source["bytes"],
-    ) as connection:
+    ) as (connection, preparations):
 
         def progress() -> int:
             nonlocal vm_calls
@@ -167,7 +166,6 @@ def build_private(
 
         connection.set_progress_handler(progress, 1000)
         schema = inspect_local_schema(connection)
-        preparations = allow_native_rtree_reads(connection)
         destination.mkdir()
         writers = {
             name: NativeWitness(

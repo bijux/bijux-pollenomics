@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
+import json
 import math
 from typing import Any, cast
 
@@ -40,11 +41,23 @@ class SourceChronologyPlayback:
     build_id: str
     source_label_preset_catalog: dict[str, object]
     source_label_preset_accountability: dict[str, object]
+    validated_accountability_json: bytes
 
     def __iter__(self) -> Iterator[Any]:
         """Preserve the established two-value unpacking API for downstream callers."""
         yield self.stories
         yield self.exact_taxa
+
+
+def canonical_json_bytes(value: object) -> bytes:
+    """Encode JSON deterministically while refusing non-standard numeric values."""
+    return json.dumps(
+        value,
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
 
 
 def build_source_chronology_storyboards(
@@ -110,6 +123,7 @@ def build_source_chronology_storyboards(
             build_id=build_id,
             source_label_preset_catalog=deepcopy(dict(catalog)),
             source_label_preset_accountability=deepcopy(dict(accountability)),
+            validated_accountability_json=canonical_json_bytes(dict(accountability)),
         )
 
     sample_facets = facets_by_level["source_sample_presence"]
@@ -176,6 +190,7 @@ def build_source_chronology_storyboards(
         build_id=build_id,
         source_label_preset_catalog=deepcopy(dict(catalog)),
         source_label_preset_accountability=deepcopy(dict(accountability)),
+        validated_accountability_json=canonical_json_bytes(dict(accountability)),
     )
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta, tzinfo
 from functools import partial
 import json
@@ -31,6 +32,9 @@ from bijux_pollenomics.analysis.lra_validation.evaluation.observation_access imp
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.observation_access import (
     receipt as receipt_module,
+)
+from bijux_pollenomics.analysis.lra_validation.evaluation.observation_access.coverage import (
+    coverage_lattice,
 )
 from bijux_pollenomics.analysis.lra_validation.evaluation.prediction_product import (
     SixCellPredictionProduct,
@@ -362,3 +366,77 @@ def test_review_calendar_day_must_not_follow_utc_access_start(
             ]
             is False
         )
+
+
+def test_plan_binds_arithmetic_coverage_diagnostics_to_frozen_pair_design(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product, plan = _plan(tmp_path, monkeypatch)
+    payload = json.loads(plan.canonical_plan_json)
+    diagnostics = payload["coverage_feasibility"]
+    assert len(diagnostics) == 6
+    assert all(
+        value["distributional_attainability"] == "not_assessed" for value in diagnostics
+    )
+    assert all(
+        value["outcome_dependent_exclusions_applied"] is False for value in diagnostics
+    )
+    assert all(value["group_weights"] for value in diagnostics)
+    payload["coverage_feasibility"][0]["lattice_denominator"] += 1
+    with pytest.raises(ValidationRefusal, match="coverage feasibility differs"):
+        reopen_observation_access_plan(
+            canonical_json(payload),
+            manifest_sha256(payload),
+            prediction_product=product,
+            sources=plan.sources,
+        )
+    payload.pop("coverage_feasibility")
+    payload["schema_version"] = "pollenomics-observation-access-plan.v1"
+    assert (
+        reopen_observation_access_plan(
+            canonical_json(payload),
+            manifest_sha256(payload),
+            prediction_product=product,
+            sources=plan.sources,
+        ).assignments
+        == plan.assignments
+    )
+
+
+def test_coverage_lattice_distinguishes_unequal_weights_and_discrete_attainability(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    product, _ = _plan(tmp_path, monkeypatch)
+    cell = replace(
+        product.protocols[0].policy.cells[0],
+        nominal_predictive_coverage=0.8,
+        coverage_tolerance=0.01,
+    )
+    equal_groups = {str(i): 1 for i in range(6)}
+    impossible = coverage_lattice(cell, equal_groups, 2)
+    assert impossible["gate_inclusive"] == ["79/100", "81/100"]
+    assert impossible["lattice_denominator"] == 12
+    assert impossible["arithmetic_status"] == "no_lattice_point_in_gate"
+
+    unequal = dict(equal_groups, additional=5)
+    unequal.pop("0")
+    weighted = coverage_lattice(cell, unequal, 2)
+    assert weighted["lattice_denominator"] == 60
+    assert weighted["arithmetic_status"] == "lattice_point_in_gate"
+    assert weighted["group_weights"][-1]["per_taxon_hit_weight"] == "1/60"
+
+    after_exclusion = coverage_lattice(cell, dict(list(equal_groups.items())[1:]), 2)
+    assert after_exclusion["lattice_denominator"] == 10
+    assert after_exclusion["arithmetic_status"] == "lattice_point_in_gate"
+    assert after_exclusion["distributional_attainability"] == "not_assessed"
+
+    # A two-taxon observation with one grain cannot place either fraction in
+    # [0.3, 0.7]. At ten grains an even split can place both fractions there.
+    for effort, possible_hits in ((1, {0}), (10, {0, 2})):
+        assert {
+            sum(
+                0.3 <= value <= 0.7
+                for value in (count / effort, (effort - count) / effort)
+            )
+            for count in range(effort + 1)
+        } == possible_hits

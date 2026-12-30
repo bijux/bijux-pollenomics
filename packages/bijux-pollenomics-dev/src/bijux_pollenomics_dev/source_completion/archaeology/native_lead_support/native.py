@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Iterator
 from hashlib import sha256
 import math
-import re
 import sqlite3
 
 from pyproj import CRS
@@ -16,7 +14,6 @@ from bijux_pollenomics.collection.sources.raa.materialization.contracts import (
     SOURCE_COLUMNS,
 )
 from bijux_pollenomics.collection.sources.raa.materialization.reading import (
-    _authorize,
     quote_identifier,
 )
 
@@ -131,57 +128,6 @@ def inspect_local_schema(connection: sqlite3.Connection) -> dict[str, object]:
         "national_row_counts": "not_requested",
         "views_executed": False,
     }
-
-
-def allow_native_rtree_reads(connection: sqlite3.Connection) -> dict[str, int]:
-    """Permit built-in read-connection preparation, retaining four write barriers.
-
-    SQLite's built-in RTree xConnect compiles shadow INSERT/DELETE statements
-    even for SELECT. Their preparation is distinct from executing a write.
-    The finalized file remains opened mode=ro/immutable, query_only is already
-    ON, and transaction/schema actions remain denied by the original policy.
-    """
-    names = {"rtree_" + name + "_geometri" for name in GEOMETRY_TYPES}
-    for name in names:
-        row = connection.execute(
-            "SELECT type,sql FROM sqlite_schema WHERE name=?", (name,)
-        ).fetchone()
-        pattern = (
-            r'CREATE\s+VIRTUAL\s+TABLE\s+"?'
-            + re.escape(name)
-            + r'"?\s+USING\s+rtree\s*\(\s*id\s*,\s*minx\s*,\s*maxx\s*,\s*miny\s*,\s*maxy\s*\)\s*;?'
-        )
-        require(
-            row is not None
-            and row[0] == "table"
-            and isinstance(row[1], str)
-            and re.fullmatch(pattern, row[1], flags=re.IGNORECASE) is not None,
-            "exact built-in native RTree declaration required",
-        )
-    shadows = {
-        name + suffix for name in names for suffix in ("_node", "_parent", "_rowid")
-    }
-    observed: Counter[str] = Counter()
-
-    def authorize(
-        action: int,
-        first: str | None,
-        second: str | None,
-        database: str | None,
-        origin: str | None,
-    ) -> int:
-        if (
-            action in {sqlite3.SQLITE_INSERT, sqlite3.SQLITE_DELETE}
-            and first in shadows
-            and database == "main"
-            and origin is None
-        ):
-            observed[str(action) + ":" + str(first)] += 1
-            return sqlite3.SQLITE_OK
-        return _authorize(action, first, second, database, origin)
-
-    connection.set_authorizer(authorize)
-    return observed
 
 
 def indexed_rows(

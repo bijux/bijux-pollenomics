@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from html import escape
 from typing import Any, cast
 
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
@@ -105,16 +106,23 @@ def render_sead_temporal_review_markdown(payload: dict[str, object]) -> str:
         ]
     )
     for row in rows:
-        lines.append(
-            f"| {row['site_name']} (`{row['site_id']}`) | `{row['site_uuid']}` | "
-            f"{row['country']} | "
-            f"{row['comparability_posture']} | {row['raw_capture_posture']} | "
-            f"{row['summary_label']} | "
-            f"{', '.join(row['normalized_period_labels']) or 'None'} | "
-            f"{' | '.join(row['uncertainty_notes']) or 'None'} |"
+        cells = (
+            f"{row['site_name']} (`{row['site_id']}`)",
+            f"`{row['site_uuid']}`",
+            row["country"],
+            row["comparability_posture"],
+            row["raw_capture_posture"],
+            row["summary_label"],
+            ", ".join(row["normalized_period_labels"]) or "None",
+            " · ".join(row["uncertainty_notes"]) or "None",
         )
+        lines.append("| " + " | ".join(_table_cell(value) for value in cells) + " |")
     lines.append("")
     return "\n".join(lines)
+
+
+def _table_cell(value: str) -> str:
+    return escape(" ".join(value.splitlines()), quote=False).replace("|", "&#124;")
 
 
 def _inventory_markdown_lines(inventory: dict[str, object]) -> list[str]:

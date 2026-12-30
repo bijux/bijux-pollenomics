@@ -12,7 +12,7 @@ from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.core.files import write_json
 
 from .access import build_sead_access_model_packet, render_sead_access_model_markdown
-from .inventory import validate_site_identities
+from .inventory import projected_review_population
 from .legibility import (
     build_sead_evidence_legibility_review,
     render_sead_evidence_legibility_review_markdown,
@@ -40,7 +40,7 @@ def write_sead_review_outputs(
     generated_on: date | None = None,
 ) -> dict[str, str]:
     """Write SEAD review surfaces beside raw and normalized outputs."""
-    validate_site_identities(rows)
+    rows, population = projected_review_population(rows, records)
     lineage_fields = _review_lineage_fields(lineage)
     review_root = Path(output_root) / "review"
     review_root.mkdir(parents=True, exist_ok=True)
@@ -63,6 +63,7 @@ def write_sead_review_outputs(
         recovery_requirements,
     ):
         payload["lineage"] = dict(lineage_fields)
+        payload["review_population"] = population
     payload_specs = (
         (
             "temporal_review",

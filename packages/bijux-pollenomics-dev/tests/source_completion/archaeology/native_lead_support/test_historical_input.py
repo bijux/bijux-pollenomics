@@ -49,7 +49,7 @@ def test_changed_context_pin_refuses_before_git_or_native_io(
         pytest.fail("no Git or native input may open after a context pin mismatch")
 
     monkeypatch.setattr(producer, "read_blob", forbidden)
-    monkeypatch.setattr(producer, "read_only_database", forbidden)
+    monkeypatch.setattr(producer, "read_only_indexed_database", forbidden)
     pinned = context_pin()
     pinned[field] = value
     with pytest.raises(ValueError, match="historical lead context pin differs"):
@@ -116,7 +116,7 @@ def test_protocol_population_refuses_before_native_open(
         )
 
     monkeypatch.setattr(producer, "read_blob", forbidden)
-    monkeypatch.setattr(producer, "read_only_database", forbidden)
+    monkeypatch.setattr(producer, "read_only_indexed_database", forbidden)
     with pytest.raises(ValueError, match="finite lead input population differs"):
         producer.build_private(
             tmp_path, tmp_path / "source", tmp_path / "artifacts/candidate"
