@@ -65,8 +65,8 @@ theorem centered (xs : List Int) (d v : Int) (hd : 0 < d) (hv : 0 ≤ v)
   rw [hx] at h2
   omega
 
-/-- The repeated-atom tail is below 95% when the squared gap exceeds
-nineteen times the variance bound. This is conditional on the centered finite
+/-- The repeated-atom tail is below 95% when nineteen times the squared gap exceeds
+the variance bound. This is conditional on the centered finite
 model, not a claim about the provider's source values. -/
 theorem finite_below_95 (xs : List Int) (d v : Int) (hd : 0 < d) (hv : 0 ≤ v)
     (hn : 0 < (xs.length : Int)) (hm : xs.sum = 0)

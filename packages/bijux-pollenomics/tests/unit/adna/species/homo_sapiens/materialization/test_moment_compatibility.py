@@ -61,6 +61,40 @@ def test_cross_era_and_exact_threshold() -> None:
 
 
 @pytest.mark.parametrize(
+    ("mean", "closed_endpoint", "direction"), [("1945", 1947, 1), ("1954", 1952, -1)]
+)
+def test_both_calendar_tails_attain_the_conditional_bound(
+    mean: str, closed_endpoint: int, direction: int
+) -> None:
+    result = screen_date_moments(_evidence("1 calBCE-1 calCE", mean=mean, std="3"))
+    assert result.distance == 1
+    assert result.stddev_upper_bound == 4
+    assert result.status == "conditional_flag"
+    assert result.mass_upper_bound == Fraction(16, 17)
+
+    moved_mean = int(mean) + direction
+    atoms = (
+        (closed_endpoint, Fraction(16, 17)),
+        (moved_mean - 16 * direction, Fraction(1, 17)),
+    )
+    assert sum(probability * age for age, probability in atoms) == moved_mean
+    assert (
+        sum(probability * (age - moved_mean) ** 2 for age, probability in atoms) == 16
+    )
+    assert (
+        sum(probability for age, probability in atoms if 1947 <= age <= 1952)
+        == result.mass_upper_bound
+    )
+
+    touching = screen_date_moments(
+        _evidence("1 calBCE-1 calCE", mean=str(moved_mean), std="0")
+    )
+    assert touching.distance == 0
+    assert touching.mass_upper_bound == 1
+    assert touching.status == "not_flagged"
+
+
+@pytest.mark.parametrize(
     ("date", "mean", "std", "method"),
     [
         ("", "10", "1", "Direct: IntCal20"),
