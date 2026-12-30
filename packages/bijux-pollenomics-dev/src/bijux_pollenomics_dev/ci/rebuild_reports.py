@@ -87,12 +87,13 @@ def _string_list(value: object, label: str) -> tuple[str, ...]:
     return tuple(items)
 
 
-def load_policy(path: Path) -> JsonObject:
-    """Load and structurally validate the repository-owned policy."""
+def load_policy_snapshot(path: Path) -> tuple[JsonObject, str]:
+    """Validate the repository-owned policy and digest the bytes used to parse it."""
     try:
         if not stat.S_ISREG(path.lstat().st_mode) or path.is_symlink():
             raise ReproducibleReportError(f"policy must be a regular file: {path}")
-        value = json.loads(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        value = json.loads(raw.decode("utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise ReproducibleReportError(f"cannot load policy: {path}") from error
     policy = _mapping(value, "policy")
@@ -158,7 +159,12 @@ def load_policy(path: Path) -> JsonObject:
             re.compile(cast(str, rule["pattern"]))
         except re.error as error:
             raise ReproducibleReportError("volatile rule regex is invalid") from error
-    return policy
+    return policy, _sha256(raw)
+
+
+def load_policy(path: Path) -> JsonObject:
+    """Load the validated policy for callers that do not record a digest."""
+    return load_policy_snapshot(path)[0]
 
 
 def _safe_relative_path(value: str, label: str) -> Path:
@@ -535,10 +541,11 @@ def verify_reproducible_reports(
     started_at = datetime.now(UTC)
     started_monotonic = time.monotonic()
     repo_root = repo_root.resolve()
-    policy = load_policy(policy_path)
+    policy, policy_digest = load_policy_snapshot(policy_path)
     repository_before = _repository_identity(
         repo_root, required=cast(bool, policy["require_clean_repository"])
     )
+    policy_relative_path = policy_path.resolve().relative_to(repo_root).as_posix()
     allowed_evidence_root = (repo_root / "artifacts").resolve()
     resolved_evidence_root = evidence_root.resolve()
     try:
@@ -577,8 +584,8 @@ def verify_reproducible_reports(
             failure_report: JsonObject = {
                 "schema_version": "reproducible-report-build-evidence.v1",
                 "status": "FAIL",
-                "policy_path": policy_path.resolve().relative_to(repo_root).as_posix(),
-                "policy_sha256": _sha256(policy_path.read_bytes()),
+                "policy_path": policy_relative_path,
+                "policy_sha256": policy_digest,
                 "repository": repository_before,
                 "timing": _timing(started_at, started_monotonic),
                 "commands": command_results,
@@ -606,6 +613,18 @@ def verify_reproducible_reports(
         repo_root, required=cast(bool, policy["require_clean_repository"])
     )
     differences: list[JsonObject] = []
+    try:
+        _, current_policy_digest = load_policy_snapshot(policy_path)
+    except ReproducibleReportError:
+        current_policy_digest = None
+    if current_policy_digest != policy_digest:
+        differences.append(
+            {
+                "comparison": "policy",
+                "path": policy_relative_path,
+                "kind": "changed_during_build",
+            }
+        )
     if inputs_before != inputs_after:
         differences.append(
             {"comparison": "inputs", "path": "*", "kind": "changed_during_build"}
@@ -621,8 +640,8 @@ def verify_reproducible_reports(
     report: JsonObject = {
         "schema_version": "reproducible-report-build-evidence.v1",
         "status": "PASS" if not differences else "FAIL",
-        "policy_path": policy_path.resolve().relative_to(repo_root).as_posix(),
-        "policy_sha256": _sha256(policy_path.read_bytes()),
+        "policy_path": policy_relative_path,
+        "policy_sha256": policy_digest,
         "repository": repository_before,
         "timing": _timing(started_at, started_monotonic),
         "runtime": {

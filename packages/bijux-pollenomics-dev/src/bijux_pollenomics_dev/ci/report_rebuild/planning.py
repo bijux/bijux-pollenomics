@@ -8,7 +8,7 @@ from typing import cast
 from bijux_pollenomics_dev.ci.rebuild_reports import (
     InventoryEntry,
     inventory_inputs,
-    load_policy,
+    load_policy_snapshot,
     repository_identity,
 )
 
@@ -24,7 +24,6 @@ from .contracts import (
     require_mapping,
     require_string,
     require_string_sequence,
-    sha256_bytes,
 )
 from .runtime_process import run_runtime_command
 
@@ -72,14 +71,21 @@ def _partition_group_size(policy: JsonObject) -> int:
 
 
 def current_binding(
-    repo_root: Path, policy_path: Path, policy: JsonObject
+    repo_root: Path, policy_path: Path
 ) -> tuple[RebuildBinding, tuple[InventoryEntry, ...]]:
-    """Build the exact policy, repository, and input-tree identity."""
+    """Read the current policy generation and bind its inventory."""
+    policy, policy_digest = load_policy_snapshot(policy_path)
+    return _binding_for_policy(repo_root, policy, policy_digest)
+
+
+def _binding_for_policy(
+    repo_root: Path, policy: JsonObject, policy_digest: str
+) -> tuple[RebuildBinding, tuple[InventoryEntry, ...]]:
     inputs = inventory_inputs(repo_root, policy)
     input_payload = [entry.as_json() for entry in inputs]
     return (
         RebuildBinding(
-            policy_sha256=sha256_bytes(policy_path.read_bytes()),
+            policy_sha256=policy_digest,
             repository=repository_identity(
                 repo_root, required=cast(bool, policy["require_clean_repository"])
             ),
@@ -148,10 +154,10 @@ def build_partition_plan(
     repo_root = repo_root.resolve()
     if output_path.exists() or output_path.is_symlink():
         raise ReportRebuildError(f"partition plan already exists: {output_path}")
-    policy = load_policy(policy_path)
+    policy, policy_digest = load_policy_snapshot(policy_path)
     _require_canonical_generator(policy)
     group_size = _partition_group_size(policy)
-    binding, _ = current_binding(repo_root, policy_path, policy)
+    binding, _ = _binding_for_policy(repo_root, policy, policy_digest)
     report = _canonical_plan(binding, group_size)
     atomic_write_json(output_path, report)
     return report
@@ -206,10 +212,10 @@ def require_current_binding(
     *, repo_root: Path, policy_path: Path, plan: JsonObject
 ) -> tuple[JsonObject, RebuildBinding, tuple[InventoryEntry, ...]]:
     """Load policy and reject a plan not bound to the current repository state."""
-    policy = load_policy(policy_path)
+    policy, policy_digest = load_policy_snapshot(policy_path)
     _require_canonical_generator(policy)
     group_size = _partition_group_size(policy)
-    current, inputs = current_binding(repo_root, policy_path, policy)
+    current, inputs = _binding_for_policy(repo_root, policy, policy_digest)
     require_exact_binding(
         current, parse_binding(plan["binding"], "plan binding"), "current"
     )
@@ -228,12 +234,12 @@ def require_owner_plan_binding(
     Final mixed-tree verification checks the complete publisher input inventory.
     Each owner separately binds its declared producer inputs before and after work.
     """
-    policy = load_policy(policy_path)
+    policy, policy_digest = load_policy_snapshot(policy_path)
     _require_canonical_generator(policy)
     group_size = _partition_group_size(policy)
     claimed = parse_binding(plan["binding"], "plan binding")
     current = RebuildBinding(
-        policy_sha256=sha256_bytes(policy_path.read_bytes()),
+        policy_sha256=policy_digest,
         repository=repository_identity(
             repo_root, required=cast(bool, policy["require_clean_repository"])
         ),
