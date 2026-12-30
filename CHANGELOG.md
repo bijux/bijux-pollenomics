@@ -2,6 +2,16 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2508](https://github.com/bijux/bijux-pollenomics/pull/2508) — Qualify analytical results and their source evidence
+
+- [#1056](https://github.com/bijux/bijux-pollenomics/issues/1056) Check that the two-basin report and current presentation frame give the same 0.280017 percentage-point contrast across 13 fitted windows. Retain the recorded PDF identities.
+- [#1054](https://github.com/bijux/bijux-pollenomics/issues/1054) Enclose matched LandClim differences and each eligible leave-one-grid-out result for the represented whole-cell and administrative-polygon weights. The northern fixed cohort remains unavailable.
+- [#1052](https://github.com/bijux/bijux-pollenomics/issues/1052) Prove that centered values sum to zero over the retained draws on each taxon axis. Test the distinction between positive semidefiniteness and finite-draw rank on exactly represented inputs.
+- [#1051](https://github.com/bijux/bijux-pollenomics/issues/1051) Construct each regional LOVE correction from the ordered cover and kernels and prove signed closure. Reopen the C0023 source result and check all 30 admitted components across three rings.
+- [#1050](https://github.com/bijux/bijux-pollenomics/issues/1050) Prove that a common positive rational PPE scale preserves admitted finite REVEALS shares. Exercise a five-taxon consumer and changed-reference controls.
+- [#1048](https://github.com/bijux/bijux-pollenomics/issues/1048) Replay unavailable pollen slots and their denominators against the selected BOKE and KRAG native rosters. Keep omissions and reported zeros distinct.
+- [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) Record the caller-supplied draw representation and unverified sampling law in declared LOVE and REVEALS results.
+
 ### [#2507](https://github.com/bijux/bijux-pollenomics/pull/2507) — Qualify composition scores and source admission
 
 - [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Require unit-bounded Hellinger and total variation results in current scoring. Refusals report the signed mass residual for each input. Retained Nordic predictions remain admissible, and authenticated replay reproduced all 54 spatial score rows. The retained Nordic fold replay keeps its historical score profile. A source-specific mass admission rule remains open.
