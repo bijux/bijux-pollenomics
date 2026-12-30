@@ -99,3 +99,18 @@ def test_replay_refuses_unpinned_raw_and_changed_boundary(tmp_path: Path) -> Non
         capture_neotoma_site_source(
             data, raw_sha256=raw_sha, boundary_manifest_sha256=boundary_sha
         )
+
+
+def test_replay_refuses_non_object_rows_without_dropping_valid_sites(
+    tmp_path: Path,
+) -> None:
+    data, _, boundary_sha = _source(tmp_path)
+    raw_path = data / "neotoma/raw/neotoma_pollen_sites.json"
+    payload = json.loads(raw_path.read_bytes())
+    payload["rows"].append(None)
+    raw_path.write_text(json.dumps(payload))
+    digest = hashlib.sha256(raw_path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="only object rows"):
+        capture_neotoma_site_source(
+            data, raw_sha256=digest, boundary_manifest_sha256=boundary_sha
+        )

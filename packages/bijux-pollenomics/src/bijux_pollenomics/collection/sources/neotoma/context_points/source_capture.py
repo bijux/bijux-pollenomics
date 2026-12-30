@@ -96,10 +96,10 @@ def capture_neotoma_site_source(
     check_flat_site_tokens(content, payload)
     check_flat_count_tokens(content, payload)
     rows = payload.get("rows")
-    if not isinstance(rows, list):
-        raise ValueError("Neotoma raw inventory must contain a row list")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("Neotoma raw inventory must contain only object rows")
     records = normalize_neotoma_rows(
-        [row for row in rows if isinstance(row, dict)],
+        rows,
         (4.0, 54.0, 35.0, 72.0),
         {country: boundaries[country] for country in sorted(boundaries)},
     )
