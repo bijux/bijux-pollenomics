@@ -5,7 +5,7 @@
   "eligible_event_count": 0,
   "event_admission_status": "refused",
   "evidence_manifest_sha256": "383151443d04da5a6e127ea2e4344b4b10bb210137dd1d13b77e50dbfae93508",
-  "interpretation": "Typed source numerical values and parent display strings are retained separately. Differences in precision are source facts, not conversion errors or approved scientific measurements.",
+  "interpretation": "Typed numerical values and parent display strings are retained separately. Unequal values do not establish a rounding rule, source cause or scientific admission.",
   "numerical_value_count": 60,
   "parent_admission_sha256": "168ad1efe6fa68cdb7789246a6cce16670377cdbacd14d1673beaab8ddd1ebd1",
   "parent_analysis_value_count": 60,
@@ -101,8 +101,8 @@
     }
   ],
   "value_comparison_counts": {
-    "numeric_equal": 43,
-    "precision_difference": 17
+    "numeric_difference": 17,
+    "numeric_equal": 43
   },
   "value_state_counts": {
     "parent:reported": 60,
@@ -111,5 +111,5 @@
   },
   "value_type_count": 2,
   "values_csv": "values.csv",
-  "values_csv_sha256": "f6250fbcb8769e31ac7511a79701a2550b51b66cb63da00523494de983c71110"
+  "values_csv_sha256": "8e8834de35bd31f37afaab9e78a2b66ac970bb92e8b4482a95e60a6b8e651085"
 }

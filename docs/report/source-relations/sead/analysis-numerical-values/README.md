@@ -10,8 +10,9 @@ The [report](report.json) binds the exact admitted raw table digests, run,
 build, admission and normalized materialization identities.
 
 The typed `value` and parent `analysis_value` text are separate source fields.
-They are numerically equal in 43 rows; 17 rows differ in their reported
-precision. For example, numerical row 21 reports `3.90122` while its parent
+They are numerically equal in 43 rows; 17 rows have unequal numerical values.
+The source does not establish a rounding rule for those differences. For
+example, numerical row 21 reports `3.90122` while its parent
 reports `3.9012199999999995`. Both source spellings remain in the export,
 alongside each complete raw row, source key, normalized observation ID,
 relation keys, null states, qualifier, variant flag and refusal reasons.
@@ -56,23 +57,23 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Unsupported claim.** Measurement/Percentage source labels do not supply physical units, accepted assays, vegetation evidence or dated events.
 
-**Actual verification performed.** Read report.json and 60-row values.csv, including 17 precision differences and missing unit links; no source value consumer rerun.
+**Actual verification performed.** Replayed the source-bound writer and compared all 60 rows, including 17 unequal values and missing unit links.
 
 **Remaining input or review.** Source laboratory meaning, unit/entity authority and scientific event qualification remain required.
 
-**Cause category.** Native numerical precision and semantic authority are separate.
+**Cause category.** Unequal values do not establish a rounding rule or source cause.
 
 **Consequence.** Typed 3.90122 cannot silently overwrite parent 3.9012199999999995.
 
 **Precise next acceptance route.** Return scoped source unit/class/entity decisions before analytical normalization or scientific event use.
 
-**Negative or refused result.** 43 numeric equalities/17 precision differences retained; all 60 observations event-refused.
+**Negative or refused result.** 43 numeric equalities and 17 unequal values retained; all 60 observations event-refused.
 
 **Matched denominator.** 60 components/60 parents at 1 site 6486, 5 physical samples/10 datasets/9 classes/2 source types; 0 eligible events.
 
-- [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/report.json](report.json) (SHA-256 `68005ba9c3e0040e1ba3a3b5dcccf1b0faa3d80e9bbebee26e6cbef0c67f75b3`).
+- [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/report.json](report.json) (SHA-256 `0ffc10a1b9696b4994523ae3a3ea095c1301be5efd092b41aeac3b56027ef565`).
 
-- [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/values.csv](values.csv) (SHA-256 `f6250fbcb8769e31ac7511a79701a2550b51b66cb63da00523494de983c71110`).
+- [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/values.csv](values.csv) (SHA-256 `8e8834de35bd31f37afaab9e78a2b66ac970bb92e8b4482a95e60a6b8e651085`).
 
 - [Canonical scientific account: reports/science/source-cohorts.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/source-cohorts.md).
 
