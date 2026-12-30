@@ -5,6 +5,9 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
+from bijux_pollenomics.adna.species.homo_sapiens.chronology import (
+    merge_duplicate_samples,
+)
 from bijux_pollenomics.adna.species.homo_sapiens.records import (
     iter_homo_sapiens_samples_from_anno,
     iter_homo_sapiens_samples_from_bytes,
@@ -254,3 +257,52 @@ def test_file_and_byte_parsers_admit_only_complete_annotation_rows(
         assert record.genetic_id == "S1"
         assert record.date_stddev_bp == ""
         assert record.dating_basis == "bp_window"
+
+
+@pytest.mark.parametrize(
+    ("other_master", "other_locality", "expected"),
+    [
+        ("M2", "Uppsala", "conflicting master IDs"),
+        ("M1", "Sigtuna", "conflicting localities"),
+        ("M1", "Unspecified locality", "conflicting localities"),
+    ],
+)
+def test_repeated_sample_refuses_conflicting_source_claims_in_both_orders(
+    tmp_path: Path,
+    other_master: str,
+    other_locality: str,
+    expected: str,
+) -> None:
+    path = tmp_path / "claims.anno"
+    write_anno_file(
+        path,
+        [
+            "S1\tM1\tG1\tUppsala\tSweden\t59\t18\tP\t\t\t\tAG\tU",
+            f"S1\t{other_master}\tG1\t{other_locality}\tSweden\t59\t18\tP\t\t\t\tAG\tU",
+        ],
+    )
+    first, second = _parse(path)
+    for left, right in ((first, second), (second, first)):
+        with pytest.raises(ValueError, match=expected):
+            merge_duplicate_samples(left, right)
+
+
+def test_repeated_sample_uses_the_asserted_locality_and_its_token(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "claims.anno"
+    write_anno_file(
+        path,
+        [
+            "S1\t\tG1\t\tSweden\t59\t18\tP\t\t\t\tAG\tU",
+            "S1\tM1\tG1\tUppsala\tSweden\t59\t18\tP\t\t\t\tAG\tU",
+        ],
+    )
+    missing, named = _parse(path)
+    assert missing.locality == "Unspecified locality"
+    assert missing.locality_identity.locality_text == ""
+    for left, right in ((missing, named), (named, missing), (named, named)):
+        merged = merge_duplicate_samples(left, right)
+        assert merged.master_id == "M1"
+        assert merged.locality == "Uppsala"
+        assert merged.locality_identity == named.locality_identity
