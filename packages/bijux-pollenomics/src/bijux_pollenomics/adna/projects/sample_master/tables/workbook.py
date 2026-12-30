@@ -88,8 +88,10 @@ def _cached_xlsx_rows(cache_key: tuple[bytes, str]) -> tuple[tuple[str, ...], ..
 def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...], ...]:
     with zipfile.ZipFile(BytesIO(payload)) as workbook:
         relationships = _xlsx_relationships(workbook)
-        shared_strings = _xlsx_shared_strings(workbook, relationships)
-        sheet_targets = _xlsx_sheet_targets(workbook, relationships, sheet_name)
+        shared_strings = _shared_strings_for_relationships(workbook, relationships)
+        sheet_targets = _sheet_targets_for_relationships(
+            workbook, relationships, sheet_name
+        )
         target = sheet_targets[sheet_name]
         root = _parse_xml(_read_member(workbook, target))
         sheet_data = root.findall("a:sheetData", _XLSX_NS)
@@ -172,7 +174,11 @@ def _xlsx_relationships(workbook: zipfile.ZipFile) -> dict:
     return rel_map
 
 
-def _xlsx_shared_strings(
+def _xlsx_shared_strings(workbook: zipfile.ZipFile) -> tuple[str, ...]:
+    return _shared_strings_for_relationships(workbook, _xlsx_relationships(workbook))
+
+
+def _shared_strings_for_relationships(
     workbook: zipfile.ZipFile, relationships: dict
 ) -> tuple[str, ...]:
     targets = [
@@ -191,8 +197,14 @@ def _xlsx_shared_strings(
     return tuple(_rich_text(item) for item in root.findall("a:si", _XLSX_NS))
 
 
-def _xlsx_sheet_targets(
-    workbook: zipfile.ZipFile, relationships: dict, sheet_name: str
+def _xlsx_sheet_targets(workbook: zipfile.ZipFile) -> dict[str, str]:
+    return _sheet_targets_for_relationships(
+        workbook, _xlsx_relationships(workbook), None
+    )
+
+
+def _sheet_targets_for_relationships(
+    workbook: zipfile.ZipFile, relationships: dict, sheet_name: str | None
 ) -> dict[str, str]:
     workbook_root = _parse_xml(_read_member(workbook, "xl/workbook.xml"))
     mapping: dict[str, str] = {}
@@ -205,14 +217,15 @@ def _xlsx_sheet_targets(
         if name in names:
             raise ValueError("duplicate worksheet name")
         names.add(name)
-        if name != sheet_name:
+        if sheet_name is not None and name != sheet_name:
             continue
         relationship_id = sheet.attrib[
             "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
         ]
         relationship = relationships[relationship_id]
         if (
-            relationship.attrib.get("Type")
+            sheet_name is not None
+            and relationship.attrib.get("Type")
             != "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
         ):
             raise ValueError("invalid worksheet relationship type")
