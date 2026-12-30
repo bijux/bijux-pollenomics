@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 import json
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from ...catalog.metadata import build_repository_source_metadata
 from ...catalog.provenance import build_source_provenance
 from ...catalog.replacement import build_source_replacement_rules
 from ...catalog.traceability import build_source_traceability_records
+from ...contracts.cardinality import resolve_declared_count
 from ...contracts.families.metrics import retained_coverage_counts
 from ...contracts.models import DataCollectionSummary
 from ..planning.layout import AVAILABLE_SOURCES, build_source_output_roots
@@ -31,45 +33,59 @@ __all__ = [
 ]
 
 
-def build_repository_source_counts(output_root: Path) -> dict[str, int]:
-    """Infer tracked source counts from an already materialized repository data tree."""
+def build_repository_source_counts(
+    output_root: Path, *, version: str = DEFAULT_AADR_VERSION
+) -> dict[str, int]:
+    """Reconstruct counts from the selected release and retained source products."""
     output_root = Path(output_root)
+    return _source_counts(
+        output_root, retained_coverage_counts(output_root, version=version)
+    )
+
+
+def _source_counts(
+    output_root: Path, coverage_counts: Mapping[str, int | None]
+) -> dict[str, int]:
     counts = initialize_source_counts()
-    counts["aadr_file_count"] = sum(
-        1
-        for path in (output_root / "aadr").rglob("*")
-        if path.is_file() and not path.name.startswith(".")
+    for key in ("aadr_file_count", "neotoma_point_count", "sead_point_count"):
+        # The numeric compatibility fields use zero when qualified coverage is unavailable.
+        value = coverage_counts[key]
+        counts[key] = 0 if value is None else value
+    landclim = _read_count_object(
+        output_root / "landclim/normalized/landclim_summary.json"
     )
-    landclim_summary = output_root / "landclim" / "normalized" / "landclim_summary.json"
-    if landclim_summary.is_file():
-        payload = json.loads(landclim_summary.read_text(encoding="utf-8"))
-        counts["landclim_site_count"] = int(payload.get("site_count", 0))
-        counts["landclim_grid_cell_count"] = int(payload.get("grid_cell_count", 0))
-        counts["landclim_temporal_grid_feature_count"] = int(
-            payload.get("temporal_grid_feature_count", 0)
+    for key in ("site_count", "grid_cell_count", "temporal_grid_feature_count"):
+        metric = f"landclim_{key}"
+        counts[metric] = resolve_declared_count(
+            landclim, key, field=metric, absent_default=0
         )
-    counts["neotoma_point_count"] = _geojson_feature_count(
-        output_root / "neotoma" / "normalized" / "nordic_pollen_sites.geojson"
+    raa = _read_count_object(
+        output_root / "raa/normalized/sweden_archaeology_layer.json"
     )
-    counts["sead_point_count"] = _geojson_feature_count(
-        output_root / "sead" / "normalized" / "nordic_environmental_sites.geojson"
+    raa_counts = raa.get("counts", {})
+    if not isinstance(raa_counts, dict):
+        raise ValueError("RAÄ counts must be an object")
+    for key, metric in (
+        ("all_published_sites", "raa_total_site_count"),
+        ("fornlamning", "raa_heritage_site_count"),
+    ):
+        counts[metric] = resolve_declared_count(
+            raa_counts, key, field=metric, absent_default=0
+        )
+    svar = _read_count_object(output_root / "svar/normalized/svar_summary.json")
+    counts["svar_lake_count"] = resolve_declared_count(
+        svar, "lake_count", field="svar_lake_count", absent_default=0
     )
-    raa_layer = output_root / "raa" / "normalized" / "sweden_archaeology_layer.json"
-    if raa_layer.is_file():
-        payload = json.loads(raa_layer.read_text(encoding="utf-8"))
-        counts_payload = payload.get("counts", {})
-        if isinstance(counts_payload, dict):
-            counts["raa_total_site_count"] = int(
-                counts_payload.get("all_published_sites", 0)
-            )
-            counts["raa_heritage_site_count"] = int(
-                counts_payload.get("fornlamning", 0)
-            )
-    svar_summary = output_root / "svar" / "normalized" / "svar_summary.json"
-    if svar_summary.is_file():
-        payload = json.loads(svar_summary.read_text(encoding="utf-8"))
-        counts["svar_lake_count"] = int(payload.get("lake_count", 0))
     return counts
+
+
+def _read_count_object(path: Path) -> dict[str, object]:
+    if not path.is_file():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"source count document must be an object: {path.name}")
+    return payload
 
 
 def build_repository_collection_summary(
@@ -110,6 +126,7 @@ def build_repository_collection_summary(
         source_metadata=source_metadata,
         source_hashes=source_hashes,
     )
+    coverage_counts = retained_coverage_counts(output_root, version=version)
     return build_data_collection_summary(
         output_root=output_root,
         version=version,
@@ -121,8 +138,8 @@ def build_repository_collection_summary(
         source_replacement_rules=source_replacement_rules,
         source_traceability=source_traceability,
         boundary_source="boundaries" if (output_root / "boundaries").is_dir() else None,
-        counts=build_repository_source_counts(output_root),
-        coverage_counts=retained_coverage_counts(output_root, version=version),
+        counts=_source_counts(output_root, coverage_counts),
+        coverage_counts=coverage_counts,
     )
 
 
@@ -149,11 +166,3 @@ def materialize_repository_source_summary_products(
     write_source_family_state_matrix(summary)
     write_collection_summary(summary)
     return summary
-
-
-def _geojson_feature_count(path: Path) -> int:
-    if not path.is_file():
-        return 0
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    features = payload.get("features", [])
-    return len(features) if isinstance(features, list) else 0

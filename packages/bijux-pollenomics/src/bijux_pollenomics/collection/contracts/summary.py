@@ -47,13 +47,19 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
             raise ValueError(f"collection summary missing required field: {key}")
 
     _validate_collection_summary_counts(payload)
+    for key in ("generated_on", "output_root", "version", "summary_path"):
+        _require_text(payload, key, "collection summary")
 
     collected_sources = payload["collected_sources"]
     if not isinstance(collected_sources, list):
         raise ValueError("collection summary field `collected_sources` must be a list")
-    for source in collected_sources:
-        if not isinstance(source, str) or not source:
-            raise ValueError("collection summary contains invalid source key")
+    if any(
+        not isinstance(source, str) or not source.strip()
+        for source in collected_sources
+    ):
+        raise ValueError("collection summary contains invalid source key")
+    if len(set(collected_sources)) != len(collected_sources):
+        raise ValueError("collection summary contains duplicate source keys")
 
     _validate_mapping(payload, "source_output_roots")
     _validate_mapping(payload, "source_metadata")
@@ -147,11 +153,16 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
                 f"collection summary missing traceability record for source: {source}"
             )
 
+        output_root = _require_text(
+            source_output_roots, source, "collection source output root"
+        )
         _validate_source_identity(
             source,
+            output_root,
             source_metadata[source],
             source_hashes[source],
             source_provenance[source],
+            source_replacement_rules[source],
             source_traceability[source],
         )
 
@@ -166,6 +177,18 @@ def validate_collection_summary_payload(payload: Mapping[str, object]) -> None:
             raise ValueError(
                 f"collection summary missing contract artifact path: {artifact_key}"
             )
+
+    for key in contract_artifacts:
+        _require_text(
+            contract_artifacts, key, "collection summary contract artifact path"
+        )
+
+
+def _require_text(row: Mapping[str, object], key: str, label: str) -> str:
+    value = row.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label} requires nonempty text for {key}")
+    return value
 
 
 def _source_row(source: str, field: str, value: object) -> Mapping[str, object]:
@@ -182,18 +205,25 @@ def _source_row(source: str, field: str, value: object) -> Mapping[str, object]:
 
 def _validate_source_identity(
     source: str,
+    output_root: str,
     metadata_value: object,
     hashes_value: object,
     provenance_value: object,
+    replacement_value: object,
     traceability_value: object,
 ) -> None:
     metadata = _source_row(source, "metadata", metadata_value)
     hashes = _source_row(source, "hashes", hashes_value)
     provenance = _source_row(source, "provenance", provenance_value)
+    replacement = _source_row(source, "replacement rules", replacement_value)
     traceability = _source_row(source, "traceability", traceability_value)
     encoding = hashes.get("inventory_encoding", LEGACY_SOURCE_INVENTORY_ENCODING)
     if encoding == LEGACY_SOURCE_INVENTORY_ENCODING:
         # Retained summaries predate the versioned identity contract.
+        if not _is_sha256(hashes.get("snapshot_sha256")):
+            raise ValueError(
+                f"collection summary missing or invalid snapshot_sha256: {source}"
+            )
         if any(
             row.get("inventory_encoding", encoding) != encoding
             for row in (provenance, traceability)
@@ -205,17 +235,46 @@ def _validate_source_identity(
             claimed = tuple(
                 row[key] for row in (hashes, provenance, traceability) if key in row
             )
-            if claimed and any(value != claimed[0] for value in claimed[1:]):
+            if claimed and (
+                not _is_sha256(claimed[0])
+                or any(value != claimed[0] for value in claimed[1:])
+            ):
                 raise ValueError(
                     f"collection summary {key} disagrees for source: {source}"
                 )
         return
     if encoding != SOURCE_INVENTORY_ENCODING or any(
         row.get("source") != source
-        for row in (metadata, hashes, provenance, traceability)
+        for row in (metadata, hashes, provenance, replacement, traceability)
     ):
         raise ValueError(
             f"collection summary has mismatched versioned inventory identity: {source}"
+        )
+    for field in ("license", "retrieved_on", "acquisition_method"):
+        _require_text(metadata, field, f"collection metadata for {source}")
+    for field in ("display_name", "evidence_family"):
+        _require_text(provenance, field, f"collection provenance for {source}")
+    _require_text(
+        traceability, "dispute_token", f"collection traceability for {source}"
+    )
+    mode = replacement.get("refresh_mode")
+    stage_root = replacement.get("staging_output_root")
+    if (
+        provenance.get("snapshot_root") != output_root
+        or provenance.get("normalized_root") != str(Path(output_root) / "normalized")
+        or replacement.get("final_output_root") != output_root
+        or "staging_output_root" not in replacement
+        or type(replacement.get("destructive_refresh")) is not bool
+        or type(replacement.get("preserves_previous_on_failure")) is not bool
+        or (mode == "owned_callback_replacement" and stage_root is not None)
+        or (
+            mode == "staging_swap"
+            and (not isinstance(stage_root, str) or not stage_root.strip())
+        )
+        or mode not in ("owned_callback_replacement", "staging_swap")
+    ):
+        raise ValueError(
+            f"collection summary provenance or replacement paths disagree for source: {source}"
         )
     version = metadata.get("version")
     if (
@@ -239,12 +298,15 @@ def _validate_source_identity(
     for key in ("snapshot_sha256", "normalized_sha256"):
         digest = hashes.get(key)
         if (
-            not isinstance(digest, str)
-            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            not _is_sha256(digest)
             or provenance.get(key) != digest
             or traceability.get(key) != digest
         ):
             raise ValueError(f"collection summary {key} disagrees for source: {source}")
+
+
+def _is_sha256(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
 def _validate_collection_summary_counts(payload: Mapping[str, object]) -> None:

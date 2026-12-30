@@ -110,6 +110,16 @@ owned tree from acquisition and promotion failure. It is not a transaction
 across several source families, the review database, and published products;
 those downstream surfaces are reassessed through explicit propagation records.
 
+## Collection count scope
+
+The AADR file count describes the manifest-owned annotation panels for the
+selected release. Release manifests, auxiliary files, and files from other
+releases are outside that count. Retained GeoJSON coverage requires a valid
+feature collection. A valid empty collection has zero features. A malformed or
+missing collection has unavailable coverage. The top-level numeric counts keep
+zero as their compatibility value for unavailable coverage. Use the
+source-family coverage and authority records to distinguish those cases.
+
 ## Refresh Acceptance Evidence
 
 | Layer | Evidence to compare |
