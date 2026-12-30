@@ -1,11 +1,11 @@
 """Exercise the distinction between endpoint compatibility and source identity."""
 
+from copy import deepcopy
 import hashlib
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from copy import deepcopy
-from pathlib import Path
 from unittest.mock import patch
 
 from bijux_pollenomics_dev.source_completion.sead.chronology_overlap import (
