@@ -119,6 +119,10 @@ def normalize_chronology_text(
     # Validate each complete numeric expression before searching for a date;
     # otherwise a suffix of an unsupported form can look like a valid point.
     numeric_claims = tuple(_DATED_NUMERIC_EXPRESSION_RE.finditer(text))
+    prefix = text[: numeric_claims[0].start()].rstrip() if numeric_claims else ""
+    suffix = text[numeric_claims[0].end() :].strip() if numeric_claims else ""
+    opening = prefix[-1:] if prefix[-1:] in ("(", "[") else ""
+    matching_wrapper = {"(": ")", "[": "]", "": ""}[opening] == suffix
     if (
         (not numeric_claims and _ATTACHED_UNIT_SUFFIX_RE.search(text))
         or len(numeric_claims) > 1
@@ -127,6 +131,7 @@ def normalize_chronology_text(
             and (
                 not _DATE_PREFIX_RE.fullmatch(text[: numeric_claims[0].start()])
                 or not _DATE_SUFFIX_RE.fullmatch(text[numeric_claims[0].end() :])
+                or not matching_wrapper
             )
         )
     ):
