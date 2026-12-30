@@ -209,3 +209,41 @@ def test_axis_csv_and_json_preserve_same_unqualified_posture(tmp_path: Path):
     )
     assert json.loads(mean["regional_cover_axis"])["status"] == "unqualified"
     assert mean["native_value"] == "99.00"
+
+
+def test_axis_posture_survives_native_python_and_browser_selection(tmp_path: Path):
+    from bijux_pollenomics.reporting.map_document.native_lra import select_native_rows
+
+    from tests.unit.reporting.map_document.lra_products.support import (
+        run_controller,
+        selection_fixture,
+    )
+
+    product, request = product_fixture(tmp_path)
+    request["regional_cover_axis"] = declaration(relationship="unresolved")
+    rebind(product, request)
+    report = _render(tmp_path, product, geometry_fixture(product, request))
+    view = json.loads((report.directory / "native-view.json").read_bytes())
+    selection = selection_fixture(view)
+    interval = request["temporal_matching"]["bins"][0]
+    context = {
+        "time_window_bp": [interval["younger_bp"], interval["older_bp"]],
+        "active_layer_keys": sorted(site["layer_key"] for site in view["sites"]),
+    }
+    expected = select_native_rows(view, selection, context)
+    observed = run_controller(
+        view,
+        "console.log(JSON.stringify(await controller.exportSelection()));",
+        context=context,
+    )
+    assert observed["payload"]["rows"] == expected["rows"]
+    assert {
+        row["regional_cover_axis"]["status"]
+        for row in observed["payload"]["rows"]
+        if row["role"] == "regional"
+    } == {"unqualified"}
+    assert all(
+        row["regional_cover_axis"] is None
+        for row in observed["payload"]["rows"]
+        if row["role"] == "local"
+    )
