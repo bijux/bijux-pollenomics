@@ -9,6 +9,12 @@ Repository changes are recorded by pull request, newest merge first.
 - Authenticate historical gate-source custody separately; the full optimizer replay retains its earlier source refusal.
 - Record a source-backed spatial score replay with current runtime identities while retaining the historical receipt.
 
+### [#2485](https://github.com/bijux/bijux-pollenomics/pull/2485) — Qualify animal chronology and atlas search counts
+
+- Preserve the precision-posture fallback for missing animal chronology fields.
+- Display the total number of matching atlas search results alongside the display limit.
+- Add retained archive ownership and sample-identity regression controls; source-qualified alias acceptance remains open.
+
 ### [#2482](https://github.com/bijux/bijux-pollenomics/pull/2482) — Reconcile chronology and lake ranking evidence
 
 - Keep contextual SEAD periods and one-sided dendro evidence distinct from independent numeric chronology.
