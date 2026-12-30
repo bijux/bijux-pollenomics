@@ -58,6 +58,8 @@ def _cached_polygons_from_geometry(geometry: JsonObject) -> tuple[Polygon, ...]:
 
 def _coordinate_snapshot(coordinates: object) -> bytes | None:
     """Encode typed coordinate values without object-identity references."""
+    if not isinstance(coordinates, (list, tuple)):
+        return None
     try:
         return marshal.dumps(coordinates, 2)
     except (TypeError, ValueError, OverflowError):

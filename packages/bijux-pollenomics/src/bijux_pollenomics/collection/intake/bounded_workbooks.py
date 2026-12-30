@@ -184,11 +184,15 @@ def load_sheet_targets(workbook: ZipFile) -> dict[str, str]:
         relationship_targets[ident] = relationship
     targets: dict[str, str] = {}
     for name, relationship_id in names.items():
-        relationship = relationship_targets.get(relationship_id)
-        if relationship is None:
+        sheet_relationship = relationship_targets.get(relationship_id)
+        if sheet_relationship is None:
             raise ValueError(f"Missing worksheet relationship: {name}")
-        target = relationship.get("Target", "")
-        if not target or "\\" in target or relationship.get("TargetMode") == "External":
+        target = sheet_relationship.get("Target", "")
+        if (
+            not target
+            or "\\" in target
+            or sheet_relationship.get("TargetMode") == "External"
+        ):
             raise ValueError(f"Invalid worksheet relationship target: {name}")
         path = posixpath.normpath(
             target.lstrip("/")
