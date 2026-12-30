@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import csv
+from dataclasses import replace
 from datetime import date
 import io
 import json
 from pathlib import Path
+
+import pytest
 
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.sources.sead.review import write_sead_review_outputs
@@ -225,3 +228,59 @@ def test_published_csv_roundtrips_review_packet_cells(tmp_path: Path) -> None:
                 for value in row.values()
                 if value is not None
             )
+
+
+@pytest.mark.parametrize(
+    "family",
+    [
+        "dating_range_rows",
+        "relative_period_rows",
+        "analysis_entity_age_rows",
+        "geochronology_rows",
+        "dendro_date_rows",
+    ],
+)
+def test_single_captured_family_does_not_assert_resolved_age(
+    tmp_path: Path, family: str
+) -> None:
+    rows = [{"site_id": 1, "site_uuid": "site-uuid-1", family: [{"source_id": 7}]}]
+    write_sead_review_outputs(tmp_path, rows=rows, records=[_record()])
+    payload = json.loads((tmp_path / "review/temporal_review.json").read_bytes())
+    assert (
+        payload["inventory_summary"]["temporal_capture_posture"]
+        == "linked_chronology_captured"
+    )
+    assert payload["inventory_summary"]["chronology_record_count"] == 1
+    assert payload["inventory_summary"]["unresolved_site_count"] == 1
+    assert payload["rows"][0]["comparability_posture"] == "unresolved"
+
+
+def test_temporal_markdown_keeps_source_text_and_every_note_in_one_cell(
+    tmp_path: Path,
+) -> None:
+    record = replace(
+        _record(),
+        temporal_semantics={
+            "comparability_posture": "unresolved",
+            "summary_label": "Period A | B",
+            "uncertainty_notes": [
+                "No calibrated range | source label only",
+                "Second note\ncontinued",
+            ],
+        },
+    )
+    write_sead_review_outputs(
+        tmp_path,
+        rows=[{"site_id": 1, "site_uuid": "site-uuid-1", "site_name": "A | B"}],
+        records=[record],
+    )
+    markdown = (tmp_path / "review/temporal_review.md").read_text()
+    row = next(line for line in markdown.splitlines() if "site-uuid-1" in line)
+    assert row.count("|") == 9
+    assert "A &#124; B" in row
+    assert "No calibrated range &#124; source label only · Second note continued" in row
+    payload = json.loads((tmp_path / "review/temporal_review.json").read_bytes())
+    assert (
+        payload["rows"][0]["uncertainty_notes"]
+        == record.temporal_semantics["uncertainty_notes"]
+    )

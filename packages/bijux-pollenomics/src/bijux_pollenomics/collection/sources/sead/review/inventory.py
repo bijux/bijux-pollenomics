@@ -71,6 +71,9 @@ def inventory_summary(rows: list[dict[str, object]]) -> dict[str, int | str]:
                 numeric_interval_row_count,
                 dating_range_row_count,
                 relative_period_row_count,
+                analysis_entity_age_row_count,
+                geochronology_row_count,
+                dendro_date_row_count,
             )
         )
         else "site_inventory_only"

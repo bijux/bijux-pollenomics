@@ -57,6 +57,7 @@ def test_build_and_render_preserve_review_counts_and_requirements(
     markdown = render_repository_sead_legibility_review_markdown(payload)
 
     assert payload["row_count"] == 2
+    assert payload["review_availability"] == "complete_source_set"
     assert payload["normalization_risk_counts"] == {"contextual": 1, "access": 1}
     assert payload["access_visibility_counts"] == {"site_page_only": 2}
     assert payload["comparability_posture_counts"] == {
@@ -131,6 +132,11 @@ def test_empty_source_root_keeps_zero_count_fallback(tmp_path: Path) -> None:
     payload = build_repository_sead_legibility_review(tmp_path)
 
     assert payload["row_count"] == 0
+    assert payload["review_availability"] == "source_set_unavailable"
+    assert (
+        "source_set_unavailable"
+        in render_repository_sead_legibility_review_markdown(payload)
+    )
     assert payload["requirement_rows"] == []
 
 
@@ -151,3 +157,13 @@ def test_render_refuses_malformed_payload_fields(
 
     with pytest.raises(ValueError, match=message):
         render_repository_sead_legibility_review_markdown(payload)
+
+
+def test_present_empty_review_is_distinct_from_unavailable(tmp_path: Path) -> None:
+    _write_sources(tmp_path, {name: {"row_count": 0} for name in _sources()})
+    payload = build_repository_sead_legibility_review(tmp_path)
+    assert payload["row_count"] == 0
+    assert payload["review_availability"] == "complete_source_set"
+    assert "complete_source_set" in render_repository_sead_legibility_review_markdown(
+        payload
+    )

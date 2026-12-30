@@ -548,3 +548,24 @@ def test_site_consumer_refuses_negative_dataset_count(value: object) -> None:
     }
     with pytest.raises(ValueError, match="negative count"):
         normalize_sead_rows([site], boundary.country_boundaries)
+
+
+@pytest.mark.parametrize(
+    "doi",
+    ["DOI: 10.1234/abc(de)", "10.1234/abc(de)", "https://doi.org/10.1234/abc%28de%29"],
+)
+def test_sead_doi_resolver_is_canonical_and_preserves_source_text(doi: str) -> None:
+    row = {"site_id": 12, "bibliography_rows": [{"doi": doi}]}
+    model = build_sead_site_access_model(row)
+    assert model["reference_links"] == [
+        {"label": doi, "url": "https://doi.org/10.1234/abc%28de%29"}
+    ]
+    assert row["bibliography_rows"] == [{"doi": doi}]
+
+
+def test_sead_malformed_doi_does_not_create_a_reference_link() -> None:
+    model = build_sead_site_access_model(
+        {"site_id": 12, "bibliography_rows": [{"doi": "DOI: missing"}]}
+    )
+    assert model["reference_links"] == []
+    assert model["access_visibility"] == "site_page_only"

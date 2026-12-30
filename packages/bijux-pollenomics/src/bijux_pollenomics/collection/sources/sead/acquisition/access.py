@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from urllib.parse import quote
+import re
+from urllib.parse import quote, unquote
 
 from .....core.text import clean_optional_text
 from .identifiers import optional_sead_identifier
@@ -12,6 +13,18 @@ __all__ = [
 ]
 
 SEAD_BROWSER_ROOT = "https://browser.sead.se"
+_DOI_LABEL = re.compile(r"^doi:\s*", re.IGNORECASE)
+_DOI_RESOLVER = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
+_DOI_IDENTIFIER = re.compile(r"10\.[0-9]{4,9}/[^\s]+", re.ASCII)
+
+
+def _doi_resolver_url(value: str) -> str:
+    identifier = _DOI_LABEL.sub("", value, count=1)
+    if (resolver := _DOI_RESOLVER.match(identifier)) is not None:
+        identifier = unquote(identifier[resolver.end() :])
+    if _DOI_IDENTIFIER.fullmatch(identifier) is None:
+        return ""
+    return f"https://doi.org/{quote(identifier, safe='/')}"
 
 
 def build_sead_site_access_model(row: Mapping[str, object]) -> dict[str, object]:
@@ -38,7 +51,7 @@ def build_sead_site_access_model(row: Mapping[str, object]) -> dict[str, object]
             url = clean_optional_text(bibliography_row.get("url"))
             doi = clean_optional_text(bibliography_row.get("doi"))
             if not url and doi:
-                url = f"https://doi.org/{doi}"
+                url = _doi_resolver_url(doi)
             if not url:
                 continue
             label = (
