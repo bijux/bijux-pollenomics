@@ -33,7 +33,10 @@ def build_project_source_bundles(
             )
         )
         local_project_artifacts = tuple(
-            item for item in project_artifacts if item.fetch_status == "archived"
+            item
+            for item in project_artifacts
+            if item.fetch_status == "archived"
+            and item.identity_status not in {"mismatched", "unreadable"}
         )
         paper_artifacts = tuple(
             item
@@ -97,7 +100,12 @@ def build_project_source_bundles(
 def _fold_fetch_status(artifacts: tuple[AdnaSourceArtifact, ...]) -> str:
     if not artifacts:
         return "missing"
-    statuses = {item.fetch_status for item in artifacts}
+    statuses = {
+        item.fetch_status
+        if item.identity_status not in {"mismatched", "unreadable"}
+        else "missing"
+        for item in artifacts
+    }
     if statuses == {"archived"}:
         return "archived"
     if "archived" in statuses:

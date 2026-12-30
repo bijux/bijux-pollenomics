@@ -151,7 +151,9 @@ def build_animal_sample_database_review(
         if precision_posture in chronology_precision_counts:
             chronology_precision_counts[precision_posture] += 1
     paper_with_archived_supplement_count = sum(
-        1 for row in paper_rows if int(row.supplementary_count) > 0
+        1
+        for row in paper_rows
+        if row.supplementary_download_status in {"archived", "partial"}
     )
     normalized_chronology_count = (
         chronology_status_counts["normalized_interval"]
