@@ -93,7 +93,7 @@ def _pair(
     expected_distance_km: float | None = None,
     constructor_ulp_steps: int = 0,
 ) -> JsonObject:
-    result = evaluate_propagation_pair(source, target)
+    result = evaluate_propagation_pair(source, target, geodesic_coverage=False)
     persisted = json.loads(json.dumps(result.as_dict(), allow_nan=False))
     row: JsonObject = {
         "case_id": name,
@@ -318,9 +318,11 @@ def build_spatial_eligibility_challenge() -> JsonObject:
         )
         for country, longitude in (("NO", 19.9), ("FI", 20.1), ("SE", 20.2))
     )
-    network = generate_propagation_network((northern, *neighbors)).scenario_results[0]
+    network = generate_propagation_network(
+        (northern, *neighbors), geodesic_coverage=False
+    ).scenario_results[0]
     exhaustive = generate_propagation_network_exhaustive(
-        (northern, *neighbors)
+        (northern, *neighbors), geodesic_coverage=False
     ).scenario_results[0]
     arrows = tuple(
         row

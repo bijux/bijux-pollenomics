@@ -234,8 +234,8 @@ def test_refusal_configuration_digest_tracks_both_event_configurations() -> None
         len({row.config_digest for row in (original, source_changed, target_changed)})
         == 3
     )
-    assert original.propagation_contract_version == "1.0.0"
-    assert original.producer_version == "propagation-network.v1"
+    assert original.propagation_contract_version == "2.0.0"
+    assert original.producer_version == "propagation-network.v2"
 
 
 @pytest.mark.parametrize("_fixture_id", ["PROP-013"])

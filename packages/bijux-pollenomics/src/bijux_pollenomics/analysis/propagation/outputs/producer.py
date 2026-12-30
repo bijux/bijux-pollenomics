@@ -11,6 +11,8 @@ from .codec import _refuse, _sha256
 from .inputs import _path_has_symlink_component, _read_identity_file
 from .models import (
     _CLASSIFICATION_MANIFEST_NAME,
+    GEODESIC_PROPAGATION_PRODUCER_SOURCE_PATHS,
+    GEODESIC_PROPAGATION_PRODUCER_VERSION,
     PROPAGATION_PRODUCER_ID,
     PROPAGATION_PRODUCER_SOURCE_PATHS,
     PROPAGATION_PRODUCER_VERSION,
@@ -23,6 +25,7 @@ def _validate_producer_identity(
     propagation_producer_id: str,
     propagation_producer_version: str,
     propagation_producer_digest: str,
+    geodesic_coverage: bool = False,
 ) -> None:
     executing_source = Path(__file__).resolve()
     governed_source = repository_root / PROPAGATION_PRODUCER_SOURCE_PATHS[0]
@@ -39,14 +42,24 @@ def _validate_producer_identity(
         )
     if (
         propagation_producer_id != PROPAGATION_PRODUCER_ID
-        or propagation_producer_version != PROPAGATION_PRODUCER_VERSION
+        or propagation_producer_version
+        != (
+            GEODESIC_PROPAGATION_PRODUCER_VERSION
+            if geodesic_coverage
+            else PROPAGATION_PRODUCER_VERSION
+        )
     ):
         _refuse(
             "invalid_propagation_identity",
             "propagation producer id or version is not governed",
         )
     records = []
-    for relative_name in PROPAGATION_PRODUCER_SOURCE_PATHS:
+    source_paths = (
+        GEODESIC_PROPAGATION_PRODUCER_SOURCE_PATHS
+        if geodesic_coverage
+        else PROPAGATION_PRODUCER_SOURCE_PATHS
+    )
+    for relative_name in source_paths:
         source_path = repository_root / relative_name
         source_bytes = _read_identity_file(
             source_path,

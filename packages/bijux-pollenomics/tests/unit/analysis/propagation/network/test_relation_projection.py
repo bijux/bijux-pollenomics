@@ -143,7 +143,7 @@ def test_all_candidate_statuses_explain_only_reached_checks(
     assert row.as_dict() == original
     schema = json.loads(
         Path(
-            "configs/scientific-contracts/propagation-candidate.schema.json"
+            "configs/scientific-contracts/propagation-candidate.v2.schema.json"
         ).read_text()
     )
     Draft202012Validator(schema).validate(original)

@@ -55,7 +55,7 @@ def test_zero_distance_does_not_replace_exact_reported_coordinate_identity(
     b = event(
         "b", latitude=second[0], longitude=second[1], younger_bp=1100, older_bp=1100
     )
-    result = evaluate_propagation_pair(a, b)
+    result = evaluate_propagation_pair(a, b, geodesic_coverage=False)
     assert isinstance(result, PropagationCandidate)
     assert result.distance_km_unrounded == 0.0
     assert result.shared_location is shared
@@ -71,6 +71,7 @@ def test_zero_distance_does_not_replace_exact_reported_coordinate_identity(
         source_older_bp=1200,
         target_younger_bp=1100,
         target_older_bp=1100,
+        geodesic_coverage=False,
     )
     assert direct.shared_location is shared
 

@@ -6,6 +6,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from bijux_pollenomics.analysis.propagation.network import (
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
     PROPAGATION_CONTRACT_VERSION,
     PhenomenonEvent,
     generate_propagation_network,
@@ -52,6 +53,7 @@ def materialize_propagation_outputs(
     propagation_producer_version: str,
     propagation_producer_digest: str,
     before_commit: Callable[[], None] | None = None,
+    legacy_replay: bool = False,
 ) -> PropagationMaterializationResult:
     """Validate and atomically publish one deterministic propagation bundle."""
     output_root = Path(output_root)
@@ -66,7 +68,25 @@ def materialize_propagation_outputs(
         propagation_contract_version,
         field_name="propagation_contract_version",
     )
-    if propagation_contract_version != PROPAGATION_CONTRACT_VERSION:
+    if type(legacy_replay) is not bool:
+        _refuse("invalid_propagation_identity", "legacy_replay must be boolean")
+    if (
+        propagation_contract_version == PROPAGATION_CONTRACT_VERSION
+        and not legacy_replay
+    ):
+        _refuse(
+            "invalid_propagation_identity",
+            "version 1 requires explicit historical replay; use contract 2.0.0 for current output",
+        )
+    if (
+        propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION
+        and legacy_replay
+    ):
+        _refuse("invalid_propagation_identity", "legacy replay requires version 1")
+    if propagation_contract_version not in {
+        PROPAGATION_CONTRACT_VERSION,
+        GEODESIC_PROPAGATION_CONTRACT_VERSION,
+    }:
         _refuse(
             "invalid_propagation_identity",
             "propagation_contract_version does not match the implementation",
@@ -117,6 +137,8 @@ def materialize_propagation_outputs(
         propagation_producer_id=propagation_producer_id,
         propagation_producer_version=propagation_producer_version,
         propagation_producer_digest=propagation_producer_digest,
+        geodesic_coverage=propagation_contract_version
+        == GEODESIC_PROPAGATION_CONTRACT_VERSION,
     )
     if accepted_classification_mapping_count == 0 and events:
         _refuse(
@@ -129,9 +151,18 @@ def materialize_propagation_outputs(
             "every event build_id must match the materialization build_id",
         )
 
-    schemas = _load_and_check_schemas(Path(schema_root))
-    primary_network = generate_propagation_network(events)
-    sensitivity_network = run_propagation_sensitivity(events)
+    geodesic_coverage = (
+        propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION
+    )
+    schemas = _load_and_check_schemas(
+        Path(schema_root), geodesic_coverage=geodesic_coverage
+    )
+    primary_network = generate_propagation_network(
+        events, geodesic_coverage=geodesic_coverage
+    )
+    sensitivity_network = run_propagation_sensitivity(
+        events, geodesic_coverage=geodesic_coverage
+    )
     primary_result = _primary_result(primary_network)
     all_events = (
         *primary_network.events,

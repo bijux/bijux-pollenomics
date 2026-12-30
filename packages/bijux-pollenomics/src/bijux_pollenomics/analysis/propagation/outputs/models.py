@@ -7,9 +7,11 @@ from pathlib import Path
 
 _EVENT_SCHEMA_NAME = "phenomenon-event.schema.json"
 _CANDIDATE_SCHEMA_NAME = "propagation-candidate.schema.json"
+_CANDIDATE_V2_SCHEMA_NAME = "propagation-candidate.v2.schema.json"
 _MANIFEST_NAME = "manifest.json"
 _EXPECTED_SCHEMA_IDS = {
     _EVENT_SCHEMA_NAME: "https://bijux.io/schemas/pollenomics/phenomenon-event.v1.json",
+    _CANDIDATE_V2_SCHEMA_NAME: "https://bijux.io/schemas/pollenomics/propagation-candidate.v2.json",
     _CANDIDATE_SCHEMA_NAME: (
         "https://bijux.io/schemas/pollenomics/propagation-candidate.v1.json"
     ),
@@ -147,6 +149,12 @@ class PropagationMaterializationResult:
     eligible_event_count: int
     excluded_non_pollen_event_count: int
     primary_directed_candidate_count: int
+
+
+GEODESIC_PROPAGATION_PRODUCER_VERSION = "2"
+GEODESIC_PROPAGATION_PRODUCER_SOURCE_PATHS = PROPAGATION_PRODUCER_SOURCE_PATHS + (
+    "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/propagation/network/geodesic_pairs.py",
+)
 
 
 @dataclass(frozen=True)

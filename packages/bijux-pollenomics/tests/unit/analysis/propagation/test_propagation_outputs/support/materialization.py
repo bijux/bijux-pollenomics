@@ -100,6 +100,7 @@ def materialize(
             propagation_producer_id=propagation_producer_id,
             propagation_producer_version=propagation_producer_version,
             propagation_producer_digest=propagation_producer_digest,
+            legacy_replay=propagation_contract_version == "1.0.0",
         )
 
     if use_product_classification_authority:

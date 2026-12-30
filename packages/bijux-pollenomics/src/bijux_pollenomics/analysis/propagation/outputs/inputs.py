@@ -10,6 +10,7 @@ from typing import Any, cast
 from .codec import _refuse
 from .models import (
     _CANDIDATE_SCHEMA_NAME,
+    _CANDIDATE_V2_SCHEMA_NAME,
     _EVENT_SCHEMA_NAME,
     _EXPECTED_SCHEMA_IDS,
     PropagationOutputRefusalError,
@@ -78,7 +79,9 @@ def _json_object(value: bytes, *, reason_code: str, label: str) -> dict[str, Any
     return cast(dict[str, Any], payload)
 
 
-def _load_and_check_schemas(schema_root: Path) -> dict[str, dict[str, Any]]:
+def _load_and_check_schemas(
+    schema_root: Path, *, geodesic_coverage: bool = False
+) -> dict[str, dict[str, Any]]:
     if (
         not schema_root.is_absolute()
         or _path_has_symlink_component(schema_root)
@@ -98,7 +101,10 @@ def _load_and_check_schemas(schema_root: Path) -> dict[str, dict[str, Any]]:
         ) from error
 
     schemas: dict[str, dict[str, Any]] = {}
-    for schema_name in (_EVENT_SCHEMA_NAME, _CANDIDATE_SCHEMA_NAME):
+    candidate_name = (
+        _CANDIDATE_V2_SCHEMA_NAME if geodesic_coverage else _CANDIDATE_SCHEMA_NAME
+    )
+    for schema_name in (_EVENT_SCHEMA_NAME, candidate_name):
         schema_path = schema_root / schema_name
         if (
             schema_path.parent != schema_root
@@ -126,6 +132,23 @@ def _load_and_check_schemas(schema_root: Path) -> dict[str, dict[str, Any]]:
                 "invalid_control_schema",
                 f"control schema identity is not governed: {schema_name}",
             )
+        if schema_name == _CANDIDATE_V2_SCHEMA_NAME:
+            properties = raw_schema.get("properties")
+            required = raw_schema.get("required")
+            if (
+                raw_schema.get("additionalProperties") is not False
+                or not isinstance(properties, dict)
+                or not isinstance(required, list)
+                or "reported_coordinates_equal" not in required
+                or "shared_location" not in required
+                or not isinstance(properties.get("shared_location"), dict)
+                or properties["shared_location"].get("type") != "boolean"
+                or not isinstance(properties.get("reported_coordinates_equal"), dict)
+                or properties["reported_coordinates_equal"].get("type") != "boolean"
+                or properties.get("schema_version") != {"const": "2.0.0"}
+                or properties.get("propagation_contract_version") != {"const": "2.0.0"}
+            ):
+                _refuse("invalid_control_schema", "geodesic candidate schema differs")
         try:
             Draft202012Validator.check_schema(raw_schema)
         except SchemaError as error:

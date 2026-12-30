@@ -10,6 +10,7 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 from bijux_pollenomics.analysis.propagation.network import (
     COUNTRY_CODES,
     EVIDENCE_DOMAINS,
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
 )
 
 from .codec import _refuse, _sha256
@@ -25,13 +26,18 @@ def _validate_propagation_contract_identity(
     propagation_contract_version: str,
     propagation_contract_digest: str,
 ) -> None:
-    governed_contract = schema_root / "propagation-model.v1.yaml"
+    contract_name = (
+        "propagation-model.v2.yaml"
+        if propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION
+        else "propagation-model.v1.yaml"
+    )
+    governed_contract = schema_root / contract_name
     if (
         not schema_root.is_absolute()
         or _path_has_symlink_component(schema_root)
         or not schema_root.is_dir()
         or not contract_path.is_absolute()
-        or contract_path.name != "propagation-model.v1.yaml"
+        or contract_path.name != contract_name
         or contract_path != governed_contract
         or _path_has_symlink_component(contract_path)
         or not contract_path.is_file()
@@ -118,6 +124,18 @@ def _validate_propagation_contract_identity(
         for key, value in scientific_claim_section.items()
         if isinstance(value, bool)
     }
+    coordinate_identity = contract.get("coordinate_identity")
+    if propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION and (
+        not isinstance(coordinate_identity, dict)
+        or coordinate_identity.get("establishes_same_physical_site") is not False
+        or coordinate_identity
+        != {
+            "shared_location": "same WGS84 point under antimeridian and pole coordinate equivalence",
+            "reported_coordinates_equal": "exact equality of reported numeric latitude and longitude",
+            "establishes_same_physical_site": False,
+        }
+    ):
+        _refuse("invalid_propagation_identity", "geodesic coordinate contract differs")
     if contract.get("contract_id") != "bijux-pollenomics.propagation-model":
         _refuse(
             "invalid_propagation_identity",

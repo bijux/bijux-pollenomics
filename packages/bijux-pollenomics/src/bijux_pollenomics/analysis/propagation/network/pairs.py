@@ -13,6 +13,9 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 from .errors import _invalid
 from .identity import _stable_digest, _stable_id
 from .models import (
+    GEODESIC_NETWORK_PRODUCER_VERSION,
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
+    NETWORK_PRODUCER_VERSION,
     PROPAGATION_CONTRACT_VERSION,
     PhenomenonEvent,
     PropagationPairRefusal,
@@ -190,6 +193,8 @@ def _build_refusal(
     target: PhenomenonEvent,
     scenario: CandidatePropagationScenario,
     reason_code: str,
+    *,
+    propagation_contract_version: str = PROPAGATION_CONTRACT_VERSION,
 ) -> PropagationPairRefusal:
     return PropagationPairRefusal(
         pair_id=_stable_id(
@@ -197,7 +202,7 @@ def _build_refusal(
             scenario.scenario_id,
             source.event_id,
             target.event_id,
-            PROPAGATION_CONTRACT_VERSION,
+            propagation_contract_version,
         ),
         source_event_id=source.event_id,
         target_event_id=target.event_id,
@@ -206,6 +211,12 @@ def _build_refusal(
         feature_key=source.feature_key,
         scenario_id=scenario.scenario_id,
         reason_code=reason_code,
+        propagation_contract_version=propagation_contract_version,
+        producer_version=(
+            GEODESIC_NETWORK_PRODUCER_VERSION
+            if propagation_contract_version == GEODESIC_PROPAGATION_CONTRACT_VERSION
+            else NETWORK_PRODUCER_VERSION
+        ),
         config_digest=_stable_digest(
             scenario.scenario_id, source.config_digest, target.config_digest
         ),
