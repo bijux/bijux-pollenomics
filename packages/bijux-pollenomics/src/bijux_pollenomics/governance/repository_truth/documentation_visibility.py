@@ -21,13 +21,21 @@ class _LandingHTML(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
-        if tag not in {"img", "hr", "br", "input", "meta", "link", "source", "wbr"}:
-            if (
-                self._hidden
-                or tag in {"script", "style", "pre", "template"}
-                or "hidden" in values
-            ):
-                self._hidden.append(tag)
+        if tag not in {
+            "img",
+            "hr",
+            "br",
+            "input",
+            "meta",
+            "link",
+            "source",
+            "wbr",
+        } and (
+            self._hidden
+            or tag in {"script", "style", "pre", "template"}
+            or "hidden" in values
+        ):
+            self._hidden.append(tag)
         if not self._hidden and tag == "a" and values.get("href"):
             self.links.append(values["href"] or "")
 
