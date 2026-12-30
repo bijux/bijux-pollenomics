@@ -214,3 +214,39 @@ def test_modeled_zero_mass_frame_count_is_country_bound_and_disjoint() -> None:
     broken["windows_oldest_to_present"][0]["invalid_zero_mass_count"] = 24
     with pytest.raises(PlaybackContractError, match="zero-mass inventory is invalid"):
         build_modeled_context_storyboards(broken, countries=NORDIC_COUNTRIES)
+
+
+@pytest.mark.parametrize("location", ["union", "country_counts", "time_density"])
+def test_manifest_refuses_union_count_changed_after_native_validation(
+    location: str,
+) -> None:
+    source = build_source_chronology_storyboards(
+        source_layers(), countries=NORDIC_COUNTRIES
+    )
+    union = cast(dict[str, Any], source.source_label_preset_accountability["union"])
+    changed = union
+    if location == "country_counts":
+        changed = union[location][0]
+    elif location == "time_density":
+        changed = union[location]
+    changed["node_count"] += 1
+    with pytest.raises(
+        PlaybackContractError, match="counts differ from feature owners"
+    ):
+        build_playback_manifest(
+            source_chronology=source,
+            modeled_stories=build_modeled_context_storyboards(
+                modeled_manifest(), countries=NORDIC_COUNTRIES
+            ),
+            candidate_succession=refuse_candidate_succession_storyboard(
+                {
+                    "propagation_status": "refused",
+                    "edge_count": 0,
+                    "reason_code": "accepted_scientific_classifications_not_available",
+                }
+            ),
+            atlas_build_id="atlas-" + "a" * 64,
+            scope_slug="nordic",
+            version="v66",
+            countries=NORDIC_COUNTRIES,
+        )
