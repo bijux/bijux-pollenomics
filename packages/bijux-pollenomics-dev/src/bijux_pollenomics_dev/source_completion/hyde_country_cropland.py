@@ -166,15 +166,26 @@ def _country_codes(archive: bytes) -> dict[str, str]:
             value = values[0].text
             if value is None or not value.strip():
                 raise ValueError("HYDE workbook cell value is empty")
-            if cell.attrib.get("t") == "s":
+            cell_type = cell.attrib.get("t", "n")
+            if cell_type == "s":
                 if re.fullmatch(r"0|[1-9][0-9]*", value) is None:
                     raise ValueError("HYDE workbook shared-string index is invalid")
                 index = int(value)
                 if index >= len(strings):
                     raise ValueError("HYDE workbook shared-string index is invalid")
                 cells[column] = strings[index]
-            else:
+            elif cell_type == "n":
+                try:
+                    numeric = Decimal(value)
+                except InvalidOperation as error:
+                    raise ValueError("HYDE workbook numeric cell is invalid") from error
+                if not numeric.is_finite():
+                    raise ValueError("HYDE workbook numeric cell is invalid")
                 cells[column] = value
+            elif cell_type == "str":
+                cells[column] = value
+            else:
+                raise ValueError("HYDE workbook cell type is unsupported")
         name = cells.get("B", "").strip()
         for country, (expected_name, _) in COUNTRIES.items():
             if name == expected_name:

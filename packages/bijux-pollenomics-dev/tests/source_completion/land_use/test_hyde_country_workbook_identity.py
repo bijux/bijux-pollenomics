@@ -339,3 +339,32 @@ def test_public_publisher_refuses_unsafe_or_ambiguous_relationships(
     with pytest.raises(ValueError, match="relationship"):
         publish(source, output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement", "message"),
+    [
+        (
+            b'<c r="A2"><v>208</v></c>',
+            b'<c r="A2" t="e"><v>208</v></c>',
+            "cell type is unsupported",
+        ),
+        (
+            b'<c r="B2" t="s"><v>0</v></c>',
+            b'<c r="B2" t="n"><v>Denmark</v></c>',
+            "numeric cell is invalid",
+        ),
+    ],
+)
+def test_wrong_native_cell_type_refuses_country_identity(
+    original: bytes,
+    replacement: bytes,
+    message: str,
+) -> None:
+    workbook = _rewrite_member(
+        _workbook(),
+        "xl/worksheets/sheet1.xml",
+        lambda data: data.replace(original, replacement, 1),
+    )
+    with pytest.raises(ValueError, match=message):
+        _country_codes(_outer(workbook))
