@@ -24,7 +24,7 @@ from bijux_pollenomics_dev.source_completion.pollen_count_balance.native import 
     native_occurrences,
 )
 
-from .taxa.native import literal_pollen_dispositions
+from .taxa.native import audit_native_window, literal_pollen_dispositions
 
 _PANEL = {(cast(int, taxon["taxon_id"]), cast(str, taxon["label"])) for taxon in TAXA}
 
@@ -245,7 +245,8 @@ def validate_window_counts(
         for key in ("site_id", "dataset_id", "collection_unit_id")
     ):
         raise ValueError("Native count disposition requires integral dataset ownership")
-    samples = _selected_samples(json.loads(content), dataset, account, precise=False)
+    decoded = json.loads(content)
+    samples = _selected_samples(decoded, dataset, account, precise=False)
     tokens = _selected_samples(
         json.loads(content, parse_int=NumberToken, parse_float=NumberToken),
         dataset,
@@ -370,4 +371,30 @@ def validate_window_counts(
         raise ValueError(
             "Native count cells differ from their source observation roster"
         )
+    chronology = account.get("chronology_id")
+    window = account.get("window")
+    if (
+        type(chronology) is not int
+        or type(window) is not list
+        or len(window) != 2
+        or any(type(bound) is not int for bound in window)
+    ):
+        raise ValueError("Native count disposition has an invalid window declaration")
+    replayed = audit_native_window(
+        decoded,
+        dataset_id=dataset,
+        collection_unit_id=account["collection_unit_id"],
+        chronology_id=chronology,
+        window=(window[0], window[1]),
+    )
+    for field in (
+        "selected_sample_ids",
+        "taxon_axis",
+        "known_window_native_pollen_N",
+        "window_native_pollen_N",
+    ):
+        if digest(account[field]) != digest(replayed[field]):
+            raise ValueError(
+                f"Native count slot ledger differs from source replay: {field}"
+            )
     return WindowCountPartition(tuple(observations), counts, tuple(unavailable_cells))

@@ -312,3 +312,24 @@ def test_invalid_pollen_denominator_can_publish_only_count_dispositions(
         and row["represented_nisp"] is None
         for row in checked["occurrence_dispositions"]
     )
+
+
+@pytest.mark.parametrize(
+    "mutation", ["omit_slot", "repeat_slot", "reclassify", "change_denominator"]
+)
+def test_unavailable_slots_and_denominator_reconcile_with_replayed_window(
+    mutation: str,
+) -> None:
+    raw, _, audit = _source()
+    ulmus = next(row for row in audit["taxon_axis"] if row["native_label"] == "Ulmus")
+    omitted = next(cell for cell in ulmus["cells"] if cell["count"] is None)
+    if mutation == "omit_slot":
+        ulmus["cells"].remove(omitted)
+    elif mutation == "repeat_slot":
+        ulmus["cells"].append(dict(omitted))
+    elif mutation == "reclassify":
+        omitted["state"] = "incompatible_native_metadata"
+    else:
+        audit["known_window_native_pollen_N"] += 1
+    with pytest.raises(ValueError, match="slot ledger differs from source replay"):
+        validate_window_counts(raw, audit)
