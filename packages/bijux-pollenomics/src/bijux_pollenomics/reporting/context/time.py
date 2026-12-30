@@ -312,8 +312,21 @@ def _public_export_time_payload(properties: JsonObject) -> dict[str, object]:
     supplied = properties.get("temporal_semantics")
     if "temporal_semantics" in properties:
         normalized = normalize_temporal_semantics_payload(supplied)
+        # Legacy serializers used null for an optional refusal on a fully
+        # specified interval. A partial declaration cannot use that convention.
+        complete_legacy_interval = isinstance(supplied, dict) and all(
+            type(supplied.get(key)) in (int, float)
+            and supplied[key] == properties.get(key)
+            for key in ("time_start_bp", "time_end_bp")
+        )
         if not isinstance(supplied, dict) or any(
-            key in supplied and not isinstance(supplied[key], str)
+            key in supplied
+            and not isinstance(supplied[key], str)
+            and not (
+                key == "refusal_reason_code"
+                and supplied[key] is None
+                and complete_legacy_interval
+            )
             for key in (
                 "schema_version",
                 "comparability_posture",
