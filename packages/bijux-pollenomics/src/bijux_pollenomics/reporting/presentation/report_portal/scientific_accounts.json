@@ -8919,22 +8919,22 @@
         "fields": {
           "supported_claim": "The 60 numerical components preserve exact typed and parent source spellings and admitted relational links.",
           "unsupported_claim": "Measurement/Percentage source labels do not supply physical units, accepted assays, vegetation evidence or dated events.",
-          "actual_verification_performed": "Read report.json and 60-row values.csv, including 17 precision differences and missing unit links; no source value consumer rerun.",
+          "actual_verification_performed": "Replayed the source-bound writer and compared all 60 rows, including 17 unequal values and missing unit links.",
           "remaining_input_or_review": "Source laboratory meaning, unit/entity authority and scientific event qualification remain required.",
-          "cause_category": "Native numerical precision and semantic authority are separate.",
+          "cause_category": "The v2 numeric_difference replaces v1 precision_difference; the old label does not establish rounding or a source cause.",
           "consequence": "Typed 3.90122 cannot silently overwrite parent 3.9012199999999995.",
           "precise_next_acceptance_route": "Return scoped source unit/class/entity decisions before analytical normalization or scientific event use.",
-          "negative_or_refused_result": "43 numeric equalities/17 precision differences retained; all 60 observations event-refused.",
+          "negative_or_refused_result": "43 numeric equalities and 17 unequal values retained; all 60 observations event-refused.",
           "matched_denominator": "60 components/60 parents at 1 site 6486, 5 physical samples/10 datasets/9 classes/2 source types; 0 eligible events."
         },
         "evidence_pins": [
           {
             "path": "docs/report/source-relations/sead/analysis-numerical-values/report.json",
-            "sha256": "68005ba9c3e0040e1ba3a3b5dcccf1b0faa3d80e9bbebee26e6cbef0c67f75b3"
+            "sha256": "c0c8b984272a3ff33e56d11e755d820141581bd821573adc53df0677d0b4e570"
           },
           {
             "path": "docs/report/source-relations/sead/analysis-numerical-values/values.csv",
-            "sha256": "f6250fbcb8769e31ac7511a79701a2550b51b66cb63da00523494de983c71110"
+            "sha256": "8e8834de35bd31f37afaab9e78a2b66ac970bb92e8b4482a95e60a6b8e651085"
           }
         ]
       }

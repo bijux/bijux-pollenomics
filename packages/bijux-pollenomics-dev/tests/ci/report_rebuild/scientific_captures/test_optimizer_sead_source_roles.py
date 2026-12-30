@@ -1,4 +1,4 @@
-"""Keep four unconsumed collector inputs in exact historical optimizer custody."""
+"""Keep named collector inputs in exact historical optimizer custody."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ def _world(
     monkeypatch: pytest.MonkeyPatch,
     sources: dict[str, tuple[bytes, bytes]],
 ) -> tuple[dict[str, dict[str, Any]], SimpleNamespace]:
-    """Construct four own strings with source metadata, never a retained source packet."""
-    assert len(NAMES) == 4
+    """Construct synthetic source metadata, never a retained source packet."""
+    assert len(NAMES) == 5
     authority = {}
     members = {}
     rows = {}
@@ -46,6 +46,12 @@ def _world(
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(new)
     monkeypatch.setattr(module, "_OPTIMIZER_SEAD_SOURCES", authority)
+    reviewed = (root / module._NUMERICAL_COLLECTOR).read_bytes()
+    monkeypatch.setattr(
+        module,
+        "_REVIEWED_NUMERICAL_COLLECTOR",
+        (hashlib.sha256(reviewed).hexdigest(), len(reviewed)),
+    )
     fresh_calls: list[bool] = []
     resolver = SimpleNamespace(
         repository=root,
@@ -83,6 +89,13 @@ def test_named_collector_keeps_historical_custody_without_current_equivalence(
     assert facts["current_regular_single_link"] is True
     assert facts["finite_old_byte_law_required"] is False
     assert facts["current_browser_native_or_mathematical_equivalence_claimed"] is False
+    if name == module._NUMERICAL_COLLECTOR:
+        assert (
+            facts["reviewed_current_sha256"] == module._REVIEWED_NUMERICAL_COLLECTOR[0]
+        )
+        assert (
+            facts["reviewed_current_bytes"] == module._REVIEWED_NUMERICAL_COLLECTOR[1]
+        )
     assert resolver.fresh_calls == [True, True]
     actual = module._optimizer_projection_accounting([facts], [])
     assert actual["historical_only_projection_roles"] == [facts]
@@ -104,6 +117,22 @@ def test_original_byte_equality_keeps_the_default_partition(
         )
         is None
     )
+
+
+def test_numerical_collector_rejects_unreviewed_current_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows, resolver = _world(tmp_path, monkeypatch, {})
+    name = module._NUMERICAL_COLLECTOR
+    path = tmp_path / name
+    original = path.read_bytes()
+    logical = "executions/optimizer-diagnostics/first-party-inputs/" + name
+    for changed in (original + b"\n# unreviewed\n", b"X" + original[1:]):
+        path.write_bytes(changed)
+        with pytest.raises(ReportRebuildError, match="revision is not reviewed"):
+            module._optimizer_source_input_correspondence(
+                tmp_path, rows[name], logical, cast(SourceCapsule, resolver)
+            )
 
 
 @pytest.mark.parametrize("name", NAMES)
