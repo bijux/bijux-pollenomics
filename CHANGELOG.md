@@ -2,6 +2,14 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2500](https://github.com/bijux/bijux-pollenomics/pull/2500) — Reconcile source dates and atlas evidence
+
+- [#1201](https://github.com/bijux/bijux-pollenomics/issues/1201) Carry the 52 retained Neotoma zero-BP label corrections across 49 sites into the map projection. The labels describe chronology coverage.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Check all 32 affected SEAD site projections. The retained declaration and historical refresh of site 4519 remain traceable, and its reconciled period supplies no numeric filter interval.
+- [#1499](https://github.com/bijux/bijux-pollenomics/issues/1499) Find visible composite markers by source sample and record identifiers, show the match in the result and focus panel, and retain every matching marker within the existing display cap.
+- [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Require admitted human, animal, and context dates before assigning the higher evidence posture. JSON and Markdown explain which date support is missing.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Retain dataset-owned AADR date claims and filter by their intervals. Label disconnected display spans as envelopes without assigning a representative date.
+
 ### [#2497](https://github.com/bijux/bijux-pollenomics/pull/2497) — Reconcile source membership and propagation decisions
 
 - [#1638](https://github.com/bijux/bijux-pollenomics/issues/1638) Reconcile published SEAD site IDs, UUIDs and country decisions, and count age claims within the selected publication scope.
