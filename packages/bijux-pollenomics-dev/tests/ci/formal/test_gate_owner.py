@@ -3946,10 +3946,12 @@ def test_joint_age_scenarios_route_synthetic_sources_and_checker() -> None:
         assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
     assert selected in gate.CONSUMER_ARGS
     assert current in gate.CONSUMER_ARGS
-    assert {
-        "test_finite_checker_boundaries_and_unshared_middle",
-        "test_synthetic_source_joint_scenarios_with_compiled_checker",
-    } == CHECKER_TESTS
+    assert frozenset(
+        {
+            "test_finite_checker_boundaries_and_unshared_middle",
+            "test_synthetic_source_joint_scenarios_with_compiled_checker",
+        }
+    ) == CHECKER_TESTS
     historical_module = "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source"
     for name in CHECKER_TESTS:
         assert (historical_module, name) in gate.REQUIRED_CONSUMER_TESTS
