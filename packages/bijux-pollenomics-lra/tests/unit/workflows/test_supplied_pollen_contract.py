@@ -43,9 +43,12 @@ def test_reveals_fixed_total_draws_record_declaration_and_legacy_remains_availab
         supplied_pollen_contract=PROFILE,
     )
     assert result.manifest.parameters["supplied_pollen_contract"] == PROFILE
+    assert result.manifest.parameters["supplied_pollen_origin"] == "caller_supplied"
+    assert result.manifest.parameters["supplied_pollen_sampling_law"] == "unverified"
     bad = np.array([[[1, 1, 1], [1, 1, 1]]])
     legacy = run_reveals(regional, params, config, pollen_draws=bad)
     assert "supplied_pollen_contract" not in legacy.manifest.parameters
+    assert "supplied_pollen_sampling_law" not in legacy.manifest.parameters
     with pytest.raises(ValidationError, match="total"):
         run_reveals(
             regional,
@@ -85,6 +88,8 @@ def test_analytical_love_checks_each_repeat_and_ring(shared: bool) -> None:
         supplied_pollen_contract=PROFILE,
     )
     assert result.manifest.parameters["supplied_pollen_contract"] == PROFILE
+    assert result.manifest.parameters["supplied_pollen_origin"] == "caller_supplied"
+    assert result.manifest.parameters["supplied_pollen_sampling_law"] == "unverified"
     altered = good.copy()
     altered.reshape(-1, 3)[0] = [4, 3, 1]
     with pytest.raises(ValidationError, match="unsupported taxon"):
@@ -172,6 +177,8 @@ def test_optimized_love_validates_positional_draws_and_preserves_bool_identity()
         supplied_pollen_contract=PROFILE,
     )
     assert result.manifest.parameters["supplied_pollen_contract"] == PROFILE
+    assert result.manifest.parameters["supplied_pollen_origin"] == "caller_supplied"
+    assert result.manifest.parameters["supplied_pollen_sampling_law"] == "unverified"
     assert result.cover["mean"].index.tolist() == ["ring_1"]
     assert result.auxiliary["ring_geometry"].index.tolist() == [
         "ring_1",

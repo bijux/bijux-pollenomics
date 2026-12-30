@@ -14,6 +14,17 @@ _MAX_EXACT_COUNT = 2**53 - 1
 _PERCENTAGE_CLOSURE_TOLERANCE = Fraction(1, 10**10)
 
 
+def supplied_pollen_provenance(contract: str | None) -> dict[str, str]:
+    """Describe the admitted representation without inferring a sampling law."""
+    if contract is None:
+        return {}
+    return {
+        "supplied_pollen_contract": contract,
+        "supplied_pollen_origin": "caller_supplied",
+        "supplied_pollen_sampling_law": "unverified",
+    }
+
+
 def validate_percentage_pollen(draws: object, expected_shape: tuple[int, ...]) -> None:
     """Admit percentage-point vectors without modifying or rescaling them.
 

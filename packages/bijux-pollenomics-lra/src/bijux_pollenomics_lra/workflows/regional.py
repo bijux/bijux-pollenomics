@@ -18,6 +18,7 @@ from bijux_pollenomics_lra.models.results import (
 from bijux_pollenomics_lra.models.supplied_pollen import (
     FIXED_TOTAL_POLLEN_COUNTS,
     POLLEN_PERCENTAGE_COMPOSITION,
+    supplied_pollen_provenance,
     validate_fixed_total_pollen,
     validate_percentage_pollen,
 )
@@ -176,11 +177,7 @@ def run_reveals(
             "paired_ppe_draws": ppe_draws is not None,
             "paired_pollen_draws": pollen_draws is not None,
             **pairing,
-            **(
-                {"supplied_pollen_contract": supplied_pollen_contract}
-                if supplied_pollen_contract is not None
-                else {}
-            ),
+            **supplied_pollen_provenance(supplied_pollen_contract),
             "equation": "Sugita-2007-B1",
             **(
                 {"input_ownership": "snapshot"} if input_ownership == "snapshot" else {}
