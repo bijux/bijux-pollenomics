@@ -2,61 +2,43 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 import posixpath
 import re
-from typing import cast
+from xml.etree.ElementTree import Element
 from zipfile import ZipFile
 
-from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
-
 from .workbooks import CapturedWorkbook as CapturedWorkbook
-from .workbooks import trim_trailing_empty_values
-
-SPREADSHEET_NS = {"main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
-PACKAGE_NS = {"pkg": "http://schemas.openxmlformats.org/package/2006/relationships"}
-RELATIONSHIP_ATTRIBUTE = (
-    "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+from .workbooks import (
+    PACKAGE_NS,
+    RELATIONSHIP_ATTRIBUTE,
+    SPREADSHEET_NS,
+    iter_workbook_rows,
+    open_workbook,
+    read_workbook_xml,
+    trim_trailing_empty_values,
 )
+
 CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]{1,3})([1-9][0-9]{0,6})")
 _MAX_ROWS = 1_048_576
 _MAX_COLUMNS = 16_384
 _MAX_PROJECTED_CELLS = 2_000_000
-_MAX_XML_BYTES = 64 * 1024 * 1024
 _MAX_EXPANDED_BYTES = 256 * 1024 * 1024
 _MAX_MEMBERS = 4096
 
 
-def read_workbook_xml(workbook: ZipFile, member: str) -> ET.Element:
-    """Parse a single owned XML part under the workbook's expanded size limits."""
-    entries = workbook.infolist()
-    if len(entries) > _MAX_MEMBERS:
-        raise ValueError("Workbook exceeds the member limit")
-    if sum(entry.file_size for entry in entries) > _MAX_EXPANDED_BYTES:
-        raise ValueError("Workbook exceeds the expanded size limit")
-    for entry in entries:
-        if (
-            entry.filename.casefold().endswith((".xml", ".rels"))
-            and entry.file_size > _MAX_XML_BYTES
-        ):
-            raise ValueError(
-                f"Workbook XML member exceeds the size limit: {entry.filename}"
-            )
-    matches = [entry for entry in entries if entry.filename == member]
-    if len(matches) != 1:
-        raise ValueError(f"Missing or repeated workbook XML member: {member}")
-    (entry,) = matches
-    if entry.file_size > _MAX_XML_BYTES:
-        raise ValueError(f"Workbook XML member exceeds the size limit: {member}")
-    with workbook.open(entry) as stream:
-        content = stream.read(entry.file_size + 1)
-    if len(content) != entry.file_size:
-        raise ValueError(f"Workbook XML member size differs: {member}")
-    return ET.fromstring(
-        content, forbid_dtd=True, forbid_entities=True, forbid_external=True
-    )
+@contextmanager
+def _open_bounded_workbook(source: Path | BytesIO) -> Iterator[ZipFile]:
+    with open_workbook(source) as workbook:
+        entries = workbook.infolist()
+        if len(entries) > _MAX_MEMBERS:
+            raise ValueError("Workbook exceeds the member limit")
+        if sum(entry.file_size for entry in entries) > _MAX_EXPANDED_BYTES:
+            raise ValueError("Workbook exceeds the expanded size limit")
+        yield workbook
 
 
 def shared_string_at(value: str, shared_strings: Sequence[str]) -> str:
@@ -69,7 +51,7 @@ def shared_string_at(value: str, shared_strings: Sequence[str]) -> str:
     return shared_strings[index]
 
 
-def worksheet_display_text(element: ET.Element) -> str:
+def worksheet_display_text(element: Element[str]) -> str:
     """Read displayed text and rich runs without adjoining phonetic guides."""
     text: list[str] = []
     for child in element:
@@ -82,7 +64,7 @@ def worksheet_display_text(element: ET.Element) -> str:
     return "".join(text)
 
 
-def _worksheet_names(document: ET.Element) -> dict[str, str]:
+def _worksheet_names(document: Element[str]) -> dict[str, str]:
     """Keep display order while refusing workbook names with competing owners."""
     names: dict[str, str] = {}
     seen: set[str] = set()
@@ -98,7 +80,7 @@ def _worksheet_names(document: ET.Element) -> dict[str, str]:
 def list_xlsx_sheet_names(path: Path | CapturedWorkbook) -> list[str]:
     """Return workbook sheet names in display order."""
     source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
-    with ZipFile(source) as workbook:
+    with _open_bounded_workbook(source) as workbook:
         return list(_worksheet_names(read_workbook_xml(workbook, "xl/workbook.xml")))
 
 
@@ -107,7 +89,7 @@ def read_xlsx_sheet_rows(
 ) -> list[list[str]]:
     """Read one worksheet from an XLSX file into row-oriented string values."""
     source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
-    with ZipFile(source) as workbook:
+    with _open_bounded_workbook(source) as workbook:
         name = path.name if isinstance(path, CapturedWorkbook) else Path(path).name
         return _read_sheet_rows(workbook, sheet_name, name)
 
@@ -116,7 +98,7 @@ def read_xlsx_sheet_rows_bytes(payload: bytes, sheet_name: str) -> list[list[str
     """Read a worksheet from already authenticated immutable workbook bytes."""
     if type(payload) is not bytes:
         raise ValueError("Workbook payload must be immutable bytes")
-    with ZipFile(BytesIO(payload)) as workbook:
+    with _open_bounded_workbook(BytesIO(payload)) as workbook:
         return _read_sheet_rows(workbook, sheet_name, "captured workbook")
 
 
@@ -139,7 +121,7 @@ def _read_sheet_rows(
     rows: list[list[str]] = []
     seen_rows: set[int] = set()
     allocated = 0
-    for row in sheet_data[0].findall("main:row", SPREADSHEET_NS):
+    for row in iter_workbook_rows(worksheet):
         cells: dict[int, str] = {}
         row_reference = row.get("r")
         if row_reference is not None and (
@@ -148,7 +130,7 @@ def _read_sheet_rows(
         ):
             raise ValueError(f"Invalid worksheet row address: {row_reference}")
         row_number = int(row_reference) if row_reference is not None else None
-        for cell in row.findall("main:c", SPREADSHEET_NS):
+        for cell in row.iterfind("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             match = CELL_REFERENCE_PATTERN.fullmatch(reference.strip().upper())
             if match is None or int(match.group(2)) > _MAX_ROWS:
@@ -194,7 +176,7 @@ def load_sheet_targets(workbook: ZipFile) -> dict[str, str]:
     """Resolve unique workbook sheet and relationship identities."""
     names = _worksheet_names(read_workbook_xml(workbook, "xl/workbook.xml"))
     relationships = read_workbook_xml(workbook, "xl/_rels/workbook.xml.rels")
-    relationship_targets: dict[str, ET.Element] = {}
+    relationship_targets: dict[str, Element[str]] = {}
     for relationship in relationships.findall("pkg:Relationship", PACKAGE_NS):
         ident = relationship.get("Id", "")
         if not ident or ident in relationship_targets:
@@ -234,7 +216,7 @@ def column_index_from_reference(reference: str) -> int:
     return index - 1
 
 
-def cell_value(cell: ET.Element, shared_strings: list[str]) -> str:
+def cell_value(cell: Element[str], shared_strings: list[str]) -> str:
     """Decode a literal value while preserving missing cells and inline runs."""
     inline_nodes = cell.findall("main:is", SPREADSHEET_NS)
     value_nodes = cell.findall("main:v", SPREADSHEET_NS)
@@ -259,7 +241,7 @@ def cell_value(cell: ET.Element, shared_strings: list[str]) -> str:
         if value not in ("0", "1"):
             raise ValueError("Invalid workbook Boolean encoding")
         return "TRUE" if value == "1" else "FALSE"
-    return cast(str, value)
+    return value
 
 
 __all__ = [

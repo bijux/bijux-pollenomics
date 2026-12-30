@@ -8,6 +8,8 @@ from pathlib import Path, PurePosixPath
 import re
 from typing import Any
 
+from .reference_grade_approvals import REVIEWED_REFERENCE_GRADE_CONTEXTS
+
 FIELDS = (
     ("supported_claim", "Supported claim"),
     ("unsupported_claim", "Unsupported claim"),
@@ -71,7 +73,9 @@ def is_maintained_reference(path: str) -> bool:
     return PurePosixPath(path).suffix in {".md", ".py", ".tex"}
 
 
-def parse_qualification(value: Any) -> Qualification | None:
+def parse_qualification(
+    value: Any, *, reader_path: str | None = None
+) -> Qualification | None:
     """Refuse incomplete qualifications while keeping unreviewed routes distinct."""
     if value is None:
         return None
@@ -138,6 +142,10 @@ def parse_qualification(value: Any) -> Qualification | None:
             or hashlib.sha256(text.encode()).hexdigest() != digest
         ):
             raise ValueError("Reference-grade context differs from reviewed field")
+        if (reader_path, field, kind, digest) not in REVIEWED_REFERENCE_GRADE_CONTEXTS:
+            raise ValueError(
+                "Reference-grade context is not in the reviewed context registry"
+            )
         label = dict(FIELDS)[field]
         if any(item[0] == label for item in reviewed):
             raise ValueError("Reference-grade context field is duplicated")

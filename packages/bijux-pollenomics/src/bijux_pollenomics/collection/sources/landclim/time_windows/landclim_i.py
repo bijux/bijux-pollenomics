@@ -5,12 +5,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 import re
-from xml.etree import ElementTree
-from zipfile import ZipFile
 
 from bijux_pollenomics.collection.intake.workbooks import (
     SPREADSHEET_NS,
+    iter_workbook_rows,
     load_sheet_targets,
+    open_workbook,
+    read_workbook_xml,
 )
 
 from .landclim_i_cells import merge_cell_group, physical_cell_key, read_error_cells
@@ -19,17 +20,16 @@ from .landclim_i_source import validate_landclim_i_sheet
 
 def _require_native_row_numbers(path: Path, sheet: str) -> None:
     """Refuse lineage when worksheet row ordinals are not native row numbers."""
-    with ZipFile(path) as workbook:
+    with open_workbook(path) as workbook:
         targets = load_sheet_targets(workbook)
         if sheet not in targets:
             raise ValueError(f"LandClim I lineage worksheet missing: {sheet}")
-        document = ElementTree.fromstring(workbook.read(targets[sheet]))
-    rows = document.findall("main:sheetData/main:row", SPREADSHEET_NS)
-    if any(row.get("r") != str(index) for index, row in enumerate(rows, 1)):
-        raise ValueError(f"LandClim I lineage row numbers differ: {sheet}")
-    for index, row in enumerate(rows, 1):
+        document = read_workbook_xml(workbook, targets[sheet])
+    for index, row in enumerate(iter_workbook_rows(document), 1):
+        if row.get("r") != str(index):
+            raise ValueError(f"LandClim I lineage row numbers differ: {sheet}")
         seen: set[str] = set()
-        for cell in row.findall("main:c", SPREADSHEET_NS):
+        for cell in row.iterfind("main:c", SPREADSHEET_NS):
             reference = cell.get("r", "")
             match = re.fullmatch(r"([A-Z]+)([1-9]\d*)", reference)
             if match is None or int(match[2]) != index or reference in seen:

@@ -94,7 +94,9 @@ def parse_routes(raw: str) -> dict[str, Route]:
             if source == reader or source in {a.report_path for a in qualified}:
                 raise ValueError("Scientific reading account is duplicated or unbound")
             qualified.append(Account(source))
-        qualification = parse_qualification(item.get("qualification"))
+        qualification = parse_qualification(
+            item.get("qualification"), reader_path=reader
+        )
         if qualification is not None and any(
             record.path == reader for record in qualification.evidence
         ):

@@ -964,6 +964,7 @@ def test_workflow_routes_spatial_normalization_bounds() -> None:
         "reports/science/pollen-reconstruction/spatial-field-forward/scores.csv",
         "reports/science/pollen-reconstruction/spatial-field-forward/corrected-scores.csv",
         "reports/science/pollen-reconstruction/spatial-field-forward/corrected-summary.json",
+        "reports/science/pollen-reconstruction/spatial-field-forward/corrected-current-runtime.json",
         "data/neotoma/raw/neotoma_pollen_dataset_downloads/manifest.json",
         "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-003.json",
         "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",

@@ -897,6 +897,8 @@ def validated_current_scientific_source(
         return _author_default_source_correspondence(
             repository, historical, captured, body, logical, source_buffer
         )
+    if name in GATE_XML_SOURCE_IDENTITIES and source_buffer.prefix == OPTIMIZER_CAPTURE:
+        return _gate_xml_custody(historical, captured, body)
     if name == SEAD_SOURCE_KEY_VALIDATION_SOURCE:
         return _sead_source_key_validation_correspondence(historical, captured, body)
     if name == INTAKE_SOURCE:
@@ -912,6 +914,44 @@ def validated_current_scientific_source(
     raise ReportRebuildError(
         "Scientific source differs without an explicit reviewed role: " + name
     )
+
+
+GATE_XML_SOURCE_IDENTITIES = {
+    "packages/bijux-pollenomics/src/bijux_pollenomics/provenance/gates/validation.py": (
+        3090,
+        "117baa4596a18da5a72d2353177b7869429fc5a64f99881be8a1a6dfa8b802f5",
+        "bf56c17f397dd68715285eb048d5de75dfda61697e87ea7f2079164b8e31d433",
+    ),
+    "packages/bijux-pollenomics/src/bijux_pollenomics/provenance/release_evidence/recorded_gates.py": (
+        15947,
+        "e5b6e357abd499c753a36d9c305b6e2e087c97952a4a192f35f1e7a93c5d504d",
+        "81be1a5e0f9ec8000f1cb0bf8566311bad20203320f59fbf558547a0ad6edb2e",
+    ),
+}
+
+
+def _gate_xml_custody(historical: JsonObject, old: bytes, current: bytes) -> JsonObject:
+    """Bind historical gate sources separately from the current XML policy."""
+    name = historical.get("path")
+    if not isinstance(name, str) or name not in GATE_XML_SOURCE_IDENTITIES:
+        raise ReportRebuildError("Gate XML source identity differs")
+    old_bytes, old_sha, current_sha = GATE_XML_SOURCE_IDENTITIES[name]
+    if (
+        historical != {"path": name, "bytes": old_bytes, "sha256": old_sha}
+        or type(historical.get("bytes")) is not int
+        or len(old) != old_bytes
+        or hashlib.sha256(old).hexdigest() != old_sha
+        or hashlib.sha256(current).hexdigest() != current_sha
+    ):
+        raise ReportRebuildError("Gate XML source correspondence differs")
+    return {
+        "path": name,
+        "classification": "gate_xml_validation_custody",
+        "historical": historical,
+        "current_sha256": current_sha,
+        "historical_or_current_execution_equivalence_claimed": False,
+        "current_browser_native_or_mathematical_equivalence_claimed": False,
+    }
 
 
 SEAD_SOURCE_KEY_VALIDATION_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/sead/evidence/source_keys/validation.py"

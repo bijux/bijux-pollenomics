@@ -1,9 +1,18 @@
 from __future__ import annotations
 
+from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
 
 import pytest
+
+from bijux_pollenomics.reporting.adna.foundation_outputs.reference_claims import (
+    reference_grade_findings,
+)
+from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
+    load_routes,
+)
 
 from .repository_paths import (
     MERMAID_RESERVED_IDS,
@@ -89,19 +98,41 @@ class DocumentationContentTests(unittest.TestCase):
             docs_index,
         )
 
-    def test_public_docs_do_not_ship_reference_grade_phrase(self) -> None:
-        failures: list[str] = []
-
-        for path in (REPO_ROOT / "docs").rglob("*.md"):
-            text = path.read_text(encoding="utf-8").lower()
-            if "reference-grade" in text:
-                failures.append(str(path.relative_to(REPO_ROOT)))
-
+    def test_public_docs_require_reviewed_reference_grade_context(self) -> None:
+        failures = reference_grade_findings(REPO_ROOT / "docs")
         self.assertFalse(
             failures,
-            "Public docs still ship the forbidden reference-grade phrase:\n"
+            "Public docs contain unreviewed reference-grade statements:\n"
             + "\n".join(failures),
         )
+
+    def test_reference_grade_review_is_bound_to_exact_reader_and_text(self) -> None:
+        route = load_routes()["docs/report/animal_atlas_readiness.md"]
+        assert route.qualification is not None
+        label, _kind, text = route.qualification.reference_grade_contexts[0]
+        approved = f"**{label}.** {text}"
+        (REPO_ROOT / "artifacts").mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=REPO_ROOT / "artifacts") as directory:
+            docs = Path(directory)
+            report = docs / "report"
+            report.mkdir()
+            path = report / "animal_atlas_readiness.md"
+            path.write_text(approved + "\n", encoding="utf-8")
+            self.assertEqual(reference_grade_findings(docs), [])
+            for statement in (
+                "The dataset is reference-grade.",
+                "The dataset is not reference-grade.",
+                approved + " The dataset is reference-grade.",
+            ):
+                path.write_text(statement + "\n", encoding="utf-8")
+                self.assertEqual(
+                    reference_grade_findings(docs),
+                    ["report/animal_atlas_readiness.md:1"],
+                )
+            path.write_text("Neutral documentation.\n", encoding="utf-8")
+            other = docs / "unregistered.md"
+            other.write_text(approved + "\n", encoding="utf-8")
+            self.assertEqual(reference_grade_findings(docs), ["unregistered.md:1"])
 
     def test_top_level_product_descriptions_stay_pollenomics_first(self) -> None:
         root_readme = " ".join(
