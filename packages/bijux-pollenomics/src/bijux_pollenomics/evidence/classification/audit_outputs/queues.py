@@ -6,13 +6,13 @@ from collections.abc import Mapping, Sequence
 
 from ..review import context_category_refusal
 from .constants import ACCEPTED_STATUSES
-from .values import nonempty, sequence_values
+from .values import nonempty, required_text, sequence_values
 
 
 def queue_row(concept: Mapping[str, object]) -> dict[str, object]:
     citations = tuple(
         sorted(
-            str(value)
+            required_text(value, field_name="evidence_reference_ids")
             for value in sequence_values(
                 concept.get("evidence_reference_ids"),
                 field_name="evidence_reference_ids",
@@ -74,8 +74,7 @@ def queue_row(concept: Mapping[str, object]) -> dict[str, object]:
         "context_review_complete": context_review_complete,
         "context_release_eligible": concept.get("release_eligible") is True
         and context_review_complete,
-        "release_eligible": bool(concept.get("release_eligible", False))
-        and review_complete,
+        "release_eligible": concept.get("release_eligible") is True and review_complete,
         "release_blocker_reason_codes": tuple(
             sorted(
                 str(value)

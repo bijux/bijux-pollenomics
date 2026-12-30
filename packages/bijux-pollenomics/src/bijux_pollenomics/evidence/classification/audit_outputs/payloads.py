@@ -15,7 +15,7 @@ from .constants import (
 )
 from .partitions import country_partitions, observation_country_counts
 from .queues import queue_payload, queue_row
-from .values import refuse
+from .values import refuse, sequence_values
 
 
 def build_payloads(
@@ -56,6 +56,20 @@ def build_payloads(
             "classification accounting requires review metadata",
         )
     source_review = cast(Mapping[str, object], source_review)
+    unresolved_ids = tuple(
+        row["classification_concept_id"]
+        for row in queue_rows
+        if row["mapping_status"] in REVIEW_STATUSES
+    )
+    supplied_ids = sequence_values(
+        source_review.get("unresolved_concept_ids", ()),
+        field_name="unresolved_concept_ids",
+    )
+    if supplied_ids != unresolved_ids:
+        refuse(
+            "invalid_accounting_reconciliation",
+            "unresolved concepts do not reconcile to the review roster",
+        )
     release_reason_codes: tuple[str, ...]
     if not accepted_rows:
         release_status = "refused"
@@ -148,9 +162,7 @@ def build_payloads(
                         "accepted source concepts"
                     ),
                 ),
-                "unresolved_concept_ids": source_review.get(
-                    "unresolved_concept_ids", ()
-                ),
+                "unresolved_concept_ids": unresolved_ids,
                 "country_release_blockers": source_review.get(
                     "country_release_blockers", ()
                 ),

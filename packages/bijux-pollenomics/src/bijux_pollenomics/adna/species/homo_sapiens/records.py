@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 import csv
+from dataclasses import replace
 import io
 from pathlib import Path
 
@@ -132,10 +133,17 @@ def _parse_sample_row(
     longitude_text = clean_text(longitude_raw) if coordinate.admitted else longitude_raw
     latitude = coordinate.latitude
     longitude = coordinate.longitude
-    locality = clean_text(schema_value(row, schema, "locality")) or (
-        "Unspecified locality"
-    )
+    source_locality = clean_text(schema_value(row, schema, "locality"))
+    locality = source_locality or "Unspecified locality"
     political_entity = clean_text(schema_value(row, schema, "political_entity"))
+    locality_identity = build_locality_identity(
+        species_name="Homo sapiens",
+        source_family=source_family,
+        locality_text=locality,
+        political_entity=political_entity,
+        latitude_text=latitude_text,
+        longitude_text=longitude_text,
+    )
     return AdnaSampleRecord(
         identity=AdnaSampleIdentity(
             namespace="homo_sapiens:aadr_genetic_id",
@@ -148,14 +156,7 @@ def _parse_sample_row(
                 f"genetic_id:{genetic_id}",
             ),
         ),
-        locality_identity=build_locality_identity(
-            species_name="Homo sapiens",
-            source_family=source_family,
-            locality_text=locality,
-            political_entity=political_entity,
-            latitude_text=latitude_text,
-            longitude_text=longitude_text,
-        ),
+        locality_identity=replace(locality_identity, locality_text=source_locality),
         species_latin_name="Homo sapiens",
         species_common_name="human",
         source_family=source_family,

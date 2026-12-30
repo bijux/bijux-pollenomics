@@ -11,6 +11,7 @@ from bijux_pollenomics.adna.domain.models import (
 from bijux_pollenomics.core.bp_time import build_bp_interval_label, midpoint_bp_year
 
 from .coordinates import source_location
+from .materialization.sample_claims import reconcile_sample_claims
 from .text import clean_text
 
 
@@ -31,6 +32,9 @@ def merge_duplicate_samples(
         raise ValueError("Cannot merge conflicting refused chronologies")
     if existing.chronology.source_date_method != sample.chronology.source_date_method:
         raise ValueError("Cannot merge chronologies with different source date methods")
+    master_id, locality, political_entity, locality_identity = reconcile_sample_claims(
+        existing, sample
+    )
     merged_datasets = tuple(sorted(set(existing.datasets) | set(sample.datasets)))
     refusal_reason = pick_value(
         existing.chronology.refusal_reason_code, sample.chronology.refusal_reason_code
@@ -53,7 +57,7 @@ def merge_duplicate_samples(
                 dict.fromkeys(existing.accession_lineage + sample.accession_lineage)
             ),
         ),
-        locality_identity=existing.locality_identity,
+        locality_identity=locality_identity,
         species_latin_name=existing.species_latin_name,
         species_common_name=existing.species_common_name,
         source_family=existing.source_family,
@@ -61,10 +65,10 @@ def merge_duplicate_samples(
         record_modality=existing.record_modality,
         review_strength=existing.review_strength,
         provenance_quality=existing.provenance_quality,
-        master_id=pick_value(existing.master_id, sample.master_id),
+        master_id=master_id,
         group_id=pick_value(existing.group_id, sample.group_id),
-        locality=existing.locality or sample.locality,
-        political_entity=existing.political_entity or sample.political_entity,
+        locality=locality,
+        political_entity=political_entity,
         coordinates=AdnaCoordinate(
             latitude=existing.latitude,
             longitude=existing.longitude,

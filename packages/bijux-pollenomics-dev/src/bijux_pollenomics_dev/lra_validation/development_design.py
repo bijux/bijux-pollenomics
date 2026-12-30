@@ -358,14 +358,14 @@ def validate_attempt_against_design(
         raise DevelopmentDesignError("trial_experiment_target_not_declared")
     if attempt["fold_id"] not in payload["fold_ids"]:
         raise DevelopmentDesignError("trial_fold_not_declared")
-    if attempt["seed"] not in payload["seeds"]:
+    if type(attempt["seed"]) is not int or attempt["seed"] not in payload["seeds"]:
         raise DevelopmentDesignError("trial_seed_not_declared")
     candidates = {row["candidate_id"]: row for row in payload["candidates"]}
     candidate = candidates.get(attempt["candidate_id"])
     if candidate is None:
         raise DevelopmentDesignError("trial_candidate_not_declared")
     for field in ("model", "configuration", "hyperparameters", "backend"):
-        if attempt[field] != candidate[field]:
+        if canonical_json(attempt[field]) != canonical_json(candidate[field]):
             raise DevelopmentDesignError("trial_candidate_content_mismatch")
     invocation = attempt.get("invocation")
     if invocation is not None:

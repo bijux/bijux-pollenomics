@@ -410,6 +410,7 @@ def _freeze_block_pollen_interval(
         propagated_sources=("observation_process",),
         uncertainty_kind="predictive_observation",
         limits=tuple(limits),
+        conditioning_effort=entry.effort,
     )
     source_model = _authenticated_source_model(source_kind, source_sha256)
     return freeze_evaluation_prediction(

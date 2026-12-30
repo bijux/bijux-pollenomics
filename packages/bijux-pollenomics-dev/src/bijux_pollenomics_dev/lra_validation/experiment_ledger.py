@@ -39,7 +39,9 @@ from .development_design import (
 
 _RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\Z")
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
-_START_PROFILE = "lra-development-attempt.v3"
+_PLAN_START_PROFILE = "lra-development-attempt.v3"
+_START_PROFILE = "lra-development-attempt.v4"
+_TERMINAL_PROFILE = "lra-development-terminal.v1"
 _START_FIELDS = set(
     {
         "schema_version",
@@ -393,7 +395,7 @@ def start_development_attempt(
     """Reserve a unique development trial and persist its full planned inputs."""
     if set(spec) != _START_FIELDS:
         raise ExperimentLedgerError("invalid_start_fields")
-    if spec["schema_version"] != _START_PROFILE:
+    if spec["schema_version"] not in (_PLAN_START_PROFILE, _START_PROFILE):
         raise ExperimentLedgerError("invalid_start_version")
     run_id = _identity(spec["run_id"], "run_id")
     design_binding = _mapping(spec["development_design"], "development_design")
@@ -480,7 +482,7 @@ def start_development_attempt(
         )
     except DevelopmentDesignError as exc:
         raise ExperimentLedgerError(exc.reason_code) from exc
-    record = _record(spec)
+    record = _record({**spec, "schema_version": _START_PROFILE})
     with _reservation(root):
         existing = _read_development_attempts(root, reservation_held=True)
         maximum_trials = design.payload["resource_budget"]["maximum_trials"]
@@ -531,15 +533,13 @@ def start_development_attempt(
     return run_id
 
 
-def finish_development_attempt(
-    root: Path, run_id: str, result: dict[str, object]
+def _validate_result(
+    result: dict[str, object], metric_ids: tuple[str, ...] | None
 ) -> None:
-    """Publish one terminal result, retaining refusals and failures."""
-    _identity(run_id, "run_id")
     if set(result) != _RESULT_FIELDS:
         raise ExperimentLedgerError("invalid_result_fields")
     status = result["status"]
-    if status not in {"completed", "refused", "failed"}:
+    if not isinstance(status, str) or status not in {"completed", "refused", "failed"}:
         raise ExperimentLedgerError("invalid_status")
     elapsed = result["elapsed_seconds"]
     if (
@@ -567,28 +567,74 @@ def finish_development_attempt(
         raise ExperimentLedgerError("completed_with_reason")
     if status != "completed" and (not isinstance(reason, str) or not reason):
         raise ExperimentLedgerError("missing_reason_code")
+    if (
+        status == "completed"
+        and metric_ids is not None
+        and set(metrics) != set(metric_ids)
+    ):
+        raise ExperimentLedgerError("terminal_metrics_differ_from_design")
+
+
+def _start_metric_ids(start: dict[str, object]) -> tuple[str, ...] | None:
+    if start.get("schema_version") not in (_PLAN_START_PROFILE, _START_PROFILE):
+        return None
+    design_binding = _mapping(start.get("development_design"), "development_design")
+    if set(design_binding) != _DEVELOPMENT_DESIGN_FIELDS:
+        raise ExperimentLedgerError("invalid_development_design")
+    try:
+        design = validate_development_design(
+            design_binding["canonical_design_json"], design_binding["design_sha256"]
+        )
+        return validate_attempt_against_design(
+            design, start, verify_executable_bytes=False
+        )
+    except DevelopmentDesignError as exc:
+        raise ExperimentLedgerError(exc.reason_code) from exc
+    except (KeyError, TypeError) as exc:
+        raise ExperimentLedgerError("invalid_ledger_record") from exc
+
+
+def _terminal_binding(start: dict[str, object]) -> dict[str, object]:
+    return {
+        "schema_version": _TERMINAL_PROFILE,
+        "run_id": start["run_id"],
+        "start_sha256": hashlib.sha256(_bytes(start)).hexdigest(),
+    }
+
+
+def finish_development_attempt(
+    root: Path, run_id: str, result: dict[str, object]
+) -> None:
+    """Publish one terminal result bound to its immutable reservation."""
+    _identity(run_id, "run_id")
     trial = root / run_id
     if not (trial / "start.json").is_file():
         raise ExperimentLedgerError("unknown_run_id")
     start = _validated_record(trial / "start.json")
-    if start.get("schema_version") == _START_PROFILE:
-        design_binding = start.get("development_design")
-        if not isinstance(design_binding, dict):
-            raise ExperimentLedgerError("invalid_development_design")
-        try:
-            design = validate_development_design(
-                design_binding.get("canonical_design_json"),
-                design_binding.get("design_sha256"),
-            )
-            metric_ids = validate_attempt_against_design(
-                design, start, verify_executable_bytes=False
-            )
-        except DevelopmentDesignError as exc:
-            raise ExperimentLedgerError(exc.reason_code) from exc
-        if status == "completed" and set(metrics) != set(metric_ids):
-            raise ExperimentLedgerError("terminal_metrics_differ_from_design")
-    content = _record(result)
-    _publish_once(trial / "result.json", content)
+    if start.get("run_id") != run_id:
+        raise ExperimentLedgerError("run_id_mismatch")
+    _validate_result(result, _start_metric_ids(start))
+    _publish_once(
+        trial / "result.json", _record({**_terminal_binding(start), "result": result})
+    )
+
+
+def _read_terminal(
+    path: Path, start: dict[str, object], metric_ids: tuple[str, ...] | None
+) -> dict[str, object]:
+    terminal = _validated_record(path)
+    if (
+        set(terminal) == _RESULT_FIELDS
+        and start.get("schema_version") != _START_PROFILE
+    ):
+        # The legacy envelope has no ownership binding. Its bytes remain unchanged.
+        result = terminal
+    else:
+        result = _mapping(terminal.pop("result", None), "terminal_result")
+        if terminal != _terminal_binding(start):
+            raise ExperimentLedgerError("terminal_start_mismatch")
+    _validate_result(result, metric_ids)
+    return result
 
 
 def _read_development_attempts(
@@ -621,8 +667,13 @@ def _read_development_attempts(
         start = _validated_record(trial / "start.json")
         if start.get("run_id") != trial.name:
             raise ExperimentLedgerError("run_id_mismatch")
+        metric_ids = _start_metric_ids(start)
         result_path = trial / "result.json"
-        result = _validated_record(result_path) if result_path.exists() else None
+        result = (
+            _read_terminal(result_path, start, metric_ids)
+            if result_path.exists()
+            else None
+        )
         rows.append({"start": start, "result": result})
     if not reservation_held:
         _require_no_live_reservation(root)
@@ -630,5 +681,5 @@ def _read_development_attempts(
 
 
 def read_development_attempts(root: Path) -> tuple[dict[str, Any], ...]:
-    """Verify all records and expose unfinished reservations explicitly."""
+    """Read bound terminals and unchanged legacy results with no ownership claim."""
     return _read_development_attempts(root, reservation_held=False)

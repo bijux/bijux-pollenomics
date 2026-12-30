@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import datetime
+from datetime import UTC, datetime
 from fractions import Fraction
 from statistics import mean
 from typing import Any, cast
@@ -41,6 +41,7 @@ from .contracts import (
     validate_frozen_prediction,
 )
 from .interval_profiles import interval_profile_matches
+from .scoring_ledger.losses import exact_mae_pp
 from .scoring_ledger.pairs import (
     assert_final_inputs,
     assert_pair_observations,
@@ -63,6 +64,8 @@ def _evidence_row(row: EvaluationRow, generic: bool) -> dict[str, Any]:
     value = asdict(row)
     if not generic:
         value.pop("source_model")
+    if row.interval is not None:
+        value["interval"] = row.interval.as_dict()
     value["prediction_frozen_at"] = (
         row.prediction_frozen_at.isoformat() if row.prediction_frozen_at else None
     )
@@ -250,7 +253,8 @@ def _score_row(
     if (
         not isinstance(row.prediction_frozen_at, datetime)
         or row.prediction_frozen_at.utcoffset() is None
-        or row.prediction_frozen_at >= policy.first_test_access_at
+        or row.prediction_frozen_at.astimezone(UTC)
+        >= policy.first_test_access_at.astimezone(UTC)
     ):
         refuse("Prediction freeze must precede first test access")
     if row.interval is not None and not isinstance(row.interval, PredictiveInterval):
@@ -343,6 +347,15 @@ def _score_row(
         )
     except ValidationRefusal:
         return None, "refused_observation_or_prediction", None
+    if row.interval is not None and row.interval.conditioning_effort is not None:
+        effort = row.interval.conditioning_effort
+        if (
+            row.target != "pollen_composition"
+            or type(effort) is not int
+            or effort <= 0
+            or (score.status == "scored" and score.observed_total_count != effort)
+        ):
+            refuse("Observed counting effort differs from the frozen interval")
     return score, score.status, None
 
 
@@ -417,6 +430,7 @@ def _evaluate_final_ledger(
     for cell in policy.cells:
         groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
         coverage_groups: dict[str, list[Fraction]] = defaultdict(list)
+        exact_error_groups: dict[str, list[Fraction]] = defaultdict(list)
         failure_groups: set[str] = set()
         exclusion_groups: set[str] = set()
         requested_groups = {sites[key].group_id for _, key in memberships[cell.cell_id]}
@@ -448,7 +462,16 @@ def _evaluate_final_ledger(
             assert (
                 score.mae_fraction is not None and base_score.mae_fraction is not None
             )
-            interval = _interval(model, _composition(model.observation), cell)
+            observation = _composition(model.observation)
+            if not legacy:
+                exact_error_groups[site.group_id].append(
+                    exact_mae_pp(
+                        _composition(model.prediction),
+                        observation,
+                        counts=model.target == "pollen_composition",
+                    )
+                )
+            interval = _interval(model, observation, cell)
             interval_missing |= interval is None
             if interval is not None:
                 coverage_groups[site.group_id].append(interval[0])
@@ -495,6 +518,18 @@ def _evaluate_final_ledger(
             else None
             for key in ("model_mae_pp", "baseline_mae_pp", "improvement_pp")
         }
+        exact_model_mae = (
+            mean(mean(values) for values in exact_error_groups.values())
+            if exact_error_groups
+            else None
+        )
+        mae_within_limit = (
+            aggregate["model_mae_pp"] is not None
+            and aggregate["model_mae_pp"] <= cell.maximum_mae_pp
+            if legacy
+            else exact_model_mae is not None
+            and exact_model_mae <= Fraction(str(cell.maximum_mae_pp))
+        )
         # Preserve hit denominators across record and group means until the policy check.
         exact_coverage = (
             mean(mean(values) for values in coverage_groups.values())
@@ -515,8 +550,7 @@ def _evaluate_final_ledger(
         )
         criteria = {
             "minimum_independent_units": enough,
-            "maximum_mae": aggregate["model_mae_pp"] is not None
-            and aggregate["model_mae_pp"] <= cell.maximum_mae_pp,
+            "maximum_mae": mae_within_limit,
             "minimum_baseline_improvement": aggregate["improvement_pp"] is not None
             and aggregate["improvement_pp"] >= cell.minimum_baseline_improvement_pp,
             "maximum_prediction_failure_fraction": count > 0
@@ -525,9 +559,18 @@ def _evaluate_final_ledger(
             and len(exclusion_groups) / count <= cell.maximum_exclusion_fraction,
             "predictive_coverage": exact_coverage is not None
             and abs(
-                exact_coverage - Fraction.from_float(cell.nominal_predictive_coverage)
+                exact_coverage
+                - (
+                    Fraction.from_float(cell.nominal_predictive_coverage)
+                    if legacy
+                    else Fraction(str(cell.nominal_predictive_coverage))
+                )
             )
-            <= Fraction.from_float(cell.coverage_tolerance),
+            <= (
+                Fraction.from_float(cell.coverage_tolerance)
+                if legacy
+                else Fraction(str(cell.coverage_tolerance))
+            ),
         }
         status = (
             "ineligible"

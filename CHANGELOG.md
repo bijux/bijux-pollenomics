@@ -7,6 +7,15 @@ Repository changes are recorded by pull request, newest merge first.
 - Check that unrecognized geometry cannot supply a point, country, chronology coordinate or map binding, while retaining supported geometry controls.
 - Correct the conflicting expectation exposed by the formal consumer after #2491.
 
+### [#2493](https://github.com/bijux/bijux-pollenomics/pull/2493) — Reconcile source claims and trial outcomes
+
+- [#1548](https://github.com/bijux/bijux-pollenomics/issues/1548) Reconcile repeated AADR master and locality claims. Preserve a supplied locality and its identity when another row omits the name, and refuse conflicting claims.
+- [#1549](https://github.com/bijux/bijux-pollenomics/issues/1549) Validate classification review flags, citations, source concept identities and country and unresolved rosters. Independent membership comparison with admitted observations remains open.
+- [#1550](https://github.com/bijux/bijux-pollenomics/issues/1550) Bind terminal results to their reservations, compare frozen trial values by type and retain setup, exit, timeout and malformed-output outcomes. Existing records retain their original format.
+- [#1552](https://github.com/bijux/bijux-pollenomics/issues/1552) Check omitted forward inputs against effective values and identify where numerical refusals occurred. Forward-source attribution remains open.
+- [#1554](https://github.com/bijux/bijux-pollenomics/issues/1554) Compare freeze and access instants, bind conditional intervals to counting effort and apply inclusive scoring thresholds. Paired bootstrap replay from original outcomes remains open.
+- [#1406](https://github.com/bijux/bijux-pollenomics/issues/1406) Refuse materially distinct Gaussian training contrasts lost to binary64 feature rounding, while preserving the coincident-centre solution.
+
 ### [#2491](https://github.com/bijux/bijux-pollenomics/pull/2491) — Verify source evidence at reader boundaries
 
 - [#1539](https://github.com/bijux/bijux-pollenomics/issues/1539) Bound workbook XML and worksheet allocation in maintained intake, preserving the historical score reader. Refuse repeated source owners and invalid shared-string references while preserving sparse cells and displayed rich text. Sample-master archive diagnostics remain open.

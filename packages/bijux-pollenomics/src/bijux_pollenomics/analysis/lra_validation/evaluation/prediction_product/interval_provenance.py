@@ -146,6 +146,13 @@ def validate_interval_row(
             or manifest_sha256(result) != result_id
             or declaration.get("prediction_sha256") != prediction_id
             or declaration.get("input_pollen_fraction") != dict(row.prediction or ())
+            or (
+                row.interval.conditioning_effort is not None
+                and (
+                    type(declaration.get("effort")) is not int
+                    or declaration.get("effort") != row.interval.conditioning_effort
+                )
+            )
             or declaration.get("coverage") != row.interval.nominal_coverage
             or declaration.get("taxa") != [taxon for taxon, _, _ in row.interval.limits]
             or set(bounds) != {taxon for taxon, _, _ in row.interval.limits}
