@@ -295,7 +295,23 @@ def _summarize_candidate_temporal_context(
 
     anchors: list[LakeEvidenceSourceAnchor] = []
     for (source_layer_key, window_key), grouped_evidence in sorted(groups.items()):
-        points = list({id(point): point for point, _ in grouped_evidence}.values())
+        qualified: dict[tuple[str, str, tuple[str, str] | None], _PointEvidence] = {}
+        for point, _ in grouped_evidence:
+            if not point.source_layer_key or not point.source_record:
+                raise ValueError(
+                    "Temporal context requires a source-qualified record identity"
+                )
+            key = (
+                point.source_layer_key,
+                point.source_record,
+                point.source_locality_key,
+            )
+            if key in qualified and qualified[key] != point:
+                raise ValueError(
+                    "Temporal context has conflicting source-qualified records"
+                )
+            qualified[key] = point
+        points = list(qualified.values())
         intervals = [interval for _, interval in grouped_evidence]
         observed_end_bp = max(int(interval.older_bp) for interval in intervals)
         governed_interval = _TEMPORAL_NAVIGATION_INTERVALS.get(window_key)
@@ -336,9 +352,10 @@ def _summarize_candidate_temporal_context(
             sorted({point.source_url for point in points if point.source_url})
         )
         comparison_note = (
-            f"{len(points)} source record(s) within 50 km provide {window_label} "
-            "context. The published interval is the governed navigation window, "
-            "not a merged date range and not chronology measured from the lake."
+            f"{len(points)} distinct source-qualified records within 50 km provide {window_label} "
+            "context in this layer and window. This count is not a count of distinct sites "
+            "or independent dates. The published interval is the governed navigation "
+            "window, not a merged date range or chronology measured from the lake."
         )
         semantics = build_temporal_semantics(
             source_family=source_layer_key,
@@ -359,6 +376,9 @@ def _summarize_candidate_temporal_context(
             ),
         ).as_dict()
         semantics["context_record_count"] = len(points)
+        semantics["context_record_count_unit"] = (
+            "distinct_source_qualified_records_per_layer_window"
+        )
         semantics["context_sample_count"] = sum(point.sample_count for point in points)
         semantics["context_radius_km"] = 50
         semantics["representative_source_records"] = list(source_records[:25])

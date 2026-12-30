@@ -257,3 +257,42 @@ def test_unrecognized_explicit_uncertainty_status_refuses_after_roundtrip(
     refresh_sead_repository_rows([site])
     assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
     assert site["dendro_date_rows"][0]["uncertainty_reference_status"] == status
+
+
+@pytest.mark.parametrize("route", ["api", "mapping"])
+@pytest.mark.parametrize("label", [">", "unrecognized-limit"])
+def test_greater_than_and_unknown_single_bounds_remain_non_numeric(
+    route: str, label: str
+) -> None:
+    site, summary = enrich(source_tables(label, dated=True), route)
+    row = site["dendro_date_rows"][0]
+    assert row["uncertainty_label"] == label
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
+    assert summary["numeric_interval_row_count"] == 0
+    policy = sead_claim_age_policy("dendrochronology", row)
+    assert policy["comparability_status"] == (
+        "context_only" if label == ">" else "unresolved"
+    )
+    expected = (
+        "open_ended_dendro_greater_than_uncertainty"
+        if label == ">"
+        else "unrecognized_dendro_single_bound_qualifier"
+    )
+    assert policy["reason_codes"] == (expected,)
+    refresh_sead_repository_rows([site])
+    assert (site["numeric_time_start_bp"], site["numeric_time_end_bp"]) == (None, None)
+
+
+def test_explicit_legacy_qualifier_epoch_remains_reproducible() -> None:
+    site, _ = enrich(source_tables(">", dated=True), "mapping")
+    row = site["dendro_date_rows"][0]
+    assert (
+        sead_claim_age_policy("dendrochronology", row)["comparability_status"]
+        == "context_only"
+    )
+    assert (
+        sead_claim_age_policy("dendrochronology", row, legacy_dendro_qualifiers=True)[
+            "comparability_status"
+        ]
+        == "comparable"
+    )

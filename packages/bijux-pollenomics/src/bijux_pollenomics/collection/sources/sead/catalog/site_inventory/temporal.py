@@ -86,7 +86,19 @@ def sead_dendro_is_open_ended(uncertainty_label: object) -> bool:
         "from",
         "from ca.",
         "to",
+        ">",
     }
+
+
+def sead_dendro_unknown_single_bound(row: Mapping[str, object]) -> bool:
+    """Refuse an unrecognized qualifier on a lone source endpoint."""
+    label = clean_optional_text(row.get("uncertainty_label")).casefold()
+    single = (row.get("age_younger") is None) != (row.get("age_older") is None)
+    return (
+        single
+        and bool(label)
+        and label not in {"from", "from ca.", "to", ">", "?", "ca."}
+    )
 
 
 def sead_dendro_uncertainty_reference_reason(row: Mapping[str, object]) -> str | None:

@@ -9,6 +9,12 @@ Repository changes are recorded by pull request, newest merge first.
 - Authenticate historical gate-source custody separately; the full optimizer replay retains its earlier source refusal.
 - Record a source-backed spatial score replay with current runtime identities while retaining the historical receipt.
 
+### [#2482](https://github.com/bijux/bijux-pollenomics/pull/2482) — Reconcile chronology and lake ranking evidence
+
+- Keep contextual SEAD periods and one-sided dendro evidence distinct from independent numeric chronology.
+- Identify article paraphrases and preserve source-qualified temporal record counts.
+- Apply declared lake-ranking priorities, distinguish neighboring lake associations from pollen records, and retain complete scenario ranks.
+
 ### [#2481](https://github.com/bijux/bijux-pollenomics/pull/2481) — Preserve typed SEAD numerical reconciliation
 
 - Validate numerical children and parsed JSON types independently of parent display values for [#1649](https://github.com/bijux/bijux-pollenomics/issues/1649).

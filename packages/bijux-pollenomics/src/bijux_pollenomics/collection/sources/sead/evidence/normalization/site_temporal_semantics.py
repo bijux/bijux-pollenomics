@@ -5,8 +5,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from ......core.bp_time import build_bp_interval_label, mean_bp_year_from_interval
-from ......core.temporal_semantics import build_temporal_semantics
+from ......core.temporal_semantics import (
+    build_temporal_semantics,
+    normalize_bp_interval,
+)
 from ......core.text import clean_optional_text
+from ...acquisition.fetch import parse_optional_int
 from ...catalog.site_inventory.temporal import _normalized_period_labels
 
 
@@ -27,8 +31,23 @@ def build_sead_temporal_semantics(
         else []
     )
     uncertainty_notes = collect_uncertainty_notes(row)
-    has_period_rows = bool(original_labels)
-    if time_interval is not None and has_period_rows:
+    has_period_rows = bool(original_labels) or bool(period_rows)
+    numeric_keys = ("numeric_time_start_bp", "numeric_time_end_bp")
+    if any(key in row for key in numeric_keys):
+        start, end = (parse_optional_int(row.get(key)) for key in numeric_keys)
+        numeric_interval = (
+            normalize_bp_interval(start, end)
+            if start is not None and end is not None
+            else None
+        )
+    elif has_period_rows:
+        # A legacy combined span cannot establish an independent numeric date.
+        numeric_interval = None
+    else:
+        numeric_interval = time_interval
+    if numeric_interval is not None and numeric_interval != time_interval:
+        raise ValueError("SEAD numeric and displayed site intervals disagree")
+    if numeric_interval is not None and has_period_rows:
         comparability_posture = "mixed_interval_and_context"
         comparison_note = (
             "SEAD combines numeric dating ranges with site-level cultural or geologic period labels. "
@@ -36,12 +55,12 @@ def build_sead_temporal_semantics(
         )
         evidence_class = "sead_dating_range_and_relative_period"
         precision_posture = "site_interval_with_context"
-    elif time_interval is not None and uncertainty_notes:
+    elif numeric_interval is not None and uncertainty_notes:
         comparability_posture = "numeric_interval_with_caveat"
         comparison_note = "SEAD publishes one numeric site span here, but the upstream dating rows carry qualifiers or uncertainty notes."
         evidence_class = "sead_dating_range"
         precision_posture = "site_interval_with_uncertainty"
-    elif time_interval is not None:
+    elif numeric_interval is not None:
         comparability_posture = "numeric_interval"
         comparison_note = "SEAD publishes one numeric site span here. The interval remains site-level archaeology context rather than one sample-owned date."
         evidence_class = "sead_dating_range"
