@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 import posixpath
 import re
 from typing import cast
-from zipfile import ZipFile
+from xml.etree.ElementTree import Element, ParseError
+from zipfile import BadZipFile, ZipFile
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
@@ -22,7 +25,17 @@ _MAX_WORKBOOK_XML_BYTES = 64_000_000
 _MAX_WORKBOOK_MEMBERS = 10_000
 
 
-def read_workbook_xml(workbook: ZipFile, name: str) -> ET.Element:
+@contextmanager
+def open_workbook(source: Path | BytesIO) -> Iterator[ZipFile]:
+    """Translate malformed ZIP containers at the workbook boundary."""
+    try:
+        with ZipFile(source) as workbook:
+            yield workbook
+    except BadZipFile as error:
+        raise ValueError("Workbook ZIP is malformed") from error
+
+
+def read_workbook_xml(workbook: ZipFile, name: str) -> Element[str]:
     """Read bounded, uniquely addressed workbook XML without DTD semantics."""
     entries = workbook.infolist()
     if len(entries) > _MAX_WORKBOOK_MEMBERS:
@@ -32,8 +45,8 @@ def read_workbook_xml(workbook: ZipFile, name: str) -> ET.Element:
     if workbook.getinfo(name).file_size > _MAX_WORKBOOK_XML_BYTES:
         raise ValueError(f"Workbook XML exceeds reader limit: {name}")
     try:
-        return parse_hardened_xml(workbook.read(name))
-    except ET.ParseError as error:
+        return cast("Element[str]", parse_hardened_xml(workbook.read(name)))
+    except ParseError as error:
         raise ValueError(f"Workbook XML is malformed: {name}") from error
 
 
@@ -52,7 +65,7 @@ class CapturedWorkbook:
 def list_xlsx_sheet_names(path: Path | CapturedWorkbook) -> list[str]:
     """Return workbook sheet names in display order."""
     source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
-    with ZipFile(source) as workbook:
+    with open_workbook(source) as workbook:
         workbook_document = read_workbook_xml(workbook, "xl/workbook.xml")
         sheets = workbook_document.find("main:sheets", SPREADSHEET_NS)
         if sheets is None:
@@ -69,7 +82,7 @@ def read_xlsx_sheet_rows(
 ) -> list[list[str]]:
     """Read one worksheet from an XLSX file into row-oriented string values."""
     source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
-    with ZipFile(source) as workbook:
+    with open_workbook(source) as workbook:
         name = path.name if isinstance(path, CapturedWorkbook) else Path(path).name
         return _read_sheet_rows(workbook, sheet_name, name)
 
@@ -78,7 +91,7 @@ def read_xlsx_sheet_rows_bytes(payload: bytes, sheet_name: str) -> list[list[str
     """Read a worksheet from already authenticated immutable workbook bytes."""
     if type(payload) is not bytes:
         raise ValueError("Workbook payload must be immutable bytes")
-    with ZipFile(BytesIO(payload)) as workbook:
+    with open_workbook(BytesIO(payload)) as workbook:
         return _read_sheet_rows(workbook, sheet_name, "captured workbook")
 
 

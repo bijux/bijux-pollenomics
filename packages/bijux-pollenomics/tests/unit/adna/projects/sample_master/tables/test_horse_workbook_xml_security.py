@@ -46,3 +46,8 @@ def test_horse_accepts_valid_literal_cells(tmp_path: Path) -> None:
     cells, rows, _ = _horse_literal_cells(_workbook(tmp_path).read_bytes())
     assert rows == tuple(range(1, 8))
     assert cells["D5"]["formula_literal"] == "4625+67"
+
+
+def test_horse_refuses_malformed_container() -> None:
+    with pytest.raises(ValueError, match="ZIP is malformed"):
+        _horse_literal_cells(b"not a zip")

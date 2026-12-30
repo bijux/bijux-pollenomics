@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 import re
-from zipfile import ZipFile
 
 from bijux_pollenomics.collection.intake.workbooks import (
     SPREADSHEET_NS,
     load_sheet_targets,
+    open_workbook,
     read_workbook_xml,
 )
 
@@ -19,7 +19,7 @@ from .landclim_i_source import validate_landclim_i_sheet
 
 def _require_native_row_numbers(path: Path, sheet: str) -> None:
     """Refuse lineage when worksheet row ordinals are not native row numbers."""
-    with ZipFile(path) as workbook:
+    with open_workbook(path) as workbook:
         targets = load_sheet_targets(workbook)
         if sheet not in targets:
             raise ValueError(f"LandClim I lineage worksheet missing: {sheet}")

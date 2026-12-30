@@ -64,3 +64,42 @@ def test_shared_workbook_reader_refuses_dtd_in_shared_strings(tmp_path: Path) ->
         dst.writestr("xl/sharedStrings.xml", b"<!DOCTYPE sst><sst/>")
     with pytest.raises(ValueError):
         workbooks.read_xlsx_sheet_rows(target, "Sheet1")
+
+
+def _merge_source(path: Path) -> None:
+    from bijux_pollenomics.collection.sources.landclim.time_windows.landclim_i import (
+        _merge_landclim_i_time_windows,
+    )
+
+    _merge_landclim_i_time_windows(
+        {}, path, value_group="test", bbox=(-180, -90, 180, 90), country_boundaries={}
+    )
+
+
+def test_landclim_entrypoint_refuses_malformed_container(tmp_path: Path) -> None:
+    path = tmp_path / "bad.xlsx"
+    path.write_bytes(b"not a zip")
+    with pytest.raises(ValueError, match="ZIP is malformed"):
+        _merge_source(path)
+
+
+def test_landclim_entrypoint_refuses_duplicate_archive_member(tmp_path: Path) -> None:
+    path = tmp_path / "duplicate.xlsx"
+    write_xlsx(path, {"0-100 meanLC": [["A"]]})
+    with (
+        ZipFile(path, "a") as archive,
+        pytest.warns(UserWarning, match="Duplicate name"),
+    ):
+        archive.writestr("xl/workbook.xml", "<workbook/>")
+    with pytest.raises(ValueError, match="duplicate ZIP members"):
+        _merge_source(path)
+
+
+def test_landclim_entrypoint_refuses_oversized_xml(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "oversized.xlsx"
+    write_xlsx(path, {"0-100 meanLC": [["A"]]})
+    monkeypatch.setattr(workbooks, "_MAX_WORKBOOK_XML_BYTES", 5)
+    with pytest.raises(ValueError, match="exceeds reader limit"):
+        _merge_source(path)

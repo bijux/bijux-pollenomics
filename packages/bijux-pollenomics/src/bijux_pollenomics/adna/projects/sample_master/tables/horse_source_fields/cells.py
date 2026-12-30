@@ -5,9 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from io import BytesIO
 import re
+from typing import cast
 from xml.etree.ElementTree import Element, ParseError
-import zipfile
 
+from bijux_pollenomics.collection.intake.workbooks import open_workbook
 from bijux_pollenomics.core.xml_security import parse_hardened_xml
 
 _SHEET_PART = "xl/worksheets/sheet1.xml"
@@ -17,9 +18,9 @@ _NS = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 _CELL_REFERENCE = re.compile(r"([A-Z]+)([1-9][0-9]*)")
 
 
-def _parse_horse_xml(payload: bytes) -> Element:
+def _parse_horse_xml(payload: bytes) -> Element[str]:
     try:
-        return parse_hardened_xml(payload)
+        return cast("Element[str]", parse_hardened_xml(payload))
     except ParseError as error:
         raise ValueError("Horse source workbook XML is malformed") from error
 
@@ -30,7 +31,7 @@ def _horse_literal_cells(
     """Read original cell representations without evaluating a formula or date."""
     if len(payload) > 4_000_000:
         raise ValueError("Horse source workbook exceeds the bounded reader limit")
-    with zipfile.ZipFile(BytesIO(payload)) as workbook:
+    with open_workbook(BytesIO(payload)) as workbook:
         entries = workbook.infolist()
         if len(entries) > 10_000:
             raise ValueError("Horse source workbook has too many ZIP members")
