@@ -356,6 +356,19 @@ def propagate_withheld_spatial_draws(
         )
         ppe_comparison = "no_observed_variation_among_available_atoms"
     represented_inputs = effective_input_observations(available)
+    for omitted, components in (
+        ("regional_reconstruction", ("regional_deposition",)),
+        ("forward_geometry", ("local_kernels", "terrestrial_fractions")),
+    ):
+        if omitted in omitted_sources:
+            require(
+                all(
+                    represented_inputs[name]["comparison"]
+                    != "observed_variation_among_available_atoms"
+                    for name in components
+                ),
+                f"Omitted {omitted} has differing represented values in available atoms",
+            )
     producer_evidence: dict[str, Any] = {}
     if declaration_profile == "producer-bound-v1":
         source_claims = {"training_count"} & (
@@ -459,6 +472,7 @@ def propagate_withheld_spatial_draws(
             rows.append(row)
             continue
         row["forward_inputs"] = draw.forward.as_dict()
+        refusal_stage = "spatial_fit"
         try:
             row["spatial_fit_attempted"] = True
             model = fit_spatial_model(
@@ -472,6 +486,7 @@ def propagate_withheld_spatial_draws(
                 predictor_group_ids=predictor_group_ids,
                 training_admission=admission,
             )
+            refusal_stage = "spatial_prediction"
             prediction = model.predict(
                 target_group_id=target_group_id,
                 coordinate=coordinate,
@@ -479,6 +494,7 @@ def propagate_withheld_spatial_draws(
             )
             vegetation = dict(prediction.fractions)
             context = draw.forward
+            refusal_stage = "forward"
             row["forward_attempted"] = True
             result = forward_model(
                 tuple(vegetation[taxon] for taxon in taxa),
@@ -496,6 +512,7 @@ def propagate_withheld_spatial_draws(
                 len(pollen_values) == len(taxa), "Forward output taxon axis differs"
             )
             pollen = closed_composition(dict(zip(taxa, pollen_values, strict=True)))
+            refusal_stage = "spatial_identifiability"
             row.update(
                 status="success",
                 model_sha256=model.model_sha256,
@@ -518,13 +535,19 @@ def propagate_withheld_spatial_draws(
             row.update(
                 status="refused",
                 reason_code=exc.reason_code,
+                refusal_stage=refusal_stage,
                 detail=str(exc),
                 error=exc.as_dict(),
             )
         except ValidationRefusal as exc:
             if exc.reason_code not in NUMERICAL_REFUSALS:
                 raise
-            row.update(status="refused", reason_code=exc.reason_code, detail=str(exc))
+            row.update(
+                status="refused",
+                reason_code=exc.reason_code,
+                refusal_stage=refusal_stage,
+                detail=str(exc),
+            )
         rows.append(row)
     payload: dict[str, Any] = {
         "schema_version": "lra-withheld-spatial-joint-uncertainty.v3",
@@ -569,7 +592,7 @@ def propagate_withheld_spatial_draws(
             "bundled_parameter_id_comparison": bundled_ids,
             "available_atoms": len(available),
             "unavailable_atoms": len(draws) - len(available),
-            "scope": "PPE values and training coordinates among available atoms only; identity variation is not attributed to PPE, and no source or uncertainty law is authenticated.",
+            "scope": "Effective values are compared among available atoms. Component identities alone do not establish attribution or authenticate the uncertainty law.",
         },
         "law_authenticity_verified": False,
         "uncertainty_kind": "supplied_finite_law_pushforward",

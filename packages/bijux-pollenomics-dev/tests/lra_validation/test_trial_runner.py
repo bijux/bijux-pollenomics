@@ -404,3 +404,38 @@ def test_signal_during_process_creation_terminates_returned_group(
     assert process.terminated is True
     row = read_development_attempts(tmp_path / "ledger")[0]
     assert row["result"]["reason_code"] == "trial_runner_interrupted"
+
+
+@pytest.mark.parametrize(
+    ("script_template", "reason", "code"),
+    [
+        ("raise SystemExit(124)", "nonzero_command_exit", 124),
+        (
+            "from pathlib import Path; Path({output!r}).write_text({payload!r})",
+            "invalid_trial_result",
+            2,
+        ),
+    ],
+)
+def test_post_reservation_results_always_have_a_terminal(
+    tmp_path: Path, script_template: str, reason: str, code: int
+) -> None:
+    output = tmp_path / "terminal.score.json"
+    script = script_template.format(
+        output=str(output),
+        payload=json.dumps({"status": [], "metrics": {}, "reason_code": None}),
+    )
+    plan = _plan(tmp_path, run_id="terminal", command=[sys.executable, "-c", script])
+    assert run_development_trial(plan) == code
+    result = read_development_attempts(tmp_path / "ledger")[0]["result"]
+    assert result["reason_code"] == reason
+
+
+def test_failed_output_setup_retains_the_reserved_terminal(tmp_path: Path) -> None:
+    parent = tmp_path / "occupied"
+    parent.write_text("Not a directory.", encoding="utf-8")
+    plan = _plan(tmp_path, run_id="setup", command=[sys.executable, "-c", "pass"])
+    plan["spec"]["invocation"]["result_path"] = str(parent / "terminal.json")
+    assert run_development_trial(plan) == 2
+    result = read_development_attempts(tmp_path / "ledger")[0]["result"]
+    assert result["reason_code"] == "trial_output_setup_failed"

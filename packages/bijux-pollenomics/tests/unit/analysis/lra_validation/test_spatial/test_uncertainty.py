@@ -161,6 +161,7 @@ def test_failed_mass_is_not_renormalized() -> None:
     assert [row["status"] for row in result["rows"]] == ["refused", "success"]
     assert result["rows"][0]["reason_code"] == "spatial_zero_composition_unsupported"
     assert result["rows"][0]["forward_attempted"] is False
+    assert result["rows"][0]["refusal_stage"] == "spatial_fit"
     assert result["summary"]["failed_mass"] == {"numerator": 1, "denominator": 4}
     assert (
         result["summary"]["mean"] is None
@@ -238,6 +239,7 @@ def test_known_forward_failure_retains_all_draws_but_unknown_failure_is_fatal() 
 
     numerical_rows = run(draws, forward_model=numerical)["rows"]
     assert all(row["reason_code"] == "no_valid_local_rings" for row in numerical_rows)
+    assert all(row["refusal_stage"] == "forward" for row in numerical_rows)
     assert all(
         row["error"]["diagnostics"] == {"finite_rings": 0} for row in numerical_rows
     )
@@ -436,3 +438,48 @@ def test_forward_draws_remain_coupled_to_their_training_draws() -> None:
                 ),
             )
         )
+
+
+@pytest.mark.parametrize(
+    ("source", "changes"),
+    [
+        (
+            "forward_geometry",
+            {"geometry_input_ids": ("geometry:other",), "terrestrial_fraction": (0.4,)},
+        ),
+        (
+            "regional_reconstruction",
+            {
+                "regional_input_ids": ("regional:other",),
+                "regional_deposition": (0.2, 0.1),
+            },
+        ),
+    ],
+)
+def test_declared_forward_omissions_bind_effective_values(
+    source: str, changes: dict[str, Any]
+) -> None:
+    first = atom("d1", Fraction(1, 2), 0.8)
+    second = atom("d2", Fraction(1, 2), 0.6)
+    identity = next(value[0] for key, value in changes.items() if key.endswith("_ids"))
+    second = replace(
+        second,
+        forward=replace(second.forward, **changes),
+        input_lineage=tuple(sorted((*second.input_lineage, (identity, ())))),
+        admitted_external_ids=(*second.admitted_external_ids, identity),
+    )
+
+    def should_not_run(*args: object) -> ForwardResult:
+        pytest.fail("all omitted effective inputs must be checked before forwarding")
+
+    with pytest.raises(ValidationRefusal, match=f"Omitted {source}"):
+        run((first, second), forward_model=should_not_run)
+    propagated = {"local_reconstruction", source}
+    result = run(
+        (first, second),
+        upstream_sources=tuple(sorted(propagated)),
+        omitted_sources=tuple(
+            sorted((UPSTREAM_SOURCES | CONDITIONED_SOURCES) - propagated)
+        ),
+    )
+    assert result["summary"]["complete"] is True

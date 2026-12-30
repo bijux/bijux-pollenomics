@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import UTC, datetime
 import json
 import math
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -887,4 +889,112 @@ def test_evaluator_refuses_buffer_above_represented_separation() -> None:
         row["status"] == "spatial_buffer_violation"
         for row in result["row_statuses"]
         if row["key"][1] == "p2"
+    )
+
+
+@pytest.mark.parametrize("offset", ["earlier", "later", "equal"])
+def test_freeze_is_compared_as_an_instant_across_london_clock_fold(offset: str) -> None:
+    london = ZoneInfo("Europe/London")
+    access = datetime(
+        2020, 10, 25, 1, 10, tzinfo=london, fold=1 if offset == "earlier" else 0
+    )
+    freeze = {
+        "earlier": datetime(2020, 10, 25, 1, 50, tzinfo=london, fold=0),
+        "later": datetime(2020, 10, 25, 1, 5, tzinfo=london, fold=1),
+        "equal": access.astimezone(UTC),
+    }[offset]
+    scope = scope_fixture()
+    policy = validate_evaluation_policy(
+        policy_payload(scope), scope=scope, first_test_access_at=access
+    )
+    for instant in (freeze, freeze.astimezone(UTC)):
+        rows = tuple(
+            bind_prediction(replace(row, prediction_frozen_at=instant))
+            for row in rows_fixture(scope)
+        )
+        if offset == "earlier":
+            assert evaluate_final(policy, scope=scope, rows=rows).status == "passed"
+        else:
+            with pytest.raises(ValidationRefusal, match="freeze must precede"):
+                evaluate_final(policy, scope=scope, rows=rows)
+
+
+@pytest.mark.parametrize(
+    ("prediction", "passes"),
+    [
+        ((0.5499999999999999, 0.4500000000000001), False),
+        ((0.55, 0.45), True),
+        ((0.5500000000000002, 0.4499999999999998), True),
+    ],
+)
+def test_exact_inclusive_mae_threshold_and_neighbors(
+    prediction: tuple[float, float], passes: bool
+) -> None:
+    scope = scope_fixture()
+    declaration = policy_payload(scope)
+    for cell in declaration["cells"]:
+        cell["maximum_mae_pp"] = 5
+    policy = validate_evaluation_policy(
+        declaration, scope=scope, first_test_access_at=ACCESS
+    )
+    rows = tuple(
+        bind_prediction(
+            replace(row, prediction=tuple(zip(("a", "b"), prediction, strict=True)))
+        )
+        if row.model_id == "model"
+        else row
+        for row in rows_fixture(scope)
+    )
+    result = json.loads(
+        evaluate_final(policy, scope=scope, rows=rows).canonical_result_json
+    )
+    assert all(cell["criteria"]["maximum_mae"] is passes for cell in result["cells"])
+
+
+def test_conditional_interval_cannot_score_the_same_fractions_at_new_counting_effort() -> (
+    None
+):
+    scope = scope_fixture()
+    bound = []
+    for row in rows_fixture(scope):
+        if row.target == "pollen_composition" and row.interval is not None:
+            row = bind_prediction(
+                replace(row, interval=replace(row.interval, conditioning_effort=10))
+            )
+        bound.append(row)
+    rows = tuple(bound)
+    assert (
+        evaluate_final(policy_fixture(scope), scope=scope, rows=rows).status == "passed"
+    )
+    doubled = tuple(
+        replace(row, observation=(("a", 12), ("b", 8)))
+        if row.target == "pollen_composition"
+        else row
+        for row in rows
+    )
+    with pytest.raises(ValidationRefusal, match="Observed counting effort differs"):
+        evaluate_final(policy_fixture(scope), scope=scope, rows=doubled)
+
+
+@pytest.mark.parametrize(
+    "tolerance, passes", [(0.2, True), (math.nextafter(0.2, 0), False)]
+)
+def test_exact_coverage_boundary_uses_the_declared_tolerance(
+    tolerance: float, passes: bool
+) -> None:
+    scope = scope_fixture()
+    declaration = policy_payload(scope)
+    for cell in declaration["cells"]:
+        cell["coverage_tolerance"] = tolerance
+    policy = validate_evaluation_policy(
+        declaration, scope=scope, first_test_access_at=ACCESS
+    )
+    result = json.loads(
+        evaluate_final(
+            policy, scope=scope, rows=rows_fixture(scope)
+        ).canonical_result_json
+    )
+    assert all(cell["predictive_coverage"] == 1 for cell in result["cells"])
+    assert all(
+        cell["criteria"]["predictive_coverage"] is passes for cell in result["cells"]
     )

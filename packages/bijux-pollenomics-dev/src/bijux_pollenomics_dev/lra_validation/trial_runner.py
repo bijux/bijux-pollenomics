@@ -99,6 +99,28 @@ def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
             os.killpg(process.pid, signal.SIGKILL)
 
 
+def _read_command_result(output: Path, code: int, elapsed: float) -> dict[str, object]:
+    if not output.is_file() or output.is_symlink():
+        return _failed(
+            "nonzero_command_exit" if code else "missing_trial_result", elapsed
+        )
+    try:
+        payload = json.loads(output.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or set(payload) != {
+            "status",
+            "metrics",
+            "reason_code",
+        }:
+            raise ValueError("invalid terminal payload")
+        if not isinstance(payload["status"], str):
+            raise ValueError("invalid terminal status")
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        return _failed("invalid_trial_result", elapsed)
+    if code != 0 and payload["status"] == "completed":
+        return _failed("nonzero_command_exit", elapsed)
+    return {**payload, "elapsed_seconds": elapsed}
+
+
 def run_development_trial(plan: dict[str, object]) -> int:
     """Reserve, run and terminate exactly one declared development attempt."""
     if set(plan) != {"schema_version", "ledger_root", "spec", "timeout_seconds"}:
@@ -150,7 +172,6 @@ def run_development_trial(plan: dict[str, object]) -> int:
     except BaseException:
         os.close(executable_descriptor)
         raise
-    output.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     environment = cast(dict[str, str], invocation["environment"])
     frozen: Path | None = None
@@ -168,11 +189,17 @@ def run_development_trial(plan: dict[str, object]) -> int:
         """Read signal state that may change during process operations."""
         return interrupted_signal
 
-    previous_handlers = {
-        signum: signal.signal(signum, interrupt)
-        for signum in (signal.SIGINT, signal.SIGTERM)
-    }
+    previous_handlers: dict[signal.Signals, Any] = {}
+    failure_stage = "trial_output_setup_failed"
     try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        failure_stage = "trial_signal_setup_failed"
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            try:
+                previous_handlers[signum] = signal.signal(signum, interrupt)
+            except ValueError as exc:
+                raise ExperimentLedgerError(failure_stage) from exc
+        failure_stage = "command_start_failed"
         frozen = _freeze_executable(
             Path(ledger_root),
             run_id,
@@ -189,7 +216,7 @@ def run_development_trial(plan: dict[str, object]) -> int:
                 start_new_session=True,
             )
     except OSError:
-        result = _failed("command_start_failed", time.monotonic() - started)
+        result = _failed(failure_stage, time.monotonic() - started)
         code = 2
     except ExperimentLedgerError as exc:
         result = _failed(exc.reason_code, time.monotonic() - started)
@@ -211,34 +238,15 @@ def run_development_trial(plan: dict[str, object]) -> int:
                 result = _failed("trial_timeout", time.monotonic() - started)
                 code = 124
             else:
+                _terminate_process_group(process)
+                elapsed = time.monotonic() - started
                 if (current_signal := _interruption_signal()) is not None:
-                    _terminate_process_group(process)
-                    result = _failed(
-                        "trial_runner_interrupted", time.monotonic() - started
-                    )
+                    result = _failed("trial_runner_interrupted", elapsed)
                     code = 128 + current_signal
                 else:
-                    _terminate_process_group(process)
-            elapsed = time.monotonic() - started
-            if code != 124 and _interruption_signal() is None:
-                if not output.is_file() or output.is_symlink():
-                    result = _failed("missing_trial_result", elapsed)
-                else:
-                    try:
-                        payload = json.loads(output.read_text(encoding="utf-8"))
-                        if not isinstance(payload, dict) or set(payload) != {
-                            "status",
-                            "metrics",
-                            "reason_code",
-                        }:
-                            raise ValueError("invalid terminal payload")
-                        result = {**payload, "elapsed_seconds": elapsed}
-                        if code != 0 and result["status"] == "completed":
-                            result = _failed("nonzero_command_exit", elapsed)
-                    except (OSError, UnicodeError, ValueError):
-                        result = _failed("invalid_trial_result", elapsed)
-                if code == 0 and result["status"] != "completed":
-                    code = 2
+                    result = _read_command_result(output, code, elapsed)
+                    if code == 0 and result["status"] != "completed":
+                        code = 2
     finally:
         try:
             if process is not None and process.poll() is None:

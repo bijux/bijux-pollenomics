@@ -54,7 +54,9 @@ def _observation(
     }
 
 
-def _accounting(*, reverse: bool = False) -> dict[str, object]:
+def _accounting(
+    *, reverse: bool = False, two_countries: bool = False
+) -> dict[str, object]:
     observations = [
         _observation(
             "observation:plantago",
@@ -103,6 +105,20 @@ def _accounting(*, reverse: bool = False) -> dict[str, object]:
         }
         for observation in observations
     ]
+    if two_countries:
+        observed = next(
+            row
+            for row in observations
+            if row["observation_id"] == "observation:plantago"
+        )
+        observations.append(
+            {
+                **observed,
+                "observation_id": "observation:plantago-denmark",
+                "site_id": "site:denmark",
+                "country_code": "DK",
+            }
+        )
     snapshot = {
         "schema_version": "neotoma-relational-snapshot.v1",
         "source_family": "neotoma",
@@ -434,3 +450,61 @@ def test_tampered_reconciliation_is_refused_before_writing(tmp_path: Path) -> No
 
     assert refusal.value.reason_code == "invalid_accounting_reconciliation"
     assert not output_root.exists()
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("release_eligible", "false", "release_eligible must be Boolean"),
+        ("evidence_reference_ids", [None], "evidence_reference_ids must be non-empty"),
+        ("evidence_reference_ids", [" "], "evidence_reference_ids must be non-empty"),
+        (
+            "source_reported_name",
+            "Different source name",
+            "source fields do not identify",
+        ),
+        ("source_country_codes", ["SE"], "concept countries do not reconcile"),
+    ],
+)
+def test_audit_refuses_inconsistent_review_evidence(
+    tmp_path: Path, field: str, value: object, reason: str
+) -> None:
+    accounting = _accounting(two_countries=True)
+    concepts = accounting["concepts"]
+    assert isinstance(concepts, list)
+    concept = next(
+        row for row in concepts if row["source_variable_id"] == "variable:plantago"
+    )
+    concept[field] = value
+    with pytest.raises(ClassificationAuditRefusalError, match=reason):
+        _materialize(
+            accounting, output_root=tmp_path / "audit", allowed_output_parent=tmp_path
+        )
+    assert not (tmp_path / "audit").exists()
+
+
+def test_audit_reconciles_a_two_country_concept_and_its_unresolved_queue(
+    tmp_path: Path,
+) -> None:
+    accounting = _accounting(two_countries=True)
+    root = tmp_path / "audit"
+    result = _materialize(accounting, output_root=root, allowed_output_parent=tmp_path)
+    assert (result.concept_count, result.observation_count) == (3, 4)
+    queue = _read_json(root / "review_queue.json")
+    concept = next(
+        row
+        for row in queue["records"]
+        if row["source_variable_id"] == "variable:plantago"
+    )
+    assert concept["source_country_codes"] == ["SE", "DK"]
+    assert concept["governed_country_codes"] == ["DK", "NO"]
+    assert concept["observation_count"] == 2
+    assert concept["classification_concept_id"] in queue["unresolved_concept_ids"]
+    review = accounting["review"]
+    assert isinstance(review, dict)
+    review["unresolved_concept_ids"] = []
+    with pytest.raises(
+        ClassificationAuditRefusalError, match="unresolved concepts do not reconcile"
+    ):
+        _materialize(accounting, output_root=root, allowed_output_parent=tmp_path)
+    assert _read_json(root / "review_queue.json") == queue

@@ -772,3 +772,99 @@ def test_direct_attempt_reuses_unmodified_frozen_design() -> None:
             design, attempt, verify_executable_bytes=False
         ) == ("vegetation_mae",)
     assert _canonical(design.payload) == before == design.canonical_design_json
+
+
+def test_terminal_cannot_be_moved_to_a_different_trial(tmp_path: Path) -> None:
+    root = tmp_path / "ledger"
+    for run_id, score in (("a", 0.25), ("b", 0.75)):
+        start_development_attempt(root, _spec(run_id))
+        finish_development_attempt(
+            root,
+            run_id,
+            {
+                "status": "completed",
+                "elapsed_seconds": 1,
+                "metrics": {"vegetation_mae": score},
+                "reason_code": None,
+            },
+        )
+    assert [
+        row["result"]["metrics"]["vegetation_mae"]
+        for row in read_development_attempts(root)
+    ] == [0.25, 0.75]
+    first, second = (root / run_id / "result.json" for run_id in ("a", "b"))
+    a, b = first.read_bytes(), second.read_bytes()
+    first.write_bytes(b)
+    second.write_bytes(a)
+    with pytest.raises(ExperimentLedgerError, match="terminal_start_mismatch"):
+        read_development_attempts(root)
+
+
+@pytest.mark.parametrize("seconds", [-1, True])
+def test_historical_budget_is_checked_with_its_frozen_design(
+    tmp_path: Path, seconds: object
+) -> None:
+    root = tmp_path / "ledger"
+    trial = root / "legacy"
+    trial.mkdir(parents=True)
+    payload = _spec("legacy")
+    payload["budget"]["seconds"] = seconds
+    start = _canonical(payload)
+    (trial / "start.json").write_text(
+        _canonical(
+            {
+                "payload": payload,
+                "sha256": hashlib.sha256(start.encode()).hexdigest(),
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ExperimentLedgerError, match="trial_budget_exceeds_design"):
+        read_development_attempts(root)
+
+
+def test_frozen_nested_boolean_cannot_be_replaced_by_a_number() -> None:
+    payload = _spec("typed")
+    binding = payload["development_design"]
+    design_payload = json.loads(binding["canonical_design_json"])
+    settings = {"nested": [True, {"enabled": False}]}
+    design_payload["candidates"][0]["hyperparameters"] = settings
+    canonical = _canonical(design_payload)
+    digest = hashlib.sha256(canonical.encode()).hexdigest()
+    design = validate_development_design(canonical, digest)
+    payload["hyperparameters"] = settings
+    assert validate_attempt_against_design(
+        design, payload, verify_executable_bytes=False
+    )
+    payload["hyperparameters"] = {"nested": [1, {"enabled": 0}]}
+    with pytest.raises(
+        DevelopmentDesignError, match="trial_candidate_content_mismatch"
+    ):
+        validate_attempt_against_design(design, payload, verify_executable_bytes=False)
+
+
+def test_legacy_terminal_remains_readable_without_becoming_a_bound_result(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "ledger"
+    trial = root / "historical"
+    start_development_attempt(root, _spec("historical"))
+    legacy_start = _spec("historical")
+    legacy_result = {
+        "status": "completed",
+        "elapsed_seconds": 2,
+        "metrics": {"vegetation_mae": 0.12},
+        "reason_code": None,
+    }
+    terminal_bytes = None
+    for name, payload in (("start", legacy_start), ("result", legacy_result)):
+        path = trial / f"{name}.json"
+        envelope = {
+            "payload": payload,
+            "sha256": hashlib.sha256(_canonical(payload).encode()).hexdigest(),
+        }
+        path.write_text(_canonical(envelope), encoding="utf-8")
+        if name == "result":
+            terminal_bytes = path.read_bytes()
+    assert read_development_attempts(root)[0]["result"] == legacy_result
+    assert (trial / "result.json").read_bytes() == terminal_bytes

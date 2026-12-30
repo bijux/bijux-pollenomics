@@ -288,6 +288,14 @@ class PredictiveInterval:
         "predictive_observation", "latent_composition", "parameter_only"
     ]
     limits: tuple[tuple[str, float, float], ...]
+    conditioning_effort: int | None = None
+
+    def as_dict(self) -> dict[str, object]:
+        """Preserve the wire identity of intervals without declared effort."""
+        payload = asdict(self)
+        if self.conditioning_effort is None:
+            payload.pop("conditioning_effort")
+        return payload
 
 
 _SOURCE_MODEL_FACTORY_TOKEN = object()
@@ -417,7 +425,7 @@ def _prediction_payload_v1(row: EvaluationRow) -> dict[str, object]:
         "frozen_at": row.prediction_frozen_at.isoformat()
         if row.prediction_frozen_at
         else None,
-        "interval": asdict(row.interval) if row.interval else None,
+        "interval": row.interval.as_dict() if row.interval else None,
         "observed_pollen": asdict(row.observed_pollen) if row.observed_pollen else None,
     }
 
@@ -470,7 +478,7 @@ def _prediction_payload_v2(row: EvaluationRow) -> dict[str, object]:
         "frozen_at": row.prediction_frozen_at.isoformat()
         if row.prediction_frozen_at
         else None,
-        "interval": asdict(row.interval) if row.interval else None,
+        "interval": row.interval.as_dict() if row.interval else None,
         "observed_pollen": asdict(row.observed_pollen) if row.observed_pollen else None,
     }
 

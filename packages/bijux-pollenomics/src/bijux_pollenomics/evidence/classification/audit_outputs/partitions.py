@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 
 from .constants import COUNTRY_PARTITION
+from .values import refuse, sequence_values
 
 
 def country_partitions(
@@ -75,3 +76,34 @@ def observation_country_counts(
 ) -> dict[str, int]:
     counts = Counter(str(row[field_name]) for row in memberships)
     return {code: counts[code] for code in COUNTRY_PARTITION}
+
+
+def validate_concept_partitions(
+    concepts: Sequence[Mapping[str, object]],
+    memberships: Sequence[Mapping[str, object]],
+) -> None:
+    """Reconcile concept-owned counts and countries against the observation roster."""
+    counts = Counter(str(row["classification_concept_id"]) for row in memberships)
+    countries = {
+        field: {
+            (str(row["classification_concept_id"]), row[field]) for row in memberships
+        }
+        for field in ("source_country_code", "governed_country_code")
+    }
+    for concept in concepts:
+        concept_id = str(concept["classification_concept_id"])
+        if concept["observation_count"] != counts[concept_id] or not counts[concept_id]:
+            refuse(
+                "invalid_accounting_reconciliation",
+                f"concept observation count does not reconcile: {concept_id}",
+            )
+        for field, members in countries.items():
+            expected = tuple(
+                code for code in COUNTRY_PARTITION if (concept_id, code) in members
+            )
+            supplied = sequence_values(concept.get(f"{field}s"), field_name=f"{field}s")
+            if supplied != expected:
+                refuse(
+                    "invalid_accounting_reconciliation",
+                    f"concept countries do not reconcile: {concept_id}, {field}",
+                )
