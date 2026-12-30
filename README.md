@@ -248,14 +248,14 @@ make reports     # publish governed report products
 make app-state   # rebuild data, reports, and documentation state
 ```
 
-The `data-prep` collection command clears the global insecure-TLS retry setting;
-certificate failures remain failures. Animal source-library requests have a
-32 MiB response limit and retain their declared origin through redirects,
-allowing only a same-host HTTP-to-HTTPS upgrade. NVA signed storage requests
-also retain the exact file path. A refused redirect or oversized response is
-recorded against the request identity; a declared licence is not itself a
-rights review. A source that needs another origin or a larger response requires
-an explicitly reviewed source-specific policy before it can be collected.
+The `data-prep` collection command clears the global insecure-TLS retry setting.
+The built-in animal source-library downloader limits response reads to 32 MiB
+and keeps redirects within the declared origin, with a same-host HTTP-to-HTTPS
+upgrade permitted. NVA signed storage requests use HTTPS and retain the exact file
+path. A caller-managed downloader is responsible for its origin and streaming
+controls. The acquisition pipeline refuses any returned body over 32 MiB before
+publication. Receipts record the transport policy, request identity, outcome and
+declared rights. Reuse rights require a separate review.
 
 These commands can replace owned generated trees. Review source identity,
 member identity, semantic changes, population changes, exclusions, and
