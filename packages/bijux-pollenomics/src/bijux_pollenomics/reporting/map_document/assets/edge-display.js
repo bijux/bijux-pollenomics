@@ -23,6 +23,23 @@ function atlasEdgeIntersectsViewport(map, coordinates) {
   }
   return true;
 }
+// A record may have redundant symbols, but conflicting locations cannot own a line.
+function atlasEdgePointEntries(entries, coordinatePair) {
+  const locations = new Map();
+  for (const entry of entries) {
+    const id = entry?.feature?.record_id;
+    if (!id) continue;
+    const key = String(id), point = coordinatePair(entry.feature), previous = locations.get(key);
+    if (!point || !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) {
+      locations.set(key, null);
+    } else if (!locations.has(key)) {
+      locations.set(key, {entry, point});
+    } else if (!previous || previous.point.latitude !== point.latitude || previous.point.longitude !== point.longitude) {
+      locations.set(key, null);
+    }
+  }
+  return new Map([...locations].filter(([, value]) => value !== null).map(([key, value]) => [key, value.entry]));
+}
 function atlasEdgeRenderSelection(edges, entriesByRecordId, zoom, coordinatePair, intersectsViewport) {
   if (!Number.isFinite(zoom)) throw new Error('Atlas edge rendering requires a finite zoom.');
   const limit = zoom < 5 ? 128 : zoom < 8 ? 256 : 512;
