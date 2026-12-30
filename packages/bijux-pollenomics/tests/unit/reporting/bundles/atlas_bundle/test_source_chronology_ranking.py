@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -12,6 +15,9 @@ from bijux_pollenomics.analysis import (
     rank_localities,
 )
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
+from bijux_pollenomics.collection.sources.sead.catalog.discovery import (
+    DISCOVERY_LAYER_KEY,
+)
 from bijux_pollenomics.evidence import build_scientific_review_surface
 from bijux_pollenomics.reporting.bundles import atlas_bundle
 from bijux_pollenomics.reporting.bundles.atlas_bundle.evidence import (
@@ -20,6 +26,7 @@ from bijux_pollenomics.reporting.bundles.atlas_bundle.evidence import (
 from bijux_pollenomics.reporting.bundles.atlas_bundle.ranking_context import (
     candidate_ranking_context_points,
 )
+from bijux_pollenomics.reporting.context.points import build_external_point_layer
 from tests.unit.evidence.scientific_review.support import locality
 from tests.unit.reporting.source_chronology.support import projection
 from tests.unit.reporting.source_chronology.test_charcoal import (
@@ -299,3 +306,42 @@ def test_source_chronology_feature_marker_prevents_coordinated_layer_disguise() 
 
     with pytest.raises(ValueError, match="candidate-ranking posture differs"):
         candidate_ranking_context_points(layers, general)
+
+
+def test_ranked_sead_rows_keep_native_ownership_when_the_drawer_is_shared() -> None:
+    root = Path(__file__).resolve().parents[7]
+    source = root / "data/sead/derived/sweden_archaeology_site_discovery.geojson"
+    document = json.loads(source.read_bytes())
+    selected = [
+        feature
+        for feature in document["features"]
+        if feature["properties"]["record_id"].startswith("4149:")
+    ]
+    layer = build_external_point_layer(
+        {"type": "FeatureCollection", "features": selected}
+    )
+    assert layer["key"] == DISCOVERY_LAYER_KEY
+    features = cast(list[dict[str, Any]], layer["features"])
+    for feature in features:
+        feature["record_id"] = "sead:site:4149"
+    projected = atlas_bundle._extract_context_points([layer])
+    assert len(projected) == 73
+    assert {row.record_id for row in projected} == {
+        feature["properties"]["record_id"] for feature in selected
+    }
+    assert all(feature["record_id"] == "sead:site:4149" for feature in features)
+    anchor = locality()
+    coordinate = replace(
+        anchor.coordinates,
+        latitude=projected[0].latitude,
+        longitude=projected[0].longitude,
+    )
+    localities = (replace(anchor, coordinates=coordinate),)
+    points = candidate_ranking_context_points([layer], projected)
+    baseline = rank_localities(localities, points)
+    assert baseline[0].nearby_context_points == len(selected)
+    assert rank_localities(localities, (*points, points[0])) == baseline
+    assert rank_localities(localities, reversed(points)) == baseline
+    features[0]["record_id"] = "sead:site:4150"
+    with pytest.raises(ValueError, match="differs from its mapped site"):
+        atlas_bundle._extract_context_points([layer])
