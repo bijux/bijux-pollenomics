@@ -135,6 +135,19 @@ def test_accepted_alias_is_preserved_as_observed() -> None:
     collection.validate_raa_page_observation(result.inventory, result.observation)
 
 
+def test_historical_observation_reader_retains_urn_label() -> None:
+    result = capture([page("A"), page("B")])
+    second = replace(
+        result.observation.pages[1],
+        crs_state="declared",
+        crs_name="urn:ogc:def:crs:EPSG::4326",
+    )
+    historical = replace(
+        result.observation, pages=(result.observation.pages[0], second)
+    )
+    collection.validate_raa_page_observation(result.inventory, historical)
+
+
 def test_observation_count_budget_refuses_without_altering_prior_result(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
