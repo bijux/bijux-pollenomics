@@ -11,7 +11,10 @@ from xml.etree import ElementTree
 
 import pytest
 
+from bijux_pollenomics_dev.ci.formal import consumer_shards
 from bijux_pollenomics_dev.ci.formal.consumer_shards import (
+    CURRENT_PLACEMENT,
+    RETAINED_PLACEMENT,
     ConsumerPlan,
     ConsumerResult,
     _junit_cases,
@@ -134,6 +137,43 @@ def test_plan_preserves_order_and_exact_partition() -> None:
     assert p == plan()
     assert p.digest != plan(nodes=tuple(reversed(NODES))).digest
     validate_results(p, results(p), head=HEAD, receipt_sha256=RECEIPT)
+
+
+def test_placement_epochs_preserve_receipts_and_refuse_relabeling() -> None:
+    retained = plan(placement=RETAINED_PLACEMENT)
+    current = plan(placement=CURRENT_PLACEMENT)
+    for item in (retained, current):
+        assert parse_plan(encode_plan(item)) == item
+        validate_results(item, results(item), head=HEAD, receipt_sha256=RECEIPT)
+    assert retained.digest != current.digest
+    changed = json.loads(encode_plan(current))
+    changed["schema_version"] = "formal-consumer-shard-plan.v1"
+    changed.pop("placement")
+    with pytest.raises(ValueError):
+        parse_plan(json.dumps(changed).encode())
+    changed = json.loads(encode_plan(retained))
+    changed["schema_version"] = "formal-consumer-shard-plan.v2"
+    changed["placement"] = CURRENT_PLACEMENT
+    with pytest.raises(ValueError):
+        parse_plan(json.dumps(changed).encode())
+    changed["placement"] = "0" * 64
+    with pytest.raises(ValueError):
+        parse_plan(json.dumps(changed).encode())
+
+
+def test_registered_historical_placement_is_bound_to_its_weights(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    old_weights = {NODES[1]: 12}
+    old_digest = consumer_shards._placement_digest(old_weights)
+    monkeypatch.setattr(
+        consumer_shards, "HISTORICAL_PLACEMENTS", {old_digest: old_weights}
+    )
+    prior = plan(placement=old_digest)
+    assert parse_plan(encode_plan(prior)) == prior
+    old_weights[NODES[1]] = 13
+    with pytest.raises(ValueError, match="placement identity"):
+        parse_plan(encode_plan(prior))
 
 
 @pytest.mark.parametrize("count", (3, 4, 5, 6, 7, 8, 9, 10, 11, 12))

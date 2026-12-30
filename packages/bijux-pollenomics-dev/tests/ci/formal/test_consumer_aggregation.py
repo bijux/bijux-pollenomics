@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
+import subprocess
+import sys
 from typing import Any
 from xml.etree import ElementTree
 
@@ -12,7 +15,12 @@ import pytest
 from bijux_pollenomics_dev.ci.formal.consumer_aggregation import (
     validate_distributed_results,
 )
-from bijux_pollenomics_dev.ci.formal.consumer_shards import build_plan, encode_plan
+from bijux_pollenomics_dev.ci.formal.consumer_shards import (
+    CURRENT_PLACEMENT,
+    RETAINED_PLACEMENT,
+    build_plan,
+    encode_plan,
+)
 
 HEAD = "a" * 40
 BUILD = b'{"build":"verified"}'
@@ -23,6 +31,7 @@ CHECKERS = ((NODES[0], "/proof/checker"),)
 
 def evidence(
     required: tuple[str, ...] = NODES,
+    placement: str = CURRENT_PLACEMENT,
 ) -> tuple[bytes, tuple[tuple[bytes, bytes, bytes], ...]]:
     plan = build_plan(
         head=HEAD,
@@ -31,6 +40,7 @@ def evidence(
         required=required,
         checkers=CHECKERS,
         shard_count=2,
+        placement=placement,
     )
     shards = []
     for index, nodes in enumerate(plan.assignments):
@@ -65,6 +75,64 @@ def test_all_shards_are_bound_to_the_audited_build() -> None:
         reference_plan=shards[0][0],
         shards=shards,
     )
+
+
+def test_mixed_placement_epochs_fail_aggregation() -> None:
+    audit, current = evidence()
+    _, retained = evidence(placement=RETAINED_PLACEMENT)
+    with pytest.raises(ValueError, match="disagree"):
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=current[0][0],
+            shards=(current[0], retained[1]),
+        )
+
+
+def test_current_gate_refuses_complete_retained_placement() -> None:
+    audit, retained = evidence(placement=RETAINED_PLACEMENT)
+    arguments = {
+        "head": HEAD,
+        "build_receipt": BUILD,
+        "audit_receipt": audit,
+        "reference_plan": retained[0][0],
+        "shards": retained,
+    }
+    validate_distributed_results(**arguments)
+    with pytest.raises(ValueError, match="placement profile"):
+        validate_distributed_results(**arguments, expected_placement=CURRENT_PLACEMENT)
+
+
+def test_current_aggregate_cli_rejects_complete_retained_plan(tmp_path: Path) -> None:
+    audit, retained = evidence(placement=RETAINED_PLACEMENT)
+    audit_dir = tmp_path / "audit"
+    audit_dir.mkdir()
+    (audit_dir / "build.json").write_bytes(BUILD)
+    (audit_dir / "audit.json").write_bytes(audit)
+    reference = tmp_path / "reference.json"
+    reference.write_bytes(retained[0][0])
+    command = [
+        sys.executable,
+        "-m",
+        "bijux_pollenomics_dev.ci.formal.consumer_aggregation",
+        "--head",
+        HEAD,
+        "--audit",
+        str(audit_dir),
+        "--reference",
+        str(reference),
+    ]
+    for index, (plan, junit, observation) in enumerate(retained):
+        folder = tmp_path / f"shard-{index}"
+        folder.mkdir()
+        (folder / "plan.json").write_bytes(plan)
+        (folder / "junit.xml").write_bytes(junit)
+        (folder / "observation.json").write_bytes(observation)
+        command.extend(("--shard", str(folder)))
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert result.returncode != 0
+    assert "Consumer placement profile differs" in result.stderr
 
 
 @pytest.mark.parametrize(
