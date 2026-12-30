@@ -84,6 +84,10 @@ CURRENT_REPLAY_SCORE_PINS = {
     ANALYSIS
     + "metrics.py": "d78c21139d920a782301765c03fea2de1dc033bd6953c57dbcb05f66c24b0915"
 }
+_REPLAY_MODEL = ANALYSIS + "spatial/model.py"
+CURRENT_REPLAY_MODEL_SHA256 = (
+    "0f4c542de712ba515bb2f2348ad3b3b1b817b14860634727aa49db07b28b89b7"
+)
 _RETAINED_DEVIANCE_PROFILE = "source-compatible-f2c3fd6d"
 
 # Fold labels are aligned with the lexicographically ordered, pinned 84-site roster.
@@ -107,10 +111,12 @@ def _verify_source_pins(actual: Mapping[str, str]) -> None:
             PREVIOUS_REPLAY_IMPORT_PINS,
             CURRENT_REPLAY_IMPORT_PINS,
         )
+        or actual.get(_REPLAY_MODEL)
+        not in (PINS[_REPLAY_MODEL], CURRENT_REPLAY_MODEL_SHA256)
         or any(
             actual.get(name) != digest
             for name, digest in (PINS | CURRENT_REPLAY_SCORE_PINS).items()
-            if name not in CURRENT_REPLAY_IMPORT_PINS
+            if name not in CURRENT_REPLAY_IMPORT_PINS and name != _REPLAY_MODEL
         )
     ):
         raise ValueError("pinned source or producer changed")
@@ -561,6 +567,7 @@ def _inspect_source(
         "roster_sha256": roster_sha256,
         "fold_labels_in_sorted_site_order": SPATIAL_FOLDS,
         "source_pins": PINS,
+        "source_pins_scope": "historical reference identities; selected source-file identities are recorded separately",
         "live_replay_import_pins": {
             name: hashlib.sha256(data[name]).hexdigest()
             for name in CURRENT_REPLAY_IMPORT_PINS
@@ -569,8 +576,9 @@ def _inspect_source(
             name: hashlib.sha256(data[name]).hexdigest()
             for name in CURRENT_REPLAY_SCORE_PINS
         },
+        "selected_model_file_sha256": hashlib.sha256(data[_REPLAY_MODEL]).hexdigest(),
         "retained_pollen_deviance_profile": _RETAINED_DEVIANCE_PROFILE,
-        "scope": "represented WGS84 centre distances and fixed source groups; endpoint checks are non-atomic",
+        "scope": "represented WGS84 centre distances and fixed source groups; retained baseline scores are compared within 1e-11, not proof of identical historical predictions; model file and owner path are checked at non-atomic endpoints, not attestation of already-loaded code",
     }
 
 

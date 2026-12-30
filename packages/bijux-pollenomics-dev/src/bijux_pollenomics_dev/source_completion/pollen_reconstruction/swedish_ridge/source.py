@@ -44,6 +44,7 @@ MODEL = Path(
     "packages/bijux-pollenomics/src/bijux_pollenomics/analysis/lra_validation/spatial/model.py"
 )
 MODEL_SHA = "6e4feab4fd60206455c70033194f7ed9e98c4c11a1bcf11e6b133874cd6f2fdd"
+CURRENT_MODEL_SHA = "0f4c542de712ba515bb2f2348ad3b3b1b817b14860634727aa49db07b28b89b7"
 TARGET = "53995"
 TRAIN = ("19913", "54001")
 BIN = "-1"
@@ -56,15 +57,29 @@ def _read(path: Path, expected: str) -> bytes:
     return data
 
 
+def _model_source_identity(repository: Path, imported_path: Path) -> tuple[str, str]:
+    """Compare selected and imported source files with reviewed source identities."""
+    digest = sha256((repository / MODEL).read_bytes()).hexdigest()
+    epochs = {
+        MODEL_SHA: "retained_model_source",
+        CURRENT_MODEL_SHA: "current_model_source",
+    }
+    if digest not in epochs:
+        raise ValueError(f"Pinned source differs: {repository / MODEL}")
+    if sha256(imported_path.read_bytes()).hexdigest() != digest:
+        raise ValueError("Imported spatial model differs from pinned source")
+    return epochs[digest], digest
+
+
 def source_report(repository: Path, checker: Path) -> dict[str, Any]:
     """Fit from pinned training inputs, then check its represented normal equations."""
     repository = repository.resolve()
     _read(repository / PRODUCER, PRODUCER_SHA)
-    _read(repository / MODEL, MODEL_SHA)
+    model_epoch, model_digest = _model_source_identity(
+        repository, Path(spatial_model.__file__)
+    )
     if sha256(Path(study.__file__).read_bytes()).hexdigest() != PRODUCER_SHA:
         raise ValueError("Imported Swedish producer differs from pinned source")
-    if sha256(Path(spatial_model.__file__).read_bytes()).hexdigest() != MODEL_SHA:
-        raise ValueError("Imported spatial model differs from pinned source")
     payloads = {
         name: _read(repository / STUDY / name, digest)
         for name, digest in SOURCE_HASHES.items()
@@ -274,7 +289,10 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
         "historical_status": "refused_different_fit_and_scale_provenance",
         "source_hashes": SOURCE_HASHES,
         "producer_sha256": PRODUCER_SHA,
-        "model_source_sha256": MODEL_SHA,
+        "model_source_sha256": model_digest,
+        "model_source_epoch": model_epoch,
+        "retained_model_source_sha256": MODEL_SHA,
+        "model_source_identity_scope": "Non-atomic selected and imported source-file checks; already-loaded code is not independently attested.",
         "numpy_version": np.__version__,
         "python_version": sys.version.split()[0],
         "scope": "Exact rational equations for the binary64 design, centered responses and coefficients of this fresh training-only fit; source encoding, floating preprocessing, the host linear-bound arithmetic, nonlinear prediction error, historic fit and ecological accuracy are not proved.",

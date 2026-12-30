@@ -100,6 +100,7 @@ def test_retained_source_with_compiled_checker() -> None:
     """Replay actual predictions and score identities for both fixed designs."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
         CURRENT_REPLAY_IMPORT_PINS,
+        CURRENT_REPLAY_MODEL_SHA256,
         CURRENT_REPLAY_SCORE_PINS,
         PINS,
         inspect_source,
@@ -111,8 +112,11 @@ def test_retained_source_with_compiled_checker() -> None:
     root = Path(__file__).resolve().parents[5]
     result = inspect_source(root, Path(checker), parallel_replay=True)
     assert result["source_pins"] == PINS
+    assert "historical reference" in result["source_pins_scope"]
     assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
     assert result["live_replay_score_pins"] == CURRENT_REPLAY_SCORE_PINS
+    assert result["selected_model_file_sha256"] == CURRENT_REPLAY_MODEL_SHA256
+    assert "not attestation of already-loaded code" in result["scope"]
     assert result["retained_pollen_deviance_profile"] == "source-compatible-f2c3fd6d"
     countries = result["countries"]
     assert sum(value["trials"] for value in countries.values()) == 40932
@@ -158,7 +162,7 @@ def test_wrong_checkout_is_refused(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "relative", ["contracts.py", "spatial/counts.py", "metrics.py"]
+    "relative", ["contracts.py", "spatial/counts.py", "spatial/model.py", "metrics.py"]
 )
 def test_selected_owner_bytes_are_pinned(
     monkeypatch: pytest.MonkeyPatch, relative: str
@@ -213,6 +217,7 @@ def test_replay_refuses_mixed_import_generations() -> None:
     """Keep the exact historical and qualified current import pairs separate."""
     from bijux_pollenomics_dev.source_completion.nordic.spatial_selection_account import (
         CURRENT_REPLAY_IMPORT_PINS,
+        CURRENT_REPLAY_MODEL_SHA256,
         CURRENT_REPLAY_SCORE_PINS,
         PINS,
         PREVIOUS_REPLAY_IMPORT_PINS,
@@ -223,6 +228,12 @@ def test_replay_refuses_mixed_import_generations() -> None:
     _verify_source_pins(live)
     _verify_source_pins(live | PREVIOUS_REPLAY_IMPORT_PINS)
     _verify_source_pins(live | CURRENT_REPLAY_IMPORT_PINS)
+    model = next(name for name in PINS if name.endswith("spatial/model.py"))
+    _verify_source_pins(
+        live | CURRENT_REPLAY_IMPORT_PINS | {model: CURRENT_REPLAY_MODEL_SHA256}
+    )
+    with pytest.raises(ValueError, match="producer changed"):
+        _verify_source_pins(live | CURRENT_REPLAY_IMPORT_PINS | {model: "0" * 64})
     for imports in (PREVIOUS_REPLAY_IMPORT_PINS, CURRENT_REPLAY_IMPORT_PINS):
         for name, digest in imports.items():
             with pytest.raises(ValueError, match="producer changed"):
@@ -318,6 +329,54 @@ def test_checker_mutation_between_countries_is_refused(
     with pytest.raises(ValueError, match="checker changed during replay"):
         account.inspect_source(root, checker)
     assert calls == 3
+
+
+def test_receipt_qualifies_selected_model_file_not_loaded_code(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Check receipt wording with synthetic replay results, not a checker proof."""
+    import csv
+    import gzip
+    import io
+
+    from bijux_pollenomics_dev.source_completion.nordic import (
+        spatial_selection_account as account,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    raw = gzip.decompress(
+        (root / (account.REPORT + "trial-scores.csv.gz")).read_bytes()
+    )
+    ledger = list(csv.DictReader(io.StringIO(raw.decode())))
+    checker = tmp_path / "checker"
+    checker.write_bytes(b"controlled-checker")
+
+    def stub_replay(
+        country: str, _profiles: object, folds: dict[str, int]
+    ) -> tuple[list[dict[str, object]], list[tuple[str, float]], str]:
+        rows: list[dict[str, object]] = []
+        captured: list[tuple[str, float]] = []
+        for row in ledger:
+            if row["outer_country"] != country:
+                continue
+            item: dict[str, object] = dict(row)
+            item["inner_fold"] = folds[row["target_site_id"]] + 1
+            item["mae_fraction"] = float(row["mae_fraction"])
+            item["training_sites"] = int(row["training_sites"])
+            rows.append(item)
+            captured.append(("0" * 64, float(row["mae_fraction"])))
+        return rows, captured, "0" * 64
+
+    monkeypatch.setattr(account, "checked_certificate", lambda *_args: None)
+    monkeypatch.setattr(account, "_run", stub_replay)
+    result = account.inspect_source(root, checker)
+    assert (
+        result["source_pins"][account._REPLAY_MODEL]
+        == account.PINS[account._REPLAY_MODEL]
+    )
+    assert result["selected_model_file_sha256"] == account.CURRENT_REPLAY_MODEL_SHA256
+    assert "non-atomic endpoints" in result["scope"]
+    assert "not attestation of already-loaded code" in result["scope"]
 
 
 def test_trial_country_labels_are_bound_to_source_site() -> None:
