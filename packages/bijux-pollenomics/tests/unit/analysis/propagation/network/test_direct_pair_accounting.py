@@ -1,5 +1,6 @@
 """Compare batch propagation with direct decisions on declared populations."""
 
+from collections.abc import Callable
 from dataclasses import replace
 from itertools import permutations, product
 
@@ -129,39 +130,41 @@ def test_country_partitions_require_near_border_context() -> None:
         event("unresolved-country", country_code="UNASSIGNED")
     population = (first, second, third)
     expected = _direct_decisions(population)
+
+    def partitioned(
+        generate: Callable[[tuple[PhenomenonEvent, ...]], PropagationNetworkResult],
+        buffer_degrees: float,
+    ) -> dict[tuple[str, str], str]:
+        combined = {}
+        for country in ("SE", "NO"):
+            owned = {row.event_id for row in population if row.country_code == country}
+            frame = tuple(
+                row
+                for row in population
+                if row.event_id in owned
+                or (
+                    row.longitude is not None
+                    and abs(row.longitude - 11.87) <= buffer_degrees
+                )
+            )
+            combined.update(
+                {
+                    pair: value
+                    for pair, value in _ordered_decisions(generate(frame)).items()
+                    if pair[0] in owned
+                }
+            )
+        return combined
+
     for generate in (
         generate_propagation_network,
         generate_propagation_network_exhaustive,
     ):
         assert _ordered_decisions(generate(population)) == expected
 
-        def partitioned(buffer_degrees: float) -> dict[tuple[str, str], str]:
-            combined = {}
-            for country in ("SE", "NO"):
-                owned = {
-                    row.event_id for row in population if row.country_code == country
-                }
-                frame = tuple(
-                    row
-                    for row in population
-                    if row.event_id in owned
-                    or (
-                        row.longitude is not None
-                        and abs(row.longitude - 11.87) <= buffer_degrees
-                    )
-                )
-                combined.update(
-                    {
-                        pair: value
-                        for pair, value in _ordered_decisions(generate(frame)).items()
-                        if pair[0] in owned
-                    }
-                )
-            return combined
-
         # The synthetic boundary has sufficient context at 0.05 degrees.
-        assert partitioned(0.05) == expected
-        unbuffered = partitioned(0.005)
+        assert partitioned(generate, 0.05) == expected
+        unbuffered = partitioned(generate, 0.005)
         assert set(expected) - set(unbuffered) == {
             pair for pair in expected if second.event_id in pair
         }

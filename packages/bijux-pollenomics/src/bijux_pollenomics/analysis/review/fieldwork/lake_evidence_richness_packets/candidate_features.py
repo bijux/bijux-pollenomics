@@ -12,7 +12,6 @@ from bijux_pollenomics.collection.contracts.occurrence_chronology import (
     occurrence_display_mean,
     occurrence_support_intervals,
 )
-
 from bijux_pollenomics.core.temporal_semantics import BpInterval
 
 from ..lake_fieldwork_priority import optional_band_score

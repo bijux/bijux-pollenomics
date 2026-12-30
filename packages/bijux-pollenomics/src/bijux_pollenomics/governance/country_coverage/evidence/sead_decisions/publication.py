@@ -3,7 +3,7 @@
 from collections import Counter
 from collections.abc import Iterable, Mapping
 
-from ...constants import CountryCoverageError, _NORDIC_COUNTRY_CODES
+from ...constants import _NORDIC_COUNTRY_CODES, CountryCoverageError
 from ...decoding import _country_code, _features, _object, _required_text, _rows
 
 
