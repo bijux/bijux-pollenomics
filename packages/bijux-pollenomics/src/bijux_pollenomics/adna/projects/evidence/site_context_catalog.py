@@ -54,24 +54,18 @@ _PROJECT_SITE_EVIDENCE: dict[str, tuple[AdnaSiteEvidenceRecord, ...]] = {
             source_artifact_path="adna/governance/source_library/papers/10.1073-pnas.1901169116/article.html",
             source_artifact_kind="article_html_abstract",
             source_locator="abstract",
-            exact_source_text=(
-                "Pig domestication had begun by ~10,500 y before the present (BP) "
-                "in the Near East, and mitochondrial DNA suggests that pigs arrived "
-                "in Europe alongside farmers ~8,500 y BP."
-            ),
-            source_support_status="article_exact_quote",
+            exact_source_text="",
+            source_support_status="article_context_paraphrase",
             paper_doi="10.1073/pnas.1901169116",
             paper_url=_doi_url("10.1073/pnas.1901169116"),
             coordinate_basis="inferred_region_centroid",
             latitude_text="39.00",
             longitude_text="35.00",
-            chronology_text="~10500-6000 BP pig turnover transect",
-            time_start_bp=6000,
-            time_end_bp=10500,
-            dating_basis="bp_window",
+            chronology_text="Long-term regional pig domestication context",
+            dating_basis="unknown",
             domestication_context="domesticated_core",
             interpretation_note=(
-                "This is a broad domestication transect, not one excavation site, so "
+                "This paraphrase describes a broad domestication transect, not one excavation site, so "
                 "the atlas point remains an inferred regional centroid."
             ),
         ),
@@ -149,13 +143,8 @@ _PROJECT_SITE_EVIDENCE: dict[str, tuple[AdnaSiteEvidenceRecord, ...]] = {
             source_artifact_path="adna/governance/source_library/papers/10.1038-ncomms16082/article.html",
             source_artifact_kind="article_html_body_quote",
             source_locator="results text",
-            exact_source_text=(
-                "The older specimen, which we refer to hereafter as HXH, was found "
-                "at the Early Neolithic site of Herxheim and is dated to 5,223-5,040 "
-                "cal. BCE. The younger specimen, CTC, was found in Cherry Tree Cave "
-                "and corresponds to the End Neolithic period in Central Europe."
-            ),
-            source_support_status="article_exact_quote",
+            exact_source_text="",
+            source_support_status="article_context_paraphrase",
             paper_doi="10.1038/ncomms16082",
             paper_url=_doi_url("10.1038/ncomms16082"),
             coordinate_basis="unresolved_location_state",
@@ -163,7 +152,7 @@ _PROJECT_SITE_EVIDENCE: dict[str, tuple[AdnaSiteEvidenceRecord, ...]] = {
             dating_basis="relative_period",
             domestication_context="domesticated_core",
             interpretation_note=(
-                "The paper gives exact site names, but the shipped point remains a "
+                "This paraphrase refers to sites named in the paper; the shipped point remains a "
                 "Central Europe centroid until a precise site coordinate workflow is "
                 "added."
             ),
