@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import posixpath
+import re
+import zipfile
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
-import zipfile
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
@@ -13,6 +15,12 @@ from ..models import _XLSX_NS
 
 # Cached workbook bytes are bounded to avoid retaining large source archives.
 _MAX_CACHED_WORKBOOK_BYTES = 8 * 1024 * 1024
+_MAX_XML_BYTES = 128 * 1024 * 1024
+_MAX_ARCHIVE_MEMBERS = 10_000
+_MAX_CELLS = 2_000_000
+_MAX_ROWS = 1_048_576
+_MAX_COLUMNS = 16_384
+_CELL_ADDRESS = re.compile(r"([A-Z]{1,3})([1-9][0-9]*)\Z")
 
 
 def _read_xlsx_member_rows(
@@ -46,14 +54,11 @@ def _cached_xlsx_member_rows(
 def _decode_xlsx_member_rows(
     payload: bytes, member_name: str, sheet_name: str
 ) -> tuple[tuple[str, ...], ...]:
-    try:
-        with zipfile.ZipFile(BytesIO(payload)) as outer:
-            if member_name not in outer.namelist():
-                return ()
-            workbook_payload = outer.read(member_name)
-        return _read_xlsx_payload_rows(workbook_payload, sheet_name=sheet_name)
-    except (KeyError, ValueError, zipfile.BadZipFile):
-        return ()
+    with zipfile.ZipFile(BytesIO(payload)) as outer:
+        if member_name not in outer.namelist():
+            return ()
+        workbook_payload = _read_member(outer, member_name)
+    return _read_xlsx_payload_rows(workbook_payload, sheet_name=sheet_name)
 
 
 def _read_xlsx_rows(
@@ -85,19 +90,56 @@ def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...],
         shared_strings = _xlsx_shared_strings(workbook)
         sheet_targets = _xlsx_sheet_targets(workbook)
         target = sheet_targets[sheet_name]
-        root = ET.fromstring(workbook.read(target))
-        rows = []
-        for row in root.findall(".//a:sheetData/a:row", _XLSX_NS):
+        root = _parse_xml(_read_member(workbook, target))
+        sheet_data = root.findall("a:sheetData", _XLSX_NS)
+        if root.tag != f"{{{_XLSX_NS['a']}}}worksheet" or len(sheet_data) != 1:
+            raise ValueError("selected XML member is not a worksheet")
+        rows: list[tuple[str, ...]] = []
+        allocated = 0
+        for row in sheet_data[0].findall("a:row", _XLSX_NS):
+            row_text = row.attrib.get("r", "")
+            if not row_text.isdecimal() or not 1 <= int(row_text) <= _MAX_ROWS:
+                raise ValueError("invalid worksheet row address")
+            row_number = int(row_text)
+            if row_number <= len(rows):
+                raise ValueError("duplicate or unordered worksheet row")
+            rows.extend([()] * (row_number - len(rows) - 1))
             values: list[str] = []
+            seen: set[int] = set()
             for cell in row.findall("a:c", _XLSX_NS):
+                match = _CELL_ADDRESS.fullmatch(cell.attrib.get("r", ""))
+                if match is None or int(match.group(2)) != row_number:
+                    raise ValueError("invalid or inconsistent worksheet cell address")
+                column = 0
+                for letter in match.group(1):
+                    column = column * 26 + ord(letter) - ord("A") + 1
+                if column > _MAX_COLUMNS or column in seen:
+                    raise ValueError("duplicate or out-of-bounds worksheet cell")
+                seen.add(column)
+                if column > len(values):
+                    allocated += column - len(values)
+                    if allocated > _MAX_CELLS:
+                        raise ValueError("worksheet exceeds cell limit")
+                    values.extend([""] * (column - len(values)))
                 cell_type = cell.attrib.get("t")
                 value_node = cell.find("a:v", _XLSX_NS)
-                if value_node is None or value_node.text is None:
-                    values.append("")
+                if cell_type == "inlineStr":
+                    inline = cell.find("a:is", _XLSX_NS)
+                    value = _rich_text(inline) if inline is not None else ""
                 elif cell_type == "s":
-                    values.append(shared_strings[int(value_node.text)])
+                    text = value_node.text if value_node is not None else None
+                    if (
+                        text is None
+                        or not text.isdecimal()
+                        or int(text) >= len(shared_strings)
+                    ):
+                        raise ValueError("invalid shared string index")
+                    value = shared_strings[int(text)]
+                elif value_node is None or value_node.text is None:
+                    value = ""
                 else:
-                    values.append(value_node.text.strip())
+                    value = value_node.text.strip()
+                values[column - 1] = value
             rows.append(tuple(values))
     return tuple(rows)
 
@@ -111,21 +153,22 @@ def clear_workbook_caches() -> None:
 def _xlsx_shared_strings(workbook: zipfile.ZipFile) -> tuple[str, ...]:
     if "xl/sharedStrings.xml" not in workbook.namelist():
         return ()
-    root = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
+    root = _parse_xml(_read_member(workbook, "xl/sharedStrings.xml"))
     strings = []
     for item in root.findall("a:si", _XLSX_NS):
-        texts = [node.text or "" for node in item.iterfind(".//a:t", _XLSX_NS)]
-        strings.append("".join(texts))
+        strings.append(_rich_text(item))
     return tuple(strings)
 
 
 def _xlsx_sheet_targets(workbook: zipfile.ZipFile) -> dict[str, str]:
-    workbook_root = ET.fromstring(workbook.read("xl/workbook.xml"))
-    rels_root = ET.fromstring(workbook.read("xl/_rels/workbook.xml.rels"))
-    rel_map = {
-        rel.attrib["Id"]: rel.attrib["Target"]
-        for rel in rels_root.findall("p:Relationship", _XLSX_NS)
-    }
+    workbook_root = _parse_xml(_read_member(workbook, "xl/workbook.xml"))
+    rels_root = _parse_xml(_read_member(workbook, "xl/_rels/workbook.xml.rels"))
+    rel_map = {}
+    for rel in rels_root.findall("p:Relationship", _XLSX_NS):
+        rel_id = rel.attrib["Id"]
+        if rel_id in rel_map:
+            raise ValueError("duplicate workbook relationship")
+        rel_map[rel_id] = rel
     mapping: dict[str, str] = {}
     sheets = workbook_root.find("a:sheets", _XLSX_NS)
     if sheets is None:
@@ -134,5 +177,48 @@ def _xlsx_sheet_targets(workbook: zipfile.ZipFile) -> dict[str, str]:
         relationship_id = sheet.attrib[
             "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
         ]
-        mapping[sheet.attrib["name"]] = f"xl/{rel_map[relationship_id]}"
+        rel = rel_map[relationship_id]
+        target = rel.attrib["Target"]
+        if rel.attrib.get("TargetMode") == "External" or "\\" in target:
+            raise ValueError("external worksheet relationship")
+        path = posixpath.normpath(
+            target.lstrip("/") if target.startswith("/") else f"xl/{target}"
+        )
+        if not path.startswith("xl/") or not path.endswith(".xml"):
+            raise ValueError("invalid worksheet relationship")
+        name = sheet.attrib["name"]
+        if name in mapping:
+            raise ValueError("duplicate worksheet name")
+        mapping[name] = path
     return mapping
+
+
+def _read_member(archive: zipfile.ZipFile, name: str) -> bytes:
+    entries = archive.infolist()
+    if len(entries) > _MAX_ARCHIVE_MEMBERS:
+        raise ValueError("archive exceeds member limit")
+    members = [member for member in entries if member.filename == name]
+    if len(members) != 1:
+        raise ValueError(f"missing or duplicated archive member: {name}")
+    if members[0].file_size > _MAX_XML_BYTES:
+        raise ValueError(f"archive member exceeds size limit: {name}")
+    return archive.read(members[0])
+
+
+def _parse_xml(payload: bytes):
+    """Reject DTDs and entities before XML becomes source evidence."""
+    return ET.fromstring(
+        payload, forbid_dtd=True, forbid_entities=True, forbid_external=True
+    )
+
+
+def _rich_text(element) -> str:
+    """Read visible text and runs, excluding phonetic guide annotations."""
+    namespace = _XLSX_NS["a"]
+    parts = []
+    for child in element:
+        if child.tag == f"{{{namespace}}}t":
+            parts.append(child.text or "")
+        elif child.tag == f"{{{namespace}}}r":
+            parts.extend(node.text or "" for node in child.findall("a:t", _XLSX_NS))
+    return "".join(parts)

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from hashlib import sha256
 from io import BytesIO
-import json
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 
@@ -25,7 +25,7 @@ def _workbook(first: str, second: str) -> bytes:
         for name, value in (("s1.xml", first), ("s2.xml", second)):
             archive.writestr(
                 f"xl/worksheets/{name}",
-                f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row><c><v>{value}</v></c></row></sheetData></worksheet>',
+                f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>{value}</v></c></row></sheetData></worksheet>',
             )
     return output.getvalue()
 
