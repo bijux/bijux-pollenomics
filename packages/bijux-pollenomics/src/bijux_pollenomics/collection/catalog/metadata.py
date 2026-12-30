@@ -30,7 +30,6 @@ _DATED_SOURCE_RECEIPTS: dict[str, tuple[str, dict[str, str]]] = {
     "boundaries": (
         "raw/source_manifest.json",
         {
-            "schema_version": "natural-earth-boundary-receipt.v1",
             "source": "Natural Earth",
         },
     ),
@@ -134,6 +133,11 @@ def _source_receipt(source: str, source_root: Path) -> dict[str, object] | None:
         payload.get(field) != expected for field, expected in expected_values.items()
     ):
         return None
+    if source == "boundaries" and payload.get("schema_version") not in (
+        "natural-earth-boundary-receipt.v1",
+        "natural-earth-boundary-receipt.v2",
+    ):
+        return None
     return payload
 
 
@@ -143,6 +147,9 @@ def _repository_acquisition(source: str, source_root: Path) -> tuple[str, str]:
     payload = _source_receipt(source, source_root)
     if payload is None:
         return _UNAVAILABLE, _UNAVAILABLE
+    if payload.get("schema_version") == "natural-earth-boundary-receipt.v2":
+        captured = _datetime_value(payload.get("source_captured_at_utc"))
+        return (captured.date().isoformat() if captured else _UNAVAILABLE), _UNAVAILABLE
     retrieved_on = _date_value(payload.get("generated_on"))
     if retrieved_on is None:
         return _UNAVAILABLE, _UNAVAILABLE

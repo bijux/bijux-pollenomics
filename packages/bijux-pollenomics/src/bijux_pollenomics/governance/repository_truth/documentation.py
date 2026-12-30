@@ -195,7 +195,7 @@ def build_repository_docs_scope_validation(
     return {
         "schema_version": "repository-docs-scope-validation.v1",
         "rule": (
-            "no docs rewrite may destroy breadth in 01, 02, or 03 unless an equally informative replacement is already present and linked"
+            "required handbook topics must appear in visible landing content and local links must resolve to repository pages"
         ),
         "overall_ok": all(bool(row["overall_ok"]) for row in rows),
         "rows": rows,

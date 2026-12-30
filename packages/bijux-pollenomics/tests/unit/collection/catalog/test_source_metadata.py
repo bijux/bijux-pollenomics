@@ -332,3 +332,21 @@ def test_repository_versions_follow_owned_receipts(tmp_path: Path) -> None:
         build_source_metadata(selected_sources=("svar",), version="v66")["svar"].version
         == "unavailable"
     )
+
+
+def test_boundary_release_and_capture_date_follow_the_current_receipt(
+    tmp_path: Path,
+) -> None:
+    _write_json(
+        tmp_path / "raw/source_manifest.json",
+        {
+            "schema_version": "natural-earth-boundary-receipt.v2",
+            "source": "Natural Earth",
+            "version": "5.1.1",
+            "source_captured_at_utc": "2026-10-27T22:49:30+00:00",
+            "generated_on": "2026-10-28",
+        },
+    )
+    metadata = _repository_metadata("boundaries", tmp_path)
+    assert metadata.version == "5.1.1"
+    assert metadata.retrieved_on == "2026-10-27"
