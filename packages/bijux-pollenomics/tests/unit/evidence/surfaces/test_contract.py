@@ -1,11 +1,21 @@
 from __future__ import annotations
 
+from dataclasses import replace
+import json
+from pathlib import Path
+
+import pytest
+
 from bijux_pollenomics.adna import AdnaChronology, AdnaCoordinate, AdnaLocalityIdentity
 from bijux_pollenomics.adna.domain.models import AdnaLocalitySummary
+from bijux_pollenomics.adna.domain.models.occurrence_support import (
+    AdnaSampleChronologySupport,
+)
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.evidence import (
     build_atlas_evidence_surface,
     render_atlas_evidence_surface_markdown,
+    write_atlas_evidence_surface_json,
 )
 
 
@@ -175,3 +185,72 @@ def build_animal_locality(*, country: str) -> AdnaLocalitySummary:
         nordic_inclusion_reason="Baltic Sea Region lead retained as Nordic-relevant sheep evidence.",
         interpretation_note="Regional mapped sheep lead with approximate coordinates.",
     )
+
+
+@pytest.mark.parametrize(
+    ("withdrawn", "expected_note"),
+    [
+        ("", "Dated records in all three evidence classes"),
+        ("human", "Mapped human localities lack admitted sample dates."),
+        ("animal", "Mapped animal localities lack admitted sample dates."),
+        ("context", "The context layer supplies no admitted date intervals."),
+    ],
+)
+def test_evidence_writers_disclose_withdrawn_date_support(
+    tmp_path: Path, withdrawn: str, expected_note: str
+) -> None:
+    human = build_human_locality(country="Sweden")
+    animal = build_animal_locality(country="Sweden")
+    point = build_context_point(layer_key="controlled-dated-record")
+    dated_human = replace(human.chronology, precision_posture="sample_precise_interval")
+    dated_animal = replace(
+        animal.chronology, precision_posture="sample_precise_interval"
+    )
+    human = replace(
+        human,
+        sample_chronologies=tuple(
+            AdnaSampleChronologySupport(sample_id, dated_human)
+            for sample_id in human.sample_ids
+        )
+        if withdrawn != "human"
+        else (),
+    )
+    animal = replace(
+        animal,
+        sample_chronologies=(
+            (AdnaSampleChronologySupport(animal.sample_ids[0], dated_animal),)
+            if withdrawn != "animal"
+            else ()
+        ),
+    )
+    point = replace(
+        point,
+        temporal_semantics={
+            "comparability_posture": "numeric_interval",
+            "time_start_bp": point.time_start_bp,
+            "time_end_bp": point.time_end_bp,
+        }
+        if withdrawn != "context"
+        else None,
+    )
+    surface = build_atlas_evidence_surface(
+        countries=("Sweden",),
+        human_localities=(human,),
+        animal_localities=(animal,),
+        context_points=(point,),
+    )
+    output = tmp_path / "evidence.json"
+    write_atlas_evidence_surface_json(output, surface)
+    rows = json.loads(output.read_text(encoding="utf-8"))["species_rows"]
+    sheep = next(row for row in rows if row["species_latin_name"] == "Ovis aries")
+    assert sheep["mapped_direct_record_count"] == 1
+    assert sheep["interaction_posture"] == (
+        "suggestive_only" if withdrawn else "increases_confidence"
+    )
+    assert any(expected_note in line for line in sheep["rationale"])
+    markdown = render_atlas_evidence_surface_markdown(surface)
+    sheep_line = next(
+        line for line in markdown.splitlines() if line.startswith("| Ovis aries |")
+    )
+    assert f"| {sheep['interaction_posture']} |" in sheep_line
+    assert expected_note in sheep_line

@@ -27,16 +27,7 @@ def _build_human_species_row(
     context_points: tuple[ContextPointRecord, ...],
 ) -> AtlasEvidenceSpeciesRow:
     dated_human = any(locality_sample_intervals(row) for row in human_localities)
-    dated_context = any(
-        occurrence_support_intervals(
-            source_layer_key=point.layer_key,
-            temporal_semantics=point.temporal_semantics,
-            time_start_bp=point.time_start_bp,
-            time_end_bp=point.time_end_bp,
-            occurrence_supports=point.occurrence_supports,
-        )
-        for point in context_points
-    )
+    dated_context = _has_dated_context(context_points)
     return AtlasEvidenceSpeciesRow(
         species_latin_name="Homo sapiens",
         species_common_name="human",
@@ -88,6 +79,8 @@ def _build_nonhuman_species_rows(
     context_layer_dependencies = tuple(
         sorted({point.layer_key for point in context_points})
     )
+    dated_human = any(locality_sample_intervals(row) for row in human_localities)
+    dated_context = _has_dated_context(context_points)
     for species in build_species_support_matrix():
         if species.latin_name == "Homo sapiens":
             continue
@@ -103,22 +96,13 @@ def _build_nonhuman_species_rows(
             normalization_bundle=normalization_bundle,
             mapped_locality_count=len(species_localities),
         )
+        dated_animal = any(locality_sample_intervals(row) for row in species_localities)
         interaction_posture = _interaction_posture_for(
             contribution_role=contribution_role,
             dataset_review=dataset_review,
-            normalization_bundle=normalization_bundle,
-            mapped_locality_count=len(species_localities),
-            has_human_direct=bool(human_localities),
-            has_time_aware_context=any(
-                occurrence_support_intervals(
-                    source_layer_key=point.layer_key,
-                    temporal_semantics=point.temporal_semantics,
-                    time_start_bp=point.time_start_bp,
-                    time_end_bp=point.time_end_bp,
-                    occurrence_supports=point.occurrence_supports,
-                )
-                for point in context_points
-            ),
+            has_dated_animal=dated_animal,
+            has_dated_human=dated_human,
+            has_time_aware_context=dated_context,
         )
         rows.append(
             AtlasEvidenceSpeciesRow(
@@ -145,9 +129,26 @@ def _build_nonhuman_species_rows(
                     contribution_role=contribution_role,
                     interaction_posture=interaction_posture,
                     has_human_direct=bool(human_localities),
+                    has_dated_animal=dated_animal,
+                    has_dated_human=dated_human,
+                    has_time_aware_context=dated_context,
                     normalization_bundle=normalization_bundle,
                     species_localities=species_localities,
                 ),
             )
         )
     return tuple(sorted(rows, key=lambda row: row.species_latin_name))
+
+
+def _has_dated_context(context_points: tuple[ContextPointRecord, ...]) -> bool:
+    """Use the occurrence owner to distinguish a dated record from a display summary."""
+    return any(
+        occurrence_support_intervals(
+            source_layer_key=point.layer_key,
+            temporal_semantics=point.temporal_semantics,
+            time_start_bp=point.time_start_bp,
+            time_end_bp=point.time_end_bp,
+            occurrence_supports=point.occurrence_supports,
+        )
+        for point in context_points
+    )
