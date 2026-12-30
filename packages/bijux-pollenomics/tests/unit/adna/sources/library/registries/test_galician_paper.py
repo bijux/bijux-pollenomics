@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
+import shutil
 
 import pytest
+
 from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.sources.library import build_paper_registry
 from bijux_pollenomics.adna.sources.library.specifications import (
@@ -16,7 +17,6 @@ from bijux_pollenomics.adna.sources.library.specifications import (
 from bijux_pollenomics.adna.sources.library.storage import (
     _retained_galician_paper_artifacts,
 )
-
 from tests.support.repository import REPOSITORY_ROOT
 
 DOI = "10.1371/journal.pone.0249537"

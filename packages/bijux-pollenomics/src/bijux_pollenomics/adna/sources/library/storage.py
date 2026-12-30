@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import gzip
-import json
-import os
-import stat
-import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import cache
+import gzip
 from hashlib import sha256
+import json
+import os
 from pathlib import Path
+import stat
 from typing import Any, BinaryIO, TypedDict
+import zlib
 
 from bijux_pollenomics.adna.sources.archive import build_archive_project_catalog
 from bijux_pollenomics.adna.workflow.paths import (

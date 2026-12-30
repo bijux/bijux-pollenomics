@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import gzip
-import zipfile
 from contextlib import nullcontext
 from functools import cache
+import gzip
 from pathlib import Path
+import zipfile
 
 from bijux_pollenomics.adna.workflow.paths import adna_source_library_root
 
