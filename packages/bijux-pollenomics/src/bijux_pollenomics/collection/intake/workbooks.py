@@ -10,12 +10,31 @@ from zipfile import ZipFile
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
+from bijux_pollenomics.core.xml_security import parse_hardened_xml
+
 SPREADSHEET_NS = {"main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 PACKAGE_NS = {"pkg": "http://schemas.openxmlformats.org/package/2006/relationships"}
 RELATIONSHIP_ATTRIBUTE = (
     "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 )
 CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]+)(\d+)")
+_MAX_WORKBOOK_XML_BYTES = 64_000_000
+_MAX_WORKBOOK_MEMBERS = 10_000
+
+
+def read_workbook_xml(workbook: ZipFile, name: str) -> ET.Element:
+    """Read bounded, uniquely addressed workbook XML without DTD semantics."""
+    entries = workbook.infolist()
+    if len(entries) > _MAX_WORKBOOK_MEMBERS:
+        raise ValueError("Workbook has too many ZIP members")
+    if len({entry.filename for entry in entries}) != len(entries):
+        raise ValueError("Workbook has duplicate ZIP members")
+    if workbook.getinfo(name).file_size > _MAX_WORKBOOK_XML_BYTES:
+        raise ValueError(f"Workbook XML exceeds reader limit: {name}")
+    try:
+        return parse_hardened_xml(workbook.read(name))
+    except ET.ParseError as error:
+        raise ValueError(f"Workbook XML is malformed: {name}") from error
 
 
 @dataclass(frozen=True)
@@ -34,7 +53,7 @@ def list_xlsx_sheet_names(path: Path | CapturedWorkbook) -> list[str]:
     """Return workbook sheet names in display order."""
     source = BytesIO(path.payload) if isinstance(path, CapturedWorkbook) else Path(path)
     with ZipFile(source) as workbook:
-        workbook_document = ET.fromstring(workbook.read("xl/workbook.xml"))
+        workbook_document = read_workbook_xml(workbook, "xl/workbook.xml")
         sheets = workbook_document.find("main:sheets", SPREADSHEET_NS)
         if sheets is None:
             return []
@@ -72,7 +91,7 @@ def _read_sheet_rows(
     if target is None:
         raise KeyError(f"Worksheet not found in {source}: {sheet_name}")
 
-    worksheet = ET.fromstring(workbook.read(target))
+    worksheet = read_workbook_xml(workbook, target)
     rows: list[list[str]] = []
     seen_cells: set[tuple[int, int]] = set()
     for row in worksheet.findall("main:sheetData/main:row", SPREADSHEET_NS):
@@ -113,7 +132,7 @@ def load_shared_strings(workbook: ZipFile) -> list[str]:
     """Load the workbook shared-string table."""
     if "xl/sharedStrings.xml" not in workbook.namelist():
         return []
-    document = ET.fromstring(workbook.read("xl/sharedStrings.xml"))
+    document = read_workbook_xml(workbook, "xl/sharedStrings.xml")
     values: list[str] = []
     for item in document.findall("main:si", SPREADSHEET_NS):
         values.append(
@@ -126,8 +145,8 @@ def load_shared_strings(workbook: ZipFile) -> list[str]:
 
 def load_sheet_targets(workbook: ZipFile) -> dict[str, str]:
     """Resolve workbook sheet names to internal worksheet XML targets."""
-    workbook_document = ET.fromstring(workbook.read("xl/workbook.xml"))
-    relationships = ET.fromstring(workbook.read("xl/_rels/workbook.xml.rels"))
+    workbook_document = read_workbook_xml(workbook, "xl/workbook.xml")
+    relationships = read_workbook_xml(workbook, "xl/_rels/workbook.xml.rels")
     relationship_targets = {
         relationship.attrib["Id"]: relationship.attrib["Target"]
         for relationship in relationships.findall("pkg:Relationship", PACKAGE_NS)

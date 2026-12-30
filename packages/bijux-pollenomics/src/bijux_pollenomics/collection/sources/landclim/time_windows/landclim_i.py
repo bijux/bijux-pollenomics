@@ -5,12 +5,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 import re
-from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from bijux_pollenomics.collection.intake.workbooks import (
     SPREADSHEET_NS,
     load_sheet_targets,
+    read_workbook_xml,
 )
 
 from .landclim_i_cells import merge_cell_group, physical_cell_key, read_error_cells
@@ -23,7 +23,7 @@ def _require_native_row_numbers(path: Path, sheet: str) -> None:
         targets = load_sheet_targets(workbook)
         if sheet not in targets:
             raise ValueError(f"LandClim I lineage worksheet missing: {sheet}")
-        document = ElementTree.fromstring(workbook.read(targets[sheet]))
+        document = read_workbook_xml(workbook, targets[sheet])
     rows = document.findall("main:sheetData/main:row", SPREADSHEET_NS)
     if any(row.get("r") != str(index) for index, row in enumerate(rows, 1)):
         raise ValueError(f"LandClim I lineage row numbers differ: {sheet}")
