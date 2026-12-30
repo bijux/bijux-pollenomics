@@ -33,41 +33,24 @@ def _interaction_posture_for(
     *,
     contribution_role: str,
     dataset_review: AdnaSpeciesDatasetReview,
-    normalization_bundle: AdnaSpeciesNormalizationBundle,
-    mapped_locality_count: int,
-    has_human_direct: bool,
+    has_dated_animal: bool,
+    has_dated_human: bool,
     has_time_aware_context: bool,
 ) -> str:
-    blocking = set(dataset_review.blocking_reasons)
     if contribution_role == "too_weak":
         return "refused"
-    if contribution_role == "direct":
-        if "mixed_species_rule_unresolved" in blocking:
-            return "decreases_confidence"
-        if "restricted_or_delayed_archive_projects" in blocking:
-            return "decreases_confidence"
-        if mapped_locality_count and has_human_direct and has_time_aware_context:
-            return "increases_confidence"
-        return "suggestive_only"
-    if "mixed_species_rule_unresolved" in blocking:
+    if set(dataset_review.blocking_reasons) & {
+        "mixed_species_rule_unresolved",
+        "restricted_or_delayed_archive_projects",
+    }:
         return "decreases_confidence"
-    if "restricted_or_delayed_archive_projects" in blocking:
-        return "decreases_confidence"
-    if not has_human_direct:
-        return "suggestive_only"
-    if not has_time_aware_context:
-        return "suggestive_only"
-    if any(
-        summary.chronology_policy
-        in {
-            "manual_chronology_review_required",
-            "mixed_chronology_review_required",
-            "historical_interval_or_label_allowed",
-            "archaeological_period_label_allowed",
-        }
-        for summary in normalization_bundle.project_summaries
+    if (
+        contribution_role == "direct"
+        and has_dated_animal
+        and has_dated_human
+        and has_time_aware_context
     ):
-        return "suggestive_only"
+        return "increases_confidence"
     return "suggestive_only"
 
 
@@ -136,6 +119,9 @@ def _rationale_for(
     contribution_role: str,
     interaction_posture: str,
     has_human_direct: bool,
+    has_dated_animal: bool,
+    has_dated_human: bool,
+    has_time_aware_context: bool,
     normalization_bundle: AdnaSpeciesNormalizationBundle,
     species_localities: tuple[AdnaLocalitySummary, ...],
 ) -> tuple[str, ...]:
@@ -168,6 +154,18 @@ def _rationale_for(
         lines.append(
             "No mapped Homo sapiens direct evidence was available, so species interaction stays suggestive at best."
         )
+    if contribution_role == "direct":
+        if has_human_direct and not has_dated_human:
+            lines.append("Mapped human localities lack admitted sample dates.")
+        if species_localities and not has_dated_animal:
+            lines.append("Mapped animal localities lack admitted sample dates.")
+        if not has_time_aware_context:
+            lines.append("The context layer supplies no admitted date intervals.")
+        if interaction_posture == "increases_confidence":
+            lines.append(
+                "Dated records in all three evidence classes improve the basis for "
+                "comparison. This coverage assessment does not establish co-occurrence."
+            )
     if contribution_role != "direct" and any(
         summary.coordinate_policy != "site_level_coordinates_expected"
         for summary in normalization_bundle.project_summaries

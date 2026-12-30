@@ -18,13 +18,11 @@ def test_confidence_requires_mapped_animal_human_and_dated_context(
     has_human: bool, has_context: bool, mapped: int
 ) -> None:
     review = cast(Any, SimpleNamespace(blocking_reasons=()))
-    bundle = cast(Any, SimpleNamespace(project_summaries=()))
     result = _interaction_posture_for(
         contribution_role="direct",
         dataset_review=review,
-        normalization_bundle=bundle,
-        mapped_locality_count=mapped,
-        has_human_direct=has_human,
+        has_dated_animal=bool(mapped),
+        has_dated_human=has_human,
         has_time_aware_context=has_context,
     )
     assert result == (
@@ -41,6 +39,9 @@ def test_sample_only_support_does_not_claim_mapped_localities() -> None:
         contribution_role="direct",
         interaction_posture="suggestive_only",
         has_human_direct=False,
+        has_dated_animal=False,
+        has_dated_human=False,
+        has_time_aware_context=False,
         normalization_bundle=bundle,
         species_localities=(),
     )

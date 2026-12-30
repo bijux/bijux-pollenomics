@@ -121,7 +121,13 @@ def resource_browser(
 def browser_probe(
     resource_browser: dict[str, Any], tmp_path: Path
 ) -> Callable[..., dict[str, Any]]:
-    """Exercise the packaged document through the maintained Chrome transport."""
+    return build_browser_probe(resource_browser, tmp_path)
+
+
+def build_browser_probe(
+    published_resource: dict[str, Any], tmp_path: Path
+) -> Callable[..., dict[str, Any]]:
+    """Exercise the selected packaged document through the same Chrome transport."""
     from importlib.resources import files
     import json
     import os
@@ -132,7 +138,7 @@ def browser_probe(
     binary = os.environ.get("BIJUX_TEST_BROWSER")
     if not binary:
         pytest.skip("BIJUX_TEST_BROWSER must name an existing Chrome installation")
-    copy_map_assets(resource_browser["root"])
+    copy_map_assets(published_resource["root"])
     transport = files("bijux_pollenomics_dev.ci.atlas_browser").joinpath(
         "browser-transport.mjs"
     )
@@ -157,11 +163,11 @@ import {resolve} from 'node:path';
 """
             f"import {{launchChromium,debuggerEndpoint,connectCdp,evaluate}} from {json.dumps(Path(str(transport)).as_uri())};\n"
             "const root="
-            + json.dumps(str(resource_browser["root"]))
+            + json.dumps(str(published_resource["root"]))
             + ";const transportMode="
             + json.dumps(transport_mode)
             + ";const routes="
-            + json.dumps(resource_browser["routes"])
+            + json.dumps(published_resource["routes"])
             + ";\n"
             + """
 const calls=[],failures=[];let releaseTools;const toolsGate=new Promise(ok=>releaseTools=ok);let toolsAttempt=0,indexAttempt=0;

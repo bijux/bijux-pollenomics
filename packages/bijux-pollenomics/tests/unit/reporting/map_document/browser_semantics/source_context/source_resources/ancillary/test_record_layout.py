@@ -10,12 +10,12 @@ import pytest
 from .test_interactions import DRIVER
 
 
-@pytest.mark.parametrize("resource_browser", ["supporting"], indirect=True)
+@pytest.mark.parametrize("ancillary_resource_browser", ["supporting"], indirect=True)
 @pytest.mark.parametrize("width", [390, 1440])
 def test_supporting_metadata_actions_contain_their_complete_identity(
-    browser_probe: Callable[..., dict[str, Any]], width: int
+    ancillary_browser_probe: Callable[..., dict[str, Any]], width: int
 ) -> None:
-    observed = browser_probe(
+    observed = ancillary_browser_probe(
         "",
         width=width,
         height=1100 if width == 1440 else 844,

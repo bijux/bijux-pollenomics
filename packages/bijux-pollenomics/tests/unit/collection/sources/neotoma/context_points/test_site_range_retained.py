@@ -6,9 +6,11 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+from typing import cast
 
 import pytest
 
+from bijux_pollenomics.collection.exports.context_points import context_points_geojson
 from bijux_pollenomics.collection.sources.boundaries.store import (
     load_repository_country_boundaries,
 )
@@ -18,6 +20,12 @@ from bijux_pollenomics.collection.sources.neotoma.chronology.site_spans import (
     merge_age_ranges,
 )
 from bijux_pollenomics.collection.sources.neotoma.context_points import projection
+from bijux_pollenomics.reporting.context.points.external import (
+    build_external_point_layer,
+)
+from bijux_pollenomics.reporting.map_document.temporal_admission import (
+    feature_temporal_admission,
+)
 
 
 def test_retained_zero_conflicts_and_unrelated_point_fields(
@@ -65,6 +73,19 @@ def test_retained_zero_conflicts_and_unrelated_point_fields(
     assert all(
         record.time_start_bp is None and record.time_end_bp is None for record in actual
     )
+
+    map_layer = build_external_point_layer(context_points_geojson(actual))
+    features = cast(list[dict[str, object]], map_layer["features"])
+    assert len(features) == 193
+    assert map_layer["applies_time_filter"] is False
+    by_site = {feature["evidence_row_id"]: feature for feature in features}
+    assert len(by_site) == len(features)
+    for (site, units), child_range in selected.items():
+        feature = by_site[site]
+        popup_rows = cast(list[dict[str, str]], feature["popup_rows"])
+        labels = {row["label"]: row["value"] for row in popup_rows}
+        assert labels[f"Age coverage ({units})"] == child_range
+        assert feature_temporal_admission(feature) == ("contextual", None)
 
     def previous(
         stored: object, datasets: object

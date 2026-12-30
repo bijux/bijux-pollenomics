@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 from typing import Any, cast
@@ -104,6 +105,24 @@ def test_real_writer_codec_and_search_renderer_preserve_visible_substrings(
     tmp_path: Path,
 ) -> None:
     points = layers()
+    capture_root = next(
+        parent / "data/source-custody/adna/animal-current-exports"
+        for parent in Path(__file__).resolve().parents
+        if (parent / "data/source-custody/adna/animal-current-exports").is_dir()
+    )
+    digest = "b3f7332258ca796bbea68f66cb99e5ceaa22dd029b10ad8f4491c698e41eed67"
+    captured = (capture_root / "payloads" / digest).read_bytes()
+    assert sha256(captured).hexdigest() == digest
+    sample_id = "bos_taurus:sample:prjeb75467:samea115574419"
+    (hjorring,) = [
+        feature["properties"]
+        for feature in json.loads(captured)["features"]
+        if feature["properties"].get("genetic_id") == sample_id
+    ]
+    assert hjorring["locality"] == "Hjørring, Tofte Bæk"
+    points[0]["features"][0]["sample_record_ids"] = [sample_id, "sample:other"]
+    points[0]["features"][0]["sample_ids"] = [sample_id]
+    points[1]["features"][1]["sample_record_ids"] = [sample_id, None, ""]
     assets = write_static_atlas_assets(
         tmp_path,
         slug="nordic",
@@ -206,12 +225,12 @@ const STATIC_ATLAS_CHUNKS={indexes:data.index,edges:data.edges,provenance:{scope
 function visibleGovernedEdges(){return STATIC_ATLAS_CHUNKS.edges.records;}
 const staticAtlasSearchFeatureKeys=new WeakMap(),staticAtlasLoadedAssets=new Set(),ALL_LAYERS=data.points,activeLayerKeys=new Set();
 let visiblePointEntries=data.points.flatMap((layer,i)=>layer.features.map((feature,j)=>{staticAtlasSearchFeatureKeys.set(feature,`d:${i}:${j}`);return {layer,feature,neighborContext:j===1}}));
-let buttons=[],focused=-1;const searchInput={value:''},searchClearButton={},searchCount={dataset:{}},searchResults={hidden:true,innerHTML:'',querySelectorAll(){buttons=[];return Array.from({length:(this.innerHTML.match(/data-search-index=/g)||[]).length},()=>({addEventListener(event,fn){buttons.push(fn)}}))}};
+let buttons=[],focused=-1,matchedIdentifiers=[];const searchInput={value:''},searchClearButton={},searchCount={dataset:{}},searchResults={hidden:true,innerHTML:'',querySelectorAll(){buttons=[];return Array.from({length:(this.innerHTML.match(/data-search-index=/g)||[]).length},()=>({addEventListener(event,fn){buttons.push(fn)}}))}};
 function featureTimeLabel(feature){return feature.time_label||''}
 function featureTimeDescriptor(feature){return {label:'Chronology context',value:featureTimeLabel(feature)}}
 function escapeHtml(value){return String(value)}
 function featureCoordinatePair(feature){return feature}
-function focusPointAtVisibleIndex(index){focused=index};function setSearchOpen(){};
+function focusPointAtVisibleIndex(index, identifiers){focused=index;matchedIdentifiers=identifiers};function setSearchOpen(){};
 const map={_loaded:true,getBounds(){return {contains(){return true}}},flyTo(){},getZoom(){return 5}},window={setTimeout(){}},reducedMotionQuery={matches:false};
 const mapElement={busy:'false',getAttribute(){return this.busy}},emptyState={dataset:{reason:'not_empty'}};
 const document={getElementById(){return mapElement}};
@@ -259,6 +278,21 @@ searchInput.value='a';buildSearchResults();
 assert.ok(visiblePointEntries.filter(({layer,feature})=>`${feature.title||''} ${feature.subtitle||''} ${feature.country||''} ${layer.label||''} ${featureTimeLabel(feature)}`.toLowerCase().includes('a')).length>12);
 assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 of 30 matching results displayed \(maximum 12\)/);
 STATIC_ATLAS_INLINE=true;buildSearchResults();assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 of 30 matching results displayed \(maximum 12\)/);STATIC_ATLAS_INLINE=false;atlasVisibleSearch=null;
+const retainedId='bos_taurus:sample:prjeb75467:samea115574419';
+for(const inline of [false,true]){
+  STATIC_ATLAS_INLINE=inline;
+  for(const identifier of ['SAMEA115574419',retainedId]){
+    searchInput.value=identifier;buildSearchResults();
+    assert.deepEqual(publishedSearchResults(identifier.toLowerCase()),[visiblePointEntries[0],visiblePointEntries[16]]);
+    assert.match(searchCount.textContent,/2 of 2 matching results displayed/);
+    assert.match(searchResults.innerHTML,/Sample identifier: bos_taurus:sample:prjeb75467:samea115574419/);
+    buttons[1]();assert.equal(focused,16);
+    assert.deepEqual(matchedIdentifiers,[{label:'Sample identifier',value:retainedId}]);
+  }
+  searchInput.value='SAMEA115574418';buildSearchResults();assert.equal(buttons.length,0);
+}
+STATIC_ATLAS_INLINE=false;
+
 const completeVisible=visiblePointEntries;visiblePointEntries=[];assert.deepEqual(publishedSearchCounts(),{focalCount:0,neighborCount:0});assert.deepEqual(publishedSearchResults('early'),[]);visiblePointEntries=completeVisible;
 let cases=0;
 for(const subset of [visiblePointEntries,visiblePointEntries.filter((_,i)=>i%2===1),[...visiblePointEntries].reverse(),[visiblePointEntries[29],visiblePointEntries[10]]]){

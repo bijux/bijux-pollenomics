@@ -24,12 +24,14 @@ await wait("document.getElementById('map').getAttribute('aria-busy')!=='true'");
 """
 
 
-@pytest.mark.parametrize("resource_browser", ["source_only_scoped"], indirect=True)
+@pytest.mark.parametrize(
+    "ancillary_resource_browser", ["source_only_scoped"], indirect=True
+)
 @pytest.mark.parametrize("width", [390, 1440])
 def test_native_escape_restores_source_opener_without_closing_underlying_controls(
-    browser_probe: Callable[..., dict[str, Any]], width: int
+    ancillary_browser_probe: Callable[..., dict[str, Any]], width: int
 ) -> None:
-    observed = browser_probe(
+    observed = ancillary_browser_probe(
         "",
         width=width,
         driver=DRIVER
@@ -71,12 +73,14 @@ return {first,second,geometry};
     assert not any(path.endswith(".body") for path in observed["calls"])
 
 
-@pytest.mark.parametrize("resource_browser", ["source_only_scoped"], indirect=True)
+@pytest.mark.parametrize(
+    "ancillary_resource_browser", ["source_only_scoped"], indirect=True
+)
 @pytest.mark.parametrize("width", [390, 1440])
 def test_source_only_empty_state_offers_real_metadata_opener_and_preserves_zero_science(
-    browser_probe: Callable[..., dict[str, Any]], width: int
+    ancillary_browser_probe: Callable[..., dict[str, Any]], width: int
 ) -> None:
-    observed = browser_probe(
+    observed = ancillary_browser_probe(
         "",
         width=width,
         driver=DRIVER
@@ -108,12 +112,14 @@ return {initial,geometry,focus:await evaluate(cdp,"document.activeElement.id"),s
     assert not any(path.endswith(".body") for path in observed["calls"])
 
 
-@pytest.mark.parametrize("resource_browser", ["source_only_scoped"], indirect=True)
+@pytest.mark.parametrize(
+    "ancillary_resource_browser", ["source_only_scoped"], indirect=True
+)
 @pytest.mark.parametrize("width", [390, 1440])
 def test_native_source_search_question_mark_does_not_open_background_help(
-    browser_probe: Callable[..., dict[str, Any]], width: int
+    ancillary_browser_probe: Callable[..., dict[str, Any]], width: int
 ) -> None:
-    observed = browser_probe(
+    observed = ancillary_browser_probe(
         "",
         width=width,
         driver=DRIVER
@@ -134,12 +140,12 @@ return await evaluate(cdp,"({query:document.querySelector('[aria-label=\"Search 
     assert observed["failures"] == []
 
 
-@pytest.mark.parametrize("resource_browser", ["scoped"], indirect=True)
+@pytest.mark.parametrize("ancillary_resource_browser", ["scoped"], indirect=True)
 @pytest.mark.parametrize("width", [390, 1440])
 def test_hidden_scientific_countries_keep_the_country_selection_entry(
-    browser_probe: Callable[..., dict[str, Any]], width: int
+    ancillary_browser_probe: Callable[..., dict[str, Any]], width: int
 ) -> None:
-    observed = browser_probe(
+    observed = ancillary_browser_probe(
         "",
         width=width,
         driver=DRIVER
@@ -158,12 +164,14 @@ return await evaluate(cdp,"({metadataHidden:document.getElementById('source-meta
     assert observed["failures"] == []
 
 
-@pytest.mark.parametrize("resource_browser", ["source_only_scoped"], indirect=True)
+@pytest.mark.parametrize(
+    "ancillary_resource_browser", ["source_only_scoped"], indirect=True
+)
 @pytest.mark.parametrize("width", [390, 1440])
 def test_source_context_does_not_cover_opt_in_metadata_geography(
-    browser_probe: Callable[..., dict[str, Any]], width: int
+    ancillary_browser_probe: Callable[..., dict[str, Any]], width: int
 ) -> None:
-    observed = browser_probe(
+    observed = ancillary_browser_probe(
         "",
         width=width,
         driver=DRIVER

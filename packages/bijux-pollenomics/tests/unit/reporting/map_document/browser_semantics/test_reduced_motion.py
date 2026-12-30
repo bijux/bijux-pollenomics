@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from importlib.resources import files
 import json
 
 import pytest
@@ -175,21 +176,23 @@ def test_search_result_focus_preserves_identity_with_motion_preference(
 const calls=[],focused=[],timers=[];let click,popup=0,searchOpen=true;
 const match={layer:{label:'Source'},feature:{title:'Exact source',country:'Sweden'},
  marker:{openPopup(){popup++}}};
-const visiblePointEntries=[{feature:{title:'Other'}},match];
+const visiblePointEntries=[{layer:{label:'Other'},feature:{title:'Other'}},match];
 const searchInput={value:'Exact source'},searchClearButton={},searchCount={};
 const searchResults={querySelectorAll:()=>[{addEventListener(type,fn){click=fn}}]};
 const document={getElementById:()=>({getAttribute:()=> 'false'})};
 const emptyState={dataset:{reason:'not_empty'}};
-const viewportSearchEntries=()=>visiblePointEntries,preparePublishedSearch=()=>{};
-const publishedSearchCounts=()=>({focalCount:2,neighborCount:0});
-const publishedSearchResults=()=>[match];
-const featureTimeDescriptor=()=>null,escapeHtml=String;
+const STATIC_ATLAS_INLINE=true;
+const viewportSearchEntries=()=>visiblePointEntries;
+const featureTimeLabel=()=>'',featureTimeDescriptor=()=>null,escapeHtml=String;
 const featureCoordinatePair=()=>({latitude:59.25,longitude:18.75});
 const focusPointAtVisibleIndex=index=>focused.push(index);
 const setSearchOpen=value=>{searchOpen=value};
 const window={setTimeout(fn,delay){timers.push(delay);fn()}};
 const map={getZoom:()=>11,flyTo:(...args)=>calls.push(args)};
 """
+        + files("bijux_pollenomics.reporting.map_document")
+        .joinpath("assets/search-index.js")
+        .read_text(encoding="utf-8")
         + handler
         + "buildSearchResults();click();console.log(JSON.stringify({calls,focused,timers,popup,searchOpen}));"
     )
