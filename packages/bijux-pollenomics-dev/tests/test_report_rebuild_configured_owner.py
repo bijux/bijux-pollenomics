@@ -10,6 +10,7 @@ from pathlib import Path
 import shlex
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import pytest
@@ -131,6 +132,88 @@ def _copy_output(repository: Path, relative: str) -> None:
     )
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes((repository / relative).read_bytes())
+
+
+def test_public_source_files_owner_publishes_all_bound_bytes() -> None:
+    repository = Path(__file__).resolve().parents[3]
+    selected = owner_runner.resolve_configured_owner(
+        repository, "scientific-readers/public-source-files"
+    )
+    assert selected.command[-1] == "{output_root}/source-products"
+    assert len(selected.source_paths) == len(selected.expected_outputs) == 15
+    artifact_root = repository / "artifacts"
+    artifact_root.mkdir(exist_ok=True)
+    with TemporaryDirectory(
+        dir=artifact_root, prefix="scientific-source-owner-"
+    ) as owned:
+        output_root = Path(owned) / "producer-output"
+        output_root.mkdir()
+        command = tuple(
+            argument.replace("{output_root}", str(output_root))
+            for argument in selected.command
+        )
+        first = subprocess.run(
+            command,
+            cwd=repository,
+            text=True,
+            capture_output=True,
+            timeout=40,
+            check=False,
+        )
+        assert first.returncode == 0, first.stderr
+        actual = {
+            str(path.relative_to(output_root)): hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+            for path in output_root.rglob("*")
+            if path.is_file()
+        }
+        assert actual == {
+            source: selected.expected_outputs[f"docs/report/{destination}"]
+            for source, destination in selected.source_paths.items()
+        }
+
+        second = subprocess.run(
+            command,
+            cwd=repository,
+            text=True,
+            capture_output=True,
+            timeout=40,
+            check=False,
+        )
+        assert second.returncode != 0
+        assert "output must be absent" in second.stderr
+        assert actual == {
+            str(path.relative_to(output_root)): hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+            for path in output_root.rglob("*")
+            if path.is_file()
+        }
+
+
+def test_private_literal_pair_owner_declares_the_same_fresh_directory_contract() -> (
+    None
+):
+    repository = Path(__file__).resolve().parents[3]
+    owners = json.loads(
+        (repository / "configs/ci/report-owner-execution.json").read_bytes()
+    )["owners"]
+    owner = next(
+        item
+        for item in owners
+        if item["owner_id"]
+        == "countries/sweden/observed-pollen-trajectory/pair-counting"
+    )
+    assert owner["output_subdirectory"] == "source-products"
+    assert set(owner["source_paths"]) == {
+        "source-products/pair-counting.json",
+        "source-products/pair-counting-source.json",
+    }
+    assert (
+        owner["external_source_descriptor"]
+        == "configs/ci/report-sources/swedish-literal-pair-counting.json"
+    )
 
 
 def test_analysis_value_components_use_absent_child_output() -> None:
