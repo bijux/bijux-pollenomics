@@ -189,7 +189,7 @@ def run_development_trial(plan: dict[str, object]) -> int:
         """Read signal state that may change during process operations."""
         return interrupted_signal
 
-    previous_handlers: dict[int, Any] = {}
+    previous_handlers: dict[signal.Signals, Any] = {}
     failure_stage = "trial_output_setup_failed"
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
