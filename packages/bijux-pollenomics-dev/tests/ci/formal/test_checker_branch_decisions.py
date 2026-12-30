@@ -2,8 +2,8 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -69,3 +69,50 @@ def test_finite_direction_branch_decisions() -> None:
         request = {"first_axis": axis, "second_axis": axis, "focal": "a", "rows": rows}
         assert _run(checker, request) == expected
     assert _run(checker, request | {"focal": "missing"}) == (1, b"rejected\n")
+
+
+def test_playback_partition_matches_source_producer() -> None:
+    from bijux_pollenomics.reporting.map_playback.source_chronology import (
+        _partition_oldest_to_present,
+    )
+
+    selected = os.environ.get("BIJUX_LRA_PLAYBACK_PARTITION_CHECKER")
+    if selected is None:
+        pytest.skip("governed playback-partition checker was not selected")
+    checker = Path(selected)
+
+    def request(younger: float, older: float) -> dict[str, object]:
+        frames = _partition_oldest_to_present(younger, older, width_bp=100)
+        bounds = [
+            younger,
+            older,
+            *(v for frame in frames for v in (frame.younger_bp, frame.older_bp)),
+        ]
+        ratios = [
+            (value, 1) if isinstance(value, int) else value.as_integer_ratio()
+            for value in bounds
+        ]
+        scale = max(denominator for _, denominator in ratios)
+        numbers = [
+            numerator * (scale // denominator) for numerator, denominator in ratios
+        ]
+        return {
+            "scale": scale,
+            "younger": numbers[0],
+            "older": numbers[1],
+            "frames": [
+                {"younger": numbers[index], "older": numbers[index + 1]}
+                for index in range(2, len(numbers), 2)
+            ],
+        }
+
+    for lower, upper in ((0.2, 100.2), (0.2, 300.2), (0.2, 0.2)):
+        assert _run(checker, request(lower, upper)) == (0, b"accepted\n")
+    full = request(0.2, 300.2)
+    frames = full["frames"]
+    assert isinstance(frames, list)
+    for altered in (frames[1:], frames[:-1], frames[:1] + frames[2:]):
+        assert _run(checker, full | {"frames": altered}) == (1, b"rejected\n")
+    assert _run(checker, full | {"scale": 0}) == (1, b"rejected\n")
+    assert _run(checker, full | {"frames": []}) == (1, b"rejected\n")
+    assert _run(checker, {"frames": "not a list"}) == (1, b"rejected\n")

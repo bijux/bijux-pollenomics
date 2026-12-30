@@ -2400,3 +2400,11 @@ counts over one shared represented age vector per scenario. Source eligibility,
 geometry and the completeness of the caller's finite scenario roster remain
 host premises; the source-bound synthetic scope is documented in
 [`synthetic-joint-age-scenarios.md`](../docs/development/synthetic-joint-age-scenarios.md).
+
+The playback-partition checker accepts a nonempty oldest-to-present chain of
+closed intervals on a positive common integer scale. Its audited theorem shows
+that every integer point between the declared endpoints belongs to a frame.
+The governed consumer converts actual binary64 frame bounds to exact integer
+ratios on a common scale, and checks complete, truncated, gapped and point
+controls. The certificate does not authenticate source observations, prove
+floating-point arithmetic, or establish the precision of the source dates.
