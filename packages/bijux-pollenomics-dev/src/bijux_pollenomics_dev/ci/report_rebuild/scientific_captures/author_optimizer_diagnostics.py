@@ -272,7 +272,7 @@ def _optimizer_source_input_correspondence(
     logical: str,
     resolver: SourceCapsule,
 ) -> JsonObject | None:
-    """Authenticate ten named presentation or collector inputs without current equivalence."""
+    """Authenticate named presentation or collector inputs without current equivalence."""
     name = _member_name(row.get("path"))
     authority = {**_OPTIMIZER_ATLAS_SOURCES, **_OPTIMIZER_SEAD_SOURCES}
     if name not in authority:
