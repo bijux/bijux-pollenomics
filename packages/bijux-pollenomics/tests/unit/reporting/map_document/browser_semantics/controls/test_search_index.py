@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 import json
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
-
 from bijux_pollenomics.reporting.map_document.static_assets import (
     write_static_atlas_assets,
 )
@@ -257,8 +256,8 @@ const restoredPublished=atlasPublishedSearch(STATIC_ATLAS_CHUNKS.indexes,STATIC_
 for(const [key,posting] of restoredPublished.postings){assert.equal(posting instanceof Set,false);assert.equal(Object.isFrozen(posting),true);assert.deepEqual([...posting],data.index.text_search_index[key]);}
 searchInput.value='a';buildSearchResults();
 assert.ok(visiblePointEntries.filter(({layer,feature})=>`${feature.title||''} ${feature.subtitle||''} ${feature.country||''} ${layer.label||''} ${featureTimeLabel(feature)}`.toLowerCase().includes('a')).length>12);
-assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 displayed results \(maximum 12\)/);
-STATIC_ATLAS_INLINE=true;buildSearchResults();assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 displayed results \(maximum 12\)/);STATIC_ATLAS_INLINE=false;atlasVisibleSearch=null;
+assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 of 30 matching results displayed \(maximum 12\)/);
+STATIC_ATLAS_INLINE=true;buildSearchResults();assert.equal(buttons.length,12);assert.match(searchCount.textContent,/12 of 30 matching results displayed \(maximum 12\)/);STATIC_ATLAS_INLINE=false;atlasVisibleSearch=null;
 const completeVisible=visiblePointEntries;visiblePointEntries=[];assert.deepEqual(publishedSearchCounts(),{focalCount:0,neighborCount:0});assert.deepEqual(publishedSearchResults('early'),[]);visiblePointEntries=completeVisible;
 let cases=0;
 for(const subset of [visiblePointEntries,visiblePointEntries.filter((_,i)=>i%2===1),[...visiblePointEntries].reverse(),[visiblePointEntries[29],visiblePointEntries[10]]]){
