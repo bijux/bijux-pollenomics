@@ -22,12 +22,14 @@ def _parse_chronology(payload: object) -> AdnaChronology:
         time_end_bp=_optional_int(payload.get("time_end_bp")),
         time_mean_bp=_optional_int(payload.get("time_mean_bp")),
         date_stddev_bp=_optional_str(payload.get("date_stddev_bp")) or "",
+        source_mean_bp_text=_optional_str(payload.get("source_mean_bp_text")) or "",
         source_date_method=_optional_str(payload.get("source_date_method")) or "",
         dating_basis=_optional_str(payload.get("dating_basis")) or "unknown",
         evidence_class=_optional_str(payload.get("evidence_class")) or "unresolved",
         precision_posture=(
             _optional_str(payload.get("precision_posture")) or "unresolved"
         ),
+        refusal_reason_code=_optional_str(payload.get("refusal_reason_code")) or "",
     )
 
 
@@ -50,10 +52,12 @@ def _atlas_public_chronology(chronology: AdnaChronology) -> AdnaChronology:
             time_end_bp=time_end_bp,
             time_mean_bp=time_mean_bp,
             date_stddev_bp=chronology.date_stddev_bp,
+            source_mean_bp_text=chronology.source_mean_bp_text,
             source_date_method=chronology.source_date_method,
             dating_basis=chronology.dating_basis,
             evidence_class=chronology.evidence_class,
             precision_posture=chronology.precision_posture,
+            refusal_reason_code=chronology.refusal_reason_code,
         )
     return AdnaChronology(
         original_text=chronology.original_text,
@@ -61,10 +65,12 @@ def _atlas_public_chronology(chronology: AdnaChronology) -> AdnaChronology:
         time_end_bp=None,
         time_mean_bp=None,
         date_stddev_bp=chronology.date_stddev_bp,
+        source_mean_bp_text=chronology.source_mean_bp_text,
         source_date_method=chronology.source_date_method,
         dating_basis=chronology.dating_basis,
         evidence_class=chronology.evidence_class,
         precision_posture=chronology.precision_posture,
+        refusal_reason_code=chronology.refusal_reason_code,
     )
 
 
@@ -149,7 +155,9 @@ def _optional_str(value: object) -> str | None:
 def _optional_int(value: object) -> int | None:
     if value in (None, ""):
         return None
-    return int(cast(str, value))
+    if type(value) is not int:
+        raise TypeError("Chronology bounds must be integer BP or null")
+    return value
 
 
 def _optional_float(value: object) -> float | None:
