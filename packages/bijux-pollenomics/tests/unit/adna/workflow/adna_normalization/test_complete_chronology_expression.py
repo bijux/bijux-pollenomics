@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from bijux_pollenomics.adna.domain.chronology_epoch import source_bound_chronology_epoch
 from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
     _resolve_chronology_source,
@@ -10,7 +11,6 @@ from bijux_pollenomics.adna.projects.evidence.chronology.resolution import (
 from bijux_pollenomics.adna.workflow.normalization.chronology import (
     normalize_chronology_text,
 )
-
 from tests.unit.adna.projects.evidence.chronology.test_elapsed_age_evidence import (
     _master,
 )
