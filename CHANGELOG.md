@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2496](https://github.com/bijux/bijux-pollenomics/pull/2496) — Verify collection publication ownership
+
+- Check destination-bound collection candidates, retained predecessors, failed callbacks and Neotoma source refusal.
+- Distinguish unrequested animal evidence from governance scaffolds; the broader animal publication integration remains open.
+
 ### [#2495](https://github.com/bijux/bijux-pollenomics/pull/2495) — Preserve report replay and chronology ownership
 
 - [#1578](https://github.com/bijux/bijux-pollenomics/issues/1578) Reproduce the retained Galician sample review with a v1 serializer that preserves its original byte identity. A supplied date method requires a different schema.
