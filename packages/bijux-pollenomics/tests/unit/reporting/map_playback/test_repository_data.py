@@ -7,7 +7,6 @@ import math
 from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics.reporting.context.points import build_external_point_layer
 from bijux_pollenomics.reporting.context.polygons import build_external_polygon_layer
 from bijux_pollenomics.reporting.map_document.evidence_projection.neotoma import (
@@ -21,6 +20,7 @@ from bijux_pollenomics.reporting.map_playback import (
 from bijux_pollenomics.reporting.modeled_context.manifest import (
     build_modeled_context_manifest,
 )
+
 from tests.unit.reporting.map_playback.support import NORDIC_COUNTRIES
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[6]
@@ -96,6 +96,10 @@ def test_committed_neotoma_projection_builds_complete_real_story_inventory() -> 
     }
     assert len(exact_taxa) == 972
     assert len({taxon.feature_key for taxon in exact_taxa}) == 972
+    for taxon in exact_taxa:
+        story = build_exact_taxon_storyboard(taxon, countries=NORDIC_COUNTRIES)
+        assert story.frames[0].older_bp == taxon.older_bp
+        assert story.frames[-1].younger_bp == taxon.younger_bp
 
     fractional = next(
         taxon
