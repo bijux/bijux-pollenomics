@@ -11,7 +11,12 @@ from xml.etree import ElementTree
 
 import pytest
 
+from bijux_pollenomics_dev.ci.formal import consumer_shards
 from bijux_pollenomics_dev.ci.formal.consumer_shards import (
+    CURRENT_PLACEMENT,
+    PLAN_MULTI_CHECKER,
+    PLAN_SINGLE_CHECKER,
+    RETAINED_PLACEMENT,
     ConsumerPlan,
     ConsumerResult,
     _junit_cases,
@@ -136,6 +141,79 @@ def test_plan_preserves_order_and_exact_partition() -> None:
     validate_results(p, results(p), head=HEAD, receipt_sha256=RECEIPT)
 
 
+def test_placement_epochs_preserve_receipts_and_refuse_relabeling() -> None:
+    retained = plan(placement=RETAINED_PLACEMENT)
+    current = plan(placement=CURRENT_PLACEMENT)
+    for item in (retained, current):
+        assert parse_plan(encode_plan(item)) == item
+        validate_results(item, results(item), head=HEAD, receipt_sha256=RECEIPT)
+    assert retained.digest != current.digest
+    changed = json.loads(encode_plan(current))
+    changed["schema_version"] = "formal-consumer-shard-plan.v1"
+    changed.pop("placement")
+    with pytest.raises(ValueError):
+        parse_plan(json.dumps(changed).encode())
+    changed = json.loads(encode_plan(retained))
+    changed["schema_version"] = "formal-consumer-shard-plan.v2"
+    changed["placement"] = CURRENT_PLACEMENT
+    with pytest.raises(ValueError):
+        parse_plan(json.dumps(changed).encode())
+    changed["placement"] = "0" * 64
+    with pytest.raises(ValueError):
+        parse_plan(json.dumps(changed).encode())
+
+
+def test_one_consumer_requires_both_checker_owners() -> None:
+    owners = ((NODES[0], "/verified/normalizer"), (NODES[0], "/verified/weighted"))
+    p = plan(checkers=owners)
+    assert parse_plan(encode_plan(p)) == p
+    valid = results(p)
+    validate_results(p, valid, head=HEAD, receipt_sha256=RECEIPT)
+    index = next(i for i, result in enumerate(valid) if result.observed)
+    for observed in (
+        owners[:1],
+        (owners[0], owners[0]),
+        (owners[0], (NODES[0], "/foreign")),
+    ):
+        changed = list(valid)
+        changed[index] = replace(changed[index], observed=observed)
+        with pytest.raises(ValueError, match="observations"):
+            validate_results(p, tuple(changed), head=HEAD, receipt_sha256=RECEIPT)
+    with pytest.raises(ValueError, match="ownership"):
+        plan(checkers=(owners[0], owners[0]))
+    with pytest.raises(ValueError, match="ownership"):
+        plan(checkers=owners, placement=RETAINED_PLACEMENT)
+    with pytest.raises(ValueError, match="ownership"):
+        plan(checkers=owners, schema=PLAN_SINGLE_CHECKER)
+
+
+def test_single_checker_plan_epoch_keeps_its_observation_contract() -> None:
+    old = plan(schema=PLAN_SINGLE_CHECKER)
+    current = plan(schema=PLAN_MULTI_CHECKER)
+    assert old.digest != current.digest
+    assert parse_plan(encode_plan(old)) == old
+    validate_results(old, results(old), head=HEAD, receipt_sha256=RECEIPT)
+    changed = json.loads(encode_plan(old))
+    changed["schema_version"] = PLAN_MULTI_CHECKER
+    with pytest.raises(ValueError, match="digest or assignment"):
+        parse_plan(json.dumps(changed).encode())
+
+
+def test_registered_historical_placement_is_bound_to_its_weights(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    old_weights = {NODES[1]: 12}
+    old_digest = consumer_shards._placement_digest(old_weights)
+    monkeypatch.setattr(
+        consumer_shards, "HISTORICAL_PLACEMENTS", {old_digest: old_weights}
+    )
+    prior = plan(placement=old_digest)
+    assert parse_plan(encode_plan(prior)) == prior
+    old_weights[NODES[1]] = 13
+    with pytest.raises(ValueError, match="placement identity"):
+        parse_plan(encode_plan(prior))
+
+
 @pytest.mark.parametrize("count", (3, 4, 5, 6, 7, 8, 9, 10, 11, 12))
 def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) -> None:
     nodes = (
@@ -179,7 +257,7 @@ def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) ->
         {"nodes": ("missing.py::",)},
         {"required": ("missing.py::test",)},
         {"required": (NODES[0], NODES[0])},
-        {"checkers": ((NODES[0], "/bin/a"), (NODES[0], "/bin/b"))},
+        {"checkers": ((NODES[0], "/bin/a"), (NODES[0], "/bin/a"))},
         {"checkers": ((NODES[0], "relative"),)},
         {"required": (NODES[1],)},
         {"checkers": (("missing.py::test", "/bin/a"),)},

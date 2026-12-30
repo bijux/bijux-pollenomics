@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from .consumer_aggregation import validate_distributed_results
-from .consumer_shards import _junit_cases
+from .consumer_shards import CURRENT_PLACEMENT, PLAN_MULTI_CHECKER, _junit_cases
 
 Shard = tuple[bytes, bytes, bytes]
 
@@ -20,6 +20,8 @@ def compare(
     reference_plan: bytes,
     full: tuple[Shard, ...],
     packed: tuple[Shard, ...],
+    expected_placement: str | None = None,
+    expected_schema: str | None = None,
 ) -> dict[str, int]:
     """Require audited coverage and identical per-node skip dispositions."""
     for shards in (full, packed):
@@ -29,6 +31,8 @@ def compare(
             audit_receipt=audit_receipt,
             reference_plan=reference_plan,
             shards=shards,
+            expected_placement=expected_placement,
+            expected_schema=expected_schema,
         )
     full_cases = {
         node: skipped for _, junit, _ in full for node, skipped in _junit_cases(junit)
@@ -68,6 +72,8 @@ def main() -> None:
         reference_plan=args.reference.read_bytes(),
         full=_shards(args.full),
         packed=_shards(args.packed),
+        expected_placement=CURRENT_PLACEMENT,
+        expected_schema=PLAN_MULTI_CHECKER,
     )
     print(json.dumps(result, sort_keys=True))
 

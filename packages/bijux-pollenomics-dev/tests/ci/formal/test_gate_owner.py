@@ -1,5 +1,6 @@
 """The formal gate must execute, not merely enumerate, each named audit."""
 
+import ast
 from dataclasses import replace
 from pathlib import Path
 import re
@@ -36,6 +37,37 @@ else:
 observer.start("example.py::test_real")
 subprocess.run([sys.executable, "-c", "pass"], check=True)
 observer.finish("example.py::test_real")
+"""
+    subprocess.run([sys.executable, "-c", script], check=True)
+
+
+def test_checker_launch_observer_requires_both_direct_launches() -> None:
+    script = """
+import subprocess, sys
+from bijux_pollenomics_dev.ci.formal.checker_observation import CheckerLaunchObserver
+node = 'example.py::test_both'
+observer = CheckerLaunchObserver({node: (sys.executable, '/usr/bin/true')})
+sys.addaudithook(observer.audit)
+observer.start(node)
+subprocess.run([sys.executable, '-c', 'pass'], check=True)
+try:
+    observer.finish(node)
+except ValueError:
+    pass
+else:
+    raise AssertionError('missing second checker was accepted')
+observer.start(node)
+subprocess.run(['/usr/bin/true'], check=True)
+try:
+    observer.finish(node)
+except ValueError:
+    pass
+else:
+    raise AssertionError('missing first checker was accepted')
+observer.start(node)
+subprocess.run([sys.executable, '-c', 'pass'], check=True)
+subprocess.run(['/usr/bin/true'], check=True)
+observer.finish(node)
 """
     subprocess.run([sys.executable, "-c", script], check=True)
 
@@ -422,6 +454,116 @@ def test_gate_refuses_a_missing_build_proof(tmp_path: Path) -> None:
     (tmp_path / "Pollenomics/Methods/LOVE/Covariance.lean").unlink()
     with pytest.raises(ValueError, match="source"):
         gate.validate_build_sources(ROOT / "formal", tmp_path)
+
+
+def test_selected_consumers_bind_their_triggered_source_dependencies() -> None:
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    imports = (
+        (
+            "packages/bijux-pollenomics/tests/unit/collection/sources/neotoma/country/test_site_geometry.py",
+            "test_malformed_geometries_do_not_supply_source_points",
+            "bijux_pollenomics.reporting.map_document.evidence_projection.neotoma_site_binding",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py",
+            "test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+            "bijux_pollenomics.reporting.lra_products.contracts",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/analysis/lra/inputs/test_point_age_request.py",
+            "test_native_point_reader_preserves_numeric_tokens_and_refuses_duplicate_keys",
+            "bijux_pollenomics.reporting.lra_products.workflow",
+        ),
+        (
+            "packages/bijux-pollenomics/tests/unit/reporting/adna/public_outputs/test_chronology_assignment_confidence.py",
+            "test_comparison_confidence_is_independent_of_locality_order",
+            "bijux_pollenomics.reporting.models",
+        ),
+    )
+    for source, name, module in imports:
+        assert source in gate.CONSUMER_ARGS or f"{source}::{name}" in gate.CONSUMER_ARGS
+        tree = ast.parse((ROOT / source).read_text(encoding="utf-8"))
+        selected_nodes = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == name
+        ]
+        assert len(selected_nodes) == 1
+        selected = selected_nodes[0]
+        statements = [node for node in tree.body if isinstance(node, ast.ImportFrom)]
+        statements.extend(
+            node for node in ast.walk(selected) if isinstance(node, ast.ImportFrom)
+        )
+        assert any(node.module == module for node in statements)
+        assert (
+            "packages/bijux-pollenomics/src/" + module.replace(".", "/") + ".py"
+            in paths
+        )
+
+    source = "packages/bijux-pollenomics-dev/tests/essd_reproduction/common_cover/test_count_bias.py"
+    name = "test_retained_bus_input_and_independent_weight_recurrence"
+    resource = (
+        "reports/science/pollen-reconstruction/common-cover/conditional-adequacy.csv"
+    )
+    assert source in gate.CONSUMER_ARGS or f"{source}::{name}" in gate.CONSUMER_ARGS
+    tree = ast.parse((ROOT / source).read_text(encoding="utf-8"))
+    selected_nodes = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == name
+    ]
+    assert len(selected_nodes) == 1
+    selected = selected_nodes[0]
+    assert any(
+        isinstance(node, ast.Constant) and node.value == resource
+        for node in ast.walk(selected)
+    )
+    assert resource in paths
+
+
+def test_taxon_contraction_is_a_required_directional_consumer() -> None:
+    path = "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py"
+    node = (
+        "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_taxon_contraction",
+        "test_source_group_cancellation_with_compiled_checker",
+    )
+    assert f"{path}::{node[1]}" in gate.CONSUMER_ARGS
+    assert node in gate.REQUIRED_CONSUMER_TESTS
+    checker = next(
+        item
+        for item in gate.CHECKERS
+        if item.binary == "directional-cancellation-checker"
+    )
+    assert node in checker.tests
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    assert path in workflow["on"]["pull_request"]["paths"]
+
+
+def test_shard_qualification_executes_formal_self_tests() -> None:
+    workflow = yaml.load(
+        (
+            ROOT / ".github/workflows/formal-consumer-shard-qualification.yml"
+        ).read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    steps = workflow["jobs"]["consumer-shard-qualification"]["steps"]
+    commands = "\n".join(step.get("run", "") for step in steps)
+    root = "packages/bijux-pollenomics-dev/tests/ci/formal/"
+    for name in (
+        "test_consumer_skips.py",
+        "test_build_rechecks.py",
+        "test_dependency_graph.py",
+    ):
+        assert root + name in commands
+        assert root + name in paths or root + "test_consumer_*.py" in paths
 
 
 def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
@@ -1029,6 +1171,42 @@ def test_neotoma_download_window_is_required_and_routed(tmp_path: Path) -> None:
     gate.validate_checker_results(report, required)
 
 
+def test_published_proxy_export_is_a_required_source_consumer() -> None:
+    path = "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py"
+    name = "test_published_proxy_export_replays_pinned_source"
+    owner = (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
+        name,
+    )
+    assert f"{path}::{name}" in gate.CONSUMER_ARGS
+    assert owner in gate.REQUIRED_CONSUMER_TESTS
+    assert all(owner not in checker.tests for checker in gate.CHECKERS)
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    functions = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
+    assert any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_assert_published_proxy_export"
+        for node in ast.walk(functions[name])
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module
+        == "bijux_pollenomics_dev.source_completion.swedish_vegetation_proxy_export"
+        for node in ast.walk(functions["_assert_published_proxy_export"])
+    )
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_assert_published_proxy_export"
+        for node in ast.walk(
+            functions["test_checked_retained_proxy_join_and_quality_counts"]
+        )
+    )
+
+
 def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
     paths = _workflow_paths()
     for changed in (
@@ -1038,6 +1216,9 @@ def test_workflow_routes_swedish_vegetation_certificate_sources() -> None:
         "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py",
         "packages/bijux-pollenomics/tests/support/repository.py",
         "docs/public/nordic-atlas/southern-sweden-land-use/index.md",
+        "docs/public/nordic-atlas/southern-sweden-land-use/vegetation-proxy-values.csv",
+        "docs/public/nordic-atlas/southern-sweden-land-use/vegetation-proxy-values.metadata.json",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/swedish_vegetation_proxy_export.py",
         "docs/report/countries/sweden/sweden_land_use_synthesis_v66.json",
         "data/landclim/normalized/nordic_reveals_temporal_grid_cells.geojson",
     ):

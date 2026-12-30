@@ -65,7 +65,7 @@ def make_run(
         (folder / "observation.json").write_text(
             json.dumps(
                 {
-                    "schema_version": "formal-consumer-observation.v1",
+                    "schema_version": "formal-consumer-observation.v2",
                     "plan_digest": plan.digest,
                     "head": HEAD,
                     "receipt_sha256": DIGEST,
@@ -218,7 +218,7 @@ def test_declared_optional_skip_is_not_timed(tmp_path: Path) -> None:
         (folder / "observation.json").write_text(
             json.dumps(
                 {
-                    "schema_version": "formal-consumer-observation.v1",
+                    "schema_version": "formal-consumer-observation.v2",
                     "plan_digest": plan.digest,
                     "head": HEAD,
                     "receipt_sha256": DIGEST,

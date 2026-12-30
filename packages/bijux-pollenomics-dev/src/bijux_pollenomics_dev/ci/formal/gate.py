@@ -2588,6 +2588,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_transport.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim_cereal_screen/test_source.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_weighted_pooling_identity.py::test_actual_bokesjon_common_response_pooling",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_bussjosjon_binomial.py",
@@ -2765,6 +2766,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/adna/test_common_chronology_support.py::test_checked_maintained_common_support",
     "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_site_support.py",
     "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_checked_retained_proxy_join_and_quality_counts",
+    "packages/bijux-pollenomics/tests/unit/analysis/fieldwork/land_use/test_retained_proxy_directions.py::test_published_proxy_export_replays_pinned_source",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_adjacent_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_checked_intcal_bracket.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_checked_binary64.py",
@@ -2781,6 +2783,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cancellation_attribution.py",
+    "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py::test_source_group_cancellation_with_compiled_checker",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_trajectory_sensitivity.py",
@@ -4247,6 +4250,10 @@ CHECKERS = (
                 "test_retained_matched_cancellation_with_compiled_checker",
             ),
             (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_taxon_contraction",
+                "test_source_group_cancellation_with_compiled_checker",
+            ),
+            (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.grouped.test_attenuation",
                 "test_retained_directional_checker_and_identity",
             ),
@@ -4513,6 +4520,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
                 "test_exact_normalization_shadows_real_reveals",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_weighted_pooling_identity",
+                "test_actual_bokesjon_common_response_pooling",
+            ),
         ),
     ),
     Checker(
@@ -4564,6 +4575,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
                 "test_weighted_checker_accepts_only_the_declared_ratio",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_weighted_pooling_identity",
+                "test_actual_bokesjon_common_response_pooling",
             ),
         ),
     ),
@@ -4663,8 +4678,14 @@ CHECKERS = (
 )
 
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
-REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
+REQUIRED_CHECKER_TESTS = tuple(
+    dict.fromkeys(test for item in CHECKERS for test in item.tests)
+)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics.tests.unit.analysis.fieldwork.land_use.test_retained_proxy_directions",
+        "test_published_proxy_export_replays_pinned_source",
+    ),
     (
         "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
         "test_finite_checker_boundaries_and_unshared_middle",
@@ -5368,8 +5389,10 @@ def validate_checker_ownership(
         or any(not item.env.startswith("BIJUX_LRA_") for item in checkers)
     ):
         raise ValueError("Formal checker ownership differs from Lake targets")
-    tests = [test for item in checkers for test in item.tests]
-    if len(tests) != len(set(tests)) or any(not item.tests for item in checkers):
+    ownership = [(test, item.binary) for item in checkers for test in item.tests]
+    if len(ownership) != len(set(ownership)) or any(
+        not item.tests for item in checkers
+    ):
         raise ValueError("Formal checker consumer ownership is incomplete or duplicate")
     for item in checkers:
         for module, name in item.tests:
