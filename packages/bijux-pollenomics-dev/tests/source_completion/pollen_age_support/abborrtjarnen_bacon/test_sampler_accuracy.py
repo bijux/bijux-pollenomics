@@ -196,12 +196,16 @@ def test_scores_wait_for_both_prefixes_and_all_diagnostics(
             workflow, "_output_bytes", lambda destination: byte_counts.pop(0)
         )
 
-    def scores(*args: Any) -> tuple[np.ndarray, dict[str, Any], np.ndarray]:
+    def scores(*args: Any) -> tuple[np.ndarray, dict[str, Any], np.ndarray, np.ndarray]:
         assert events == ["both_prefixes_checked"]
         assert failed_gate in (None, "final_output")
-        return np.zeros((16000, 4)), {}, np.ones((16000, 4, 2), dtype=np.int64)
+        rounded = np.broadcast_to([0.1, np.nextafter(0.1, 1), 0.2, 0.3], (16000, 4))
+        strict_winners = np.full(16000, -1, dtype=np.int64)
+        strict_winners[0] = 1
+        strict_winners[1] = 2
+        return rounded, {}, np.ones((16000, 4, 2), dtype=np.int64), strict_winners
 
-    monkeypatch.setattr(workflow, "score_draws", scores)
+    monkeypatch.setattr(workflow, "score_draws_with_order", scores)
     oracle = tmp_path / "oracle.json"
     oracle.write_text(
         json.dumps(
@@ -250,3 +254,9 @@ def test_scores_wait_for_both_prefixes_and_all_diagnostics(
         else "not_run_sampler_qualification"
     )
     assert ("saved_ensemble_descriptors" in result) is (failed_gate is None)
+    if failed_gate is None:
+        descriptors = result["saved_ensemble_descriptors"]
+        assert [
+            row["strict_lowest_score_fraction_of_all_requested_draws"]
+            for row in descriptors.values()
+        ] == [0, 2 / 32000, 2 / 32000, 0]
