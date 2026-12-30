@@ -1999,6 +1999,21 @@ AUDITS = (
         "love-regional-correction-axioms.txt",
     ),
     Audit(
+        "Tests/Methods/LOVE/RegionalCorrectionFactorsAudit.lean",
+        "Pollenomics.regionalCorrectionFactors_sound",
+        "love-regional-correction-factors-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/RegionalCorrectionSignedClosureAudit.lean",
+        "Pollenomics.regionalCorrection_signedClosure",
+        "love-regional-correction-signed-closure-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/RegionalCorrectionSignedPanelAudit.lean",
+        "Pollenomics.regionalCorrectionSignedPanel_closes",
+        "love-regional-correction-signed-panel-axioms.txt",
+    ),
+    Audit(
         "Tests/Methods/LOVE/LoveForwardMassAudit.lean",
         "Pollenomics.forwardMassCheck_closure",
         "love-forward-mass-axioms.txt",
@@ -2092,6 +2107,11 @@ AUDITS = (
         "Tests/Methods/LOVE/FiniteCovarianceGramAudit.lean",
         "Pollenomics.FiniteCovariance.finiteCovariance_psd",
         "love-finite-covariance-gram-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/LOVE/FiniteCovarianceCenteringAudit.lean",
+        "Pollenomics.FiniteCovariance.centered_draw_total",
+        "love-finite-covariance-centering-axioms.txt",
     ),
     Audit(
         "Tests/Methods/LOVE/FiniteCovarianceClosureAudit.lean",
@@ -2357,6 +2377,11 @@ AUDITS = (
         "Tests/Methods/REVEALS/FinitePanelNormalizationAudit.lean",
         "Pollenomics.FinitePanelNormalization.panelCheck_sound",
         "finite-panel-check-axioms.txt",
+    ),
+    Audit(
+        "Tests/Methods/REVEALS/FinitePanelProductivityScalingAudit.lean",
+        "Pollenomics.FinitePanelNormalization.panelCheck_productivityScaled",
+        "finite-panel-productivity-scaling-axioms.txt",
     ),
     Audit(
         "Tests/Methods/LOVE/SignedPanelClosureAudit.lean",
