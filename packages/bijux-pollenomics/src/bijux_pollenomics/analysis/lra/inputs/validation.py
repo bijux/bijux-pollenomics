@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass
 import hashlib
 import json
+from collections.abc import Mapping
+from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
 from typing import Any, NoReturn, cast
@@ -19,6 +19,7 @@ from .coordinate_identity import validate_pairing_coordinates
 from .point_age_contract import validate_point_age_contract
 from .point_age_schema import POINT_REVEALS_SCHEMA
 from .point_age_source import validate_point_source
+from .regional_axis import regional_axis_posture
 from .schema import REQUEST_SCHEMA
 
 
@@ -385,6 +386,16 @@ def validate_request(
             "The current engine does not propagate chronology, basin geometry, parameter-domain, spatial-model or PPE covariance uncertainty",
         )
     roles = _evidence(copy, input_root.resolve())
+    try:
+        if "regional_cover_axis" in copy and copy["operation"] not in {
+            "reveals",
+            "lra",
+            "series",
+        }:
+            raise ValueError("Regional axis declaration requires a regional stage")
+        regional_axis_posture(copy)
+    except ValueError as exc:
+        raise LRARefusal("invalid_regional_axis", str(exc)) from exc
     _pollen(copy, roles)
     _temporal_and_denominators(copy, roles)
     if schema is POINT_REVEALS_SCHEMA:

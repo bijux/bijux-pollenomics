@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import csv
 import io
+import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
-import zipfile
 
 from ...analysis.lra.api import read_lra_product
 from .contracts import bound_bytes, canonical, digest
@@ -77,6 +77,7 @@ def write_downloads(
     fields: tuple[str, ...] = (
         "row_id",
         "role",
+        "regional_cover_axis",
         "site_id",
         "sample_id",
         "bin_id",

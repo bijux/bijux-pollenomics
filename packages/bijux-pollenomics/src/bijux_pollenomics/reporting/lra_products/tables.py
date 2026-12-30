@@ -7,6 +7,7 @@ import io
 from pathlib import PurePosixPath
 from typing import Any
 
+from ...analysis.lra.inputs.regional_axis import regional_axis_posture
 from .contracts import (
     TemporalProfile,
     calendar_supports,
@@ -121,6 +122,9 @@ def model_rows(
                             )
                         ),
                         "role": role,
+                        "regional_cover_axis": (
+                            regional_axis_posture(request) if regional else None
+                        ),
                         "site_id": sample["site_id"],
                         "sample_id": sample["sample_id"],
                         "bin_id": sample["bin_id"],

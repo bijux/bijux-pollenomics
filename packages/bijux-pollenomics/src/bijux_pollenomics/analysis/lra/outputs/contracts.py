@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 import csv
-from decimal import Decimal
 import hashlib
-from itertools import pairwise
 import json
 import math
+from collections.abc import Iterable
+from decimal import Decimal
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, cast
 
 from ..engine.configuration_scalars import reveals_cutoff
 from ..engine.labels import normalized_engine_enum
 from ..inputs.numeric_identity import finite_binary64
+from ..inputs.regional_axis import regional_axis_posture, validate_regional_mean_axis
 from .love_draws import LoveDrawMeanAssessment, assess_love_draw_means
 from .love_execution_contract import validate_love_execution
 from .reveals_execution_contract import validate_reveals_child
@@ -178,6 +179,9 @@ def _regional(root: Path, payload: dict[str, Any], coordinates: list[float]) -> 
                 number < 0 or (not column.endswith(".sd") and number > 100)
             ):
                 raise ValueError("Regional percentage or standard deviation is invalid")
+        validate_regional_mean_axis(
+            payload, [row[header.index(f"{taxon}.mean")] for taxon in taxa]
+        )
         for taxon in taxa:
             if not _ordered_quantiles(
                 values[f"{taxon}.{stat}"] for stat in ("q10", "median", "q90")
@@ -591,6 +595,13 @@ def validate_numerical_tables(
     """
     numerical = directory / "numerical"
     operation = payload["operation"]
+    if "regional_cover_axis" in payload and operation not in {
+        "reveals",
+        "lra",
+        "series",
+    }:
+        raise ValueError("Regional axis declaration requires a regional stage")
+    regional_axis_posture(payload)
     love_assessments: list[LoveDrawMeanAssessment] = []
     series_keys: dict[Path, str] = {}
     if operation == "reveals":
