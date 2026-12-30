@@ -41,3 +41,34 @@ or duplicate source identities, native-owner discrepancies, and review/source
 endpoint disagreements. The output includes its source digests and scope ID;
 it is a derivation from the retained capture, not a new provider retrieval or
 an authentication of the underlying dating interpretation.
+
+
+<!-- scientific-account-route:begin -->
+## Scientific verification and limits
+
+Source-key compatibility and recorded sample ownership do not establish independent assays or dated events.
+
+**Supported claim.** For the retained SEAD source capture, site UUID and finite BP endpoints identify possible compatibility between dendrochronology and dating-range claims; recorded sample owners remain distinguishable.
+
+**Unsupported claim.** Matching endpoints and sites do not establish a shared measurement, independent assays, a dated event or scientific propagation.
+
+**Actual verification performed.** The source-bound retained replay checked source digests, claim identities, endpoint agreement and native ownership; six focused controls exercised matching, withdrawal and recorded laboratory ownership. The linked claims CSV is input population evidence, not an independent proof of the derived matching or laboratory-owner results.
+
+**Remaining input or review.** Source-specific interpretation, assay independence and scientific admission require qualified review; the retained capture is not a fresh provider retrieval.
+
+**Cause category.** Source-key agreement is weaker than measurement identity or scientific chronology admission.
+
+**Consequence.** Candidate overlap cannot be counted as independent measurements or propagated as events.
+
+**Precise next acceptance route.** Reproduce the source-bound account from the pinned retained tables, review the candidate identities and native laboratory records, and obtain source-specific scientific decisions before changing propagation.
+
+**Negative or refused result.** Withdrawing either complete source table leaves no cross-table pairs; claims without both endpoints cannot be matched, and propagation remains refused.
+
+**Matched denominator.** Of 5,825 eligible finite-endpoint dendrochronology claims and 7,345 eligible finite-endpoint dating-range claims, 5,825 dendro claims have a candidate, 3,978 have multiple candidates, and 750 range claims have no matching key; maximum one-to-one pairing is 5,825. The retained laboratory groups have 43 and six distinct recorded physical-sample IDs.
+
+- [Retained qualification evidence: docs/report/source-relations/sead/chronology-claim-review/claims.csv](../chronology-claim-review/claims.csv) (SHA-256 `e3ec1cc2c01cb9addea5247a1d116b4009b436fdab9f062efcb4ffde0a9c6546`).
+
+- [Canonical scientific account: reports/science/source-cohorts.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/source-cohorts.md).
+
+JSON and CSV retain their domain source and numerical manifests; a reading route does not rerun those producers. PDF exports retain their export inventory and source pins and must be regenerated when their canonical account changes.
+<!-- scientific-account-route:end -->

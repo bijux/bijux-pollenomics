@@ -9026,6 +9026,34 @@
       }
     },
     {
+      "reader_path": "docs/report/source-relations/sead/chronology-claim-overlap/README.md",
+      "canonical_accounts": [
+        {
+          "report_path": "reports/science/source-cohorts.md"
+        }
+      ],
+      "scope_reason": "Source-key compatibility and recorded sample ownership do not establish independent assays or dated events.",
+      "qualification": {
+        "fields": {
+          "supported_claim": "For the retained SEAD source capture, site UUID and finite BP endpoints identify possible compatibility between dendrochronology and dating-range claims; recorded sample owners remain distinguishable.",
+          "unsupported_claim": "Matching endpoints and sites do not establish a shared measurement, independent assays, a dated event or scientific propagation.",
+          "actual_verification_performed": "The source-bound retained replay checked source digests, claim identities, endpoint agreement and native ownership; six focused controls exercised matching, withdrawal and recorded laboratory ownership. The linked claims CSV is input population evidence, not an independent proof of the derived matching or laboratory-owner results.",
+          "remaining_input_or_review": "Source-specific interpretation, assay independence and scientific admission require qualified review; the retained capture is not a fresh provider retrieval.",
+          "cause_category": "Source-key agreement is weaker than measurement identity or scientific chronology admission.",
+          "consequence": "Candidate overlap cannot be counted as independent measurements or propagated as events.",
+          "precise_next_acceptance_route": "Reproduce the source-bound account from the pinned retained tables, review the candidate identities and native laboratory records, and obtain source-specific scientific decisions before changing propagation.",
+          "negative_or_refused_result": "Withdrawing either complete source table leaves no cross-table pairs; claims without both endpoints cannot be matched, and propagation remains refused.",
+          "matched_denominator": "Of 5,825 eligible finite-endpoint dendrochronology claims and 7,345 eligible finite-endpoint dating-range claims, 5,825 dendro claims have a candidate, 3,978 have multiple candidates, and 750 range claims have no matching key; maximum one-to-one pairing is 5,825. The retained laboratory groups have 43 and six distinct recorded physical-sample IDs."
+        },
+        "evidence_pins": [
+          {
+            "path": "docs/report/source-relations/sead/chronology-claim-review/claims.csv",
+            "sha256": "e3ec1cc2c01cb9addea5247a1d116b4009b436fdab9f062efcb4ffde0a9c6546"
+          }
+        ]
+      }
+    },
+    {
       "reader_path": "docs/report/source-relations/sead/chronology-claim-review/README.md",
       "canonical_accounts": [
         {

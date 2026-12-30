@@ -48080,12 +48080,16 @@
         "docs/report/source-relations/sead/chronology-claim-overlap/README.md"
       ],
       "producer_paths": [
-        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/chronology_overlap.py"
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead/chronology_overlap.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/scientific_accounts.py"
       ],
       "producer_inputs": [
-        "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_chronology_overlap.py"
+        "docs/report/source-relations/sead/chronology-claim-review/claims.csv",
+        "packages/bijux-pollenomics-dev/tests/source_completion/sead/test_chronology_overlap.py",
+        "packages/bijux-pollenomics/src/bijux_pollenomics/reporting/presentation/report_portal/scientific_accounts.json",
+        "reports/science/source-cohorts.md"
       ],
-      "verification": "Authored account of source-key compatibility and native claim ownership. Run the retained-source overlap reader and its focused controls to reproduce the reported counts; matching endpoints do not establish common measurements or independent assays, and propagation remains refused. The reader emits JSON to a chosen artifact destination, not this Markdown account."
+      "verification": "Authored account of source-key compatibility and native claim ownership. Run the retained-source overlap reader and its focused controls to reproduce the reported counts; matching endpoints do not establish common measurements or independent assays, and propagation remains refused. The reader emits JSON to a chosen artifact destination, not this Markdown account. Render the individually qualified scientific route using scientific_accounts.render_route and validate the pinned claim input and canonical account. The input CSV alone does not independently establish derived matching or laboratory-owner results."
     },
     {
       "owner_id": "source-relations/sead/chronology-claim-review/native-age-products",
