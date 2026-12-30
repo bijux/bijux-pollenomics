@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import posixpath
-import re
-import zipfile
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+import posixpath
+import re
+import zipfile
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 

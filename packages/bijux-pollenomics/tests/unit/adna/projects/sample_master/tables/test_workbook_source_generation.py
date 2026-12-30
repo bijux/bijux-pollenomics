@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from hashlib import sha256
 from io import BytesIO
+import json
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 

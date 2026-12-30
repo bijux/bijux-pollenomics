@@ -4,6 +4,7 @@ from io import BytesIO
 from zipfile import BadZipFile, ZipFile
 
 import pytest
+
 from bijux_pollenomics.adna.projects.sample_master.tables.workbook import (
     _read_xlsx_member_payload_rows,
     _read_xlsx_payload_rows,
