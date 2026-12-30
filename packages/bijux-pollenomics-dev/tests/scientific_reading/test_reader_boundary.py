@@ -10,6 +10,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 WALKTHROUGH = "public/pollenomics/interfaces/atlas-walkthrough/"
+PEAK_RENDERER = "public/pollenomics/science/landclim-peak-openness/render.py"
 
 
 @pytest.fixture
@@ -46,7 +47,9 @@ def test_retained_reader_files_and_search_posting_pass(site: Path) -> None:
     _verify(site)
 
 
-@pytest.mark.parametrize("path", ["badges/index.html", "internal/article/index.html"])
+@pytest.mark.parametrize(
+    "path", ["badges/index.html", "internal/article/index.html", PEAK_RENDERER]
+)
 def test_excluded_rendered_path_is_refused(site: Path, path: str) -> None:
     unwanted = site / path
     unwanted.parent.mkdir(parents=True)
@@ -55,7 +58,9 @@ def test_excluded_rendered_path_is_refused(site: Path, path: str) -> None:
         _verify(site)
 
 
-@pytest.mark.parametrize("route", ["badges/#badge", "internal/article/", "internal%2F"])
+@pytest.mark.parametrize(
+    "route", ["badges/#badge", "internal/article/", "internal%2F", PEAK_RENDERER]
+)
 def test_excluded_search_posting_is_refused(site: Path, route: str) -> None:
     _write_index(site, [WALKTHROUGH, route])
     with pytest.raises(ValueError, match="Excluded reader paths were indexed"):

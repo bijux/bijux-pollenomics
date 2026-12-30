@@ -34,8 +34,9 @@ axis. The table gives the underlying values rounded for display.
 | 2200–2700 | 26.59 | 0 | 0.0 |
 | 2700–3200 | 25.37 | 0 | 0.0 |
 
-[Machine-readable values](source-windows.csv) and the [figure renderer](render.py)
-are included. The existing Swedish landscape-history producer writes
+The [machine-readable values](source-windows.csv) accompany the figure.
+The [figure renderer](https://github.com/bijux/bijux-pollenomics/blob/214f2eff56c9182814d724ae4fdfa5da6c39396c/docs/public/pollenomics/science/landclim-peak-openness/render.py)
+is available at the revision that introduced the figure. The Swedish landscape-history producer writes
 `peak-openness.json` for all five bands and checks its eight-window cohort
 against the fixed-support trajectory. Original source decimal tokens determine
 cell ties; exact rational arithmetic with the producer's binary64 spherical
