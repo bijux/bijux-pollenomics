@@ -11,7 +11,6 @@ import re
 from xml.etree.ElementTree import Element
 from zipfile import ZipFile
 
-from .workbooks import CapturedWorkbook as CapturedWorkbook
 from .workbooks import (
     PACKAGE_NS,
     RELATIONSHIP_ATTRIBUTE,
@@ -21,6 +20,7 @@ from .workbooks import (
     read_workbook_xml,
     trim_trailing_empty_values,
 )
+from .workbooks import CapturedWorkbook as CapturedWorkbook
 
 CELL_REFERENCE_PATTERN = re.compile(r"([A-Z]{1,3})([1-9][0-9]{0,6})")
 _MAX_ROWS = 1_048_576
