@@ -69,17 +69,9 @@ def write_source_family_state_matrix(summary: DataCollectionSummary) -> None:
             summary.output_root,
             version=summary.version,
             counts={
-                "aadr_file_count": summary.aadr_file_count,
-                "landclim_site_count": summary.landclim_site_count,
-                "landclim_grid_cell_count": summary.landclim_grid_cell_count,
-                "landclim_temporal_grid_feature_count": (
-                    summary.landclim_temporal_grid_feature_count
-                ),
-                "neotoma_point_count": summary.neotoma_point_count,
-                "sead_point_count": summary.sead_point_count,
-                "raa_total_site_count": summary.raa_total_site_count,
-                "raa_heritage_site_count": summary.raa_heritage_site_count,
-                "svar_lake_count": summary.svar_lake_count,
+                key: value
+                for row in summary.source_family_state_rows
+                for key, value in row.coverage_metrics.items()
             },
         ),
     )

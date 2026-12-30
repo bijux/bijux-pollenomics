@@ -10,6 +10,7 @@ from ..catalog.provenance import build_source_provenance
 from ..catalog.replacement import build_source_replacement_rules
 from ..catalog.traceability import build_source_traceability_records
 from ..catalog.validation import validate_source_snapshot
+from ..contracts.families.metrics import retained_coverage_counts
 from ..contracts.layout import (
     build_source_layout_contract,
     validate_source_layout_contract,
@@ -148,6 +149,7 @@ def collect_data(
         source_traceability=source_traceability,
         boundary_source=boundary_source,
         counts=counts,
+        coverage_counts=retained_coverage_counts(output_root, version=version),
     )
     output_root.mkdir(parents=True, exist_ok=True)
     for source_dir in AVAILABLE_SOURCES:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
 
@@ -49,6 +50,7 @@ def build_data_collection_summary(
     source_traceability: dict[str, SourceTraceabilityRecord],
     boundary_source: str | None,
     counts: dict[str, int],
+    coverage_counts: Mapping[str, int | None] | None = None,
 ) -> DataCollectionSummary:
     """Build the machine-readable collection summary from collected source counts."""
     summary_path = output_root / "collection_summary.json"
@@ -65,7 +67,9 @@ def build_data_collection_summary(
         source_traceability=source_traceability,
         contract_artifacts=build_contract_artifact_paths(output_root),
         source_family_state_rows=build_source_family_state_rows(
-            output_root, counts=counts, version=version
+            output_root,
+            counts=counts if coverage_counts is None else coverage_counts,
+            version=version,
         ),
         boundary_source=boundary_source,
         aadr_file_count=counts["aadr_file_count"],

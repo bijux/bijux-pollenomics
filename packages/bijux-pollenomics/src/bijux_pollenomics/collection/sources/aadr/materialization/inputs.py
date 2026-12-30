@@ -61,6 +61,42 @@ class _AadrPanelInput:
     expected_md5: str
 
 
+def count_validated_aadr_release_panels(data_root: Path, version: str) -> int:
+    """Count manifest-owned panels after the existing source custody checks."""
+    source_release = _validate_release_version(version)
+    root = Path(data_root)
+    _validate_data_root(root)
+    release_dir = root / "aadr" / source_release
+    manifest_path = release_dir / _MANIFEST_NAME
+    manifest_bytes = _read_governed_file(
+        manifest_path, governed_root=root, label="AADR release manifest"
+    )
+    manifest = _decode_manifest(manifest_bytes)
+    from ..access_evidence import validate_access_evidence
+
+    validate_access_evidence(manifest)
+    panels = _validated_panel_inventory(manifest, release_dir=release_dir)
+    if not panels:
+        raise ValueError("AADR release has no resolved panel inventory")
+    validate_release_manifest_identity(manifest, release_dir)
+    panel_hashes = {
+        panel.physical_path: _validate_panel_snapshot(panel, governed_root=root)
+        for panel in panels
+    }
+    if (
+        _read_governed_file(
+            manifest_path, governed_root=root, label="AADR release manifest"
+        )
+        != manifest_bytes
+    ):
+        raise ValueError("AADR release manifest changed during coverage counting")
+    for path, digest in panel_hashes.items():
+        content = _read_governed_file(path, governed_root=root, label="AADR panel")
+        if sha256(content).hexdigest() != digest:
+            raise ValueError("AADR panel changed during coverage counting")
+    return len(panels)
+
+
 def load_aadr_release_inputs(data_root: Path, version: str) -> AadrReleaseInputs:
     """Admit the exact declared source panels through the existing validators."""
     source_release = _validate_release_version(version)
