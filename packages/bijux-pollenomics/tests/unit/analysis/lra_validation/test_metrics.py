@@ -2,7 +2,7 @@
 
 from decimal import Decimal, localcontext
 import json
-from math import log, sqrt
+from math import inf, log, nextafter, sqrt
 from typing import Any
 
 import pytest
@@ -16,6 +16,23 @@ from bijux_pollenomics.analysis.lra_validation import (
 from bijux_pollenomics.analysis.lra_validation.metrics import (
     score_pollen as direct_score_pollen,
 )
+
+
+def test_current_vegetation_and_pollen_scores_refuse_excess_composition_mass() -> None:
+    prediction = {"a": 0.5, "b": 0.5000000008, "c": 0.0, "d": 0.0}
+    with pytest.raises(ValidationRefusal, match="signed mass residual"):
+        score_vegetation(prediction, {"a": 0.0, "b": 0.0, "c": 0.5, "d": 0.5})
+    with pytest.raises(ValidationRefusal, match="signed mass residual"):
+        score_pollen(prediction, {"a": 0, "b": 0, "c": 1, "d": 1})
+
+
+def test_current_vegetation_scores_keep_disjoint_boundary_with_conversion_noise() -> (
+    None
+):
+    prediction = {"a": 0.5, "b": nextafter(0.5, inf), "c": 0.0, "d": 0.0}
+    observation = {"a": 0.0, "b": 0.0, "c": 0.5, "d": nextafter(0.5, inf)}
+    assert score_vegetation(prediction, observation).total_variation == 1.0
+    assert score_vegetation(prediction, prediction).total_variation == 0.0
 
 
 def test_vegetation_fraction_metrics_have_explicit_taxon_denominator() -> None:
