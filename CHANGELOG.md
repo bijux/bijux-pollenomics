@@ -11,6 +11,12 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Preserve SEAD dating roles, uncertainty and source literals. Retain unsuccessful suggestions without admitting unsupported numeric intervals.
 - [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Report historical declared period bounds separately from current map filter admission. Retained source and publication reconciliation remains open.
 
+### [#2492](https://github.com/bijux/bijux-pollenomics/pull/2492) — Reconcile geometry and spatial source replay
+
+- Check that unrecognized geometry cannot supply a point, country, chronology coordinate or map binding, while retaining supported geometry controls.
+- Correct the conflicting expectation exposed by the formal consumer after #2491.
+- Preserve historical spatial model pins and identify the reviewed current source file separately in Nordic and Swedish ridge replays after #2493. These endpoint checks do not attest already-loaded code.
+
 ### [#2494](https://github.com/bijux/bijux-pollenomics/pull/2494) — Reconcile source reviews and atlas evidence
 
 - [#1558](https://github.com/bijux/bijux-pollenomics/issues/1558) Reject bare holdout identifiers and record the conditional arithmetic coverage lattice, model and baseline exclusions and group weights before outcome access. Distributional attainability remains unassessed.
