@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import tempfile
-import unittest
 from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 from typing import cast
+import unittest
 from unittest.mock import patch
 
 import pytest
+
 from bijux_pollenomics.collection.sources.neotoma.publication.collection import (
     CollectionTreeWriter,
 )
@@ -73,16 +74,16 @@ class ReplacementRollbackTests(unittest.TestCase):
                 partial.write_bytes(b"partial source")
                 raise RuntimeError("controlled download failure")
 
-            with patch(
-                "bijux_pollenomics.collection.workflow.collection.download_aadr_anno_files",
-                side_effect=download,
+            with (
+                patch(
+                    "bijux_pollenomics.collection.workflow.collection.download_aadr_anno_files",
+                    side_effect=download,
+                ),
+                self.assertRaisesRegex(RuntimeError, "controlled download failure"),
             ):
-                with self.assertRaisesRegex(
-                    RuntimeError, "controlled download failure"
-                ):
-                    collect_data(
-                        output_root=output_root, sources=("aadr",), version="v62.0"
-                    )
+                collect_data(
+                    output_root=output_root, sources=("aadr",), version="v62.0"
+                )
             self.assertEqual(len(candidates), 1)
             self.assertEqual(prior.read_bytes(), b"prior source")
             self.assertEqual(
@@ -106,9 +107,9 @@ class ReplacementRollbackTests(unittest.TestCase):
                     "bijux_pollenomics.collection.sources.neotoma.collection._collect_neotoma_data_into_dir"
                 ) as collect_into_dir,
                 patch("socket.socket.connect", side_effect=AssertionError("offline")),
+                self.assertRaisesRegex(FileExistsError, "output already exists"),
             ):
-                with self.assertRaisesRegex(FileExistsError, "output already exists"):
-                    collect_data(output_root=output_root, sources=("neotoma",))
+                collect_data(output_root=output_root, sources=("neotoma",))
             collect_into_dir.assert_not_called()
             self.assertEqual(prior.read_bytes(), b"retained source evidence")
             self.assertFalse((output_root / ".neotoma.staging").exists())
@@ -132,9 +133,9 @@ class ReplacementRollbackTests(unittest.TestCase):
                     side_effect=fail_after_partial_write,
                 ),
                 patch("socket.socket.connect", side_effect=AssertionError("offline")),
+                self.assertRaisesRegex(RuntimeError, "upstream failure"),
             ):
-                with self.assertRaisesRegex(RuntimeError, "upstream failure"):
-                    collect_data(output_root=output_root, sources=("neotoma",))
+                collect_data(output_root=output_root, sources=("neotoma",))
             self.assertFalse((output_root / "neotoma").exists())
             partial = output_root / ".neotoma.staging" / "normalized" / "partial.csv"
             self.assertEqual(partial.read_bytes(), b"partial")
@@ -172,10 +173,12 @@ class ReplacementRollbackTests(unittest.TestCase):
             output_root.mkdir()
             readme = output_root / "README.md"
             readme.write_bytes(b"owner-authored content")
-            with patch(
-                "bijux_pollenomics.collection.workflow.collection.download_aadr_anno_files"
-            ) as download:
-                with self.assertRaisesRegex(ValueError, "unrecognized content"):
-                    collect_data(output_root=output_root, sources=("aadr",))
+            with (
+                patch(
+                    "bijux_pollenomics.collection.workflow.collection.download_aadr_anno_files"
+                ) as download,
+                self.assertRaisesRegex(ValueError, "unrecognized content"),
+            ):
+                collect_data(output_root=output_root, sources=("aadr",))
             download.assert_not_called()
             self.assertEqual(readme.read_bytes(), b"owner-authored content")
