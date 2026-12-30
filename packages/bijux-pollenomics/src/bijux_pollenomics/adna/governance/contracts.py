@@ -16,6 +16,7 @@ __all__ = [
     "build_source_library_project_surface_contract",
     "materialize_adna_governance_contracts",
     "validate_source_library_project_surfaces",
+    "write_adna_governance_contract_definitions",
 ]
 
 
@@ -220,7 +221,13 @@ def validate_source_library_project_surfaces(output_root: Path) -> None:
 
 
 def materialize_adna_governance_contracts(output_root: Path) -> None:
-    """Write durable contract surfaces for the animal ancient-DNA governance tree."""
+    """Write and validate the animal ancient-DNA governance surfaces."""
+    write_adna_governance_contract_definitions(output_root)
+    validate_source_library_project_surfaces(output_root)
+
+
+def write_adna_governance_contract_definitions(output_root: Path) -> None:
+    """Write static role and surface definitions without asserting source admission."""
     output_root = Path(output_root)
     governance_root = adna_governance_root(output_root)
     source_root = adna_source_library_root(output_root)
@@ -238,7 +245,6 @@ def materialize_adna_governance_contracts(output_root: Path) -> None:
         source_root / "project_surface_contract.json",
         build_source_library_project_surface_contract(),
     )
-    validate_source_library_project_surfaces(output_root)
 
 
 def _render_adna_governance_role_registry_markdown() -> str:

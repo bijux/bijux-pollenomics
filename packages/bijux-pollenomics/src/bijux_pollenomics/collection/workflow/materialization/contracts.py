@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
-from ....adna.governance.contracts import materialize_adna_governance_contracts
+from ....adna.governance.contracts import (
+    materialize_adna_governance_contracts,
+    write_adna_governance_contract_definitions,
+)
 from ....core.files import write_json
 from ...catalog.spatiotemporal import (
     build_source_spatiotemporal_posture_payload,
@@ -21,11 +25,23 @@ __all__ = [
     "write_data_contract_surfaces",
     "write_source_family_contract",
     "write_source_family_state_matrix",
+    "write_selected_data_contract_surfaces",
 ]
 
 
 def write_data_contract_surfaces(summary: DataCollectionSummary) -> None:
-    """Write durable data-contract surfaces that explain source ownership and stages."""
+    """Write all contract surfaces and validate animal source-library evidence."""
+    _write_data_contract_surfaces(summary, materialize_adna_governance_contracts)
+
+
+def write_selected_data_contract_surfaces(summary: DataCollectionSummary) -> None:
+    """Write static contracts without refreshing or validating unselected animal sources."""
+    _write_data_contract_surfaces(summary, write_adna_governance_contract_definitions)
+
+
+def _write_data_contract_surfaces(
+    summary: DataCollectionSummary, animal_contract_writer: Callable[[Path], None]
+) -> None:
     output_root = summary.output_root
     contract_artifacts = summary.contract_artifacts
     write_source_family_contract(summary)
@@ -42,7 +58,7 @@ def write_data_contract_surfaces(summary: DataCollectionSummary) -> None:
         Path(contract_artifacts["evidence_artifact_contracts"]),
         build_evidence_artifact_contract_payload(),
     )
-    materialize_adna_governance_contracts(output_root)
+    animal_contract_writer(output_root)
 
 
 def write_source_family_state_matrix(summary: DataCollectionSummary) -> None:
