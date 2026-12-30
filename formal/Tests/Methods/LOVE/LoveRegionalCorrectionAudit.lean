@@ -29,3 +29,15 @@ example : (1 : Int) * 18 - 8 * 4 < 0 := by decide
 
 #print axioms Pollenomics.regionalCorrectionFactors_sound
 #print axioms Pollenomics.regionalCorrection_signedClosure
+
+private def signedFactors : List LoveSignedPanel.Entry :=
+  [⟨"Betula", 1, 8, -14⟩, ⟨"Ulmus", 3, 2, 46⟩]
+
+example : regionalCorrectionSignedPanelCheck ["Betula", "Ulmus"]
+    sourceFactors 8 signedFactors 4 10 8 = true := by decide
+example : regionalCorrectionSignedPanelCheck ["Betula", "Ulmus"]
+    sourceFactors 8 signedFactors.reverse 4 10 8 = false := by decide
+example : regionalCorrectionSignedPanelCheck ["Betula", "Ulmus"] sourceFactors 8
+    [⟨"Betula", 1, 7, -10⟩, ⟨"Ulmus", 3, 3, 42⟩] 4 10 8 = false := by decide
+
+#print axioms Pollenomics.regionalCorrectionSignedPanel_closes

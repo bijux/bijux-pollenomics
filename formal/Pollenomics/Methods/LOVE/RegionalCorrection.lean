@@ -1,4 +1,5 @@
 import Pollenomics.Methods.LOVE.FiniteCovariance
+import Pollenomics.Methods.LOVE.SignedPanel
 
 namespace Pollenomics
 
@@ -49,6 +50,26 @@ theorem regionalCorrectionFactors_sound (axis : List String)
     denominator = correctionPanelDenominator factors ∧ 0 < denominator ∧
     factors.all (correctionFactorValid denominator) = true := by
   exact of_decide_eq_true accepted
+
+/-- Carry each source correction into the signed checker under the same taxon ID. -/
+def regionalCorrectionSignedPanelCheck (axis : List String)
+    (factors : List RegionalCorrectionFactor) (denominator : Nat)
+    (entries : List LoveSignedPanel.Entry) (total regionSum regionDen : Int) : Bool :=
+  regionalCorrectionFactorsCheck axis factors denominator &&
+    decide (axis = entries.map (·.id) ∧
+      (factors.zip entries).all (fun (f, e) =>
+        decide ((f.correctionNum : Int) * regionDen = e.correction * f.correctionDen)) = true) &&
+    LoveSignedPanel.check entries total regionSum regionDen
+
+theorem regionalCorrectionSignedPanel_closes (axis : List String)
+    (factors : List RegionalCorrectionFactor) (denominator : Nat)
+    (entries : List LoveSignedPanel.Entry) (total regionSum regionDen : Int)
+    (accepted :
+      regionalCorrectionSignedPanelCheck axis factors denominator entries total regionSum regionDen = true) :
+    0 < total * regionDen ∧ (entries.map (·.result)).sum = total * regionDen := by
+  unfold regionalCorrectionSignedPanelCheck at accepted
+  exact LoveSignedPanel.check_closes entries total regionSum regionDen
+    (Bool.and_eq_true_iff.mp accepted).2
 
 open FiniteCovariance (total total_sub total_mul_right)
 
