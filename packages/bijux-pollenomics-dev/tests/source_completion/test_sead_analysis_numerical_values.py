@@ -145,6 +145,7 @@ def test_governed_numerical_export_reconciles_all_source_rows() -> None:
     report, text = build_report(repository / "data")
     rows = list(csv.DictReader(io.StringIO(text)))
 
+    assert report["schema_version"] == "sead-analysis-numerical-value-lineage.v2"
     assert report["numerical_value_count"] == len(rows) == 60
     assert report["parent_analysis_value_count"] == 60
     assert report["source_observation_denominator"] == 177763

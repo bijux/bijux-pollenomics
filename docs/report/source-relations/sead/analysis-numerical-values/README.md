@@ -61,7 +61,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Remaining input or review.** Source laboratory meaning, unit/entity authority and scientific event qualification remain required.
 
-**Cause category.** Unequal values do not establish a rounding rule or source cause.
+**Cause category.** The v2 numeric_difference replaces v1 precision_difference; the old label does not establish rounding or a source cause.
 
 **Consequence.** Typed 3.90122 cannot silently overwrite parent 3.9012199999999995.
 
@@ -71,7 +71,7 @@ Source-native/context/propagation evidence: source units and eligibility/refusal
 
 **Matched denominator.** 60 components/60 parents at 1 site 6486, 5 physical samples/10 datasets/9 classes/2 source types; 0 eligible events.
 
-- [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/report.json](report.json) (SHA-256 `0ffc10a1b9696b4994523ae3a3ea095c1301be5efd092b41aeac3b56027ef565`).
+- [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/report.json](report.json) (SHA-256 `c0c8b984272a3ff33e56d11e755d820141581bd821573adc53df0677d0b4e570`).
 
 - [Retained qualification evidence: docs/report/source-relations/sead/analysis-numerical-values/values.csv](values.csv) (SHA-256 `8e8834de35bd31f37afaab9e78a2b66ac970bb92e8b4482a95e60a6b8e651085`).
 

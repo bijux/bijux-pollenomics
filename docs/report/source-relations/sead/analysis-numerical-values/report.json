@@ -15,7 +15,7 @@
   "raw_parent_payload_sha256": "4cc48ca1836cd128e303b56920ee826bfb362771d578f8a019e7c8f0a3de4bbf",
   "raw_value_class_payload_sha256": "58d4449d884ccafc65487a6e15ccd4f58c659d39e44a3d246cc9f3ae0eaf80e3",
   "raw_value_type_payload_sha256": "00842f92cab1c35cd56951ddbca421c67dd4db625572501ea10aa0ae4434b9de",
-  "schema_version": "sead-analysis-numerical-value-lineage.v1",
+  "schema_version": "sead-analysis-numerical-value-lineage.v2",
   "site_count": 1,
   "site_ids": [
     6486

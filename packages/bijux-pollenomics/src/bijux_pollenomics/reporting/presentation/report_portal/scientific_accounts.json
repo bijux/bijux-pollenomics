@@ -8921,7 +8921,7 @@
           "unsupported_claim": "Measurement/Percentage source labels do not supply physical units, accepted assays, vegetation evidence or dated events.",
           "actual_verification_performed": "Replayed the source-bound writer and compared all 60 rows, including 17 unequal values and missing unit links.",
           "remaining_input_or_review": "Source laboratory meaning, unit/entity authority and scientific event qualification remain required.",
-          "cause_category": "Unequal values do not establish a rounding rule or source cause.",
+          "cause_category": "The v2 numeric_difference replaces v1 precision_difference; the old label does not establish rounding or a source cause.",
           "consequence": "Typed 3.90122 cannot silently overwrite parent 3.9012199999999995.",
           "precise_next_acceptance_route": "Return scoped source unit/class/entity decisions before analytical normalization or scientific event use.",
           "negative_or_refused_result": "43 numeric equalities and 17 unequal values retained; all 60 observations event-refused.",
@@ -8930,7 +8930,7 @@
         "evidence_pins": [
           {
             "path": "docs/report/source-relations/sead/analysis-numerical-values/report.json",
-            "sha256": "0ffc10a1b9696b4994523ae3a3ea095c1301be5efd092b41aeac3b56027ef565"
+            "sha256": "c0c8b984272a3ff33e56d11e755d820141581bd821573adc53df0677d0b4e570"
           },
           {
             "path": "docs/report/source-relations/sead/analysis-numerical-values/values.csv",

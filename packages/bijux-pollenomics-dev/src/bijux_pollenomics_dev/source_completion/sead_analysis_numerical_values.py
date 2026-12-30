@@ -422,7 +422,7 @@ def build_report(data_root: Path) -> tuple[dict[str, Any], str]:
         )
     csv_text = output.getvalue()
     report = {
-        "schema_version": "sead-analysis-numerical-value-lineage.v1",
+        "schema_version": "sead-analysis-numerical-value-lineage.v2",
         "source_run_id": SEAD_GOVERNED_EVIDENCE_RUN_ID,
         "build_id": SEAD_GOVERNED_BUILD_ID,
         "raw_admission_sha256": SEAD_GOVERNED_ADMISSION_SHA256,
