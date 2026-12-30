@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2478](https://github.com/bijux/bijux-pollenomics/pull/2478) — Qualify ENA analysis source identities
+
+- Request supported ENA analysis metadata fields and preserve multi-sample and submitted-format declarations for [#1577](https://github.com/bijux/bijux-pollenomics/issues/1577).
+- Require source metadata when serializing a multi-sample analysis and retain the existing read-run profile.
+- Reconcile the catalog compatibility control with the prior source; retained capture readers with existing refusals remain unqualified.
+
 ### [#2477](https://github.com/bijux/bijux-pollenomics/pull/2477) — Preserve SEAD primitive values and identities
 
 - Refuse malformed numeric values and invalid coordinates while retaining missing observations for [#2332](https://github.com/bijux/bijux-pollenomics/issues/2332).
