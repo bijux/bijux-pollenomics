@@ -9,6 +9,13 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1499](https://github.com/bijux/bijux-pollenomics/issues/1499) Find visible composite markers by source sample and record identifiers, show the match in the result and focus panel, and retain every matching marker within the existing display cap.
 - [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Require admitted human, animal, and context dates before assigning the higher evidence posture. JSON and Markdown explain which date support is missing.
 - [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Retain dataset-owned AADR date claims and filter by their intervals. Label disconnected display spans as envelopes without assigning a representative date.
+- Exercise native and ancillary atlas reader paths together using their own fixtures.
+
+### [#2498](https://github.com/bijux/bijux-pollenomics/pull/2498) — Preserve formal consumer ownership across balanced shards
+
+- Preserve historical formal consumer receipts while enforcing versioned multi-checker ownership and complete shard aggregation.
+- Add retained Bökesjön, LandClim and Swedish vegetation consumers, formal qualification tests and their exact source triggers.
+- Balance placement using retained timing hints; hosted performance and the remaining [#1485](https://github.com/bijux/bijux-pollenomics/issues/1485) criteria remain unverified.
 
 ### [#2497](https://github.com/bijux/bijux-pollenomics/pull/2497) — Reconcile source membership and propagation decisions
 

@@ -12,7 +12,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from .consumer_shards import parse_plan, result_from_observation, validate_results
+from .consumer_shards import (
+    CURRENT_PLACEMENT,
+    PLAN_MULTI_CHECKER,
+    parse_plan,
+    result_from_observation,
+    validate_results,
+)
 from .consumer_skips import validate_declared_skips
 
 
@@ -23,6 +29,8 @@ def validate_distributed_results(
     audit_receipt: bytes,
     reference_plan: bytes,
     shards: tuple[tuple[bytes, bytes, bytes], ...],
+    expected_placement: str | None = None,
+    expected_schema: str | None = None,
 ) -> None:
     """Require one complete plan and result per shard for the audited build."""
     if type(build_receipt) is not bytes or not build_receipt:
@@ -47,6 +55,10 @@ def validate_distributed_results(
         raise ValueError("Distributed consumer results are missing")
     plans = tuple(parse_plan(item[0]) for item in shards)
     plan = plans[0]
+    if expected_placement is not None and plan.placement != expected_placement:
+        raise ValueError("Consumer placement profile differs from required profile")
+    if expected_schema is not None and plan.schema != expected_schema:
+        raise ValueError("Consumer plan schema differs from required schema")
     if parse_plan(reference_plan) != plan:
         raise ValueError("Worker collection differs from the full-checkout reference")
     if any(candidate != plan for candidate in plans) or len(shards) != len(
@@ -86,6 +98,8 @@ def main() -> None:
         audit_receipt=(args.audit / "audit.json").read_bytes(),
         reference_plan=args.reference.read_bytes(),
         shards=shards,
+        expected_placement=CURRENT_PLACEMENT,
+        expected_schema=PLAN_MULTI_CHECKER,
     )
     print(
         f"Validated {len(shards)} distributed consumer shards against the audited build."
