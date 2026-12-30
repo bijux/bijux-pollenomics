@@ -16,6 +16,8 @@ from .artifacts import (
     _fsync_directory,
     _prepare_artifacts_directory,
     _temporary_path,
+    remove_previous_junit,
+    reserve_gate_output,
 )
 from .codec import _canonical_bytes, _digest_json
 from .model import RecordedGateSpecification
@@ -39,20 +41,53 @@ def run_recorded_gate(
     artifacts_directory: str,
     junit_path: str | None = None,
     timeout_seconds: float | None = None,
+    replace_previous_junit: bool = False,
 ) -> dict[str, object]:
-    """Run exact argv without a shell and atomically publish its evidence record."""
-    from .temporary import prepare_execution_temporary_directories
-
+    """Reserve the gate output and record one exact command invocation."""
     root = _repository_root(repository_root)
     _validate_gate_id(gate_id)
     command = _exact_argv(argv)
     execution_environment = _exact_environment(environment)
-    prepare_execution_temporary_directories(root, command, execution_environment)
     if timeout_seconds is not None and (
         isinstance(timeout_seconds, bool) or timeout_seconds <= 0
     ):
         raise ReleaseEvidenceError("timeout_seconds must be positive or null")
+    with reserve_gate_output(
+        root, artifacts_directory=artifacts_directory, junit_path=junit_path
+    ):
+        return _run_reserved_gate(
+            root,
+            gate_id=gate_id,
+            command=command,
+            execution_environment=execution_environment,
+            input_paths=input_paths,
+            artifacts_directory=artifacts_directory,
+            junit_path=junit_path,
+            timeout_seconds=timeout_seconds,
+            replace_previous_junit=replace_previous_junit,
+        )
+
+
+def _run_reserved_gate(
+    root: Path,
+    *,
+    gate_id: str,
+    command: list[str],
+    execution_environment: dict[str, str],
+    input_paths: Sequence[str],
+    artifacts_directory: str,
+    junit_path: str | None,
+    timeout_seconds: float | None,
+    replace_previous_junit: bool,
+) -> dict[str, object]:
+    from .temporary import prepare_execution_temporary_directories
+
+    prepare_execution_temporary_directories(root, command, execution_environment)
     directory = _prepare_artifacts_directory(root, artifacts_directory)
+    if replace_previous_junit and junit_path is not None:
+        remove_previous_junit(
+            root, artifacts_directory=artifacts_directory, junit_path=junit_path
+        )
     junit = (
         _artifact_member(root, directory, junit_path, "JUnit path")
         if junit_path is not None

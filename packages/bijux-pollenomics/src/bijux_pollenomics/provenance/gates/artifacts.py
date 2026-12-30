@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from contextlib import suppress
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager, suppress
 import os
 from pathlib import Path
 import stat
@@ -11,6 +12,11 @@ import tempfile
 from ...core.filesystem.anchors import DirectoryAnchor, identity
 from ..release_evidence import ReleaseEvidenceError
 from .validation import _relative_parts
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - unsupported platforms refuse the lease
+    fcntl = None  # type: ignore[assignment]
 
 
 def _prepare_artifacts_directory(root: Path, relative_path: str) -> Path:
@@ -58,10 +64,9 @@ def _artifact_member(
     return path
 
 
-def remove_previous_junit(
+def _junit_location(
     root: Path, *, artifacts_directory: str, junit_path: str
-) -> None:
-    """Remove a previous regular JUnit output through its held parent directory."""
+) -> tuple[Path, Path]:
     root = root.resolve(strict=True)
     directory_parts = _relative_parts(artifacts_directory)
     if not directory_parts or directory_parts[0] != "artifacts":
@@ -72,6 +77,63 @@ def remove_previous_junit(
         raise ReleaseEvidenceError(
             "JUnit path must be inside the gate artifacts directory"
         )
+    return directory, junit
+
+
+@contextmanager
+def reserve_gate_output(
+    root: Path, *, artifacts_directory: str, junit_path: str | None
+) -> Iterator[None]:
+    """Hold the output and JUnit directories from cleanup through recording."""
+    if junit_path is None:
+        parts = _relative_parts(artifacts_directory)
+        if not parts or parts[0] != "artifacts":
+            raise ReleaseEvidenceError("gate evidence must be under artifacts/")
+        directory = root.joinpath(*parts)
+        junit_parent = directory
+    else:
+        directory, junit = _junit_location(
+            root, artifacts_directory=artifacts_directory, junit_path=junit_path
+        )
+        junit_parent = junit.parent
+    if fcntl is None:
+        raise ReleaseEvidenceError("exclusive JUnit output requires advisory locking")
+    with ExitStack() as stack:
+        try:
+            owners = [stack.enter_context(DirectoryAnchor(directory, create=True))]
+            if junit_parent != directory:
+                owners.append(stack.enter_context(DirectoryAnchor(junit_parent)))
+        except ValueError as error:
+            raise ReleaseEvidenceError("unsafe JUnit parent directory") from error
+        for owner in owners:
+            try:
+                fcntl.flock(owner.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                owner.check()
+            except BlockingIOError as error:
+                raise ReleaseEvidenceError(
+                    "verification output is already reserved"
+                ) from error
+            except (OSError, ValueError) as error:
+                raise ReleaseEvidenceError(
+                    "cannot reserve verification output"
+                ) from error
+        yield
+        try:
+            for owner in owners:
+                owner.check()
+        except ValueError as error:
+            raise ReleaseEvidenceError(
+                "verification output attachment changed"
+            ) from error
+
+
+def remove_previous_junit(
+    root: Path, *, artifacts_directory: str, junit_path: str
+) -> None:
+    """Remove a previous regular JUnit output through its held parent directory."""
+    _, junit = _junit_location(
+        root, artifacts_directory=artifacts_directory, junit_path=junit_path
+    )
     try:
         anchor = DirectoryAnchor(junit.parent)
     except ValueError as error:

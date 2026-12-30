@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import sys
+import time
 
 import pytest
 
 from bijux_pollenomics.provenance.gate_runner import main
+from bijux_pollenomics.provenance.gates import run_recorded_gate
+from bijux_pollenomics.provenance.release_evidence import ReleaseEvidenceError
 
 
 def _arguments(root: Path, command: list[str]) -> list[str]:
@@ -165,3 +169,57 @@ def test_runner_refuses_an_aliased_junit_leaf(
     assert "not a regular file" in capfd.readouterr().err
     assert junit.is_symlink()
     assert marker.read_text(encoding="utf-8") == "separate output\n"
+
+
+def test_concurrent_runner_cannot_remove_in_flight_junit(
+    tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    junit = tmp_path / "artifacts/release-verification/gates/science.junit.xml"
+    ready = tmp_path / "ready"
+    release = tmp_path / "release"
+    first = _arguments(
+        tmp_path,
+        [
+            sys.executable,
+            "-c",
+            "from pathlib import Path; import sys, time\n"
+            "junit, ready, release = map(Path, sys.argv[1:])\n"
+            "junit.write_text('<testsuite/>\\n')\n"
+            "ready.touch()\n"
+            "while not release.exists(): time.sleep(.01)\n",
+            str(junit),
+            str(ready),
+            str(release),
+        ],
+    )
+    second = list(first[: first.index("--") + 1]) + [
+        sys.executable,
+        "-c",
+        "raise SystemExit('unexpected concurrent command')",
+    ]
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        active = pool.submit(main, first)
+        try:
+            deadline = time.monotonic() + 10
+            while (
+                not ready.exists() and not active.done() and time.monotonic() < deadline
+            ):
+                time.sleep(0.01)
+            assert ready.is_file()
+            assert main(second) == 2
+            assert "already reserved" in capfd.readouterr().err
+            with pytest.raises(ReleaseEvidenceError, match="already reserved"):
+                run_recorded_gate(
+                    tmp_path,
+                    gate_id="science",
+                    argv=[sys.executable, "-c", "raise SystemExit(0)"],
+                    environment={},
+                    input_paths=["inputs/source.txt"],
+                    artifacts_directory=junit.parent.relative_to(tmp_path).as_posix(),
+                    junit_path=junit.relative_to(tmp_path).as_posix(),
+                )
+            assert junit.read_text() == "<testsuite/>\n"
+        finally:
+            release.touch()
+        assert active.result(timeout=10) == 0
+    assert main(list(first)) == 0

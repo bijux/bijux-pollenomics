@@ -9,7 +9,6 @@ from pathlib import Path
 import sys
 
 from .gates import run_recorded_gate
-from .gates.artifacts import remove_previous_junit
 from .release_evidence import ReleaseEvidenceError
 
 __all__ = ["main"]
@@ -24,11 +23,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             command = command[1:]
         environment = _environment(args.environment)
         root = Path(args.repository_root)
-        remove_previous_junit(
-            root,
-            artifacts_directory=args.artifacts_directory,
-            junit_path=args.junit_path,
-        )
         record = run_recorded_gate(
             root,
             gate_id=args.gate_id,
@@ -38,6 +32,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             artifacts_directory=args.artifacts_directory,
             junit_path=args.junit_path,
             timeout_seconds=args.timeout_seconds,
+            replace_previous_junit=True,
         )
         summary = {
             "gate_id": record["gate_id"],
