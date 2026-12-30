@@ -50,11 +50,17 @@ class PublicationGeographyTests(unittest.TestCase):
 
     def test_publication_paths_do_not_expose_build_machine_prefixes(self) -> None:
         self.assertEqual(
-            serialize_publication_path(Path("/private/build/docs/report/world")),
+            serialize_publication_path(
+                Path("/private/build/docs/report/world"),
+                publication_root=Path("/private/build/docs/report"),
+            ),
             "docs/report/world",
         )
         self.assertEqual(
-            serialize_publication_path(Path("/private/build/report-output")),
+            serialize_publication_path(
+                Path("/private/build/report-output"),
+                publication_root=Path("/private/build/report-output"),
+            ),
             ".",
         )
 

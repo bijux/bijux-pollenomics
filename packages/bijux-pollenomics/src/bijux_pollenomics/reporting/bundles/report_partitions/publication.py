@@ -127,7 +127,7 @@ def publish_report_partition(
         raise ValueError("Animal output audit must be an object")
     animal_output_audit = cast(dict[str, object], raw_animal_output_audit)
     animal_output_audit["report_root"] = serialize_publication_path(
-        published_output_root
+        published_output_root, publication_root=published_output_root
     )
     write_summary_json_fn(
         staging_output_root / "animal_output_audit.json",

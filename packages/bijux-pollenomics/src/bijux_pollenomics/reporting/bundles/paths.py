@@ -15,33 +15,23 @@ __all__ = [
 ]
 
 
-def serialize_publication_path(
-    path: Path, *, publication_root: Path | None = None
-) -> str:
-    """Use a declared publication root or the containing bundle for local links.
+def serialize_publication_path(path: Path, *, publication_root: Path) -> str:
+    """Identify a member within its publication mount.
 
     The standard repository mount keeps the established ``docs/report`` prefix.
     A custom mount uses paths relative to its own root, independent of the checkout.
     """
-    candidate = Path(path)
-    if publication_root is None:
-        parts = candidate.parts
-        for index in range(len(parts) - 2, -1, -1):
-            if parts[index : index + 2] == ("docs", "report"):
-                root = Path(*parts[: index + 2])
-                break
-        else:
-            root = candidate
-    else:
-        root = Path(publication_root)
+    root = Path(publication_root)
     try:
-        relative = candidate.relative_to(root)
+        relative = Path(path).relative_to(root)
     except ValueError as error:
         raise ValueError("report member is outside its publication root") from error
-    if ".." in relative.parts:
+    if ".." in root.parts or ".." in relative.parts:
         raise ValueError("report member is outside its publication root")
-    if root.parts[-2:] == ("docs", "report"):
-        return (Path("docs/report") / relative).as_posix()
+    parts = root.parts
+    for index in range(len(parts) - 2, -1, -1):
+        if parts[index : index + 2] == ("docs", "report"):
+            return (Path(*parts[index:]) / relative).as_posix()
     return relative.as_posix()
 
 

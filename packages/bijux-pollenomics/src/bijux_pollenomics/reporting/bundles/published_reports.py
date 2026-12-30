@@ -173,7 +173,7 @@ def publish_published_reports_tree(
         data_root, staging_output_root
     )
     animal_output_audit["report_root"] = serialize_publication_path(
-        published_output_root
+        published_output_root, publication_root=published_output_root
     )
     write_summary_json_fn(
         staging_output_root / "animal_output_audit.json",
