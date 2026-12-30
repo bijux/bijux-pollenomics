@@ -16,9 +16,11 @@ from bijux_pollenomics_dev.source_completion.method_certification import (
 @pytest.fixture
 def ownership(tmp_path: Path) -> dict[str, Any]:
     """Construct inert own files for the complete declared physical source roles."""
-    required_code = set(consumer._LAYOUT_CODE_INPUTS)
+    required_code = set(consumer._LAYOUT_CODE_INPUTS) | {
+        consumer._DURATION_RECEIPT_SOURCE
+    }
     code = sorted(required_code) + [
-        f"packages/own/source_{i}.py" for i in range(116 - len(required_code))
+        f"packages/own/source_{i}.py" for i in range(125 - len(required_code))
     ]
     required_data = {
         *consumer._LAYOUT_STATIC_DATA,
@@ -51,7 +53,7 @@ def test_current_physical_roles_keep_the_declared_native_profile(
     tmp_path: Path, ownership: dict[str, Any]
 ) -> None:
     inputs = collect(tmp_path, ownership)
-    assert len(inputs["code_sha256"]) == 116
+    assert len(inputs["code_sha256"]) == 125
     assert len(inputs["data_sha256"]) == 290
     assert inputs["capture_profile"] == "finite-covariance"
     assert inputs["capture_manifest_sha256"] == "a" * 64

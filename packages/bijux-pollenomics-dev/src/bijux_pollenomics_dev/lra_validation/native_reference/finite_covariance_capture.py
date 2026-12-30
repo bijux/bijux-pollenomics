@@ -6,7 +6,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 import hashlib
 import json
-import math
 from pathlib import Path
 import time
 from typing import Any
@@ -33,6 +32,9 @@ from bijux_pollenomics_dev.ci.report_rebuild.retained_source.objects import (
 from bijux_pollenomics_dev.lra_validation.native_reference.annulus_capture import (
     _file,
     _relative,
+)
+from bijux_pollenomics_dev.lra_validation.native_reference.command_receipt import (
+    valid_command_duration,
 )
 from bijux_pollenomics_dev.lra_validation.native_reference.count_domain_capture import (
     COMMAND_NAMES,
@@ -285,9 +287,7 @@ def _validated_finite_covariance_capture(repository: Path) -> FiniteCovarianceCa
             type(command["exit_code"]) is not int
             or command["exit_code"] != 0
             or command["timed_out"] is not False
-            or not isinstance(command["duration_seconds"], (int, float))
-            or not math.isfinite(command["duration_seconds"])
-            or command["duration_seconds"] < 0
+            or not valid_command_duration(command.get("duration_seconds"))
             for command in receipt["commands"]
         )
     ):

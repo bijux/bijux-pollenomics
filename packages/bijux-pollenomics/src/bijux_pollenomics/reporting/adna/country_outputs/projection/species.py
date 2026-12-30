@@ -5,6 +5,7 @@ from bijux_pollenomics.adna.domain.models.vocabularies import (
 )
 
 from .projects import supporting_projects
+from .summaries import sample_evidence_counts
 
 
 def build_species_rows(
@@ -29,37 +30,6 @@ def build_species_rows(
         }
         coordinate_bases = {str(row["coordinate_basis"]) for row in rows}
         coordinate_confidences = {str(row["coordinate_confidence"]) for row in rows}
-        exact_coordinate_sample_count = sum(
-            1
-            for row in species_sample_rows
-            if str(row.get("coordinate_confidence", "")).strip() == "exact"
-        )
-        approximate_coordinate_sample_count = sum(
-            1
-            for row in species_sample_rows
-            if str(row.get("coordinate_confidence", "")).strip()
-            in ADNA_APPROXIMATE_COORDINATE_CONFIDENCE
-        )
-        sample_lineage_backed_count = sum(
-            1
-            for row in species_sample_rows
-            if str(row.get("sample_lineage_path", "")).strip()
-        )
-        chronology_provenance_backed_count = sum(
-            1
-            for row in species_sample_rows
-            if str(row.get("chronology_provenance_path", "")).strip()
-        )
-        site_evidence_backed_count = sum(
-            1
-            for row in species_sample_rows
-            if str(row.get("site_evidence_path", "")).strip()
-        )
-        coordinate_provenance_backed_count = sum(
-            1
-            for row in species_sample_rows
-            if str(row.get("coordinate_provenance_path", "")).strip()
-        )
         canonical_bp_pairs = [
             pair for row in rows if (pair := _canonical_bp_pair(row)) is not None
         ]
@@ -111,16 +81,7 @@ def build_species_rows(
                 ),
                 "project_accessions": project_accessions,
                 "sample_row_count": len(species_sample_rows),
-                "exact_coordinate_sample_count": exact_coordinate_sample_count,
-                "approximate_coordinate_sample_count": approximate_coordinate_sample_count,
-                "sample_lineage_backed_sample_count": sample_lineage_backed_count,
-                "site_evidence_backed_sample_count": site_evidence_backed_count,
-                "chronology_provenance_backed_sample_count": (
-                    chronology_provenance_backed_count
-                ),
-                "coordinate_provenance_backed_sample_count": (
-                    coordinate_provenance_backed_count
-                ),
+                **sample_evidence_counts(species_sample_rows),
                 "caution_note": "; ".join(caution_bits)
                 or "current country assignment is direct and explicit",
             }

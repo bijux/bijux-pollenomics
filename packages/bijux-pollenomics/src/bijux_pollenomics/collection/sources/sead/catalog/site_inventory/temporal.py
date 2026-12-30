@@ -70,7 +70,10 @@ _PERIOD_LABEL_PATTERNS = (
     (re.compile(r"\broman\b", re.IGNORECASE), "roman_period"),
     (re.compile(r"\bviking\b", re.IGNORECASE), "viking_age"),
     (re.compile(r"\bmedieval\b", re.IGNORECASE), "medieval"),
-    (re.compile(r"\bhistoric|modern|present\b", re.IGNORECASE), "historic_or_modern"),
+    (
+        re.compile(r"\b(?:historic|historical|modern|present)\b", re.IGNORECASE),
+        "historic_or_modern",
+    ),
 )
 
 

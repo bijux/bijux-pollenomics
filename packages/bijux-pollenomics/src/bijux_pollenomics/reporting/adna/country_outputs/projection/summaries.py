@@ -3,6 +3,11 @@ from __future__ import annotations
 from bijux_pollenomics.adna.domain.models.vocabularies import (
     ADNA_APPROXIMATE_COORDINATE_CONFIDENCE,
 )
+from bijux_pollenomics.adna.domain.source_text import (
+    optional_source_text,
+    required_source_text,
+    source_reference,
+)
 
 
 def build_evidence_quality_summary(
@@ -13,31 +18,38 @@ def build_evidence_quality_summary(
     return {
         "sample_row_count": len(sample_rows),
         "species_row_count": len(species_rows),
+        **sample_evidence_counts(sample_rows),
+    }
+
+
+def sample_evidence_counts(rows: list[dict[str, object]]) -> dict[str, int]:
+    """Count complete declared references and coordinate postures consistently."""
+    return {
         "sample_lineage_backed_sample_count": sum(
-            1 for row in sample_rows if str(row.get("sample_lineage_path", "")).strip()
+            1 for row in rows if source_reference(row, "sample_lineage") is not None
         ),
         "site_evidence_backed_sample_count": sum(
-            1 for row in sample_rows if str(row.get("site_evidence_path", "")).strip()
+            1 for row in rows if source_reference(row, "site_evidence") is not None
         ),
         "chronology_provenance_backed_sample_count": sum(
             1
-            for row in sample_rows
-            if str(row.get("chronology_provenance_path", "")).strip()
+            for row in rows
+            if source_reference(row, "chronology_provenance") is not None
         ),
         "coordinate_provenance_backed_sample_count": sum(
             1
-            for row in sample_rows
-            if str(row.get("coordinate_provenance_path", "")).strip()
+            for row in rows
+            if source_reference(row, "coordinate_provenance") is not None
         ),
         "exact_coordinate_sample_count": sum(
             1
-            for row in sample_rows
-            if str(row.get("coordinate_confidence", "")).strip() == "exact"
+            for row in rows
+            if (optional_source_text(row.get("coordinate_confidence")) or "") == "exact"
         ),
         "approximate_coordinate_sample_count": sum(
             1
-            for row in sample_rows
-            if str(row.get("coordinate_confidence", "")).strip()
+            for row in rows
+            if (optional_source_text(row.get("coordinate_confidence")) or "")
             in ADNA_APPROXIMATE_COORDINATE_CONFIDENCE
         ),
     }
@@ -51,44 +63,46 @@ def build_traceability_summary(
     return {
         "sample_record_ids": sorted(
             {
-                str(row.get("sample_record_id", "")).strip()
+                required_source_text(row.get("sample_record_id"), "sample_record_id")
                 for row in sample_rows
-                if str(row.get("sample_record_id", "")).strip()
             }
         ),
         "site_record_ids": sorted(
             {
-                str(row.get("site_record_id", "")).strip()
+                required_source_text(row.get("site_record_id"), "site_record_id")
                 for row in locality_rows
-                if str(row.get("site_record_id", "")).strip()
             }
         ),
         "sample_lineage_paths": sorted(
             {
-                str(row.get("sample_lineage_path", "")).strip()
+                text
                 for row in sample_rows
-                if str(row.get("sample_lineage_path", "")).strip()
+                if (text := optional_source_text(row.get("sample_lineage_path")))
+                is not None
             }
         ),
         "site_evidence_paths": sorted(
             {
-                str(row.get("source_artifact_path", "")).strip()
+                text
                 for row in locality_rows
-                if str(row.get("source_artifact_path", "")).strip()
+                if (text := optional_source_text(row.get("source_artifact_path")))
+                is not None
             }
         ),
         "chronology_provenance_paths": sorted(
             {
-                str(row.get("chronology_provenance_path", "")).strip()
+                text
                 for row in sample_rows
-                if str(row.get("chronology_provenance_path", "")).strip()
+                if (text := optional_source_text(row.get("chronology_provenance_path")))
+                is not None
             }
         ),
         "coordinate_provenance_paths": sorted(
             {
-                str(row.get("coordinate_provenance_path", "")).strip()
+                text
                 for row in sample_rows
-                if str(row.get("coordinate_provenance_path", "")).strip()
+                if (text := optional_source_text(row.get("coordinate_provenance_path")))
+                is not None
             }
         ),
     }
