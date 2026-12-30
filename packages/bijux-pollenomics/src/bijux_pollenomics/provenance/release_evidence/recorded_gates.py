@@ -10,6 +10,8 @@ import stat
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
+from bijux_pollenomics.core.xml_security import UnsafeXmlSourceError, parse_hardened_xml
+
 from .codec import (
     _bool_field,
     _canonical_json,
@@ -342,8 +344,8 @@ def _validate_recorded_missing_path(root: Path, relative_path: str, field: str) 
 def _validate_passing_junit(root: Path, relative_path: str) -> None:
     payload = _read_repository_file(root, relative_path)
     try:
-        xml_root = ET.fromstring(payload)
-    except ET.ParseError as error:
+        xml_root = parse_hardened_xml(payload)
+    except (ET.ParseError, UnsafeXmlSourceError) as error:
         raise ReleaseEvidenceError("recorded PASS gate has invalid JUnit") from error
     if xml_root.tag.rsplit("}", 1)[-1] not in {"testsuite", "testsuites"}:
         raise ReleaseEvidenceError("recorded PASS gate has invalid JUnit")

@@ -8,6 +8,8 @@ import re
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
+from bijux_pollenomics.core.xml_security import UnsafeXmlSourceError, parse_hardened_xml
+
 from ..release_evidence import ReleaseEvidenceError
 
 _IDENTITY_PATTERN = re.compile(r"[a-z0-9][a-z0-9._-]*\Z")
@@ -60,8 +62,8 @@ def _validate_gate_id(gate_id: str) -> None:
 
 def _validate_passing_junit(path: Path) -> None:
     try:
-        root = ET.fromstring(path.read_bytes())
-    except (OSError, ET.ParseError) as error:
+        root = parse_hardened_xml(path.read_bytes())
+    except (OSError, ET.ParseError, UnsafeXmlSourceError) as error:
         raise ReleaseEvidenceError("junit_invalid") from error
     tag = root.tag.rsplit("}", 1)[-1]
     if tag not in {"testsuite", "testsuites"}:
