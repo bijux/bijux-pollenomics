@@ -364,6 +364,7 @@ def _validate_receipt_identity(
 def _validate_site_binding(
     value: Mapping[str, object], expected_site_ids: list[int]
 ) -> tuple[list[dict[str, object]], Counter[str]]:
+    """Refine admitted opaque site UUID text to canonical ledger identities."""
     if set(value) != _SITE_BINDING_FIELDS:
         raise ValueError("SEAD site-country binding fields changed")
     if value.get("fields") != _BINDING_FIELDS:
@@ -373,7 +374,7 @@ def _validate_site_binding(
     methods = value.get("assignment_methods")
     if (
         not isinstance(methods, list)
-        or not methods
+        or bool(methods) != bool(expected_site_ids)
         or methods != sorted(set(methods))
         or any(not isinstance(method, str) or not method for method in methods)
     ):
@@ -443,11 +444,17 @@ def _validate_country_accountability(
     ):
         raise ValueError("SEAD country-decision digest does not reconcile")
     statuses = value.get("decision_status_counts")
-    if not isinstance(statuses, Mapping) or _validated_count_mapping(statuses) != {
-        "assigned": admitted_site_count,
+    if not isinstance(statuses, Mapping):
+        raise ValueError("SEAD country-decision status counts changed")
+    observed_statuses = _validated_count_mapping(statuses)
+    expected_statuses = {
+        **({"assigned": admitted_site_count} if admitted_site_count else {}),
         **({"review": review_count} if review_count else {}),
         **({"unassigned": unassigned_count} if unassigned_count else {}),
-    }:
+    }
+    if admitted_site_count == 0 and observed_statuses.get("assigned") == 0:
+        expected_statuses["assigned"] = 0
+    if observed_statuses != expected_statuses:
         raise ValueError("SEAD country-decision status counts changed")
 
 
