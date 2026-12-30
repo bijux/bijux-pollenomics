@@ -25,13 +25,38 @@ def test_source_precision_is_preserved_without_replacing_parent_text() -> None:
         "reported",
         "reported",
         "parsed_numeric",
-        "precision_difference",
+        "numeric_difference",
     )
     assert parent["analysis_value"] == "3.9012199999999995"
     assert _value_states({"value": None}, {"analysis_value": "bad"}) == (
         "source_null",
         "reported",
         "parse_failed",
+        "not_comparable",
+    )
+
+
+@pytest.mark.parametrize("parent", [None, "unparseable", "1"])
+@pytest.mark.parametrize(
+    "child", [True, "1", float("nan"), float("inf"), float("-inf")]
+)
+def test_invalid_child_is_rejected_even_when_parent_is_unavailable(
+    parent: object, child: object
+) -> None:
+    with pytest.raises(ValueError, match="SEAD typed numerical value"):
+        _value_states({"value": child}, {"analysis_value": parent})
+
+
+def test_numeric_difference_does_not_claim_a_rounding_cause() -> None:
+    assert (
+        _value_states({"value": 999999}, {"analysis_value": "1"})[-1]
+        == "numeric_difference"
+    )
+    assert _value_states({"value": 0}, {"analysis_value": "0"})[-1] == "numeric_equal"
+    assert _value_states({"value": None}, {"analysis_value": None}) == (
+        "source_null",
+        "source_null",
+        "source_null",
         "not_comparable",
     )
 
@@ -66,6 +91,46 @@ def test_changed_raw_component_and_parent_are_refused() -> None:
         _reconcile_component(observation, numerical, parent, "parent-digest")
 
 
+def test_reconciliation_distinguishes_json_booleans_from_numbers() -> None:
+    numerical = {"value": 1}
+    parent = {"analysis_value_id": 2, "analysis_value": 1}
+    observation = {
+        "source_table": "tbl_analysis_values",
+        "source_record_id": "2",
+        "source_payload_sha256": "digest",
+        "source_row": parent.copy(),
+        "source_value_field": "analysis_value",
+        "source_value": 1.0,
+        "source_value_state": "reported",
+        "source_components": {"tbl_analysis_numerical_values": [{"value": 1.0}]},
+        "event_eligibility": "refused",
+        "event_refusal_reason_codes": ["source_classification_not_accepted"],
+    }
+    _reconcile_component(observation, numerical, parent, "digest")
+    with pytest.raises(ValueError, match="parent observation differs"):
+        _reconcile_component(
+            observation | {"source_value": True}, numerical, parent, "digest"
+        )
+    with pytest.raises(ValueError, match="numerical component differs"):
+        _reconcile_component(
+            observation
+            | {
+                "source_components": {
+                    "tbl_analysis_numerical_values": [{"value": True}]
+                }
+            },
+            numerical,
+            parent,
+            "digest",
+        )
+    changed_parent = {**parent, "nested": {"value": 1}}
+    changed_observation = observation | {
+        "source_row": {**parent, "nested": {"value": True}}
+    }
+    with pytest.raises(ValueError, match="parent observation differs"):
+        _reconcile_component(changed_observation, numerical, changed_parent, "digest")
+
+
 def test_digest_reader_refuses_changed_raw_bytes(tmp_path: Path) -> None:
     path = tmp_path / "source.json"
     original = b'{"rows": []}'
@@ -85,7 +150,7 @@ def test_governed_numerical_export_reconciles_all_source_rows() -> None:
     assert report["source_observation_denominator"] == 177763
     assert report["value_comparison_counts"] == {
         "numeric_equal": 43,
-        "precision_difference": 17,
+        "numeric_difference": 17,
     }
     assert report["eligible_event_count"] == 0
     assert report["value_class_count"] == 9
