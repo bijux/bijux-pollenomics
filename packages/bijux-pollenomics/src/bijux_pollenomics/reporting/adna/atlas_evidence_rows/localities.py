@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from collections.abc import Iterable
 from pathlib import Path
 from typing import cast
@@ -18,12 +17,12 @@ from ....adna.domain.models.localities import AdnaSampleChronologySupport
 from ....adna.governance.atlas_candidates.chronology import (
     _atlas_public_locality_chronology,
 )
+from ....adna.governance.atlas_candidates.locality_values import (
+    validated_locality_values,
+)
 from ....adna.governance.atlas_candidates.point_inputs import read_point_file
 from ....adna.workflow.paths import adna_species_dir
-from .chronology import (
-    _optional_float,
-    _optional_str,
-)
+from .chronology import _optional_str
 from .service import build_tracked_animal_atlas_evidence_rows
 
 
@@ -32,11 +31,11 @@ def load_tracked_animal_mappable_localities(
 ) -> tuple[AdnaLocalitySummary, ...]:
     """Load only the locality rows that are actually eligible for point publication."""
     visible_sites = {}
-    for row in build_tracked_animal_atlas_evidence_rows(data_root):
-        key = (row.species_latin_name, row.site_record_id)
+    for visible_row in build_tracked_animal_atlas_evidence_rows(data_root):
+        key = (visible_row.species_latin_name, visible_row.site_record_id)
         if not all(key) or key in visible_sites:
             raise ValueError(f"Duplicate or missing atlas locality owner: {key!r}")
-        visible_sites[key] = row
+        visible_sites[key] = visible_row
     localities: list[AdnaLocalitySummary] = []
     seen: set[tuple[str, str]] = set()
     species_dir = adna_species_dir(Path(data_root))
@@ -107,29 +106,9 @@ def _parse_locality_summary(payload: dict[str, object]) -> AdnaLocalitySummary:
     ):
         raise TypeError("Tracked sample chronologies must be a list of objects")
     supports = tuple(AdnaSampleChronologySupport.from_dict(row) for row in support_rows)
-    sample_ids = payload.get("sample_ids", [])
-    if (
-        not isinstance(sample_ids, list)
-        or any(not isinstance(item, str) or not item.strip() for item in sample_ids)
-        or len(sample_ids) != len(set(sample_ids))
-    ):
-        raise ValueError("Locality sample IDs must be distinct nonempty strings")
-    sample_count = payload.get("sample_count", 0)
-    if type(sample_count) is not int or sample_count != len(sample_ids):
-        raise ValueError("Locality sample count must match sample IDs")
-    inclusion = payload.get("nordic_inclusion", False)
-    if type(inclusion) is not bool:
-        raise TypeError("Locality Nordic inclusion must be a boolean")
-    if any(type(coordinates.get(key)) is bool for key in ("latitude", "longitude")):
-        raise TypeError("Locality coordinates must be numbers or null")
-    latitude = _optional_float(coordinates.get("latitude"))
-    longitude = _optional_float(coordinates.get("longitude"))
-    if (latitude is None) != (longitude is None) or (
-        latitude is not None
-        and longitude is not None
-        and (not math.isfinite(latitude) or not math.isfinite(longitude))
-    ):
-        raise ValueError("Locality coordinates must be a finite pair")
+    sample_ids, sample_count, inclusion, latitude, longitude = (
+        validated_locality_values(payload)
+    )
     return AdnaLocalitySummary(
         identity=AdnaLocalityIdentity(
             namespace=str(identity.get("namespace", "")),

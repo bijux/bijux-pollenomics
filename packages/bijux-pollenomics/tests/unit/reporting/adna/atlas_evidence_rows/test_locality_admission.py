@@ -7,6 +7,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from bijux_pollenomics.adna import AdnaChronology
+from bijux_pollenomics.adna.domain.models.localities import AdnaSampleChronologySupport
+from bijux_pollenomics.adna.governance.atlas_candidates.row_factory import (
+    _build_evidence_row,
+)
+from bijux_pollenomics.adna.governance.atlas_candidates.sample_chronologies import (
+    _resolve_sample_chronologies,
+)
 from bijux_pollenomics.reporting.adna.atlas_evidence_rows import localities
 
 
@@ -134,3 +142,63 @@ def test_valid_locality_round_trip_preserves_fields() -> None:
     assert row.nordic_inclusion is True
     assert (row.coordinates.latitude, row.coordinates.longitude) == (62.0, 15.0)
     assert localities._parse_locality_summary(row.as_dict()) == row
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"nordic_inclusion": "false"},
+        {"coordinates": {"latitude": float("nan"), "longitude": 15.0}},
+    ],
+)
+def test_actual_atlas_row_producer_rejects_malformed_locality(
+    overrides: dict[str, object],
+) -> None:
+    chronology = AdnaChronology("10 BP", 10, 10, 10).as_dict()
+    locality = {
+        "sample_ids": ["sample-a"],
+        "sample_count": 1,
+        "coordinates": {"latitude": 62.0, "longitude": 15.0},
+        "chronology": {},
+    } | overrides
+    with pytest.raises((TypeError, ValueError)):
+        _build_evidence_row(
+            species_slug="wolf",
+            locality=locality,
+            site_identity={},
+            coordinates={},
+            provenance={},
+            site_evidence={},
+            citation={},
+            review={},
+            animal_scope="test",
+            project_accessions=(),
+            primary_project_accession="",
+            site_record_id="site",
+            latitude=62.0,
+            longitude=15.0,
+            sample_rows=({"master_id": "sample-a", "chronology": chronology},),
+        )
+
+
+def test_sample_owner_rejects_unsubstantiated_refusal_removal() -> None:
+    refused = AdnaChronology("10 BP", 10, 10, 10, refusal_reason_code="source_refused")
+    source = {"master_id": "sample-a", "chronology": refused.as_dict()}
+    support = AdnaSampleChronologySupport.from_sample_payload(source).as_dict()
+    locality = {
+        "sample_ids": ["sample-a"],
+        "sample_count": 1,
+        "sample_chronologies": [support],
+    }
+    assert (
+        _resolve_sample_chronologies(locality, (source,))[
+            0
+        ].chronology.refusal_reason_code
+        == "source_refused"
+    )
+    forged_chronology = refused.as_dict() | {"refusal_reason_code": ""}
+    forged = support | {"chronology": forged_chronology}
+    with pytest.raises(ValueError, match="exact matched original"):
+        _resolve_sample_chronologies(
+            locality | {"sample_chronologies": [forged]}, (source,)
+        )
