@@ -222,3 +222,5 @@ import Pollenomics.Statistics.SharedTransport
 import Pollenomics.Statistics.SpatialSeparation
 
 import Pollenomics.Propagation.JointAgeScenarios
+
+import Pollenomics.Time.SeadCapturePosture
