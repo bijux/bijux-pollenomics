@@ -23,6 +23,7 @@ from .authority_inputs import (
     RaaAuthorityInputError,
     RaaAuthorityInputs,
 )
+from .coordinate_reference import validate_degree_crs
 from .density_membership import build_raa_density_membership, semantic_payload_sha256
 from .inventory import (
     declared_population,
@@ -137,6 +138,11 @@ def _assess_inputs(inputs: RaaAuthorityInputs) -> RaaDensityAuthorityDecision:
     density = inputs.load_object("normalized_density")
     review = inputs.load_object("scientific_review")
     ledger = inputs.load_object("membership_ledger")
+    try:
+        validate_degree_crs(raw)
+        validate_degree_crs(density)
+    except ValueError:
+        return _refused(("incompatible_degree_crs",))
     try:
         raw_features = validate_inventory(raw)
         density_features = source_features(density)

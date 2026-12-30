@@ -141,6 +141,22 @@ def test_noncanonical_nan_is_not_an_empty_point(bits: int) -> None:
     assert result["reason_codes"] == ["nonfinite_coordinate"]
 
 
+@pytest.mark.parametrize("endian", ["<", ">"])
+@pytest.mark.parametrize("negative", [False, True])
+def test_empty_point_requires_the_geopackage_canonical_quiet_nan(
+    endian: str, negative: bool
+) -> None:
+    # GeoPackage 1.4 specifies the positive quiet-NaN bit pattern exactly.
+    bits = 0xFFF8000000000000 if negative else 0x7FF8000000000000
+    body = struct.pack(endian + "BIQQ", int(endian == "<"), 1, bits, bits)
+    result = describe_geometry(
+        gpkg(body, endian=endian, empty=True), geometry_type="POINT"
+    )
+    assert result["status"] == ("invalid" if negative else "structurally_valid_empty")
+    if negative:
+        assert result["reason_codes"] == ["nonfinite_coordinate"]
+
+
 @pytest.mark.parametrize("code", range(2, 8))
 def test_envelope_codes_separate_unsupported_dimensions_from_invalid(code: int) -> None:
     raw = bytearray(gpkg(point()))

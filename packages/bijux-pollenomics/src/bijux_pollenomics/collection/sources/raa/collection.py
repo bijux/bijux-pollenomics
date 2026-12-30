@@ -18,6 +18,7 @@ from ...contracts.artifacts import (
     RAA_DENSITY_MEMBERSHIP,
     RAA_LAYER_METADATA,
 )
+from .coordinate_reference import validate_degree_crs
 from .density_membership import semantic_payload_sha256
 from .inventory import (
     declared_population,
@@ -49,7 +50,6 @@ from .page_observation import (
 
 RAA_FEATURE_PAGE_SIZE = 10000
 RAA_FEATURE_SORT_KEY = "lamningsnummer"
-_RAA_REQUESTED_CRS_NAMES = frozenset({"EPSG:4326", "urn:ogc:def:crs:EPSG::4326"})
 
 
 @dataclass(frozen=True)
@@ -197,18 +197,7 @@ def _fetch_raa_feature_inventory(
 
 def _validate_raa_page_crs(page: Mapping[str, object]) -> None:
     """Reject explicit CRS claims incompatible with the fixed WFS request."""
-    crs = page.get("crs")
-    if crs is None:
-        return
-    if isinstance(crs, Mapping) and crs.get("type") == "name":
-        properties = crs.get("properties")
-        if isinstance(properties, Mapping):
-            name = properties.get("name")
-            if isinstance(name, str) and name in _RAA_REQUESTED_CRS_NAMES:
-                return
-    raise ValueError(
-        "RAÄ WFS page CRS is malformed or differs from requested EPSG:4326"
-    )
+    validate_degree_crs(page)
 
 
 def validate_raa_feature_inventory(feature_inventory: dict[str, object]) -> None:
