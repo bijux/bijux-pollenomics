@@ -18,6 +18,8 @@ class _LandingHTML(HTMLParser):
         self.text: list[str] = []
         self.links: list[str] = []
         self._hidden: list[str] = []
+        self._anchor: str | None = None
+        self._anchor_has_text = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
@@ -36,17 +38,24 @@ class _LandingHTML(HTMLParser):
             or "hidden" in values
         ):
             self._hidden.append(tag)
-        if not self._hidden and tag == "a" and values.get("href"):
-            self.links.append(values["href"] or "")
+        if not self._hidden and tag == "a":
+            self._anchor = values.get("href")
+            self._anchor_has_text = False
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self._hidden:
             while self._hidden.pop() != tag:
                 pass
+        elif tag == "a":
+            if self._anchor and self._anchor_has_text:
+                self.links.append(self._anchor)
+            self._anchor = None
 
     def handle_data(self, data: str) -> None:
         if not self._hidden:
             self.text.append(data)
+            if self._anchor and data.strip():
+                self._anchor_has_text = True
 
 
 def _visible_blocks(markdown: str) -> str:
@@ -70,9 +79,18 @@ def _visible_blocks(markdown: str) -> str:
 
 
 def _local_destination(page: Path, docs_root: Path, href: str) -> str | None:
-    target = urlsplit(href)
-    route = unquote(target.path)
-    if target.scheme or target.netloc or not route or route.startswith("/"):
+    try:
+        target = urlsplit(href)
+        route = unquote(target.path)
+    except ValueError:
+        return None
+    if (
+        target.scheme
+        or target.netloc
+        or not route
+        or "\0" in route
+        or route.startswith("/")
+    ):
         return None
     destination = (page.parent / route).resolve()
     if not destination.is_relative_to(docs_root.resolve()):

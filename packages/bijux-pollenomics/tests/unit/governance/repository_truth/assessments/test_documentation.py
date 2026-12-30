@@ -121,5 +121,7 @@ def test_scope_check_admits_visible_routes_and_rejects_hidden_examples(
         f"<div hidden>\n{visible}</div>",
         visible.replace("(guide/)", "(guide/missing.md)"),
         visible.replace("(guide/)", "(https://example.com/guide/)"),
+        '<a href="guide/"></a>\n\nSource context',
+        visible.replace("(guide/)", "(guide/%00)"),
     ):
         assert check(hidden)["overall_ok"] is False
