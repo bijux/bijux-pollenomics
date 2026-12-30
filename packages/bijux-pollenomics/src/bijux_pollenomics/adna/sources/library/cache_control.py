@@ -11,9 +11,13 @@ from .registries import (
 from .storage import _build_source_artifact_index_cached
 
 
-def _clear_source_library_caches() -> None:
+def invalidate_source_library_caches() -> None:
+    """Refresh cached source observations after external files change."""
     _build_source_artifact_index_cached.cache_clear()
     _build_project_registry_cached.cache_clear()
     _build_paper_registry_cached.cache_clear()
     _build_supplement_zip_member_registry_cached.cache_clear()
     _reference_stash_records_cached.cache_clear()
+
+
+_clear_source_library_caches = invalidate_source_library_caches

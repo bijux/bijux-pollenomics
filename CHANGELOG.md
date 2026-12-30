@@ -8,6 +8,12 @@ Repository changes are recorded by pull request, newest merge first.
 - Stabilize held-out refusal receipts and preserve signed coordinates in versioned aDNA locality identities.
 - Add source-bound Neotoma age-display reconciliation; public source rights and served-map verification remain outstanding.
 
+### [#2479](https://github.com/bijux/bijux-pollenomics/pull/2479) — Reconcile source availability and receipt identity
+
+- Distinguish current source payload availability from receipt identity for [#1576](https://github.com/bijux/bijux-pollenomics/issues/1576).
+- Preserve receipt history, qualify supplement and recovery evidence, and provide an explicit refresh boundary for cached source observations.
+- Keep readable legacy sources without verified digests distinct from unreadable or receipt-mismatched bytes.
+
 ### [#2478](https://github.com/bijux/bijux-pollenomics/pull/2478) — Qualify ENA analysis source identities
 
 - Request supported ENA analysis metadata fields and preserve multi-sample and submitted-format declarations for [#1577](https://github.com/bijux/bijux-pollenomics/issues/1577).

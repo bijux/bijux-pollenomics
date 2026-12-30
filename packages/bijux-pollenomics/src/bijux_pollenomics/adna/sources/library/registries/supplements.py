@@ -2,12 +2,22 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from functools import cache
+import gzip
 from pathlib import Path
 import zipfile
 
+from bijux_pollenomics.adna.workflow.paths import adna_source_library_root
+
 from ..models import AdnaSupplementRegistryRow
-from ..storage import _source_library_cache_key, build_source_artifact_index
+from ..storage import (
+    _measure_open_payload,
+    _open_source_file,
+    _read_source_receipt,
+    _source_library_cache_key,
+    build_source_artifact_index,
+)
 
 
 def build_supplement_registry(
@@ -28,6 +38,7 @@ def build_supplement_registry(
                 fetch_status=artifact.fetch_status,
                 project_accessions=artifact.project_accessions,
                 purpose="sample_or_site_support",
+                identity_status=artifact.identity_status,
             )
         )
     return tuple(sorted(rows, key=lambda item: item.artifact_id))
@@ -48,41 +59,71 @@ def _build_supplement_zip_member_registry_uncached(
     output_root = Path(output_root)
     rows: list[dict[str, object]] = []
     for artifact in build_source_artifact_index(output_root):
-        if artifact.artifact_kind != "supplementary_zip":
+        if (
+            artifact.artifact_kind != "supplementary_zip"
+            or artifact.fetch_status != "archived"
+            or artifact.identity_status in {"mismatched", "unreadable"}
+        ):
+            continue
+        if artifact.storage_path is None:
             continue
         local_path = output_root / artifact.local_path
-        if not local_path.is_file():
-            continue
+        stored_path = output_root / artifact.storage_path
+        root = adna_source_library_root(output_root)
+        metadata_path = local_path.with_suffix(local_path.suffix + ".metadata.json")
+        candidate_rows: list[dict[str, object]] = []
         try:
-            with zipfile.ZipFile(local_path) as archive:
-                for member in archive.infolist():
-                    if member.is_dir():
-                        continue
-                    rows.append(
+            receipt = _read_source_receipt(metadata_path, root)
+            with _open_source_file(stored_path, root) as stream:
+                measured = _measure_open_payload(stream, stored_path, receipt)
+                if (
+                    measured["identity_status"] in {"mismatched", "unreadable"}
+                    or measured["identity_status"] != artifact.identity_status
+                    or measured["byte_size"] != artifact.byte_size
+                    or measured["storage_byte_size"] != artifact.storage_byte_size
+                ):
+                    continue
+                stream.seek(0)
+                logical = (
+                    gzip.GzipFile(fileobj=stream, mode="rb")
+                    if stored_path.suffix == ".gz"
+                    else nullcontext(stream)
+                )
+                try:
+                    with logical as zip_stream, zipfile.ZipFile(zip_stream) as archive:
+                        for member in archive.infolist():
+                            if member.is_dir():
+                                continue
+                            candidate_rows.append(
+                                {
+                                    "paper_doi": artifact.paper_doi,
+                                    "parent_artifact_id": artifact.artifact_id,
+                                    "identity_status": measured["identity_status"],
+                                    "zip_local_path": artifact.local_path,
+                                    "member_name": member.filename,
+                                    "member_local_path": f"{artifact.local_path}#{member.filename}",
+                                    "member_byte_size": member.file_size,
+                                    "inferred_purpose": _infer_zip_member_purpose(
+                                        member.filename
+                                    ),
+                                }
+                            )
+                except zipfile.BadZipFile:
+                    candidate_rows.append(
                         {
                             "paper_doi": artifact.paper_doi,
                             "parent_artifact_id": artifact.artifact_id,
+                            "identity_status": measured["identity_status"],
                             "zip_local_path": artifact.local_path,
-                            "member_name": member.filename,
-                            "member_local_path": f"{artifact.local_path}#{member.filename}",
-                            "member_byte_size": member.file_size,
-                            "inferred_purpose": _infer_zip_member_purpose(
-                                member.filename
-                            ),
+                            "member_name": "",
+                            "member_local_path": artifact.local_path,
+                            "member_byte_size": None,
+                            "inferred_purpose": "invalid_zip_bundle",
                         }
                     )
-        except zipfile.BadZipFile:
-            rows.append(
-                {
-                    "paper_doi": artifact.paper_doi,
-                    "parent_artifact_id": artifact.artifact_id,
-                    "zip_local_path": artifact.local_path,
-                    "member_name": "",
-                    "member_local_path": artifact.local_path,
-                    "member_byte_size": None,
-                    "inferred_purpose": "invalid_zip_bundle",
-                }
-            )
+        except (OSError, ValueError):
+            continue
+        rows.extend(candidate_rows)
     return tuple(
         sorted(
             rows,
@@ -142,6 +183,7 @@ def _paper_manifest_rows(
                 "source_url": artifact.source_url,
                 "local_path": artifact.local_path,
                 "fetch_status": artifact.fetch_status,
+                "identity_status": artifact.identity_status,
                 "content_type": artifact.content_type,
                 "byte_size": artifact.byte_size,
                 "member_name": "",
@@ -151,14 +193,19 @@ def _paper_manifest_rows(
         )
     rows.extend(
         {
-            "row_kind": "zip_member",
+            "row_kind": "zip_inspection"
+            if row["inferred_purpose"] == "invalid_zip_bundle"
+            else "zip_member",
             "paper_doi": doi,
             "artifact_id": row["parent_artifact_id"],
             "artifact_kind": "supplementary_zip_member",
             "label": row["member_name"],
             "source_url": "",
             "local_path": row["zip_local_path"],
-            "fetch_status": "archived",
+            "fetch_status": "unreadable"
+            if row["inferred_purpose"] == "invalid_zip_bundle"
+            else "archived",
+            "identity_status": row["identity_status"],
             "content_type": "",
             "byte_size": row["member_byte_size"],
             "member_name": row["member_name"],
