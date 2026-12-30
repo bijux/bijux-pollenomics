@@ -4,6 +4,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+
 from bijux_pollenomics.analysis.fieldwork.evidence_richness.candidates.pollen_ownership import (
     qualify_pollen_lake_owners,
 )
