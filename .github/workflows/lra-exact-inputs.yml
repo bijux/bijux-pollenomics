@@ -480,6 +480,7 @@ on:
       - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/**'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cancellation_attribution.py'
+      - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_support_identity_witness.py'
       - 'packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_grouped_simplex.py'
       - 'packages/bijux-pollenomics-dev/tests/source_completion/landclim/test_window_age_support.py'

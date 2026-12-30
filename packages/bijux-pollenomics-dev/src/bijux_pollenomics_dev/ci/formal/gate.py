@@ -2782,6 +2782,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/ci/formal/test_layout.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_directional_witness.py",
     "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_cancellation_attribution.py",
+    "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py::test_source_group_cancellation_with_compiled_checker",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_checked_krageholm_sensitivity.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_scenario_support.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/land_use/test_hyde_trajectory_sensitivity.py",
@@ -4246,6 +4247,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
                 "test_retained_matched_cancellation_with_compiled_checker",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_taxon_contraction",
+                "test_source_group_cancellation_with_compiled_checker",
             ),
             (
                 "packages.bijux-pollenomics-dev.tests.source_completion.pollen_reconstruction.abborrtjarnen_age_ppe.grouped.test_attenuation",

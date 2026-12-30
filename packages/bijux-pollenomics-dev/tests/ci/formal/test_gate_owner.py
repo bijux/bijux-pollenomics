@@ -455,6 +455,47 @@ def test_gate_refuses_a_missing_build_proof(tmp_path: Path) -> None:
         gate.validate_build_sources(ROOT / "formal", tmp_path)
 
 
+def test_taxon_contraction_is_a_required_directional_consumer() -> None:
+    path = "packages/bijux-pollenomics-dev/tests/landscape_history/landclim/test_taxon_contraction.py"
+    node = (
+        "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_taxon_contraction",
+        "test_source_group_cancellation_with_compiled_checker",
+    )
+    assert f"{path}::{node[1]}" in gate.CONSUMER_ARGS
+    assert node in gate.REQUIRED_CONSUMER_TESTS
+    checker = next(
+        item
+        for item in gate.CHECKERS
+        if item.binary == "directional-cancellation-checker"
+    )
+    assert node in checker.tests
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/lra-exact-inputs.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    assert path in workflow["on"]["pull_request"]["paths"]
+
+
+def test_shard_qualification_executes_formal_self_tests() -> None:
+    workflow = yaml.load(
+        (
+            ROOT / ".github/workflows/formal-consumer-shard-qualification.yml"
+        ).read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    paths = workflow["on"]["pull_request"]["paths"]
+    steps = workflow["jobs"]["consumer-shard-qualification"]["steps"]
+    commands = "\n".join(step.get("run", "") for step in steps)
+    root = "packages/bijux-pollenomics-dev/tests/ci/formal/"
+    for name in (
+        "test_consumer_skips.py",
+        "test_build_rechecks.py",
+        "test_dependency_graph.py",
+    ):
+        assert root + name in commands
+        assert root + name in paths or root + "test_consumer_*.py" in paths
+
+
 def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert (
         "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py"
