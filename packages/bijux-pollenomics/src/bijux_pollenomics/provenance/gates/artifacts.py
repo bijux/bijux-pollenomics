@@ -91,9 +91,9 @@ def reserve_gate_output(
     """Reserve exact names among cooperating recorded gate invocations.
 
     The gate owns the reservation while its child command writes JUnit. Every
-    writer sharing these names must enter through the recorded gate. The
-    directory anchor confines filesystem operations and the advisory lock
-    coordinates participants.
+    writer sharing these names must enter through the recorded gate. Prior JUnit
+    cleanup uses a held parent descriptor. The child command and subsequent
+    evidence capture still use paths under the declared output directory.
     """
     directory_parts = _relative_parts(artifacts_directory)
     if not directory_parts or directory_parts[0] != "artifacts":
