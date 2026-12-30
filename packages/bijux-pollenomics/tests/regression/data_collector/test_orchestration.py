@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
 from bijux_pollenomics.collection.workflow.collection import (
     AVAILABLE_SOURCES,
-    build_staging_output_dir,
     collect_data,
 )
+
+from .publication_support import assert_owned_candidate
 
 pytestmark = pytest.mark.generated_artifacts
 
@@ -69,8 +69,10 @@ class CollectionOrchestrationTests(unittest.TestCase):
                 )
 
             self.assertEqual(report.collected_sources, ("aadr", "raa"))
+            aadr_candidate = download_aadr.call_args.kwargs["output_root"]
+            assert_owned_candidate(aadr_candidate, output_root / "aadr")
             download_aadr.assert_called_once_with(
-                output_root=build_staging_output_dir(output_root / "aadr"),
+                output_root=aadr_candidate,
                 version="v62.0",
             )
             fetch_boundaries.assert_called_once()
@@ -79,8 +81,10 @@ class CollectionOrchestrationTests(unittest.TestCase):
             collect_neotoma.assert_not_called()
             collect_sead.assert_not_called()
             collect_svar.assert_not_called()
+            raa_candidate = collect_raa.call_args.kwargs["output_root"]
+            assert_owned_candidate(raa_candidate, output_root / "raa")
             collect_raa.assert_called_once_with(
-                output_root=build_staging_output_dir(output_root / "raa"),
+                output_root=raa_candidate,
                 country_boundaries={"Sweden": {"features": []}},
             )
             self.assertTrue((output_root / "README.md").exists())
@@ -102,170 +106,34 @@ class CollectionOrchestrationTests(unittest.TestCase):
             self.assertTrue(
                 (output_root / "adna" / "species" / "bos_taurus" / "manifests").is_dir()
             )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "manifests"
-                    / "curation_manifest.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "review"
-                    / "species_review.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "raw"
-                    / "source_snapshot.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "normalized"
-                    / "sample_records.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "normalized"
-                    / "coordinate_provenance.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "normalized"
-                    / "site_evidence.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "normalized"
-                    / "project_summaries.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "species"
-                    / "equus_caballus"
-                    / "normalized"
-                    / "locality_summaries.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "cross_species_bibliography.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "cross_species_archive_inventory.csv"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "cross_species_coverage_dashboard.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "cross_species_map_readiness.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root / "adna" / "governance" / "coordinate_caveat_surface.md"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "coordinate_confidence_scale.md"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root / "adna" / "governance" / "shipped_product_audit.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root / "adna" / "governance" / "surface_role_registry.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "source_library"
-                    / "project_registry.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "source_library"
-                    / "project_surface_contract.json"
-                ).is_file()
-            )
-            self.assertTrue(
-                (
-                    output_root
-                    / "adna"
-                    / "governance"
-                    / "source_library"
-                    / "projects"
-                    / "PRJEB22390"
-                    / "bundle_manifest.json"
-                ).is_file()
-            )
+            # Skeleton directories do not imply an unrequested animal refresh.
+            for relative in (
+                "adna/species/equus_caballus/manifests/curation_manifest.json",
+                "adna/species/equus_caballus/review/species_review.json",
+                "adna/species/equus_caballus/raw/source_snapshot.json",
+                "adna/species/equus_caballus/normalized/sample_records.json",
+                "adna/species/equus_caballus/normalized/coordinate_provenance.json",
+                "adna/species/equus_caballus/normalized/site_evidence.json",
+                "adna/species/equus_caballus/normalized/project_summaries.json",
+                "adna/species/equus_caballus/normalized/locality_summaries.json",
+                "adna/governance/cross_species_bibliography.json",
+                "adna/governance/cross_species_archive_inventory.csv",
+                "adna/governance/cross_species_coverage_dashboard.json",
+                "adna/governance/cross_species_map_readiness.json",
+                "adna/governance/coordinate_caveat_surface.md",
+                "adna/governance/coordinate_confidence_scale.md",
+                "adna/governance/shipped_product_audit.json",
+                "adna/governance/source_library/project_registry.json",
+                "adna/governance/source_library/projects/PRJEB22390/bundle_manifest.json",
+            ):
+                with self.subTest(unrequested=relative):
+                    self.assertFalse((output_root / relative).exists())
+            for relative in (
+                "adna/governance/surface_role_registry.json",
+                "adna/governance/source_library/project_surface_contract.json",
+            ):
+                with self.subTest(governance_contract=relative):
+                    self.assertTrue((output_root / relative).is_file())
             self.assertEqual(report.boundary_source, "network")
             self.assertTrue(report.summary_path.exists())
             self.assertIn("aadr", report.source_provenance)
@@ -336,15 +204,17 @@ class CollectionOrchestrationTests(unittest.TestCase):
 
             self.assertEqual(report.collected_sources, AVAILABLE_SOURCES)
             download_aadr.assert_called_once()
-            collect_boundaries.assert_called_once_with(
-                build_staging_output_dir(output_root / "boundaries")
-            )
+            boundary_candidate = collect_boundaries.call_args.args[0]
+            assert_owned_candidate(boundary_candidate, output_root / "boundaries")
+            collect_boundaries.assert_called_once_with(boundary_candidate)
             collect_landclim.assert_called_once()
             collect_neotoma.assert_called_once()
             collect_sead.assert_called_once()
             collect_raa.assert_called_once()
+            svar_candidate = collect_svar.call_args.kwargs["output_root"]
+            assert_owned_candidate(svar_candidate, output_root / "svar")
             collect_svar.assert_called_once_with(
-                output_root=build_staging_output_dir(output_root / "svar"),
+                output_root=svar_candidate,
                 country_boundaries={"Sweden": {"features": []}},
             )
             self.assertEqual(report.svar_lake_count, 7)
@@ -352,7 +222,7 @@ class CollectionOrchestrationTests(unittest.TestCase):
             self.assertTrue(
                 (output_root / "adna" / "species" / "equus_asinus" / "raw").is_dir()
             )
-            self.assertTrue(
+            self.assertFalse(
                 (
                     output_root
                     / "adna"
@@ -360,5 +230,5 @@ class CollectionOrchestrationTests(unittest.TestCase):
                     / "equus_asinus"
                     / "raw"
                     / "archive_inventory.json"
-                ).is_file()
+                ).exists()
             )

@@ -4,22 +4,20 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
 from bijux_pollenomics.collection.sources.boundaries.collection import (
     NATURAL_EARTH_ADMIN0_URL,
     NATURAL_EARTH_TERMS_URL,
     NATURAL_EARTH_VERSION,
 )
-from bijux_pollenomics.collection.workflow.collection import (
-    build_staging_output_dir,
-    collect_data,
-)
+from bijux_pollenomics.collection.workflow.collection import collect_data
+
+from .publication_support import assert_owned_candidate
 
 pytestmark = pytest.mark.generated_artifacts
 
@@ -173,8 +171,10 @@ class BoundaryAuthorityTests(unittest.TestCase):
                 )
 
             fetch_boundaries.assert_called_once()
+            candidate = collect_landclim.call_args.kwargs["output_root"]
+            assert_owned_candidate(candidate, output_root / "landclim")
             collect_landclim.assert_called_once_with(
-                output_root=build_staging_output_dir(output_root / "landclim"),
+                output_root=candidate,
                 country_boundaries={"Sweden": {"features": []}},
                 bbox=(4.0, 54.0, 35.0, 72.0),
             )

@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
 from bijux_pollenomics.collection.workflow.collection import (
     AVAILABLE_SOURCES,
     collect_data,
@@ -78,7 +77,7 @@ class RepositoryDocumentationTests(unittest.TestCase):
             )
             self.assertEqual(
                 summary["source_replacement_rules"]["aadr"]["refresh_mode"],
-                "staging_swap",
+                "owned_callback_replacement",
             )
             self.assertIn("source_traceability", summary)
             self.assertEqual(
