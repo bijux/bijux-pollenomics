@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.adna.domain.models import AdnaSampleRecord
 from bijux_pollenomics.adna.species.homo_sapiens import (
     iter_homo_sapiens_samples_from_anno,
+    iter_homo_sapiens_samples_from_bytes,
 )
 from tests.support.aadr import AADR_HEADER, write_anno_file
 
@@ -32,8 +33,8 @@ def test_parser_retains_invalid_coordinates_without_a_point(
     write_anno_file(
         path,
         [
-            "\tM1\tG1\tA\tSweden\t59\t18\tP\t\t\t\tAG\tU",
-            "S2\tM2\tG2\tB\tSweden\tbad\t18\tP\t\t\t\tAG\tU",
+            "\tM1\tG1\tA\tSweden\t59\t18\tP\t\t\t\tAG\tU\t",
+            "S2\tM2\tG2\tB\tSweden\tbad\t18\tP\t\t\t\tAG\tU\t",
         ],
         header=AADR_HEADER + "\tDate standard deviation in BP",
     )
@@ -154,6 +155,15 @@ def test_existing_missing_zero_and_positive_deviation_behaviour(
     )
     [sample] = _parse(path)
     assert (sample.time_start_bp, sample.time_end_bp) == expected
+    assert sample.date_stddev_bp == stddev
+    assert sample.dating_basis == (
+        "bp_window" if stddev in {"", ".."} else "bp_mean_and_stddev"
+    )
+    assert sample.chronology.precision_posture == (
+        "sample_approximate_or_modeled"
+        if stddev == "0.4"
+        else "sample_precise_interval"
+    )
 
 
 @pytest.mark.parametrize(
@@ -198,3 +208,47 @@ def test_fractional_negative_mean_cannot_round_into_present(tmp_path: Path) -> N
     [sample] = _parse(path)
     assert sample.time_start_bp is None
     assert sample.chronology.refusal_reason_code == "negative_bp"
+
+
+@pytest.mark.parametrize("change", ["short", "extra", "valid"])
+def test_file_and_byte_parsers_admit_only_complete_annotation_rows(
+    tmp_path: Path,
+    change: str,
+) -> None:
+    header = (
+        "\ufeff"
+        + AADR_HEADER
+        + "\tMethod for Determining Date\tDate standard deviation in BP"
+    )
+    row = "S1\tM1\tG1\tA\tSweden\t59\t18\tP\t2022\t\t1000\tAG\tU\tDirect: IntCal20\t"
+    if change == "short":
+        row = row.removesuffix("\t")
+    if change == "extra":
+        row += "\textra"
+    path = tmp_path / "test.anno"
+    write_anno_file(path, [row], header=header)
+
+    def from_bytes() -> list[AdnaSampleRecord]:
+        return list(
+            iter_homo_sapiens_samples_from_bytes(
+                path.read_bytes(),
+                dataset_name="ho",
+                source_release="v-test",
+                source_family="AADR",
+                record_modality="metadata_only",
+                review_strength="curated_release_metadata",
+                provenance_quality="release_manifest_pinned",
+            )
+        )
+
+    if change != "valid":
+        with pytest.raises(ValueError, match=r"line 2 has (14|16) fields; expected 15"):
+            _parse(path)
+        with pytest.raises(ValueError, match=r"line 2 has (14|16) fields; expected 15"):
+            from_bytes()
+    else:
+        [record] = _parse(path)
+        assert [record] == from_bytes()
+        assert record.genetic_id == "S1"
+        assert record.date_stddev_bp == ""
+        assert record.dating_basis == "bp_window"

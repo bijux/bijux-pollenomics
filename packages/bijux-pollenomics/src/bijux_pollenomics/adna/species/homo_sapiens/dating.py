@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal
 import re
 
 from bijux_pollenomics.adna.domain.models import AdnaChronology
@@ -97,6 +98,15 @@ def sample_chronology(
         source_time_interval[1] if source_time_interval is not None else None,
     )
     time_interval = time_admission.as_tuple()
+    deviation = clean_text(schema_value(row, schema, "date_stddev_bp"))
+    # A whole-year display may collapse positive source uncertainty to one year.
+    rounded_uncertainty = (
+        is_direct
+        and time_interval is not None
+        and time_interval[0] == time_interval[1]
+        and deviation not in ("", "..")
+        and Decimal(deviation.replace(",", "")) > 0
+    )
     return AdnaChronology(
         original_text=(
             sample_time_label(row, schema)
@@ -110,7 +120,7 @@ def sample_chronology(
             if time_interval is not None
             else None
         ),
-        date_stddev_bp=clean_text(schema_value(row, schema, "date_stddev_bp")),
+        date_stddev_bp=deviation,
         source_mean_bp_text=clean_text(schema_value(row, schema, "date_mean_bp")),
         dating_basis=(
             context[1]
@@ -134,7 +144,7 @@ def sample_chronology(
             else "sample_approximate_or_modeled"
             if is_direct
             and time_interval is not None
-            and method_folded in _DIRECT_CAVEATED
+            and (method_folded in _DIRECT_CAVEATED or rounded_uncertainty)
             else "sample_precise_interval"
             if is_direct and time_interval is not None
             else "unresolved"
@@ -169,9 +179,8 @@ def dating_basis(
     time_interval: tuple[int, int] | None,
 ) -> str:
     """Classify chronology evidence without coercing absent time to zero."""
-    if time_interval is not None and clean_text(
-        schema_value(row, schema, "date_stddev_bp")
-    ):
+    deviation = clean_text(schema_value(row, schema, "date_stddev_bp"))
+    if time_interval is not None and deviation not in ("", ".."):
         return "bp_mean_and_stddev"
     if time_interval is not None:
         return "bp_window"
