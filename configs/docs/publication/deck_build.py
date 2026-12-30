@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from decimal import ROUND_HALF_EVEN, Decimal
 import hashlib
+import json
 from pathlib import Path
 import re
 from typing import Any
@@ -93,6 +95,86 @@ def validate_current_claim(
         ):
             raise ValueError("Southern claim input identity differs: " + key)
     return receipt
+
+
+COMMON_COVER_RESULT = "reports/science/pollen-reconstruction/common-cover/report.json"
+COMMON_COVER_SHA256 = "d2564463269ff7be389c5e318d5884ece9c7a6f3b7432b1a90daabd0820dcf9f"
+COMMON_COVER_NOTE = "reports/science/model-use.md"
+COMMON_COVER_FRAME = "Two basins: a common two-taxon cover is a testable assumption"
+
+
+def validate_common_cover_claim(
+    root: Path, read: Callable[[Path, str], bytes]
+) -> dict[str, str]:
+    """Check the current two-basin statement against the retained numerical result."""
+    result_bytes = read(root, COMMON_COVER_RESULT)
+    if hashlib.sha256(result_bytes).hexdigest() != COMMON_COVER_SHA256:
+        raise ValueError("Common-cover result identity differs")
+    result = json.loads(result_bytes, parse_float=Decimal)
+    groups = result["groups"]
+    if (
+        result["taxa"] != ["Betula", "Ulmus"]
+        or result["common_field_cover_admitted"] is not False
+        or result["historical_reproduction_claimed"] is not False
+        or result["uncertainty_evaluated"] is not False
+        or len(groups) != len({tuple(group["window_cal_bp"]) for group in groups})
+        or any(
+            group["status"] != "computed"
+            or group["solver"]["converged"] is not True
+            or [site["core"] for site in group["sites"]] != ["BOKE", "BUS"]
+            for group in groups
+        )
+    ):
+        raise ValueError("Common-cover scope or denominator differs")
+    maximum = max(
+        abs(before - after)
+        for group in groups
+        for before, after in zip(
+            group["geometry_correct_then_pool"]["cover"],
+            group["common_cover_fit"]["cover"],
+            strict=True,
+        )
+    )
+    fraction = maximum.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_EVEN)
+    points = (100 * maximum).quantize(Decimal("0.000001"), rounding=ROUND_HALF_EVEN)
+    note = read(root, COMMON_COVER_NOTE)
+    sentence = f"All {len(groups)} fits converged under the declared score/count-balance policies.\n"
+    contrast = (
+        f"the largest cover difference is {fraction}, or {points} percentage points on\n"
+        "this two-taxon axis."
+    )
+    if note.decode().count(sentence) != 1 or note.decode().count(contrast) != 1:
+        raise ValueError("Common-cover reader claim differs")
+
+    deck_path = "presentation/scientific-evidence.tex"
+    deck = read(root, deck_path)
+    marker = r"\begin{frame}{" + COMMON_COVER_FRAME + "}"
+    frames = deck.decode().split(marker)
+    frame, end, _ = frames[-1].partition(r"\end{frame}")
+    statement = (
+        f"All {len(groups)} fits converge. Their maximum cover difference from geometry-correct-then-pool\n"
+        f"is {points} percentage points on this closed two-taxon axis."
+    )
+    scope = (
+        r"\scope{Both sites enter each fit: this is descriptive in-sample likelihood, "
+        "not independent prediction or measured vegetation. The other 17 BUS samples occupy "
+        "six unmatched windows and are not fitted. Historical basin/parameter/chronology admission remains open.}"
+    )
+    if (
+        len(frames) != 2
+        or not end
+        or frame.count(statement) != 1
+        or frame.count(scope) != 1
+    ):
+        raise ValueError("Common-cover frame claim or scope differs")
+    return {
+        path: hashlib.sha256(data).hexdigest()
+        for path, data in (
+            (COMMON_COVER_RESULT, result_bytes),
+            (COMMON_COVER_NOTE, note),
+            (deck_path, deck),
+        )
+    }
 
 
 def admitted_sources(
@@ -192,6 +274,7 @@ def admitted_sources(
             raise ValueError("Claim-gated build requires its receipt")
     else:
         receipt = validate_current_claim(root, manifest, read)
+        common_cover_inputs = validate_common_cover_claim(root, read)
     final_revision = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     final = committed(root, final_revision, paths)
     git(root, "merge-base", "--is-ancestor", revision, "HEAD")
@@ -206,6 +289,11 @@ def admitted_sources(
             ):
                 raise ValueError(
                     "Southern claim input changed during validation: " + key
+                )
+        for path, digest in common_cover_inputs.items():
+            if hashlib.sha256(read(root, path)).hexdigest() != digest:
+                raise ValueError(
+                    "Common-cover claim changed during validation: " + path
                 )
     return {
         "context": build,
