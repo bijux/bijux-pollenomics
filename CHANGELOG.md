@@ -2,6 +2,16 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+
+### [#2503](https://github.com/bijux/bijux-pollenomics/pull/2503) — Preserve report evidence and verify scientific publication boundaries
+
+- [#1947](https://github.com/bijux/bijux-pollenomics/issues/1947) Use one policy generation for the rebuild inventory and digest. Detach repository identity from returned data and refuse a replacement policy during verification.
+- [#1950](https://github.com/bijux/bijux-pollenomics/issues/1950) Reconcile distinct supporting projects at country and species level. Preserve each sample's project, mark conflicting references and carry locality coordinates with their own provenance.
+- [#2289](https://github.com/bijux/bijux-pollenomics/issues/2289) Select all required gates for maintained scientific contracts and classify nested event changes. Exercise rename and deletion paths and support an explicit ancestor comparison in manual verification.
+- [#2290](https://github.com/bijux/bijux-pollenomics/issues/2290) Check artifact directory ownership before removing prior JUnit output. Refuse symlinked paths and preserve ordinary reruns.
+- [#2291](https://github.com/bijux/bijux-pollenomics/issues/2291) Check the publication artifact and search index for excluded routes and retained public content. The previously deployed site still requires a verified replacement.
+- [#1496](https://github.com/bijux/bijux-pollenomics/issues/1496) Preserve sample-owned paper identity in country projections, including partial citation metadata. Cross-project specimen equivalence still requires source-owned evidence.
+
 ### [#2502](https://github.com/bijux/bijux-pollenomics/pull/2502) — Reconcile collection counts and publication contracts
 
 - [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Validate nested collection receipts, count only qualified annotation panels for the selected AADR release, and distinguish empty from unavailable GeoJSON coverage. Collection contract products still have separate write boundaries.
