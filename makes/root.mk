@@ -53,7 +53,7 @@ sync-license-assets: root-check-env ## Sync package LICENSE and NOTICE files fro
 	@$(DEV_RUN) -m bijux_pollenomics_dev.release.license_assets sync
 
 data-prep: root-check-env ## Refresh tracked source data under data/
-	@BIJUX_POLLENOMICS_ALLOW_INSECURE_TLS=1 "$(CLI)" collect-data all --version "$$($(ROOT_CHECK_PYTHON) -c 'from bijux_pollenomics.config import DEFAULT_AADR_VERSION; print(DEFAULT_AADR_VERSION)')" --output-root "$(CURDIR)/data"
+	@env -u BIJUX_POLLENOMICS_ALLOW_INSECURE_TLS "$(CLI)" collect-data all --version "$$($(ROOT_CHECK_PYTHON) -c 'from bijux_pollenomics.config import DEFAULT_AADR_VERSION; print(DEFAULT_AADR_VERSION)')" --output-root "$(CURDIR)/data"
 	@"$(CLI)" refresh-aadr-source-accountability --data-root "$(CURDIR)/data" --version "$$($(ROOT_CHECK_PYTHON) -c 'from bijux_pollenomics.config import DEFAULT_AADR_VERSION; print(DEFAULT_AADR_VERSION)')"
 	@"$(CLI)" refresh-data-contract-surfaces --data-root "$(CURDIR)/data" --version "$$($(ROOT_CHECK_PYTHON) -c 'from bijux_pollenomics.config import DEFAULT_AADR_VERSION; print(DEFAULT_AADR_VERSION)')"
 

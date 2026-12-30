@@ -1,6 +1,7 @@
 """Retain each acquisition outcome independently of capture publication."""
 
 from dataclasses import replace
+from http.client import HTTPMessage
 import json
 from pathlib import Path
 from urllib.error import HTTPError
@@ -8,6 +9,10 @@ from urllib.error import HTTPError
 import pytest
 
 from bijux_pollenomics.adna.sources.library import acquisition, refresh_source_library
+from bijux_pollenomics.adna.sources.library.receipts.acquisition import (
+    AcquisitionReceipts,
+)
+from bijux_pollenomics.adna.sources.library.transport import SourceTransportPolicyError
 from bijux_pollenomics.adna.workflow.paths import adna_root
 
 from .fixtures import _bounded_paper_spec
@@ -34,7 +39,7 @@ def test_all_unavailable_records_every_provider_without_secret_details(
 
     def unavailable(url: str) -> tuple[bytes, str]:
         calls.append(url)
-        raise HTTPError(url, 503, "credentials=private-secret", None, None)
+        raise HTTPError(url, 503, "credentials=private-secret", HTTPMessage(), None)
 
     monkeypatch.chdir(tmp_path)
     report = refresh_source_library(Path("data"), downloader=unavailable)
@@ -148,3 +153,41 @@ def test_refusal_keeps_pending_captures_unpublished(
     refused = next(row for row in _read_attempts(run) if row["outcome"] == "refused")
     assert (tmp_path / refused["refusal_path"]).is_file()
     assert not list(adna_root(tmp_path).rglob("*.metadata.json"))
+
+
+def test_policy_refusal_retains_request_identity_without_publishing(
+    tmp_path: Path, bounded_sources: None
+) -> None:
+    def refused(_url: str) -> tuple[bytes, str]:
+        raise SourceTransportPolicyError("redirect_outside_declared_source")
+
+    with pytest.raises(ValueError, match="refused capture"):
+        refresh_source_library(tmp_path, downloader=refused)
+    (run,) = (adna_root(tmp_path) / "source-acquisition-receipts").iterdir()
+    rows = _read_attempts(run)
+    assert rows and all(row["outcome"] == "refused" for row in rows)
+    assert all(row["diagnostic"] == "redirect_outside_declared_source" for row in rows)
+    assert all(len(row["request_sha256"]) == 64 for row in rows)
+    assert all(row["rights_review"] == "not_established_by_acquisition" for row in rows)
+    assert (
+        json.loads((run / "summary.json").read_text())["capture_publication_status"]
+        == "refused"
+    )
+
+
+def test_receipt_records_rights_claim_without_secret_url(tmp_path: Path) -> None:
+    receipts = AcquisitionReceipts(tmp_path, "2026-01-01T00:00:00Z")
+    path, row = receipts.start(
+        tmp_path / "article.pdf",
+        "https://source.test/file?signature=private-secret",
+        metadata={
+            "license_name": "CC BY 4.0",
+            "license_url": "https://example.test/terms",
+        },
+    )
+    assert row["source_rights_claims"] == {
+        "license_name": "CC BY 4.0",
+        "license_url": "https://example.test/terms",
+    }
+    assert row["rights_review"] == "not_established_by_acquisition"
+    assert "private-secret" not in path.read_text()

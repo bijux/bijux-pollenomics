@@ -7,9 +7,8 @@ from datetime import UTC, datetime
 import hashlib
 import json
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
 
@@ -25,7 +24,6 @@ from bijux_pollenomics.adna.workflow.source_artifacts import (
     write_source_artifact_bytes,
 )
 from bijux_pollenomics.core.files import write_json
-from bijux_pollenomics.core.http import validate_http_url
 from bijux_pollenomics.core.xml_security import (
     UnsafeXmlSourceError,
     parse_hardened_xml,
@@ -47,6 +45,7 @@ from .specifications import (
     _paper_source_specs,
     _project_remote_assets,
 )
+from .transport import SourceTransportPolicyError, download_source
 
 
 def refresh_source_library(
@@ -74,10 +73,20 @@ def refresh_source_library(
         artifact_kind: str,
         metadata: dict[str, object],
     ) -> bool:
-        path, row = receipts.start(logical_path, source_url)
+        path, row = receipts.start(logical_path, source_url, metadata=metadata)
         try:
             payload, content_type = transport(source_url)
-        except (HTTPError, URLError, TimeoutError, ValueError) as error:
+        except SourceTransportPolicyError as error:
+            receipts.record(
+                path,
+                row,
+                "refused",
+                diagnostic=error.reason,
+                existing_capture_present=source_artifact_exists(logical_path),
+            )
+            refusal_paths.append(path)
+            return False
+        except (OSError, ValueError) as error:
             if isinstance(error, HTTPError):
                 diagnostic = "http_error"
                 http_status = error.code if type(error.code) is int else None
@@ -86,7 +95,7 @@ def refresh_source_library(
                     "timeout"
                     if isinstance(error, TimeoutError)
                     else "transport_error"
-                    if isinstance(error, URLError)
+                    if isinstance(error, OSError)
                     else "invalid_request"
                 )
                 http_status = None
@@ -470,37 +479,63 @@ def _write_source_capture_refusal(
 
 
 def _download_url(url: str) -> tuple[bytes, str]:
-    validate_http_url(url)
-    request = Request(url, headers={"User-Agent": _USER_AGENT})
-    with urlopen(request, timeout=60) as response:  # nosec B310
-        payload = response.read()
-        content_type = response.headers.get("Content-Type", "application/octet-stream")
-    if urlparse(url).hostname == "api.nva.unit.no" and "/filelink/" in url:
-        record = json.loads(payload)
-        file_identifier = url.rsplit("/", 1)[-1]
+    try:
+        parsed_source = urlparse(url)
+    except ValueError as error:
+        raise SourceTransportPolicyError("invalid_source_url") from error
+    nva_link = (
+        parsed_source.hostname == "api.nva.unit.no"
+        and "/filelink/" in parsed_source.path
+    )
+    if nva_link:
+        try:
+            port = parsed_source.port
+        except ValueError as exc:
+            raise SourceTransportPolicyError("nva_api_identity_mismatch") from exc
         if (
-            record.get("type") != "PresignedUriResponse"
+            parsed_source.scheme != "https"
+            or port not in (None, 443)
+            or parsed_source.username is not None
+            or parsed_source.password is not None
+        ):
+            raise SourceTransportPolicyError("nva_api_identity_mismatch")
+    payload, content_type = download_source(
+        url, user_agent=_USER_AGENT, exact_path=nva_link
+    )
+    if nva_link:
+        try:
+            record = json.loads(payload)
+        except ValueError as exc:
+            raise SourceTransportPolicyError("invalid_nva_link_response") from exc
+        file_identifier = urlparse(url).path.rsplit("/", 1)[-1]
+        if (
+            not isinstance(record, dict)
+            or not file_identifier
+            or record.get("type") != "PresignedUriResponse"
             or record.get("fileIdentifier") != file_identifier
         ):
-            raise ValueError("NVA article file link changed identity")
+            raise SourceTransportPolicyError("nva_file_identity_mismatch")
         signed_url = record.get("id")
         if not isinstance(signed_url, str):
-            raise ValueError("NVA article file link lacks a download URL")
-        parsed = urlparse(signed_url)
+            raise SourceTransportPolicyError("nva_missing_download_url")
+        try:
+            parsed = urlparse(signed_url)
+            port = parsed.port
+        except ValueError as exc:
+            raise SourceTransportPolicyError("nva_storage_identity_mismatch") from exc
         if (
             parsed.scheme != "https"
             or parsed.hostname
             != "nva-resource-storage-755923822223.s3.eu-west-1.amazonaws.com"
+            or port not in (None, 443)
+            or parsed.username is not None
+            or parsed.password is not None
             or parsed.path != f"/{file_identifier}"
         ):
-            raise ValueError("NVA article file link changed storage origin")
-        with urlopen(
-            Request(signed_url, headers={"User-Agent": _USER_AGENT}), timeout=60
-        ) as response:  # nosec B310
-            payload = response.read()
-            content_type = response.headers.get(
-                "Content-Type", "application/octet-stream"
-            )
+            raise SourceTransportPolicyError("nva_storage_identity_mismatch")
+        payload, content_type = download_source(
+            signed_url, user_agent=_USER_AGENT, exact_path=True
+        )
         if not payload.startswith(b"%PDF-"):
-            raise ValueError("NVA article file is not a PDF")
+            raise SourceTransportPolicyError("nva_non_pdf_response")
     return payload, content_type

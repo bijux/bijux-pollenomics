@@ -45,7 +45,7 @@ class AcquisitionReceipts:
         self.finish("in_progress")
 
     def start(
-        self, logical_path: Path, source_url: str
+        self, logical_path: Path, source_url: str, *, metadata: dict[str, object]
     ) -> tuple[Path, dict[str, object]]:
         attempt_number = sum(self.counts.values()) + 1
         path = self.run_path / f"attempt-{attempt_number:06d}.json"
@@ -53,12 +53,24 @@ class AcquisitionReceipts:
             provider = urlsplit(source_url).hostname
         except ValueError:
             provider = None
+        rights_claims = {
+            key: value
+            for key in (
+                "license_name",
+                "license_url",
+                "license_evidence_url",
+                "license_note",
+            )
+            if isinstance((value := metadata.get(key)), str) and value.strip()
+        }
         row: dict[str, object] = {
-            "schema_version": "adna-source-acquisition-attempt.v1",
+            "schema_version": "adna-source-acquisition-attempt.v2",
             "attempt_number": attempt_number,
             "logical_path": logical_path.relative_to(self.output_root).as_posix(),
             "provider_host": provider,
             "request_sha256": hashlib.sha256(source_url.encode()).hexdigest(),
+            "source_rights_claims": rights_claims,
+            "rights_review": "not_established_by_acquisition",
             "outcome": "attempted",
         }
         _write_receipt(path, row)
