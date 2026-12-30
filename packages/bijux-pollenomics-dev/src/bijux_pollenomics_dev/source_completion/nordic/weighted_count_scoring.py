@@ -29,9 +29,13 @@ def admit_current_nordic_mixture(
 ) -> CompositionAdmission:
     """Replay the declared current fold before accessing held-out observations."""
     site = row["site_id"]
-    bin_id = str(row["bin_id"])
+    native_bin = row["bin_id"]
+    if type(native_bin) is not int or native_bin < 0:
+        raise ValueError("Nordic current prediction bin identity differs")
+    bin_id = str(native_bin)
     if (
         target_site["site_id"] != site
+        or bin_id not in target_site["candidate_bin_ids"]
         or row["country"] != country
         or row.get("target_pollen_counts_read") is not False
     ):

@@ -502,6 +502,8 @@ def score(
                     gzip.decompress(source_bytes)
                 )
             current_metadata = source_inputs[metadata_path.name]
+            if current_metadata.get("country") != country:
+                raise ValueError("weighted admission metadata country differs")
             training = source_inputs[training_path.name]
             for prediction_row in payload["predictions"]:
                 key = (

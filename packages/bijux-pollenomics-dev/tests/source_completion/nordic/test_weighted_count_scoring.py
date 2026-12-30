@@ -77,9 +77,11 @@ def test_current_owner_replays_and_preserves_frozen_inputs(
         )
 
 
+@pytest.mark.parametrize("tamper", ["fraction", "bin"])
 def test_current_owner_refuses_changed_prediction_without_writing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    tamper: str,
 ) -> None:
     root = next(
         parent
@@ -91,9 +93,13 @@ def test_current_owner_refuses_changed_prediction_without_writing(
     predict(prepared, prediction, ("SE",), fixed_binary64_reduction=True)
     path = prediction / "predictions-SE.json.gz"
     payload = json.loads(gzip.decompress(path.read_bytes()))
-    first = payload["predictions"][0]["fractions"]
-    key = next(key for key, value in first.items() if 0 < value < 1)
-    first[key] += 1e-10
+    row = payload["predictions"][0]
+    if tamper == "fraction":
+        first = row["fractions"]
+        key = next(key for key, value in first.items() if 0 < value < 1)
+        first[key] += 1e-10
+    else:
+        row["bin_id"] = 999
     path.write_bytes(gzip.compress(json.dumps(payload).encode(), mtime=0))
     destination = tmp_path / "refused"
     original_read = Path.read_bytes
@@ -105,7 +111,7 @@ def test_current_owner_refuses_changed_prediction_without_writing(
         return original_read(path)
 
     monkeypatch.setattr(Path, "read_bytes", track_read)
-    with pytest.raises(ValueError, match="differs from its count construction"):
+    with pytest.raises(ValueError, match="count construction|target or outcome seal"):
         score(prepared, prediction, destination, ("SE",), weighted_count_admission=True)
     assert not destination.exists()
     assert not outcome_reads
