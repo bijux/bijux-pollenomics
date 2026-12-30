@@ -85,6 +85,7 @@ def populate_sead_site_inventory_fields(
         rows,
         reader=ApiSeadTableReader(fetch_json_fn),
         include_dating_parent_context=include_dating_parent_context,
+        include_unpaired_dating_parents=include_dating_parent_context,
     )
 
 
