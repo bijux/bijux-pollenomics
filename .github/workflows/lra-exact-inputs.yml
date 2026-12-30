@@ -445,6 +445,8 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/counting_coverage_verification.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_counting_coverage.py'
+      - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/wald_coverage_bounds.py'
+      - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_wald_coverage_bounds.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/test_optimized_replay_gates.py'
       - 'packages/bijux-pollenomics-dev/tests/lra_validation/replay_gate_process.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/source_roles/replay_acceptance.py'

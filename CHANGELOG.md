@@ -2,6 +2,13 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2509](https://github.com/bijux/bijux-pollenomics/pull/2509) — Verify REVEALS source normalization and uncertainty
+
+- [#1050](https://github.com/bijux/bijux-pollenomics/issues/1050) Verify common productivity scaling against the retained 31-taxon author input and preserve the two- and three-taxon source controls.
+- [#1312](https://github.com/bijux/bijux-pollenomics/issues/1312) Bound marginal Wald coverage at 47.750392% for the matched rare-taxon experiment and 1.016709% for the wrong-response experiment under their declared synthetic count laws.
+- [#1341](https://github.com/bijux/bijux-pollenomics/issues/1341) Reproduce the historical variance extrema over one common taxon order on the prepared author panel. The separate fixed-site covariance control is invariant to a simultaneous axis permutation. Formal certification of the global ordering recurrence remains open.
+- [#1061](https://github.com/bijux/bijux-pollenomics/issues/1061) Restore explicit parameter taxon identity and signed analytical cover in the source-bound REVEALS–LOVE replay. The retained report and taxon summary reproduce byte for byte. The composed residual certificate remains open.
+
 ### [#2508](https://github.com/bijux/bijux-pollenomics/pull/2508) — Qualify analytical results and their source evidence
 
 - [#1056](https://github.com/bijux/bijux-pollenomics/issues/1056) Check that the two-basin report and current presentation frame give the same 0.280017 percentage-point contrast across 13 fitted windows. Retain the recorded PDF identities.

@@ -88,6 +88,24 @@ def test_exact_panel_controls_and_bounded_refusal() -> None:
     counts, ppe, dep = [8, 2, 0], [2.0, 1.0, 1.0], [1.0, 2.0, 3.0]
     base = request(names, counts, ppe, dep)
     assert check(base) == "accepted"
+    production_rescale = deepcopy(base)
+    production_rescale["scale"] *= 3
+    production_rescale["total"] *= 2
+    for entry in production_rescale["entries"]:
+        entry["ppeNum"] *= 3
+        entry["ppeDen"] *= 2
+        entry["weight"] *= 2
+    assert check(production_rescale) == "accepted"
+    broken_rescale = deepcopy(production_rescale)
+    broken_rescale["entries"][0]["ppeDen"] = 0
+    assert check(broken_rescale) == "rejected"
+    broken_rescale = deepcopy(production_rescale)
+    broken_rescale["entries"][0]["ppeNum"] += 1
+    assert check(broken_rescale) == "rejected"
+    with pytest.raises(ValueError, match="Panel axes differ"):
+        request(names, counts, ppe[:-1], dep)
+    with pytest.raises(ValueError, match="Positive responses"):
+        request(names, counts, [0.0, *ppe[1:]], dep)
     varied = deepcopy(base)
     for index, entry in enumerate(varied["entries"]):
         represented = Fraction(entry["shareNum"], entry["shareDen"])
@@ -289,6 +307,18 @@ def test_author_example_31_taxon_one_owner() -> None:
     exact = [float(Fraction(e["shareNum"], e["shareDen"])) for e in panel["entries"]]
     np.testing.assert_allclose(
         reveals_cover(counts, ppe, deposition, round_digits=None) / 100,
+        exact,
+        rtol=3e-13,
+        atol=1e-15,
+    )
+    twice_ppe = [2 * value for value in ppe]
+    scaled = request(parameters.index.tolist(), counts, twice_ppe, deposition)
+    assert check(scaled) == "accepted"
+    assert [Fraction(e["shareNum"], e["shareDen"]) for e in scaled["entries"]] == [
+        Fraction(e["shareNum"], e["shareDen"]) for e in panel["entries"]
+    ]
+    np.testing.assert_allclose(
+        reveals_cover(counts, twice_ppe, deposition, round_digits=None) / 100,
         exact,
         rtol=3e-13,
         atol=1e-15,

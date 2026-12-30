@@ -21,7 +21,6 @@ from bijux_pollenomics_lra.api import (
 )
 from bijux_pollenomics_lra.provenance.identity import sha256_object
 
-
 GRID = "512"
 
 
@@ -135,7 +134,7 @@ def main() -> None:
             "ppe": inputs.ppe,
             "ppe.error": np.zeros(len(inputs.taxon_ids)),
         },
-        index=list(inputs.taxon_ids),
+        index=pd.Index(inputs.taxon_ids, name="taxon"),
     )
     rings = pd.DataFrame(
         [
@@ -161,6 +160,7 @@ def main() -> None:
         seed=1950,
         retain_samples=True,
         ppe_error=False,
+        analytical_cover_policy="source-raw",
     )
     try:
         run_love(
