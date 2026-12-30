@@ -98,7 +98,10 @@ def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...],
         allocated = 0
         for row in sheet_data[0].findall("a:row", _XLSX_NS):
             row_text = row.attrib.get("r", "")
-            if not row_text.isdecimal() or not 1 <= int(row_text) <= _MAX_ROWS:
+            if (
+                not re.fullmatch(r"[1-9][0-9]{0,6}", row_text)
+                or int(row_text) > _MAX_ROWS
+            ):
                 raise ValueError("invalid worksheet row address")
             row_number = int(row_text)
             if row_number <= len(rows):
@@ -122,15 +125,22 @@ def _decode_xlsx_rows(payload: bytes, sheet_name: str) -> tuple[tuple[str, ...],
                         raise ValueError("worksheet exceeds cell limit")
                     values.extend([""] * (column - len(values)))
                 cell_type = cell.attrib.get("t")
-                value_node = cell.find("a:v", _XLSX_NS)
+                value_nodes = cell.findall("a:v", _XLSX_NS)
+                inline_nodes = cell.findall("a:is", _XLSX_NS)
+                if len(value_nodes) > 1 or len(inline_nodes) > 1:
+                    raise ValueError("duplicate worksheet cell value")
+                value_node = value_nodes[0] if value_nodes else None
                 if cell_type == "inlineStr":
-                    inline = cell.find("a:is", _XLSX_NS)
-                    value = _rich_text(inline) if inline is not None else ""
+                    if value_nodes or len(inline_nodes) != 1:
+                        raise ValueError("contradictory inline worksheet cell")
+                    value = _rich_text(inline_nodes[0])
+                elif inline_nodes:
+                    raise ValueError("inline value on non-inline worksheet cell")
                 elif cell_type == "s":
                     text = value_node.text if value_node is not None else None
                     if (
                         text is None
-                        or not text.isdecimal()
+                        or re.fullmatch(r"[0-9]{1,10}", text) is None
                         or int(text) >= len(shared_strings)
                     ):
                         raise ValueError("invalid shared string index")

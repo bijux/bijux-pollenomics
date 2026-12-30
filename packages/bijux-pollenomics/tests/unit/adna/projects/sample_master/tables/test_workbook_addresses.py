@@ -137,3 +137,21 @@ def test_bounded_decoded_slots_and_archive_work(monkeypatch) -> None:
     monkeypatch.setattr(reader, "_MAX_ARCHIVE_MEMBERS", 1)
     with pytest.raises(ValueError, match="member limit"):
         reader._decode_xlsx_rows(payload, "Data")
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        '<c r="A1" t="inlineStr"><v>evidence</v></c>',
+        '<c r="A1"><v>one</v><v>two</v></c>',
+        '<c r="A1" t="inlineStr"><is><t>one</t></is><is><t>two</t></is></c>',
+        '<c r="A1" t="s"><v>٠</v></c>',
+        '<c r="A1"><is><t>unexpected</t></is></c>',
+    ],
+)
+def test_contradictory_cell_encodings_are_refused(cell: str) -> None:
+    with pytest.raises(ValueError):
+        _read_xlsx_payload_rows(
+            workbook(f'<row r="1">{cell}</row>', shared="<si><t>one</t></si>"),
+            sheet_name="Data",
+        )
