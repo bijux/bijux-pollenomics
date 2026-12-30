@@ -567,6 +567,7 @@ def _inspect_source(
         "roster_sha256": roster_sha256,
         "fold_labels_in_sorted_site_order": SPATIAL_FOLDS,
         "source_pins": PINS,
+        "source_pins_scope": "historical reference identities; replay-specific source identities are recorded separately",
         "live_replay_import_pins": {
             name: hashlib.sha256(data[name]).hexdigest()
             for name in CURRENT_REPLAY_IMPORT_PINS

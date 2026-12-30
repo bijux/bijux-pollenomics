@@ -112,6 +112,7 @@ def test_retained_source_with_compiled_checker() -> None:
     root = Path(__file__).resolve().parents[5]
     result = inspect_source(root, Path(checker), parallel_replay=True)
     assert result["source_pins"] == PINS
+    assert "historical reference" in result["source_pins_scope"]
     assert result["live_replay_import_pins"] == CURRENT_REPLAY_IMPORT_PINS
     assert result["live_replay_score_pins"] == CURRENT_REPLAY_SCORE_PINS
     assert result["live_replay_model_sha256"] == CURRENT_REPLAY_MODEL_SHA256
