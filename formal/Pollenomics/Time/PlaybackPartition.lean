@@ -53,9 +53,11 @@ theorem chain_covers (frames : List Frame) (younger older point : Int)
     · cases rest with
       | nil =>
         simp only [Chain] at valid
-        omega
+        have impossible : False := by omega
+        exact impossible.elim
       | cons next tail =>
-        have member := ih frame.younger valid.2.2 (by simp) (by omega)
+        have member := ih frame.younger valid.2.2 (by simp)
+          ⟨inside.1, Int.le_of_lt (Int.lt_of_not_ge located)⟩
         rcases member with ⟨found, present, bound⟩
         exact ⟨found, by simp [present], bound⟩
 
