@@ -15,7 +15,53 @@ from bijux_pollenomics.adna.species.homo_sapiens.materialization.members.validat
 )
 from tests.unit.collection.sources.aadr.materialization.accountability.support import (
     reconciliation,
+    source_table,
 )
+
+
+def test_member_reader_accepts_partial_and_legacy_review_shapes(tmp_path: Path) -> None:
+    from bijux_pollenomics.adna.species.homo_sapiens.materialization.reconciliation import (
+        reconcile_aadr_panels,
+    )
+
+    table = source_table(
+        tmp_path,
+        "ho",
+        (
+            (
+                "ID",
+                "Sweden",
+                "Direct",
+                "100",
+                "10",
+                "100 BCE–100 CE (100 ± 10 BP)",
+                "59",
+                "18",
+                "source",
+            ),
+        ),
+    )
+    current = list(
+        iter_member_documents(
+            reconcile_aadr_panels((table,)), release_manifest_sha256="a" * 64
+        )
+    )
+    legacy = deepcopy(current)
+    claim = next(
+        record for name, record in legacy if name == "chronology_claims.ndjson"
+    )
+    evidence = claim["evidence"]
+    assert isinstance(evidence, dict)
+    full_date = evidence["full_date"]
+    assert isinstance(full_date, dict)
+    full_date["status"] = "parsed"
+    tokens = full_date["tokens"]
+    assert isinstance(tokens, list)
+    for token in tokens:
+        del token["source_start"]
+        del token["source_end"]
+    for documents in (current, legacy):
+        validate_member_ownership(documents, release_manifest_sha256="a" * 64)
 
 
 @pytest.mark.parametrize(

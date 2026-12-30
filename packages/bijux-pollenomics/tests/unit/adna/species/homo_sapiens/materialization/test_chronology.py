@@ -1,6 +1,8 @@
 """Machine chronology-review preparation tests."""
 
 from decimal import Decimal
+import os
+from pathlib import Path
 
 import pytest
 
@@ -112,6 +114,12 @@ def test_cross_era_without_other_tokens_is_unparsed() -> None:
     assert evidence.tokens == ()
 
 
+def test_reverse_cross_era_with_independent_uncertainty_is_partial() -> None:
+    evidence = parse_aadr_full_date("100 CE–100 BCE (100 ± 10 BP)")
+    assert evidence.status == "partial"
+    assert [token.kind for token in evidence.tokens] == ["uncertainty"]
+
+
 def test_source_offsets_preserve_whitespace_within_a_token() -> None:
     text = " \t1000  -\t500   BCE "
     evidence = parse_aadr_full_date(text)
@@ -121,6 +129,44 @@ def test_source_offsets_preserve_whitespace_within_a_token() -> None:
     assert evidence.normalized_value[token.normalized_start : token.normalized_end] == (
         "1000 - 500 BCE"
     )
+
+
+def test_retained_full_date_sources_preserve_unresolved_claims() -> None:
+    from bijux_pollenomics.adna.species.homo_sapiens.materialization import (
+        load_aadr_source_table,
+    )
+
+    source = os.environ.get("BIJUX_AADR_1240K_SOURCE")
+    if not source:
+        pytest.skip("set BIJUX_AADR_1240K_SOURCE to the verified v66 annotation file")
+    table = load_aadr_source_table(
+        Path(source),
+        source_release="v66",
+        dataset_name="1240k",
+        expected_sha256="a2b204a4d1bedb9d2e2930c1402f8414c1176afb2a1634ad3d6c7b38aaf288b3",
+    )
+    assert len(table.rows) == 23250
+    wanted = {"Oase1.AG.BY.AA", "Oase1_d.AG.BY.AA", "I5608.AG", "JK2888.AG"}
+    selected = {
+        row.genetic_id_raw: row for row in table.rows if row.genetic_id_raw in wanted
+    }
+    assert set(selected) == wanted
+    for name in ("Oase1.AG.BY.AA", "Oase1_d.AG.BY.AA"):
+        full_date = selected[name].chronology.full_date
+        assert full_date.status == "partial"
+        assert all(token.raw_value != "970-870 BP" for token in full_date.tokens)
+    assert selected["I5608.AG"].chronology.full_date.status == "unparsed"
+    assert selected["JK2888.AG"].chronology.full_date.status == "partial"
+    for row in table.rows:
+        full_date = row.chronology.full_date
+        for token in full_date.tokens:
+            assert token.source_start is not None and token.source_end is not None
+            assert (
+                " ".join(
+                    full_date.raw_value[token.source_start : token.source_end].split()
+                )
+                == token.raw_value
+            )
 
 
 @pytest.mark.parametrize(

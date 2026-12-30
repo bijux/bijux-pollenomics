@@ -44,8 +44,9 @@ _ASYMMETRIC_UNCERTAINTY_RE = re.compile(
     re.IGNORECASE,
 )
 _CROSS_ERA_RE = re.compile(
-    rf"{_NUMBER}\s*(?:cal\s*)?(?:BCE|BC)\s*(?:-|\N{{EN DASH}}|\N{{EM DASH}}|to)\s*"
-    rf"{_NUMBER}\s*(?:cal\s*)?(?:CE|AD)(?![A-Za-z])",
+    rf"{_NUMBER}\s*(?:cal\s*)?(?P<first_era>BCE|BC|CE|AD)\s*"
+    rf"(?:-|\N{{EN DASH}}|\N{{EM DASH}}|to)\s*{_NUMBER}\s*"
+    rf"(?:cal\s*)?(?P<second_era>BCE|BC|CE|AD)(?![A-Za-z])",
     re.IGNORECASE,
 )
 
@@ -81,7 +82,7 @@ class AadrNumericEvidence:
 
 @dataclass(frozen=True, slots=True)
 class AadrFullDateToken:
-    """One expression with half-open offsets into normalized and source text."""
+    """One expression with half-open character offsets into decoded field text."""
 
     kind: FullDateTokenKind
     raw_value: str
@@ -168,11 +169,17 @@ def parse_aadr_full_date(raw_value: str) -> AadrFullDateEvidence:
             tokens=(),
             status="missing",
         )
-    unresolved = tuple(
+    asymmetric = (
         (match.start(), match.end())
-        for pattern in (_ASYMMETRIC_UNCERTAINTY_RE, _CROSS_ERA_RE)
-        for match in pattern.finditer(normalized_value)
+        for match in _ASYMMETRIC_UNCERTAINTY_RE.finditer(normalized_value)
     )
+    cross_era = (
+        (match.start(), match.end())
+        for match in _CROSS_ERA_RE.finditer(normalized_value)
+        if (match.group("first_era").upper() in {"BCE", "BC"})
+        != (match.group("second_era").upper() in {"BCE", "BC"})
+    )
+    unresolved = (*asymmetric, *cross_era)
     matches = sorted(
         (
             *_RANGE_RE.finditer(normalized_value),
