@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+
 from bijux_pollenomics.evidence.surfaces.posture import (
     _interaction_posture_for,
     _rationale_for,

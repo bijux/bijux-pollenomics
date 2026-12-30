@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import csv
 import io
 import os
+from pathlib import Path
 import stat
 import tempfile
-from collections.abc import Callable
-from pathlib import Path
 from types import ModuleType
 from typing import Any
 
