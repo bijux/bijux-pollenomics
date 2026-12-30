@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from math import hypot, isclose, isqrt, ldexp, log, sqrt
+from math import fsum, hypot, isclose, isqrt, ldexp, log, sqrt
 from sys import float_info
 from typing import Literal
 
@@ -60,6 +60,37 @@ def closed_composition(values: Mapping[str, float]) -> dict[str, float]:
     return result
 
 
+class DistanceCompositionMassRefusal(ValidationRefusal):
+    """Retain the represented source mass when a probability distance refuses it."""
+
+    def __init__(self, raw_mass: float, mass_residual: float) -> None:
+        self.raw_mass = raw_mass
+        self.mass_residual = mass_residual
+        super().__init__(
+            "distance_composition_mass_above_one",
+            f"Composition mass {raw_mass!r} exceeds one; residual {mass_residual!r}",
+        )
+
+
+def _distance_composition(values: Mapping[str, float]) -> dict[str, float]:
+    """Admit only represented compositions that cannot exceed unit mass."""
+    result = closed_composition(values)
+    mass = fsum(result.values())
+    if mass > 1.0:
+        raise DistanceCompositionMassRefusal(mass, fsum([*result.values(), -1.0]))
+    return result
+
+
+def _bounded_distance(value: float) -> float:
+    """Refuse unresolved arithmetic instead of clipping a probability distance."""
+    if value > 1.0:
+        raise ValidationRefusal(
+            "distance_precision_unresolved",
+            f"Probability distance exceeds one after evaluation: {value!r}",
+        )
+    return value
+
+
 HellingerArithmeticProfile = Literal["stable", "source-compatible-22c6e480"]
 
 
@@ -77,8 +108,8 @@ def hellinger_distance(
     """
     if arithmetic_profile not in ("stable", "source-compatible-22c6e480"):
         raise ValueError("Unknown Hellinger arithmetic profile")
-    prediction = closed_composition(predicted)
-    observation = closed_composition(observed)
+    prediction = _distance_composition(predicted)
+    observation = _distance_composition(observed)
     if set(prediction) != set(observation):
         raise ValidationRefusal(
             "taxon_denominator_mismatch", "Hellinger taxon keys must match"
@@ -89,19 +120,22 @@ def hellinger_distance(
         total = 0.0
         for taxon in prediction:
             total += (sqrt(prediction[taxon]) - sqrt(observation[taxon])) ** 2
-        return sqrt(0.5 * total)
+        return _bounded_distance(sqrt(0.5 * total))
     # Rationalize the root difference before taking its scaled Euclidean norm.
     # Separate square roots can coincide for distinct adjacent fractions, and
     # squaring a representable root difference can underflow before the norm.
-    return hypot(
-        *(
-            (prediction[taxon] - observation[taxon])
-            / (sqrt(prediction[taxon]) + sqrt(observation[taxon]))
-            if prediction[taxon] or observation[taxon]
-            else 0.0
-            for taxon in prediction
+    return _bounded_distance(
+        hypot(
+            *(
+                (prediction[taxon] - observation[taxon])
+                / (sqrt(prediction[taxon]) + sqrt(observation[taxon]))
+                if prediction[taxon] or observation[taxon]
+                else 0.0
+                for taxon in prediction
+            )
         )
-    ) / sqrt(2.0)
+        / sqrt(2.0)
+    )
 
 
 def _round_subnormal_boundary_rmse(errors: list[float]) -> float:
@@ -126,7 +160,7 @@ def _round_subnormal_boundary_rmse(errors: list[float]) -> float:
 def _score(
     target: str, predicted: Mapping[str, float], observed: Mapping[str, float | None]
 ) -> CompositionScore:
-    prediction = closed_composition(predicted)
+    prediction = _distance_composition(predicted)
     if set(prediction) != set(observed):
         raise ValidationRefusal(
             "taxon_denominator_mismatch",
@@ -159,7 +193,7 @@ def _score(
             None,
             None,
         )
-    closed_composition(present)
+    _distance_composition(present)
     errors = [prediction[key] - present[key] for key in sorted(prediction)]
     n = len(errors)
     mean_squared_error = sum(value * value for value in errors) / n
@@ -173,6 +207,11 @@ def _score(
             # Subnormal outputs and this adjacent normal range share minimum spacing.
             # The margin covers rounded seam crossings; integer units stay below 2**53.
             rmse = _round_subnormal_boundary_rmse(errors)
+    total_variation = 0.5 * sum(abs(value) for value in errors)
+    if total_variation > 1.0:
+        # Re-evaluate the sum before refusing; accumulated rounding can exceed 2.
+        total_variation = 0.5 * fsum(abs(value) for value in errors)
+    total_variation = _bounded_distance(total_variation)
     return CompositionScore(
         target,
         "scored",
@@ -182,7 +221,7 @@ def _score(
         sum(abs(value) for value in errors) / n,
         rmse,
         sum(errors) / n,
-        0.5 * sum(abs(value) for value in errors),
+        total_variation,
         signed_error_by_taxon=tuple(
             (key, prediction[key] - present[key]) for key in sorted(prediction)
         ),
