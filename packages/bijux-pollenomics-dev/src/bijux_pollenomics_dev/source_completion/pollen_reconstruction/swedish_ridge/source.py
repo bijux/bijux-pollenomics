@@ -58,9 +58,12 @@ def _read(path: Path, expected: str) -> bytes:
 
 
 def _model_source_identity(repository: Path, imported_path: Path) -> tuple[str, str]:
-    """Bind the executed model to one of the independently identified sources."""
+    """Compare selected and imported source files with reviewed source identities."""
     digest = sha256((repository / MODEL).read_bytes()).hexdigest()
-    epochs = {MODEL_SHA: "retained_fit_source", CURRENT_MODEL_SHA: "current_fit_source"}
+    epochs = {
+        MODEL_SHA: "retained_model_source",
+        CURRENT_MODEL_SHA: "current_model_source",
+    }
     if digest not in epochs:
         raise ValueError(f"Pinned source differs: {repository / MODEL}")
     if sha256(imported_path.read_bytes()).hexdigest() != digest:
@@ -289,6 +292,7 @@ def source_report(repository: Path, checker: Path) -> dict[str, Any]:
         "model_source_sha256": model_digest,
         "model_source_epoch": model_epoch,
         "retained_model_source_sha256": MODEL_SHA,
+        "model_source_identity_scope": "Non-atomic selected and imported source-file checks; already-loaded code is not independently attested.",
         "numpy_version": np.__version__,
         "python_version": sys.version.split()[0],
         "scope": "Exact rational equations for the binary64 design, centered responses and coefficients of this fresh training-only fit; source encoding, floating preprocessing, the host linear-bound arithmetic, nonlinear prediction error, historic fit and ecological accuracy are not proved.",

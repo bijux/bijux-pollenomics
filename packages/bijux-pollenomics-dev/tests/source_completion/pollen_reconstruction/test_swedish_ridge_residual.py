@@ -69,8 +69,12 @@ def test_replayed_swedish_fit() -> None:
     binary = checker(os.environ.get("BIJUX_LRA_RIDGE_RESIDUAL_CHECKER"))
     result = source.source_report(ROOT, binary)
     assert result["model_source_sha256"] == source.CURRENT_MODEL_SHA
-    assert result["model_source_epoch"] == "current_fit_source"
+    assert result["model_source_epoch"] == "current_model_source"
     assert result["retained_model_source_sha256"] == source.MODEL_SHA
+    assert (
+        "already-loaded code is not independently attested"
+        in result["model_source_identity_scope"]
+    )
     assert result["target_dataset_id"] == "53995"
     assert result["bin_id"] == -1
     assert result["training_dataset_ids"] == ["19913", "54001"]
@@ -139,7 +143,10 @@ def test_model_source_epochs_refuse_unreviewed_and_mismatched_imports(
     monkeypatch.setattr(source, "MODEL", Path("model.py"))
     monkeypatch.setattr(source, "MODEL_SHA", sha256(old).hexdigest())
     monkeypatch.setattr(source, "CURRENT_MODEL_SHA", sha256(current).hexdigest())
-    for data, epoch in ((old, "retained_fit_source"), (current, "current_fit_source")):
+    for data, epoch in (
+        (old, "retained_model_source"),
+        (current, "current_model_source"),
+    ):
         model.write_bytes(data)
         imported.write_bytes(data)
         assert source._model_source_identity(tmp_path, imported) == (
