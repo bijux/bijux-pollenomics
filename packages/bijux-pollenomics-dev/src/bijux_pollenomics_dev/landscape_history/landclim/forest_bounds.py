@@ -1,8 +1,10 @@
 """Bound changes in the tree-associated proxy under ambiguous Betula."""
 
 from collections.abc import Iterable
+from decimal import Decimal
 from fractions import Fraction
 from math import fsum, inf, isfinite, nextafter
+from numbers import Real
 from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
@@ -20,7 +22,12 @@ def bound_changes(rows: Iterable[tuple[float, float, float, float, float]]) -> B
     """Enclose bounds for represented areas and covers at two dates."""
     cells = list(rows)
     if not cells or any(
-        not all(isfinite(v) for v in row)
+        not all(
+            not isinstance(v, bool)
+            and isinstance(v, (int, float, Real, Decimal))
+            and isfinite(v)
+            for v in row
+        )
         or row[0] <= 0
         or not (0 <= row[1] <= 100 and 0 <= row[2] <= 100)
         or not (0 <= row[3] <= 100 - row[1] and 0 <= row[4] <= 100 - row[2])
