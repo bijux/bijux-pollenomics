@@ -9,6 +9,79 @@ from ...contracts import JsonObject, ReportRebuildError
 from ...ownership import _regular_confined_file
 from ...retained_source import SourceCapsule
 
+_DURATION_HELPER = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/command_receipt.py"
+_DURATION_HELPER_SHA256 = (
+    "ff920f1cfc83e537b7310fff3aa8e6f493a317f9721eb991b99f9604c94a1c4f"
+)
+_DURATION_IMPORT = b"from bijux_pollenomics_dev.lra_validation.native_reference.command_receipt import (\n    valid_command_duration,\n)\n"
+_DURATION_READERS = {
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/count_domain_capture.py": (
+        "c",
+        "4a1d6250adbc130bf9c6449ab1c738c0cf14d69423d476b60ff384f466d06f65",
+    ),
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/native_reference/finite_covariance_capture.py": (
+        "command",
+        "a4885f61ea8fdc9bd79d883448141031258d6815c99e7dbc7592a8236b19bf5e",
+    ),
+}
+
+
+def duration_receipt_correspondence(
+    repository: Path, name: str, current: bytes
+) -> tuple[bytes, bool]:
+    """Recover the prior predicate solely for a verified duration-policy change.
+
+    This correspondence authenticates the current helper, not a historical
+    execution. Its boolean refusal is deliberately different from the old rule.
+    """
+    reader = _DURATION_READERS.get(name)
+    if reader is None or _DURATION_IMPORT not in current:
+        return current, False
+    variable, expected_digest = reader
+    if hashlib.sha256(current).hexdigest() != expected_digest:
+        raise ReportRebuildError("Command duration reader identity differs")
+    new = f'            or not valid_command_duration({variable}.get("duration_seconds"))\n'.encode()
+    old = (
+        f'            or not isinstance({variable}["duration_seconds"], (int, float))\n'
+        f'            or not math.isfinite({variable}["duration_seconds"])\n'
+        f'            or {variable}["duration_seconds"] < 0\n'
+    ).encode()
+    helper = _regular_confined_file(
+        repository, _DURATION_HELPER, "command duration helper"
+    )
+    before = helper.stat()
+    if before.st_nlink != 1 or before.st_size != 407:
+        raise ReportRebuildError("Command duration helper identity differs")
+    contents = helper.read_bytes()
+    again = _regular_confined_file(
+        repository, _DURATION_HELPER, "command duration helper"
+    )
+    after = again.stat()
+    if (
+        hashlib.sha256(contents).hexdigest() != _DURATION_HELPER_SHA256
+        or again.read_bytes() != contents
+        or any(
+            getattr(before, field) != getattr(after, field)
+            for field in (
+                "st_dev",
+                "st_ino",
+                "st_mode",
+                "st_nlink",
+                "st_size",
+                "st_mtime_ns",
+                "st_ctime_ns",
+            )
+        )
+    ):
+        raise ReportRebuildError("Command duration helper identity differs")
+    restored = (
+        current.replace(_DURATION_IMPORT, b"", 1)
+        .replace(b"import json\n", b"import json\nimport math\n", 1)
+        .replace(new, old, 1)
+    )
+    return restored, True
+
+
 _NATIVE_REFERENCE_TRANSPORT_CONTRACTS: dict[
     str, tuple[int, str, tuple[tuple[bytes, bytes], ...]]
 ] = {
@@ -1640,7 +1713,10 @@ def validated_native_reference_transport_source(
             "Current native reference reader must be bounded and single-link"
         )
     current = path.read_bytes()
-    if not native_reference_transport_extension_matches(name, captured, current):
+    basis, duration_tightened = duration_receipt_correspondence(
+        repository, name, current
+    )
+    if not native_reference_transport_extension_matches(name, captured, basis):
         raise ReportRebuildError(
             "Native reference reader differs beyond its finite transport seams"
         )
@@ -1663,7 +1739,7 @@ def validated_native_reference_transport_source(
         raise ReportRebuildError(
             "Current native reference reader changed during correspondence"
         )
-    return {
+    result = {
         "path": name,
         "classification": "finite_native_reference_transport_extension",
         "original_member": logical,
@@ -1671,8 +1747,8 @@ def validated_native_reference_transport_source(
         "original_bytes": size,
         "whole_old_module_reconstructed": True,
         "current_regular_single_link_and_stable": True,
-        "native_math_runtime_and_count_predicates_preserved": not _oracle_residual_postimage(
-            name, current
+        "native_math_runtime_and_count_predicates_preserved": not (
+            duration_tightened or _oracle_residual_postimage(name, current)
         ),
         "current_optional_oracle_residual_validation_added": _oracle_residual_postimage(
             name, current
@@ -1681,3 +1757,6 @@ def validated_native_reference_transport_source(
         "historical_native_execution_equal_current_claimed": False,
         "historical_outputs_regenerated": False,
     }
+    if duration_tightened:
+        result["command_duration_rejects_booleans"] = True
+    return result

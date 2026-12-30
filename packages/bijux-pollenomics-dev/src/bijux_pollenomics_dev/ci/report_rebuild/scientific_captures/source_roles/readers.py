@@ -9,6 +9,7 @@ from pathlib import Path
 from ...contracts import JsonObject, ReportRebuildError
 from ...ownership import _regular_confined_file
 from ...retained_source import SourceCapsule
+from .native_reference_transport import duration_receipt_correspondence
 
 CUSTODY_READER_CONTRACTS = {
     "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/atlas_source_views.py": "Exact API/root API Git preimage getters and historical portal reader metadata role; existing native capture predicates unchanged.",
@@ -150,19 +151,31 @@ def _historical_custody_source_role(
     current = _regular_confined_file(repository, str(name), "current custody reader")
     if current.stat().st_nlink != 1:
         raise ReportRebuildError("Current custody counterpart must be single-link")
+    duration_tightened = False
     if name in MIXED_CUSTODY_READER_SOURCES:
         if current.stat().st_size > 1024**2:
             raise ReportRebuildError("Mixed custody source exceeds bound")
-        _mixed_custody_contract(str(name), captured, current.read_bytes())
-    return {
+        basis, duration_tightened = duration_receipt_correspondence(
+            repository, str(name), current.read_bytes()
+        )
+        _mixed_custody_contract(str(name), captured, basis)
+    result = {
         "path": name,
         "classification": "historical_custody_reader_metadata",
         "scope": CUSTODY_READER_CONTRACTS[str(name)],
         "current_maintained_validator_requires_separate_qualification": True,
         "whole_current_software_equal_old_execution_claimed": False,
         "native_execution_claimed": False,
-        "mixed_numeric_predicates_enforced": name in MIXED_CUSTODY_READER_SOURCES,
+        "mixed_numeric_predicates_enforced": (
+            name in MIXED_CUSTODY_READER_SOURCES and not duration_tightened
+        ),
     }
+    if duration_tightened:
+        result["declared_duration_helper_rejects_booleans"] = True
+        result["nine_named_historical_guard_blocks_checked_after_duration_inverse"] = (
+            True
+        )
+    return result
 
 
 SWEDISH_REFERENCE_READER_SOURCE = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/swedish_static_basin.py"

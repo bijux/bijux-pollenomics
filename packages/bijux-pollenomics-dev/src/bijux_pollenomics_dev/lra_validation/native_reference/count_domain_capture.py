@@ -6,7 +6,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 import hashlib
 import json
-import math
 from pathlib import Path
 import stat
 from typing import Any, TypedDict
@@ -20,6 +19,9 @@ from bijux_pollenomics_dev.lra_validation.native_reference.annulus_capture impor
     _checked,
     _file,
     _relative,
+)
+from bijux_pollenomics_dev.lra_validation.native_reference.command_receipt import (
+    valid_command_duration,
 )
 from bijux_pollenomics_dev.lra_validation.reference_replay import CERTIFICATE_SHA256
 
@@ -587,9 +589,7 @@ def validated_count_domain_capture(repository: Path) -> CountDomainCapture:
             type(c["exit_code"]) is not int
             or c["exit_code"] != 0
             or c["timed_out"] is not False
-            or not isinstance(c["duration_seconds"], (int, float))
-            or not math.isfinite(c["duration_seconds"])
-            or c["duration_seconds"] < 0
+            or not valid_command_duration(c.get("duration_seconds"))
             for c in receipt["commands"]
         )
     ):
