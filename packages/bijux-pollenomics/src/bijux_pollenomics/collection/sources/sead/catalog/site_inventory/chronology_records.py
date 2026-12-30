@@ -83,8 +83,8 @@ def _build_relative_period_row(
         "relative_age_description": description,
         "relative_age_abbreviation": str(relative_age.get("abbreviation", "")).strip(),
         "normalized_period_label": _normalized_period_label(label, description),
-        "method_name": str(method.get("name", "")).strip()
-        or str(method.get("alternate_name", "")).strip(),
+        "method_name": clean_optional_text(method.get("name"))
+        or clean_optional_text(method.get("alternate_name")),
         "uncertainty_label": str(uncertainty.get("label", "")).strip(),
         "uncertainty_description": str(uncertainty.get("description", "")).strip(),
         "notes": clean_optional_text(relative_date.get("notes")),

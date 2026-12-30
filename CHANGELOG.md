@@ -2,6 +2,12 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2477](https://github.com/bijux/bijux-pollenomics/pull/2477) — Preserve SEAD primitive values and identities
+
+- Refuse malformed numeric values and invalid coordinates while retaining missing observations for [#2332](https://github.com/bijux/bijux-pollenomics/issues/2332).
+- Preserve source identifiers and optional labels, and prevent Boolean bibliography references from matching numeric identifiers.
+- Retained Nordic source and boundary comparisons preserve the valid outputs tested; invalid coordinates now produce an explicit refusal.
+
 ### [#2476](https://github.com/bijux/bijux-pollenomics/pull/2476) — Assess pollen taxonomy interoperability
 
 - Record a bounded Swedish cereal vocabulary question and defer outreach pending source-specific review for [#2279](https://github.com/bijux/bijux-pollenomics/issues/2279).

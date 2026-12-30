@@ -104,13 +104,13 @@ def temporal_strength_for(posture: str) -> str:
 def duration_posture_for(row: dict[str, object], semantics: dict[str, object]) -> str:
     time_start_bp = semantics.get("time_start_bp")
     time_end_bp = semantics.get("time_end_bp")
-    if isinstance(time_start_bp, int) and isinstance(time_end_bp, int):
+    if type(time_start_bp) is int and type(time_end_bp) is int:
         if time_start_bp == time_end_bp:
             return "point_like_or_single_year"
         return "duration_span_visible"
     contextual_start = row.get("contextual_time_start_bp")
     contextual_end = row.get("contextual_time_end_bp")
-    if isinstance(contextual_start, int) and isinstance(contextual_end, int):
+    if type(contextual_start) is int and type(contextual_end) is int:
         return "broad_context_duration"
     return "duration_not_available"
 

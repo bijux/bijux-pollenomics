@@ -23,7 +23,7 @@ from .chronology_claims import validate_chronology_native_identities
 from .chronology_policy import sead_claim_age_policy
 from .models import TemporalRowGroup
 from .site_temporal_semantics import temporal_row_uncertainty_notes
-from .values import parse_optional_float
+from .values import parse_site_coordinates
 
 TEMPORAL_ROW_SPECS = (
     ("dating_range_rows", "dating_range", "analysis_dating_range_id"),
@@ -54,14 +54,14 @@ def normalize_sead_temporal_evidence(
     records: list[ContextPointRecord] = []
     for site_row in rows:
         optional_sead_identifier(site_row.get("site_id"))
-        latitude = parse_optional_float(site_row.get("latitude_dd"))
-        longitude = parse_optional_float(site_row.get("longitude_dd"))
-        if latitude is None or longitude is None:
+        coordinates = parse_site_coordinates(site_row)
+        if coordinates is None:
             continue
+        latitude, longitude = coordinates
         country = classify_country(longitude, latitude, country_boundaries)
         if not country:
             continue
-        site_id = str(site_row.get("site_id", "")).strip()
+        site_id = clean_optional_text(site_row.get("site_id"))
         site_uuid = clean_optional_text(site_row.get("site_uuid"))
         if not site_uuid:
             raise ValueError(
@@ -70,7 +70,9 @@ def normalize_sead_temporal_evidence(
         country_assignment_method = clean_optional_text(
             site_row.get("country_assignment_method")
         )
-        site_name = str(site_row.get("site_name", "")).strip() or f"SEAD site {site_id}"
+        site_name = clean_optional_text(site_row.get("site_name")) or (
+            f"SEAD site {site_id}" if site_id else "SEAD site"
+        )
         bibliography_rows = site_row.get("bibliography_rows", [])
         bibliography_count = (
             len(bibliography_rows) if isinstance(bibliography_rows, list) else 0
@@ -162,7 +164,9 @@ def normalize_sead_temporal_evidence(
                     description=(
                         "Time-filterable chronology linked to a SEAD environmental archaeology site."
                     ),
-                    source_url=f"https://browser.sead.se/site/{site_id}",
+                    source_url=(
+                        f"https://browser.sead.se/site/{site_id}" if site_id else ""
+                    ),
                     record_count=len(source_record_ids),
                     popup_rows=tuple(popup_rows),
                     time_start_bp=interval[0],

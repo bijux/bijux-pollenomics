@@ -14,8 +14,9 @@ from .....contracts.models import ContextPointRecord
 from .....spatial import classify_country
 from ...acquisition.access import build_sead_site_access_model
 from ...acquisition.fetch import parse_optional_int
+from ...acquisition.identifiers import optional_sead_identifier
 from .site_temporal_semantics import build_sead_temporal_semantics
-from .values import parse_int_or_default, parse_optional_float
+from .values import parse_int_or_default, parse_site_coordinates
 
 
 def normalize_sead_rows(
@@ -25,14 +26,15 @@ def normalize_sead_rows(
     """Convert SEAD site rows into compact environmental archaeology records."""
     records: list[ContextPointRecord] = []
     for row in rows:
-        latitude = parse_optional_float(row.get("latitude_dd"))
-        longitude = parse_optional_float(row.get("longitude_dd"))
-        if latitude is None or longitude is None:
+        coordinates = parse_site_coordinates(row)
+        if coordinates is None:
             continue
+        latitude, longitude = coordinates
         country = classify_country(longitude, latitude, country_boundaries)
         if not country:
             continue
-        site_id = str(row.get("site_id", "")).strip()
+        optional_sead_identifier(row.get("site_id"))
+        site_id = clean_optional_text(row.get("site_id"))
         site_uuid = clean_optional_text(row.get("site_uuid"))
         if not site_uuid:
             raise ValueError(
@@ -41,7 +43,9 @@ def normalize_sead_rows(
         country_assignment_method = clean_optional_text(
             row.get("country_assignment_method")
         )
-        site_name = str(row.get("site_name", "")).strip() or f"SEAD site {site_id}"
+        site_name = clean_optional_text(row.get("site_name")) or (
+            f"SEAD site {site_id}" if site_id else "SEAD site"
+        )
         national_identifier = str(row.get("national_site_identifier", "") or "").strip()
         altitude = clean_optional_text(row.get("altitude"))
         description = str(row.get("site_description", "") or "").strip()
@@ -155,7 +159,7 @@ def normalize_sead_rows(
                 geometry_type="Point",
                 subtitle="Nordic SEAD archaeology context sites",
                 description=description,
-                source_url=f"https://browser.sead.se/site/{site_id}",
+                source_url=str(access_model["site_page_url"]),
                 record_count=max(
                     dataset_count,
                     analysis_entity_count,

@@ -9,6 +9,9 @@ import json
 from pathlib import Path
 from typing import cast
 
+from bijux_pollenomics.collection.sources.sead.acquisition.identifiers import (
+    optional_sead_identifier,
+)
 from bijux_pollenomics.evidence.sources.sead import (
     SEAD_GOVERNED_ACQUISITION_MANIFEST_SHA256,
     SEAD_GOVERNED_ADMISSION_SHA256,
@@ -307,10 +310,8 @@ def _citation_audit(
     result: list[JsonObject] = []
     for system in sorted(systems, key=lambda row: _integer(row, "ecocode_system_id")):
         system_id = _integer(system, "ecocode_system_id")
-        biblio_id = system.get("biblio_id")
-        citation = (
-            bibliography_by_id.get(biblio_id) if isinstance(biblio_id, int) else None
-        )
+        biblio_id = optional_sead_identifier(system.get("biblio_id"))
+        citation = bibliography_by_id.get(biblio_id) if biblio_id is not None else None
         if biblio_id is None:
             status = "missing"
             reason = "ecocode_system_has_no_bibliography_authority"

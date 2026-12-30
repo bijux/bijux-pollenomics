@@ -86,8 +86,7 @@ def build_repository_inventory_summary(
     numeric_interval_row_count = sum(
         1
         for row in rows
-        if isinstance(row.get("time_start_bp"), int)
-        and isinstance(row.get("time_end_bp"), int)
+        if type(row.get("time_start_bp")) is int and type(row.get("time_end_bp")) is int
     )
     dating_range_row_count = record_count("dating_range_rows")
     relative_period_row_count = record_count("relative_period_rows")

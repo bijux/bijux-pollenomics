@@ -16,7 +16,7 @@ from .chronology_policy import (
     source_interval_orientation,
 )
 from .models import SeadChronologyClaim, SeadRelationStep
-from .values import parse_optional_float
+from .values import parse_coordinate_components
 
 CHRONOLOGY_CLAIM_SPECS = (
     (
@@ -152,6 +152,7 @@ def normalize_sead_chronology_claims(
                         f"SEAD chronology claim identity is duplicated: {claim_id}"
                     )
                 seen_claim_ids.add(claim_id)
+                latitude, longitude = parse_coordinate_components(site_row)
                 claims.append(
                     {
                         "chronology_claim_id": claim_id,
@@ -165,12 +166,8 @@ def normalize_sead_chronology_claims(
                             site_row.get("country_code")
                         )
                         or None,
-                        "latitude_dd": parse_optional_float(
-                            site_row.get("latitude_dd")
-                        ),
-                        "longitude_dd": parse_optional_float(
-                            site_row.get("longitude_dd")
-                        ),
+                        "latitude_dd": latitude,
+                        "longitude_dd": longitude,
                         "country_assignment_method": clean_optional_text(
                             site_row.get("country_assignment_method")
                         )
