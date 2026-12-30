@@ -36,7 +36,7 @@ def test_source_precision_is_preserved_without_replacing_parent_text() -> None:
     )
 
 
-@pytest.mark.parametrize("parent", [None, "unparseable", "1"])
+@pytest.mark.parametrize("parent", [None, "unparsable", "1"])
 @pytest.mark.parametrize(
     "child", [True, "1", float("nan"), float("inf"), float("-inf")]
 )
