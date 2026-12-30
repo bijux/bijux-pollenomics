@@ -79,7 +79,11 @@ def load_map_document_template() -> str:
         )
         .replace(
             "__RELATION_SUMMARY_CONTROLLER__",
-            package_root.joinpath("assets/relation-summary.js").read_text(
+            package_root.joinpath("assets/relation-endpoint.js").read_text(
+                encoding="utf-8"
+            )
+            + "\n"
+            + package_root.joinpath("assets/relation-summary.js").read_text(
                 encoding="utf-8"
             ),
         )

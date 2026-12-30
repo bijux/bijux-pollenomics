@@ -26,6 +26,10 @@ from ..test_scientific_edges import normalize_edges
 
 SCRIPT = (
     files("bijux_pollenomics.reporting.map_document")
+    .joinpath("assets/relation-endpoint.js")
+    .read_text()
+    + "\n"
+    + files("bijux_pollenomics.reporting.map_document")
     .joinpath("assets/relation-time-summary.js")
     .read_text()
 )

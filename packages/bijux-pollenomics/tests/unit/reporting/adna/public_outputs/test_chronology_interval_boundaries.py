@@ -122,3 +122,27 @@ def test_first_signal_accounts_for_reversed_and_undated_rows() -> None:
         "undated_locality_count": 2,
         "refusal_reason_counts": {"chronology_unavailable": 1, "invalid_interval": 1},
     }
+
+
+def test_oldest_endpoint_tie_uses_stable_representative() -> None:
+    base = {
+        "species_latin_name": "Bos taurus",
+        "species_common_name": "cattle",
+        "animal_scope": "domestic",
+        "country_assignment_confidence": "exact_country",
+        "time_label": "source",
+        "time_start_bp": 100,
+        "time_end_bp": 150,
+    }
+    rows = [
+        base | {"project_accession": "B", "locality": "Beta"},
+        base | {"project_accession": "A", "locality": "Alpha"},
+    ]
+    first = _build_first_appearance_by_country(
+        [{"country": "Sweden", "localities": rows}]
+    )
+    reverse = _build_first_appearance_by_country(
+        [{"country": "Sweden", "localities": list(reversed(rows))}]
+    )
+    assert first == reverse
+    assert cast(list[dict[str, object]], first["rows"])[0]["project_accession"] == "A"

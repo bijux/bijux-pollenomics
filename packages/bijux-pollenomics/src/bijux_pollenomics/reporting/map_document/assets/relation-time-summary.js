@@ -41,9 +41,7 @@ function relationTimeSummaryData(edges) {
       group.events.add(id);
       summary.events.add(id);
       if (event === undefined || event === null) { summary.missingEndpointCount++; continue; }
-      if (!object(event) || event.event_id !== id || event.site_id !== identity[0] || event.source_record_id !== identity[1]
-        || event.resolution !== identity[2] || event.feature_key !== identity[3]
-        || (event.temporal_contract_version !== undefined && event.temporal_contract_version !== edge.temporal_contract_version)) return refused('A supplied canonical endpoint conflicts with its relation.');
+      if (!relationEndpointMatches(edge, side)) return refused('A supplied canonical endpoint conflicts with its relation.');
       const {younger_bp: younger, older_bp: older, comparability_status: posture} = event;
       const fingerprint = JSON.stringify([encoded, event.country_code, event.source_family, event.source_snapshot_id, event.chronology_claim_id, posture, younger, older]);
       if (facts.has(id) && facts.get(id) !== fingerprint) return refused('One event ID has conflicting age or comparability facts.');

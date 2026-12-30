@@ -19,8 +19,7 @@ function relationSummaryData(edges) {
       const id = edge[`${side}_event_id`], previous = events.get(id);
       if (previous && JSON.stringify(previous) !== JSON.stringify(identity)) return refused('One event ID has conflicting site, country or feature identities.');
       events.set(id, identity);
-      const event = edge[`${side}_event`];
-      if (event !== undefined && (!object(event) || event.event_id !== id || event.site_id !== identity[0] || event.country_code !== identity[1] || event.resolution !== identity[2] || event.feature_key !== identity[3])) return refused('A relation conflicts with its supplied canonical endpoint.');
+      if (!relationEndpointMatches(edge, side)) return refused('A relation conflicts with its supplied canonical endpoint.');
     }
     const details = edge.relation_details;
     if (details !== undefined) {

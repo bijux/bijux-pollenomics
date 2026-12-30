@@ -6,7 +6,11 @@ function sourcePollenTableAvailable(table) {
 
 function sourcePollenExportAvailable(focus) {
   const tabs = focus?.detailTabs;
-  return Boolean(focus?.kind === 'point' && focus.recordId
+  const overview = tabs?.overview;
+  const siteMatches = !overview || !Object.hasOwn(overview, 'site_id')
+    || (typeof overview.site_id === 'string' && overview.site_id.length > 0
+      && overview.site_id.trim() === overview.site_id && overview.site_id === focus?.recordId);
+  return Boolean(focus?.kind === 'point' && focus.recordId && siteMatches
     && sourcePollenTableAvailable(tabs?.pollen_composition)
     && ['sample_id', 'source_value', 'source_unit'].every(field => tabs.pollen_composition.fields.includes(field))
     && sourcePollenTableAvailable(tabs?.chronology)
