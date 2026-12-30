@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+import shlex
 import shutil
+import sys
 import unittest
 
 from bijux_pollenomics_dev.api.freeze_contracts import run as run_api_freeze_contracts
@@ -93,3 +95,31 @@ def test_drift_tracks_old_and_new_schema_paths_from_the_requested_base(
     assert run_openapi_drift(tmp_path, base_ref=base) == 0
     first.unlink()
     assert run_openapi_drift(tmp_path, base_ref=base) == 1
+
+
+def test_make_openapi_drift_propagates_an_unavailable_baseline() -> None:
+    make = shutil.which("make")
+    assert make is not None
+    repo = Path(__file__).resolve().parents[3]
+    package = repo / "packages/bijux-pollenomics"
+    dev = repo / "packages/bijux-pollenomics-dev/src"
+    failure = run_text(
+        [
+            make,
+            "-f",
+            repo / "makes/packages/bijux-pollenomics.mk",
+            "openapi-drift",
+            f"VENV_PYTHON={shlex.quote(sys.executable)}",
+            f"API_PYTHON_ENV=PYTHONPATH={shlex.quote(str(dev))}",
+            "API_BASE_REVISION=unavailable-api-baseline",
+        ],
+        cwd=package,
+        check=False,
+        capture_output=True,
+    )
+    assert failure.returncode != 0
+    assert (
+        "Cannot compare OpenAPI against baseline 'unavailable-api-baseline'"
+        in failure.stderr
+    )
+    assert "OpenAPI drift check complete" not in failure.stdout
