@@ -122,7 +122,7 @@ def _source_key_ledger_fixture(
             "assignment_method_index",
         ],
         "country_codes": ["DK", "FI", "NO", "SE"],
-        "assignment_methods": ["fixture_projection_only"],
+        "assignment_methods": [],
         "rows": [],
     }
     ledger: dict[str, object] = {
