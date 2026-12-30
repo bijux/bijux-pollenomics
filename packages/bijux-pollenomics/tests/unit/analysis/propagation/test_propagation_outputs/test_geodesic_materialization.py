@@ -65,6 +65,7 @@ def test_old_and_new_candidate_schemas_refuse_the_other_profile(
     tmp_path: Path, schema_root: Path
 ) -> None:
     from jsonschema import Draft202012Validator
+
     from bijux_pollenomics.analysis.propagation.network import evaluate_propagation_pair
 
     a = _event("older", latitude=60, longitude=-180, age_bp=200)
@@ -85,6 +86,7 @@ def test_old_and_new_candidate_schemas_refuse_the_other_profile(
 
 def test_versioned_schema_refuses_missing_coincidence_field(schema_root: Path) -> None:
     import pytest
+
     from bijux_pollenomics.analysis.propagation.outputs import (
         PropagationOutputRefusalError,
     )
@@ -106,6 +108,7 @@ def test_versioned_schema_refuses_missing_coincidence_field(schema_root: Path) -
 
 def test_versioned_contract_refuses_false_numeric_identity(schema_root: Path) -> None:
     import pytest
+
     from bijux_pollenomics.analysis.propagation.outputs import (
         PropagationOutputRefusalError,
     )
@@ -133,6 +136,7 @@ def test_versioned_contract_refuses_false_numeric_identity(schema_root: Path) ->
 
 def test_legacy_materialization_requires_explicit_replay(tmp_path: Path) -> None:
     import pytest
+
     from bijux_pollenomics.analysis.propagation.outputs import (
         PropagationOutputRefusalError,
         materialize_propagation_outputs,

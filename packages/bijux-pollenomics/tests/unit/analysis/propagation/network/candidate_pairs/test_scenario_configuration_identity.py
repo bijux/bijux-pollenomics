@@ -56,7 +56,9 @@ def test_equivalent_threshold_numbers_and_legacy_profile() -> None:
 
 def test_explanation_refuses_redefined_scenario_even_if_decision_is_unchanged() -> None:
     from dataclasses import replace
+
     import pytest
+
     from bijux_pollenomics.analysis.propagation.projection.relation import (
         candidate_relation_details,
     )

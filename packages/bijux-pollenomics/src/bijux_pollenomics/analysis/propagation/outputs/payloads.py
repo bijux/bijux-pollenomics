@@ -12,6 +12,7 @@ from bijux_pollenomics.analysis.propagation.candidates import (
 from bijux_pollenomics.analysis.propagation.network import (
     COUNTRY_CODES,
     EVIDENCE_DOMAINS,
+    GEODESIC_PROPAGATION_CONTRACT_VERSION,
     PROPAGATION_SENSITIVITY_SCENARIOS,
     PhenomenonEvent,
     PropagationNetworkResult,
@@ -19,10 +20,6 @@ from bijux_pollenomics.analysis.propagation.network import (
 )
 from bijux_pollenomics.analysis.propagation.projection import (
     project_propagation_network,
-)
-
-from bijux_pollenomics.analysis.propagation.network import (
-    GEODESIC_PROPAGATION_CONTRACT_VERSION,
 )
 
 from .codec import _refuse

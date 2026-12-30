@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 from bijux_pollenomics.reporting.map_document.static_assets import (
+    retained,
     write_static_atlas_assets,
 )
-from bijux_pollenomics.reporting.map_document.static_assets import retained
 from bijux_pollenomics.reporting.map_document.static_assets.asset_inventory import (
     normalize_asset_inventory,
 )
