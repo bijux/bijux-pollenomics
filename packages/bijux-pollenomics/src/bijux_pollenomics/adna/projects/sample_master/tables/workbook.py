@@ -36,26 +36,33 @@ def _read_xlsx_member_rows(
 
 
 def _read_xlsx_member_payload_rows(
-    payload: bytes, *, member_name: str, sheet_name: str
+    payload: bytes,
+    *,
+    member_name: str,
+    sheet_name: str,
+    required_member: bool = False,
 ) -> tuple[tuple[str, ...], ...]:
-    """Read one member from a bundle captured by the caller."""
+    """Read a selected member and refuse omissions of declared required evidence."""
+    key = (payload, member_name, sheet_name, required_member)
     if len(payload) > _MAX_CACHED_WORKBOOK_BYTES:
-        return _decode_xlsx_member_rows(payload, member_name, sheet_name)
-    return _cached_xlsx_member_rows((payload, member_name, sheet_name))
+        return _decode_xlsx_member_rows(*key)
+    return _cached_xlsx_member_rows(key)
 
 
 @lru_cache(maxsize=2)
 def _cached_xlsx_member_rows(
-    cache_key: tuple[bytes, str, str],
+    cache_key: tuple[bytes, str, str, bool],
 ) -> tuple[tuple[str, ...], ...]:
     return _decode_xlsx_member_rows(*cache_key)
 
 
 def _decode_xlsx_member_rows(
-    payload: bytes, member_name: str, sheet_name: str
+    payload: bytes, member_name: str, sheet_name: str, required_member: bool
 ) -> tuple[tuple[str, ...], ...]:
     with zipfile.ZipFile(BytesIO(payload)) as outer:
         if member_name not in outer.namelist():
+            if required_member:
+                raise ValueError(f"Required workbook member is missing: {member_name}")
             return ()
         workbook_payload = _read_member(outer, member_name)
     return _read_xlsx_payload_rows(workbook_payload, sheet_name=sheet_name)

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from math import hypot, isclose, isqrt, ldexp, log, sqrt
+from itertools import chain
+from math import fsum, hypot, isclose, isqrt, ldexp, log, sqrt
 from sys import float_info
 from typing import Literal
 
@@ -60,6 +61,23 @@ def closed_composition(values: Mapping[str, float]) -> dict[str, float]:
     return result
 
 
+def _checked_unit_distance(
+    value: float,
+    method: str,
+    prediction: Mapping[str, float],
+    observation: Mapping[str, float],
+) -> float:
+    if not 0.0 <= value <= 1.0:
+        prediction_residual = fsum(chain(prediction.values(), (-1.0,)))
+        observation_residual = fsum(chain(observation.values(), (-1.0,)))
+        raise ValidationRefusal(
+            "distance_outside_unit_interval",
+            f"{method} is outside [0, 1]: {value:.17g}. Signed mass residuals: "
+            f"predicted {prediction_residual:.17g}, observed {observation_residual:.17g}",
+        )
+    return value
+
+
 HellingerArithmeticProfile = Literal["stable", "source-compatible-22c6e480"]
 
 
@@ -71,8 +89,9 @@ def hellinger_distance(
 ) -> float:
     """Distance on a shared taxon axis with explicit arithmetic provenance.
 
-    The stable default preserves small representable distances. The source-compatible
-    profile retains the arithmetic order of the named historical source, including
+    The stable default preserves small representable distances and refuses
+    results outside the unit interval. The source-compatible profile retains
+    the arithmetic order of the named historical source, including
     its cancellation and underflow limitations; it supplies no tolerance allowance.
     """
     if arithmetic_profile not in ("stable", "source-compatible-22c6e480"):
@@ -93,7 +112,7 @@ def hellinger_distance(
     # Rationalize the root difference before taking its scaled Euclidean norm.
     # Separate square roots can coincide for distinct adjacent fractions, and
     # squaring a representable root difference can underflow before the norm.
-    return hypot(
+    distance = hypot(
         *(
             (prediction[taxon] - observation[taxon])
             / (sqrt(prediction[taxon]) + sqrt(observation[taxon]))
@@ -102,6 +121,20 @@ def hellinger_distance(
             for taxon in prediction
         )
     ) / sqrt(2.0)
+    if distance > 1.0:
+        # Near the upper endpoint, subtract twice the square-root overlap
+        # from the combined mass without rounding that mass separately.
+        overlap = (
+            -2.0 * sqrt(prediction[taxon]) * sqrt(observation[taxon])
+            for taxon in prediction
+        )
+        residual = fsum(
+            chain(prediction.values(), observation.values(), (-2.0,), overlap)
+        )
+        distance = sqrt(1.0 + 0.5 * residual)
+    return _checked_unit_distance(
+        distance, "Hellinger distance", prediction, observation
+    )
 
 
 def _round_subnormal_boundary_rmse(errors: list[float]) -> float:
@@ -124,7 +157,11 @@ def _round_subnormal_boundary_rmse(errors: list[float]) -> float:
 
 
 def _score(
-    target: str, predicted: Mapping[str, float], observed: Mapping[str, float | None]
+    target: str,
+    predicted: Mapping[str, float],
+    observed: Mapping[str, float | None],
+    *,
+    historical_arithmetic: bool = False,
 ) -> CompositionScore:
     prediction = closed_composition(predicted)
     if set(prediction) != set(observed):
@@ -173,16 +210,35 @@ def _score(
             # Subnormal outputs and this adjacent normal range share minimum spacing.
             # The margin covers rounded seam crossings; integer units stay below 2**53.
             rmse = _round_subnormal_boundary_rmse(errors)
+    absolute_error = [abs(value) for value in errors]
+    variation = 0.5 * sum(absolute_error)
+    if not historical_arithmetic and variation > 1.0:
+        # Recheck from the original components so each subtraction contributes
+        # both binary64 operands to the compensated upper-bound calculation.
+        variation = _checked_unit_distance(
+            0.5
+            * fsum(
+                component
+                for key in prediction
+                for component in (
+                    max(prediction[key], present[key]),
+                    -min(prediction[key], present[key]),
+                )
+            ),
+            "Total variation",
+            prediction,
+            present,
+        )
     return CompositionScore(
         target,
         "scored",
         n,
         n,
         (),
-        sum(abs(value) for value in errors) / n,
+        sum(absolute_error) / n,
         rmse,
         sum(errors) / n,
-        0.5 * sum(abs(value) for value in errors),
+        variation,
         signed_error_by_taxon=tuple(
             (key, prediction[key] - present[key]) for key in sorted(prediction)
         ),
@@ -221,6 +277,7 @@ def score_pollen(
     if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):
         raise ValueError("Unknown pollen deviance arithmetic profile")
     prediction = closed_composition(predicted)
+    historical_arithmetic = deviance_profile == "source-compatible-f2c3fd6d"
     if set(prediction) != set(observed_counts):
         raise ValidationRefusal(
             "taxon_denominator_mismatch", "Pollen count keys must match predicted taxa"
@@ -272,6 +329,7 @@ def score_pollen(
         "pollen_composition",
         prediction,
         {key: count / total for key, count in counts.items()},
+        historical_arithmetic=historical_arithmetic,
     )
     impossible = any(
         count > 0 and prediction[key] == 0 for key, count in counts.items()

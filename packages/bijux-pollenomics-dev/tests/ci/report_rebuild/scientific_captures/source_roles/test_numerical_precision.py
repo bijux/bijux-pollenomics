@@ -35,10 +35,13 @@ def bound_case(
     checksum = hashlib.sha256(old).hexdigest()
     monkeypatch.setattr(source, "_HISTORICAL_SHA256", checksum)
     monkeypatch.setattr(source, "_HISTORICAL_BYTES", len(old))
-    prefix = str(request.param)
+    return _capture_binding(tmp_path, str(request.param), old, current)
+
+
+def _capture_binding(tmp_path: Path, prefix: str, old: bytes, current: bytes) -> Case:
     capture_sha, logical_prefix = source._QUALIFIED_CAPTURES[prefix]
     logical = logical_prefix + source.METRICS_SOURCE
-    identity = {"sha256": checksum, "bytes": len(old)}
+    identity = {"sha256": hashlib.sha256(old).hexdigest(), "bytes": len(old)}
     descriptor = SimpleNamespace(
         capture={"sha256": capture_sha},
         members={logical: identity},
@@ -81,6 +84,27 @@ def test_declared_capture_keeps_dated_math_scope(bound_case: Case) -> None:
     assert result["historical_numeric_outputs_regenerated"] is False
     assert result["historical_native_software_equal_current_claimed"] is False
     assert result["saved_output_equality_from_source_law_claimed"] is False
+    assert "current_unit_distance_admission" not in result
+
+
+def test_current_receipt_describes_checked_distance_admission(tmp_path: Path) -> None:
+    from bijux_pollenomics.analysis.lra_validation import metrics
+
+    assert metrics.__file__ is not None
+    current = Path(metrics.__file__).read_bytes()
+    deviance_basis = source.pollen_deviance_profile_basis(current)
+    assert deviance_basis is not None
+    stable_basis = source.stable_hellinger_profile_basis(deviance_basis)
+    assert stable_basis is not None
+    old = stable_basis.replace(source._NEW_RETURN, source._OLD_RETURN, 1)
+    assert hashlib.sha256(old).hexdigest() == source._HISTORICAL_SHA256
+    result = _check(
+        _capture_binding(tmp_path, next(iter(source._QUALIFIED_CAPTURES)), old, current)
+    )
+    assert (
+        result["current_unit_distance_admission"] == "compensated_unit_interval_check"
+    )
+    assert result["historical_numeric_outputs_regenerated"] is False
 
 
 @pytest.mark.parametrize(

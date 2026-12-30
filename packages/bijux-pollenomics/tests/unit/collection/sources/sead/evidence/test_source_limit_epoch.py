@@ -7,6 +7,9 @@ import pytest
 from bijux_pollenomics.collection.sources.sead.evidence.claims import (
     build_sead_chronology_claim_bundle_from_snapshot,
 )
+from tests.unit.collection.sources.sead.acquisition.scoped.support import (
+    _PostgrestFixture,
+)
 from tests.unit.collection.sources.sead.evidence.test_native_rows import (
     _claims,
     _snapshot,
@@ -264,12 +267,16 @@ def test_unknown_source_uncertainty_label_is_not_inferred(
     assert "dating_uncertainty_label_unrecognized" in claim["reason_codes"]
 
 
-def test_parent_date_roles_survive_projection_refresh_and_claim_admission() -> None:
+@pytest.mark.parametrize("route", ["captured", "provider"])
+def test_parent_date_roles_survive_projection_refresh_and_claim_admission(
+    route: str,
+) -> None:
     from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.refresh import (
         refresh_sead_repository_rows,
     )
     from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.service import (
         build_sead_site_rows_from_acquisition_tables,
+        populate_sead_site_inventory_fields,
     )
     from bijux_pollenomics.collection.sources.sead.evidence.normalization.chronology_claims import (
         normalize_sead_chronology_claims,
@@ -338,9 +345,17 @@ def test_parent_date_roles_survive_projection_refresh_and_claim_admission() -> N
         )
         for parent, child, _, _, _, low, high in examples
     ]
-    sites, _ = build_sead_site_rows_from_acquisition_tables(
-        tables, include_dating_parent_context=True
-    )
+    if route == "captured":
+        sites, _ = build_sead_site_rows_from_acquisition_tables(
+            tables, include_dating_parent_context=True
+        )
+    else:
+        sites = deepcopy(tables["tbl_sites"])
+        populate_sead_site_inventory_fields(
+            sites,
+            fetch_json_fn=_PostgrestFixture(tables),
+            include_dating_parent_context=True,
+        )
     site = sites[0]
     refresh_sead_repository_rows(sites)
     rows = {row["analysis_dating_range_id"]: row for row in site["dating_range_rows"]}

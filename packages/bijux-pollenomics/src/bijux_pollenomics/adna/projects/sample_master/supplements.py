@@ -245,21 +245,25 @@ def _european_cat_supplementary_sample_rows(
         table_s1_rows=_read_xlsx_member_payload_rows(
             bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
+            required_member=True,
             sheet_name="Table_S1",
         ),
         table_s3_rows=_read_xlsx_member_payload_rows(
             bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
+            required_member=True,
             sheet_name="Table_S3",
         ),
         table_s4_rows=_read_xlsx_member_payload_rows(
             bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
+            required_member=True,
             sheet_name="Table_S4",
         ),
         table_s5_rows=_read_xlsx_member_payload_rows(
             bundle_payload,
             member_name=EUROPEAN_CAT_WORKBOOK_MEMBER,
+            required_member=True,
             sheet_name="Table_S5",
         ),
     )

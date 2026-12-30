@@ -2,6 +2,13 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2507](https://github.com/bijux/bijux-pollenomics/pull/2507) — Qualify composition scores and source admission
+
+- [#1246](https://github.com/bijux/bijux-pollenomics/issues/1246) Require unit-bounded Hellinger and total variation results in current scoring. Refusals report the signed mass residual for each input. Retained Nordic predictions remain admissible, and authenticated replay reproduced all 54 spatial score rows. The retained Nordic fold replay keeps its historical score profile. A source-specific mass admission rule remains open.
+- [#1539](https://github.com/bijux/bijux-pollenomics/issues/1539) Refuse missing declared workbook members for European cat and sheep sources. Preserve an empty selected sheet as a distinct outcome. All six retained sheets decoded identically.
+- [#1571](https://github.com/bijux/bijux-pollenomics/issues/1571) Check SEAD capture posture against the inventory producer's evidence-family counts, including the legacy integer endpoint rule. Capture posture and date interpretation remain separate.
+- [#1633](https://github.com/bijux/bijux-pollenomics/issues/1633) Retain unsuccessful dating suggestions without range rows in provider enrichment. The public readback remains open.
+
 ### [#2506](https://github.com/bijux/bijux-pollenomics/pull/2506) — Align source evidence and report admission
 
 - [#1487](https://github.com/bijux/bijux-pollenomics/issues/1487) and [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Reconcile animal atlas readiness with the feature roster produced in the same report generation. The current v66 candidate accounts for 167 points and 310 mappable coordinate records. The retained generation remains at 165 points.

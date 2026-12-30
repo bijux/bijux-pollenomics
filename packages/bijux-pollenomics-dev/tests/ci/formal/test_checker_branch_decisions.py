@@ -116,3 +116,56 @@ def test_playback_partition_matches_source_producer() -> None:
     assert _run(checker, full | {"scale": 0}) == (1, b"rejected\n")
     assert _run(checker, full | {"frames": []}) == (1, b"rejected\n")
     assert _run(checker, {"frames": "not a list"}) == (1, b"rejected\n")
+
+
+def test_sead_capture_posture_matches_source_producer() -> None:
+    from bijux_pollenomics.collection.sources.sead.review.inventory import (
+        inventory_summary,
+    )
+
+    selected = os.environ.get("BIJUX_LRA_SEAD_CAPTURE_POSTURE_CHECKER")
+    if selected is None:
+        pytest.skip("governed SEAD capture posture checker was not selected")
+    checker = Path(selected)
+    families = (
+        "dating_range_rows",
+        "relative_period_rows",
+        "analysis_entity_age_rows",
+        "geochronology_rows",
+        "dendro_date_rows",
+    )
+    scalar_examples: list[tuple[dict[str, object], int]] = [
+        ({"time_start_bp": 10, "time_end_bp": 10}, 1),
+        ({"time_start_bp": 50, "time_end_bp": 10}, 1),
+        ({"time_start_bp": -10, "time_end_bp": 0}, 1),
+        ({"time_start_bp": None, "time_end_bp": 10}, 0),
+        ({"time_start_bp": 1.0, "time_end_bp": 2.0}, 0),
+        ({"time_start_bp": True, "time_end_bp": False}, 0),
+    ]
+    # Legacy capture counts integer endpoints without validating chronology.
+    for row, expected in scalar_examples:
+        assert inventory_summary([row])["numeric_interval_row_count"] == expected
+    examples: list[list[dict[str, object]]] = [
+        [],
+        [{}],
+        *[[row] for row, _ in scalar_examples],
+    ]
+    examples.extend([[{family: [{}]}] for family in families])
+    for rows in examples:
+        summary = inventory_summary(rows)
+        request = {
+            "numeric": summary["numeric_interval_row_count"],
+            "dating": summary["dating_range_row_count"],
+            "relative": summary["relative_period_row_count"],
+            "entityAge": summary["analysis_entity_age_row_count"],
+            "geochronology": summary["geochronology_row_count"],
+            "dendro": summary["dendro_date_row_count"],
+            "reported": summary["temporal_capture_posture"]
+            == "linked_chronology_captured",
+        }
+        assert _run(checker, [request]) == (0, b"accepted\n")
+        assert _run(checker, [request | {"reported": not request["reported"]}]) == (
+            1,
+            b"rejected\n",
+        )
+    assert _run(checker, [{"numeric": -1}]) == (1, b"rejected\n")

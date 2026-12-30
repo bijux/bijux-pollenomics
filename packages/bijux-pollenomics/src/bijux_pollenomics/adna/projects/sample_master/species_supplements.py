@@ -65,6 +65,7 @@ def _sheep_supplementary_sample_rows(
     workbook_rows = _read_xlsx_member_payload_rows(
         bundle_payload,
         member_name="Supplementary_Data_1.xlsx",
+        required_member=True,
         sheet_name="Sheet1",
     )
     rows.extend(
@@ -86,6 +87,7 @@ def _sheep_supplementary_sample_rows(
     workbook_rows = _read_xlsx_member_payload_rows(
         bundle_payload,
         member_name="Supplementary_Data_2.xlsx",
+        required_member=True,
         sheet_name="Sheet1",
     )
     rows.extend(

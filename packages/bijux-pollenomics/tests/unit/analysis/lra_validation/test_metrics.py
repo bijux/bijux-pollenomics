@@ -2,7 +2,7 @@
 
 from decimal import Decimal, localcontext
 import json
-from math import log, sqrt
+from math import inf, log, nextafter, sqrt
 from typing import Any
 
 import pytest
@@ -16,6 +16,54 @@ from bijux_pollenomics.analysis.lra_validation import (
 from bijux_pollenomics.analysis.lra_validation.metrics import (
     score_pollen as direct_score_pollen,
 )
+
+
+def test_current_vegetation_and_pollen_scores_refuse_superunit_distances() -> None:
+    prediction = {"a": 0.5, "b": 0.5000000008, "c": 0.0, "d": 0.0}
+    with pytest.raises(ValidationRefusal, match="Signed mass residuals") as vegetation:
+        score_vegetation(prediction, {"a": 0.0, "b": 0.0, "c": 0.5, "d": 0.5})
+    with pytest.raises(ValidationRefusal, match="Signed mass residuals") as pollen:
+        score_pollen(prediction, {"a": 0, "b": 0, "c": 1, "d": 1})
+    assert (
+        vegetation.value.reason_code
+        == pollen.value.reason_code
+        == ("distance_outside_unit_interval")
+    )
+
+
+def test_bounded_scores_preserve_near_closed_admitted_components() -> None:
+    prediction = {"a": 0.9, "b": 0.1 + 1e-10}
+    observation = {"a": 0.9, "b": 0.1}
+    vegetation = score_vegetation(prediction, observation)
+    pollen = score_pollen(prediction, {"a": 9, "b": 1})
+    delta = prediction["b"] - observation["b"]
+    assert vegetation.total_variation == pollen.total_variation == delta / 2
+    assert dict(vegetation.signed_error_by_taxon) == {"a": 0.0, "b": delta}
+
+
+def test_current_vegetation_scores_keep_disjoint_boundary_with_conversion_noise() -> (
+    None
+):
+    prediction = {"a": 0.5, "b": nextafter(0.5, inf), "c": 0.0, "d": 0.0}
+    observation = {"a": 0.0, "b": 0.0, "c": 0.5, "d": nextafter(0.5, inf)}
+    assert score_vegetation(prediction, observation).total_variation == 1.0
+    assert score_vegetation(prediction, prediction).total_variation == 0.0
+
+
+def test_disjoint_distance_recovers_from_sequential_roundoff() -> None:
+    weights = (236, 448, 360, 860, 629, 790, 300)
+    fractions = tuple(weight / sum(weights) for weight in weights)
+    prediction = {
+        f"{side}{index}": value if side == "a" else 0.0
+        for side in ("a", "b")
+        for index, value in enumerate(fractions)
+    }
+    observation = {
+        f"{side}{index}": value if side == "b" else 0.0
+        for side in ("a", "b")
+        for index, value in enumerate(fractions)
+    }
+    assert score_vegetation(prediction, observation).total_variation == 1.0
 
 
 def test_vegetation_fraction_metrics_have_explicit_taxon_denominator() -> None:

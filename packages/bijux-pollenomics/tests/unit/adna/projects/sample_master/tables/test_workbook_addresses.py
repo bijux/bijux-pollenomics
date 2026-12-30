@@ -78,9 +78,26 @@ def test_optional_member_absence_is_not_corrupt_selected_workbook() -> None:
     outer = BytesIO()
     with ZipFile(outer, "w") as archive:
         archive.writestr("broken.xlsx", b"not a workbook")
+        archive.writestr("empty.xlsx", workbook(""))
     assert (
         _read_xlsx_member_payload_rows(
             outer.getvalue(), member_name="missing.xlsx", sheet_name="Data"
+        )
+        == ()
+    )
+    with pytest.raises(ValueError, match="Required workbook member is missing"):
+        _read_xlsx_member_payload_rows(
+            outer.getvalue(),
+            member_name="missing.xlsx",
+            sheet_name="Data",
+            required_member=True,
+        )
+    assert (
+        _read_xlsx_member_payload_rows(
+            outer.getvalue(),
+            member_name="empty.xlsx",
+            sheet_name="Data",
+            required_member=True,
         )
         == ()
     )

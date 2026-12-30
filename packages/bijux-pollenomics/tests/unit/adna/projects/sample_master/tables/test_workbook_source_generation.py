@@ -111,7 +111,10 @@ def test_cat_consumer_keeps_one_bundle_generation(tmp_path: Path, monkeypatch) -
     monkeypatch.setattr(supplements, "read_source_artifact_text", lambda _: "archive")
     seen = []
 
-    def read(payload: bytes, *, member_name: str, sheet_name: str):
+    def read(
+        payload: bytes, *, member_name: str, sheet_name: str, required_member: bool
+    ):
+        assert required_member
         seen.append((payload, member_name, sheet_name))
         bundle.write_bytes(b"replaced")
         return ()
@@ -148,7 +151,10 @@ def test_sheep_consumer_keeps_one_bundle_generation(
     )
     seen = []
 
-    def read(payload: bytes, *, member_name: str, sheet_name: str):
+    def read(
+        payload: bytes, *, member_name: str, sheet_name: str, required_member: bool
+    ):
+        assert required_member
         seen.append((payload, member_name, sheet_name))
         bundle.write_bytes(b"replaced")
         return ()

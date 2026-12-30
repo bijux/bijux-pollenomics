@@ -2209,6 +2209,11 @@ AUDITS = (
         "reveals-mixed-decision-axioms.txt",
     ),
     Audit(
+        "Tests/Time/SeadCapturePostureAudit.lean",
+        "Pollenomics.SeadCapturePosture.captured_of_positive_family",
+        "sead-capture-posture-axioms.txt",
+    ),
+    Audit(
         "Tests/Time/PlaybackPartitionAudit.lean",
         "Pollenomics.PlaybackPartition.request_sound",
         "playback-partition-axioms.txt",
@@ -2898,6 +2903,17 @@ class Checker:
 
 
 CHECKERS = (
+    Checker(
+        "sead-capture-posture-checker",
+        "Pollenomics.Commands.Time.SeadCapturePosture",
+        "BIJUX_LRA_SEAD_CAPTURE_POSTURE_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.ci.formal.test_checker_branch_decisions",
+                "test_sead_capture_posture_matches_source_producer",
+            ),
+        ),
+    ),
     Checker(
         "playback-partition-checker",
         "Pollenomics.Commands.Time.PlaybackPartition",

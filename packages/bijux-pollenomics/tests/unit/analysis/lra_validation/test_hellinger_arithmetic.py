@@ -1,6 +1,6 @@
 """Verify stable Hellinger fractions and explicit historical arithmetic contracts."""
 
-from math import sqrt
+from math import inf, nextafter, sqrt
 from typing import Any
 
 import pytest
@@ -17,6 +17,25 @@ def test_hellinger_distance_has_closed_composition_endpoints() -> None:
     ) == pytest.approx(sqrt(1 - 1 / sqrt(2)))
     with pytest.raises(ValidationRefusal, match="taxon keys must match"):
         hellinger_distance({"tree": 1}, {"grass": 1})
+
+
+def test_current_hellinger_refuses_excess_mass_and_preserves_historical_arithmetic() -> (
+    None
+):
+    prediction = {"a": 0.5, "b": 0.5000000008, "c": 0.0, "d": 0.0}
+    observation = {"a": 0.0, "b": 0.0, "c": 0.5, "d": 0.5000000008}
+    with pytest.raises(ValidationRefusal, match="Signed mass residuals"):
+        hellinger_distance(prediction, observation)
+    assert hellinger_distance(
+        prediction, observation, arithmetic_profile="source-compatible-22c6e480"
+    ) == pytest.approx(1.0000000004, rel=0, abs=1e-15)
+
+
+def test_current_hellinger_keeps_disjoint_boundary_with_conversion_noise() -> None:
+    prediction = {"a": 0.5, "b": nextafter(0.5, inf), "c": 0.0, "d": 0.0}
+    observation = {"a": 0.0, "b": 0.0, "c": 0.5, "d": nextafter(0.5, inf)}
+    assert hellinger_distance(prediction, observation) == 1.0
+    assert hellinger_distance(prediction, prediction) == 0.0
 
 
 def _decimal_hellinger(
