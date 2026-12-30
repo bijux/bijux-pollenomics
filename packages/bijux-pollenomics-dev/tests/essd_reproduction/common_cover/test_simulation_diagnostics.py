@@ -53,11 +53,11 @@ def test_maintained_roster_and_crossing_tail_replay() -> None:
     assert (key, extremes, p_value) == (("BUS", 4700, 5200), 22, F(23, 10000))
     assert bounds[0] < F(1, 640) < bounds[1]
     loaded = cohort.load_sample_count_groups(ROOT)
-    for index, (site, table) in enumerate(sample_tables(loaded)):
-        if (site["core"], *site["window_cal_bp"]) == key:
-            break
-    else:
-        raise AssertionError("Missing crossing source table")
+    ((index, table),) = (
+        (i, table)
+        for i, (site, table) in enumerate(sample_tables(loaded))
+        if (site["core"], *site["window_cal_bp"]) == key
+    )
     checked = conditional_homogeneity(table, seed=BASE_SEED + index)
     assert checked.draws_completed == 9999
     assert checked.extreme_count == extremes

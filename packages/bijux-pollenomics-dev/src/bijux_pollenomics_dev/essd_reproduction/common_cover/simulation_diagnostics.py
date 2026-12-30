@@ -8,7 +8,8 @@ import io
 from pathlib import Path
 from typing import Any
 
-from . import cohort, sensitivity, within_site_homogeneity as within
+from . import cohort, sensitivity
+from . import within_site_homogeneity as within
 
 _SOURCE = (
     "reports/science/pollen-reconstruction/common-cover/within-site-homogeneity.csv"
