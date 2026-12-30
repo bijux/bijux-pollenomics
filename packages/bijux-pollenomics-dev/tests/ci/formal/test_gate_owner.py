@@ -489,12 +489,18 @@ def test_workflow_routes_gate_owner_and_keeps_job_name() -> None:
     assert jobs["audited-proof"]["needs"] == ["proof-lint", "proof-axioms"]
     assert jobs["proof-lint"]["needs"] == "proof-build"
     assert jobs["proof-axioms"]["needs"] == "proof-build"
-    assert jobs["consumer-shards"]["needs"] == ["proof-build", "audited-proof"]
+    assert jobs["consumer-shards"]["needs"] == [
+        "proof-build",
+        "audited-proof",
+        "historical-joint-age-source",
+    ]
     assert jobs["packed-consumer-shards"]["needs"] == [
         "proof-build",
         "audited-proof",
         "checkout-pack-source",
+        "historical-joint-age-source",
     ]
+    assert jobs["serial-reference"]["needs"] == ["historical-joint-age-source"]
     assert "always()" in aggregate["if"]
     assert jobs["consumer-shards"]["strategy"]["fail-fast"] == "false"
     shard_matrix = jobs["consumer-shards"]["strategy"]["matrix"]["shard"]
@@ -3920,13 +3926,18 @@ def test_nordic_spatial_separation_routes_source_and_checker() -> None:
 
 def test_joint_age_scenarios_route_synthetic_sources_and_checker() -> None:
     """Keep the finite shared-age consumer and its source roster in the gate."""
+    from bijux_pollenomics_dev.ci.formal.historical_joint_age import CHECKER_TESTS
     from bijux_pollenomics_dev.lra_validation.joint_age_scenarios import PINS
 
     selected = "packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_source.py"
+    current = "packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_geodesic_epoch.py"
     paths = _workflow_paths()
     for path in (
         *PINS,
         selected,
+        current,
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/historical_checker_plugin.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/formal/historical_joint_age.py",
         "formal/Pollenomics/Propagation/JointAgeScenarios.lean",
         "formal/Pollenomics/Commands/Propagation/JointAgeScenarios.lean",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/joint_age_scenarios.py",
@@ -3934,10 +3945,23 @@ def test_joint_age_scenarios_route_synthetic_sources_and_checker() -> None:
     ):
         assert any(_matches_workflow_path(pattern, path) for pattern in paths), path
     assert selected in gate.CONSUMER_ARGS
+    assert current in gate.CONSUMER_ARGS
+    assert (
+        frozenset(
+            {
+                "test_finite_checker_boundaries_and_unshared_middle",
+                "test_synthetic_source_joint_scenarios_with_compiled_checker",
+            }
+        )
+        == CHECKER_TESTS
+    )
+    historical_module = "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source"
+    for name in CHECKER_TESTS:
+        assert (historical_module, name) in gate.REQUIRED_CONSUMER_TESTS
     checker = next(
         item for item in gate.CHECKERS if item.binary == "joint-age-scenario-checker"
     )
     assert (
-        "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
-        "test_synthetic_source_joint_scenarios_with_compiled_checker",
+        "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_geodesic_epoch",
+        "test_geodesic_epoch_uses_the_audited_joint_age_checker",
     ) in checker.tests

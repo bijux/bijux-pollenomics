@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
+from defusedxml.common import DefusedXmlException  # type: ignore[import-untyped]
 
 from ..release_evidence import ReleaseEvidenceError
 
@@ -60,8 +61,13 @@ def _validate_gate_id(gate_id: str) -> None:
 
 def _validate_passing_junit(path: Path) -> None:
     try:
-        root = ET.fromstring(path.read_bytes())
-    except (OSError, ET.ParseError) as error:
+        root = ET.fromstring(
+            path.read_bytes(),
+            forbid_dtd=True,
+            forbid_entities=True,
+            forbid_external=True,
+        )
+    except (OSError, ET.ParseError, DefusedXmlException) as error:
         raise ReleaseEvidenceError("junit_invalid") from error
     tag = root.tag.rsplit("}", 1)[-1]
     if tag not in {"testsuite", "testsuites"}:

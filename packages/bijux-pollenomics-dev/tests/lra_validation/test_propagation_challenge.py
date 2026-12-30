@@ -20,6 +20,29 @@ def report() -> JsonObject:
     return build_propagation_challenge()
 
 
+def test_geodesic_contract_has_a_separate_epoch(report: JsonObject) -> None:
+    current = build_propagation_challenge(geodesic_coverage=True)
+    assert report["schema_version"] == "pollenomics-synthetic-propagation.v1"
+    assert current["schema_version"] == "pollenomics-synthetic-propagation.v2"
+    assert current["denominators"] == report["denominators"]
+    old_rows = [
+        row
+        for scenario in cast(list[JsonObject], report["scenarios"])
+        for row in cast(list[JsonObject], scenario["complete_pair_ledger"])
+    ]
+    current_rows = [
+        row
+        for scenario in cast(list[JsonObject], current["scenarios"])
+        for row in cast(list[JsonObject], scenario["complete_pair_ledger"])
+    ]
+    changes = [
+        (old["network_membership"], new["network_membership"])
+        for old, new in zip(old_rows, current_rows, strict=True)
+        if old["network_membership"] != new["network_membership"]
+    ]
+    assert changes == [("evaluated", "outside_search_envelope")] * 24
+
+
 def _scenario(report: JsonObject, distance: int, lag: int) -> JsonObject:
     return next(
         row

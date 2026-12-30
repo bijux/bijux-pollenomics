@@ -384,6 +384,7 @@ def _optimizer_projection_accounting(
             "historical_private_control_current_absence",
             "historical_generated_version_metadata",
             "openland_byte_count_guard_historical_transport",
+            "gate_xml_validation_custody",
         }
         or (
             item.get("classification")
@@ -646,5 +647,5 @@ def validated_author_optimizer_diagnostic_capture(
         "current_intake_guard_source_correspondences": current_intake_guard_correspondences,
         "original_projection_members_retained_unchanged": 2072,
         "paths_sha256": canonical_json_sha256(sorted(names)),
-        "scope": "Two actual bounded prior-exposed English optimizer diagnostic JSON reports. Exact original source, reference baseline and negative convergence are retained. The baseline remains read input; its exact certificate is separate from produced diagnostics. Exact returned Nordic metadata, archive-intake guards, optimizer-only Atlas roles and named SEAD collector inputs remain separate from byte-equal members. Collector inputs retain historical custody without asserting their execution or current scientific equivalence. Three named asset/provider changes require full old-byte reconstruction; original browser orchestration and two admission readers retain historical source custody only. Current software, browser, mathematical and native equivalence are unqualified; no whole-current-tree equality or extraction/model replay is claimed. The historical feasibility attempt report remains unresolved. No full experiment fit, held-out prediction, R, ecology, Nordic, rights, human or official release acceptance is admitted.",
+        "scope": "Two actual bounded prior-exposed English optimizer diagnostic JSON reports. Exact original source, reference baseline and negative convergence are retained. The baseline remains read input; its exact certificate is separate from produced diagnostics. Exact returned Nordic metadata, archive-intake guards, optimizer-only Atlas roles, named SEAD collector inputs and two gate inputs remain separate from byte-equal members. Collector and gate inputs retain historical custody without asserting execution or current scientific equivalence. Three named asset/provider changes require full old-byte reconstruction; original browser orchestration and two admission readers retain historical source custody only. Current software, browser, mathematical and native equivalence are unqualified; no whole-current-tree equality or extraction/model replay is claimed. The historical feasibility attempt report remains unresolved. No full experiment fit, held-out prediction, R, ecology, Nordic, rights, human or official release acceptance is admitted.",
     }

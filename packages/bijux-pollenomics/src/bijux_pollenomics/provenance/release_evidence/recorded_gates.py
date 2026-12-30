@@ -9,6 +9,7 @@ from pathlib import Path
 import stat
 
 from defusedxml import ElementTree as ET  # type: ignore[import-untyped]
+from defusedxml.common import DefusedXmlException  # type: ignore[import-untyped]
 
 from .codec import (
     _bool_field,
@@ -342,8 +343,10 @@ def _validate_recorded_missing_path(root: Path, relative_path: str, field: str) 
 def _validate_passing_junit(root: Path, relative_path: str) -> None:
     payload = _read_repository_file(root, relative_path)
     try:
-        xml_root = ET.fromstring(payload)
-    except ET.ParseError as error:
+        xml_root = ET.fromstring(
+            payload, forbid_dtd=True, forbid_entities=True, forbid_external=True
+        )
+    except (ET.ParseError, DefusedXmlException) as error:
         raise ReleaseEvidenceError("recorded PASS gate has invalid JUnit") from error
     if xml_root.tag.rsplit("}", 1)[-1] not in {"testsuite", "testsuites"}:
         raise ReleaseEvidenceError("recorded PASS gate has invalid JUnit")

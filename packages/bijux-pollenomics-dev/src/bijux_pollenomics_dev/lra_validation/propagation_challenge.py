@@ -140,8 +140,8 @@ def _expected(
     }
 
 
-def build_propagation_challenge() -> JsonObject:
-    """Consume derived synthetic sample events through all propagation scenarios."""
+def build_propagation_challenge(*, geodesic_coverage: bool = False) -> JsonObject:
+    """Replay the historical contract or evaluate the geodesic contract."""
     events: list[PhenomenonEvent] = []
     derivations: list[JsonObject] = []
     for spec in _EVENTS:
@@ -197,7 +197,7 @@ def build_propagation_challenge() -> JsonObject:
         raise ValueError(
             "Synthetic sample derivation failed; no smaller favorable graph is allowed"
         )
-    network = run_propagation_sensitivity(events)
+    network = run_propagation_sensitivity(events, geodesic_coverage=geodesic_coverage)
     scenarios: list[JsonObject] = []
     stability: Counter[tuple[str, str]] = Counter()
     for scenario_result in network.scenario_results:
@@ -222,7 +222,12 @@ def build_propagation_challenge() -> JsonObject:
                     scenario.maximum_distance_km,
                     scenario.maximum_lag_years,
                 )
-                actual = evaluate_propagation_pair(source, target, scenario=scenario)
+                actual = evaluate_propagation_pair(
+                    source,
+                    target,
+                    scenario=scenario,
+                    geodesic_coverage=geodesic_coverage,
+                )
                 key = (source.event_id, target.event_id)
                 error: float | None = None
                 if isinstance(actual, PropagationCandidate):
@@ -337,7 +342,11 @@ def build_propagation_challenge() -> JsonObject:
         )
     truth = {"events": _EVENTS, "distances_km": _DISTANCES, "lags_years": _LAGS}
     return {
-        "schema_version": "pollenomics-synthetic-propagation.v1",
+        "schema_version": (
+            "pollenomics-synthetic-propagation.v2"
+            if geodesic_coverage
+            else "pollenomics-synthetic-propagation.v1"
+        ),
         "prospective_contract": {
             **truth,
             "derivation_attempts": 9,

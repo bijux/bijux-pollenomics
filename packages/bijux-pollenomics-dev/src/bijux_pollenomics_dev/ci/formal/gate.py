@@ -2582,6 +2582,7 @@ AUDITS = (
 
 CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_source.py",
+    "packages/bijux-pollenomics-dev/tests/lra_validation/joint_age_scenarios/test_geodesic_epoch.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/nordic_spatial_separation/test_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_certificate.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_transport.py",
@@ -2911,8 +2912,8 @@ CHECKERS = (
         "BIJUX_LRA_JOINT_AGE_SCENARIO_CHECKER",
         (
             (
-                "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
-                "test_synthetic_source_joint_scenarios_with_compiled_checker",
+                "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_geodesic_epoch",
+                "test_geodesic_epoch_uses_the_audited_joint_age_checker",
             ),
         ),
     ),
@@ -4664,6 +4665,14 @@ CHECKERS = (
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
 REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
 REQUIRED_CONSUMER_TESTS = (
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
+        "test_finite_checker_boundaries_and_unshared_middle",
+    ),
+    (
+        "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
+        "test_synthetic_source_joint_scenarios_with_compiled_checker",
+    ),
     (
         "packages.bijux-pollenomics-dev.tests.landscape_history.landclim.test_cancellation_attribution",
         "test_retained_cohort_has_one_exact_weight_and_taxon_scale",
