@@ -258,6 +258,11 @@ _OPTIMIZER_SEAD_SOURCES: dict[str, tuple[str, int, str]] = {
         15108,
         "historical_source_collector_input",
     ),
+    "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/sead_analysis_numerical_values.py": (
+        "494218705ec4df283a6d7c6ecb8b922ccf4529d5093dfeeddb3e32e8b54a426d",
+        20827,
+        "historical_source_collector_input",
+    ),
 }
 
 

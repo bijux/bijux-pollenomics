@@ -1,4 +1,4 @@
-"""Keep four unconsumed collector inputs in exact historical optimizer custody."""
+"""Keep named collector inputs in exact historical optimizer custody."""
 
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ def _world(
     monkeypatch: pytest.MonkeyPatch,
     sources: dict[str, tuple[bytes, bytes]],
 ) -> tuple[dict[str, dict[str, Any]], SimpleNamespace]:
-    """Construct four own strings with source metadata, never a retained source packet."""
-    assert len(NAMES) == 4
+    """Construct synthetic source metadata, never a retained source packet."""
+    assert len(NAMES) == 5
     authority = {}
     members = {}
     rows = {}
