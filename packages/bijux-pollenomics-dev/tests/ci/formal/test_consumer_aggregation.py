@@ -100,30 +100,42 @@ def test_mixed_placement_epochs_fail_aggregation() -> None:
 
 def test_current_gate_refuses_complete_retained_placement() -> None:
     audit, retained = evidence(placement=RETAINED_PLACEMENT)
-    arguments = {
-        "head": HEAD,
-        "build_receipt": BUILD,
-        "audit_receipt": audit,
-        "reference_plan": retained[0][0],
-        "shards": retained,
-    }
-    validate_distributed_results(**arguments)
+    validate_distributed_results(
+        head=HEAD,
+        build_receipt=BUILD,
+        audit_receipt=audit,
+        reference_plan=retained[0][0],
+        shards=retained,
+    )
     with pytest.raises(ValueError, match="placement profile"):
-        validate_distributed_results(**arguments, expected_placement=CURRENT_PLACEMENT)
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=retained[0][0],
+            shards=retained,
+            expected_placement=CURRENT_PLACEMENT,
+        )
 
 
 def test_current_gate_refuses_earlier_single_checker_epoch() -> None:
     audit, retained = evidence(schema=PLAN_SINGLE_CHECKER)
-    arguments = {
-        "head": HEAD,
-        "build_receipt": BUILD,
-        "audit_receipt": audit,
-        "reference_plan": retained[0][0],
-        "shards": retained,
-    }
-    validate_distributed_results(**arguments)
+    validate_distributed_results(
+        head=HEAD,
+        build_receipt=BUILD,
+        audit_receipt=audit,
+        reference_plan=retained[0][0],
+        shards=retained,
+    )
     with pytest.raises(ValueError, match="plan schema"):
-        validate_distributed_results(**arguments, expected_schema=PLAN_MULTI_CHECKER)
+        validate_distributed_results(
+            head=HEAD,
+            build_receipt=BUILD,
+            audit_receipt=audit,
+            reference_plan=retained[0][0],
+            shards=retained,
+            expected_schema=PLAN_MULTI_CHECKER,
+        )
 
 
 @pytest.mark.parametrize(
