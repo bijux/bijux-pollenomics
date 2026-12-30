@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2475](https://github.com/bijux/bijux-pollenomics/pull/2475) — Reconcile RAÄ coordinate declarations
+
+- Apply a shared degree-coordinate reference policy to the RAÄ collector and archive authority for [#1680](https://github.com/bijux/bijux-pollenomics/issues/1680).
+- Document source-specific axis evidence and retain explicit limitations for unverified compatibility profiles.
+
 ### [#2474](https://github.com/bijux/bijux-pollenomics/pull/2474) — Verify fieldwork density snapshot consistency
 
 - Exercise the admitted RAÄ density snapshot through the fieldwork report for [#1679](https://github.com/bijux/bijux-pollenomics/issues/1679).
