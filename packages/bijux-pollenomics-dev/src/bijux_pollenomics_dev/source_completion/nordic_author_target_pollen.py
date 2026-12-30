@@ -750,7 +750,7 @@ def score(
                         "profile": "weighted-counts-left-fold-binary64.v1",
                         "source_authenticity": "not_established_by_numerical_replay",
                         "historical_prediction_execution": "not_asserted",
-                        "prediction_admission": "before_target_outcome_access",
+                        "prediction_admission": "before_this_score_call_reads_target_outcomes",
                         "scoring_source_sha256": _sha(Path(__file__)),
                     }
                 }

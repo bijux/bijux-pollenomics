@@ -62,6 +62,9 @@ def test_current_owner_replays_and_preserves_frozen_inputs(
         report["numerical_admission"]["historical_prediction_execution"]
         == "not_asserted"
     )
+    assert report["numerical_admission"]["prediction_admission"] == (
+        "before_this_score_call_reads_target_outcomes"
+    )
     assert [hashlib.sha256(path.read_bytes()).hexdigest() for path in frozen] == before
     with pytest.raises(ValueError, match="cannot relabel a retained freeze"):
         score(
