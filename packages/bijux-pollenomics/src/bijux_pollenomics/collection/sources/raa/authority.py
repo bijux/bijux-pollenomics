@@ -30,7 +30,7 @@ from .inventory import (
     source_features,
     validate_inventory,
 )
-from .outputs import count_raa_features
+from .outputs import count_raa_features, format_count_label
 
 __all__ = [
     "RaaAuthoritySnapshot",
@@ -295,6 +295,16 @@ def _density_cells(
             if properties is not None
             else None
         )
+        if properties is None or properties.get("country") != "Sweden":
+            reasons.append("density_country_mismatch")
+        if (
+            properties is not None
+            and "count_label" in properties
+            and (
+                count is None or properties["count_label"] != format_count_label(count)
+            )
+        ):
+            reasons.append("density_count_label_mismatch")
         if count is not None and count > 0:
             cells[key] = count
     return cells, reasons
