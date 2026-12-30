@@ -322,8 +322,14 @@ def _sample_row_has_numeric_chronology(row: dict[str, Any]) -> bool:
 
 
 def _unsupported_numeric_chronology_exposed(payload: dict[str, Any]) -> bool:
-    precision_posture = str(payload.get("chronology_precision_posture", "")).strip()
-    if not precision_posture and isinstance(payload.get("precision_posture"), str):
+    explicit_posture = payload.get("chronology_precision_posture")
+    precision_posture = (
+        explicit_posture.strip() if isinstance(explicit_posture, str) else ""
+    )
+    if (
+        explicit_posture is None
+        or (isinstance(explicit_posture, str) and not precision_posture)
+    ) and isinstance(payload.get("precision_posture"), str):
         precision_posture = str(payload.get("precision_posture", "")).strip()
     if precision_posture in {
         "sample_precise_point",

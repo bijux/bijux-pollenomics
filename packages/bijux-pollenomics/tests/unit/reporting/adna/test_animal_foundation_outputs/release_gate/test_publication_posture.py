@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics.reporting.adna.foundation_outputs.drift import (
     build_animal_cross_surface_drift_report,
 )
@@ -32,6 +31,32 @@ pytestmark = pytest.mark.generated_artifacts
 
 
 class AnimalPublicationPostureTests(AnimalFoundationOutputsTestCase):
+    def test_release_gate_uses_fallback_only_for_missing_precision_posture(
+        self,
+    ) -> None:
+        for missing in (None, "", "  "):
+            with self.subTest(missing=missing):
+                payload = {
+                    "chronology_precision_posture": missing,
+                    "precision_posture": "sample_precise_point",
+                    "time_mean_bp": 100,
+                }
+                self.assertFalse(_unsupported_numeric_chronology_exposed(payload))
+                payload["precision_posture"] = "broad_period_only"
+                self.assertTrue(_unsupported_numeric_chronology_exposed(payload))
+
+        for explicit in ("unresolved", 12, False):
+            with self.subTest(explicit=explicit):
+                self.assertTrue(
+                    _unsupported_numeric_chronology_exposed(
+                        {
+                            "chronology_precision_posture": explicit,
+                            "precision_posture": "sample_precise_point",
+                            "time_mean_bp": 100,
+                        }
+                    )
+                )
+
     def test_release_gate_accepts_only_governed_numeric_precision_postures(
         self,
     ) -> None:
