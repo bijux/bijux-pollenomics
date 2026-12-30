@@ -354,6 +354,7 @@ def retained_account(root: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Write a source-bound account of possible chronology claim matches."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
