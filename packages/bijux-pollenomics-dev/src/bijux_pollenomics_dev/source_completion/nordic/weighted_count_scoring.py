@@ -11,24 +11,23 @@ from typing import Any
 
 from bijux_pollenomics.analysis.lra_validation.baselines import predict_spatial_baseline
 from bijux_pollenomics.analysis.lra_validation.contracts import Fold
-from bijux_pollenomics.analysis.lra_validation.current_composition_scoring import (
-    CurrentScore,
-    score_weighted_pollen,
+from bijux_pollenomics.analysis.lra_validation.composition_admission import (
+    CompositionAdmission,
+    admit_weighted_counts,
 )
 from bijux_pollenomics.analysis.lra_validation.spatial.configuration import distance_km
 
 from ..nordic_direct_pollen import _coordinate
 
 
-def score_current_nordic_mixture(
+def admit_current_nordic_mixture(
     *,
     country: str,
     row: Mapping[str, Any],
     target_site: Mapping[str, Any],
     training: Mapping[str, Any],
-    observed_counts: Mapping[str, int | None],
-) -> CurrentScore:
-    """Replay the declared current fold and score its verified count mixture."""
+) -> CompositionAdmission:
+    """Replay the declared current fold before accessing held-out observations."""
     site = row["site_id"]
     bin_id = str(row["bin_id"])
     if (
@@ -93,9 +92,8 @@ def score_current_nordic_mixture(
             "Nordic current prediction differs from its count construction"
         )
     selected_weights = dict(predicted.selected_weights)
-    return score_weighted_pollen(
+    return admit_weighted_counts(
         row["fractions"],
-        observed_counts,
         counts={key: counts[key] for key in selected_weights},
         weights=selected_weights,
     )

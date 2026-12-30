@@ -482,6 +482,48 @@ def score(
         if payload["country"] != country or payload["axis"] != axis:
             raise ValueError("country prediction identity changed")
         prediction_hashes[country] = prediction_digest
+        admissions = {}
+        if weighted_count_admission:
+            from .nordic.weighted_count_scoring import admit_current_nordic_mixture
+
+            metadata_path = prepared / "inputs" / f"metadata-{country}.json.gz"
+            training_path = prepared / "inputs" / f"training-{country}.json.gz"
+            source_inputs = {}
+            for source_path in (metadata_path, training_path):
+                source_bytes = source_path.read_bytes()
+                if (
+                    hashlib.sha256(source_bytes).hexdigest()
+                    != manifest["produced_file_sha256"][
+                        str(source_path.relative_to(prepared))
+                    ]
+                ):
+                    raise ValueError("weighted admission input changed")
+                source_inputs[source_path.name] = json.loads(
+                    gzip.decompress(source_bytes)
+                )
+            current_metadata = source_inputs[metadata_path.name]
+            training = source_inputs[training_path.name]
+            for prediction_row in payload["predictions"]:
+                key = (
+                    prediction_row["site_id"],
+                    prediction_row["bin_id"],
+                    prediction_row["method"],
+                )
+                target_sites = [
+                    site
+                    for site in current_metadata["sites"]
+                    if site["site_id"] == key[0]
+                ]
+                if key in admissions or len(target_sites) != 1:
+                    raise ValueError(
+                        "weighted admission target or prediction identity differs"
+                    )
+                admissions[key] = admit_current_nordic_mixture(
+                    country=country,
+                    row=prediction_row,
+                    target_site=target_sites[0],
+                    training=training,
+                )
         outcome_path = prepared / "sealed-outcomes" / f"outcomes-{country}.json.gz"
         outcome_bytes = outcome_path.read_bytes()
         if (
@@ -498,18 +540,6 @@ def score(
         ):
             raise ValueError("target metadata changed")
         metadata = json.loads(gzip.decompress(metadata_bytes))
-        weighted_training = None
-        if weighted_count_admission:
-            training_path = prepared / "inputs" / f"training-{country}.json.gz"
-            training_bytes = training_path.read_bytes()
-            if (
-                hashlib.sha256(training_bytes).hexdigest()
-                != manifest["produced_file_sha256"][
-                    f"inputs/training-{country}.json.gz"
-                ]
-            ):
-                raise ValueError("weighted admission training data changed")
-            weighted_training = json.loads(gzip.decompress(training_bytes))
         cells = [cell for bins in outcomes.values() for cell in bins.values()]
         country_denominators[country] = {
             "sites": len(metadata["sites"]),
@@ -550,27 +580,10 @@ def score(
             estimate = row["fractions"]
             if set(estimate) != set(axis) or set(target["counts"]) != set(axis):
                 raise ValueError("author target score axis changed")
-            admission = None
-            if weighted_count_admission:
-                from .nordic.weighted_count_scoring import score_current_nordic_mixture
-
-                target_sites = [
-                    site
-                    for site in metadata["sites"]
-                    if site["site_id"] == row["site_id"]
-                ]
-                if len(target_sites) != 1 or weighted_training is None:
-                    raise ValueError("weighted admission target identity differs")
-                admission = score_current_nordic_mixture(
-                    country=country,
-                    row=row,
-                    target_site=target_sites[0],
-                    training=weighted_training,
-                    observed_counts=target["counts"],
-                )
-                result = admission.score
-            else:
-                result = score_pollen(estimate, target["counts"])
+            admission = admissions.get((row["site_id"], row["bin_id"], row["method"]))
+            if weighted_count_admission and admission is None:
+                raise ValueError("weighted admission evidence is missing")
+            result = score_pollen(estimate, target["counts"])
             observed = {
                 name: count / target["closed_nisp"]
                 for name, count in target["counts"].items()
@@ -602,12 +615,12 @@ def score(
                     "prediction_sha256": prediction_hashes[country],
                     **(
                         {
-                            "admission_profile": admission.admission_profile,
+                            "admission_profile": admission.profile,
                             "prediction_mass_residual": str(
-                                admission.prediction_mass_residual
+                                admission.signed_mass_residual
                             ),
                             "prediction_component_error_bound": str(
-                                admission.prediction_component_error_bound
+                                admission.absolute_component_error
                             ),
                         }
                         if admission is not None
@@ -737,6 +750,7 @@ def score(
                         "profile": "weighted-counts-left-fold-binary64.v1",
                         "source_authenticity": "not_established_by_numerical_replay",
                         "historical_prediction_execution": "not_asserted",
+                        "prediction_admission": "before_target_outcome_access",
                         "scoring_source_sha256": _sha(Path(__file__)),
                     }
                 }

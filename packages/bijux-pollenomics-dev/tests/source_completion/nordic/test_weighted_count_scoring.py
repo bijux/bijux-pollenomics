@@ -76,6 +76,7 @@ def test_current_owner_replays_and_preserves_frozen_inputs(
 
 def test_current_owner_refuses_changed_prediction_without_writing(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     root = next(
         parent
@@ -92,6 +93,16 @@ def test_current_owner_refuses_changed_prediction_without_writing(
     first[key] += 1e-10
     path.write_bytes(gzip.compress(json.dumps(payload).encode(), mtime=0))
     destination = tmp_path / "refused"
+    original_read = Path.read_bytes
+    outcome_reads = []
+
+    def track_read(path: Path) -> bytes:
+        if "sealed-outcomes" in path.parts:
+            outcome_reads.append(path)
+        return original_read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", track_read)
     with pytest.raises(ValueError, match="differs from its count construction"):
         score(prepared, prediction, destination, ("SE",), weighted_count_admission=True)
     assert not destination.exists()
+    assert not outcome_reads
