@@ -82,6 +82,42 @@ through the linked reconstruction challenge. The source packet's immutable
 hashes reject changed report, draw, marginal-row and review bytes; retaining this
 account does not authorize relabelling historical results as a fresh study.
 
+## Conditional coverage bounds
+
+For the retained six-site, ten-taxon experiment with fixed effort and zero PPE
+covariance, the pinned protocol gives two upper bounds on marginal Alnus Wald
+coverage.
+
+| Synthetic case | Upper coverage bound |
+| --- | ---: |
+| Rare Alnus with matched transport | 47.750392% |
+| Uniform vegetation with the Alnus response multiplied by 1.5 in the fitted model | 1.016709% |
+
+In the rare case the positive truth lies outside the zero-width interval when
+every site records zero Alnus. Under independent fixed-effort multinomial
+sampling, the probability of this event is the product of each site's binomial
+zero probabilities. Its complement gives the upper bound.
+
+For the misspecified case, write A for the focal corrected weight, S for the
+total corrected weight and t = 1/10 for the truth. The contrast tS − A is a sum
+of independent categorical increments with exactly computable first and second
+moments. When the fitted cover is at most t, drop the subtracted square in the
+multinomial variance and bound each site's contribution by its largest
+possible squared gradient numerator. The upper Wald offset on the scale of
+the contrast is then at most 1/5. Fitted cover above t already gives a
+negative contrast. Coverage therefore implies tS − A ≤ 1/5. Applying the
+one-sided variance inequality at the positive gap below the expectation
+gives the second bound. The receipt verifies both arithmetic comparisons and
+rounds the resulting bounds upward.
+
+These bounds describe the declared conditional count laws and exact interval
+equations on the represented inputs. Binary64 endpoint error and field coverage
+remain outside their scope.
+
+    python -m bijux_pollenomics_dev.lra_validation.wald_coverage_bounds \
+      --repository . \
+      --checker formal/.lake/build/bin/reveals-wald-coverage-checker
+
 ## Maintained numerical reproduction
 
 The maintained counting producer was executed against numerical source candidate
