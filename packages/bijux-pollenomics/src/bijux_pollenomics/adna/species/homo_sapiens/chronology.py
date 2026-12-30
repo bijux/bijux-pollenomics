@@ -14,6 +14,8 @@ from .coordinates import source_location
 from .date_claims import (
     date_envelope,
     has_date_gap,
+)
+from .date_claims import (
     merge_sample_time_interval as merge_sample_time_interval,
 )
 from .materialization.sample_claims import reconcile_sample_claims

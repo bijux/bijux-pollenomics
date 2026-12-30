@@ -362,7 +362,7 @@ def test_merged_aadr_date_filter_reads_source_claims(
             manifest=manifest,
             query=query,
             cache_key=(),
-            release_loader=lambda _: (left, undated, right),
+            release_loader=lambda _, rows=(left, undated, right): rows,
             country_loader=lambda _: {},
             sample_matcher=sample_matches_query,
         )

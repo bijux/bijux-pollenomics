@@ -66,14 +66,13 @@ def test_retained_source_reconciliation_preserves_eleven_sole_label_sites():
     from bijux_pollenomics.collection.sources.boundaries.store import (
         load_repository_country_boundaries,
     )
-    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.partial_period_comparison import (
-        compare_partial_period_sites,
-    )
-
     from bijux_pollenomics.collection.sources.sead.evidence.partial_period_reconciliation import (
         _reconcile,
     )
     from bijux_pollenomics.core.repository import repository_data_root
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.partial_period_comparison import (
+        compare_partial_period_sites,
+    )
 
     root = repository_data_root(__file__) / "sead"
     source = root / (
