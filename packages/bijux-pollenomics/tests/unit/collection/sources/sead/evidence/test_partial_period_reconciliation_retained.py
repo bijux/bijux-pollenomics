@@ -63,10 +63,16 @@ def test_retained_source_reconciliation_preserves_eleven_sole_label_sites():
     """Reconcile tracked source bytes; full governed admission is a separate test."""
     import json
 
+    from bijux_pollenomics.collection.sources.boundaries.store import (
+        load_repository_country_boundaries,
+    )
     from bijux_pollenomics.collection.sources.sead.evidence.partial_period_reconciliation import (
         _reconcile,
     )
     from bijux_pollenomics.core.repository import repository_data_root
+    from bijux_pollenomics.reporting.map_document.evidence_projection.sead.partial_period_comparison import (
+        compare_partial_period_sites,
+    )
 
     root = repository_data_root(__file__) / "sead"
     source = root / (
@@ -165,3 +171,26 @@ def test_retained_source_reconciliation_preserves_eleven_sole_label_sites():
                 "time_end_bp": None,
                 "interval_source": "unresolved",
             }
+
+    comparison = compare_partial_period_sites(
+        cache,
+        sites,
+        {
+            "schema_version": "sead-source-bound-partial-period-reconciliation.v1",
+            "site_count": len(site_changes),
+            "sites": site_changes,
+        },
+        load_repository_country_boundaries(root.parent),
+    )
+    projected = {row["site_id"]: row for row in comparison["sites"]}
+    assert projected.keys() == changes_by_site.keys()
+    for site_id in expected:
+        assert projected[site_id]["reconciled"]["declared_interval_bp"] == [None, None]
+        assert projected[site_id]["reconciled"]["interval_bp"] is None
+        assert projected[site_id]["reconciled"]["admission"] == "contextual"
+    site_4519 = projected[4519]
+    assert site_4519["retained"]["declared_interval_bp"] == [1400, 1949]
+    assert site_4519["refreshed"]["declared_interval_bp"] == [1400, 1400]
+    assert site_4519["reconciled"]["declared_interval_bp"] == [None, None]
+    assert site_4519["reconciled"]["summary_label"] == "CAL_-550_AD"
+    assert site_4519["reconciled"]["interval_bp"] is None

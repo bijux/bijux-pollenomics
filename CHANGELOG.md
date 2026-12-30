@@ -2,6 +2,16 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2500](https://github.com/bijux/bijux-pollenomics/pull/2500) — Reconcile source dates and atlas evidence
+
+- [#1201](https://github.com/bijux/bijux-pollenomics/issues/1201) Carry the 52 retained Neotoma zero-BP label corrections across 49 sites into the map projection. The labels describe chronology coverage.
+- [#1431](https://github.com/bijux/bijux-pollenomics/issues/1431) Recheck the represented Swedish ridge fit and refuse a substituted target, changed penalty, or altered coefficient. The archived fit remains a distinct source epoch.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Check all 32 affected SEAD site projections. The retained declaration and historical refresh of site 4519 remain traceable, and its reconciled period supplies no numeric filter interval.
+- [#1499](https://github.com/bijux/bijux-pollenomics/issues/1499) Find visible composite markers by source sample and record identifiers, show the match in the result and focus panel, and retain every matching marker within the existing display cap.
+- [#1527](https://github.com/bijux/bijux-pollenomics/issues/1527) Require admitted human, animal, and context dates before assigning the higher evidence posture. JSON and Markdown explain which date support is missing.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Retain dataset-owned AADR date claims and filter by their intervals. Label disconnected display spans as envelopes without assigning a representative date.
+- Exercise native and ancillary atlas reader paths together using their own fixtures.
+
 ### [#2499](https://github.com/bijux/bijux-pollenomics/pull/2499) — Reconcile atlas evidence admission and provenance
 
 - [#1852](https://github.com/bijux/bijux-pollenomics/issues/1852) Reconcile the event roster, ordered country/status cells and distinct directed decisions before publishing projected features or sensitivity summaries. Compare each evaluated distance and status with its governed endpoint coordinates and scenario.

@@ -5817,7 +5817,7 @@ __URL_STATE_CONTROLLER__
         focusPreviousButton.disabled = !canStep;
         focusNextButton.disabled = !canStep;
       }
-      async function focusPointAtVisibleIndex(index) {
+      async function focusPointAtVisibleIndex(index, matchedIdentifiers = []) {
         const entry = visiblePointEntries[index];
         if (!entry) return;
         const coordinates = featureCoordinatePair(entry.feature);
@@ -5836,6 +5836,7 @@ __URL_STATE_CONTROLLER__
         if (entry.neighborContext) meta.unshift({ label: 'Display role', value: 'Retained cross-border neighbor context' });
         const timeDescriptor = featureTimeDescriptor(entry.feature);
         if (timeDescriptor) meta.splice(2, 0, timeDescriptor);
+        for (const {label, value} of matchedIdentifiers) meta.push({label: 'Matched ' + label.toLowerCase(), value});
         const nextFocus = {
           kind: 'point',
           ...identity,
@@ -7592,7 +7593,8 @@ async function openSourceResources(selection = {}) {
         searchResults.innerHTML = matches.map(({ layer, feature, neighborContext }, index) => {
           const timeDescriptor = featureTimeDescriptor(feature);
           const timeBadge = timeDescriptor ? `<span class="search-badge">${escapeHtml(timeDescriptor.label)}: ${escapeHtml(timeDescriptor.value)}</span>` : '';
-          return `<button class="search-result" type="button" data-search-index="${index}"><strong>${escapeHtml(feature.title || '')}</strong><span>${escapeHtml(feature.subtitle || 'Unspecified type')}</span><div class="search-result-meta"><span class="search-badge">${escapeHtml(layer.label)}</span><span class="search-badge">${escapeHtml(feature.country || 'Unassigned')}</span>${neighborContext ? '<span class="search-badge">Neighbor context</span>' : ''}${timeBadge}</div></button>`;
+          const identifierBadges = atlasMatchingIdentifiers(feature, query).map(({label, value}) => `<span class="search-badge">${escapeHtml(label)}: ${escapeHtml(value)}</span>`).join('');
+          return `<button class="search-result" type="button" data-search-index="${index}"><strong>${escapeHtml(feature.title || '')}</strong><span>${escapeHtml(feature.subtitle || 'Unspecified type')}</span><div class="search-result-meta"><span class="search-badge">${escapeHtml(layer.label)}</span><span class="search-badge">${escapeHtml(feature.country || 'Unassigned')}</span>${neighborContext ? '<span class="search-badge">Neighbor context</span>' : ''}${timeBadge}${identifierBadges}</div></button>`;
         }).join('') || '<div class="summary-item"><span>No visible records match the current query.</span></div>';
         searchResults.querySelectorAll('[data-search-index]').forEach((button, index) => {
           button.addEventListener('click', () => {
@@ -7600,7 +7602,7 @@ async function openSourceResources(selection = {}) {
             if (!match) return;
             const coordinates = featureCoordinatePair(match.feature);
             if (!coordinates) return;
-            focusPointAtVisibleIndex(visiblePointEntries.indexOf(match));
+            focusPointAtVisibleIndex(visiblePointEntries.indexOf(match), atlasMatchingIdentifiers(match.feature, query));
             map.flyTo([coordinates.latitude, coordinates.longitude], Math.max(map.getZoom(), 8), { duration: 0.7, ...(reducedMotionQuery.matches ? { animate: false } : {}) });
             setSearchOpen(false);
           });

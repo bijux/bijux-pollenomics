@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -46,11 +47,14 @@ from .....static_assets.source_resources.ancillary.native_metadata import (
 from .....static_assets.source_resources.ancillary.native_metadata import (
     unit_products as unit_products,
 )
+from ..conftest import build_browser_probe
 from .native_transport import publish
 
 
 @pytest.fixture
-def resource_browser(request: pytest.FixtureRequest, tmp_path: Path) -> dict[str, Any]:
+def ancillary_resource_browser(
+    request: pytest.FixtureRequest, tmp_path: Path
+) -> dict[str, Any]:
     """Use original publisher inputs and the common real-browser harness."""
     kind = getattr(request, "param", "scoped")
     names = {
@@ -67,3 +71,10 @@ def resource_browser(request: pytest.FixtureRequest, tmp_path: Path) -> dict[str
         if kind in {"source_only", "source_only_scoped"}
         else ("Sweden", "Norway", "Denmark", "Finland"),
     )
+
+
+@pytest.fixture
+def ancillary_browser_probe(
+    ancillary_resource_browser: dict[str, Any], tmp_path: Path
+) -> Callable[..., dict[str, Any]]:
+    return build_browser_probe(ancillary_resource_browser, tmp_path)

@@ -102,13 +102,50 @@ function atlasPublishedSearch(index, layers) {
 function atlasSearchText(layer, feature, timeLabel) {
   return `${feature.title || ''} ${feature.subtitle || ''} ${feature.country || ''} ${layer.label || ''} ${timeLabel(feature)}`.toLowerCase();
 }
+function atlasSearchIdentifiers(feature) {
+  const identifiers = new Map();
+  const add = (label, value) => {
+    if (typeof value !== 'string' || !value.trim()) return;
+    const identifier = value.trim();
+    const key = identifier.toLowerCase();
+    if (!identifiers.has(key)) identifiers.set(key, {label, value:identifier});
+  };
+  for (const field of ['sample_record_ids', 'sample_ids']) {
+    if (Array.isArray(feature[field])) {
+      for (const value of feature[field]) add('Sample identifier', value);
+    }
+  }
+  add('Sample accession', feature.archive_native_sample_id);
+  add('Record identifier', feature.record_id);
+  return identifiers;
+}
+function atlasSearchIdentifierKeys(key, label) {
+  // Curated ENA sample IDs carry their accession as the final segment.
+  const accession = label === 'Sample identifier' &&
+    /^[^:]+:sample:prj(?:eb|na|db)\d+:((?:samea|samn|samd)\d+)$/.exec(key)?.[1];
+  return accession ? [key, accession] : [key];
+}
+function atlasMatchingIdentifiers(feature, query) {
+  return [...atlasSearchIdentifiers(feature)].flatMap(([key, identifier]) =>
+    atlasSearchIdentifierKeys(key, identifier.label).includes(query) ? [identifier] : []
+  );
+}
 function atlasPrepareVisibleSearch(published, entries, keyFor, timeLabel) {
-  const visible = new Map(), fallback = [];
+  const visible = new Map(), fallback = [], identifierIndex = new Map();
   let normalizationFallbackCount = 0, runtimeRepresentationCount = 0, focalCount = 0;
   entries.forEach((entry, order) => {
     if (!entry.neighborContext) focalCount++;
     const key = keyFor(entry.feature), text = atlasSearchText(entry.layer, entry.feature, timeLabel);
     const row = {entry, order, text};
+    const identifierKeys = new Set();
+    for (const [identifier, {label}] of atlasSearchIdentifiers(entry.feature)) {
+      for (const lookupKey of atlasSearchIdentifierKeys(identifier, label)) identifierKeys.add(lookupKey);
+    }
+    for (const lookupKey of identifierKeys) {
+      const matches = identifierIndex.get(lookupKey);
+      if (matches) matches.push(row);
+      else identifierIndex.set(lookupKey, [row]);
+    }
     if (key === undefined) {
       fallback.push(row); runtimeRepresentationCount++; return;
     }
@@ -118,12 +155,13 @@ function atlasPrepareVisibleSearch(published, entries, keyFor, timeLabel) {
     visible.set(key, row);
     if (text !== doc.text) { fallback.push(row); normalizationFallbackCount++; }
   });
-  return {published, visible, fallback, normalizationFallbackCount, runtimeRepresentationCount, focalCount, neighborCount:entries.length - focalCount};
+  return {published, visible, fallback, identifierIndex, normalizationFallbackCount, runtimeRepresentationCount, focalCount, neighborCount:entries.length - focalCount};
 }
 function atlasLookupSearchSummary(state, query) {
   const grams = [...atlasSearchGrams(query, [Math.min(3, query.length)])];
   const postings = grams.map(gram => state.published.postings.get('p:' + gram) || new Set()).sort((a, b) => a.size - b.size);
   const results = new Map();
+  for (const row of state.identifierIndex?.get(query) || []) results.set(row.order, row);
   for (const key of postings[0] || []) {
     const row = state.visible.get(key);
     if (!row || !postings.every(posting => posting.has(key))) continue;
@@ -157,7 +195,7 @@ function preparePublishedSearch(entries = visiblePointEntries) {
 }
 function publishedSearchSummary(query, entries = visiblePointEntries) {
   if (STATIC_ATLAS_INLINE || !atlasSearchDeclared()) {
-    const matches = entries.filter(({layer, feature}) => atlasSearchText(layer, feature, featureTimeLabel).includes(query));
+    const matches = entries.filter(({layer, feature}) => atlasSearchText(layer, feature, featureTimeLabel).includes(query) || atlasMatchingIdentifiers(feature, query).length);
     return {total:matches.length, matches:matches.slice(0, 12)};
   }
   if (!atlasVisibleSearch && !visiblePointEntries.length) return {total:0, matches:[]};

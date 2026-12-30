@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from bijux_pollenomics.analysis.lra_validation.spatial import SpatialConfig
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.swedish_ridge import (
     represented,
     source,
@@ -57,6 +58,7 @@ def test_ridge_residual_protocol() -> None:
         {**claim, "coupling": -1},
         {**claim, "scale": 0},
         {**claim, "solution0": 3},
+        {**claim, "beta1": 30},
         {**claim, "rhs1": 5},
         {**claim, "maximum": 1},
     ):
@@ -160,3 +162,26 @@ def test_model_source_epochs_refuse_unreviewed_and_mismatched_imports(
     imported.write_bytes(current + b" mutation")
     with pytest.raises(ValueError, match="Pinned source differs"):
         source._model_source_identity(tmp_path, imported)
+
+
+def test_ridge_certificate_refuses_training_site_as_target(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(source, "TARGET", source.TRAIN[0])
+    with pytest.raises(ValueError, match="training-scale design or target partition"):
+        source.source_report(ROOT, Path("unused"))
+
+
+def test_ridge_certificate_refuses_penalty_changed_in_host_fit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def changed_penalty(
+        length_scale_km: float, ridge_penalty: float, support_id: str
+    ) -> SpatialConfig:
+        return SpatialConfig(length_scale_km, 2 * ridge_penalty, support_id)
+
+    monkeypatch.setattr(source, "SpatialConfig", changed_penalty)
+    with pytest.raises(
+        ValueError, match="Reconstructed fit differs from maintained prediction replay"
+    ):
+        source.source_report(ROOT, Path("unused"))

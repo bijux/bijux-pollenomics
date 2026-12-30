@@ -44,6 +44,7 @@ def test_runtime_is_grouped_by_intent_with_bounded_modules() -> None:
         "chronology.py",
         "coordinates.py",
         "constants.py",
+        "date_claims.py",
         "dating.py",
         "loading.py",
         "manifest.py",
