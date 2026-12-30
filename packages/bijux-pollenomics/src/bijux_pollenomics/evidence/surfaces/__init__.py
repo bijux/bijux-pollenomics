@@ -73,10 +73,12 @@ def build_atlas_evidence_surface(
         country_profiles=country_profiles,
         refusals=refusals,
         north_star_boundary=(
-            "Mapped Homo sapiens localities are direct atlas evidence. Non-human "
-            "ancient-DNA support becomes direct atlas evidence only where tracked "
-            "species-owned locality rows exist. Approximate coordinates, regional "
-            "leads, comparator species, and mixed-species claims still require "
-            "explicit caution."
+            "Mapped locality counts describe the supplied locality rows for each "
+            "species. Tracked animal sample records can support direct sample-level "
+            "evidence, with geography unqualified when no locality rows are mapped. "
+            "A stronger animal comparison posture requires admitted dated human, "
+            "animal and contextual records. The posture describes evidence coverage. "
+            "Approximate coordinates, regional leads, comparator species and "
+            "mixed-species claims require separate qualification."
         ),
     )

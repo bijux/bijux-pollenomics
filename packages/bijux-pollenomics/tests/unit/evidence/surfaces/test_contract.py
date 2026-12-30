@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from itertools import combinations
 import json
 from pathlib import Path
 
@@ -187,17 +188,24 @@ def build_animal_locality(*, country: str) -> AdnaLocalitySummary:
     )
 
 
+_DATE_WITHDRAWAL_NOTES = {
+    "human": "Mapped human localities lack admitted sample dates.",
+    "animal": "Mapped animal localities lack admitted sample dates.",
+    "context": "The context layer supplies no admitted date intervals.",
+}
+_DATED_COMPARISON_NOTE = "Dated records in all three evidence classes"
+
+
 @pytest.mark.parametrize(
-    ("withdrawn", "expected_note"),
+    "withdrawn",
     [
-        ("", "Dated records in all three evidence classes"),
-        ("human", "Mapped human localities lack admitted sample dates."),
-        ("animal", "Mapped animal localities lack admitted sample dates."),
-        ("context", "The context layer supplies no admitted date intervals."),
+        names
+        for size in range(len(_DATE_WITHDRAWAL_NOTES) + 1)
+        for names in combinations(_DATE_WITHDRAWAL_NOTES, size)
     ],
 )
 def test_evidence_writers_disclose_withdrawn_date_support(
-    tmp_path: Path, withdrawn: str, expected_note: str
+    tmp_path: Path, withdrawn: tuple[str, ...]
 ) -> None:
     human = build_human_locality(country="Sweden")
     animal = build_animal_locality(country="Sweden")
@@ -212,14 +220,14 @@ def test_evidence_writers_disclose_withdrawn_date_support(
             AdnaSampleChronologySupport(sample_id, dated_human)
             for sample_id in human.sample_ids
         )
-        if withdrawn != "human"
+        if "human" not in withdrawn
         else (),
     )
     animal = replace(
         animal,
         sample_chronologies=(
             (AdnaSampleChronologySupport(animal.sample_ids[0], dated_animal),)
-            if withdrawn != "animal"
+            if "animal" not in withdrawn
             else ()
         ),
     )
@@ -230,7 +238,7 @@ def test_evidence_writers_disclose_withdrawn_date_support(
             "time_start_bp": point.time_start_bp,
             "time_end_bp": point.time_end_bp,
         }
-        if withdrawn != "context"
+        if "context" not in withdrawn
         else None,
     )
     surface = build_atlas_evidence_surface(
@@ -247,10 +255,41 @@ def test_evidence_writers_disclose_withdrawn_date_support(
     assert sheep["interaction_posture"] == (
         "suggestive_only" if withdrawn else "increases_confidence"
     )
-    assert any(expected_note in line for line in sheep["rationale"])
     markdown = render_atlas_evidence_surface_markdown(surface)
     sheep_line = next(
         line for line in markdown.splitlines() if line.startswith("| Ovis aries |")
     )
     assert f"| {sheep['interaction_posture']} |" in sheep_line
-    assert expected_note in sheep_line
+    for name, note in _DATE_WITHDRAWAL_NOTES.items():
+        assert (note in sheep["rationale"]) == (name in withdrawn)
+        assert (note in sheep_line) == (name in withdrawn)
+    assert any(_DATED_COMPARISON_NOTE in line for line in sheep["rationale"]) == (
+        not withdrawn
+    )
+    assert (_DATED_COMPARISON_NOTE in sheep_line) == (not withdrawn)
+
+
+def test_sample_only_evidence_remains_direct_without_mapped_support() -> None:
+    surface = build_atlas_evidence_surface(
+        countries=("Sweden",),
+        human_localities=(),
+        animal_localities=(),
+        context_points=(),
+    )
+    by_species = {row.species_latin_name: row for row in surface.species_rows}
+    human = by_species["Homo sapiens"]
+    sample_only = [
+        row for row in by_species.values() if row.contribution_role == "direct"
+    ]
+    assert human.mapped_direct_record_count == 0
+    assert human.interaction_posture == "refused"
+    assert sample_only
+    for row in sample_only:
+        assert row.mapped_direct_record_count == 0
+        assert row.interaction_posture in {"suggestive_only", "decreases_confidence"}
+        assert "no mapped locality rows" in row.rationale[0]
+    assert "sample-level evidence" in surface.north_star_boundary
+    assert (
+        "Mapped locality counts describe the supplied locality rows"
+        in surface.north_star_boundary
+    )
