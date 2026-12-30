@@ -266,6 +266,47 @@ def test_retry_after_cap_for_rate_limit_and_service_refusal(
         check(code, 61, allowed=False)
 
 
+@pytest.mark.parametrize("code", [429, 503])
+@pytest.mark.parametrize(
+    ("header", "delay"),
+    [(" 0 ", 0.0), ("\t7  ", 7.0), (" 60\t", 60.0), (" 61 ", None), (" 120 ", None)],
+)
+def test_retry_after_whitespace_preserves_cap_and_retry_count(
+    monkeypatch: pytest.MonkeyPatch, code: int, header: str, delay: float | None
+) -> None:
+    delays: list[float] = []
+    calls: list[object] = []
+    monkeypatch.setattr(time, "sleep", delays.append)
+
+    def fetch(*args: object, **kwargs: object) -> Any:
+        calls.append((args, kwargs))
+        if len(calls) == 1:
+            raise _error(code, header)
+        return BytesIO(b"[]")
+
+    monkeypatch.setattr(http, "urlopen", fetch)
+    if delay is None:
+        with pytest.raises(HTTPError) as caught:
+            _chunk()
+        assert caught.value.code == code
+        assert len(calls) == 1 and delays == []
+    else:
+        assert _chunk() == []
+        assert len(calls) == 2 and delays == [delay]
+
+
+def test_retry_after_dates_and_malformed_values_preserve_existing_policy() -> None:
+    assert (
+        client.sead_retry_delay(_error(429, " Thu, 01 Jan 1970 00:00:00 GMT "), 2) == 0
+    )
+    assert (
+        client.sead_retry_delay(_error(503, " Fri, 01 Jan 2100 00:00:00 GMT "), 2)
+        is None
+    )
+    assert client.sead_retry_delay(_error(429, " invalid "), 2) == 2
+    assert client.sead_retry_delay(_error(429), 2) == 2
+
+
 def test_one_shot_transport_rejects_invalid_attempt_budgets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

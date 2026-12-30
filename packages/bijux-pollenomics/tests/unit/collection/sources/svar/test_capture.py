@@ -2,13 +2,72 @@
 
 from __future__ import annotations
 
+from io import BytesIO
 import json
 from pathlib import Path
+import time
 
 import pytest
 
-from bijux_pollenomics.collection.sources.svar.capture import capture_svar_wfs
+from bijux_pollenomics.collection.sources.svar.capture import (
+    capture_svar_wfs,
+    fetch_response,
+)
 from bijux_pollenomics.collection.sources.svar.replay import read_hits, validate_page
+from bijux_pollenomics.core import http
+
+
+def test_fetch_response_declares_the_shared_timeout_at_call_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    def capture_request(request: object, **options: object) -> bytes:
+        calls.append(options)
+        return b"source bytes"
+
+    monkeypatch.setattr(
+        "bijux_pollenomics.collection.sources.svar.capture.fetch_url_bytes",
+        capture_request,
+    )
+    assert fetch_response({"SERVICE": "WFS"}) == b"source bytes"
+    assert calls == [{"insecure": False, "timeout": http.TEXT_SOCKET_TIMEOUT}]
+
+
+def test_fetch_response_uses_shared_finite_socket_timeout_offline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[object, object, object]] = []
+
+    def open_response(request: object, *, context: object, timeout: object) -> BytesIO:
+        calls.append((request, context, timeout))
+        return BytesIO(b"source bytes")
+
+    monkeypatch.setattr(http, "urlopen", open_response)
+    assert fetch_response({"SERVICE": "WFS"}) == b"source bytes"
+    assert len(calls) == 1
+    assert calls[0][1:] == (None, http.TEXT_SOCKET_TIMEOUT)
+    assert 0 < http.TEXT_SOCKET_TIMEOUT < float("inf")
+
+
+def test_fetch_response_propagates_timeout_after_shared_retry_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    timeouts: list[object] = []
+    delays: list[float] = []
+
+    def timeout_response(
+        request: object, *, context: object, timeout: object
+    ) -> BytesIO:
+        timeouts.append(timeout)
+        raise TimeoutError("synthetic timeout")
+
+    monkeypatch.setattr(http, "urlopen", timeout_response)
+    monkeypatch.setattr(time, "sleep", delays.append)
+    with pytest.raises(TimeoutError, match="synthetic timeout"):
+        fetch_response({"SERVICE": "WFS"})
+    assert timeouts == [http.TEXT_SOCKET_TIMEOUT] * http.HTTP_REQUEST_RETRIES
+    assert delays == [1.0, 2.0]
 
 
 def page(

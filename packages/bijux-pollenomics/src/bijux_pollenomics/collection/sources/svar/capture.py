@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request
 
-from bijux_pollenomics.core.http import fetch_url_bytes
+from bijux_pollenomics.core.http import TEXT_SOCKET_TIMEOUT, fetch_url_bytes
 
 from .replay import (
     CAPTURE_SCHEMA,
@@ -28,7 +28,7 @@ def fetch_response(parameters: dict[str, str]) -> bytes:
     return fetch_url_bytes(
         Request(SVAR_WFS_URL + "?" + urlencode(parameters)),
         insecure=False,
-        timeout=None,
+        timeout=TEXT_SOCKET_TIMEOUT,
     )
 
 
