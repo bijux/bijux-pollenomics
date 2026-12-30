@@ -18,6 +18,12 @@ def build_payload(
     select_rows: Callable[..., list[LakeEvidenceRichnessAssessment]],
     build_row: Callable[..., dict[str, object]],
 ) -> dict[str, Any]:
+    missing_radii = sorted({10, 20, 30, 40, 50}.difference(report.radii_km))
+    if missing_radii:
+        bands = ", ".join(f"{radius} km" for radius in missing_radii)
+        raise ValueError(
+            f"Fieldwork preparation requires fixed distance bands; missing {bands}"
+        )
     ordered_assessments = select_rows(report, top_n=top_n)
     rows = [
         build_row(assessment, fieldwork_rank=index)

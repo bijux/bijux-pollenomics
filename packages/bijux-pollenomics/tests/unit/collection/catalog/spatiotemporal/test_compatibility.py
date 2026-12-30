@@ -28,6 +28,7 @@ def test_posture_modules_are_owned_by_source_responsibility() -> None:
         "model",
         "land_use_sources",
         "pollen_sources",
+        "neotoma",
         "records",
         "reference_sources",
         "service",
