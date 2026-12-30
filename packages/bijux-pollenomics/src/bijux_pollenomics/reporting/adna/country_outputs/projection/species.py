@@ -4,7 +4,6 @@ from bijux_pollenomics.adna.domain.models.vocabularies import (
     ADNA_APPROXIMATE_COORDINATE_CONFIDENCE,
 )
 
-
 from .projects import supporting_projects
 
 
