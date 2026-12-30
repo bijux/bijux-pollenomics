@@ -36,6 +36,20 @@ def optional_country(raw_country: str | None) -> str | None:
     return normalized or None
 
 
+def normalized_country_aliases(aliases: Mapping[str, str] | None) -> dict[str, str]:
+    """Refuse conflicting country claims for the same normalized source label."""
+    result: dict[str, str] = {}
+    for alias, country in (aliases or {}).items():
+        key, target = alias.strip().casefold(), country.strip()
+        if not key or not target:
+            continue
+        previous = result.get(key)
+        if previous is not None and previous.casefold() != target.casefold():
+            raise ValueError(f"Conflicting country alias: {key}")
+        result[key] = target
+    return result
+
+
 def compare_raw_country(
     *,
     raw_country: str | None,
@@ -43,15 +57,11 @@ def compare_raw_country(
     raw_country_aliases: Mapping[str, str] | None,
 ) -> RawCountryComparison:
     """Compare source country evidence with the derived canonical country."""
+    aliases = normalized_country_aliases(raw_country_aliases)
     if raw_country is None:
         return "not_supplied"
     canonical_raw_country = raw_country
-    if raw_country_aliases is not None:
-        aliases = {
-            alias.strip().casefold(): country.strip()
-            for alias, country in raw_country_aliases.items()
-            if alias.strip() and country.strip()
-        }
+    if aliases:
         canonical_raw_country = aliases.get(raw_country.casefold(), raw_country)
     if canonical_raw_country.casefold() == derived_country.casefold():
         return "agrees"

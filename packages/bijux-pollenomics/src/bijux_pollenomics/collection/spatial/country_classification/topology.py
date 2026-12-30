@@ -55,6 +55,17 @@ def _cached_polygons_from_geometry(geometry: JsonObject) -> tuple[Polygon, ...]:
     return _prepare_geometry(geometry).polygons
 
 
+def _same_coordinate_tree(left: object, right: object) -> bool:
+    """Compare coordinate values without Python's bool/integer equivalence."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
+        return len(left) == len(right) and all(
+            _same_coordinate_tree(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return left == right
+
+
 def _prepare_geometry(geometry: JsonObject) -> _PreparedGeometry:
     geometry_type = geometry.get("type")
     coordinates = geometry.get("coordinates", [])
@@ -64,7 +75,7 @@ def _prepare_geometry(geometry: JsonObject) -> _PreparedGeometry:
         cached is not None
         and cached.source is geometry
         and cached.geometry_type == geometry_type
-        and cached.coordinates == coordinates
+        and _same_coordinate_tree(cached.coordinates, coordinates)
     ):
         _PREPARED_GEOMETRIES.move_to_end(key)
         return cached

@@ -27,7 +27,12 @@ from .model import (
 )
 from .partitions import geometries_by_country
 from .proximity import nearest_country_by_boundary_distance as _nearest_country
-from .validation import compare_raw_country, coordinate_refusal_reason, optional_country
+from .validation import (
+    compare_raw_country,
+    coordinate_refusal_reason,
+    normalized_country_aliases,
+    optional_country,
+)
 
 CountryAttributionDecision.__module__ = __name__
 
@@ -44,6 +49,7 @@ def decide_country_attribution(
     proximity_tolerance: float = COUNTRY_BOUNDARY_PROXIMITY_TOLERANCE,
 ) -> CountryAttributionDecision:
     """Return a strict country decision without silently repairing spatial evidence."""
+    normalized_country_aliases(raw_country_aliases)
     return _decide_country_attribution(
         longitude,
         latitude,
