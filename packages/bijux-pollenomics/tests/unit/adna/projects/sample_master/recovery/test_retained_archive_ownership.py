@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import csv
 import gzip
-from hashlib import sha256
 import json
-from pathlib import Path
 import re
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics.adna.projects.registry.archive_samples import (
     read_archive_project_samples,
 )
@@ -21,6 +20,7 @@ from bijux_pollenomics.adna.projects.sample_master.archive import (
 from bijux_pollenomics.adna.projects.sample_master.service import (
     build_project_sample_master_rows,
 )
+
 from tests.support.repository import REPOSITORY_ROOT
 
 pytestmark = pytest.mark.generated_artifacts

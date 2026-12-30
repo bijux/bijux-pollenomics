@@ -3,7 +3,6 @@
 from pathlib import Path
 
 import pytest
-
 from bijux_pollenomics.adna.projects.sample_master.archive import (
     _build_archive_sample_accession_lookup,
 )
@@ -32,8 +31,10 @@ def test_public_master_requires_rectangular_project_owned_rows(tmp_path: Path) -
     assert rows[0].archive_native_sample_id == "SAMEA1"
     assert rows[0].sample_identity_resolution == "final"
     for source in (
-        "study_accession\tsample_accession\tsample_accession\n"
-        f"{project}\tSAMEA1\tSAMEA2\n",
+        (
+            "study_accession\tsample_accession\tsample_accession\n"
+            f"{project}\tSAMEA1\tSAMEA2\n"
+        ),
         header + f"{project}\tSAMEA1\n",
         header + "PRJEB999999\tSAMEA1\t\t\n",
         "sample_accession\ttax_id\nSAMEA1\t\n",
