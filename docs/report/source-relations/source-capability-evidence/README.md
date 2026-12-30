@@ -1,26 +1,43 @@
 # Source capability evidence review
 
-The [reproducible review](https://github.com/bijux/bijux-pollenomics/blob/828081f963fa574cd217c8f9c4c2cfcdb9397d52/packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/capability_evidence.py) checks every cell of the pinned [source capability contract](https://github.com/bijux/bijux-pollenomics/blob/828081f963fa574cd217c8f9c4c2cfcdb9397d52/data/source_family_contracts.json) against the [materialization audit](https://github.com/bijux/bijux-pollenomics/blob/828081f963fa574cd217c8f9c4c2cfcdb9397d52/data/source_family_evidence_stage_matrix.json) and current evidence bytes. The [report](report.json) retains 11 source families × 17 dimensions = 187 rows with each row's support state, materialization state, evidence paths, coverage metrics, reason codes, and human review flag.
+The [retained review](report.json) records 11 source families across 17
+capability dimensions, for 187 source–dimension rows. Its input manifest names
+the source capability contract and materialization audit, and records the
+byte length and SHA-256 of those inputs and the present evidence files.
+The recorded rows describe that retained evidence state.
 
-The matrix contains 68 supported, 58 partial, and 61 unsupported capability cells. Separately, 73 cells have complete materialization, four partial, 49 missing, and 61 not applicable. The report hashes all 74 distinct present evidence files and explicitly lists 30 distinct missing paths. Human review remains required for 126 rows. A present file proves only that the declared artifact exists at its recorded digest; it does not promote a source dimension or establish scientific admission.
+The matrix contains 68 supported, 58 partial, and 61 unsupported capability cells. Separately, 73 cells have complete materialization, four partial, 49 missing, and 61 not applicable. The report hashes all 74 distinct present evidence files and explicitly lists 30 distinct missing paths. Human review remains required for 126 rows. Presence and matching the retained digest are separate checks. Neither establishes source rights or scientific admission.
 
-The producer refuses incomplete or duplicated source–dimension rows, a difference between declared support and audit support, changed evidence presence, invalid count metrics, and paths escaping the repository. Source support and evidence presence remain independent. Country coverage, transformation lineage, publication language, and source-specific scientific review are governed by their separate source and country ledgers; this review does not replace them.
+The producer refuses incomplete or duplicated source–dimension rows, a difference between declared support and audit support, changed evidence presence, invalid count metrics, disagreement with a same-named source-stage metric, and paths escaping the repository. Source support and evidence presence remain independent. Country coverage, transformation lineage, publication language, and source-specific scientific review are governed by their separate source and country ledgers; this review does not replace them.
 
 The producer marks a `taxon_identity` cell declared unsupported by its source contract with `not_provided_by_source`. This reason describes source-native taxon availability; broad land-use categories do not become taxa. A supported or partially supported source with missing repository evidence retains its missing materialization state instead. Null source taxa, unmapped concepts, support states, coverage counts, and human-review requirements retain their separate meanings.
 
-## Reproduce
+## Verify retained bytes or audit the current checkout
 
-From the repository root:
+To verify the recorded identities:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m \
   bijux_pollenomics_dev.source_completion.capability_evidence \
   --repository . \
-  --output artifacts/source-capability-evidence/replay.json
+  --verify-retained docs/report/source-relations/source-capability-evidence/report.json
 ```
 
-Compare `artifacts/source-capability-evidence/replay.json` byte-for-byte with `report.json`. The focused [tests](https://github.com/bijux/bijux-pollenomics/blob/828081f963fa574cd217c8f9c4c2cfcdb9397d52/packages/bijux-pollenomics-dev/tests/source_completion/test_capability_evidence.py) exercise the support/materialization split and refusal cases.
+The comparison returns a nonzero status for changed files, missing expected
+files or newly present files. Use it on the repository revision that supplied
+the retained report when checking historical identity. To examine current
+drift, run it against the current checkout and retain the differences. A
+present file with different bytes is reported as changed, including a
+same-length replacement.
 
+To derive current evidence identities and test the source-stage contracts,
+use `--output artifacts/source-capability-evidence/current.json` in place of
+`--verify-retained`. That output describes the supplied checkout. The count of
+evidence files measures repository artifacts. For LandClim, reported sites,
+grid cells and temporal grid features are three separate coverage units.
+For NFI, tract-plot sites and plot-year records are separate from proximity
+leads and scientifically admitted records. A retained zero in the admission
+field is a review decision, with the source-specific review requirement intact.
 
 <!-- scientific-account-route:begin -->
 ## Scientific verification and limits

@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from bijux_pollenomics_dev.source_completion.capability_evidence import derive
+from bijux_pollenomics_dev.source_completion.capability_evidence import (
+    CONTRACT,
+    STAGES,
+    compare_retained_evidence,
+    derive,
+)
 
 
 @pytest.fixture
@@ -75,6 +81,10 @@ def documents(tmp_path: Path) -> tuple[Path, dict[str, Any], dict[str, Any]]:
         }
 
     stage = {
+        "rows": [
+            {"source_key": "a", "coverage_metrics": {"admitted_records": 0}},
+            {"source_key": "b", "coverage_metrics": {}},
+        ],
         "capability_materialization_audit": {
             "schema_version": "source-capability-materialization-audit.v1",
             "source_count": 2,
@@ -107,7 +117,7 @@ def documents(tmp_path: Path) -> tuple[Path, dict[str, Any], dict[str, Any]]:
                     [],
                 ),
             ],
-        }
+        },
     }
     return tmp_path, contract, stage
 
@@ -313,3 +323,63 @@ def test_unsupported_non_taxon_dimension_keeps_its_own_reason(
         if row["source_key"] == "a" and row["dimension"] == "numeric_chronology"
     )
     assert numeric["reason_codes"] == ["source_dimension_unsupported"]
+
+
+def test_source_stage_admission_metric_cannot_be_increased_by_a_dimension(
+    documents: tuple[Path, dict[str, Any], dict[str, Any]],
+) -> None:
+    root, contract, stage = documents
+    cell = stage["capability_materialization_audit"]["rows"][0]
+    cell["coverage_metrics"]["admitted_records"] = 0
+    retained = derive(root, contract, stage)
+    assert retained["rows"][1]["coverage_metrics"]["admitted_records"] == 0
+    assert (
+        retained["scientific_admission"] == "unchanged_source_specific_review_required"
+    )
+    cell["coverage_metrics"]["admitted_records"] = 16
+    with pytest.raises(ValueError, match="coverage differs from source-stage metric"):
+        derive(root, contract, stage)
+
+
+def test_retained_evidence_distinguishes_equal_length_drift_and_missing_files(
+    documents: tuple[Path, dict[str, Any], dict[str, Any]],
+) -> None:
+    root, contract, stage = documents
+    reference = derive(root, contract, stage)
+    inputs = []
+    for relative in (CONTRACT, STAGES):
+        data = b"{}\n"
+        (root / relative).write_bytes(data)
+        inputs.append(
+            {
+                "path": str(relative),
+                "bytes": len(data),
+                "sha256": sha256(data).hexdigest(),
+            }
+        )
+    reference["inputs"] = inputs
+    original = compare_retained_evidence(root, reference)
+    assert original["matched"] == [
+        "data/a.json",
+        str(CONTRACT),
+        str(STAGES),
+        "docs/b.json",
+    ]
+    assert original["matched_absence"] == ["docs/missing.json"]
+    assert (
+        original["changed"]
+        == original["missing"]
+        == original["unexpected_presence"]
+        == []
+    )
+
+    literal = (root / "data/a.json").read_bytes()
+    replacement = literal.replace(b'"a"', b'"z"')
+    assert len(literal) == len(replacement)
+    (root / "data/a.json").write_bytes(replacement)
+    (root / "docs/b.json").unlink()
+    (root / "docs/missing.json").write_bytes(b"")
+    changed = compare_retained_evidence(root, reference)
+    assert changed["changed"] == ["data/a.json"]
+    assert changed["missing"] == ["docs/b.json"]
+    assert changed["unexpected_presence"] == ["docs/missing.json"]
