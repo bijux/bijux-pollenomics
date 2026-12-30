@@ -3,6 +3,7 @@ import Pollenomics.Statistics.ConditionalMoment
 import Pollenomics.Statistics.BinaryGrouping
 import Pollenomics.Statistics.HellingerPanel
 import Pollenomics.Statistics.PairedOutcome
+import Pollenomics.Statistics.SharedLakeGap
 import Pollenomics.Statistics.WindowReassignment
 import Pollenomics.Data.NativeMeasureDisposition
 import Pollenomics.Methods.LOVE.SignedPanel

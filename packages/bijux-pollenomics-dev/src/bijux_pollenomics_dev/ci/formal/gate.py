@@ -1916,6 +1916,11 @@ AUDITS = (
         "love-forward-shell-additivity-axioms.txt",
     ),
     Audit(
+        "Tests/Statistics/SharedLakeGapAudit.lean",
+        "Pollenomics.SharedLakeGap.check_minimum",
+        "shared-lake-gap-axioms.txt",
+    ),
+    Audit(
         "Tests/Statistics/WindowReassignmentAudit.lean",
         "Pollenomics.WindowReassignment.partition_lower_bound",
         "window-reassignment-axioms.txt",
@@ -2913,6 +2918,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_group_identification.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_finite_draw_variance.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/literal_pair_trajectory/test_lake_gap.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_bounded_population.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_pairwise_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
@@ -4205,6 +4211,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
                 "test_signed_panel_closure_on_actual_love_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "shared-lake-gap-checker",
+        "Pollenomics.Commands.Statistics.SharedLakeGap",
+        "BIJUX_LRA_SHARED_LAKE_GAP_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.literal_pair_trajectory.test_lake_gap",
+                "test_compiled_shared_gap_on_retained_lake_intervals",
             ),
         ),
     ),
