@@ -88,7 +88,13 @@ _RESERVATION_DIRECTORY = ".gate-reservations"
 def reserve_gate_output(
     root: Path, *, gate_id: str, artifacts_directory: str, junit_path: str | None
 ) -> Iterator[None]:
-    """Reserve exact artifact names while independent gates use the same directory."""
+    """Reserve exact names among cooperating recorded gate invocations.
+
+    The gate owns the reservation while its child command writes JUnit. Every
+    writer sharing these names must enter through the recorded gate. The
+    directory anchor confines filesystem operations and the advisory lock
+    coordinates participants.
+    """
     directory_parts = _relative_parts(artifacts_directory)
     if not directory_parts or directory_parts[0] != "artifacts":
         raise ReleaseEvidenceError("gate evidence must be under artifacts/")
