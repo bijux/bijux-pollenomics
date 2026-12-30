@@ -23,6 +23,7 @@ from bijux_pollenomics_lra.models.results import LoveResult
 from bijux_pollenomics_lra.models.supplied_pollen import (
     FIXED_TOTAL_POLLEN_COUNTS,
     POLLEN_PERCENTAGE_COMPOSITION,
+    supplied_pollen_provenance,
     validate_fixed_total_pollen,
     validate_percentage_pollen,
 )
@@ -403,11 +404,7 @@ def run_love(
                         ),
                         "paired_local_ppe_draws": local_ppe_draws is not None,
                         "paired_local_count_draws": local_count_draws is not None,
-                        **(
-                            {"supplied_pollen_contract": supplied_pollen_contract}
-                            if supplied_pollen_contract is not None
-                            else {}
-                        ),
+                        **supplied_pollen_provenance(supplied_pollen_contract),
                         "equations": ["Sugita-2007-6", "Sugita-2007-7"],
                         "source_geometry": (
                             "ordered-radial-partition-v1"
@@ -624,11 +621,7 @@ def run_love(
                         if "local_support_by_ring" in raw
                         else {}
                     ),
-                    **(
-                        {"supplied_pollen_contract": supplied_pollen_contract}
-                        if supplied_pollen_contract is not None
-                        else {}
-                    ),
+                    **supplied_pollen_provenance(supplied_pollen_contract),
                     "source_quirks": [
                         "calK_forces_peatland",
                         "sampled_PPE_vector_is_not_used_by_reference_objective",

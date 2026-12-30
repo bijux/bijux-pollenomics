@@ -101,3 +101,80 @@ def test_actual_receipt_refuses_stale_or_changed_authority(damage: str) -> None:
         error = "Southern claim receipt differs"
     with pytest.raises(ValueError, match=error):
         _actual_claim_receipt(changed)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "result",
+        "reader_units",
+        "frame_units",
+        "frame_denominator",
+        "frame_scope",
+        "extra_frame_claim",
+    ],
+)
+def test_common_cover_claim_refuses_changed_evidence_or_wording(mutation: str) -> None:
+    owner = runpy.run_path(str(ROOT / "configs/docs/publication/deck_build.py"))
+    validate = owner["validate_common_cover_claim"]
+    result_path = owner["COMMON_COVER_RESULT"]
+    report_path = owner["COMMON_COVER_NOTE"]
+    deck_path = "presentation/scientific-evidence.tex"
+
+    def read(root: Path, name: str) -> bytes:
+        return (root / name).read_bytes()
+
+    identities = validate(ROOT, read)
+    assert identities == {
+        name: hashlib.sha256(read(ROOT, name)).hexdigest()
+        for name in (result_path, report_path, deck_path)
+    }
+    substitutions = {
+        "result": (
+            result_path,
+            b'"computed": 13',
+            b'"computed": 14',
+            "result identity",
+        ),
+        "reader_units": (
+            report_path,
+            b"0.280017 percentage points",
+            b"0.280017 percent",
+            "reader claim",
+        ),
+        "frame_units": (
+            deck_path,
+            b"0.280017 percentage points",
+            b"0.280017 percent",
+            "frame claim",
+        ),
+        "frame_denominator": (
+            deck_path,
+            b"All 13 fits converge.",
+            b"All 14 fits converge.",
+            "frame claim",
+        ),
+        "extra_frame_claim": (
+            deck_path,
+            b"Matched source & Samples",
+            b"Matching estimates verify historical cover.\nMatched source & Samples",
+            "frame claim",
+        ),
+        "frame_scope": (
+            deck_path,
+            b"Both sites enter each fit",
+            b"Each site is held out in turn",
+            "frame claim",
+        ),
+    }
+    changed, before, after, error = substitutions[mutation]
+
+    def mutate(root: Path, name: str) -> bytes:
+        raw = read(root, name)
+        if name == changed:
+            assert raw.count(before) == 1
+            return raw.replace(before, after)
+        return raw
+
+    with pytest.raises(ValueError, match=error):
+        validate(ROOT, mutate)

@@ -142,6 +142,7 @@ def test_optimized_love_accepts_counterfactual_percentage_draws() -> None:
         supplied_pollen_contract=PROFILE,
     )
     assert result.manifest.parameters["supplied_pollen_contract"] == PROFILE
+    assert result.manifest.parameters["supplied_pollen_sampling_law"] == "unverified"
     assert result.pollen_percentages is not None and result.objective_values is not None
     predicted = result.pollen_percentages["mean"].iloc[0].to_numpy() / 100
     expected = np.sqrt(

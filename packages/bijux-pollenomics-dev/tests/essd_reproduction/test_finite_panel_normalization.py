@@ -335,3 +335,31 @@ def test_bokesjon_three_taxon_source_consumer(tmp_path: Path) -> None:
         assert 100 * Fraction(entry["shareNum"], entry["shareDen"]) == Fraction(
             retained
         )
+
+
+def test_common_rational_productivity_scale_preserves_five_taxon_shares() -> None:
+    taxa = ["Betula", "Ulmus", "Fraxinus", "Pinus", "Poaceae"]
+    counts = [32, 19, 0, 11, 4]
+    ppe = [1.0, 0.5, 2.0, 4.0, 0.25]
+    deposition = [0.25, 0.5, 0.75, 1.0, 0.125]
+    scaled = [1.5 * value for value in ppe]
+    original = request(taxa, counts, ppe, deposition)
+    changed = request(taxa, counts, scaled, deposition)
+
+    def shares(panel: dict[str, Any]) -> list[Fraction]:
+        return [Fraction(row["shareNum"], row["shareDen"]) for row in panel["entries"]]
+
+    assert shares(original) == shares(changed)
+    single_reference = request(taxa, counts, [scaled[0], *ppe[1:]], deposition)
+    assert shares(single_reference) != shares(original)
+    np.testing.assert_allclose(
+        reveals_cover(counts, scaled, deposition, round_digits=None) / 100,
+        [float(value) for value in shares(original)],
+        rtol=3e-13,
+        atol=1e-15,
+    )
+    if os.environ.get("BIJUX_LRA_FINITE_PANEL_CHECKER"):
+        assert check(original) == check(changed) == "accepted"
+        altered = deepcopy(changed)
+        altered["entries"][0]["ppeNum"] = 0
+        assert check(altered) == "rejected"

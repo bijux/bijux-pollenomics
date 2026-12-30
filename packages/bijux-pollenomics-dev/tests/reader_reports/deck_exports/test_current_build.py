@@ -230,6 +230,15 @@ def test_claim_receipt_is_separate_and_checked(
     current_fixture: SimpleNamespace, mutation: str
 ) -> None:
     fixture = current_fixture
+    deck = "presentation/scientific-evidence.tex"
+    for path in (BUILD["COMMON_COVER_RESULT"], BUILD["COMMON_COVER_NOTE"], deck):
+        name = fixture.root / path
+        name.parent.mkdir(parents=True, exist_ok=True)
+        raw = (ROOT / path).read_bytes()
+        name.write_bytes(raw)
+        if path == deck:
+            fixture.compiled[path] = raw
+            fixture.current[path] = raw
     inputs = {}
     for key, name in BUILD["CLAIM_INPUTS"].items():
         path = fixture.root / name
