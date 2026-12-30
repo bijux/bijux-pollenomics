@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import cast
 
+from ....collection.sources.sead.evidence.bundle.relations import (
+    _observation_dimension_relation_ids,
+)
 from .constants import (
     _SEAD_OBSERVATION_DICTIONARY_FIELDS,
     _SEAD_OBSERVATION_FIELDS,
@@ -162,6 +166,9 @@ def _compact_sead_observation(
     if any(dimension_id not in dimension_by_id for dimension_id in dimension_ids):
         raise ValueError("SEAD observation references unknown dimension relation")
 
+    if dimension_ids:
+        _verify_dimension_owners(observation, entity, dimension_ids, dimension_by_id)
+
     compact = [
         observation_id,
         observation.get("source_table"),
@@ -242,6 +249,43 @@ def _sead_observation_table(rows: Sequence[Sequence[object]]) -> dict[str, objec
         "list_dictionary_fields": sorted(_SEAD_OBSERVATION_LIST_DICTIONARY_FIELDS),
         "list_value_dictionary": list_values,
     }
+
+
+def _verify_dimension_owners(
+    observation: Mapping[str, object],
+    entity: Mapping[str, object],
+    dimension_ids: tuple[str, ...],
+    dimensions: Mapping[str, Mapping[str, object]],
+) -> None:
+    table = _required_text(observation.get("source_table"), "SEAD observation table")
+    source_id = int(
+        _identifier_text(observation.get("source_record_id"), "SEAD source row ID")
+    )
+    parent_value_id = None
+    if table == "tbl_analysis_taxon_counts":
+        row = _mapping(observation.get("source_row"), "SEAD source taxon-count row")
+        parent_value_id = int(
+            _identifier_text(row.get("analysis_value_id"), "SEAD parent analysis value")
+        )
+    by_owner: dict[tuple[str, int], list[str]] = defaultdict(list)
+    for relation_id in dimension_ids:
+        relation = dimensions[relation_id]
+        kind = _required_text(relation.get("owner_kind"), "SEAD dimension owner kind")
+        owner = int(
+            _identifier_text(relation.get("owner_id"), "SEAD dimension owner ID")
+        )
+        by_owner[(kind, owner)].append(relation_id)
+    expected = _observation_dimension_relation_ids(
+        table,
+        source_id=source_id,
+        analysis_value_id=parent_value_id,
+        entity_relation=entity,
+        dimensions_by_owner=by_owner,
+    )
+    if sorted(dimension_ids) != expected:
+        raise ValueError(
+            "SEAD dimension relation owner does not match the observation ancestry"
+        )
 
 
 def _compact_sead_entity(row: Mapping[str, object]) -> list[object]:
