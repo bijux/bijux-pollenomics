@@ -117,7 +117,9 @@ def test_explicit_zero_density_cell_preserves_complete_total(tmp_path: Path) -> 
     _write_reconciled_fixture(tmp_path)
     path = tmp_path / "raa/normalized/sweden_archaeology_density.geojson"
     density = json.loads(path.read_text())
-    density["features"].append(grid_cell(19, 57, 0))
+    zero = grid_cell(19, 57, 0)
+    zero["properties"]["country"] = "Sweden"
+    density["features"].append(zero)
     _write_json(path, density)
     path = tmp_path / "raa/normalized/sweden_archaeology_layer.json"
     metadata = json.loads(path.read_text())
