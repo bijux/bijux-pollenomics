@@ -161,6 +161,28 @@ def test_placement_epochs_preserve_receipts_and_refuse_relabeling() -> None:
         parse_plan(json.dumps(changed).encode())
 
 
+def test_one_consumer_requires_both_checker_owners() -> None:
+    owners = ((NODES[0], "/verified/normalizer"), (NODES[0], "/verified/weighted"))
+    p = plan(checkers=owners)
+    assert parse_plan(encode_plan(p)) == p
+    valid = results(p)
+    validate_results(p, valid, head=HEAD, receipt_sha256=RECEIPT)
+    index = next(i for i, result in enumerate(valid) if result.observed)
+    for observed in (
+        owners[:1],
+        (owners[0], owners[0]),
+        (owners[0], (NODES[0], "/foreign")),
+    ):
+        changed = list(valid)
+        changed[index] = replace(changed[index], observed=observed)
+        with pytest.raises(ValueError, match="observations"):
+            validate_results(p, tuple(changed), head=HEAD, receipt_sha256=RECEIPT)
+    with pytest.raises(ValueError, match="ownership"):
+        plan(checkers=(owners[0], owners[0]))
+    with pytest.raises(ValueError, match="ownership"):
+        plan(checkers=owners, placement=RETAINED_PLACEMENT)
+
+
 def test_registered_historical_placement_is_bound_to_its_weights(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -219,7 +241,7 @@ def test_additional_workers_preserve_exact_coverage_and_ownership(count: int) ->
         {"nodes": ("missing.py::",)},
         {"required": ("missing.py::test",)},
         {"required": (NODES[0], NODES[0])},
-        {"checkers": ((NODES[0], "/bin/a"), (NODES[0], "/bin/b"))},
+        {"checkers": ((NODES[0], "/bin/a"), (NODES[0], "/bin/a"))},
         {"checkers": ((NODES[0], "relative"),)},
         {"required": (NODES[1],)},
         {"checkers": (("missing.py::test", "/bin/a"),)},

@@ -7,7 +7,7 @@ adversarial security boundary. The tests retain their own checks.
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 import os
 import sys
 from typing import Any
@@ -20,11 +20,19 @@ from .gate import CHECKERS
 class CheckerLaunchObserver:
     """Associate direct Python subprocess launch attempts with one test call."""
 
-    def __init__(self, expected: dict[str, str]) -> None:
-        """Bind test node IDs to their expected executable paths."""
-        self.expected = expected
+    def __init__(self, expected: Mapping[str, str | tuple[str, ...]]) -> None:
+        """Bind test node IDs to their distinct expected executable paths."""
+        self.expected = {
+            node: (paths,) if isinstance(paths, str) else paths
+            for node, paths in expected.items()
+        }
+        if any(
+            not paths or len(paths) != len(set(paths))
+            for paths in self.expected.values()
+        ):
+            raise ValueError("Checker executable ownership is empty or duplicate")
         self.active: str | None = None
-        self.observed = False
+        self.observed: set[str] = set()
         self.visited: set[str] = set()
         self.duplicates: set[str] = set()
 
@@ -37,26 +45,27 @@ class CheckerLaunchObserver:
                 self.duplicates.add(nodeid)
             self.visited.add(nodeid)
         self.active = nodeid
-        self.observed = False
+        self.observed.clear()
 
     def audit(self, event: str, args: tuple[object, ...]) -> None:
         """Record an exact-path direct launch attempt during the active call."""
         if event != "subprocess.Popen" or self.active not in self.expected or not args:
             return
         executable = args[0]
-        if (
-            isinstance(executable, (str, bytes, os.PathLike))
-            and os.fsdecode(executable) == self.expected[self.active]
-        ):
-            self.observed = True
+        if isinstance(executable, (str, bytes, os.PathLike)):
+            path = os.fsdecode(executable)
+            if path in self.expected[self.active]:
+                self.observed.add(path)
 
     def finish(self, nodeid: str) -> None:
         """Refuse a required call without its assigned launch attempt."""
         if self.active != nodeid:
             raise ValueError("Checker test attribution changed")
-        missing = nodeid in self.expected and not self.observed
+        missing = (
+            nodeid in self.expected and set(self.expected[nodeid]) != self.observed
+        )
         self.active = None
-        self.observed = False
+        self.observed.clear()
         if missing:
             raise ValueError(f"Required checker was not launched by {nodeid}")
 
@@ -88,16 +97,17 @@ def pytest_configure(config: pytest.Config) -> None:
     """Install observation only in the formal consumer process."""
     if hasattr(config, "workerinput") or getattr(config.option, "numprocesses", None):
         raise pytest.UsageError("Formal checker observation requires serial pytest")
-    expected: dict[str, str] = {}
+    expected: dict[str, tuple[str, ...]] = {}
     for checker in CHECKERS:
         executable = os.environ.get(checker.env)
         if not executable or not os.path.isabs(executable):
             raise pytest.UsageError(f"Missing absolute checker path: {checker.env}")
         for module, name in checker.tests:
             nodeid = f"{module.replace('.', '/')}.py::{name}"
-            if nodeid in expected:
-                raise pytest.UsageError(f"Duplicate checker test: {nodeid}")
-            expected[nodeid] = executable
+            paths = expected.get(nodeid, ())
+            if executable in paths:
+                raise pytest.UsageError(f"Duplicate checker ownership: {nodeid}")
+            expected[nodeid] = (*paths, executable)
     observer = CheckerLaunchObserver(expected)
     sys.addaudithook(observer.audit)
     config.pluginmanager.register(observer, "formal-checker-launch-observer")

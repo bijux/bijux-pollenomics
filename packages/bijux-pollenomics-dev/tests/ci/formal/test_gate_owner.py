@@ -40,6 +40,37 @@ observer.finish("example.py::test_real")
     subprocess.run([sys.executable, "-c", script], check=True)
 
 
+def test_checker_launch_observer_requires_both_direct_launches() -> None:
+    script = """
+import subprocess, sys
+from bijux_pollenomics_dev.ci.formal.checker_observation import CheckerLaunchObserver
+node = 'example.py::test_both'
+observer = CheckerLaunchObserver({node: (sys.executable, '/usr/bin/true')})
+sys.addaudithook(observer.audit)
+observer.start(node)
+subprocess.run([sys.executable, '-c', 'pass'], check=True)
+try:
+    observer.finish(node)
+except ValueError:
+    pass
+else:
+    raise AssertionError('missing second checker was accepted')
+observer.start(node)
+subprocess.run(['/usr/bin/true'], check=True)
+try:
+    observer.finish(node)
+except ValueError:
+    pass
+else:
+    raise AssertionError('missing first checker was accepted')
+observer.start(node)
+subprocess.run([sys.executable, '-c', 'pass'], check=True)
+subprocess.run(['/usr/bin/true'], check=True)
+observer.finish(node)
+"""
+    subprocess.run([sys.executable, "-c", script], check=True)
+
+
 def test_checker_launch_observer_records_pytest_call_outcomes(tmp_path: Path) -> None:
     (tmp_path / "test_launch.py").write_text(
         "import subprocess, sys\n"

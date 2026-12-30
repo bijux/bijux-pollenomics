@@ -195,6 +195,7 @@ def build_plan(
     if type(checkers) is not tuple:
         raise ValueError("Checker ownership must be an exact tuple")
     owners: set[str] = set()
+    ownership_pairs: set[tuple[str, str]] = set()
     for pair in checkers:
         if type(pair) is not tuple or len(pair) != 2:
             raise ValueError("Invalid checker ownership entry")
@@ -203,15 +204,17 @@ def build_plan(
             not _node(node)
             or node not in nodes
             or node not in required
-            or node in owners
             or type(binary) is not str
             or not PurePath(binary).is_absolute()
             or any(ord(char) < 32 or ord(char) == 127 for char in binary)
+            or pair in ownership_pairs
+            or (placement == RETAINED_PLACEMENT and node in owners)
         ):
             raise ValueError(
                 "Checker ownership must identify one selected node and executable"
             )
         owners.add(node)
+        ownership_pairs.add(pair)
     if type(shard_count) is not int or not 1 <= shard_count <= min(
         MAX_CONSUMER_SHARDS, len(nodes)
     ):
@@ -513,7 +516,12 @@ def result_from_observation(
             "shard",
             "observed",
         }
-        or payload["schema_version"] != "formal-consumer-observation.v1"
+        or payload["schema_version"]
+        != (
+            "formal-consumer-observation.v1"
+            if plan.placement == RETAINED_PLACEMENT
+            else "formal-consumer-observation.v2"
+        )
         or payload["plan_digest"] != plan.digest
         or payload["head"] != plan.head
         or payload["receipt_sha256"] != plan.receipt_sha256

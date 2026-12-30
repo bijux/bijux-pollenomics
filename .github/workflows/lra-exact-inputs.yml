@@ -35,6 +35,7 @@ on:
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/swedish_axis_bounds.py'
       - 'packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/essd_reproduction/published_figure_comparison.py'
       - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py'
+      - 'packages/bijux-pollenomics-dev/tests/essd_reproduction/test_weighted_pooling_identity.py'
       - 'reports/science/vegetation-reference/southern-sweden-figure/printed-labels.csv'
       - 'reports/science/vegetation-reference/southern-sweden-figure/report.json'
       - 'docs/development/swedish-figure-composition-bounds.md'

@@ -53,7 +53,11 @@ def evidence(
             ElementTree.SubElement(props, "property", name="formal_nodeid", value=node)
         observation = json.dumps(
             {
-                "schema_version": "formal-consumer-observation.v1",
+                "schema_version": (
+                    "formal-consumer-observation.v1"
+                    if placement == RETAINED_PLACEMENT
+                    else "formal-consumer-observation.v2"
+                ),
                 "plan_digest": plan.digest,
                 "head": HEAD,
                 "receipt_sha256": DIGEST,

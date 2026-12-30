@@ -59,6 +59,22 @@ def _weighted(
     return pooled, masses
 
 
+def _weighted_checker(primary: str | None, retained: str | None) -> str | None:
+    """Keep the retained manual selector while refusing conflicting paths."""
+    if primary and retained and primary != retained:
+        raise ValueError("Weighted checker selectors differ")
+    return primary or retained
+
+
+def test_weighted_checker_alias_preserves_identity() -> None:
+    assert _weighted_checker("/checker", None) == "/checker"
+    assert _weighted_checker(None, "/checker") == "/checker"
+    assert _weighted_checker("/checker", "/checker") == "/checker"
+    assert _weighted_checker(None, None) is None
+    with pytest.raises(ValueError, match="selectors differ"):
+        _weighted_checker("/one", "/two")
+
+
 def test_source_weighting_refuses_invalid_rows_and_keeps_pooling_conditions() -> None:
     rows = [
         [Fraction(9), Fraction(1)],
@@ -238,7 +254,10 @@ def test_actual_bokesjon_common_response_pooling(tmp_path: Path) -> None:
     ]
     # The maintained host run binds the source request, products and deposition axis.
     normalizer = os.environ.get("BIJUX_LRA_NORMALIZATION_CHECKER")
-    weighted = os.environ.get("BIJUX_LRA_WEIGHTED_NORMALIZATION_CHECKER")
+    weighted = _weighted_checker(
+        os.environ.get("BIJUX_LRA_WEIGHTED_CHECKER"),
+        os.environ.get("BIJUX_LRA_WEIGHTED_NORMALIZATION_CHECKER"),
+    )
     if bool(normalizer) != bool(weighted):
         raise ValueError(
             "Both retained normalization checkers must be selected together"

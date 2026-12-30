@@ -2588,6 +2588,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/shared_productivity/test_transport.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/landclim_cereal_screen/test_source.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_swedish_axis_bounds.py",
+    "packages/bijux-pollenomics-dev/tests/essd_reproduction/test_weighted_pooling_identity.py::test_actual_bokesjon_common_response_pooling",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_swedish_pollen_phase.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_union_incidence.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/test_bussjosjon_binomial.py",
@@ -4513,6 +4514,10 @@ CHECKERS = (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_normalization",
                 "test_exact_normalization_shadows_real_reveals",
             ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_weighted_pooling_identity",
+                "test_actual_bokesjon_common_response_pooling",
+            ),
         ),
     ),
     Checker(
@@ -4564,6 +4569,10 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_reveals_weights",
                 "test_weighted_checker_accepts_only_the_declared_ratio",
+            ),
+            (
+                "packages.bijux-pollenomics-dev.tests.essd_reproduction.test_weighted_pooling_identity",
+                "test_actual_bokesjon_common_response_pooling",
             ),
         ),
     ),
@@ -4663,7 +4672,9 @@ CHECKERS = (
 )
 
 CHECKER_ENV = {item.env: item.binary for item in CHECKERS}
-REQUIRED_CHECKER_TESTS = tuple(test for item in CHECKERS for test in item.tests)
+REQUIRED_CHECKER_TESTS = tuple(
+    dict.fromkeys(test for item in CHECKERS for test in item.tests)
+)
 REQUIRED_CONSUMER_TESTS = (
     (
         "packages.bijux-pollenomics-dev.tests.lra_validation.joint_age_scenarios.test_source",
@@ -5368,8 +5379,10 @@ def validate_checker_ownership(
         or any(not item.env.startswith("BIJUX_LRA_") for item in checkers)
     ):
         raise ValueError("Formal checker ownership differs from Lake targets")
-    tests = [test for item in checkers for test in item.tests]
-    if len(tests) != len(set(tests)) or any(not item.tests for item in checkers):
+    ownership = [(test, item.binary) for item in checkers for test in item.tests]
+    if len(ownership) != len(set(ownership)) or any(
+        not item.tests for item in checkers
+    ):
         raise ValueError("Formal checker consumer ownership is incomplete or duplicate")
     for item in checkers:
         for module, name in item.tests:

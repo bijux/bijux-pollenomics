@@ -15,18 +15,23 @@ import pytest
 
 from . import gate
 from .checker_observation import CheckerLaunchObserver
-from .consumer_shards import ConsumerPlan, parse_plan, resolve_registry_node
+from .consumer_shards import (
+    RETAINED_PLACEMENT,
+    ConsumerPlan,
+    parse_plan,
+    resolve_registry_node,
+)
 
 
 class _Observed(CheckerLaunchObserver):
-    def __init__(self, expected: dict[str, str]) -> None:
+    def __init__(self, expected: dict[str, tuple[str, ...]]) -> None:
         super().__init__(expected)
         self.completed: list[tuple[str, str]] = []
 
     def finish(self, nodeid: str) -> None:
         super().finish(nodeid)
         if nodeid in self.expected:
-            self.completed.append((nodeid, self.expected[nodeid]))
+            self.completed.extend((nodeid, path) for path in self.expected[nodeid])
 
 
 class _ShardOutput:
@@ -64,7 +69,11 @@ class _ShardOutput:
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
             return
         payload = {
-            "schema_version": "formal-consumer-observation.v1",
+            "schema_version": (
+                "formal-consumer-observation.v1"
+                if self.plan.placement == RETAINED_PLACEMENT
+                else "formal-consumer-observation.v2"
+            ),
             "plan_digest": self.plan.digest,
             "head": self.plan.head,
             "receipt_sha256": self.plan.receipt_sha256,
@@ -130,7 +139,10 @@ def pytest_configure(config: pytest.Config) -> None:
         raise pytest.UsageError("Required test is absent or ambiguous") from error
     if tuple(registry) != plan.checkers or required != plan.required:
         raise pytest.UsageError("Consumer shard plan differs from the gate registry")
-    expected = dict(pair for pair in registry if pair[0] in plan.assignments[shard])
+    expected: dict[str, tuple[str, ...]] = {}
+    for node, executable in registry:
+        if node in plan.assignments[shard]:
+            expected[node] = (*expected.get(node, ()), executable)
     observer = _Observed(expected)
     sys.addaudithook(observer.audit)
     config.pluginmanager.register(observer, "formal-checker-launch-observer")
