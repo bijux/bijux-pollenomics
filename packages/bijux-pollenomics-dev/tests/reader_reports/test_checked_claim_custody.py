@@ -105,7 +105,14 @@ def test_actual_receipt_refuses_stale_or_changed_authority(damage: str) -> None:
 
 @pytest.mark.parametrize(
     "mutation",
-    ["result", "reader_units", "frame_units", "frame_denominator", "frame_scope"],
+    [
+        "result",
+        "reader_units",
+        "frame_units",
+        "frame_denominator",
+        "frame_scope",
+        "extra_frame_claim",
+    ],
 )
 def test_common_cover_claim_refuses_changed_evidence_or_wording(mutation: str) -> None:
     owner = runpy.run_path(str(ROOT / "configs/docs/publication/deck_build.py"))
@@ -145,6 +152,12 @@ def test_common_cover_claim_refuses_changed_evidence_or_wording(mutation: str) -
             deck_path,
             b"All 13 fits converge.",
             b"All 14 fits converge.",
+            "frame claim",
+        ),
+        "extra_frame_claim": (
+            deck_path,
+            b"Matched source & Samples",
+            b"Matching estimates verify historical cover.\nMatched source & Samples",
             "frame claim",
         ),
         "frame_scope": (

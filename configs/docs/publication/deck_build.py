@@ -101,6 +101,9 @@ COMMON_COVER_RESULT = "reports/science/pollen-reconstruction/common-cover/report
 COMMON_COVER_SHA256 = "d2564463269ff7be389c5e318d5884ece9c7a6f3b7432b1a90daabd0820dcf9f"
 COMMON_COVER_NOTE = "reports/science/model-use.md"
 COMMON_COVER_FRAME = "Two basins: a common two-taxon cover is a testable assumption"
+COMMON_COVER_FRAME_SHA256 = (
+    "fcc2ba0937eb9643420b53eee00995ab3ca606afe7bb58e2da17ad32c66488b7"
+)
 
 
 def validate_common_cover_claim(
@@ -165,6 +168,7 @@ def validate_common_cover_claim(
         or not end
         or frame.count(statement) != 1
         or frame.count(scope) != 1
+        or hashlib.sha256(frame.encode()).hexdigest() != COMMON_COVER_FRAME_SHA256
     ):
         raise ValueError("Common-cover frame claim or scope differs")
     return {
