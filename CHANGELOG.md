@@ -7,6 +7,7 @@ Repository changes are recorded by pull request, newest merge first.
 - Retain failure records for refused gate XML and apply bounded XML handling to workbook readers for [#2294](https://github.com/bijux/bijux-pollenomics/issues/2294).
 - Bound worksheet addresses and materialization while preserving the retained workbook results tested.
 - Authenticate historical gate-source custody separately; the full optimizer replay retains its earlier source refusal.
+- Record a source-backed spatial score replay with current runtime identities while retaining the historical receipt.
 
 ### [#2481](https://github.com/bijux/bijux-pollenomics/pull/2481) — Preserve typed SEAD numerical reconciliation
 
