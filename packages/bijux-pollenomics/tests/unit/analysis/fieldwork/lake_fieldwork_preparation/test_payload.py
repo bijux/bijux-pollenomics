@@ -1,5 +1,7 @@
 """Fieldwork preparation payload and Markdown contract tests."""
 
+import pytest
+
 from bijux_pollenomics.analysis import (
     build_lake_fieldwork_preparation_payload,
     render_lake_fieldwork_preparation_markdown,
@@ -7,6 +9,34 @@ from bijux_pollenomics.analysis import (
 )
 
 from .support import _report
+
+
+def test_network_alignment_does_not_change_fieldwork_score_or_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bijux_pollenomics.analysis.review.fieldwork import (
+        lake_fieldwork_preparation_packets as preparation,
+    )
+
+    report = _report()
+    original = build_lake_fieldwork_preparation_payload(report)
+    monkeypatch.setattr(
+        preparation, "palaeopen_alignment_posture", lambda **_: "not_established"
+    )
+    altered = build_lake_fieldwork_preparation_payload(report)
+    assert [row["palaeopen_alignment_posture"] for row in altered["rows"]] == [
+        "not_established"
+    ] * len(original["rows"])
+    for field in (
+        "lake_registry_id",
+        "fieldwork_rank",
+        "fieldwork_shortlist_score",
+        "aggregate_score",
+        "preparation_posture",
+    ):
+        assert [row[field] for row in altered["rows"]] == [
+            row[field] for row in original["rows"]
+        ]
 
 
 def test_lake_fieldwork_preparation_payload_keeps_identity_and_interoperability_visible() -> (
