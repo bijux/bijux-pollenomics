@@ -59,8 +59,8 @@ def claim_overlap(
     grouped: dict[tuple[str, int, int], dict[str, list[dict[str, Any]]]] = defaultdict(
         lambda: {kind: [] for kind in _TABLES}
     )
-    missing = Counter()
-    excluded = []
+    missing: Counter[str] = Counter()
+    excluded: list[dict[str, Any]] = []
     for row in reviews:
         kind = row["claim_type"]
         if kind not in _TABLES:
@@ -108,7 +108,7 @@ def claim_overlap(
         if row["captured_bp_endpoints"] != f"{start};{end}":
             raise ValueError("Reviewed and source-owned endpoints differ")
         grouped[(site, start, end)][kind].append(member)
-    result = []
+    result: list[dict[str, Any]] = []
     for (site, start, end), sides in sorted(grouped.items()):
         dendro, dating = sides["dendrochronology"], sides["dating_range"]
         result.append(
@@ -155,7 +155,7 @@ def withdrawal_overlap(
         raise ValueError("Unknown source table")
     removed = 0
     matchable = 0
-    remaining = Counter()
+    remaining: Counter[str] = Counter()
     for group in account["groups"]:
         counts = {}
         for kind, table in _TABLES.items():
