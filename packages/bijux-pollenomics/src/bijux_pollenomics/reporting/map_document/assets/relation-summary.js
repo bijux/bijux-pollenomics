@@ -15,10 +15,12 @@ function relationSummaryData(edges) {
     if (ids.has(edge.edge_id)) return refused('A repeated relation ID makes the retained population ambiguous.');
     ids.add(edge.edge_id);
     for (const side of ['source', 'target']) {
-      const identity = [edge[`${side}_site_id`], edge[`${side}_country_code`], edge.resolution, edge.feature_key];
+      const context = JSON.stringify([edge[`${side}_site_id`], edge[`${side}_country_code`], edge.resolution, edge.feature_key]);
       const id = edge[`${side}_event_id`], previous = events.get(id);
-      if (previous && JSON.stringify(previous) !== JSON.stringify(identity)) return refused('One event ID has conflicting site, country or feature identities.');
-      events.set(id, identity);
+      const record = edge[`${side}_record_id`] === undefined ? previous?.record : edge[`${side}_record_id`];
+      if (record !== undefined && !text(record)) return refused('A supplied endpoint record ID is invalid.');
+      if (previous && (previous.context !== context || (previous.record !== undefined && previous.record !== record))) return refused('One event ID has conflicting site, country, feature or record identities.');
+      events.set(id, {context, record});
       if (!relationEndpointMatches(edge, side)) return refused('A relation conflicts with its supplied canonical endpoint.');
     }
     const details = edge.relation_details;
