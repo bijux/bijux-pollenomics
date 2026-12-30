@@ -185,9 +185,12 @@ def resample_independent_units(
 
     A validated original policy, single external holdout fold, complete scored
     cohort, and common fitted model/inputs are required. Older v2/v3 scored
-    receipts require their original policy. Supply the original terminal rows to
-    reproduce the result before resampling. Receipt-only calls check the
-    declared cohort and arithmetic consistency.
+    receipts require their original policy and support receipt-only resampling.
+    Supplied terminal rows must reproduce the exact current scorer result.
+    This checks consistency with those rows. Authentication of their origin,
+    historical scoring, and observed-product source refinements require their
+    respective source authorities. Receipt-only calls check the declared cohort
+    and arithmetic consistency without establishing the terminal rows.
     Overlapping cross-validation fits are refused.
     The percentile summary does not propagate fitting/PPE/chronology uncertainty
     or establish coverage for a population; these are not predictive intervals.
@@ -229,6 +232,11 @@ def resample_independent_units(
     ):
         refuse("Resampling evidence identity or scope differs")
     if terminal_rows is not None:
+        if payload["schema_version"] in {
+            "pollenomics-final-evaluation-result.v2",
+            "pollenomics-final-evaluation-result.v3",
+        }:
+            refuse("Terminal replay requires the current v4/v5 scoring profile")
         reproduced = evaluate_final(policy, scope=scope, rows=terminal_rows)
         if reproduced != result:
             refuse("Evaluation result differs from the supplied scored terminals")
