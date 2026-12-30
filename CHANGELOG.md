@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2492](https://github.com/bijux/bijux-pollenomics/pull/2492) — Verify unsupported Neotoma geometry refusal
+
+- Check that unrecognized geometry cannot supply a point, country, chronology coordinate or map binding, while retaining supported geometry controls.
+- Correct the conflicting expectation exposed by the formal consumer after #2491.
+
 ### [#2491](https://github.com/bijux/bijux-pollenomics/pull/2491) — Verify source evidence at reader boundaries
 
 - [#1539](https://github.com/bijux/bijux-pollenomics/issues/1539) Bound workbook XML and worksheet allocation in maintained intake, preserving the historical score reader. Refuse repeated source owners and invalid shared-string references while preserving sparse cells and displayed rich text. Sample-master archive diagnostics remain open.
