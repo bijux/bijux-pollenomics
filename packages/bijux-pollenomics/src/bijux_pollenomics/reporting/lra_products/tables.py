@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import csv
 import io
-from copy import deepcopy
 from pathlib import PurePosixPath
 from typing import Any
 

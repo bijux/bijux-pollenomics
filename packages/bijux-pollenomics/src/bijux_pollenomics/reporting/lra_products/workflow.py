@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import math
-import os
-import tempfile
 from dataclasses import replace
 from html import escape
 from importlib.resources import files
+import math
+import os
 from pathlib import Path
+import tempfile
 from typing import Any
 
 from jsonschema import Draft202012Validator

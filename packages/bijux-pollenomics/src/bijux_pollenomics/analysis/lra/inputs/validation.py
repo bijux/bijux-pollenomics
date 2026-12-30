@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+import hashlib
+import json
 from math import isfinite
 from pathlib import Path
 from typing import Any, NoReturn, cast

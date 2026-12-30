@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import csv
+from decimal import Decimal
 import hashlib
+from itertools import pairwise
 import json
 import math
-from collections.abc import Iterable
-from decimal import Decimal
-from itertools import pairwise
 from pathlib import Path
 from typing import Any, cast
 

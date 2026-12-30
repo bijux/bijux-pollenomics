@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import csv
 import io
-import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
+import zipfile
 
 from ...analysis.lra.api import read_lra_product
 from .contracts import bound_bytes, canonical, digest

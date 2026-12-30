@@ -7,9 +7,9 @@ import json
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.analysis.lra.engine.errors import LRARefusal
 from bijux_pollenomics.analysis.lra.outputs.reading import read_lra_product
-
 from tests.unit.reporting.lra_products.support import (
     geometry_fixture,
     product_fixture,
@@ -213,7 +213,6 @@ def test_axis_csv_and_json_preserve_same_unqualified_posture(tmp_path: Path):
 
 def test_axis_posture_survives_native_python_and_browser_selection(tmp_path: Path):
     from bijux_pollenomics.reporting.map_document.native_lra import select_native_rows
-
     from tests.unit.reporting.map_document.lra_products.support import (
         run_controller,
         selection_fixture,
