@@ -256,3 +256,166 @@ def test_compression_ratio_limit_precedes_member_content_read(
             expected_sha256=_digest(archive_path),
             limits=ArchiveLimits(maximum_compression_ratio=2),
         )
+
+
+@pytest.mark.parametrize("name", (".", "./"))
+def test_empty_normalized_archive_member_is_refused(tmp_path: Path, name: str) -> None:
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr(name, "entry")
+    with pytest.raises(IntakeRefusal, match="unsafe_archive_path"):
+        inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+
+
+@pytest.mark.parametrize("name", (".extraction-staging", ".EXTRACTION-STAGING/file"))
+def test_reserved_root_cannot_be_selected(tmp_path: Path, name: str) -> None:
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr(name, "content")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+    with pytest.raises(IntakeRefusal, match="reserved_extraction_path"):
+        extract_zip_members(archive_path, destination, inventory, (name,))
+    assert list(destination.iterdir()) == []
+
+
+def test_staging_name_is_allowed_beneath_another_directory(tmp_path: Path) -> None:
+    archive_path = tmp_path / "source.zip"
+    name = "source/.extraction-staging/record.csv"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr(name, "record")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+    (output,) = extract_zip_members(archive_path, destination, inventory, (name,))
+    assert output.read_text(encoding="utf-8") == "record"
+
+
+def test_incomplete_placement_preserves_output_and_staging_for_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr("source/first", "first")
+        archive.writestr("source/second", "second")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+    original_replace = Path.replace
+    calls = 0
+
+    def fail_second(path: Path, target: Path) -> Path:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("controlled placement failure")
+        return original_replace(path, target)
+
+    monkeypatch.setattr(Path, "replace", fail_second)
+    with pytest.raises(IntakeRefusal, match="extraction_commit_incomplete"):
+        extract_zip_members(
+            archive_path, destination, inventory, ("source/first", "source/second")
+        )
+    assert (destination / "source/first").read_text(encoding="utf-8") == "first"
+    assert (destination / ".extraction-staging/source/second").read_text(
+        encoding="utf-8"
+    ) == "second"
+
+
+def test_cleanup_failure_reports_completed_outputs_for_inspection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.quarantine import extraction
+
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr("source/data.csv", "record")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+
+    def fail_cleanup(path: Path) -> None:
+        raise OSError("controlled cleanup failure")
+
+    monkeypatch.setattr(extraction.shutil, "rmtree", fail_cleanup)
+    with pytest.raises(IntakeRefusal, match="extraction_commit_incomplete"):
+        extract_zip_members(archive_path, destination, inventory, ("source/data.csv",))
+    assert (destination / "source/data.csv").read_text(encoding="utf-8") == "record"
+    assert (destination / ".extraction-staging").is_dir()
+
+
+def test_interruption_during_placement_keeps_recovery_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr("source/first", "first")
+        archive.writestr("source/second", "second")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+    original_replace = Path.replace
+    calls = 0
+
+    def interrupt_second(path: Path, target: Path) -> Path:
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise KeyboardInterrupt
+        return original_replace(path, target)
+
+    monkeypatch.setattr(Path, "replace", interrupt_second)
+    with pytest.raises(KeyboardInterrupt):
+        extract_zip_members(
+            archive_path, destination, inventory, ("source/first", "source/second")
+        )
+    assert (destination / "source/first").read_text(encoding="utf-8") == "first"
+    assert (destination / ".extraction-staging/source/second").read_text(
+        encoding="utf-8"
+    ) == "second"
+
+
+def test_failed_preparation_cleanup_reports_retained_staging(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.quarantine import extraction
+
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr("source/data.csv", "record")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+
+    def fail_cleanup(path: Path) -> None:
+        raise OSError("controlled cleanup failure")
+
+    monkeypatch.setattr(extraction.shutil, "rmtree", fail_cleanup)
+    with pytest.raises(IntakeRefusal, match="extraction_cleanup_incomplete"):
+        extract_zip_members(archive_path, destination, inventory, ("missing",))
+    assert (destination / ".extraction-staging").is_dir()
+
+
+def test_cleanup_can_fail_after_removing_staging(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics.collection.sources.quarantine import extraction
+
+    archive_path = tmp_path / "source.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr("source/data.csv", "record")
+    inventory = inspect_zip_archive(archive_path, expected_sha256=_digest(archive_path))
+    destination = tmp_path / "output"
+    destination.mkdir()
+    original = extraction.shutil.rmtree
+
+    def fail_after_cleanup(path: Path) -> None:
+        original(path)
+        raise OSError("controlled late cleanup failure")
+
+    monkeypatch.setattr(extraction.shutil, "rmtree", fail_after_cleanup)
+    with pytest.raises(IntakeRefusal, match="extraction_commit_incomplete"):
+        extract_zip_members(archive_path, destination, inventory, ("source/data.csv",))
+    assert (destination / "source/data.csv").read_text(encoding="utf-8") == "record"
+    assert not (destination / ".extraction-staging").exists()

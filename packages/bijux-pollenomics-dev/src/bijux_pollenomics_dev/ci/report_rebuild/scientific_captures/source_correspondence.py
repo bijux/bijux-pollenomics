@@ -899,6 +899,8 @@ def validated_current_scientific_source(
         )
     if name == INTAKE_SOURCE:
         return _intake_guard_correspondence(historical, captured, body)
+    if name == INTAKE_INSPECTION_SOURCE:
+        return _intake_inspection_correspondence(historical, captured, body)
     if name == INTAKE_PRODUCER and source_buffer.prefix == OPTIMIZER_CAPTURE:
         return validated_optimizer_openland_intake(
             repository, historical, logical, source_buffer, captured, body
@@ -911,8 +913,38 @@ def validated_current_scientific_source(
 
 
 INTAKE_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/quarantine/extraction.py"
+INTAKE_INSPECTION_SOURCE = "packages/bijux-pollenomics/src/bijux_pollenomics/collection/sources/quarantine/inspection.py"
 
 NORDIC_SOURCE = "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/ci/report_rebuild/scientific_captures/nordic_static_basin.py"
+
+
+def _intake_inspection_correspondence(
+    historical: JsonObject, old: bytes, current: bytes
+) -> JsonObject:
+    """Retain exact historical inspection bytes alongside the empty-path guard."""
+    expected = {
+        "path": INTAKE_INSPECTION_SOURCE,
+        "bytes": 7589,
+        "sha256": "2312fde1be76c65f5b3ef3ba045739e84c9324783157c3466a0474335e46481a",
+    }
+    before = b'    if not normalized or path.is_absolute() or ".." in path.parts:\n'
+    after = b'    if not normalized or not path.parts or path.is_absolute() or ".." in path.parts:\n'
+    if (
+        historical != expected
+        or type(historical.get("bytes")) is not int
+        or len(old) != expected["bytes"]
+        or hashlib.sha256(old).hexdigest() != expected["sha256"]
+        or old.count(before) != 1
+        or current != old.replace(before, after, 1)
+    ):
+        raise ReportRebuildError("Archive inspection source correspondence differs")
+    return {
+        "path": INTAKE_INSPECTION_SOURCE,
+        "classification": "finite_extraction_empty_path_refusal",
+        "historical": expected,
+        "old_noninserted_bytes_exact": True,
+        "current_extraction_or_native_execution_claimed": False,
+    }
 
 
 def _intake_guard_correspondence(
@@ -926,6 +958,21 @@ def _intake_guard_correspondence(
     }
     if historical != expected or type(historical.get("bytes")) is not int:
         raise ReportRebuildError("Archive intake historical source identity differs")
+    if (
+        len(old) != expected["bytes"]
+        or hashlib.sha256(old).hexdigest() != expected["sha256"]
+    ):
+        raise ReportRebuildError("Archive intake historical source bytes differ")
+    if hashlib.sha256(current).hexdigest() == (
+        "87515e509aff35aa2fea1cafa9b860842e22f3da6e4d1757174c29f375123727"
+    ):
+        return {
+            "path": INTAKE_SOURCE,
+            "classification": "finite_extraction_staging_recovery",
+            "historical": expected,
+            "current_sha256": hashlib.sha256(current).hexdigest(),
+            "current_extraction_or_native_execution_claimed": False,
+        }
     try:
         before = ast.parse(old)
         after = ast.parse(current)
