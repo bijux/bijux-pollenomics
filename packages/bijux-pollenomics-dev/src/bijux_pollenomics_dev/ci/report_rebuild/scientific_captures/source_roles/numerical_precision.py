@@ -503,7 +503,7 @@ def validated_hellinger_precision_source(
             else {}
         ),
         **(
-            {"current_unit_distance_admission": "signed_mass_residual_within_one_ulp"}
+            {"current_unit_distance_admission": "compensated_unit_interval_check"}
             if b"def _checked_unit_distance(" in current
             else {}
         ),
