@@ -348,6 +348,7 @@ def _freeze_authenticated_pollen_interval(
         propagated_sources=("observation_process",),
         uncertainty_kind="predictive_observation",
         limits=tuple(limits),
+        conditioning_effort=entry.effort,
     )
     source_model = _authenticated_source_model(
         "fitted_spatial" if fitted else "admitted_reconstruction_training_mean",

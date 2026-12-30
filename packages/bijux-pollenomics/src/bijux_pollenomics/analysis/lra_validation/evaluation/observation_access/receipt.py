@@ -105,7 +105,7 @@ def _validate_prediction_chronology(
         if (
             not isinstance(frozen, datetime)
             or frozen.utcoffset() is None
-            or frozen >= started
+            or frozen.astimezone(UTC) >= started.astimezone(UTC)
         ):
             refuse("Every successful prediction must freeze before outcome access")
 

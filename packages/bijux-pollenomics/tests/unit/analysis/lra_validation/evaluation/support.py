@@ -118,6 +118,9 @@ def policy_fixture(scope: EvaluationScope) -> EvaluationPolicy:
 
 
 def bind_prediction(row: EvaluationRow) -> EvaluationRow:
+    interval = asdict(row.interval) if row.interval else None
+    if interval is not None and interval["conditioning_effort"] is None:
+        interval.pop("conditioning_effort")
     envelope = {
         "schema_version": "pollenomics-evaluation-prediction.v1",
         "fold_id": row.fold_id,
@@ -131,7 +134,7 @@ def bind_prediction(row: EvaluationRow) -> EvaluationRow:
         "frozen_at": row.prediction_frozen_at.isoformat()
         if row.prediction_frozen_at
         else None,
-        "interval": asdict(row.interval) if row.interval else None,
+        "interval": interval,
         "observed_pollen": asdict(row.observed_pollen) if row.observed_pollen else None,
     }
     return replace(
