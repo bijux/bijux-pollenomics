@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2497](https://github.com/bijux/bijux-pollenomics/pull/2497) — Reconcile source membership and propagation decisions
+
+- [#1638](https://github.com/bijux/bijux-pollenomics/issues/1638) Reconcile published SEAD site IDs, UUIDs and country decisions, and count age claims within the selected publication scope.
+- [#1640](https://github.com/bijux/bijux-pollenomics/issues/1640) Run the fieldwork comparison from an explicitly supplied, validated historical bounded product. The current direct source replay still refuses a different product.
+- [#1682](https://github.com/bijux/bijux-pollenomics/issues/1682) Validate native HYDE country tokens before counting cells. The retained mask keeps no-data cells outside every country denominator.
+- [#1707](https://github.com/bijux/bijux-pollenomics/issues/1707) Document the counting replay's historical lock and engine prerequisites. Three replays pass with the recovered membership. The exact counting draw identities still require the historical engine.
+- [#1848](https://github.com/bijux/bijux-pollenomics/issues/1848) Reconcile search candidates and refusal precedence with direct pair evaluation, including whole-pollen metadata and cross-border context.
+- [#1530](https://github.com/bijux/bijux-pollenomics/issues/1530) Carry disjoint source date components through the lake export and map overlay without admitting the gap between them.
+
 ### [#2496](https://github.com/bijux/bijux-pollenomics/pull/2496) — Reconcile collection checks and report source ownership
 
 - Check destination-bound collection candidates, retained predecessors, failed callbacks and Neotoma source refusal.

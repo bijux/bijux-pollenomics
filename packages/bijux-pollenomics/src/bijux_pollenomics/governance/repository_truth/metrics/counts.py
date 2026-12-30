@@ -7,11 +7,16 @@ from pathlib import Path
 from typing import Any, cast
 
 from bijux_pollenomics.collection.sources.raa import assess_raa_density_authority
+from bijux_pollenomics.governance.country_coverage.evidence.sead_decisions.publication import (
+    sead_site_difference,
+    sead_site_roster,
+)
 
 from .filesystem import (
     _count_files,
     _count_geojson_features,
     _count_tree_files,
+    _load_json,
     _load_json_or_default,
 )
 
@@ -84,11 +89,19 @@ def _build_core_counts(
     sead_published_path = (
         report_root / "regions" / "nordic" / "nordic_environmental_sites.geojson"
     )
-    sead_visible_count = _count_geojson_features(sead_normalized_path)
-    if sead_published_path.is_file() and (
-        _count_geojson_features(sead_published_path) != sead_visible_count
-    ):
-        raise ValueError("Published SEAD site count differs from normalized source")
+    normalized_sites = (
+        sead_site_roster(_load_json(sead_normalized_path))
+        if sead_normalized_path.is_file()
+        else {}
+    )
+    sead_visible_count = len(normalized_sites)
+    if sead_published_path.is_file():
+        published_sites = sead_site_roster(_load_json(sead_published_path))
+        difference = sead_site_difference(
+            normalized_sites, published_sites, subset=False
+        )
+        if difference is not None:
+            raise ValueError(f"Published SEAD site ownership differs: {difference}")
     if sead_visible_count > sead_source_bbox_count:
         raise ValueError("Assigned SEAD site count exceeds source bounding-box rows")
     raa_layer = _load_json_or_default(

@@ -18,7 +18,9 @@ from bijux_pollenomics_dev.source_completion.hyde_country_cropland import (
 )
 from bijux_pollenomics_dev.source_completion.hyde_country_grid_conservation import (
     HEADER,
+    ISO_MEMBER,
     _crop_totals,
+    _iso_positions,
 )
 from bijux_pollenomics_dev.source_completion.hyde_decimal import (
     ExactAreaSum,
@@ -504,3 +506,36 @@ def test_grid_refuses_invalid_or_excessive_selected_values(token: str) -> None:
     )
     with pytest.raises(ValueError, match="HYDE"):
         _crop_totals(archive, [{"DK": [0]}], "crop.asc")
+
+
+def _iso_grid(first_row: list[bytes]) -> bytes:
+    header = b"".join(" ".join(pair).encode() + b"\n" for pair in HEADER)
+    other_row = b" ".join([b"-9999"] * 4320) + b"\n"
+    body = b" ".join(first_row + [b"-9999"] * (4320 - len(first_row))) + b"\n"
+    return _zip([(ISO_MEMBER, header + body + other_row * 2159)])
+
+
+@pytest.mark.parametrize(
+    "token", [b"208.0", b"0208", b"+208", b"2e2", b"0", b"???", b"\xff"]
+)
+def test_iso_grid_refuses_unsupported_tokens_before_country_selection(
+    token: bytes,
+) -> None:
+    archive = _iso_grid([b"208", b"246", b"578", b"752", token])
+    with pytest.raises(
+        ValueError, match="ISO grid row 1 has an unsupported country token"
+    ):
+        _iso_positions(archive, {"DK": "208", "FI": "246", "NO": "578", "SE": "752"})
+
+
+def test_iso_grid_preserves_nodata_and_other_country_outside_the_selected_mask() -> (
+    None
+):
+    archive = _iso_grid([b"208", b"246", b"578", b"-9999", b"752", b"4", b"208"])
+    positions, counts = _iso_positions(
+        archive, {"DK": "208", "FI": "246", "NO": "578", "SE": "752"}
+    )
+    assert len(positions) == 2160
+    assert positions[0] == {"DK": [0, 6], "FI": [1], "NO": [2], "SE": [4]}
+    assert not any(positions[1:])
+    assert counts == {"DK": 2, "FI": 1, "NO": 1, "SE": 1}

@@ -76,7 +76,7 @@ class RepositorySourceEvidenceTests(RepositoryTruthTestCase):
             assert counts["tracked_sead_site_count"] == published
             assert counts["sead_source_bbox_site_count"] == 2195
 
-    def test_published_sead_site_denominator_must_match_normalized_layer(self) -> None:
+    def test_published_sead_site_owners_must_match_normalized_layer(self) -> None:
         published = (
             self.report_root
             / "regions"
@@ -84,16 +84,25 @@ class RepositorySourceEvidenceTests(RepositoryTruthTestCase):
             / "nordic_environmental_sites.geojson"
         )
 
-        def changed_count(path):  # type: ignore[no-untyped-def]
-            count = _count_geojson_features(path)
-            return count + 1 if path == published else count
+        from bijux_pollenomics.governance.repository_truth.metrics.filesystem import (
+            _load_json,
+        )
+
+        def substitute_site(path):  # type: ignore[no-untyped-def]
+            document = _load_json(path)
+            if path == published:
+                document["features"][0]["properties"]["record_id"] = "999999999"
+            return document
 
         with (
             patch(
-                "bijux_pollenomics.governance.repository_truth.metrics.counts._count_geojson_features",
-                side_effect=changed_count,
+                "bijux_pollenomics.governance.repository_truth.metrics.counts._load_json",
+                side_effect=substitute_site,
             ),
-            self.assertRaisesRegex(ValueError, "Published SEAD site count"),
+            self.assertRaisesRegex(
+                ValueError,
+                r"Published SEAD site ownership differs: missing=1 .*extra=1",
+            ),
         ):
             build_repository_source_family_matrix(
                 data_root=self.data_root,

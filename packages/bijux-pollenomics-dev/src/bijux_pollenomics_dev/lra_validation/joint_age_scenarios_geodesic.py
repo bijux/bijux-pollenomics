@@ -31,8 +31,8 @@ from bijux_pollenomics_dev.ci.report_rebuild.artifact_paths import (
 from bijux_pollenomics_dev.lra_validation import joint_age_scenarios as historical
 from bijux_pollenomics_dev.lra_validation import propagation_challenge
 
-# These are a distinct reviewed source epoch; they do not replace v1 pins.
-GEODESIC_PINS = {
+# The original geodesic account retains its reviewed source identities.
+GEODESIC_REFERENCE_PINS = {
     **historical.PINS,
     historical.DEV
     + "propagation_challenge.py": "9a6f8cda188fccc20d15f33158a89f8556fada2556202c47ab1f9d66aba97861",
@@ -54,6 +54,16 @@ GEODESIC_PINS = {
     historical.DEV
     + "joint_age_scenarios.py": "713a6d95f15d467011ae66c9a3c625e0ea717210b5b806df76342ff7ecdc68a9",
 }
+# The current search reconciles eligibility and ordered refusals. The retained
+# synthetic report is still checked independently before the finite age proof.
+CURRENT_PAIR_SEARCH_PINS = {
+    historical.PROP
+    + "network/pairs.py": "ba31a4deea26a396c36e621b9d505196b91ce0b286763b537e081586f5dc48a6",
+    historical.PROP
+    + "network/reconciliation.py": "099978a8e86b240563a5bb40a246af30831be09a15be4a9989e054eec3fe9126",
+}
+GEODESIC_PINS = GEODESIC_REFERENCE_PINS | CURRENT_PAIR_SEARCH_PINS
+
 CURRENT_REPORT_SHA256 = (
     "cc06bc416f7db6fb4fff02688528d42c77760c57449a14f5f1a534b6f8293438"
 )
@@ -270,6 +280,10 @@ def inspect_geodesic_source(root: Path, checker: Path) -> dict[str, Any]:
     return {
         "schema_version": "joint-age-geodesic-synthetic-account.v1",
         "source_pins": GEODESIC_PINS,
+        "reference_geodesic_pair_source_sha256": GEODESIC_REFERENCE_PINS[
+            historical.PROP + "network/pairs.py"
+        ],
+        "current_pair_search_pins": CURRENT_PAIR_SEARCH_PINS,
         "account_sha256": hashlib.sha256(account_bytes).hexdigest(),
         "retained_report_sha256": historical.PINS[historical.REPORT + "report.json"],
         "geodesic_report_canonical_sha256": CURRENT_REPORT_SHA256,

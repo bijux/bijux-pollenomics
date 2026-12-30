@@ -217,13 +217,23 @@ def test_cli_prints_json_without_writing(
             "/source",
             "--historical-boundary-root",
             "/authority",
+            "--retained-bounded-product",
+            "/retained-product.json",
         ],
     )
-    monkeypatch.setattr(
-        command,
-        "build_sensitivity",
-        lambda repository, historical_boundary_root: {"schema_version": "fixture"},
-    )
+
+    def build_fixture(
+        repository: Path,
+        *,
+        historical_boundary_root: Path,
+        retained_bounded_product: Path,
+    ) -> dict[str, str]:
+        assert repository == Path("/source")
+        assert historical_boundary_root == Path("/authority")
+        assert retained_bounded_product == Path("/retained-product.json")
+        return {"schema_version": "fixture"}
+
+    monkeypatch.setattr(command, "build_sensitivity", build_fixture)
     command.main()
     assert json.loads(capsys.readouterr().out) == {"schema_version": "fixture"}
     assert list(tmp_path.iterdir()) == []
@@ -242,7 +252,15 @@ def test_retained_acquisition_reconciles_fieldwork_when_available() -> None:
         pytest.skip(
             "retained acquisition and historical boundary authority not configured"
         )
-    result = build_sensitivity(Path(root), historical_boundary_root=Path(authority))
+    retained = os.environ.get("BIJUX_SEAD_RETAINED_BOUNDED_PRODUCT")
+    result = build_sensitivity(
+        Path(root),
+        historical_boundary_root=Path(authority),
+        retained_bounded_product=Path(retained) if retained else None,
+    )
+    assert result["bounded_product_origin"] == (
+        "retained_pinned_product" if retained else "source_replay"
+    )
     assert result["feature_population"] == {
         "legacy_features": 7244,
         "bounded_eligible_groups": 6255,
@@ -335,5 +353,13 @@ def test_source_drift_after_snapshot_refuses(
         return {"claim_bundle_sha256": service._BOUNDED_SHA256}, bounded
 
     monkeypatch.setattr(service, "build_bounded_chronology_product", changed_snapshot)
+    invalid_product = tmp_path / "historical-bounded-product.json"
+    invalid_product.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="source identity"):
+        service.build_sensitivity(
+            tmp_path,
+            historical_boundary_root=tmp_path,
+            retained_bounded_product=invalid_product,
+        )
     with pytest.raises(ValueError, match="source identity"):
         service.build_sensitivity(tmp_path, historical_boundary_root=tmp_path)

@@ -298,6 +298,10 @@ def _build_feature_collection(
                 if evidence is not None
                 else ""
             )
+            if evidence is not None and evidence_record:
+                component = evidence.get("temporal_component_key")
+                if isinstance(component, str) and component:
+                    evidence_record = f"{evidence_record}:{component}"
             features.append(
                 {
                     "type": "Feature",
@@ -423,19 +427,18 @@ def _build_feature_collection(
 
 
 def _parse_temporal_evidence(row: dict[str, str]) -> tuple[dict[str, object], ...]:
-    field_name = "temporal_context_evidence"
-    payload = row.get(field_name, "").strip()
-    if not payload:
-        field_name = "direct_pollen_temporal_evidence"
+    for field_name in ("temporal_context_evidence", "direct_pollen_temporal_evidence"):
         payload = row.get(field_name, "").strip()
-    if not payload:
-        return ()
-    decoded = json.loads(payload)
-    if not isinstance(decoded, list) or not all(
-        isinstance(item, dict) for item in decoded
-    ):
-        raise ValueError(f"{field_name} must be a JSON list of objects")
-    return tuple(decoded)
+        if not payload:
+            continue
+        decoded = json.loads(payload)
+        if not isinstance(decoded, list) or not all(
+            isinstance(item, dict) for item in decoded
+        ):
+            raise ValueError(f"{field_name} must be a JSON list of objects")
+        if decoded:
+            return tuple(decoded)
+    return ()
 
 
 def _temporal_properties(

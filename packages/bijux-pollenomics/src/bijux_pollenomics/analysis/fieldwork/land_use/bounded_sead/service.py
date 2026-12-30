@@ -18,6 +18,7 @@ from bijux_pollenomics.collection.sources.sead.acquisition.governed import (
 )
 from bijux_pollenomics.collection.sources.sead.evidence.bounded_chronology import (
     build_bounded_chronology_product,
+    read_bounded_chronology_product,
     validate_bounded_chronology_product,
 )
 from bijux_pollenomics.evidence.sources.sead import SEAD_GOVERNED_EVIDENCE_RUN_ID
@@ -55,12 +56,17 @@ def read_pinned(path: Path, expected: str) -> bytes:
 
 
 def build_sensitivity(
-    repository: Path, *, historical_boundary_root: Path
+    repository: Path,
+    *,
+    historical_boundary_root: Path,
+    retained_bounded_product: Path | None = None,
 ) -> dict[str, Any]:
     """Derive the retained Sweden comparison without publishing or modifying sources.
 
     Hashes bind specific read bytes and the bounded output, not loaded code or an
     atomic multi-file snapshot. The source admission is not a producer receipt.
+    An explicitly supplied product must reproduce the pinned historical bytes
+    and pass whole-product validation before it can serve the same comparison.
     """
     root = Path(repository).absolute()
     data = root / "data"
@@ -96,6 +102,11 @@ def build_sensitivity(
         or not isinstance(retained.get("claims"), list)
     ):
         raise ValueError("SEAD retained chronology schema differs")
+    retained_payload = (
+        read_pinned(retained_bounded_product, _BOUNDED_SHA256)
+        if retained_bounded_product is not None
+        else None
+    )
     expected = governed_sead_expected_identity(
         data, historical_country_authority_root=historical_boundary_root
     )
@@ -103,8 +114,13 @@ def build_sensitivity(
         data / "sead/raw/acquisitions" / SEAD_GOVERNED_EVIDENCE_RUN_ID,
         expected_identity=expected,
     )
-    manifest, bounded = build_bounded_chronology_product(snapshot)
-    validate_bounded_chronology_product(manifest, bounded)
+    if retained_payload is None:
+        manifest, bounded = build_bounded_chronology_product(snapshot)
+        validate_bounded_chronology_product(manifest, bounded)
+        product_origin = "source_replay"
+    else:
+        manifest, bounded = read_bounded_chronology_product(retained_payload)
+        product_origin = "retained_pinned_product"
     if manifest.get("claim_bundle_sha256") != _BOUNDED_SHA256 or any(
         field not in retained
         or field not in bounded
@@ -121,6 +137,8 @@ def build_sensitivity(
     compared = summarize_rows(rows, groups)
     for path, digest in PINS.items():
         read_pinned(root / path, digest)
+    if retained_bounded_product is not None:
+        read_pinned(retained_bounded_product, _BOUNDED_SHA256)
     if producer_identity() != source_identity:
         raise ValueError("SEAD sensitivity host source identity changed")
     return {
@@ -128,6 +146,7 @@ def build_sensitivity(
         "chronology_policy": "bounded-v2",
         "input_sha256": dict(PINS),
         "bounded_claim_bundle_sha256": _BOUNDED_SHA256,
+        "bounded_product_origin": product_origin,
         "host_python_source_sha256": source_sha256,
         "host_python_source_files": len(source_files),
         "feature_population": {

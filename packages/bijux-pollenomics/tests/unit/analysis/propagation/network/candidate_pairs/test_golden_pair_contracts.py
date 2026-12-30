@@ -93,9 +93,8 @@ def test_refused_pairs_preserve_identity_and_reconcile_outside_candidate_statuse
     assert len({row.pair_id for row in requested_refusals}) == 2
     assert {row.reason_code for row in requested_refusals} == {reason}
     assert sum(dict(result.reconciliation.status_counts).values()) == 0
-    if reason in {"incompatible_feature", "incompatible_evidence_method"}:
-        # Compatibility universes define automatic attempts; explicit requests
-        # keep their own refusal ledger and denominator.
+    if reason == "incompatible_feature":
+        # Automatic attempts are scoped to a shared pollen feature.
         assert result.refusals == ()
         assert result.reconciliation.refused_pair_count == 0
     else:

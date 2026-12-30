@@ -968,6 +968,17 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=packages/bijux-pollenomics/src \
   --repository . --historical-boundary-root "$BIJUX_SEAD_HISTORICAL_BOUNDARIES"
 ```
 
+The current source replay can refuse if later chronology projections differ
+from the historical product. To run the retained comparison, add
+`--retained-bounded-product "$BIJUX_SEAD_RETAINED_BOUNDED_PRODUCT"` with an
+authorized copy of the canonical bounded-v2 bundle. The expected SHA-256 is
+`8e4092a235d79930af122638c6a3d3766d7028243e474e972431e2e5fdaad9c6`.
+The historical producer at
+[PR #715](https://github.com/bijux/bijux-pollenomics/pull/715)
+reconstructed those bytes from the admitted acquisition. The comparison
+validates the supplied bundle and its source epoch against the same exact
+inputs and reports `retained_pinned_product` as its origin.
+
 The command prints JSON and does not publish a new fieldwork report. It checks
 the retained source identities before and after calculation and validates the
 admitted acquisition and bounded claim product. Those checks are not an atomic

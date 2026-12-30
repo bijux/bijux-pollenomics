@@ -82,6 +82,7 @@ class LakeEvidenceSourceAnchor:
     position_note: str | None = None
     occurrence_supports: tuple[ContextOccurrenceSupport, ...] | None = None
     source_note: str | None = None
+    temporal_component_key: str = ""
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -96,6 +97,11 @@ class LakeEvidenceSourceAnchor:
             "time_mean_bp": self.time_mean_bp,
             "time_label": self.time_label,
             "temporal_semantics": self.temporal_semantics or {},
+            **(
+                {"temporal_component_key": self.temporal_component_key}
+                if self.temporal_component_key
+                else {}
+            ),
             "evidence_role": self.evidence_role,
             "record_count": self.record_count,
             "sample_count": self.sample_count,

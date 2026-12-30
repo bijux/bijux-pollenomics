@@ -31,6 +31,16 @@ def build_bounded_chronology_product(
     return _manifest(claims), claims
 
 
+def read_bounded_chronology_product(
+    payload: bytes,
+) -> tuple[dict[str, object], dict[str, object]]:
+    """Read and validate a retained bounded-v2 product after caller identity checks."""
+    claims = json.loads(payload)
+    if not isinstance(claims, dict):
+        raise ValueError("SEAD bounded chronology product must be an object")
+    return _manifest(claims), claims
+
+
 def validate_bounded_chronology_product(
     manifest: dict[str, object], claims: dict[str, object]
 ) -> None:

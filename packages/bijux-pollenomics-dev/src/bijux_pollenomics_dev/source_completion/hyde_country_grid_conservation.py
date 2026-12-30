@@ -10,6 +10,7 @@ import hashlib
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+import re
 from typing import IO
 from zipfile import ZipFile
 
@@ -23,6 +24,9 @@ from .hyde_country_cropland import (
     _table,
 )
 from .hyde_decimal import ExactAreaSum, area_difference, parse_area
+
+_ISO_COUNTRY_TOKEN = re.compile(rb"[1-9][0-9]{0,2}")
+_ISO_NODATA = b"-9999"
 
 ZIP_PATH = "original/gbc2025_7apr_{scenario}/zip/{year}AD_lu.zip"
 ISO_MEMBER = "general_files/iso_cr.asc"
@@ -59,17 +63,26 @@ def _iso_positions(
 ) -> tuple[list[dict[str, list[int]]], dict[str, int]]:
     positions: list[dict[str, list[int]]] = []
     counts = dict.fromkeys(COUNTRIES, 0)
-    by_code = {code: country for country, code in codes.items()}
+    by_code = {code.encode("ascii"): country for country, code in codes.items()}
+    # This profile reads the retained ArcMap integer grid. Its header declares
+    # the only non-country token. No numeric coercion may change site support.
+    known_tokens = {_ISO_NODATA}
     _require_unique_member(archive, ISO_MEMBER)
     with ZipFile(BytesIO(archive)) as zipped, zipped.open(ISO_MEMBER) as stream:
         _header(stream)
-        for _ in range(2160):
+        for row_number in range(1, 2161):
             tokens = stream.readline().split()
             if len(tokens) != 4320:
                 raise ValueError("HYDE ISO grid row width changed")
+            for token in set(tokens) - known_tokens:
+                if _ISO_COUNTRY_TOKEN.fullmatch(token) is None:
+                    raise ValueError(
+                        f"HYDE ISO grid row {row_number} has an unsupported country token"
+                    )
+                known_tokens.add(token)
             selected: dict[str, list[int]] = defaultdict(list)
             for column, token in enumerate(tokens):
-                country = by_code.get(token.decode("ascii"))
+                country = by_code.get(token)
                 if country is not None:
                     selected[country].append(column)
                     counts[country] += 1

@@ -17,9 +17,10 @@ from ..constants import (
     SEAD_SITES_PATH,
     CountryCoverageError,
 )
-from ..decoding import _geojson_country_counts, _integer_counts, _sha256
+from ..decoding import _integer_counts, _sha256
 from .partitions import EvidenceMap, _site_partition
 from .sead_decisions import admitted_sead_sites, derive_sead_country_decisions
+from .sead_decisions.publication import sead_publication_counts
 from .sead_decisions.retained import retained_sead_decision_evidence
 from .sead_validation import _validate_sead_country_summaries
 
@@ -100,22 +101,14 @@ def add_sead_evidence(
         claim_document=claim_document,
         governed=decision_evidence.governed,
     )
-    _site_partition(
-        evidence,
-        "sead",
-        "publication",
-        _geojson_country_counts(documents[SEAD_PUBLIC_SITES_PATH]),
-        published=True,
+    published_sites, published_claims = sead_publication_counts(
+        documents[SEAD_PUBLIC_SITES_PATH], decision_evidence.decisions, claim_document
     )
-    claim_country_counts = _integer_counts(
-        claim_document.get("country_counts"), "SEAD claim countries"
-    )
-    for country in _NORDIC_COUNTRY_CODES:
-        evidence[("sead", "publication", country)]["age_claims"] = claim_country_counts[
+    _site_partition(evidence, "sead", "publication", published_sites, published=True)
+    for country in (*_NORDIC_COUNTRY_CODES, "UNASSIGNED", "OUTSIDE"):
+        evidence[("sead", "publication", country)]["age_claims"] = published_claims[
             country
         ]
-    for country in ("UNASSIGNED", "OUTSIDE"):
-        evidence[("sead", "publication", country)]["age_claims"] = 0
 
 
 def _add_sead_chronology_counts(
