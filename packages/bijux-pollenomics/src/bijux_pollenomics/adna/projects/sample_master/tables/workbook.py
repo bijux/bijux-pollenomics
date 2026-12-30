@@ -20,7 +20,7 @@ _MAX_ARCHIVE_MEMBERS = 10_000
 _MAX_CELLS = 2_000_000
 _MAX_ROWS = 1_048_576
 _MAX_COLUMNS = 16_384
-_CELL_ADDRESS = re.compile(r"([A-Z]{1,3})([1-9][0-9]*)\Z")
+_CELL_ADDRESS = re.compile(r"([A-Z]{1,3})([1-9][0-9]{0,6})\Z")
 
 
 def _read_xlsx_member_rows(

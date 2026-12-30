@@ -59,6 +59,7 @@ def test_sparse_rows_columns_and_rich_strings_keep_source_addresses() -> None:
         '<row r="1"><c r="A1"/><c r="A1"/></row>',
         '<row r="1"><c r="A2"/></row>',
         '<row r="1"><c r="XFE1"/></row>',
+        '<row r="1"><c r="A12345678"/></row>',
         '<row r="1"><c r="1"/></row>',
         '<row r="1"/><row r="1"/>',
         '<row r="1"><c r="A1" t="s"><v>-1</v></c></row>',
