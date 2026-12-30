@@ -1,5 +1,7 @@
 """Period names retain ownership over descriptive geographic prose."""
 
+import pytest
+
 from bijux_pollenomics.collection.sources.sead.catalog.site_inventory.chronology_records import (
     _build_relative_period_row,
 )
@@ -189,3 +191,40 @@ def test_period_name_survives_legacy_partial_period_comparison() -> None:
     assert site["refreshed"]["declared_interval_bp"] == [2700000, 2700000]
     assert site["refreshed"]["interval_bp"] is None
     assert site["reconciled"]["admission"] == "contextual"
+
+
+@pytest.mark.parametrize(
+    ("label", "description", "expected"),
+    [
+        ("Bronze Age", "Assemblages that represent the Bronze Age", "bronze_age"),
+        ("Bronze Age represented", "", "bronze_age"),
+        ("Premodern", "", "unmapped_period_label"),
+        ("Postmodern", "", "unmapped_period_label"),
+        ("Modernization", "", "unmapped_period_label"),
+        ("Historic", "", "historic_or_modern"),
+        ("Historical", "", "historic_or_modern"),
+        ("Modern", "", "historic_or_modern"),
+        ("Present-day", "", "historic_or_modern"),
+        ("Bronze Age – Modern", "", "multiple_period_labels_unresolved"),
+    ],
+)
+def test_period_tokens_are_consistent_through_ingest_and_refresh(
+    label: str, description: str, expected: str
+) -> None:
+    row = _build_relative_period_row(
+        {"relative_date_id": 91, "relative_age_id": 11},
+        site_id=17,
+        relative_age={"label": label, "description": description},
+        method={},
+        uncertainty={},
+        relation_identity={},
+    )
+    assert row["normalized_period_label"] == expected
+
+    row["normalized_period_label"] = "stale"
+    site = {"site_id": 17, "relative_period_rows": [row]}
+    refresh_sead_repository_rows([site])
+    refreshed = site["relative_period_rows"][0]
+    assert refreshed["normalized_period_label"] == expected
+    assert refreshed["relative_age_label"] == label
+    assert refreshed["relative_age_description"] == description
