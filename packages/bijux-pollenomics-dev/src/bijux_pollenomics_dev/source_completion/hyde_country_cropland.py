@@ -8,7 +8,8 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 from io import BytesIO, StringIO
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import re
 from typing import Any, cast
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -30,28 +31,150 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+_REL_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+_PACKAGE_REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+_WORKSHEET_TYPE = (
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+)
+_SHARED_STRINGS_TYPE = (
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"
+)
+_CELL_REFERENCE = re.compile(r"([A-Z]+)([1-9][0-9]*)\Z")
+
+
+def _read_unique_member(archive: ZipFile, name: str) -> bytes:
+    """Read one named source member only when its occurrence is unambiguous."""
+    members = [entry for entry in archive.infolist() if entry.filename == name]
+    if len(members) != 1:
+        raise ValueError(f"HYDE workbook member occurrence is ambiguous: {name}")
+    return archive.read(members[0])
+
+
+def _relationship_target(link: ElementTree.Element, expected_type: str) -> str:
+    target = link.attrib.get("Target", "")
+    path = PurePosixPath(target)
+    if (
+        link.attrib.get("Type") != expected_type
+        or link.attrib.get("TargetMode", "Internal") != "Internal"
+        or not target
+        or path.is_absolute()
+        or ".." in path.parts
+        or path.as_posix() != target
+        or "\\" in target
+        or ":" in target
+        or path.suffix != ".xml"
+    ):
+        raise ValueError("HYDE workbook relationship target is unsafe")
+    return (PurePosixPath("xl") / path).as_posix()
+
+
+def _country_workbook_parts(workbook: ZipFile) -> tuple[str, str]:
+    """Resolve the named country worksheet and source-owned string table."""
+    document = ElementTree.fromstring(_read_unique_member(workbook, "xl/workbook.xml"))
+    relationships = ElementTree.fromstring(
+        _read_unique_member(workbook, "xl/_rels/workbook.xml.rels")
+    )
+    if (
+        document.tag != f"{XML_NS}workbook"
+        or relationships.tag != f"{_PACKAGE_REL_NS}Relationships"
+    ):
+        raise ValueError("HYDE workbook metadata roots are invalid")
+    containers = document.findall(f"{XML_NS}sheets")
+    if len(containers) != 1:
+        raise ValueError("HYDE workbook sheet inventory is ambiguous")
+    sheets = containers[0].findall(f"{XML_NS}sheet")
+    names = [sheet.attrib.get("name", "").casefold() for sheet in sheets]
+    if not names or any(not name for name in names) or len(names) != len(set(names)):
+        raise ValueError("HYDE workbook worksheet names are ambiguous")
+    candidates = [
+        sheet
+        for sheet in sheets
+        if sheet.attrib.get("name", "").casefold() == "country"
+    ]
+    if len(candidates) != 1:
+        raise ValueError("HYDE workbook country worksheet is missing or ambiguous")
+    sheet_ids = [sheet.attrib.get("sheetId", "") for sheet in sheets]
+    if any(re.fullmatch(r"[1-9][0-9]*", value) is None for value in sheet_ids) or len(
+        sheet_ids
+    ) != len(set(sheet_ids)):
+        raise ValueError("HYDE workbook sheet identities are ambiguous")
+    relationship_id = candidates[0].attrib.get(f"{_REL_NS}id")
+    links = relationships.findall(f"{_PACKAGE_REL_NS}Relationship")
+    ids = [link.attrib.get("Id", "") for link in links]
+    if (
+        not relationship_id
+        or any(not value for value in ids)
+        or len(ids) != len(set(ids))
+    ):
+        raise ValueError("HYDE workbook relationships are ambiguous")
+    matches = [link for link in links if link.attrib.get("Id") == relationship_id]
+    if len(matches) != 1:
+        raise ValueError("HYDE workbook country worksheet relationship is missing")
+    worksheet = _relationship_target(matches[0], _WORKSHEET_TYPE)
+    if not worksheet.startswith("xl/worksheets/"):
+        raise ValueError("HYDE workbook country worksheet relationship is unsafe")
+    string_links = [
+        link for link in links if link.attrib.get("Type") == _SHARED_STRINGS_TYPE
+    ]
+    if len(string_links) != 1:
+        raise ValueError(
+            "HYDE workbook shared-string relationship is missing or ambiguous"
+        )
+    return worksheet, _relationship_target(string_links[0], _SHARED_STRINGS_TYPE)
+
+
 def _country_codes(archive: bytes) -> dict[str, str]:
     with ZipFile(BytesIO(archive)) as outer:
-        workbook = outer.read("HYDE_country_codes.xlsx")
+        workbook = _read_unique_member(outer, "HYDE_country_codes.xlsx")
     with ZipFile(BytesIO(workbook)) as inner:
-        strings_root = ElementTree.fromstring(inner.read("xl/sharedStrings.xml"))
+        worksheet_path, strings_path = _country_workbook_parts(inner)
+        strings_root = ElementTree.fromstring(_read_unique_member(inner, strings_path))
+        if strings_root.tag != f"{XML_NS}sst":
+            raise ValueError("HYDE workbook shared-string root is invalid")
         strings = [
             "".join(node.itertext()) for node in strings_root.findall(f"{XML_NS}si")
         ]
-        sheet = ElementTree.fromstring(inner.read("xl/worksheets/sheet1.xml"))
+        sheet = ElementTree.fromstring(_read_unique_member(inner, worksheet_path))
+    if sheet.tag != f"{XML_NS}worksheet":
+        raise ValueError("HYDE workbook worksheet root is invalid")
+    data_containers = sheet.findall(f"{XML_NS}sheetData")
+    if len(data_containers) != 1:
+        raise ValueError("HYDE workbook worksheet data is ambiguous")
     found: dict[str, str] = {}
-    for row in sheet.findall(f".//{XML_NS}sheetData/{XML_NS}row"):
+    seen_rows: set[str] = set()
+    seen_cells: set[str] = set()
+    for row in data_containers[0].findall(f"{XML_NS}row"):
+        row_id = row.attrib.get("r", "")
+        if not re.fullmatch(r"[1-9][0-9]*", row_id) or row_id in seen_rows:
+            raise ValueError("HYDE workbook row ownership is ambiguous")
+        seen_rows.add(row_id)
         cells: dict[str, str] = {}
         for cell in row.findall(f"{XML_NS}c"):
-            value = cell.find(f"{XML_NS}v")
-            if value is None:
+            reference = cell.attrib.get("r", "")
+            match = _CELL_REFERENCE.fullmatch(reference)
+            if match is None or match.group(2) != row_id or reference in seen_cells:
+                raise ValueError("HYDE workbook cell ownership is ambiguous")
+            seen_cells.add(reference)
+            column = match.group(1)
+            if column in cells:
+                raise ValueError("HYDE workbook cell column is duplicated")
+            values = cell.findall(f"{XML_NS}v")
+            if len(values) > 1:
+                raise ValueError("HYDE workbook cell values are ambiguous")
+            if not values:
                 continue
-            column = "".join(char for char in cell.attrib["r"] if char.isalpha())
-            cells[column] = (
-                strings[int(value.text or "0")]
-                if cell.attrib.get("t") == "s"
-                else value.text or ""
-            )
+            value = values[0].text
+            if value is None or not value.strip():
+                raise ValueError("HYDE workbook cell value is empty")
+            if cell.attrib.get("t") == "s":
+                if re.fullmatch(r"0|[1-9][0-9]*", value) is None:
+                    raise ValueError("HYDE workbook shared-string index is invalid")
+                index = int(value)
+                if index >= len(strings):
+                    raise ValueError("HYDE workbook shared-string index is invalid")
+                cells[column] = strings[index]
+            else:
+                cells[column] = value
         name = cells.get("B", "").strip()
         for country, (expected_name, _) in COUNTRIES.items():
             if name == expected_name:
