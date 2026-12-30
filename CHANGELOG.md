@@ -7,7 +7,7 @@ Repository changes are recorded by pull request, newest merge first.
 - Keep contextual SEAD periods and one-sided dendro evidence distinct from independent numeric chronology.
 - Identify article paraphrases and preserve source-qualified temporal record counts.
 - Apply declared lake-ranking priorities, distinguish neighboring lake associations from pollen records, and retain complete scenario ranks.
-- Refuse over-unit composition distances without silently clipping the result.
+- Normalize binary64 closure roundoff, preserve raw residuals and refuse materially over-unit composition distances without clipping.
 
 ### [#2481](https://github.com/bijux/bijux-pollenomics/pull/2481) — Preserve typed SEAD numerical reconciliation
 

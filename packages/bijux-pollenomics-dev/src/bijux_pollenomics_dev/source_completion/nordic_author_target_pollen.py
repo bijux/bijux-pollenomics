@@ -522,7 +522,9 @@ def score(
             estimate = row["fractions"]
             if set(estimate) != set(axis) or set(target["counts"]) != set(axis):
                 raise ValueError("author target score axis changed")
-            result = score_pollen(estimate, target["counts"])
+            result = score_pollen(
+                estimate, target["counts"], preserve_binary64=retained_hellinger
+            )
             observed = {
                 name: count / target["closed_nisp"]
                 for name, count in target["counts"].items()

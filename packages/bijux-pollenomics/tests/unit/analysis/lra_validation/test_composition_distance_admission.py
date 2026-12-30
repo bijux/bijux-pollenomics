@@ -83,3 +83,26 @@ def test_disjoint_closed_panels_remain_bounded_under_summation_roundoff() -> Non
 def test_genuinely_unclosed_mass_remains_invalid() -> None:
     with pytest.raises(ValidationRefusal):
         score_vegetation({"a": 0.4, "b": 0.4}, {"a": 0.5, "b": 0.5})
+
+
+def test_binary64_closure_roundoff_is_normalized_and_raw_residual_retained() -> None:
+    left = {"a": 0.5, "b": nextafter(0.5, 1.0), "c": 0.0}
+    right = {"a": 0.0, "b": 0.0, "c": 1.0}
+    left["a"] = nextafter(0.5, 1.0)
+    original = left.copy()
+    residual = fsum([*left.values(), -1.0])
+    score = score_vegetation(left, right)
+    assert score.prediction_mass_residual == residual > 0
+    assert score.observation_mass_residual == 0
+    assert score.total_variation <= 1
+    assert hellinger_distance(left, right) <= 1
+    assert left == original
+    pollen = score_pollen(left, {"a": 0, "b": 0, "c": 1})
+    historical = score_pollen(left, {"a": 0, "b": 0, "c": 1}, preserve_binary64=True)
+    assert (
+        pollen.prediction_mass_residual
+        == historical.prediction_mass_residual
+        == residual
+    )
+    assert pollen.total_variation <= 1
+    assert historical.total_variation <= 1

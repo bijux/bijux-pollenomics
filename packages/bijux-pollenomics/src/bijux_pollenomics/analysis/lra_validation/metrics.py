@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from math import fsum, hypot, isclose, isqrt, ldexp, log, sqrt
+from math import fsum, hypot, isclose, isqrt, ldexp, log, nextafter, sqrt
 from sys import float_info
 from typing import Literal
 
@@ -33,6 +33,8 @@ class CompositionScore:
     observed_total_count: int | None = None
     zero_probability_positive_count: bool = False
     signed_error_by_taxon: tuple[tuple[str, float], ...] = ()
+    prediction_mass_residual: float | None = None
+    observation_mass_residual: float | None = None
 
     def as_dict(self) -> dict[str, object]:
         """Render finite JSON-safe scores; impossible predictions have explicit flags."""
@@ -72,12 +74,26 @@ class DistanceCompositionMassRefusal(ValidationRefusal):
         )
 
 
-def _distance_composition(values: Mapping[str, float]) -> dict[str, float]:
-    """Admit only represented compositions that cannot exceed unit mass."""
+def _distance_composition(
+    values: Mapping[str, float], *, preserve_binary64: bool = False
+) -> dict[str, float]:
+    """Normalize only binary64 closure roundoff; refuse larger over-unit mass.
+
+    The source values are not mutated. Up to eight binary64 machine epsilons can arise
+    while converting a valid closed composition to binary64; the largest
+    component is reduced by representable steps until the mass is at most one.
+    Larger residuals remain an explicit refusal carrying the raw residual.
+    """
     result = closed_composition(values)
     mass = fsum(result.values())
+    residual = fsum([*result.values(), -1.0])
     if mass > 1.0:
-        raise DistanceCompositionMassRefusal(mass, fsum([*result.values(), -1.0]))
+        if residual > 8 * float_info.epsilon:
+            raise DistanceCompositionMassRefusal(mass, residual)
+        if not preserve_binary64:
+            largest = max(result, key=lambda key: result[key])
+            while fsum(result.values()) > 1.0:
+                result[largest] = nextafter(result[largest], 0.0)
     return result
 
 
@@ -108,8 +124,9 @@ def hellinger_distance(
     """
     if arithmetic_profile not in ("stable", "source-compatible-22c6e480"):
         raise ValueError("Unknown Hellinger arithmetic profile")
-    prediction = _distance_composition(predicted)
-    observation = _distance_composition(observed)
+    preserve = arithmetic_profile == "source-compatible-22c6e480"
+    prediction = _distance_composition(predicted, preserve_binary64=preserve)
+    observation = _distance_composition(observed, preserve_binary64=preserve)
     if set(prediction) != set(observation):
         raise ValidationRefusal(
             "taxon_denominator_mismatch", "Hellinger taxon keys must match"
@@ -158,9 +175,14 @@ def _round_subnormal_boundary_rmse(errors: list[float]) -> float:
 
 
 def _score(
-    target: str, predicted: Mapping[str, float], observed: Mapping[str, float | None]
+    target: str,
+    predicted: Mapping[str, float],
+    observed: Mapping[str, float | None],
+    *,
+    preserve_binary64: bool = False,
 ) -> CompositionScore:
-    prediction = _distance_composition(predicted)
+    prediction = _distance_composition(predicted, preserve_binary64=preserve_binary64)
+    prediction_residual = fsum([*predicted.values(), -1.0])
     if set(prediction) != set(observed):
         raise ValidationRefusal(
             "taxon_denominator_mismatch",
@@ -193,7 +215,8 @@ def _score(
             None,
             None,
         )
-    _distance_composition(present)
+    observation_residual = fsum([*present.values(), -1.0])
+    present = _distance_composition(present, preserve_binary64=preserve_binary64)
     errors = [prediction[key] - present[key] for key in sorted(prediction)]
     n = len(errors)
     mean_squared_error = sum(value * value for value in errors) / n
@@ -225,6 +248,8 @@ def _score(
         signed_error_by_taxon=tuple(
             (key, prediction[key] - present[key]) for key in sorted(prediction)
         ),
+        prediction_mass_residual=prediction_residual,
+        observation_mass_residual=observation_residual,
     )
 
 
@@ -247,6 +272,7 @@ def score_pollen(
     observed_counts: Mapping[str, int | None],
     *,
     deviance_profile: PollenDevianceProfile = "bounded-decimal",
+    preserve_binary64: bool = False,
 ) -> CompositionScore:
     """Score raw counts against frozen predicted composition, conditioning on total.
 
@@ -256,10 +282,12 @@ def score_pollen(
     flag and null numeric field so persisted JSON remains standards-compliant.
     The default encloses the likelihood ratio before rounding. The historical
     profile preserves the log-difference arithmetic of the recorded source.
+    ``preserve_binary64`` retains source values for historical replay within
+    the closure-roundoff tolerance; out-of-range distances still refuse.
     """
     if deviance_profile not in ("bounded-decimal", "source-compatible-f2c3fd6d"):
         raise ValueError("Unknown pollen deviance arithmetic profile")
-    prediction = closed_composition(predicted)
+    prediction = _distance_composition(predicted, preserve_binary64=preserve_binary64)
     if set(prediction) != set(observed_counts):
         raise ValidationRefusal(
             "taxon_denominator_mismatch", "Pollen count keys must match predicted taxa"
@@ -309,8 +337,9 @@ def score_pollen(
         )
     score = _score(
         "pollen_composition",
-        prediction,
+        predicted,
         {key: count / total for key, count in counts.items()},
+        preserve_binary64=preserve_binary64,
     )
     impossible = any(
         count > 0 and prediction[key] == 0 for key, count in counts.items()
