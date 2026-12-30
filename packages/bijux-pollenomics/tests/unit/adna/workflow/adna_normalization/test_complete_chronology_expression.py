@@ -48,6 +48,9 @@ def test_supported_complete_expressions(text: str, expected: tuple[int, int]) ->
         "100,000 BP",
         "42.5 BP",
         "1000–500 BCE",
+        "date: <100 BP",
+        "100 BCE or 200 BCE",
+        "100 BCE / 200 BCE",
         "0 CE",
         "0 BCE",
         "0-1 CE",
@@ -67,6 +70,8 @@ def test_unsupported_numeric_expression_cannot_become_a_point(text: str) -> None
         ("100 BCEfoo", (None, None)),
         ("100 cal BCEfoo", (None, None)),
         ("30 cal CEfoo", (None, None)),
+        ("100 BCE or 200 BCE", (None, None)),
+        ("date: <100 BP", (None, None)),
     ],
 )
 def test_source_owned_consumer_receives_complete_expression(
