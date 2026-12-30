@@ -410,3 +410,29 @@ def test_love_workflow_full_covariance_matches_finite_certificate(
     np.testing.assert_array_equal(
         filtered_covariance.covariance.to_numpy(), expected_filtered
     )
+
+
+def test_conditioned_covariance_distinguishes_psd_from_two_draw_rank() -> None:
+    raw = np.array([[[1, 1, 0]], [[1, 0, 1]], [[0, 1, 1]], [[0, 0, 0]]], dtype=float)
+    cover, status = condition_love_cover(raw, np.array([True]))
+    retained = cover[status[:, 0] == "valid", 0]
+    assert retained.shape == (3, 3)
+    two = request(retained[:2], sample=True)
+    three = request(retained, sample=True)
+
+    def minor(matrix: list[list[int]], i: int, j: int) -> int:
+        return matrix[i][i] * matrix[j][j] - matrix[i][j] * matrix[j][i]
+
+    target = [[2, -1, -1], [-1, 2, -1], [-1, -1, 2]]
+    # The exact target is the Gram matrix of three pairwise difference vectors.
+    factors = ((1, -1, 0), (1, 0, -1), (0, 1, -1))
+    assert target == [
+        [sum(row[i] * row[j] for row in factors) for j in range(3)] for i in range(3)
+    ]
+    assert all(value == 0 for value in map(sum, target))
+    assert minor(target, 0, 1) > 0
+    assert all(minor(two["matrix"], i, j) == 0 for i, j in ((0, 1), (0, 2), (1, 2)))
+    assert max(two["matrix"][i][i] for i in range(3)) > 0
+    assert minor(three["matrix"], 0, 1) > 0
+    assert all(value == 0 for value in map(sum, three["matrix"]))
+    assert three["matrix"] == [[3 * value for value in row] for row in target]

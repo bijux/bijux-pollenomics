@@ -144,6 +144,14 @@ theorem gram_columns_zero (draws : List α) (axes : List β)
 def centered (draws : List α) (raw : α → β → Int) (d : α) (i : β) : Int :=
   (draws.length : Int) * raw d i - total draws (fun e => raw e i)
 
+/-- Every centered taxon column sums to zero over the retained draw rows. -/
+theorem centered_draw_total (draws : List α) (raw : α → β → Int) (i : β) :
+    total draws (fun d => centered draws raw d i) = 0 := by
+  have h : total draws (fun _ => total draws (fun d => raw d i)) =
+      (draws.length : Int) * total draws (fun d => raw d i) :=
+    total_constant_on draws _ _ (by intro _ _; rfl)
+  simp only [centered, total_sub, total_mul_left, h, Int.sub_self]
+
 theorem centered_closure (draws : List α) (axes : List β)
     (raw : α → β → Int) (scale : Int)
     (closed : ∀ d ∈ draws, total axes (raw d) = scale)
