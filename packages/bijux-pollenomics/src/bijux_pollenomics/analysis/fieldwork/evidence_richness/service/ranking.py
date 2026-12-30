@@ -52,6 +52,7 @@ def _build_candidate_score_rows(
     aggregate_radius_weights: dict[int, float],
     total_score_policy: _TotalScorePolicy,
     pollen_points: Sequence[ContextPointRecord] | None = None,
+    pollen_lake_owners: Sequence[tuple[str, ContextPointRecord]] | None = None,
 ) -> list[_CandidateScoreRow]:
     if candidates and not any(
         aggregate_radius_weights.get(radius, 0.0) > 0 for radius in radii_km
@@ -73,6 +74,7 @@ def _build_candidate_score_rows(
                 raa_cells,
                 radius_km=radius,
                 pollen_points=pollen_points,
+                pollen_lake_owners=pollen_lake_owners,
             )
             for radius in radii_km
         }
@@ -123,8 +125,10 @@ def _rank_candidate_score_rows(
 
     for radius in radii_km:
 
-        def band_order(row: _CandidateScoreRow) -> tuple[object, ...]:
-            band = _band_score_for_radius(row["band_scores"], radius_km=radius)
+        def band_order(
+            row: _CandidateScoreRow, selected_radius: int = radius
+        ) -> tuple[object, ...]:
+            band = _band_score_for_radius(row["band_scores"], radius_km=selected_radius)
             priority = band_tiebreaker(row["candidate"], band, row["aggregate_score"])
             return ordering(band.total_score, priority)
 

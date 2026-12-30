@@ -13,6 +13,7 @@ from ...svar_ownership import (
 )
 from ..candidates import _derive_svar_lake_candidates
 from ..candidates.matching import _registry_pollen_match_role
+from ..candidates.pollen_ownership import qualify_pollen_lake_owners
 from ..inputs import _load_sweden_svar_lakes
 from ..methodology import _build_empty_report, _build_methodology
 from ..models import _SVAR_AGGREGATE_RADIUS_WEIGHTS, LakeEvidenceRichnessReport
@@ -123,6 +124,10 @@ def _build_svar_lake_report(
         report.methodology["source_owner_review"] = owner_review
         report.methodology["source_registry_sha256"] = source_digest
         return report
+    pollen_lake_owners, ownership_counts = qualify_pollen_lake_owners(
+        svar_lakes, admitted_pollen
+    )
+    owner_review["pollen_lake_ownership"] = ownership_counts
     rows = _build_candidate_score_rows(
         candidates=candidates,
         radii_km=radii_km,
@@ -134,6 +139,7 @@ def _build_svar_lake_report(
         aggregate_radius_weights=_SVAR_AGGREGATE_RADIUS_WEIGHTS,
         total_score_policy=_svar_total_score,
         pollen_points=admitted_pollen,
+        pollen_lake_owners=pollen_lake_owners,
     )
     assessments = _rank_candidate_score_rows(
         rows,
