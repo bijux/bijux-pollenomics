@@ -1,0 +1,9 @@
+analysis_accession
+analysis_type
+experiment_accession
+sample_accession
+scientific_name
+study_accession
+submitted_format
+submitted_ftp
+tax_id

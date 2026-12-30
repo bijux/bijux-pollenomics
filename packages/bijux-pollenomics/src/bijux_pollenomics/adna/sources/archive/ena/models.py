@@ -94,9 +94,16 @@ class AdnaEnaRecord:
     submitted_ftp: tuple[str, ...]
     sra_ftp: tuple[str, ...]
     bam_ftp: tuple[str, ...]
+    submitted_format: tuple[str, ...] = ()
+    sample_accessions: tuple[str, ...] = ()
 
-    def as_dict(self) -> dict[str, object]:
-        return {
+    def as_dict(self, *, include_source_metadata: bool = False) -> dict[str, object]:
+        """Serialize legacy fields, with optional source sample and format declarations."""
+        if len(self.sample_accessions) > 1 and not include_source_metadata:
+            raise ValueError(
+                "Multi-sample analysis requires source metadata serialization"
+            )
+        result: dict[str, object] = {
             "study_accession": self.study_accession,
             "sample_accession": self.sample_accession,
             "experiment_accession": self.experiment_accession,
@@ -117,6 +124,10 @@ class AdnaEnaRecord:
             "sra_ftp": list(self.sra_ftp),
             "bam_ftp": list(self.bam_ftp),
         }
+        if include_source_metadata:
+            result["submitted_format"] = list(self.submitted_format)
+            result["sample_accessions"] = list(self.sample_accessions)
+        return result
 
 
 def _normalize_values(values: tuple[str, ...]) -> tuple[str, ...]:

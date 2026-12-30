@@ -1,0 +1,2 @@
+analysis_accession	study_accession	sample_accession	experiment_accession	analysis_type	submitted_format	submitted_ftp
+ERZ10003167	PRJEB37886	SAMEA14377912		SEQUENCE_ASSEMBLY	FASTA;CHROMOSOME_LIST	ftp.sra.ebi.ac.uk/vol1/analysis/ERZ100/ERZ10003167/file.fasta.gz;ftp.sra.ebi.ac.uk/vol1/analysis/ERZ100/ERZ10003167/file.list.gz
