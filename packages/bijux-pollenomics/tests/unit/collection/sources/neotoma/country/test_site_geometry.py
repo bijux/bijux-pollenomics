@@ -148,6 +148,7 @@ def test_non_polygon_geometry_keeps_existing_zero_exponent_support(
         '{"type":"MultiPolygon","coordinates":[[[[0,0,1],[2,0,1],[2,2,1],[0,0,2]]]]}',
         '{"type":"LineString","coordinates":[[1,1],[2,"bad"]]}',
         '{"type":"Unknown","coordinates":[[1,1],[2,"bad"]]}',
+        '{"type":"Unknown","coordinates":[[[0,0],[2,2]]]}',
         '{"type":"MultiPoint","coordinates":[[1,1],[]]}',
         '{"type":"LineString","coordinates":[[1,1],[2,2,true]]}',
         '{"type":"Polygon","coordinates":[[[1,1],[2,1],[2,"bad"],[1,1]]]}',
@@ -186,7 +187,7 @@ def test_malformed_geometries_do_not_supply_source_points(
     assert source["geography"] == geography
 
 
-def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
+def test_supported_geometries_remain_available() -> None:
     for geography, expected in [
         ('{"type":"Point","coordinates":[1,2]}', (1.0, 2.0, "Point")),
         ('{"type":"Point","coordinates":[1,2,3]}', (1.0, 2.0, "Point")),
@@ -207,7 +208,6 @@ def test_supported_geometries_and_unknown_fallback_remain_available() -> None:
             (1.0, 1.0, "MultiPolygon"),
         ),
         ('{"type":"LineString","coordinates":[[0,0],[2,2]]}', (1.0, 1.0, "LineString")),
-        ('{"type":"Unknown","coordinates":[[[0,0],[2,2]]]}', (1.0, 1.0, "Unknown")),
         (
             '{"type":"LineString","coordinates":[[0,0,5],[2,2,6]]}',
             (1.0, 1.0, "LineString"),
