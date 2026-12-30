@@ -51,6 +51,10 @@ def test_visibility_is_owned_by_species_and_locality(
                     {
                         "identity": {"stable_token": "same"},
                         "species_latin_name": item.latin_name,
+                        "sample_ids": ["sample-a"],
+                        "sample_count": 1,
+                        "coordinates": {"latitude": 62.0, "longitude": 15.0},
+                        "nordic_inclusion": True,
                     }
                 ]
             }
@@ -62,6 +66,11 @@ def test_visibility_is_owned_by_species_and_locality(
             species_latin_name="Canis lupus",
             site_record_id="same",
             sample_chronologies=(),
+            sample_ids=("sample-a",),
+            sample_count=1,
+            latitude=62.0,
+            longitude=15.0,
+            nordic_inclusion=True,
         )
     ]
     monkeypatch.setattr(
@@ -76,6 +85,13 @@ def test_visibility_is_owned_by_species_and_locality(
     assert [(row.species_latin_name, row.identity.stable_token) for row in rows] == [
         ("Canis lupus", "same")
     ]
+    visible[0].sample_ids = ("different-sample",)
+    with pytest.raises(ValueError, match="evidence conflicts with visible owner"):
+        localities.load_tracked_animal_mappable_localities(Path("/source"))
+    visible[0].sample_ids = ("sample-a",)
+    visible[0].latitude = 56.0
+    with pytest.raises(ValueError, match="evidence conflicts with visible owner"):
+        localities.load_tracked_animal_mappable_localities(Path("/source"))
 
 
 def test_duplicate_visible_owner_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -108,6 +124,10 @@ def test_duplicate_or_conflicting_source_owner_is_refused(
     visible = SimpleNamespace(
         species_latin_name="Canis lupus", site_record_id="same", sample_chronologies=()
     )
+    visible.sample_ids = ()
+    visible.sample_count = 0
+    visible.nordic_inclusion = False
+    visible.latitude = visible.longitude = None
     row = {"identity": {"stable_token": "same"}, "species_latin_name": "Canis lupus"}
     rows = (
         [row, row]

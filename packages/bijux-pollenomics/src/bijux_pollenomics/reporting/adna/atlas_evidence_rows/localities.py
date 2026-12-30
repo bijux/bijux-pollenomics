@@ -72,7 +72,18 @@ def load_tracked_animal_mappable_localities(
                         support.as_dict() for support in admitted.sample_chronologies
                     ]
                 }
-            localities.append(_parse_locality_summary(row))
+            locality = _parse_locality_summary(row)
+            if (
+                set(locality.sample_ids) != set(admitted.sample_ids)
+                or locality.sample_count != admitted.sample_count
+                or locality.nordic_inclusion is not admitted.nordic_inclusion
+                or (locality.coordinates.latitude, locality.coordinates.longitude)
+                != (admitted.latitude, admitted.longitude)
+            ):
+                raise ValueError(
+                    f"Atlas locality evidence conflicts with visible owner: {key!r}"
+                )
+            localities.append(locality)
     missing = set(visible_sites).difference(seen)
     if missing:
         raise ValueError(
