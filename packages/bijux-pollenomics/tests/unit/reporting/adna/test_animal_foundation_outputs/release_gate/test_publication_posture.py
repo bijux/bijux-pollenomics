@@ -224,3 +224,54 @@ class AnimalPublicationPostureTests(AnimalFoundationOutputsTestCase):
 
         self.assertFalse(gate_payload["overall_ok"])
         self.assertTrue(any(not row["passed"] for row in gate_payload["checks"]))
+
+
+@pytest.mark.parametrize("invalid", [True, False, float("nan"), float("inf"), "100"])
+def test_admitted_precision_does_not_validate_malformed_age(invalid: object) -> None:
+    assert _unsupported_numeric_chronology_exposed(
+        {"precision_posture": "sample_precise_point", "time_mean_bp": invalid}
+    )
+
+
+@pytest.mark.parametrize("invalid", [True, float("inf"), "57"])
+def test_release_refuses_malformed_published_coordinate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: object
+) -> None:
+    from bijux_pollenomics.reporting.adna.foundation_outputs import release
+
+    for name in (
+        "build_tracked_animal_atlas_evidence_rows",
+        "build_unresolved_site_ledger",
+        "build_overbroad_site_ledger",
+        "build_project_locality_count_drift",
+        "build_project_locality_substitution_ledger",
+    ):
+        monkeypatch.setattr(release, name, lambda _root: [])
+    point = {
+        "feature_id": "controlled-point",
+        "sample_rows": [{"coordinates": {"latitude": invalid, "longitude": 14}}],
+        "site_evidence": {"owner": "source"},
+        "coordinate_provenance": {"owner": "source"},
+        "paper_url": "https://example.test/citation",
+    }
+
+    def result():
+        return build_animal_publication_release_gate(
+            data_root=tmp_path,
+            report_root=tmp_path,
+            docs_root=tmp_path,
+            point_payload={"rows": [point]},
+            review_payload={"reference_grade_claim_allowed": True},
+            sample_database_review_payload={
+                "sample_database_claim_supported": True,
+                "nordic_view_supported_now": True,
+            },
+            intake_recovery_payload={"release_guard": {"passing": True}},
+            temporal_comparison_payload={},
+        )
+
+    rejected = result()
+    assert not rejected["overall_ok"]
+    assert "controlled-point" in str(rejected["checks"])
+    point["sample_rows"][0]["coordinates"]["latitude"] = 0
+    assert result()["overall_ok"]
