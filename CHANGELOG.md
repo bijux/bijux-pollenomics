@@ -2,6 +2,15 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2494](https://github.com/bijux/bijux-pollenomics/pull/2494) — Reconcile source reviews and atlas evidence
+
+- [#1558](https://github.com/bijux/bijux-pollenomics/issues/1558) Reject bare holdout identifiers and record the conditional arithmetic coverage lattice, model and baseline exclusions and group weights before outcome access. Distributional attainability remains unassessed.
+- [#1565](https://github.com/bijux/bijux-pollenomics/issues/1565) Require exact ecological selector membership and publish union counts checked against native features, country membership and time density.
+- [#1569](https://github.com/bijux/bijux-pollenomics/issues/1569) Prepare spatial indexes within the finalized RAÄ read owner and keep attachment, extension, writes and source custody guarded.
+- [#1570](https://github.com/bijux/bijux-pollenomics/issues/1570) Bind SEAD review rows and gap counts to geographically projected sites and identify the exclusions retained in the capture.
+- [#1571](https://github.com/bijux/bijux-pollenomics/issues/1571) Preserve rendered uncertainty notes, normalize DOI links and count all declared chronology families. A producer-bound Lean certificate remains open.
+- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Refuse conflicting source record IDs for the same event in relation country summaries, including when endpoint details are unavailable.
+
 ### [#2493](https://github.com/bijux/bijux-pollenomics/pull/2493) — Reconcile source claims and trial outcomes
 
 - [#1548](https://github.com/bijux/bijux-pollenomics/issues/1548) Reconcile repeated AADR master and locality claims. Preserve a supplied locality and its identity when another row omits the name, and refuse conflicting claims.
