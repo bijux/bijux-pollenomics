@@ -37,6 +37,8 @@ class Loess1D:
         domain = (float(self.domain[0]), float(self.domain[1]))
         if not np.isfinite(domain).all() or domain[0] >= domain[1]:
             raise ValidationError("Invalid LOESS domain")
+        if not self.vertices[0] <= domain[0] < domain[1] <= self.vertices[-1]:
+            raise ValidationError("LOESS domain extends beyond interpolation vertices")
         object.__setattr__(self, "domain", domain)
         object.__setattr__(
             self,
