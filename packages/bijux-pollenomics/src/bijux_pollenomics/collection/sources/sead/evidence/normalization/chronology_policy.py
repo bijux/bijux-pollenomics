@@ -15,6 +15,7 @@ from ...catalog.site_inventory.temporal import (
     sead_dating_uncertainty_reason,
     sead_dendro_is_open_ended,
     sead_dendro_uncertainty_reference_reason,
+    sead_dendro_unknown_single_bound,
     sead_invalid_historical_year,
     sead_rounding_hides_negative_bp,
 )
@@ -139,6 +140,20 @@ def sead_claim_age_policy(
             transformation_id=transformation_id,
         )
 
+    if (
+        kind == "dendrochronology"
+        and not legacy_dendro_qualifiers
+        and sead_dendro_unknown_single_bound(source_row)
+    ):
+        return non_comparable_age_policy(
+            source_age_type=source_age_type,
+            source_age_unit=source_age_unit,
+            calibration_status=calibration_status,
+            comparability_status="unresolved",
+            reason_code="unrecognized_dendro_single_bound_qualifier",
+            transformation_id=transformation_id,
+        )
+
     dendro_open = (
         clean_optional_text(source_row.get("uncertainty_label")).casefold() == "from"
         if legacy_dendro_qualifiers
@@ -154,6 +169,9 @@ def sead_claim_age_policy(
                 "open_ended_dendro_to_uncertainty"
                 if clean_optional_text(source_row.get("uncertainty_label")).casefold()
                 == "to"
+                else "open_ended_dendro_greater_than_uncertainty"
+                if clean_optional_text(source_row.get("uncertainty_label")).casefold()
+                == ">"
                 else "open_ended_dendro_from_uncertainty"
             ),
             transformation_id=transformation_id,

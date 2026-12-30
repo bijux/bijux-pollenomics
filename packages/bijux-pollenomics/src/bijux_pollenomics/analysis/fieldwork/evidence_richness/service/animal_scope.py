@@ -268,6 +268,7 @@ def score_animal_scope_sensitivity(
     raa_cells: Sequence[_DensityCell],
     raa_density_admitted: bool,
     pollen_points: Sequence[ContextPointRecord],
+    pollen_lake_owners: Sequence[tuple[str, ContextPointRecord]] | None = None,
 ) -> dict[str, object]:
     """Compare existing SVAR scores, returning aggregates without source details.
 
@@ -314,12 +315,14 @@ def score_animal_scope_sensitivity(
             aggregate_radius_weights=_SVAR_AGGREGATE_RADIUS_WEIGHTS,
             total_score_policy=_svar_total_score,
             pollen_points=pollen_points,
+            pollen_lake_owners=pollen_lake_owners,
         )
         ranked = _rank_candidate_score_rows(
             rows,
             radii_km=radii_km,
             band_tiebreaker=_svar_band_tiebreaker,
             aggregate_tiebreaker=_svar_aggregate_tiebreaker,
+            priority_before_score=True,
         )
         return [
             {

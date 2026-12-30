@@ -52,7 +52,14 @@ def _build_candidate_score_rows(
     aggregate_radius_weights: dict[int, float],
     total_score_policy: _TotalScorePolicy,
     pollen_points: Sequence[ContextPointRecord] | None = None,
+    pollen_lake_owners: Sequence[tuple[str, ContextPointRecord]] | None = None,
 ) -> list[_CandidateScoreRow]:
+    if candidates and not any(
+        aggregate_radius_weights.get(radius, 0.0) > 0 for radius in radii_km
+    ):
+        raise ValueError(
+            "At least one selected radius must have positive aggregate weight"
+        )
     tokens = [candidate.lake_token for candidate in candidates]
     if len(tokens) != len(set(tokens)):
         raise ValueError("Lake candidate owner tokens are duplicated")
@@ -67,6 +74,7 @@ def _build_candidate_score_rows(
                 raa_cells,
                 radius_km=radius,
                 pollen_points=pollen_points,
+                pollen_lake_owners=pollen_lake_owners,
             )
             for radius in radii_km
         }
@@ -107,21 +115,24 @@ def _rank_candidate_score_rows(
     radii_km: tuple[int, ...],
     band_tiebreaker: _BandTiebreaker,
     aggregate_tiebreaker: _AggregateTiebreaker,
+    priority_before_score: bool = False,
 ) -> tuple[LakeEvidenceRichnessAssessment, ...]:
+    def ordering(score: float, priority: tuple[object, ...]) -> tuple[object, ...]:
+        if priority_before_score:
+            # The final priority field is the deterministic lake label.
+            return (*priority[:-1], -score, priority[-1])
+        return (-score, *priority)
+
     for radius in radii_km:
-        ordered = sorted(
-            rows,
-            key=lambda row: (
-                -_band_score_for_radius(
-                    row["band_scores"], radius_km=radius
-                ).total_score,
-                *band_tiebreaker(
-                    row["candidate"],
-                    _band_score_for_radius(row["band_scores"], radius_km=radius),
-                    row["aggregate_score"],
-                ),
-            ),
-        )
+
+        def band_order(
+            row: _CandidateScoreRow, selected_radius: int = radius
+        ) -> tuple[object, ...]:
+            band = _band_score_for_radius(row["band_scores"], radius_km=selected_radius)
+            priority = band_tiebreaker(row["candidate"], band, row["aggregate_score"])
+            return ordering(band.total_score, priority)
+
+        ordered = sorted(rows, key=band_order)
         for rank, row in enumerate(ordered, start=1):
             row["band_scores"] = tuple(
                 replace(score, band_rank=rank) if score.radius_km == radius else score
@@ -129,9 +140,9 @@ def _rank_candidate_score_rows(
             )
     ordered_rows = sorted(
         rows,
-        key=lambda row: (
-            -row["aggregate_score"],
-            *aggregate_tiebreaker(row["candidate"], row["band_scores"]),
+        key=lambda row: ordering(
+            row["aggregate_score"],
+            aggregate_tiebreaker(row["candidate"], row["band_scores"]),
         ),
     )
     return tuple(
