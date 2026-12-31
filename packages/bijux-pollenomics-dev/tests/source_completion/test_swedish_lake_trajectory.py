@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from bijux_pollenomics_dev.source_completion import swedish_lake_trajectory
 from bijux_pollenomics_dev.source_completion.swedish_lake_trajectory import (
     LINEAGE,
     PREPARED,
@@ -362,3 +364,80 @@ def test_source_changed_during_comparison_is_not_published(
         publish(tmp_path, tmp_path / "output")
     assert calls == 2
     assert not (tmp_path / "output").exists()
+
+
+def test_missing_context_refuses_the_combined_report(tmp_path: Path) -> None:
+    for source in (
+        LINEAGE,
+        PREPARED / "dataset-53995.json",
+        PREPARED / "dataset-54001.json",
+    ):
+        destination = tmp_path / source
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(REPOSITORY / source)
+    context = tmp_path / SEAD
+    context.parent.mkdir(parents=True)
+    context.write_text('{"type":"FeatureCollection","features":[]}')
+    with pytest.raises(ValueError, match="context edition differs"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
+def test_admitted_context_preserves_two_records_owned_by_one_site(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for source in (
+        LINEAGE,
+        PREPARED / "dataset-53995.json",
+        PREPARED / "dataset-54001.json",
+    ):
+        destination = tmp_path / source
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(REPOSITORY / source)
+    context = tmp_path / SEAD
+    context.parent.mkdir(parents=True)
+    owner = json.loads((REPOSITORY / PREPARED / "dataset-53995.json").read_bytes())
+    features = [
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [owner["longitude"], owner["latitude"]],
+            },
+            "properties": {
+                "record_id": identity,
+                "site_uuid": "shared-site",
+                "time_start_bp": 50,
+                "time_end_bp": 100,
+            },
+        }
+        for identity in ("first", "second")
+    ]
+    for duplicate in (False, True):
+        payload = json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": features + ([features[0]] if duplicate else []),
+            }
+        ).encode()
+        context.write_bytes(payload)
+        monkeypatch.setattr(
+            swedish_lake_trajectory, "SEAD_SHA256", hashlib.sha256(payload).hexdigest()
+        )
+        if duplicate:
+            with pytest.raises(ValueError, match="repeats feature identity"):
+                publish(tmp_path, tmp_path / "duplicate")
+            assert not (tmp_path / "duplicate").exists()
+        else:
+            report = publish(tmp_path, tmp_path / "valid")
+            assert report["transition_count"] == 48
+            first, second = report["windows"][:2]
+            for window, expected in ((first, (0, 0)), (second, (2, 1))):
+                bus = window["observations"]["BUS"]["sead_chronology_context"]
+                assert bus["10km_neotoma_point"] == dict(
+                    zip(
+                        ("dated_feature_count", "distinct_site_count"),
+                        expected,
+                        strict=True,
+                    )
+                )
