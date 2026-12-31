@@ -2,6 +2,14 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2531](https://github.com/bijux/bijux-pollenomics/pull/2531) — Qualify Nordic source inputs and covariance resolution
+
+- [#2517](https://github.com/bijux/bijux-pollenomics/issues/2517) Apply exact axis limits to LandClim decimal and DMS coordinates before binary64 conversion. Preserve the source's signed-hemisphere and carry conventions.
+- [#2518](https://github.com/bijux/bijux-pollenomics/issues/2518) Require closed, valid donor footprints in a non-wrapping longitude chart before calculating representative coordinates.
+- [#2519](https://github.com/bijux/bijux-pollenomics/issues/2519) Assign half-open Nordic age windows from source numerals and verify typed source chronology assertions and the Swedish sole-age join.
+- [#2520](https://github.com/bijux/bijux-pollenomics/issues/2520) Reconcile EMPD2 and NFI identities, spatial coverage, ties and workbook indexes. The restricted source replay remains outstanding.
+- [#2521](https://github.com/bijux/bijux-pollenomics/issues/2521) Validate native count integrality at three covariance entry points and refuse uncertainty when nonzero marginal variance falls below binary64 resolution.
+
 ### [#2530](https://github.com/bijux/bijux-pollenomics/pull/2530) — Reject ambiguous Swedish site identity inputs
 
 - [#2514](https://github.com/bijux/bijux-pollenomics/issues/2514) Refuse duplicate object members in the captured Neotoma site and projection inputs before joining source identities.
