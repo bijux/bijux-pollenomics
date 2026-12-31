@@ -15,6 +15,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
     closure_matrix,
+    narrow_panel_counts,
     propagate_block,
     sum_blocks,
     validate_block,
@@ -196,28 +197,18 @@ def joint_fixed_site_covariance(
         mask = np.asarray(item.taxon_measured)
         size = len(item.parameter_ids)
         if (
-            raw_n.dtype.kind not in "iuf"
-            or raw_k.dtype.kind not in "iuf"
+            raw_k.dtype.kind not in "iuf"
             or raw_n.shape != (size,)
             or raw_k.shape != (size,)
             or mask.dtype != bool
             or mask.shape != (size,)
             or not mask.all()
-            or (raw_n.dtype.kind in "iu" and any(abs(int(v)) >= 2**53 for v in raw_n))
         ):
             raise ValidationError("Joint count/deposition/measured axes differ")
-        n = np.asarray(raw_n, dtype=float)
+        n = narrow_panel_counts(raw_n, "Joint fixed-site")
         k = np.asarray(raw_k, dtype=float)
         N = float(n.sum())
-        if (
-            not np.isfinite(n).all()
-            or np.any(n < 0)
-            or np.any(n >= 2**53)
-            or np.any(n != np.floor(n))
-            or not 0 < N < 2**53
-            or not np.isfinite(k).all()
-            or np.any(k <= 0)
-        ):
+        if not 0 < N < 2**53 or not np.isfinite(k).all() or np.any(k <= 0):
             raise ValidationError("Joint count/deposition values are invalid")
         columns = [index[key] for key in item.parameter_ids]
         with np.errstate(
@@ -318,7 +309,7 @@ def joint_fixed_site_covariance(
         for i in members:
             embedding[slices[i]] = prepared[i][1]
         covariance = prepared[members[0]][4]
-        block = propagate_block(embedding, covariance)
+        block = propagate_block(embedding, covariance, require_resolved_variance=True)
         counting_block = (
             sum_blocks((block,))
             if counting_block is None
@@ -328,7 +319,7 @@ def joint_fixed_site_covariance(
         count_column += size
     if counting_block is None:
         raise ValidationError("Joint count covariance is unavailable")
-    ppe_block = propagate_block(Hglobal, cp)
+    ppe_block = propagate_block(Hglobal, cp, require_resolved_variance=True)
     combined_block = sum_blocks((counting_block, ppe_block))
     for block in (counting_block, ppe_block, combined_block):
         validate_block(block)

@@ -14,6 +14,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
     closure_matrix,
+    narrow_panel_counts,
     propagate_block,
     sum_blocks,
     validate_block,
@@ -82,15 +83,10 @@ def fixed_site_cover_covariance(
     ):
         _reject_masked_values(value, name)
     raw_counts = np.asarray(counts)
-    if raw_counts.dtype.kind not in "iuf" or (
-        raw_counts.dtype.kind in "iu"
-        and np.any(np.abs(raw_counts.astype(object)) > 2**53 - 1)
-    ):
-        raise ValidationError("Fixed-site counts must be numeric, not coerced")
     for value in (deposition, ppe, ppe_covariance):
         if np.asarray(value).dtype.kind not in "iuf":
             raise ValidationError("Fixed-site parameters must be numeric, not coerced")
-    n = np.asarray(raw_counts, dtype=float)
+    n = narrow_panel_counts(raw_counts, "Fixed-site")
     measured = np.asarray(taxon_measured)
     if measured.dtype != bool or measured.shape != n.shape:
         raise ValidationError(
@@ -114,11 +110,7 @@ def fixed_site_cover_covariance(
     ):
         raise ValidationError("Fixed-site REVEALS input axes are inconsistent")
     if (
-        not np.isfinite(n).all()
-        or np.any(n < 0)
-        or np.any(n > 2**53 - 1)
-        or np.any(n != np.floor(n))
-        or np.any(n.sum(axis=1) >= 2**53)
+        np.any(n.sum(axis=1) >= 2**53)
         or np.any(n.sum(axis=1) <= 0)
         or not np.isfinite(k).all()
         or np.any(k <= 0)
@@ -168,7 +160,9 @@ def fixed_site_cover_covariance(
                 jacobian[vanished] = retried[vanished]
             if not np.isfinite(jacobian).all():
                 raise ValidationError("Fixed-site count derivatives are not finite")
-            block = propagate_block(jacobian, count_covariance)
+            block = propagate_block(
+                jacobian, count_covariance, require_resolved_variance=True
+            )
             counting_block = (
                 sum_blocks((block,))
                 if counting_block is None
@@ -177,7 +171,7 @@ def fixed_site_cover_covariance(
     if counting_block is None:
         raise ValidationError("Fixed-site count covariance is unavailable")
     ppe_jacobian = checked_ppe_jacobian(closure_jacobian, cover, p)
-    ppe_block = propagate_block(ppe_jacobian, cp)
+    ppe_block = propagate_block(ppe_jacobian, cp, require_resolved_variance=True)
     combined_block = sum_blocks((counting_block, ppe_block))
     for block in (counting_block, ppe_block, combined_block):
         validate_block(block)

@@ -11,6 +11,7 @@ from bijux_pollenomics_lra.models.errors import ValidationError
 from bijux_pollenomics_lra.models.validation import _reject_masked_values
 from bijux_pollenomics_lra.reconstruction.covariance_precision import (
     closure_matrix,
+    narrow_panel_counts,
     propagate_block,
     sum_blocks,
     validate_block,
@@ -160,23 +161,15 @@ def joint_aliquot_covariance(
         raw = np.asarray(row.counts)
         measured = np.asarray(row.taxon_measured)
         if (
-            raw.dtype.kind not in "iuf"
-            or raw.shape != (size,)
+            raw.shape != (size,)
             or measured.dtype != bool
             or measured.shape != (size,)
             or not measured.all()
-            or (raw.dtype.kind in "iu" and any(abs(int(x)) >= 2**53 for x in raw))
         ):
             raise ValidationError("Joint aliquot count/measured axis differs")
-        n = np.asarray(raw, dtype=float)
+        n = narrow_panel_counts(raw, "Joint aliquot")
         total = float(n.sum())
-        if (
-            not np.isfinite(n).all()
-            or np.any(n < 0)
-            or np.any(n >= 2**53)
-            or np.any(n != np.floor(n))
-            or not 0 < total < 2**53
-        ):
+        if not 0 < total < 2**53:
             raise ValidationError("Joint aliquot counts are not finite panel integers")
         observed[row.observation_id] = i
         native.add((row.dataset_id, row.native_sample_id))
@@ -269,7 +262,7 @@ def joint_aliquot_covariance(
     counting_block = None
     for i, covariance in enumerate(covariances):
         embedding = J[:, i * size : (i + 1) * size]
-        block = propagate_block(embedding, covariance)
+        block = propagate_block(embedding, covariance, require_resolved_variance=True)
         counting_block = (
             sum_blocks((block,))
             if counting_block is None
@@ -277,7 +270,7 @@ def joint_aliquot_covariance(
         )
     if counting_block is None:
         raise ValidationError("Joint aliquot count covariance is unavailable")
-    ppe_block = propagate_block(H, cp)
+    ppe_block = propagate_block(H, cp, require_resolved_variance=True)
     combined_block = sum_blocks((counting_block, ppe_block))
     for block in (counting_block, ppe_block, combined_block):
         validate_block(block)
