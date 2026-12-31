@@ -1,3 +1,3 @@
 import Pollenomics.Statistics.AcceptedEventClock
 
-#print axioms Pollenomics.AcceptedEventClock.stationary_accepted
+#print axioms Pollenomics.AcceptedEventClock.check_stationarity

@@ -4,7 +4,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
 import json
+from math import lcm
 from pathlib import Path
+import re
+import subprocess
 
 Vector = tuple[Fraction, ...]
 Matrix = tuple[Vector, ...]
@@ -110,3 +113,96 @@ def retained_clock_protocols(repository: Path) -> dict[str, str]:
         "legacy_protocol_sha256": hashlib.sha256(legacy_bytes).hexdigest(),
         "current_protocol_sha256": hashlib.sha256(current_bytes).hexdigest(),
     }
+
+
+def verify_stationary_clock(
+    result: StationaryClocks, accepted: Matrix, checker: Path
+) -> None:
+    """Check exact normalized accepted-event weights against the source matrix."""
+    if tuple(sum(row, Fraction()) for row in accepted) != result.exit_rates:
+        raise ValueError("Accepted-event rates differ from the represented matrix")
+    mass = result.fixed_proposal
+    event = result.accepted_event
+    jump = result.accepted_transition
+    mass_scale = lcm(*(value.denominator for value in mass))
+    accepted_scale = lcm(*(value.denominator for row in accepted for value in row))
+    jump_scale = lcm(*(value.denominator for row in jump for value in row))
+    event_scale = lcm(*(value.denominator for value in event))
+    request = {
+        "massScale": mass_scale,
+        "acceptedScale": accepted_scale,
+        "jumpScale": jump_scale,
+        "eventScale": event_scale,
+        "rows": [
+            {
+                "mass": int(pi * mass_scale),
+                "accepted": [int(value * accepted_scale) for value in accepted_row],
+                "jump": [int(value * jump_scale) for value in jump_row],
+                "eventMass": int(weight * event_scale),
+            }
+            for pi, accepted_row, jump_row, weight in zip(
+                mass, accepted, jump, event, strict=True
+            )
+        ],
+    }
+    try:
+        completed = subprocess.run(
+            [str(checker)],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError("Accepted-event checker could not run") from exc
+    if (completed.returncode, completed.stdout) != (0, b"accepted\n"):
+        raise ValueError("Accepted-event checker refused the represented clock")
+
+
+@dataclass(frozen=True, slots=True)
+class RetainedClockReplay:
+    """Keep the verified finite control distinct from the native clock account."""
+
+    protocols: dict[str, str]
+    control: StationaryClocks
+
+
+def replay_retained_clock(repository: Path, checker: Path) -> RetainedClockReplay:
+    """Verify the finite control printed in the retained native clock account."""
+    protocols = retained_clock_protocols(repository)
+    raw = (
+        repository / "reports/science/chronology/abborrtjarnen-bacon/README.md"
+    ).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != protocols["account_sha256"]:
+        raise ValueError("The retained clock account changed during verification")
+    control = re.search(
+        r"`pi = \(([0-9/, ]+)\)`, with a symmetric proposal to either other state\.\s+"
+        r"Metropolis acceptance probabilities are `q = \(([0-9/, ]+)\)`\.\s+"
+        r"The accepted-step invariant distribution is proportional to `pi\*q`, giving\s+"
+        r"`\(([0-9/, ]+)\)`",
+        raw.decode(),
+    )
+    if control is None:
+        raise ValueError("The retained account has no declared three-state control")
+    mass, rates, event = (
+        tuple(Fraction(value) for value in group.split(","))
+        for group in control.groups()
+    )
+    if len(mass) != 3 or any(value <= 0 for value in mass):
+        raise ValueError(
+            "The declared symmetric proposal requires three positive states"
+        )
+    accepted = tuple(
+        tuple(
+            Fraction() if i == j else min(Fraction(1), other / pi) / 2
+            for j, other in enumerate(mass)
+        )
+        for i, pi in enumerate(mass)
+    )
+    result = stationary_clocks(mass, accepted)
+    if result.exit_rates != rates or result.accepted_event != event:
+        raise ValueError(
+            "The account's probability claims differ from the finite replay"
+        )
+    verify_stationary_clock(result, accepted, checker)
+    return RetainedClockReplay(protocols, result)

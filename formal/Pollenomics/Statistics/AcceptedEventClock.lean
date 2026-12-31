@@ -1,4 +1,4 @@
-import Std
+import Lean
 
 namespace Pollenomics.AcceptedEventClock
 
@@ -37,5 +37,58 @@ theorem stationary_accepted (column : List Term) (mass rate stay scale : Nat)
     (fixed : incoming column + stay = mass * rate + stay) :
     jumpFlux column = mass * rate * scale := by
   rw [conditional_flux column scale conditional, Nat.add_right_cancel fixed]
+
+/-- One row on common integer scales for masses, accepted events and jumps. -/
+structure Row where
+  mass : Nat
+  accepted : List Nat
+  jump : List Nat
+  eventMass : Nat
+  deriving Lean.FromJson
+
+structure Request where
+  rows : List Row
+  massScale : Nat
+  acceptedScale : Nat
+  jumpScale : Nat
+  eventScale : Nat
+  deriving Lean.FromJson
+
+def column (rows : List Row) (j : Nat) : List Term :=
+  rows.map (fun row => ⟨row.mass, row.accepted.sum,
+    row.accepted[j]?.getD 0, row.jump[j]?.getD 0⟩)
+
+def eventWeight (row : Row) : Nat := row.mass * row.accepted.sum
+
+def ColumnValid (request : Request) (j : Nat) (row : Row) : Prop :=
+  incoming (column request.rows j) = eventWeight row ∧
+  (∀ term ∈ column request.rows j, term.rate * term.jump = term.entry * request.jumpScale)
+
+instance (request : Request) (j : Nat) (row : Row) : Decidable (ColumnValid request j row) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+def check (request : Request) : Bool :=
+  let total := (request.rows.map eventWeight).sum
+  decide (0 < total ∧ 0 < request.jumpScale ∧ 0 < request.eventScale ∧
+    (request.rows.map (·.mass)).sum = request.massScale ∧
+    (request.rows.map (·.eventMass)).sum = request.eventScale ∧
+    (∀ row ∈ request.rows,
+      row.accepted.length = request.rows.length ∧
+      row.jump.length = request.rows.length ∧
+      row.accepted.sum ≤ request.acceptedScale ∧
+      row.jump.sum = request.jumpScale ∧
+      row.eventMass * total = eventWeight row * request.eventScale) ∧
+    ∀ pair ∈ request.rows.zipIdx, ColumnValid request pair.2 pair.1)
+
+/-- A checked matrix satisfies the accepted-event stationarity identity at
+ each destination on its declared integer scales. -/
+theorem check_stationarity (request : Request) (accepted : check request = true) :
+    ∀ pair ∈ request.rows.zipIdx,
+      jumpFlux (column request.rows pair.2) = eventWeight pair.1 * request.jumpScale := by
+  have valid := of_decide_eq_true accepted
+  intro pair member
+  have columnValid := valid.2.2.2.2.2.2 pair member
+  exact stationary_accepted (column request.rows pair.2) _ _ 0 _ columnValid.2
+    (congrArg (· + 0) columnValid.1)
 
 end Pollenomics.AcceptedEventClock

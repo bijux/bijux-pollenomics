@@ -1917,7 +1917,7 @@ AUDITS = (
     ),
     Audit(
         "Tests/Statistics/AcceptedEventClockAudit.lean",
-        "Pollenomics.AcceptedEventClock.stationary_accepted",
+        "Pollenomics.AcceptedEventClock.check_stationarity",
         "accepted-event-clock-axioms.txt",
     ),
     Audit(
@@ -4216,6 +4216,17 @@ CHECKERS = (
             (
                 "packages.bijux-pollenomics-lra.tests.regression.workflows.test_checked_love_equation",
                 "test_signed_panel_closure_on_actual_love_consumer",
+            ),
+        ),
+    ),
+    Checker(
+        "accepted-event-clock-checker",
+        "Pollenomics.Commands.Statistics.AcceptedEventClock",
+        "BIJUX_LRA_BACON_EVENT_CLOCK_CHECKER",
+        (
+            (
+                "packages.bijux-pollenomics-dev.tests.source_completion.pollen_age_support.abborrtjarnen_bacon.test_sampling_clock",
+                "test_compiled_clock_on_retained_bacon_account",
             ),
         ),
     ),
