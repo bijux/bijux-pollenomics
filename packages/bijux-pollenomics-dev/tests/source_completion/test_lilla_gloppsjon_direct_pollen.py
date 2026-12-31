@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import IO
+from typing import IO, Any
 
 import pytest
 
@@ -357,3 +357,32 @@ def test_scoring_replays_governed_source_bound_result(tmp_path: Path) -> None:
     assert report["mass"]["all_source_native_nisp"] == (
         report["mass"]["selected_native_nisp"] + report["mass"]["refused_native_nisp"]
     )
+
+
+@pytest.mark.parametrize(
+    "corruption", ["string-false", "integer-true", "absent", "native-false"]
+)
+def test_selected_chronology_rejects_coercion_and_native_disagreement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, corruption: str
+) -> None:
+    monkeypatch.setattr(study, "_verify_publication", lambda *_: None)
+
+    def altered(repository: Path, name: str) -> list[dict[str, Any]]:
+        rows = _surface(repository, name)
+        if name != "chronologies":
+            return rows
+        row = next(item for item in rows if item["chronology_id"] == study.CHRONOLOGY)
+        if corruption == "string-false":
+            row["source_is_default_assertion"] = "false"
+        elif corruption == "integer-true":
+            row["source_is_default_assertion"] = 1
+        elif corruption == "absent":
+            del row["selected_by_collection_unit_reference"]
+        else:
+            row["source_payload"]["chronology"]["isdefault"] = False
+        return rows
+
+    monkeypatch.setattr(study, "_surface", altered)
+    with pytest.raises(ValueError, match="chronology selection changed"):
+        study.prepare(REPOSITORY, tmp_path / "prepared")
+    assert not (tmp_path / "prepared").exists()

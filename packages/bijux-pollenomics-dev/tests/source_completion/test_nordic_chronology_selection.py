@@ -25,6 +25,7 @@ def source_frame(root: Path, case: str, monkeypatch: pytest.MonkeyPatch) -> Path
         "comparability_status": "comparable",
         "source_age_type": "Calendar years BP",
         "source_age_value": 200,
+        "source_payload": {"age": 200, "agetype": "Calendar years BP"},
         "younger_bp": 200,
         "older_bp": 200,
     }

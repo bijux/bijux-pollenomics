@@ -6,10 +6,12 @@ import argparse
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 import csv
+from decimal import Decimal
 import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 from typing import Any
 
 from shapely.geometry import MultiPolygon, Polygon  # type: ignore[import-untyped]
@@ -26,7 +28,6 @@ from bijux_pollenomics.analysis.lra_validation.spatial import (
 )
 from bijux_pollenomics.collection.sources.neotoma import (
     is_native_pollen,
-    require_neotoma_point_age,
     validate_neotoma_selected_download,
 )
 from bijux_pollenomics.collection.sources.neotoma.chronology.default_assertions import (
@@ -61,6 +62,7 @@ from .nordic.prediction_scope import (
 )
 from .nordic.represented_mixture import require_closed_vector
 from .swedish_direct_pollen import DATASETS as SWEDISH_SOURCE_DATASETS
+from .swedish_source_use.neotoma_json import decode_neotoma_source
 
 _coordinate = coordinate
 
@@ -68,6 +70,7 @@ SWEDISH_DATASETS = {
     dataset_id: dict(spec) for dataset_id, spec in SWEDISH_SOURCE_DATASETS.items()
 }
 AGE_WIDTH = 500
+_MAX_DISPLAY_AGE = Decimal.from_float(sys.float_info.max)
 RELATIONAL_BUILD = (
     "sha256:92dd52619837f3641d004a1a5dbe38f9ab6023a79f61989314bb90e612eb58e1"
 )
@@ -99,9 +102,10 @@ def _read_source_bytes(path: Path, expected_sha256: str | None = None) -> bytes:
 
 
 def _read_rows(
-    path: Path, *, expected_sha256: str | None = None
+    path: Path, *, expected_sha256: str | None = None, exact_decimals: bool = False
 ) -> list[dict[str, Any]]:
-    payload = json.loads(_read_source_bytes(path, expected_sha256).decode("utf-8"))
+    content = _read_source_bytes(path, expected_sha256)
+    payload = decode_neotoma_source(content) if exact_decimals else json.loads(content)
     if not isinstance(payload, dict):
         raise ValueError(f"invalid Neotoma source table: {path}")
     if payload.get("source_snapshot_id") != SOURCE_SNAPSHOT:
@@ -416,6 +420,55 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
     return SiteCoordinate(latitude=latitude, longitude=longitude)
 
 
+def _point_age(value: object, label: str) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise ValueError(f"invalid_{label}")
+    point = Decimal(value)
+    if not point.is_finite() or point.copy_abs() > _MAX_DISPLAY_AGE:
+        raise ValueError(f"invalid_{label}")
+    return point
+
+
+def _age_bin(
+    value: object,
+    younger: object,
+    older: object,
+    *,
+    allow_negative_bp: bool = False,
+) -> tuple[float, str]:
+    point = _point_age(value, "point_age")
+    if (younger is None) != (older is None):
+        raise ValueError("partial_interval")
+    if younger is not None:
+        lower = _point_age(younger, "interval_bound")
+        upper = _point_age(older, "interval_bound")
+        if lower > upper:
+            raise ValueError("reversed_interval")
+        if not lower <= point <= upper:
+            raise ValueError("point_outside_interval")
+        if not allow_negative_bp and lower < 0:
+            raise ValueError("negative_bp")
+    elif not allow_negative_bp:
+        raise ValueError("missing_comparable_interval")
+    if not allow_negative_bp and point < 0:
+        raise ValueError("negative_bp")
+    bin_id = str(math.floor(point) // AGE_WIDTH)
+    return float(point), bin_id
+
+
+def _claim_age_bin(claim: dict[str, Any]) -> tuple[float, str]:
+    payload = claim.get("source_payload")
+    if (
+        not isinstance(payload, dict)
+        or payload.get("agetype") != claim["source_age_type"]
+    ):
+        raise ValueError("source_age_payload_mismatch")
+    point = _point_age(payload.get("age"), "point_age")
+    if point != _point_age(claim.get("source_age_value"), "point_age"):
+        raise ValueError("source_age_payload_mismatch")
+    return _age_bin(point, claim.get("younger_bp"), claim.get("older_bp"))
+
+
 def _swedish_sample_age_bin(
     sample: dict[str, Any], dataset_id: str
 ) -> tuple[float, str]:
@@ -429,15 +482,12 @@ def _swedish_sample_age_bin(
         raise ValueError(
             f"Swedish sample lacks its admitted calibrated BP age: {dataset_id}"
         )
-    age = float(
-        require_neotoma_point_age(
-            ages[0]["age"],
-            younger_bp=ages[0].get("ageyounger"),
-            older_bp=ages[0].get("ageolder"),
-            allow_negative_bp=True,
-        )
+    return _age_bin(
+        ages[0]["age"],
+        ages[0].get("ageyounger"),
+        ages[0].get("ageolder"),
+        allow_negative_bp=True,
     )
-    return age, str(math.floor(age / AGE_WIDTH))
 
 
 def _swedish_training(
@@ -446,8 +496,11 @@ def _swedish_training(
     wanted = set(SWEDISH_DATASETS)
     records: dict[str, dict[str, Any]] = {}
     used_files = sorted({spec["part"] for spec in SWEDISH_DATASETS.values()})
+    source_hashes = {}
     for filename in used_files:
-        payload = json.loads((raw_root / filename).read_text(encoding="utf-8"))
+        body = (raw_root / filename).read_bytes()
+        source_hashes[filename] = hashlib.sha256(body).hexdigest()
+        payload = decode_neotoma_source(body)
         for row in payload["rows"]:
             site = row["site"]
             dataset = site.get("dataset", {})
@@ -472,7 +525,6 @@ def _swedish_training(
         )
 
     profiles: dict[str, dict[str, Any]] = {}
-    source_hashes = {filename: _sha(raw_root / filename) for filename in used_files}
     for dataset_id, spec in SWEDISH_DATASETS.items():
         record = records[dataset_id]
         site, dataset = record["site"], record["dataset"]
@@ -577,7 +629,13 @@ def _neotoma_candidates(
             if digest != part["sha256"]:
                 raise ValueError(f"Neotoma manifest digest mismatch: {part['path']}")
             file_hashes[part["path"]] = digest
-            result.extend(_read_rows(path, expected_sha256=part["sha256"]))
+            result.extend(
+                _read_rows(
+                    path,
+                    expected_sha256=part["sha256"],
+                    exact_decimals=name == "age_claims",
+                )
+            )
         if len(result) != surface["row_count"]:
             raise ValueError(f"Neotoma surface count mismatch: {name}")
         return result
@@ -638,7 +696,7 @@ def _neotoma_candidates(
 
     profiles: dict[str, dict[str, Any]] = {}
     target_metadata: dict[str, dict[str, Any]] = {}
-    age_basis_by_sample: dict[str, tuple[float, str]] = {}
+    age_basis_by_sample: dict[str, tuple[float, str, str]] = {}
     selected_age_claims_by_sample: dict[str, str] = {}
     for country in COUNTRIES:
         country_sample_ids = sorted(
@@ -674,17 +732,12 @@ def _neotoma_candidates(
             if age_type not in {"Calibrated radiocarbon years BP", "Calendar years BP"}:
                 raise ValueError(f"unsupported comparable BP basis: {age_type}")
             try:
-                value = require_neotoma_point_age(
-                    claim["source_age_value"],
-                    younger_bp=claim.get("younger_bp"),
-                    older_bp=claim.get("older_bp"),
-                    require_bounds=True,
-                )
+                value, bin_id = _claim_age_bin(claim)
             except ValueError as error:
                 raise ValueError(
                     f"candidate sample has invalid comparable age ({error}): {sample_id}"
                 ) from error
-            age_basis_by_sample[sample_id] = (float(value), age_type)
+            age_basis_by_sample[sample_id] = (value, age_type, bin_id)
             sample_row = sample_by_id[sample_id]
             dataset = dataset_by_id[sample_row["dataset_id"]]
             site = site_by_id[sample_row["site_id"]]
@@ -712,7 +765,7 @@ def _neotoma_candidates(
             site_record = site_records[sample_row["site_id"]]
             site_record["dataset_ids"].add(sample_row["dataset_id"])
             site_record["sample_ids"].append(sample_id)
-            sample_age_bp, age_basis = age_basis_by_sample[sample_id]
+            sample_age_bp, age_basis, _ = age_basis_by_sample[sample_id]
             site_record["ages"].append(sample_age_bp)
             detail = site_record["dataset_details"].setdefault(
                 sample_row["dataset_id"],
@@ -734,10 +787,8 @@ def _neotoma_candidates(
         country_bins: dict[str, set[str]] = defaultdict(set)
         for sample_id in selected_country_sample_ids:
             sample_row = sample_by_id[sample_id]
-            sample_age_bp, _ = age_basis_by_sample[sample_id]
-            country_bins[sample_row["site_id"]].add(
-                str(math.floor(sample_age_bp / AGE_WIDTH))
-            )
+            _, _, bin_id = age_basis_by_sample[sample_id]
+            country_bins[sample_row["site_id"]].add(bin_id)
         metadata_sites: list[dict[str, Any]] = []
         for site_id, site_record in sorted(site_records.items()):
             metadata_sites.append(
@@ -802,8 +853,7 @@ def _neotoma_candidates(
         if not _is_direct_pollen_count(row):
             continue
         country = candidate_sample["country_code"]
-        sample_age_bp, _ = age_basis_by_sample[sample_id]
-        bin_id = str(math.floor(sample_age_bp / AGE_WIDTH))
+        _, _, bin_id = age_basis_by_sample[sample_id]
         site_id = candidate_sample["site_id"]
         profile = profiles[f"{country}:{site_id}"]
         cell = profile["bins"].setdefault(bin_id, _empty_bin())
@@ -1033,19 +1083,27 @@ def _nordic_target_outcomes(
         ).decode("utf-8")
     )
 
-    def source_part_rows(part: dict[str, Any]) -> list[dict[str, Any]]:
+    def source_part_rows(
+        part: dict[str, Any], *, exact_decimals: bool = False
+    ) -> list[dict[str, Any]]:
         if (
             prepared_file_sha256 is not None
             and prepared_file_sha256.get(part["path"]) != part["sha256"]
         ):
             raise ValueError(f"Neotoma prepared part digest mismatch: {part['path']}")
         return _read_rows(
-            relational_root / part["path"], expected_sha256=part["sha256"]
+            relational_root / part["path"],
+            expected_sha256=part["sha256"],
+            exact_decimals=exact_decimals,
         )
 
     def source_surface_rows(name: str) -> list[dict[str, Any]]:
         spec = manifest["surfaces"][name]
-        rows = [row for part in spec["parts"] for row in source_part_rows(part)]
+        rows = [
+            row
+            for part in spec["parts"]
+            for row in source_part_rows(part, exact_decimals=name == "age_claims")
+        ]
         if len(rows) != spec["row_count"]:
             raise ValueError(f"Neotoma scoring surface row count differs: {name}")
         return rows
@@ -1063,15 +1121,8 @@ def _nordic_target_outcomes(
     }
     if set(age_by_sample) != set(selected_age_claim_ids):
         raise ValueError("selected target age-claim identities changed before scoring")
-    age_points = {
-        sample_id: float(
-            require_neotoma_point_age(
-                claim["source_age_value"],
-                younger_bp=claim.get("younger_bp"),
-                older_bp=claim.get("older_bp"),
-                require_bounds=True,
-            )
-        )
+    age_bins = {
+        sample_id: _claim_age_bin(claim)[1]
         for sample_id, claim in age_by_sample.items()
     }
     sample_by_id = {row["sample_id"]: row for row in samples}
@@ -1090,8 +1141,7 @@ def _nordic_target_outcomes(
             if not _is_direct_pollen_count(row):
                 continue
             sample = sample_by_id[sample_id]
-            age = age_points[sample_id]
-            bin_id = str(math.floor(age / AGE_WIDTH))
+            bin_id = age_bins[sample_id]
             key = f"{sample['site_id']}:{bin_id}"
             cell = by_site_bin[key]
             cell["sample_ids"].append(sample_id)

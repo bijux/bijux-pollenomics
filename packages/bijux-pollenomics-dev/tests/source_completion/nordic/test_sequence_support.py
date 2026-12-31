@@ -462,3 +462,27 @@ def test_publish_swedish_raw_uses_the_verified_snapshot(
     assert inputs_seen[str(owner.RAW / raw.name)] == expected
     with pytest.raises(ValueError, match="Swedish raw source differs"):
         owner.publish(tmp_path, tmp_path / "output")
+
+
+def test_native_age_payload_distinguishes_booleans_and_exact_decimals() -> None:
+    from bijux_pollenomics_dev.source_completion.swedish_source_use.neotoma_json import (
+        decode_neotoma_source,
+        equal_native_json,
+    )
+
+    native = decode_neotoma_source('{"age":1,"bounds":{"younger":0,"older":null}}')
+    equivalent = decode_neotoma_source(
+        '{"age":1.0,"bounds":{"younger":0.0,"older":null}}'
+    )
+    assert equal_native_json(native, equivalent)
+    assert not equal_native_json(native, {"age": True, "bounds": native["bounds"]})
+    assert not equal_native_json(
+        native, {"age": 1, "bounds": {"younger": False, "older": None}}
+    )
+    assert not equal_native_json(native, {"age": 1, "bounds": {"younger": 0}})
+    assert not equal_native_json(
+        native,
+        decode_neotoma_source(
+            '{"age":1.00000000000000001,"bounds":{"younger":0,"older":null}}'
+        ),
+    )
