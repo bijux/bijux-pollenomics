@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation, localcontext
 from typing import Any
 
 
@@ -23,7 +23,8 @@ def collection_year_relation(
         raise ValueError("A finite source age point is required") from error
     if not point.is_finite():
         raise ValueError("A finite source age point is required")
-    source_year = Decimal(1950) - point
+    with localcontext(Context(prec=28)):
+        source_year = Decimal(1950) - point
     if collection_date is None:
         relation = "collection_date_unavailable"
     elif not isinstance(collection_date, str):
@@ -36,9 +37,9 @@ def collection_year_relation(
         except ValueError:
             relation = "collection_date_invalid_or_incomplete"
         else:
-            if source_year >= parsed.year + 1:
+            if point <= 1949 - parsed.year:
                 relation = "source_point_after_collection_year"
-            elif source_year < parsed.year:
+            elif point > 1950 - parsed.year:
                 relation = "source_point_before_collection_year"
             else:
                 relation = "same_calendar_year_order_unresolved"

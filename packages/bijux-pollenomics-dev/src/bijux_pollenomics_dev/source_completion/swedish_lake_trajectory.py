@@ -7,10 +7,13 @@ import csv
 from fractions import Fraction
 import hashlib
 import json
-import math
 from pathlib import Path
 from typing import Any
 
+from bijux_pollenomics.collection.spatial.country_classification.validation import (
+    coordinate_refusal_reason,
+)
+from bijux_pollenomics.core.geospatial.distance import haversine_km
 from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
     EXPECTED_COHORT,
     NAMED_LAKE_RECORDS,
@@ -18,6 +21,7 @@ from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
 
 PREPARED = Path("docs/report/pollen-reconstruction/swedish-direct-pollen/prepared")
 SEAD = Path("data/sead/derived/sweden_archaeology_site_discovery.geojson")
+SEAD_SHA256 = "09ad82dfd7f24bdc9e4cd77239bc7e9357334526767a953c3a9cc76a29453686"
 LINEAGE = Path("docs/report/countries/sweden/pollen-model-lineage/report.json")
 LINEAGE_SHA256 = "59060984df4a798cdadeeb74ceeb8da7e807118175d547c52a4e18ee43a1edd0"
 SITES = {"BUS": 53995, "BOKE": 54001}
@@ -35,14 +39,31 @@ DENOMINATORS = {
 BUS_INVENTORY_POINT = (55.44559, 13.80172)
 
 
-def _distance_km(lat_a: float, lon_a: float, lat_b: float, lon_b: float) -> float:
-    a = (
-        math.sin(math.radians(lat_b - lat_a) / 2) ** 2
-        + math.cos(math.radians(lat_a))
-        * math.cos(math.radians(lat_b))
-        * math.sin(math.radians(lon_b - lon_a) / 2) ** 2
-    )
-    return 2 * 6371.0088 * math.asin(math.sqrt(a))
+def _sead_context_features(content: bytes) -> list[dict[str, Any]]:
+    """Bind a complete context edition and count each native feature once."""
+    if hashlib.sha256(content).hexdigest() != SEAD_SHA256:
+        raise ValueError(
+            "Swedish SEAD context edition differs from the reviewed source"
+        )
+    collection = json.loads(content)
+    features: list[dict[str, Any]] = collection["features"]
+    if collection.get("type") != "FeatureCollection" or not features:
+        raise ValueError("Swedish SEAD context requires a nonempty feature collection")
+    records: set[str] = set()
+    for feature in features:
+        properties = feature["properties"]
+        record_id = properties.get("record_id")
+        site_id = properties.get("site_uuid")
+        if not isinstance(record_id, str) or not record_id.strip():
+            raise ValueError("Swedish SEAD context is missing a feature identity")
+        if record_id in records:
+            raise ValueError(
+                f"Swedish SEAD context repeats feature identity: {record_id}"
+            )
+        if not isinstance(site_id, str) or not site_id.strip():
+            raise ValueError("Swedish SEAD context is missing a physical site identity")
+        records.add(record_id)
+    return features
 
 
 def _overlaps(start: float | None, end: float | None, lower: int, upper: int) -> bool:
@@ -279,7 +300,7 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
     for code, path in zip(SITES, paths[: len(SITES)], strict=True):
         if hashlib.sha256(source_bytes[path]).hexdigest() != PREPARED_SHA256[code]:
             raise ValueError(f"Prepared lake source bytes require new review: {code}")
-    features = json.loads(source_bytes[repository / SEAD])["features"]
+    features = _sead_context_features(source_bytes[repository / SEAD])
     centres = {
         site: (data["latitude"], data["longitude"]) for site, data in prepared.items()
     }
@@ -292,8 +313,15 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         if not geometry or geometry["type"] != "Point":
             continue
         lon, lat = geometry["coordinates"]
+        if coordinate_refusal_reason(lon, lat) is not None:
+            raise ValueError("Swedish SEAD context point is out of geographic bounds")
         for centre, (centre_lat, centre_lon) in centres.items():
-            distance = _distance_km(centre_lat, centre_lon, lat, lon)
+            distance = haversine_km(
+                latitude_a=centre_lat,
+                longitude_a=centre_lon,
+                latitude_b=lat,
+                longitude_b=lon,
+            )
             if distance <= 20:
                 nearby[centre][20].append(feature["properties"])
                 if distance <= 10:

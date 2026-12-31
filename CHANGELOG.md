@@ -2,6 +2,14 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2529](https://github.com/bijux/bijux-pollenomics/pull/2529) — Validate Swedish evidence and LandClim source ownership
+
+- [#2512](https://github.com/bijux/bijux-pollenomics/issues/2512) Reconcile every synthesis window with its registered target and LandClim source cell. Verify all three retained site comparisons against unrounded distance and integer count criteria.
+- [#2513](https://github.com/bijux/bijux-pollenomics/issues/2513) Require the reviewed SEAD edition and unique feature identities. Preserve distinct records at the same site and the retained 10 and 20 km neighborhood results.
+- [#2514](https://github.com/bijux/bijux-pollenomics/issues/2514) Require native Neotoma ownership, a unique workbook receipt, and unambiguous geometry. Bind the 84-sequence comparison to the captured source bytes.
+- [#2515](https://github.com/bijux/bijux-pollenomics/issues/2515) Classify source ages at exact collection-year boundaries before formatting the approximate calendar year.
+- [#2516](https://github.com/bijux/bijux-pollenomics/issues/2516) Validate archive membership, taxonomy headings and output columns. Preserve the 31-taxon panel and report the undefined ISTS field explicitly.
+
 ### [#2511](https://github.com/bijux/bijux-pollenomics/pull/2511) — Account for SEAD chronology claim compatibility
 
 - [#1563](https://github.com/bijux/bijux-pollenomics/issues/1563) Preserve native claim and sample identities while accounting for compatible endpoints, ambiguous matches and source-table or individual-claim withdrawals.

@@ -1,5 +1,7 @@
 """Year-level source-date comparisons do not manufacture exact timestamps."""
 
+from decimal import localcontext
+
 import pytest
 
 from bijux_pollenomics_dev.source_completion.swedish_recent_ages.collection_dates import (
@@ -32,3 +34,26 @@ def test_source_point_relation_uses_only_year_level(
 def test_invalid_age_points_are_refused(point: object) -> None:
     with pytest.raises(ValueError, match="finite"):
         collection_year_relation(point, "2000-01-01")
+
+
+@pytest.mark.parametrize("precision", [3, 28])
+@pytest.mark.parametrize(
+    ("point", "year", "relation"),
+    [
+        (1e-30, 1950, "source_point_before_collection_year"),
+        (0.0, 1950, "same_calendar_year_order_unresolved"),
+        (-1e-30, 1950, "same_calendar_year_order_unresolved"),
+        (-49.5, 2000, "source_point_before_collection_year"),
+        (-50.0, 2000, "same_calendar_year_order_unresolved"),
+        (-50.001, 2000, "same_calendar_year_order_unresolved"),
+        (-50.999, 2000, "same_calendar_year_order_unresolved"),
+        (-51.0, 2000, "source_point_after_collection_year"),
+    ],
+)
+def test_calendar_year_edges_use_exact_bp_thresholds(
+    precision: int, point: float, year: int, relation: str
+) -> None:
+    with localcontext() as context:
+        context.prec = precision
+        result = collection_year_relation(point, f"{year}-01-01")
+    assert result["relation"] == relation

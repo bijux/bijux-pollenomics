@@ -6,6 +6,7 @@ import argparse
 import csv
 from decimal import Decimal
 import hashlib
+from io import BytesIO
 import json
 from math import atan2, cos, hypot, radians, sin
 from pathlib import Path
@@ -14,6 +15,8 @@ from typing import Any
 import unicodedata
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
+
+from .swedish_source_use.neotoma_json import decode_neotoma_source
 
 XML = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 # One displayed distance increment (1 mm), used only to retain ambiguous leads.
@@ -46,15 +49,17 @@ def exact_point_geometry(payload: dict[str, object]) -> tuple[Decimal, Decimal] 
     raw = payload.get("geography")
     if not isinstance(raw, str):
         return None
-    geometry = json.loads(raw, parse_float=Decimal, parse_int=Decimal)
+    geometry = decode_neotoma_source(raw)
     if geometry.get("type") != "Point":
         return None
     if geometry.get("crs", {}).get("properties", {}).get("name") != "EPSG:4326":
         raise ValueError("Neotoma point CRS is not EPSG:4326")
     coordinates = geometry["coordinates"]
-    if len(coordinates) != 2:
+    if not isinstance(coordinates, list) or len(coordinates) != 2:
         raise ValueError("Neotoma point axis differs")
-    longitude, latitude = coordinates
+    longitude, latitude = (
+        Decimal(value) if type(value) is int else value for value in coordinates
+    )
     if (
         not isinstance(longitude, Decimal)
         or not isinstance(latitude, Decimal)
@@ -146,15 +151,25 @@ def sheet_rows(archive: ZipFile, member: str) -> list[tuple[int, dict[str, str]]
 
 def published_sites(workbook: Path, receipt_path: Path) -> list[dict[str, Any]]:
     """Read published site rows from a pinned workbook and receipt."""
-    receipt = json.loads(receipt_path.read_text())
-    asset = next(
+    return _published_sites(
+        workbook.name, workbook.read_bytes(), receipt_path.read_bytes()
+    )
+
+
+def _published_sites(
+    filename: str, workbook: bytes, receipt_content: bytes
+) -> list[dict[str, Any]]:
+    receipt = decode_neotoma_source(receipt_content)
+    assets = [
         row
         for row in receipt["assets"]
-        if row["filename"] == workbook.name and row["dataset_id"] == "937075"
-    )
-    if digest(workbook) != asset["sha256"]:
+        if row["filename"] == filename and row["dataset_id"] == "937075"
+    ]
+    if len(assets) != 1:
+        raise ValueError("LandClim II workbook requires one matching receipt member")
+    if hashlib.sha256(workbook).hexdigest() != assets[0]["sha256"]:
         raise ValueError("Pinned LandClim II workbook digest differs")
-    with ZipFile(workbook) as archive:
+    with ZipFile(BytesIO(workbook)) as archive:
         definitions: dict[str, str | None] = {}
         for _, row in sheet_rows(archive, "xl/worksheets/sheet1.xml"):
             key = row.get("A")
@@ -221,8 +236,13 @@ def compare(
     workbook: Path, receipt_path: Path, projection_path: Path, sites_path: Path
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Compare published and source site identities without basin transfer."""
-    landclim = published_sites(workbook, receipt_path)
-    projection = json.loads(projection_path.read_text())
+    workbook_bytes, receipt_bytes = workbook.read_bytes(), receipt_path.read_bytes()
+    projection_bytes, sites_bytes = (
+        projection_path.read_bytes(),
+        sites_path.read_bytes(),
+    )
+    landclim = _published_sites(workbook.name, workbook_bytes, receipt_bytes)
+    projection = json.loads(projection_bytes)
     selected = {
         row["site_id"]
         for row in projection["basin_rows"]
@@ -230,7 +250,7 @@ def compare(
     }
     if projection["denominators"]["accepted_samples"] != 0 or not selected:
         raise ValueError("Swedish candidate projection is not a refused cohort")
-    site_capture = json.loads(sites_path.read_text())
+    site_capture = json.loads(sites_bytes)
     source_sites: dict[str, dict[str, Any]] = {}
     for row in site_capture["rows"]:
         site_id = row["site_id"]
@@ -245,7 +265,20 @@ def compare(
     within_10m = 0
     within_1km = 0
     for site_id in sorted(selected, key=lambda value: int(value.rsplit(":", 1)[1])):
-        source = source_sites[site_id]["source_payload"]
+        owner = source_sites[site_id]
+        source = owner["source_payload"]
+        native_id = source.get("siteid")
+        projected_id = owner.get("source_site_id")
+        if (
+            type(native_id) is not int
+            or native_id <= 0
+            or type(projected_id) is not int
+            or projected_id != native_id
+            or site_id != f"neotoma:site:{native_id}"
+        ):
+            raise ValueError(
+                f"Neotoma site wrapper and native identity differ: {site_id}"
+            )
         name = source["sitename"]
         exact_point = exact_point_geometry(source)
         point = (float(exact_point[0]), float(exact_point[1])) if exact_point else None
@@ -324,10 +357,10 @@ def compare(
         raise ValueError("Klotjärnen source comparison did not close")
     report = {
         "schema_version": "swedish-cross-source-site-comparison.v3",
-        "landclim_workbook_sha256": digest(workbook),
-        "landclim_receipt_sha256": digest(receipt_path),
-        "neotoma_projection_sha256": digest(projection_path),
-        "neotoma_sites_part_sha256": digest(sites_path),
+        "landclim_workbook_sha256": hashlib.sha256(workbook_bytes).hexdigest(),
+        "landclim_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+        "neotoma_projection_sha256": hashlib.sha256(projection_bytes).hexdigest(),
+        "neotoma_sites_part_sha256": hashlib.sha256(sites_bytes).hexdigest(),
         "neotoma_swedish_candidate_sites": len(rows),
         "landclim_swedish_sequences": len(landclim),
         "neotoma_point_sites": sum(
