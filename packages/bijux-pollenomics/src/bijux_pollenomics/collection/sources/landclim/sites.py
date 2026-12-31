@@ -615,12 +615,24 @@ def parse_coordinate(
     text = clean_optional_text(value)
     if not text:
         return None
-    try:
-        decimal = float(text)
-    except ValueError:
-        decimal = None
-    if decimal is not None:
-        return _coordinate_on_axis(decimal, axis)
+    if re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", text):
+        try:
+            value_decimal = Decimal(text)
+        except InvalidOperation as error:
+            raise ValueError(
+                "LandClim coordinate has an unsupported exponent"
+            ) from error
+        limit = 90 if axis == "latitude" else 180
+        if axis is not None and value_decimal.copy_abs() > limit:
+            raise ValueError(
+                f"LandClim {axis} coordinate is outside geographic support"
+            )
+        coordinate = float(value_decimal)
+        if not math.isfinite(coordinate):
+            raise ValueError("LandClim coordinate must be finite")
+        return coordinate
+    if "_" in text or text.lower().lstrip("+-") in {"inf", "infinity", "nan"}:
+        raise ValueError("LandClim coordinate token is invalid")
     hemisphere = text[-1].upper()
     core = text[:-1]
     parts = [part.strip() for part in core.split(".")]
@@ -628,20 +640,14 @@ def parse_coordinate(
         raise ValueError("LandClim coordinate has an empty segment")
     if len(parts) not in (3, 4):
         return None
-    if not re.fullmatch(r"[+-]?\d+", parts[0]) or not all(
-        re.fullmatch(r"\d+", part) for part in parts[1:]
+    if not re.fullmatch(r"[+-]?[0-9]+", parts[0]) or not all(
+        re.fullmatch(r"[0-9]+", part) for part in parts[1:]
     ):
         raise ValueError("LandClim coordinate segments are invalid")
-    try:
-        degrees, minutes = (float(part) for part in parts[:2])
-        seconds = float(".".join(parts[2:]))
-    except ValueError:
-        return None
-    if (
-        not all(math.isfinite(part) for part in (degrees, minutes, seconds))
-        or not 0 <= minutes < 60
-        or not 0 <= seconds <= 60
-    ):
+    degrees, minutes = abs(int(parts[0])), int(parts[1])
+    seconds = Decimal(".".join(parts[2:]))
+    # A literal 60 seconds occurs in the source and carries into the next minute.
+    if not 0 <= minutes < 60 or not 0 <= seconds <= 60:
         raise ValueError("LandClim coordinate minutes or seconds are invalid")
     if hemisphere not in {"N", "S", "E", "W"}:
         raise ValueError("LandClim coordinate hemisphere is invalid")
@@ -651,20 +657,16 @@ def parse_coordinate(
         raise ValueError("LandClim coordinate hemisphere does not match axis")
     if parts[0].startswith("+") and hemisphere in {"S", "W"}:
         raise ValueError("LandClim coordinate sign contradicts hemisphere")
-    decimal = abs(degrees) + minutes / 60 + seconds / 3600
+    limit = 90 if hemisphere in {"N", "S"} else 180
+    remaining_seconds = (limit - degrees) * 3600 - minutes * 60
+    if seconds > remaining_seconds:
+        raise ValueError(
+            f"LandClim {axis or hemisphere} coordinate is outside geographic support"
+        )
+    coordinate = degrees + minutes / 60 + float(seconds) / 3600
     if parts[0].startswith("-") or hemisphere in {"S", "W"}:
-        decimal = -decimal
-    return _coordinate_on_axis(decimal, axis)
-
-
-def _coordinate_on_axis(
-    value: float, axis: Literal["latitude", "longitude"] | None
-) -> float:
-    if not math.isfinite(value) or (
-        axis is not None and abs(value) > (90 if axis == "latitude" else 180)
-    ):
-        raise ValueError(f"LandClim {axis} coordinate is outside geographic support")
-    return value
+        coordinate = -coordinate
+    return coordinate
 
 
 def _parse_marquer_coordinate(

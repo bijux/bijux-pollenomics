@@ -56,6 +56,12 @@ def test_unknown_dms_hemisphere_is_refused(token: str) -> None:
         ("91", "latitude"),
         ("181", "longitude"),
         ("nan", "latitude"),
+        ("1_2", "latitude"),
+        ("90.000000000000001", "latitude"),
+        ("180.000000000000001", "longitude"),
+        ("90.00.00.000000000001N", "latitude"),
+        ("180.00.00.000000000001W", "longitude"),
+        ("89.59.60.000000000001N", "latitude"),
     ],
 )
 def test_recognized_coordinate_must_match_its_axis(
@@ -66,6 +72,9 @@ def test_recognized_coordinate_must_match_its_axis(
 
 
 def test_source_conventions_fractional_seconds_and_missing_values() -> None:
+    assert parse_coordinate("90", axis="latitude") == 90
+    assert parse_coordinate("89.59.60S", axis="latitude") == -90
+    assert parse_coordinate("180.00.00W", axis="longitude") == -180
     assert parse_coordinate("9. 50.60E", axis="longitude") == pytest.approx(9.85)
     assert parse_coordinate("-17.30.00W", axis="longitude") == -17.5
     assert parse_coordinate("", axis="latitude") is None
@@ -76,7 +85,15 @@ def test_source_conventions_fractional_seconds_and_missing_values() -> None:
 
 @pytest.mark.parametrize(
     "invalid",
-    ["10.30.00X", "10.30.0..1E", "10..30.00E", "13.99.59E", "13.45.61E", "13.-1.59E"],
+    [
+        "10.30.00X",
+        "10.30.0..1E",
+        "10..30.00E",
+        "13.99.59E",
+        "13.45.61E",
+        "13.-1.59E",
+        "180.00.00.000000000001E",
+    ],
 )
 def test_malformed_coordinate_refuses_marquer_points_and_grid(
     tmp_path: Path, invalid: str
