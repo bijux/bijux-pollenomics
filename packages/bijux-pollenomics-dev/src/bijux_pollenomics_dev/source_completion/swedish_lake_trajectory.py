@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 import csv
-from fractions import Fraction
 import hashlib
 import json
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
