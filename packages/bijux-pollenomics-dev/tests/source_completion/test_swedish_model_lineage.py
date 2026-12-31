@@ -5,15 +5,17 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from math import degrees, pi
 from pathlib import Path
 
 import pytest
-
+from bijux_pollenomics.core.geospatial.distance import EARTH_RADIUS_KM
 from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
     COHORT,
     MODELED_WINDOWS,
     SITES,
     SYNTHESIS,
+    _distance_km,
     publish,
 )
 
@@ -195,7 +197,9 @@ def _replace_csv(path: Path, rows: list[dict[str, str]]) -> None:
         writer.writerows(rows)
 
 
-@pytest.mark.parametrize("changed", ["repeat", "foreign", "coordinates", "omission"])
+@pytest.mark.parametrize(
+    "changed", ["repeat", "foreign", "coordinates", "coordinates-reversed", "omission"]
+)
 def test_synthesis_refuses_changed_target_and_window_support(
     tmp_path: Path, changed: str
 ) -> None:
@@ -206,8 +210,10 @@ def test_synthesis_refuses_changed_target_and_window_support(
         rows[1] = dict(rows[0])
     elif changed == "foreign":
         rows[1]["landclim_record_id"] = "937075:999:0-100-bp"
-    elif changed == "coordinates":
+    elif changed.startswith("coordinates"):
         rows[1]["latitude"] = "0"
+        if changed == "coordinates-reversed":
+            rows.reverse()
     else:
         rows.pop()
     _replace_csv(path, rows)
@@ -216,14 +222,20 @@ def test_synthesis_refuses_changed_target_and_window_support(
     assert not (tmp_path / "output").exists()
 
 
-@pytest.mark.parametrize("coordinate", ["NaN", "Inf", "91", "12"])
+@pytest.mark.parametrize("coordinate", ["NaN", "Inf", "91", "swapped"])
 def test_lineage_rejects_invalid_or_swapped_cohort_coordinates(
     tmp_path: Path, coordinate: str
 ) -> None:
     _stage_lineage_inputs(tmp_path)
     path = tmp_path / COHORT
     rows = _synthesis_rows(path)
-    rows[0]["latitude_wgs84"] = coordinate
+    if coordinate == "swapped":
+        rows[0]["latitude_wgs84"], rows[0]["longitude_wgs84"] = (
+            rows[0]["longitude_wgs84"],
+            rows[0]["latitude_wgs84"],
+        )
+    else:
+        rows[0]["latitude_wgs84"] = coordinate
     _replace_csv(path, rows)
     with pytest.raises(ValueError, match="latitude coordinate|site metadata mismatch"):
         publish(tmp_path, tmp_path / "output")
@@ -277,3 +289,46 @@ def test_popup_sample_count_is_validated_before_matching(
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="unsigned integer"):
         publish(tmp_path, tmp_path / "output")
+
+
+@pytest.mark.parametrize("offset_km", [0.000999, 0.001001])
+def test_lineage_admits_only_the_unrounded_one_metre_tolerance(
+    tmp_path: Path, offset_km: float
+) -> None:
+    _stage_lineage_inputs(tmp_path)
+    cohort = next(
+        row
+        for row in _synthesis_rows(tmp_path / COHORT)
+        if row["collection_unit"] == "BUS"
+    )
+    path = tmp_path / SITES
+    data = json.loads(path.read_bytes())
+    feature = next(
+        row
+        for row in data["features"]
+        if row["properties"]["record_id"] == "937075:BUS"
+    )
+    feature["geometry"]["coordinates"] = [
+        float(cohort["longitude_wgs84"]),
+        float(cohort["latitude_wgs84"]) + degrees(offset_km / EARTH_RADIUS_KM),
+    ]
+    path.unlink()
+    path.write_text(json.dumps(data))
+    output = tmp_path / "output"
+    if offset_km < 0.001:
+        assert publish(tmp_path, output)["matched_site_count"] == 3
+    else:
+        with pytest.raises(ValueError, match="site metadata mismatch: 937075:BUS"):
+            publish(tmp_path, output)
+        assert not output.exists()
+
+
+def test_spherical_distance_preserves_coincidence_and_antipodes() -> None:
+    point = (-42.472, -72.0)
+    antipode = (42.472, 108.0)
+    near_antipode = (42.47199999, 108.0)
+    assert _distance_km(*point, *point) == 0.0
+    assert _distance_km(*point, *antipode) == pytest.approx(pi * EARTH_RADIUS_KM)
+    near_distance = _distance_km(*point, *near_antipode)
+    assert near_distance == pytest.approx(pi * EARTH_RADIUS_KM, abs=0.001)
+    assert near_distance == _distance_km(*near_antipode, *point)

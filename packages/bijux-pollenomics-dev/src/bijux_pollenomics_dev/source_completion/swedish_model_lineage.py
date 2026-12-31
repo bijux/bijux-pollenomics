@@ -53,7 +53,11 @@ def _distance_km(lat_a: float, lon_a: float, lat_b: float, lon_b: float) -> floa
 def _axis(value: object, field: str, limit: int) -> float:
     if isinstance(value, str):
         value = float(value)
-    if type(value) not in (float, int) or not -limit <= value <= limit:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not -limit <= value <= limit
+    ):
         raise ValueError(f"Swedish lineage has an invalid {field} coordinate")
     return float(value)
 
