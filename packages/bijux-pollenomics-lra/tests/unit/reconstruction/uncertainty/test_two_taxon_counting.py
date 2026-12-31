@@ -345,3 +345,37 @@ def test_extended_precision_fractional_count_is_not_certified() -> None:
             [1, 1],
             taxon_measured=[True, True],
         )
+
+
+def test_outcome_dependent_stopping_can_break_fixed_effort_coverage() -> None:
+    """Stop after six matching grains, or continue to a fixed maximum of twelve."""
+
+    def excluded_at(total: int) -> set[int]:
+        excluded = set()
+        for count in range(total + 1):
+            fitted = fixed_two_taxon_counting_interval(
+                [count, total - count], [1, 1], [1, 1], taxon_measured=[True, True]
+            )
+            if not fitted.cover_lower[0] <= 0.5 <= fitted.cover_upper[0]:
+                excluded.add(count)
+        return excluded
+
+    early, late = excluded_at(6), excluded_at(12)
+    assert early == {0, 6}
+    assert late == {0, 1, 2, 10, 11, 12}
+    fixed_failure = Fraction(sum(comb(12, heads) for heads in late), 2**12)
+    assert fixed_failure == Fraction(79, 2048) < Fraction(1, 20)
+
+    # Count six-grain prefixes and six-grain suffixes on the same fair path
+    # space. Only mixed prefixes proceed to the twelve-grain interval.
+    stopped_failure = Fraction(
+        len(early) * 2**6
+        + sum(
+            comb(6, prefix) * comb(6, suffix)
+            for prefix in range(1, 6)
+            for suffix in range(7)
+            if prefix + suffix in late
+        ),
+        2**12,
+    )
+    assert stopped_failure == Fraction(121, 2048) > Fraction(1, 20)
