@@ -24,7 +24,7 @@ def increasing_segments(
     In unit segment coordinates the derivative is quadratic. Its maximum
     is at a clipped endpoint or, for a concave derivative, its vertex.
     A positive endpoint also gives a positive interior derivative by
-    continuity. In that case bisection yields a strictly interior witness.
+    continuity. A Lipschitz bound yields a strictly interior witness.
     Represented inputs are interpreted as exact rationals.
     """
     domain_lo, domain_hi = map(Fraction, model.domain)
@@ -62,8 +62,7 @@ def increasing_segments(
         positive = derivative(best)
         if positive <= 0:
             continue
-        # Quarter the step if needed using a Lipschitz bound for the
-        # derivative quadratic on t in [0,1]. This avoids iterative search.
+        # Bound the derivative change on t in [0,1] when moving into the segment.
         if best in (lo, hi):
             bound = (2 * abs(quadratic) + abs(linear)) / width
             offset = (
