@@ -9,6 +9,7 @@ from math import degrees, pi
 from pathlib import Path
 
 import pytest
+
 from bijux_pollenomics.core.geospatial.distance import EARTH_RADIUS_KM
 from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
     COHORT,

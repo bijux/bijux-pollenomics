@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+from fractions import Fraction
 import hashlib
 import json
-from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +14,6 @@ from bijux_pollenomics.collection.spatial.country_classification.validation impo
     coordinate_refusal_reason,
 )
 from bijux_pollenomics.core.geospatial.distance import haversine_km
-
 from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
     EXPECTED_COHORT,
     NAMED_LAKE_RECORDS,
