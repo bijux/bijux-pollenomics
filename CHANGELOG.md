@@ -2,6 +2,18 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2528](https://github.com/bijux/bijux-pollenomics/pull/2528) — Verify source support and conditional predictions
+
+- [#1345](https://github.com/bijux/bijux-pollenomics/issues/1345) Reconcile 1,128 LandClim II workbook rows with 223 Nordic sequence exports. Retain five conflicts between reported and marked totals, including EXHU 8 versus 16 and ROGB 5 versus 13. The underlying field semantics remain unresolved.
+- [#1338](https://github.com/bijux/bijux-pollenomics/issues/1338) Verify 33 of 78 shared-odds rejections at the retrospective Bonferroni threshold. Four comparisons join windows with neither within-site diagnostic flagged. Temporal cut certificates remain open.
+- [#1334](https://github.com/bijux/bijux-pollenomics/issues/1334) Verify half-count smoothing on 1,183 distinct training cells for 435 Finnish targets. The uniform mixture contributes 0.04496% to 80% of the represented input mass. The zero-pseudocount prediction limit remains open.
+- [#1331](https://github.com/bijux/bijux-pollenomics/issues/1331) Confine spline interpolation to the supplied vertices and verify five rising archived tails between 95 and 100 km. The represented lake and peatland factors decrease when the cutoff extends across that segment.
+- [#1328](https://github.com/bijux/bijux-pollenomics/issues/1328) Correct the 95% moment-bound explanation and verify sharp witnesses on both calendar tails. Provider evidence still determines whether the stated moments and interval describe the same law.
+- [#1319](https://github.com/bijux/bijux-pollenomics/issues/1319) Prove the acceptance-weighted stationary law for a finite joint chain and reproduce the exact three-state control. Close the sampling-clock qualification. Native convergence and historical archive bias remain unmeasured.
+- [#1318](https://github.com/bijux/bijux-pollenomics/issues/1318) Check the inverse physical-rate chart and the maintained age consumer on the 51-section Bacon geometry. Two distinct memories yield the same ages in the control. Prior and posterior identification remain open.
+- [#1311](https://github.com/bijux/bijux-pollenomics/issues/1311) Verify the sharp 5.52888 to 83.97329 percentage-point range for the cross-bin lake-gap variation under joint containment. The separate fixed-date common-trajectory certificate remains open.
+- [#1300](https://github.com/bijux/bijux-pollenomics/issues/1300) Test the maintained interval after outcome-dependent stopping. Exact coverage is 94.0918% in the declared fair-grain example and 96.1426% under the fixed 12-grain design.
+
 ### [#2529](https://github.com/bijux/bijux-pollenomics/pull/2529) — Validate Swedish evidence and LandClim source ownership
 
 - [#2512](https://github.com/bijux/bijux-pollenomics/issues/2512) Reconcile every synthesis window with its registered target and LandClim source cell. Verify all three retained site comparisons against unrounded distance and integer count criteria.
