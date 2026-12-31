@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 import csv
 import hashlib
 import io
@@ -10,7 +11,29 @@ import re
 from typing import Any
 from zipfile import ZipFile
 
+from bijux_pollenomics.reporting.modeled_context.metric_families import EXACT_TAXON_KEYS
+
 from .evidence import EvidenceReader
+
+# The published result grammar reserves metadata and the source taxon axis.
+RESULT_METADATA = frozenset({"LCGRID_ID", "lonDD", "latDD"})
+
+
+def _csv_table(content: str) -> tuple[list[str], Iterator[tuple[int, dict[str, str]]]]:
+    reader = csv.reader(io.StringIO(content, newline=""), strict=True)
+    fields = next(reader, [])
+    if not fields or len(fields) != len(set(fields)):
+        raise ValueError("LandClim CSV requires unique column headers")
+
+    def rows() -> Iterator[tuple[int, dict[str, str]]]:
+        for line, row in enumerate(reader, start=2):
+            if not row:
+                continue
+            if len(row) != len(fields):
+                raise ValueError(f"LandClim CSV row {line} differs from header width")
+            yield line, dict(zip(fields, row, strict=True))
+
+    return fields, rows()
 
 
 def parse_taxonomy(content: str) -> list[dict[str, Any]]:
@@ -18,14 +41,18 @@ def parse_taxonomy(content: str) -> list[dict[str, Any]]:
     rows = []
     lct = pft = definition = None
     lct_row = pft_row = None
-    for line, row in enumerate(csv.DictReader(io.StringIO(content)), start=2):
-        taxon = row.get("Plant taxa/Pollen-morphological types")
-        if not taxon:
-            continue
-        if row["Land-cover types (LCTs)"]:
-            lct, lct_row = row["Land-cover types (LCTs)"], line
+    _, table = _csv_table(content)
+    for line, row in table:
+        heading = row["Land-cover types (LCTs)"]
+        if heading:
+            if heading != lct:
+                pft = pft_row = definition = None
+            lct, lct_row = heading, line
         if row["PFT"]:
             pft, pft_row, definition = row["PFT"], line, row["PFT definition"]
+        taxon = row["Plant taxa/Pollen-morphological types"]
+        if not taxon:
+            continue
         if lct is None or pft is None:
             raise ValueError(f"Taxon at CSV row {line} has no explicit preceding group")
         rows.append(
@@ -68,23 +95,28 @@ def audit_landclim(reader: EvidenceReader) -> dict[str, Any]:
     members = []
     if archive_content is not None:
         with ZipFile(io.BytesIO(archive_content)) as archive:
-            for name in sorted(archive.namelist()):
+            files = archive.infolist()
+            names = {entry.filename for entry in files}
+            if len(names) != len(files):
+                raise ValueError("LandClim archive contains duplicate member names")
+            for entry in sorted(files, key=lambda member: member.filename):
+                name = entry.filename
                 if not name.endswith(".csv"):
                     continue
-                content = archive.read(name)
-                table = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
-                fields = table.fieldnames or []
-                first_group = min(
-                    (fields.index(code) for code in pfts if code in fields),
-                    default=len(fields),
-                )
-                output_pfts = [
-                    code for code in fields[first_group:] if code not in lcts
-                ]
+                content = archive.read(entry)
+                fields, table = _csv_table(content.decode("utf-8-sig"))
+                if not fields[0] == "LCGRID_ID" or not set(lcts) <= set(fields):
+                    raise ValueError(
+                        f"LandClim CSV lacks the grid or land-cover axis: {name}"
+                    )
+                if any(not field or field != field.strip() for field in fields):
+                    raise ValueError(f"LandClim CSV contains an invalid header: {name}")
+                reserved = RESULT_METADATA | set(EXACT_TAXON_KEYS) | set(lcts)
+                output_pfts = [code for code in fields if code not in reserved]
                 sums: list[float] = []
                 nonnumeric_rows = 0
                 row_count = 0
-                for row in table:
+                for _, row in table:
                     row_count += 1
                     try:
                         values = [float(row[code]) for code in lcts]
