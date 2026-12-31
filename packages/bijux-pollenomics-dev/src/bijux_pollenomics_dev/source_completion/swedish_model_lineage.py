@@ -88,7 +88,7 @@ def _modeled_target_rows(
     rows: list[dict[str, str]], features: list[dict[str, Any]]
 ) -> dict[str, dict[str, str]]:
     targets = {target.requested_name: target for target in GOVERNED_NAMED_TARGETS}
-    expected = {}
+    expected: dict[tuple[str, int, int], tuple[str, str]] = {}
     for name, target in targets.items():
         selected = target_landclim_features(
             target, features, dataset_id="937075", contains=polygon_contains
@@ -96,13 +96,20 @@ def _modeled_target_rows(
         require_unique_grid_windows(target, selected)
         for feature in selected:
             properties = feature["properties"]
-            key = (name, properties["time_start_bp"], properties["time_end_bp"])
-            expected[key] = (
-                properties["parent_grid_record_id"],
-                properties["record_id"],
+            if not isinstance(properties, dict):
+                raise ValueError(f"LandClim window properties are malformed: {name}")
+            key = (
+                name,
+                _count(properties["time_start_bp"], "LandClim younger boundary"),
+                _count(properties["time_end_bp"], "LandClim older boundary"),
             )
-    seen = set()
-    by_target = {}
+            grid = properties["parent_grid_record_id"]
+            record = properties["record_id"]
+            if not isinstance(grid, str) or not isinstance(record, str):
+                raise ValueError(f"LandClim window requires source identities: {key}")
+            expected[key] = (grid, record)
+    seen: set[tuple[str, int, int]] = set()
+    by_target: dict[str, dict[str, str]] = {}
     for row in rows:
         name = row["target_name"]
         key = (
