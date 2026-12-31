@@ -587,3 +587,52 @@ def test_comparison_uses_the_same_captured_bytes_for_parsing_and_digests(
         strict=True,
     ):
         assert report[key] == hashlib.sha256(original[path]).hexdigest()
+
+
+@pytest.mark.parametrize("outer", ["sites", "projection"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_comparison_refuses_ambiguous_outer_site_identity(
+    monkeypatch: pytest.MonkeyPatch, outer: str, reverse: bool
+) -> None:
+    paths = (
+        ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        ROOT / "data/landclim/raw/landclim_sources.json",
+        ROOT / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+        ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json",
+    )
+    original_read = Path.read_bytes
+    target = paths[3] if outer == "sites" else paths[2]
+    content = original_read(target)
+    if outer == "sites":
+        original = b'"siteid": 13336'
+        conflicting = b'"siteid": 999'
+        assert content.count(original) == 1
+        replacement = b", ".join(
+            (original, conflicting) if reverse else (conflicting, original)
+        )
+        altered = content.replace(original, replacement, 1)
+    else:
+        document = json.loads(content)
+        row = next(
+            item
+            for item in document["basin_rows"]
+            if item["site_id"] == "neotoma:site:13336"
+        )
+        encoded = json.dumps(document, ensure_ascii=False).encode()
+        row_bytes = json.dumps(row, ensure_ascii=False).encode()
+        original = b'"site_id": "neotoma:site:13336"'
+        conflicting = b'"site_id": "neotoma:site:999"'
+        assert encoded.count(row_bytes) == row_bytes.count(original) == 1
+        replacement = b", ".join(
+            (original, conflicting) if reverse else (conflicting, original)
+        )
+        altered = encoded.replace(
+            row_bytes, row_bytes.replace(original, replacement, 1), 1
+        )
+
+    def read_bytes(path: Path) -> bytes:
+        return altered if path == target else original_read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    with pytest.raises(ValueError, match="duplicate members"):
+        owner.compare(*paths)
