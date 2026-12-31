@@ -2924,6 +2924,7 @@ CONSUMER_ARGS = (
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_laminar_construction.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_finite_draw_variance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/literal_pair_trajectory/test_lake_gap.py",
+    "packages/bijux-pollenomics-dev/tests/source_completion/pollen_age_support/abborrtjarnen_bacon/test_sampling_clock.py::test_compiled_clock_on_retained_bacon_account",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_bounded_population.py",
     "packages/bijux-pollenomics-dev/tests/essd_reproduction/pft_covariance/test_pairwise_covariance.py",
     "packages/bijux-pollenomics-dev/tests/source_completion/pollen_reconstruction/bokesjon_pilot/test_owner_resampling_variance.py",
