@@ -1,9 +1,9 @@
 {
   "schema_version": "report-narrative-quality-review.v2",
   "review_scope": "automated layout signals; no human or scientific review",
-  "page_count": 353,
+  "page_count": 354,
   "quality_posture_counts": {
-    "reader_ready": 335,
+    "reader_ready": 336,
     "structured_reference": 7,
     "thin_structure": 11
   },
@@ -3102,6 +3102,16 @@
       "repository_path": "docs/report/source-relations/sead/analysis-value-methods/README.md",
       "prose_paragraph_count": 16,
       "link_bullet_count": 4,
+      "bullet_sentence_count": 0,
+      "heading_count": 2,
+      "table_line_count": 0,
+      "quality_posture": "reader_ready",
+      "note": "Page explains its purpose before or alongside artifact links."
+    },
+    {
+      "repository_path": "docs/report/source-relations/sead/chronology-claim-overlap/README.md",
+      "prose_paragraph_count": 16,
+      "link_bullet_count": 2,
       "bullet_sentence_count": 0,
       "heading_count": 2,
       "table_line_count": 0,

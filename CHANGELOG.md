@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2511](https://github.com/bijux/bijux-pollenomics/pull/2511) — Account for SEAD chronology claim compatibility
+
+- [#1563](https://github.com/bijux/bijux-pollenomics/issues/1563) Preserve native claim and sample identities while accounting for compatible endpoints, ambiguous matches and source-table or individual-claim withdrawals.
+- Record repeated laboratory identifiers and qualify the source-bound reader: matching dates do not establish shared measurements or independent assays, and propagation remains refused.
+
 ### [#2510](https://github.com/bijux/bijux-pollenomics/pull/2510) — Verify pollen inference and landscape support
 
 - [#1298](https://github.com/bijux/bijux-pollenomics/issues/1298) Check the retained 192-grain fixed-background comparison. The two stated Betula alternatives give 35.124920% exact minimum average classification error and a 31.5782% affinity bound.
