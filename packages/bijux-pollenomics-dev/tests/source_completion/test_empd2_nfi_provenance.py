@@ -163,3 +163,29 @@ def test_new_collection_date_column_requires_timing_review(tmp_path: Path) -> No
         source_dossier(
             source, source_hash, spatial, sha256(spatial.read_bytes()).hexdigest()
         )
+
+
+def test_dossier_accepts_verified_unlocated_partition(tmp_path: Path) -> None:
+    source, source_hash, spatial, _ = _fixture(tmp_path)
+    report = json.loads(spatial.read_bytes())
+    removed = report["nearest_nfi_row_by_pollen_sample"].pop()
+    report.update(
+        pollen_invalid_coordinate_count=1,
+        swedish_located_pollen_samples=1,
+        pollen_unlocated_sample_ids=[removed["pollen_sample"]],
+    )
+    spatial.write_text(json.dumps(report))
+    assert (
+        source_dossier(
+            source, source_hash, spatial, sha256(spatial.read_bytes()).hexdigest()
+        )["selected_lead_count"]
+        == 1
+    )
+    report["pollen_unlocated_sample_ids"] = [
+        report["nearest_nfi_row_by_pollen_sample"][0]["pollen_sample"]
+    ]
+    spatial.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="sample_identity"):
+        source_dossier(
+            source, source_hash, spatial, sha256(spatial.read_bytes()).hexdigest()
+        )

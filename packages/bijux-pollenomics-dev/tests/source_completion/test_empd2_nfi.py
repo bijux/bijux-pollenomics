@@ -145,7 +145,7 @@ def test_exact_point_is_only_spatial_lead_with_unresolved_time(tmp_path: Path) -
     assert isinstance(lead, dict)
     assert lead["distance_m_wgs84"] < 0.001
     assert lead["nearest_row_selection"] == (
-        "distance_only; NFI year is not temporally matched"
+        "distance_only; ties use tract, plot and year keys; NFI year is not temporally matched"
     )
     assert lead["time_support"] == "unresolved_collection_time"
     assert report["independent_vegetation_pair_count"] == 0
@@ -234,3 +234,63 @@ def test_cli_publishes_once_without_replacing_report(
         main()
     assert output.read_bytes() == first
     assert not tuple(tmp_path.glob(".report.json.pending-*"))
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [("-1", None), ("0", "first"), ("1", "last"), ("2", None), (None, None)],
+)
+def test_developer_workbook_shared_indices_are_unsigned_and_bounded(
+    token: str | None, expected: str | None
+) -> None:
+    from xml.etree.ElementTree import fromstring
+
+    from bijux_pollenomics_dev.source_completion.empd2_nfi import _cell
+
+    value = "" if token is None else f"<v>{token}</v>"
+    cell = fromstring(f'<c xmlns="{_NS}" t="s">{value}</c>')
+    if expected is None:
+        with pytest.raises(ValueError, match="shared-string index"):
+            _cell(cell, ["first", "last"])
+    else:
+        assert _cell(cell, ["first", "last"]) == expected
+
+
+def test_equal_distance_ties_and_unlocated_samples_are_accounted_for(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bijux_pollenomics_dev.source_completion import empd2_nfi
+
+    inputs = list(_fixture(tmp_path))
+    pollen = json.loads(inputs[6].read_bytes())
+    pollen["samples"].append(
+        {
+            **pollen["samples"][0],
+            "source_sample_name": "unlocated",
+            "source_latitude": None,
+        }
+    )
+    pollen["country_counts"]["Sweden"]["metadata_samples"] = 2
+    inputs[7] = _json(inputs[6], pollen)
+    x, y = Transformer.from_crs("EPSG:4326", "EPSG:3006", always_xy=True).transform(
+        18.0, 60.0
+    )
+    rows = [
+        ("2021", "tract-2", "plot-1", "2021-08-01", x, y),
+        ("2020", "tract-1", "plot-1", "2020-08-01", x, y),
+    ]
+    monkeypatch.setattr(empd2_nfi, "_nfi_rows", lambda _: rows)
+    report = cast(dict[str, Any], screen_empd2_nfi_geometry(*inputs))
+    (lead,) = empd2_nfi.located_spatial_leads(report)
+    assert lead["nfi_tract"] == "tract-1"
+    assert report["swedish_pollen_samples"] == 2
+    assert report["swedish_located_pollen_samples"] == 1
+    assert report["pollen_unlocated_sample_ids"] == ["unlocated"]
+    assert (
+        report["thresholds_descriptive_only"]["1000"][
+            "candidate_plot_year_sample_pairs"
+        ]
+        == 2
+    )
+    rows.reverse()
+    assert screen_empd2_nfi_geometry(*inputs) == report

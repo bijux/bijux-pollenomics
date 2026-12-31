@@ -16,6 +16,8 @@ from zipfile import ZipFile
 
 from pyproj import Geod, Transformer
 
+from bijux_pollenomics.collection.intake.bounded_workbooks import shared_string_at
+
 _NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _COLUMNS = ("A", "B", "C", "D", "E", "F")
 _HEADERS = ("Year", "TractID", "PlotID", "Inventory_Date", "Easting", "Northing")
@@ -63,9 +65,12 @@ def _read_pinned_json(path: Path, expected_sha256: str) -> dict[str, Any]:
 
 def _cell(cell: ET.Element, strings: list[str]) -> str | None:
     value = cell.find(_NS + "v")
-    if value is None or value.text is None:
-        return None
-    return strings[int(value.text)] if cell.get("t") == "s" else value.text
+    text = value.text if value is not None else None
+    if cell.get("t") == "s":
+        if text is None:
+            raise ValueError("Missing workbook shared-string index")
+        return shared_string_at(text, strings)
+    return text
 
 
 def _selected(row: ET.Element, strings: list[str]) -> tuple[str | None, ...]:
@@ -114,6 +119,43 @@ def _nfi_rows(source: Path) -> list[tuple[str, str, str, str, float, float]]:
                 if root is not None:
                     root.clear()
     return rows
+
+
+def located_spatial_leads(spatial: dict[str, Any]) -> list[dict[str, Any]]:
+    """Reconcile located rows and explicit unlocated identities with the source total."""
+    leads = spatial.get("nearest_nfi_row_by_pollen_sample")
+    total = spatial.get("swedish_pollen_samples")
+    invalid = spatial.get("pollen_invalid_coordinate_count", 0)
+    unlocated = spatial.get("pollen_unlocated_sample_ids", [])
+    if (
+        type(total) is not int
+        or type(invalid) is not int
+        or invalid < 0
+        or not isinstance(leads, list)
+        or not isinstance(unlocated, list)
+        or len(unlocated) != invalid
+        or len(leads) + invalid != total
+        or type(spatial.get("swedish_located_pollen_samples", len(leads))) is not int
+        or spatial.get("swedish_located_pollen_samples", len(leads)) != len(leads)
+        or any(not isinstance(row, dict) for row in leads)
+    ):
+        raise ValueError("spatial_report_sample_denominator_mismatch")
+    names = [row.get("pollen_sample") for row in leads] + unlocated
+    if (
+        any(not isinstance(name, str) or not name for name in names)
+        or len(set(names)) != total
+    ):
+        raise ValueError("spatial_report_sample_identity_mismatch")
+    for lead in leads:
+        distance = lead.get("distance_m_wgs84")
+        if (
+            isinstance(distance, bool)
+            or not isinstance(distance, (int, float))
+            or not isfinite(distance)
+            or distance < 0
+        ):
+            raise ValueError("spatial_report_distance_invalid")
+    return leads
 
 
 def screen_empd2_nfi_geometry(
@@ -170,7 +212,12 @@ def screen_empd2_nfi_geometry(
         "metadata_samples"
     ):
         raise ValueError("pollen_country_denominator_mismatch")
-    invalid_pollen_coordinates = 0
+    sample_names = [sample.get("source_sample_name") for sample in swedish]
+    if any(not isinstance(name, str) or not name for name in sample_names) or len(
+        set(sample_names)
+    ) != len(swedish):
+        raise ValueError("pollen_sample_identity_mismatch")
+    unlocated: list[str] = []
     for sample in swedish:
         lon, lat = sample.get("source_longitude"), sample.get("source_latitude")
         if (
@@ -185,10 +232,17 @@ def screen_empd2_nfi_geometry(
                 and -90 <= lat <= 90
             )
         ):
-            invalid_pollen_coordinates += 1
+            unlocated.append(sample["source_sample_name"])
             continue
         _, _, distances = geod.inv([lon] * len(rows), [lat] * len(rows), lons, lats)
-        closest = min(range(len(rows)), key=lambda index: distances[index])
+        if not all(isfinite(value) and value >= 0 for value in distances):
+            raise ValueError("nfi_geodesic_distance_invalid")
+        # Equal distances are a spatial tie. Lexical keys give a stable
+        # descriptive representative without implying temporal support.
+        closest = min(
+            range(len(rows)),
+            key=lambda index: (distances[index], rows[index][1:3], rows[index][0]),
+        )
         source = rows[closest]
         nearest.append(
             {
@@ -202,7 +256,10 @@ def screen_empd2_nfi_geometry(
                 "nfi_year": source[0],
                 "nfi_inventory_date_source_native": source[3],
                 "distance_m_wgs84": distances[closest],
-                "nearest_row_selection": "distance_only; NFI year is not temporally matched",
+                "nearest_row_selection": (
+                    "distance_only; ties use tract, plot and year keys; "
+                    "NFI year is not temporally matched"
+                ),
                 "time_support": "unresolved_collection_time",
                 "pair_admission": "candidate_only",
             }
@@ -230,7 +287,9 @@ def screen_empd2_nfi_geometry(
         "nfi_plot_year_rows": len(rows),
         "nfi_distinct_plots": len({(row[1], row[2]) for row in rows}),
         "swedish_pollen_samples": len(swedish),
-        "pollen_invalid_coordinate_count": invalid_pollen_coordinates,
+        "pollen_invalid_coordinate_count": len(unlocated),
+        "swedish_located_pollen_samples": len(nearest),
+        "pollen_unlocated_sample_ids": sorted(unlocated),
         "thresholds_descriptive_only": {
             str(distance): counts.summary() for distance, counts in thresholds.items()
         },

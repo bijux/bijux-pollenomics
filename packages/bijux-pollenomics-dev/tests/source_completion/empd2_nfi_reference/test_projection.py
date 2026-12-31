@@ -129,7 +129,7 @@ def test_duplicate_spatial_lead_is_refused() -> None:
     dossier = json.loads(inputs["dossier_bytes"])
     dossier["spatial_report_sha256"] = sha256(spatial_bytes).hexdigest()
     dossier_bytes = json_bytes(dossier)
-    with pytest.raises(ValueError, match="16-lead denominator"):
+    with pytest.raises(ValueError, match="sample_identity_mismatch"):
         build_empd2_nfi_decision_projection(
             **{
                 **inputs,
