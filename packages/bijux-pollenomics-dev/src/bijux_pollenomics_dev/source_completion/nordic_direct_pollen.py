@@ -12,6 +12,8 @@ import math
 from pathlib import Path
 from typing import Any
 
+from shapely.geometry import MultiPolygon, Polygon  # type: ignore[import-untyped]
+
 from bijux_pollenomics.analysis.lra_validation.metrics import (
     hellinger_distance,
     score_pollen,
@@ -310,6 +312,55 @@ def _screened_age_selection(
     return None, refusal, nonowned
 
 
+def _polygon_components(coordinates: object) -> list[list[list[tuple[float, float]]]]:
+    """Admit closed, simple rings in one non-wrapping longitude chart."""
+    if not isinstance(coordinates, list) or not coordinates:
+        raise ValueError("Neotoma site polygon has no positive exterior area")
+
+    components: list[list[list[tuple[float, float]]]] = []
+    surfaces = []
+    for polygon in coordinates:
+        if not isinstance(polygon, list) or not polygon:
+            raise ValueError("Neotoma site polygon has no positive exterior area")
+        rings = []
+        for ring in polygon:
+            if not isinstance(ring, list) or len(ring) < 4:
+                raise ValueError("Neotoma site polygon requires closed rings")
+            positions = []
+            for vertex in ring:
+                if not isinstance(vertex, list) or len(vertex) < 2:
+                    raise ValueError("Neotoma site polygon has an invalid vertex")
+                point = SiteCoordinate(latitude=vertex[1], longitude=vertex[0])
+                positions.append((point.longitude, point.latitude))
+            if positions[0] != positions[-1]:
+                raise ValueError("Neotoma site polygon requires closed rings")
+            rings.append(positions)
+
+        exterior = Polygon(rings[0])
+        surface = Polygon(rings[0], rings[1:])
+        if surface.is_empty or not surface.is_valid or surface.area <= 0:
+            raise ValueError("Neotoma site polygon topology is unsupported")
+        holes = [Polygon(ring) for ring in rings[1:]]
+        if any(not exterior.contains_properly(hole) for hole in holes) or any(
+            left.intersects(right)
+            for index, left in enumerate(holes)
+            for right in holes[index + 1 :]
+        ):
+            raise ValueError(
+                "Neotoma site polygon holes must have disjoint interiors and boundaries"
+            )
+        surfaces.append(surface)
+        components.append(rings)
+
+    footprint = MultiPolygon(surfaces)
+    if not footprint.is_valid:
+        raise ValueError("Neotoma site polygon components have invalid relationships")
+    west, _, east, _ = footprint.bounds
+    if east - west >= 180:
+        raise ValueError("Neotoma site polygon longitude wrap is unsupported")
+    return components
+
+
 def _site_coordinate(geography: str) -> SiteCoordinate:
     geometry = json.loads(geography) if isinstance(geography, str) else geography
     crs = geometry.get("crs", "EPSG:4326")
@@ -327,25 +378,20 @@ def _site_coordinate(geography: str) -> SiteCoordinate:
     if kind == "Point" and isinstance(coordinates, list) and len(coordinates) >= 2:
         longitude, latitude = coordinates[:2]
     elif kind in {"Polygon", "MultiPolygon"}:
-        polygons = [coordinates] if kind == "Polygon" else coordinates
-        if not polygons or not polygons[0] or not polygons[0][0]:
-            raise ValueError("Neotoma site polygon has no positive exterior area")
-        origin_x, origin_y = polygons[0][0][0][:2]
+        polygons = _polygon_components(
+            [coordinates] if kind == "Polygon" else coordinates
+        )
+        origin_x, origin_y = polygons[0][0][0]
         weighted_area = 0.0
         weighted_longitude = 0.0
         weighted_latitude = 0.0
         for polygon in polygons:
-            if not polygon:
-                raise ValueError("Neotoma site polygon has no positive exterior area")
             for ring_index, ring in enumerate(polygon):
-                if not ring:
-                    raise ValueError("Neotoma site polygon has zero area")
-                ring_x, ring_y = ring[0][:2]
+                ring_x, ring_y = ring[0]
                 area_twice = 0.0
                 centroid_x = 0.0
                 centroid_y = 0.0
-                for current, following in zip(ring, ring[1:] + ring[:1], strict=True):
-                    SiteCoordinate(latitude=current[1], longitude=current[0])
+                for current, following in zip(ring[:-1], ring[1:], strict=True):
                     x0, y0 = current[0] - ring_x, current[1] - ring_y
                     x1, y1 = following[0] - ring_x, following[1] - ring_y
                     cross = x0 * y1 - x1 * y0
