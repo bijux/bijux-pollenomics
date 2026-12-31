@@ -10,6 +10,7 @@ import re
 import pytest
 
 from bijux_pollenomics.adna.species.homo_sapiens.materialization.chronology import (
+    AadrChronologyEvidence,
     prepare_aadr_chronology_evidence,
 )
 from bijux_pollenomics.adna.species.homo_sapiens.materialization.date_methods import (
@@ -32,7 +33,7 @@ def _evidence(
     mean: str = "6384",
     std: str = "46",
     method: str = "Direct: IntCal20",
-):
+) -> AadrChronologyEvidence:
     return prepare_aadr_chronology_evidence(
         date_method=classify_aadr_date_method(method),
         date_mean_bp_raw=mean,

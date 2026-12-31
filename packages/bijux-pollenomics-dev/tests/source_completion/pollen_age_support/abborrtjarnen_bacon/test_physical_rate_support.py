@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_age_support.abborrtjarnen_bacon.physical_rate_support import (
-    integrate,
     innovations_to_rates,
+    integrate,
     rates_to_innovations,
     retained_geometry,
 )
@@ -23,11 +23,15 @@ def test_two_section_chart_and_depth_support() -> None:
     innovations = (Q(2), Q(6))
     depths = (Q(0), Q(5), Q(6), Q(10))
     rates = innovations_to_rates(innovations, Q(1, 2))
-    assert rates == (4, 6)
+    assert rates == (Q(4), Q(6))
     assert rates_to_innovations(rates, Q(1, 2)) == innovations
-    assert integrate(Q(10), rates, Q(0), Q(5), depths) == (10, 30, 36, 60)
-    assert integrate(Q(10), innovations, Q(0), Q(5), depths) == (10, 20, 26, 50)
-    assert innovations_to_rates(innovations, Q(1, 4)) == (3, 6)
+    assert integrate(Q(10), rates, Q(0), Q(5), depths) == tuple(
+        map(Q, (10, 30, 36, 60))
+    )
+    assert integrate(Q(10), innovations, Q(0), Q(5), depths) == tuple(
+        map(Q, (10, 20, 26, 50))
+    )
+    assert innovations_to_rates(innovations, Q(1, 4)) == (Q(3), Q(6))
     with pytest.raises(ValueError, match="positive innovation cone"):
         rates_to_innovations(rates, Q(3, 4))
     for depth in (Q(-1, 100), Q(1001, 100)):
@@ -44,7 +48,7 @@ def test_geometry_replay_and_memory_nonidentifiability() -> None:
         geometry.depth_bottom_cm,
         geometry.section_width_cm,
     )
-    assert (top, bottom, width, geometry.sections) == (648, 903, 5, 51)
+    assert (top, bottom, width, geometry.sections) == (Q(648), Q(903), Q(5), 51)
     ages0 = Q(-2)
     rates = tuple(Q(6) - Q(i, 20) for i in range(geometry.sections))
     knots = tuple(top + i * width for i in range(geometry.sections + 1))
