@@ -1263,6 +1263,15 @@ def test_workflow_routes_each_selected_consumer_and_dependency() -> None:
     # These are curated imports and pinned inputs used by selected consumers;
     # the list does not claim to model every transitive dependency.
     dependencies = {
+        "data/neotoma/raw/neotoma_pollen_dataset_downloads/part-008.json",
+        "docs/report/countries/sweden/observed-pollen-trajectory/pair-counting.json",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/literal_pair_trajectory/arithmetic.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/literal_pair_trajectory/lake_gap.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/literal_pair_trajectory/source.py",
+        "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/pollen_age_support/abborrtjarnen_bacon/sampling_clock.py",
+        "reports/science/chronology/abborrtjarnen-bacon/README.md",
+        "reports/science/chronology/abborrtjarnen-bacon/protocol.json",
+        "reports/science/chronology/abborrtjarnen-bacon/physical-rate-protocol.json",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/source_completion/neotoma/cereal_window_witness.py",
         "reports/science/pollen-reconstruction/native-cereal-window-witness/roster.json",
         "packages/bijux-pollenomics-dev/src/bijux_pollenomics_dev/lra_validation/depth_chronology.py",

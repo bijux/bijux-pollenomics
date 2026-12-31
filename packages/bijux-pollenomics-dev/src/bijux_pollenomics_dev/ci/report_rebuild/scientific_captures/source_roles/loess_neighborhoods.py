@@ -1,4 +1,4 @@
-"""Keep historical LOESS execution distinct from current mask/rank refusals."""
+"""Keep historical LOESS execution distinct from current interpolation-domain, mask and rank refusals."""
 
 from __future__ import annotations
 
@@ -19,9 +19,13 @@ HISTORICAL = {
 CAPTURE = "data/method-certification/author-optimizer-diagnostic-source-capture"
 CAPTURE_SHA256 = "f865795aac7585e56c4cf44faac84496d339e1c176fc6ee111cba3cbc9b4ce93"
 LOGICAL = "executions/optimizer-diagnostics/first-party-inputs/" + SOURCE
-_MAX_BYTES = 6985
+_MAX_BYTES = 7152
 
 _REPLACEMENTS = (
+    (
+        b'        if not self.vertices[0] <= domain[0] < domain[1] <= self.vertices[-1]:\n            raise ValidationError("LOESS domain extends beyond interpolation vertices")\n',
+        b"",
+    ),
     (
         b'        """Evaluate unmasked queries within the domain; return NaN outside it."""\n        if np.ma.is_masked(x):\n            raise ValidationError("LOESS does not admit masked prediction queries")\n',
         b'        """Evaluate within the fitted R model domain; return NaN outside it."""\n',
@@ -92,7 +96,7 @@ def validated_loess_neighborhoods(
             captured = source_buffer.read_source(logical)
             if not loess_neighborhoods_match(captured, current):
                 raise ReportRebuildError(
-                    "LOESS source differs beyond mask/rank refusals"
+                    "LOESS source differs beyond reviewed interpolation and fit refusals"
                 )
             source_buffer.fresh()
             inputs.validate()
@@ -111,5 +115,5 @@ def validated_loess_neighborhoods(
         "current_regular_single_link_and_stable": True,
         "historical_numeric_outputs_regenerated": False,
         "historical_native_software_equal_current_claimed": False,
-        "scope": "Current masked fits/queries or deficient local fits refuse explicitly. No degree/span fallback is introduced. Unchanged admitted solver expressions reconstruct the complete historical module after reversing only the reviewed contract/refusal spans. Historical native outputs remain dated evidence; current supported fits and native-R warnings require separate numerical qualification.",
+        "scope": "Current out-of-vertex domains, masked fits/queries and deficient local fits refuse explicitly. No degree/span fallback is introduced. Unchanged admitted solver expressions reconstruct the complete historical module after reversing only the reviewed contract/refusal spans. Historical native outputs remain dated evidence; current supported fits and native-R warnings require separate numerical qualification.",
     }
