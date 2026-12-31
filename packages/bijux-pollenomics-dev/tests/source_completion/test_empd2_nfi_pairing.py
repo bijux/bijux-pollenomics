@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 from pyproj import Transformer
 import pytest
@@ -133,7 +134,9 @@ def test_governed_zero_pair_ledger_matches_captured_producer() -> None:
     assert all(NFI_LOCATION_FIELDS.isdisjoint(row) for row in rows)
 
 
-def _pairing_fixture() -> tuple[dict, dict, list]:
+def _pairing_fixture() -> tuple[
+    dict[str, Any], dict[str, Any], list[tuple[str, str, str, str, float, float]]
+]:
     from bijux_pollenomics_dev.source_completion.empd2_nfi_reference.projection import (
         digest,
     )

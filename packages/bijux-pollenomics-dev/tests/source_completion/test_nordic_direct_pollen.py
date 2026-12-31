@@ -132,7 +132,9 @@ def test_empty_footprint_rings_are_refused(geometry: dict[str, object]) -> None:
         ),
     ],
 )
-def test_donor_coordinate_refuses_unsupported_topology(kind: str, rings: list) -> None:
+def test_donor_coordinate_refuses_unsupported_topology(
+    kind: str, rings: list[object]
+) -> None:
     with pytest.raises(ValueError, match="polygon"):
         _site_coordinate(json.dumps({"type": kind, "coordinates": rings}))
 

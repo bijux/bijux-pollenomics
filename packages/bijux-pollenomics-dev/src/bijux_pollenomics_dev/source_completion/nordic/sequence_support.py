@@ -468,14 +468,14 @@ def publish(repository: Path, output: Path) -> dict[str, Any]:
         )
         claim = matches[0]
         if cohort["country"] == "SE":
-            for native, projected in (
+            for native_field, projected in (
                 ("age", "source_age_value"),
                 ("agetype", "source_age_type"),
                 ("ageyounger", "source_age_younger"),
                 ("ageolder", "source_age_older"),
             ):
                 _require(
-                    equal_native_json(raw_age.get(native), claim.get(projected)),
+                    equal_native_json(raw_age.get(native_field), claim.get(projected)),
                     f"Swedish source-age projection differs: {projected}",
                 )
         selected_claims[sid] = claim

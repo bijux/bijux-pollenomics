@@ -261,8 +261,9 @@ def test_equal_distance_ties_and_unlocated_samples_are_accounted_for(
 ) -> None:
     from bijux_pollenomics_dev.source_completion import empd2_nfi
 
-    inputs = list(_fixture(tmp_path))
-    pollen = json.loads(inputs[6].read_bytes())
+    original_inputs = _fixture(tmp_path)
+    pollen_path = original_inputs[6]
+    pollen = json.loads(pollen_path.read_bytes())
     pollen["samples"].append(
         {
             **pollen["samples"][0],
@@ -271,7 +272,7 @@ def test_equal_distance_ties_and_unlocated_samples_are_accounted_for(
         }
     )
     pollen["country_counts"]["Sweden"]["metadata_samples"] = 2
-    inputs[7] = _json(inputs[6], pollen)
+    inputs = (*original_inputs[:7], _json(pollen_path, pollen))
     x, y = Transformer.from_crs("EPSG:4326", "EPSG:3006", always_xy=True).transform(
         18.0, 60.0
     )
