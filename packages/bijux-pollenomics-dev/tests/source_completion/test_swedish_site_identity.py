@@ -1,6 +1,7 @@
 """Preserve tied source leads without admitting shared physical sites."""
 
 from decimal import Decimal
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -87,9 +88,9 @@ def test_retained_sources_keep_ties_and_refuse_transfer(
     )
     sites = ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json"
     rows, report = owner.compare(workbook, receipt, projection, sites)
-    original = owner.published_sites
+    original = owner._published_sites
     monkeypatch.setattr(
-        owner, "published_sites", lambda *args: list(reversed(original(*args)))
+        owner, "_published_sites", lambda *args: list(reversed(original(*args)))
     )
     reversed_rows, _ = owner.compare(workbook, receipt, projection, sites)
     assert rows == reversed_rows
@@ -493,3 +494,96 @@ def test_duplicate_owner_preserves_json_value_types(
             / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
             sites,
         )
+
+
+@pytest.mark.parametrize("native", [None, True, "13336", 999])
+def test_real_comparison_requires_the_selected_native_site(
+    tmp_path: Path, native: object
+) -> None:
+    sites = ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json"
+    capture = json.loads(sites.read_bytes())
+    target = next(
+        row for row in capture["rows"] if row["site_id"] == "neotoma:site:13336"
+    )
+    if native is None:
+        del target["source_payload"]["siteid"]
+    else:
+        target["source_payload"]["siteid"] = native
+    changed = tmp_path / "sites.json"
+    changed.write_text(json.dumps(capture))
+    with pytest.raises(ValueError, match="wrapper and native identity differ"):
+        owner.compare(
+            ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+            ROOT / "data/landclim/raw/landclim_sources.json",
+            ROOT
+            / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+            changed,
+        )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_both_orders_refuse_competing_workbook_receipts(
+    tmp_path: Path, reverse: bool
+) -> None:
+    raw = ROOT / "data/landclim/raw"
+    receipt = json.loads((raw / "landclim_sources.json").read_bytes())
+    name = "landclim_ii_site_metadata.xlsx"
+    asset = next(row for row in receipt["assets"] if row["filename"] == name)
+    receipt["assets"].append({**asset, "sha256": "0" * 64})
+    if reverse:
+        receipt["assets"].reverse()
+    changed = tmp_path / "receipt.json"
+    changed.write_text(json.dumps(receipt))
+    with pytest.raises(ValueError, match="one matching receipt member"):
+        owner.published_sites(raw / name, changed)
+
+
+@pytest.mark.parametrize(
+    "geometry",
+    [
+        '{"type":"Point","coordinates":[12,52],"coordinates":[11,51],'
+        '"crs":{"properties":{"name":"EPSG:4326"}}}',
+        '{"type":"Point","coordinates":[12,52],'
+        '"crs":{"properties":{"name":"different","name":"EPSG:4326"}}}',
+    ],
+)
+def test_exact_point_refuses_ambiguous_json(geometry: str) -> None:
+    with pytest.raises(ValueError, match="duplicate members"):
+        owner.exact_point_geometry({"geography": geometry})
+
+
+def test_comparison_uses_the_same_captured_bytes_for_parsing_and_digests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    paths = (
+        ROOT / "data/landclim/raw/landclim_ii_site_metadata.xlsx",
+        ROOT / "data/landclim/raw/landclim_sources.json",
+        ROOT / "docs/report/source-relations/neotoma/lra-prerequisites/projection.json",
+        ROOT / "data/neotoma/relational/surfaces/sites/part-00001.json",
+    )
+    read_bytes = Path.read_bytes
+    original = {path: read_bytes(path) for path in paths}
+    seen: set[Path] = set()
+
+    def read_once(path: Path) -> bytes:
+        if path in seen:
+            return b"replacement"
+        seen.add(path)
+        return read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read_once)
+    _, report = owner.compare(*paths)
+    assert seen == set(paths)
+    assert report["landclim_swedish_sequences"] == 84
+    assert report["identity_admitted"] == 0
+    for key, path in zip(
+        (
+            "landclim_workbook_sha256",
+            "landclim_receipt_sha256",
+            "neotoma_projection_sha256",
+            "neotoma_sites_part_sha256",
+        ),
+        paths,
+        strict=True,
+    ):
+        assert report[key] == hashlib.sha256(original[path]).hexdigest()
