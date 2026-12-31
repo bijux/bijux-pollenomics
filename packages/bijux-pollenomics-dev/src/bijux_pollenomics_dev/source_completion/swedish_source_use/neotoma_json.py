@@ -11,7 +11,8 @@ def _reject_constant(_value: str) -> None:
     raise ValueError("Neotoma source JSON contains a non-finite numeric constant")
 
 
-def _unique_members(items: list[tuple[str, Any]]) -> dict[str, Any]:
+def unique_neotoma_members(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate object keys before their source identities are lost."""
     result: dict[str, Any] = {}
     for key, value in items:
         if key in result:
@@ -32,7 +33,7 @@ def decode_neotoma_source(content: bytes | str) -> dict[str, Any]:
             content,
             parse_float=Decimal,
             parse_constant=_reject_constant,
-            object_pairs_hook=_unique_members,
+            object_pairs_hook=unique_neotoma_members,
         )
     except (
         UnicodeError,

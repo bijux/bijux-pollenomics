@@ -16,7 +16,10 @@ import unicodedata
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from .swedish_source_use.neotoma_json import decode_neotoma_source
+from .swedish_source_use.neotoma_json import (
+    decode_neotoma_source,
+    unique_neotoma_members,
+)
 
 XML = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 # One displayed distance increment (1 mm), used only to retain ambiguous leads.
@@ -242,7 +245,7 @@ def compare(
         sites_path.read_bytes(),
     )
     landclim = _published_sites(workbook.name, workbook_bytes, receipt_bytes)
-    projection = json.loads(projection_bytes)
+    projection = json.loads(projection_bytes, object_pairs_hook=unique_neotoma_members)
     selected = {
         row["site_id"]
         for row in projection["basin_rows"]
@@ -250,7 +253,7 @@ def compare(
     }
     if projection["denominators"]["accepted_samples"] != 0 or not selected:
         raise ValueError("Swedish candidate projection is not a refused cohort")
-    site_capture = json.loads(sites_bytes)
+    site_capture = json.loads(sites_bytes, object_pairs_hook=unique_neotoma_members)
     source_sites: dict[str, dict[str, Any]] = {}
     for row in site_capture["rows"]:
         site_id = row["site_id"]

@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2530](https://github.com/bijux/bijux-pollenomics/pull/2530) — Reject ambiguous Swedish site identity inputs
+
+- [#2514](https://github.com/bijux/bijux-pollenomics/issues/2514) Refuse duplicate object members in the captured Neotoma site and projection inputs before joining source identities.
+- Preserve the captured-byte digests and existing numeric interpretation; the retained 84-sequence comparison still admits no identities.
+
 ### [#2528](https://github.com/bijux/bijux-pollenomics/pull/2528) — Verify source support and conditional predictions
 
 - [#1345](https://github.com/bijux/bijux-pollenomics/issues/1345) Reconcile 1,128 LandClim II workbook rows with 223 Nordic sequence exports. Retain five conflicts between reported and marked totals, including EXHU 8 versus 16 and ROGB 5 versus 13. The underlying field semantics remain unresolved.
