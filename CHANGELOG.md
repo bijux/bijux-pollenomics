@@ -2,6 +2,21 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2900](https://github.com/bijux/bijux-pollenomics/pull/2900) — Qualify finite pollen observation decisions
+
+- [#2795](https://github.com/bijux/bijux-pollenomics/issues/2795) Compare finite experiments under a checked common grouping channel.
+- [#2660](https://github.com/bijux/bijux-pollenomics/issues/2660) Bound fixed-rule risk over a finite count-law neighborhood.
+- [#2777](https://github.com/bijux/bijux-pollenomics/issues/2777) Calculate finite posterior-predictive tail distributions.
+- [#2704](https://github.com/bijux/bijux-pollenomics/issues/2704) Distinguish missing records, unreported taxa and observed counts.
+- [#2679](https://github.com/bijux/bijux-pollenomics/issues/2679) Compare structural zeros with low Poisson intensity.
+- [#2720](https://github.com/bijux/bijux-pollenomics/issues/2720) Derive information for normalized multinomial deposition.
+- [#2721](https://github.com/bijux/bijux-pollenomics/issues/2721) Solve nuisance-orthogonal contrasts under positive-definite covariance.
+- [#2783](https://github.com/bijux/bijux-pollenomics/issues/2783) Bound unseen taxa under finite independent detection assumptions.
+- [#2797](https://github.com/bijux/bijux-pollenomics/issues/2797) Compare finite expected-information designs and prior sensitivity.
+- [#2798](https://github.com/bijux/bijux-pollenomics/issues/2798) Bound decision errors for opposing finite history families.
+
+The scientific examples are synthetic; source qualification, field suitability and historical conclusions remain separate.
+
 ### [#2899](https://github.com/bijux/bijux-pollenomics/pull/2899) — Qualify finite evidence and counting uncertainty
 
 - [#2592](https://github.com/bijux/bijux-pollenomics/issues/2592) Compare exact evidence vectors with explicit missingness and reproduce a synthetic figure.
