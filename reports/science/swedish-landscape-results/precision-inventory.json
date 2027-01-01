@@ -332,6 +332,21 @@
       "scientific_uncertainty": "indicator taxa do not measure pasture area, grazing intensity or agricultural land use",
       "total_scientific_error_interval": null,
       "units": "modeled cover percent, changes percentage points; spatial extrema in cover percent; BP windows in years"
+    },
+    {
+      "account_kind": "unreviewed_publication_candidate",
+      "candidate_accuracy_rule": "not_evaluated_without_matched_reference_and_prospective_protocol",
+      "dependency_and_correlation_assumptions": "not_established; no independent-probability combination",
+      "entrypoint": "reports/science/swedish-landscape-history/scenario-ancestry/README.md",
+      "membership": "declared_related_path_discovery",
+      "model_scenarios": "not_yet_assessed",
+      "numerical_approximation": "not_yet_assessed",
+      "precision_review": "not_yet_assessed",
+      "result_class": null,
+      "rounding": "not_yet_assessed",
+      "sampling_uncertainty": "not_yet_assessed",
+      "scientific_uncertainty": "not_yet_assessed",
+      "total_scientific_error_interval": null
     }
   ],
   "candidate_acceptance_rule": {
@@ -1439,6 +1454,7 @@
     "reports/science/swedish-landscape-history/open-land-definitions/paired-directions.csv": "ccb792af0bb68cd2fa58cb82923b5dba70d17057aabaaaa77e59ce4be9b199ca",
     "reports/science/swedish-landscape-history/open-land-definitions/receipt.json": "129efeea0eb20664d8e2103ddc07ee39b161d73f88992b46435ac61cfd8f00c7",
     "reports/science/swedish-landscape-history/represented-cells/README.md": "a6969c45bbfb71f9564b4a273a0ea5720c3e004c0ec594e0751f3c84fd925620",
+    "reports/science/swedish-landscape-history/scenario-ancestry/README.md": "b1717ee0b9644fd2ced55effae6352f5884a86046db54d6cfc9bcff6551dab82",
     "reports/science/swedish-landscape-history/spatial-support/README.md": "ad9e9519c58c6ccebef159089be791a307ba05322600fb05f37f1400c1722a03",
     "reports/science/swedish-landscape-history/temporal-support/README.md": "a19a9d04c3ece9ebde47b553211338ba9ff95c8d648004c2a11219fce3f64439",
     "reports/science/swedish-landscape-history/turnover/README.md": "e006888110eaa7e28e75ed22876ddf6aaffce97ab5ed14ab48c547e71af4578d",
