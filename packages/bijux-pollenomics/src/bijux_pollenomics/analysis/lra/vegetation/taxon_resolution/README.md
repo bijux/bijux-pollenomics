@@ -83,3 +83,13 @@ compositions `(1/2,1/2)` and `(3/4,1/4)`. If this single pair is the
 qualified joint family, the attained lower distance is `1/4`; group totals
 alone cannot establish that lower bound. Different count denominators are
 normalized before the comparison.
+
+For a distinct calibration-only comparison, suppose both periods have the
+same fine pollen observation `(1/2,1/2)` and share a productivity vector
+admitted from `{(1,1),(3,1)}`. Under normalized diagonal response, the two
+corresponding covers are `(1/2,1/2)` and `(1/4,3/4)`. Sharing one vector
+between periods permits only equal cover pairs, so the exact turnover range
+is `[0,0]`. Allowing each period an independent vector also permits the two
+cross-pairs and expands the range to `[0,1/4]`. The independent family is a
+mathematical relaxation; it is not evidence that distinct period calibrations
+occurred. Both cases retain the same observation and their stated witnesses.

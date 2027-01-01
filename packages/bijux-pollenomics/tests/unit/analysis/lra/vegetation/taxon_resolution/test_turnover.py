@@ -127,3 +127,19 @@ def test_unqualified_source_and_crosswalk_names_are_refused() -> None:
     second = Observation(("a",), (F(1),), ((0,),), "two")
     with pytest.raises(ValueError):
         distance(first, second, {("one", "a"): "a", ("two", "a"): " a "})
+
+
+def test_same_observed_pollen_shared_vs_independent_productivity() -> None:
+    from bijux_pollenomics.analysis.lra.vegetation.diversity import normalized_response
+
+    equal = (F(1, 2), F(1, 2))
+    unequal = (F(1, 4), F(3, 4))
+    assert normalized_response(equal, (F(1), F(1))) == equal
+    assert normalized_response(unequal, (F(3), F(1))) == equal
+    a = Observation(("a", "b"), equal, ((0,), (1,)), "site")
+    b = Observation(("a", "b"), unequal, ((0,), (1,)), "site")
+    mapping = {("site", "a"): "a", ("site", "b"): "b"}
+    shared = ((a, a), (b, b))
+    independent = shared + ((a, b), (b, a))
+    assert bounds(shared, mapping)[:2] == (F(0), F(0))
+    assert bounds(independent, mapping)[:2] == (F(0), F(1, 4))
