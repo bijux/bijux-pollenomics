@@ -377,9 +377,7 @@ def main() -> None:
     arguments = parser.parse_args()
     report = run(arguments.repository.resolve())
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    arguments.output.write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    arguments.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":

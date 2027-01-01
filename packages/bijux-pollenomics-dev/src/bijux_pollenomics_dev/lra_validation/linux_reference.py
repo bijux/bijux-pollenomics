@@ -69,7 +69,7 @@ for runner, directory in (
 
 
 def _json(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
+    value = json.loads(path.read_text())
     if not isinstance(value, dict):
         raise ReferenceRefusal(f"Expected object: {path}")
     return value
@@ -143,9 +143,9 @@ def _verify_reused_runtime(
 
 def _validate_core_raw(root: Path, reference_hash: str) -> dict[str, Any]:
     report = _json(root / "report.json")
-    manifest = json.loads((root / "case_manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((root / "case_manifest.json").read_text())
     validate_oracle(report, manifest, reference_hash, expected_core_cases=43)
-    with (root / "R_case_status.csv").open(newline="", encoding="utf-8") as stream:
+    with (root / "R_case_status.csv").open(newline="") as stream:
         statuses = list(csv.DictReader(stream))
     ids = {cast(str, row["id"]) for row in manifest}
     if (
@@ -158,7 +158,7 @@ def _validate_core_raw(root: Path, reference_hash: str) -> dict[str, Any]:
         raw_path = root / f"{case['id']}.csv"
         if not raw_path.is_file():
             raise ReferenceRefusal("Linux R core raw vector is missing")
-        with raw_path.open(newline="", encoding="utf-8") as stream:
+        with raw_path.open(newline="") as stream:
             rows = list(csv.DictReader(stream))
         if len(rows) != case["values"] or any(
             set(row) != {"kind", "value"} or row["kind"] not in {"numeric", "character"}
@@ -278,10 +278,10 @@ def execute(
         report["source_lock"] = provenance
         before = source_inventory(repository)
         report["executed_source_files"] = before
-        image_id = image_id_path.read_text(encoding="utf-8").strip()
+        image_id = image_id_path.read_text().strip()
         if not image_id.startswith("sha256:") or len(image_id) != 71:
             raise ReferenceRefusal("Docker image content ID is invalid")
-        docker_text = dockerfile.read_text(encoding="utf-8")
+        docker_text = dockerfile.read_text()
         if not docker_text.startswith("FROM python@" + _BASE_DIGEST + "\n"):
             raise ReferenceRefusal("Recorded Linux Python base digest differs")
         image = json.loads(
@@ -385,11 +385,11 @@ def execute(
     finally:
         report["elapsed_seconds"] = time.monotonic() - started
         (output / "receipt.json").write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+            json.dumps(report, indent=2, allow_nan=False) + "\n"
         )
         retained.mkdir(parents=True, exist_ok=True)
         (retained / "report.json").write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+            json.dumps(report, indent=2, allow_nan=False) + "\n"
         )
     return report
 

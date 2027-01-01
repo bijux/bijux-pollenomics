@@ -64,7 +64,7 @@ def write_json(stage: Path, name: str, value: object) -> None:
     """Write a fixed producer-owned JSON member, preserving finite values."""
     if Path(name).name != name or not name.endswith(".json"):
         raise ValidationRefusal("invalid_experiment_output_name", name)
-    (stage / name).write_text(canonical_json(value) + "\n", encoding="utf-8")
+    (stage / name).write_text(canonical_json(value) + "\n")
 
 
 def _inventory(directory: Path) -> dict[str, str]:

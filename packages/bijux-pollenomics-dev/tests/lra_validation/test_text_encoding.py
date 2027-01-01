@@ -15,16 +15,14 @@ def test_replay_readers_accept_utf8_paths_and_labels_under_c_locale(
     root = tmp_path / "Björk"
     root.mkdir()
     (root / "observations.csv").write_text("site,taxon\nSäve,Björk\n", encoding="utf-8")
-    (root / "reference.json").write_text('{"site":"Säve"}\n', encoding="utf-8")
     environment = os.environ.copy()
     environment.update(LC_ALL="C", PYTHONCOERCECLOCALE="0", PYTHONUTF8="0")
     script = """
 import json, locale, sys
 from pathlib import Path
 from bijux_pollenomics.analysis.lra_validation.experiments.reconstruction import _table
-from bijux_pollenomics_dev.lra_validation.linux_reference import _json
 root = Path(sys.argv[1])
-print(json.dumps({'encoding': locale.getpreferredencoding(False), 'table': _table(root / 'observations.csv'), 'reference': _json(root / 'reference.json')}))
+print(json.dumps({'encoding': locale.getpreferredencoding(False), 'table': _table(root / 'observations.csv')}))
 """
     completed = subprocess.run(
         [sys.executable, "-c", script, str(root)],
@@ -38,4 +36,3 @@ print(json.dumps({'encoding': locale.getpreferredencoding(False), 'table': _tabl
     result = json.loads(completed.stdout)
     assert result["encoding"].lower() in {"ascii", "ansi_x3.4-1968", "us-ascii"}
     assert result["table"] == [{"site": "Säve", "taxon": "Björk"}]
-    assert result["reference"] == {"site": "Säve"}

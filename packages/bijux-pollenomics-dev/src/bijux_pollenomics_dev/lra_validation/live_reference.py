@@ -34,7 +34,7 @@ def execute(
     cache = output / "sources"
     cache.mkdir()
     lock_path = repository / "configs/ci/lra-r-source-lock.v1.json"
-    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    lock = json.loads(lock_path.read_text())
     current_inputs = sorted(
         set((repository / "packages/bijux-pollenomics-lra/src").rglob("*.py"))
         | set(
@@ -77,7 +77,7 @@ def execute(
 
     def save() -> None:
         (output / "receipt.json").write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+            json.dumps(report, indent=2, allow_nan=False) + "\n"
         )
 
     def command(name: str, argv: tuple[str, ...], timeout: int = 300) -> bytes:
@@ -141,8 +141,7 @@ def execute(
             raise ValueError("Fortran runtime library absent")
         makevars = output / "Makevars"
         makevars.write_text(
-            f"FC = {fortran}\nF77 = {fortran}\nFLIBS = -L{libfortran.parent} -lgfortran -lquadmath\n",
-            encoding="utf-8",
+            f"FC = {fortran}\nF77 = {fortran}\nFLIBS = -L{libfortran.parent} -lgfortran -lquadmath\n"
         )
         environment["R_MAKEVARS_USER"] = str(makevars)
         report["makevars_sha256"] = hashlib.sha256(makevars.read_bytes()).hexdigest()
@@ -197,9 +196,7 @@ def execute(
             "install-disqover",
             (str(r), "CMD", "INSTALL", "--library=" + str(library), str(archive)),
         )
-        (library / "disqover/SOURCE_SHA256").write_text(
-            reference["sha256"] + "\n", encoding="utf-8"
-        )
+        (library / "disqover/SOURCE_SHA256").write_text(reference["sha256"] + "\n")
         loaded = dict(
             line.split("\t")
             for line in command(

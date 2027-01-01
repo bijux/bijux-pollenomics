@@ -95,7 +95,7 @@ def main() -> None:
         raise ValueError("Compact measurement destination must be absent")
     summary = build(args.raw_report.read_bytes())
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(summary, indent=2) + "\n")
 
 
 if __name__ == "__main__":

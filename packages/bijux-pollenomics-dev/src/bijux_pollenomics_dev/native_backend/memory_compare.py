@@ -225,7 +225,7 @@ def run(repository: Path, output: Path, compiler: Path) -> dict[str, Any]:
         "limitation": "Whole worker includes imports and NPY export; high-water increments can be zero after import transients. The large stress shape probes that high-water blind spot but remains a synthetic standalone forward batch, not full LOVE/REVEALS throughput.",
     }
     (output / "report.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        json.dumps(report, indent=2, allow_nan=False) + "\n"
     )
     return report
 

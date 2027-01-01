@@ -277,7 +277,7 @@ def run(
                 "R_startup_loading_equation_export_seconds": r_seconds,
                 "R_stdout": r_result.stdout,
                 "R_stderr": r_result.stderr,
-                "R_version": (case_root / "R-version.txt").read_text(encoding="utf-8"),
+                "R_version": (case_root / "R-version.txt").read_text(),
                 "input_sha256": {
                     path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                     for path in sorted(case_root.glob("*.csv"))
@@ -314,7 +314,7 @@ def run(
         ],
     }
     (output / "report.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        json.dumps(report, indent=2, allow_nan=False) + "\n"
     )
     return report
 

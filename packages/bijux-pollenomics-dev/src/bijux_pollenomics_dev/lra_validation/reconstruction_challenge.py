@@ -261,7 +261,7 @@ def main() -> int:
     report = build_reconstruction_challenge()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        json.dumps(report.payload(), indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        json.dumps(report.payload(), indent=2, allow_nan=False) + "\n"
     )
     denominator = cast(dict[str, int], report.payload()["denominators"])
     print(
