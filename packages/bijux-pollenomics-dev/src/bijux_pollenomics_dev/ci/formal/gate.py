@@ -21,19 +21,31 @@ from bijux_pollenomics_dev.ci.formal import dependency_graph, registry
 from bijux_pollenomics_dev.ci.formal.axioms import check
 from bijux_pollenomics_dev.ci.formal.consumer_shards import MAX_EXPERIMENTAL_WORKERS
 from bijux_pollenomics_dev.ci.formal.registry import (
-    AUDITS,
-    CHECKER_ENV,
-    CHECKERS,
-    CONSUMER_ARGS,
-    REQUIRED_CONSUMER_TESTS,
-    validate_audits,
-    validate_checker_ownership,
+    AUDITS as AUDITS,
+)
+from bijux_pollenomics_dev.ci.formal.registry import (
+    CHECKER_ENV as CHECKER_ENV,
+)
+from bijux_pollenomics_dev.ci.formal.registry import (
+    CHECKERS as CHECKERS,
+)
+from bijux_pollenomics_dev.ci.formal.registry import (
+    CONSUMER_ARGS as CONSUMER_ARGS,
 )
 from bijux_pollenomics_dev.ci.formal.registry import (
     REQUIRED_CHECKER_TESTS as REQUIRED_CHECKER_TESTS,
 )
+from bijux_pollenomics_dev.ci.formal.registry import (
+    REQUIRED_CONSUMER_TESTS as REQUIRED_CONSUMER_TESTS,
+)
 from bijux_pollenomics_dev.ci.formal.registry import Audit as Audit
 from bijux_pollenomics_dev.ci.formal.registry import Checker as Checker
+from bijux_pollenomics_dev.ci.formal.registry import (
+    validate_audits as validate_audits,
+)
+from bijux_pollenomics_dev.ci.formal.registry import (
+    validate_checker_ownership as validate_checker_ownership,
+)
 
 ROOT = Path(__file__).resolve().parents[6]
 PIN = "leanprover/lean4:v4.28.0"

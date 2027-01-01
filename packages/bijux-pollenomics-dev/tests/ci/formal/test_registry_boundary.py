@@ -23,6 +23,7 @@ def test_gate_reexports_the_authoritative_registry() -> None:
 @pytest.mark.parametrize("defect", ("missing", "duplicate", "stale-theorem"))
 def test_gate_refuses_incomplete_or_stale_audit_registry(defect: str) -> None:
     """The gate must use the authored audit inventory and named theorems."""
+    audits: tuple[registry.Audit, ...]
     if defect == "missing":
         audits = registry.AUDITS[1:]
     elif defect == "duplicate":
