@@ -27,6 +27,7 @@ from .temporal import (
     sead_historical_label_is_unsupported,
     sead_interval_is_canonical,
     sead_relative_label_has_trailing_marker,
+    sead_year_loses_integer_precision,
 )
 from .values import parse_optional_int, parse_required_int
 
@@ -149,7 +150,20 @@ def refresh_sead_repository_rows(
                 # legacy projections; they do not authenticate source support.
                 start = parse_optional_int(relative_row.get("time_start_bp"))
                 end = parse_optional_int(relative_row.get("time_end_bp"))
-                if (
+                fractional_cache = bounded and any(
+                    sead_year_loses_integer_precision(relative_row.get(field))
+                    for field in ("time_start_bp", "time_end_bp")
+                )
+                if fractional_cache:
+                    relative_row["unresolved_cached_time_bounds"] = {
+                        field: relative_row.get(field)
+                        for field in ("time_start_bp", "time_end_bp")
+                    }
+                if bounded and "unresolved_cached_time_bounds" in relative_row:
+                    # Cached projections are not native source bounds. Keep their
+                    # original values without manufacturing integer support.
+                    interval, interval_source = None, "unresolved"
+                elif (
                     not sead_relative_label_has_trailing_marker(label)
                     and (
                         legacy_historical_years

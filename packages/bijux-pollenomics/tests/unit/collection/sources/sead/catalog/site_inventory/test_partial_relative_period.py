@@ -116,3 +116,39 @@ def test_source_free_single_cached_bound_is_not_copied() -> None:
     refresh_sead_repository_rows([{"relative_period_rows": [row]}])
     assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
     assert row["interval_source"] == "unresolved"
+
+
+@pytest.mark.parametrize("fraction", [100.4, 100.5, 100.6, "100.5"])
+def test_bounded_refresh_keeps_fractional_legacy_bounds_unresolved(
+    fraction: object,
+) -> None:
+    row: dict[str, object] = {
+        "relative_age_label": "CAL_1800-1850_AD",
+        "time_start_bp": fraction,
+        "time_end_bp": 150,
+    }
+    site: dict[str, object] = {"relative_period_rows": [row]}
+    for _ in range(2):
+        refresh_sead_repository_rows([site], bounded=True)
+        assert row["unresolved_cached_time_bounds"] == {
+            "time_start_bp": fraction,
+            "time_end_bp": 150,
+        }
+        assert (row["time_start_bp"], row["time_end_bp"]) == (None, None)
+        assert row["interval_source"] == "unresolved"
+        assert (site["contextual_time_start_bp"], site["contextual_time_end_bp"]) == (
+            None,
+            None,
+        )
+
+
+def test_bounded_refresh_accepts_exact_legacy_cached_bounds() -> None:
+    row: dict[str, object] = {
+        "relative_age_label": "Quaternary",
+        "time_start_bp": "100.0",
+        "time_end_bp": 150,
+    }
+    site: dict[str, object] = {"relative_period_rows": [row]}
+    refresh_sead_repository_rows([site], bounded=True)
+    assert (row["time_start_bp"], row["time_end_bp"]) == (100, 150)
+    assert "unresolved_cached_time_bounds" not in row
