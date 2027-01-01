@@ -2,22 +2,22 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 import hashlib
 import json
 import math
-from pathlib import Path
 import runpy
 import shutil
+from copy import deepcopy
+from pathlib import Path
 from typing import Any
 
 import pytest
-
 from bijux_pollenomics.reporting.presentation.report_portal.publication import (
     publish_report_portal,
 )
 from bijux_pollenomics.reporting.presentation.report_portal.scientific_accounts import (
     load_routes,
+    render_publication_route,
 )
 from bijux_pollenomics.reporting.presentation.report_portal.scientific_qualifications import (
     validate_evidence,
@@ -245,3 +245,17 @@ def test_full_portal_accepts_current_evidence_and_refuses_changed_report(
         or hashlib.sha256((report_tree / relative).read_bytes()).hexdigest() == wanted
         for relative, wanted in before.items()
     )
+
+
+def test_retained_fixed_site_reader_matches_verified_route_owner() -> None:
+    reader = REPORT.with_name("README.md")
+    raw = (ROOT / reader).read_bytes()
+    route = load_routes()[reader.as_posix()]
+    assert route.qualification is not None
+    expected = render_publication_route(ROOT, raw, route, portal=False)
+    assert raw == expected
+    evidence_hash = hashlib.sha256((ROOT / REPORT).read_bytes()).hexdigest().encode()
+    assert evidence_hash in raw
+    stale = raw.replace(evidence_hash, b"0" * 64)
+    assert stale != raw
+    assert render_publication_route(ROOT, stale, route, portal=False) == raw

@@ -161,7 +161,7 @@ Numerical/method correspondence reader: source assumptions and historical/indepe
 
 **Matched denominator.** Two synthetic basins (75 m peat and 300 m lake), three taxa, count rows[30, 20, 50] and[20, 65, 15]; cover approximately 0.187169, 0.098380, 0.714451 with SE 0.055315, 0.029472, 0.067454.
 
-- [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `2b524bf2659bcd519b49223c440d3e4ad71680c78076928d9adb9f5b805c6c47`).
+- [Retained qualification evidence: docs/report/method-certification/fixed-site-covariance/report.json](report.json) (SHA-256 `41b8378d422830589c268af2c393a1f0572592918f9051965879856676c414ef`).
 
 - [Canonical scientific account: reports/science/method-correspondence.md](https://github.com/bijux/bijux-pollenomics/blob/main/reports/science/method-correspondence.md).
 
