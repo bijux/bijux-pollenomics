@@ -57,3 +57,15 @@ point for an impulse but have different complete operators. Noise, censored
 tails, and limited sampling require separate uncertainty and boundary models.
 Qualified independent sediment and ecological delay measurements would be
 needed before assigning a real observed delay to either process.
+
+## A declared gap
+
+For a separate zero-extended synthetic observation model, each sampled bin
+belongs to one contiguous deposition segment. A declared gap produces no
+observation and no transfer across the boundary. With equal two-bin mixing,
+the histories `(1,0,0,1)` and `(1,1,0,1)` on segment labels `(0, gap, 1, 1)`
+give identical sampled outputs `(1/2, missing, 0, 1/2)`, despite different
+histories during the gap. A unit impulse kernel reproduces the values on each
+observed segment. Neither missing sediment nor the signal within it is inferred
+from this demonstration; the model's no-transfer boundary and chronology must
+be justified independently for a real core.

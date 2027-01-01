@@ -9,6 +9,7 @@ from bijux_pollenomics.analysis.chronology.mixing.operators import (
     full_convolution,
     matching_factorizations,
     probability_kernel,
+    segmented_observations,
     tracer_rank,
 )
 
@@ -61,3 +62,22 @@ def test_malformed_observation_and_empty_candidates_are_rejected() -> None:
         tracer_rank(((F(1),), (F(1), F(0))))
     with pytest.raises(ValueError):
         matching_factorizations((F(1),), ())
+
+
+def test_hiatus_does_not_transfer_or_reveal_a_gap_history() -> None:
+    segments = (0, None, 1, 1)
+    kernel = (F(1, 2), F(1, 2))
+    first = (F(1), F(0), F(0), F(1))
+    second = (F(1), F(1), F(0), F(1))
+    assert segmented_observations(first, kernel, segments) == (
+        F(1, 2),
+        None,
+        F(0),
+        F(1, 2),
+    )
+    assert segmented_observations(first, kernel, segments) == segmented_observations(
+        second, kernel, segments
+    )
+    assert segmented_observations(first, (F(1),), segments) == (F(1), None, F(0), F(1))
+    with pytest.raises(ValueError, match="cannot recur"):
+        segmented_observations(first, kernel, (0, None, 0, 0))

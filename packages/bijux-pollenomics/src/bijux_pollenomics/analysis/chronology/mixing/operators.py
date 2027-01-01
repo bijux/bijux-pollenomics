@@ -48,6 +48,50 @@ def circular_convolution(
     )
 
 
+def segmented_observations(
+    signal: Sequence[Fraction],
+    kernel: Sequence[Fraction],
+    segments: Sequence[int | None],
+) -> tuple[Fraction | None, ...]:
+    """Observe a causal finite response without transfer across declared gaps.
+
+    A gap has segment ``None``. Distinct contiguous runs must use distinct
+    nonnegative segment IDs. A gap is unobserved, not a zero signal.
+    """
+    x = _values(signal, name="Signal")
+    k = probability_kernel(kernel)
+    labels = tuple(segments)
+    if len(labels) != len(x) or any(
+        label is not None and (type(label) is not int or label < 0) for label in labels
+    ):
+        raise ValueError("A valid segment label is required for every signal bin")
+    closed: set[int] = set()
+    previous: int | None = None
+    for label in labels:
+        if label != previous:
+            if previous is not None:
+                closed.add(previous)
+            if label is not None and label in closed:
+                raise ValueError("Segment identities cannot recur across a boundary")
+        previous = label
+    output: list[Fraction | None] = []
+    for index, label in enumerate(labels):
+        if label is None:
+            output.append(None)
+            continue
+        output.append(
+            sum(
+                (
+                    weight * x[index - lag]
+                    for lag, weight in enumerate(k)
+                    if index >= lag and labels[index - lag] == label
+                ),
+                Fraction(0),
+            )
+        )
+    return tuple(output)
+
+
 def tracer_rank(tracers: Sequence[Sequence[Fraction]]) -> int:
     """Compute the exact rank of the stacked periodic tracer response map."""
     profiles = tuple(_values(profile, name="Tracer") for profile in tracers)
