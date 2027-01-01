@@ -1,6 +1,7 @@
 """Check shared-latent dependence and positive-evidence conditioning."""
 
 from fractions import Fraction as F
+from typing import cast
 
 import pytest
 
@@ -35,7 +36,9 @@ def test_known_independent_conditional_law_has_exact_posterior() -> None:
 def test_invalid_history_identifiers_are_refused_before_sorting() -> None:
     with pytest.raises(ValueError, match="normalized"):
         joint_posterior(
-            (Atom("a", True, True, F(1, 2)), Atom(5, True, True, F(1, 2))), True, True
-        )  # type: ignore[arg-type]
+            (Atom("a", True, True, F(1, 2)), Atom(cast(str, 5), True, True, F(1, 2))),
+            True,
+            True,
+        )
     with pytest.raises(ValueError, match="normalized"):
         joint_posterior((Atom(" a ", True, True, F(1)),), True, True)

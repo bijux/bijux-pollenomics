@@ -1,6 +1,7 @@
 """Synthetic path ambiguity, extra state observation and timing alternatives."""
 
 from fractions import Fraction as F
+from typing import cast
 
 import pytest
 
@@ -70,14 +71,14 @@ def test_identity_and_enumeration_limits_are_explicit() -> None:
     states, symbols, initial, transition, emission = model()
     with pytest.raises(ValueError, match="normalized"):
         compatible_paths(
-            ("start", "forest", "grass", 5),
+            ("start", "forest", "grass", cast(str, 5)),
             symbols,
             initial,
             transition,
             emission,
             3,
             (),
-        )  # type: ignore[arg-type]
+        )
     with pytest.raises(ValueError, match="normalized"):
         compatible_paths(
             states,
