@@ -31,7 +31,9 @@ def minimum_additional_disturbance(
         raise ValueError(
             "Finite nonempty fractional states and nonnegative limits required"
         )
-    paths = {value: (Fraction(0), (value,)) for value in states[0]}
+    paths: dict[Fraction, tuple[Fraction, tuple[Fraction, ...]]] = {
+        value: (Fraction(0), (value,)) for value in states[0]
+    }
     for choices, limit in zip(states[1:], natural_decline_limits, strict=True):
         next_paths: dict[Fraction, tuple[Fraction, tuple[Fraction, ...]]] = {}
         for target in choices:
