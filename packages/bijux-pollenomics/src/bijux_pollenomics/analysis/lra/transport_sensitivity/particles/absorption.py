@@ -29,7 +29,12 @@ def particle_bounds(
     This routine checks paths but cannot authenticate the sampling law.
     """
     boundary_probability(interior, intervals, Fraction(1))
-    if not walks or type(epsilon) is not Fraction or not 0 < epsilon <= 1:
+    if (
+        not isinstance(walks, tuple)
+        or not walks
+        or type(epsilon) is not Fraction
+        or not 0 < epsilon <= 1
+    ):
         raise ValueError("nonempty paths and positive unit error tolerance required")
     hits = censored = 0
     for walk in walks:

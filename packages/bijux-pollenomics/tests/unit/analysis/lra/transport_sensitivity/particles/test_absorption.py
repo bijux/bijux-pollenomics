@@ -44,3 +44,8 @@ def test_figure_endpoints_match_exact_absorption_probability():
     assert boundary_probability(1, 4, F(1)) == F(3, 4)
     # x=1/4 maps to (137.5,62.5) on the line in plot coordinates.
     assert F(35) + (F(145) - 35) / 4 == F(125, 2)
+
+
+def test_one_shot_paths_are_refused_before_frequency_calculation():
+    with pytest.raises(ValueError):
+        particle_bounds(1, 4, iter(((-1,),)), F(1, 4))
