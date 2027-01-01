@@ -89,7 +89,13 @@ def identify_reference(
         if len(labels) != n_observers or (truth, labels) in counts:
             raise ValueError("reference cells require unique matching axes")
         counts[truth, labels] = probability
-    if sum(counts.values(), Fraction()) != 1 or n_observers is None:
+    if n_observers is None or set(counts) != {
+        (truth, labels)
+        for truth in (0, 1)
+        for labels in product((0, 1), repeat=n_observers)
+    }:
+        raise ValueError("reference law must contain every truth and label cell")
+    if sum(counts.values(), Fraction()) != 1:
         raise ValueError("reference law must be normalized")
     mass = tuple(
         sum((p for (z, _), p in counts.items() if z == t), Fraction()) for t in (0, 1)

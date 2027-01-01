@@ -80,12 +80,20 @@ def test_uniform_null_test_depends_on_independent_specimens() -> None:
 def test_independent_truth_anchor_identifies_confusion_marginals() -> None:
     law = (
         (0, (0, 0), Q(3, 8)),
+        (0, (0, 1), Q(0)),
+        (0, (1, 0), Q(0)),
         (0, (1, 1), Q(1, 8)),
         (1, (0, 0), Q(1, 8)),
+        (1, (0, 1), Q(0)),
+        (1, (1, 0), Q(0)),
         (1, (1, 1), Q(3, 8)),
     )
     assert identify_reference(law) == (Q(1, 2), ((Q(1, 4), Q(3, 4)),) * 2)
     with pytest.raises(ValueError, match="both latent"):
-        identify_reference(((0, (0, 0), Q(1)),))
+        identify_reference(
+            ((0, (0,), Q(1)), (0, (1,), Q(0)), (1, (0,), Q(0)), (1, (1,), Q(0)))
+        )
+    with pytest.raises(ValueError, match="every truth"):
+        identify_reference(law[:-1])
     with pytest.raises(ValueError, match="unique"):
         identify_reference(law + (law[0],))
