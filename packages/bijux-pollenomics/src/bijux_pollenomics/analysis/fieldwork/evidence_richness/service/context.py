@@ -36,6 +36,7 @@ class _ReportContext:
     raa_authority: dict[str, object]
     source_temporal_coverage: dict[str, object]
     pollen_coordinate_review: dict[str, object]
+    animal_sample_ownership_refusals: list[dict[str, object]]
 
 
 def _load_report_context(
@@ -74,11 +75,16 @@ def _load_report_context(
         if raa_authority.admitted
         else ()
     )
+    animal_sample_ownership_refusals: list[dict[str, object]] = []
+    animal_points = _extract_animal_points(
+        animal_localities, ownership_refusals=animal_sample_ownership_refusals
+    )
     return _ReportContext(
         pollen_points=pollen_points,
         neotoma_position_notes=_load_sweden_neotoma_position_notes(context_root),
         human_points=_extract_human_points(human_localities),
-        animal_points=_extract_animal_points(animal_localities),
+        animal_points=animal_points,
+        animal_sample_ownership_refusals=animal_sample_ownership_refusals,
         sead_points=sead_points,
         raa_cells=raa_cells,
         raa_authority={

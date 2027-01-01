@@ -7,6 +7,7 @@ from dataclasses import replace
 
 from bijux_pollenomics.adna.domain.locality import (
     locality_sample_intervals,
+    mapping_sample_chronologies,
     mapping_sample_intervals,
 )
 from bijux_pollenomics.adna.domain.models import AdnaLocalitySummary
@@ -131,6 +132,8 @@ def _extract_human_points(localities: Iterable[object]) -> tuple[_PointEvidence,
 
 def _extract_animal_points(
     animal_localities: Iterable[dict[str, object]],
+    *,
+    ownership_refusals: list[dict[str, object]] | None = None,
 ) -> tuple[_PointEvidence, ...]:
     rows: list[_PointEvidence] = []
     for locality_index, locality in enumerate(animal_localities):
@@ -148,6 +151,26 @@ def _extract_animal_points(
             or locality.get("locality")
             or "unresolved-locality"
         ).strip()
+        if any(
+            key in locality
+            for key in ("sample_ids", "sample_record_ids", "sample_chronologies")
+        ):
+            try:
+                mapping_sample_chronologies(locality)
+            except (TypeError, ValueError) as error:
+                if ownership_refusals is None:
+                    raise ValueError(
+                        "Animal locality sample ownership is invalid"
+                    ) from error
+                ownership_refusals.append(
+                    {
+                        "source_record": source_token,
+                        "source_index": locality_index,
+                        "reason": "invalid_sample_ownership",
+                        "detail": str(error),
+                    }
+                )
+                continue
         admitted_samples = mapping_sample_intervals(locality)
         native_identity = locality.get("locality_identity", locality.get("identity"))
         source_locality_key = ("animal-row", str(locality_index))
