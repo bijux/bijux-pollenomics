@@ -16,6 +16,7 @@ produce an empty result.
 | Site | Period | Evidence used | Source qualification |
 | --- | --- | --- | --- |
 | synthetic-lake | one unit period | cover, hypothetical dung and charcoal | synthetic; no Swedish source assigned |
+| Långhultamyren, Halland (central and marginal sequences) | report age–depth scale | report displays pollen, *Sporormiella* and sedimentary charcoal | candidate only: sample identity, channel matching, permissions and proxy calibration not established |
 
 At open cover `1/2`, vegetation alone admits grazing totals `0` through `1/2`.
 A fungal observation `1/2` with known productivity 1 separates `g=1/2` from
@@ -29,7 +30,10 @@ excludes the former. The [sensitivity figure](grazing-proxies.svg) is generated
 by `python -m bijux_pollenomics.analysis.ecology.grazing_proxies` with the
 package source on `PYTHONPATH`; both endpoints come from the consumer.
 
-Swedish dung-fungal records, source permissions, taxon response, pollen
-support, shared chronology and proxy transport/recovery calibrations remain
-unqualified here. The represented grazing intensity is not a livestock count,
+A [Halland county report on Långhultamyren](https://www.lansstyrelsen.se/download/18.68fbc90d193243b379e48fef/1732528432358/Reconstructing%20Ecosystem%20dynamics%2C%20Fire%20History%20and%20long-term%20anthropogenic%20impact%20at%20L%C3%A5nghultamyren%20Nature%20Reserve%2C%20Halland%2C%20Southwest%20Sweden.pdf)
+shows pollen, *Sporormiella* and charcoal and describes a calibrated age–depth
+model. It provides a candidate site, not an admitted joint dataset. The report
+distinguishes central and marginal sequences; physical sample matching,
+underlying counts, source permissions, taxon response, shared chronology and
+proxy transport/recovery calibrations remain unqualified here. The represented grazing intensity is not a livestock count,
 and the example does not establish historical fire or human causation.
