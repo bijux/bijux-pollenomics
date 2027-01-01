@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from ...config import NORDIC_BBOX
+from ..contracts.cardinality import require_nonnegative_count
 from .materialization.staging import collect_into_staging_dir
 from .planning.source_registry import ContextSourceSpec
 
@@ -19,25 +20,33 @@ def collect_context_source(
 ) -> dict[str, int]:
     """Collect one context source and return the counts it contributes."""
     source_output_root = output_root / spec.output_dir_name
-    if spec.owns_output_publication:
+
+    def collect_and_validate(root: Path) -> object:
         report = collect_context_source_into_dir(
             spec=spec,
             collect_function=collect_function,
-            source_output_root=source_output_root,
+            source_output_root=root,
             country_boundaries=country_boundaries,
         )
+        # Validate before a staging owner can replace its previously published tree.
+        _report_counts(report, spec)
+        return report
+
+    if spec.owns_output_publication:
+        report = collect_and_validate(source_output_root)
     else:
         report = collect_into_staging_dir(
             final_output_root=source_output_root,
-            collect=lambda staging_root: collect_context_source_into_dir(
-                spec=spec,
-                collect_function=collect_function,
-                source_output_root=staging_root,
-                country_boundaries=country_boundaries,
-            ),
+            collect=collect_and_validate,
         )
+    return _report_counts(report, spec)
+
+
+def _report_counts(report: object, spec: ContextSourceSpec) -> dict[str, int]:
     return {
-        summary_field: int(getattr(report, report_field))
+        summary_field: require_nonnegative_count(
+            getattr(report, report_field, None), field=summary_field
+        )
         for summary_field, report_field in spec.count_attributes
     }
 
