@@ -2,6 +2,29 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2915](https://github.com/bijux/bijux-pollenomics/pull/2915) — Certify ecological inference and observation support
+
+- [#2594](https://github.com/bijux/bijux-pollenomics/issues/2594) Certify a finite change-point rule and a specified smoothing likelihood comparison.
+- [#2648](https://github.com/bijux/bijux-pollenomics/issues/2648) Bound a contrast under correlated deterministic errors with exact primal and dual controls.
+- [#2657](https://github.com/bijux/bijux-pollenomics/issues/2657) Verify an adjoint sensitivity and a coupled stochastic-wind bound.
+- [#2709](https://github.com/bijux/bijux-pollenomics/issues/2709) Characterize synthetic reservoir offsets, material networks and uncertain pairing.
+- [#2723](https://github.com/bijux/bijux-pollenomics/issues/2723) Bound pasture change over coupled response and taxon-assignment scenarios.
+- [#2727](https://github.com/bijux/bijux-pollenomics/issues/2727) Construct anisotropic point-support and area-weighted cover envelopes.
+- [#2728](https://github.com/bijux/bijux-pollenomics/issues/2728) Bound cover and change under a coupled spatial-discrepancy family.
+- [#2763](https://github.com/bijux/bijux-pollenomics/issues/2763) Certify rational inverse bounds and physical real observation fibers.
+- [#2772](https://github.com/bijux/bijux-pollenomics/issues/2772) Quantify finite-model accumulation covariance identification and length information.
+- [#2818](https://github.com/bijux/bijux-pollenomics/issues/2818) Compare a stopped particle model with corresponding diffusion and sampling error.
+- [#2117](https://github.com/bijux/bijux-pollenomics/issues/2117) Conserve sample mass over declared chronology realizations; source-qualified Swedish window tables remain open.
+- [#2118](https://github.com/bijux/bijux-pollenomics/issues/2118) Preserve shared taxon-mapping alternatives across periods; source-qualified taxonomy remains open.
+- [#2119](https://github.com/bijux/bijux-pollenomics/issues/2119) Separate structural and sampling zeros under a finite model; observed Swedish detection support remains open.
+- [#2126](https://github.com/bijux/bijux-pollenomics/issues/2126) Preserve independent site-role decisions and donor refusals; national role materialization remains open.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Account for admitted and refused draw moments without treating unavailable outcomes as data; qualified paired draws remain open.
+- [#2136](https://github.com/bijux/bijux-pollenomics/issues/2136) Bound finite-frame selection effects under stated inclusion assumptions; Swedish selection mechanisms remain open.
+- [#2137](https://github.com/bijux/bijux-pollenomics/issues/2137) Preserve component-specific panel support and missing evidence; source-qualified component identification remains open.
+- [#2139](https://github.com/bijux/bijux-pollenomics/issues/2139) Calculate minimum reallocation for a finite count threshold; Swedish pooled-count evidence remains open.
+- [#2154](https://github.com/bijux/bijux-pollenomics/issues/2154) Refuse missing or ambiguous declared regional-parent joins; source-qualified workflow materialization remains open.
+- [#2160](https://github.com/bijux/bijux-pollenomics/issues/2160) Classify strict directions on common joint support; qualified paired Swedish intervals remain open.
+
 ### [#2914](https://github.com/bijux/bijux-pollenomics/pull/2914) — Certify scientific observation and inference limits
 
 - [#2569](https://github.com/bijux/bijux-pollenomics/issues/2569) Bound Monte Carlo quantiles under qualified IID sampling; refuse unqualified draw laws.
