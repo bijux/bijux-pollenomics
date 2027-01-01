@@ -47,9 +47,11 @@ def feasible(
         raise ValueError("topology responses require named unit-range positive models")
     if len({h.identity for h in histories}) != len(histories):
         raise ValueError("topology identities must be distinct")
+    matching = tuple(h for h in histories if h.modern_record == modern_record)
+    if not matching:
+        raise ValueError("no topology support for the modern record")
     return tuple(
         (h.identity, observed / h.gain)
-        for h in histories
-        if h.modern_record == modern_record
-        and h.cover_low <= observed / h.gain <= h.cover_high
+        for h in matching
+        if h.cover_low <= observed / h.gain <= h.cover_high
     )
