@@ -85,3 +85,24 @@ decline such as `(2,1)→(1,1)` has unequal totals and is refused by the balance
 model; it needs an explicit removal sink, not invented transfer. Within-region
 turnover, crop identity and actual parcel paths are not identified. Qualified
 Swedish regional masks, temporal support and area units remain necessary.
+
+## Lake weighting and core placement
+
+For a bathymetry-dependent nonnegative weight `w(h,x)` and integrable
+synthetic deposition `D(x)∈[0,1]`, the weighted lake functional is
+`∫wD / ∫w`, defined only for positive total weight. On a finite common grid,
+the preceding area/value bound applies with `aᵢ` equal to integrated nonnegative
+weights. A jointly constrained family can be evaluated together; the bound
+also covers all its members if each satisfies its declared weight and deposition
+error bounds. Uniform weights recover the arithmetic mean for equal-area cells.
+A denominator that can approach zero has no finite bound from this argument.
+
+For finite core candidates and a shared finite scenario axis, the expected
+squared error in a scenario is `bias²+variance` when bias and variance are
+specified for the same estimand. The exact enumerator compares every
+candidate's worst scenario and retains ties. In a synthetic example, A has
+biases `(0,1/2)` and B `(1/4,1/4)`, both with variance `1/10`; their worst
+risks are `7/20` and `13/80`, so B is the global finite minimizer. This does not
+establish a continuous-lake optimum, bathymetry, focusing model, access or
+sediment suitability. Those require qualified physical inputs and lake/core
+identity.
