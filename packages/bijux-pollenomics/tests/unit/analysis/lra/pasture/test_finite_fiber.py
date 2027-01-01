@@ -15,8 +15,8 @@ def family():
         History("different-response", old, old, F(2), F(1)),
         History(
             "pasture-specific",
-            (F(1, 2), F(0), F(1, 4), F(1, 4)),
-            (F(1, 2), F(0), F(1, 4), F(1, 4)),
+            (F(1, 2), F(1, 8), F(1, 4), F(1, 8)),
+            (F(1, 2), F(1, 8), F(1, 4), F(1, 8)),
             F(1),
             F(1),
             F(1),
