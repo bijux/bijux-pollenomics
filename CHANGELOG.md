@@ -2,6 +2,32 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2906](https://github.com/bijux/bijux-pollenomics/pull/2906) — Qualify sediment transport and dating uncertainty
+
+- [#2675](https://github.com/bijux/bijux-pollenomics/issues/2675) Compare known tracer responses and expose unidentifiable periodic modes and boundary effects.
+- [#2730](https://github.com/bijux/bijux-pollenomics/issues/2730) Compare ecological and sediment delay factorizations using complete synthetic responses.
+- [#2768](https://github.com/bijux/bijux-pollenomics/issues/2768) Characterize identification and ambiguity of fraction-specific survival ratios.
+- [#2789](https://github.com/bijux/bijux-pollenomics/issues/2789) Enclose mixture moments with joint chronology alternatives and integration bounds.
+- [#2764](https://github.com/bijux/bijux-pollenomics/issues/2764) Bound finite model evidence and posterior event probabilities under stated assumptions.
+- [#2820](https://github.com/bijux/bijux-pollenomics/issues/2820) Identify paired-material contrasts and propagate supplied edge covariance.
+- [#2821](https://github.com/bijux/bijux-pollenomics/issues/2821) Evaluate finite sedimentation-regime likelihoods on shared chronology paths.
+- [#2694](https://github.com/bijux/bijux-pollenomics/issues/2694) Intersect dated-control restrictions on a common sedimentation breakpoint.
+- [#2695](https://github.com/bijux/bijux-pollenomics/issues/2695) Characterize local calibration-plateau likelihoods and reproduce a synthetic plot.
+- [#2770](https://github.com/bijux/bijux-pollenomics/issues/2770) Compare mixing-depth identification in a conservative finite tracer model.
+- [#2800](https://github.com/bijux/bijux-pollenomics/issues/2800) Compare finite lead-210 profiles under jointly varying rate, mixing and supply.
+- [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Reject underscore-grouped BP values consistently; source-profile qualification remains open.
+- [#2158](https://github.com/bijux/bijux-pollenomics/issues/2158) Retain taxon-specific synthetic fitted-pollen residuals; source-bound LOVE outputs remain open.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Reconcile legacy receipt versions; authenticated epochs and atomic publication remain open.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Label overlapping AADR claims as an envelope and retain individual intervals; other consumers remain open.
+- [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Keep fractional cached SEAD bounds unresolved; source policy and formal proof remain open.
+- [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Withhold unresolved bounded dendrochronology points; provider definitions and full display qualification remain open.
+- [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116) Preserve a synthetic unobserved hiatus history; source-qualified chronology decisions remain open.
+- [#1587](https://github.com/bijux/bijux-pollenomics/issues/1587) Intersect conditional material-age supports; calibrated source and shared-offset evidence remain open.
+- [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Retain disconnected conditional age supports; SEAD provider semantics and calibrated-source qualification remain open.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Compare finite joint-draw coupling variances; source-bound joint uncertainty remains open.
+
+The synthetic controls are conditional on their specified models and do not establish historical observations or independently qualify source data.
+
 ### [#2905](https://github.com/bijux/bijux-pollenomics/pull/2905) — Qualify scientific evidence and verification contracts
 
 - [#2892](https://github.com/bijux/bijux-pollenomics/issues/2892) Separate typed formal registries from execution and bind their source identity to verification receipts.
