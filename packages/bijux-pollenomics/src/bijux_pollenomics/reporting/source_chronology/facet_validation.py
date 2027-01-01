@@ -16,7 +16,7 @@ from .source_label_presets import (
     NEOTOMA_SOURCE_LABEL_TAXA,
     build_neotoma_source_label_preset_catalog,
 )
-from .time_density import time_density_matches_facet
+from .time_density import time_density_matches_facet, time_density_matches_nodes
 
 FACET_SCHEMA_VERSION: Final = "neotoma-source-chronology-facets.v4"
 PRESET_ACCOUNTABILITY_SCHEMA_VERSION: Final = (
@@ -43,6 +43,7 @@ def validate_facet_accountability(
     expected_node_level: str,
     source_snapshot_id: str,
     build_id: str,
+    source_nodes: Sequence[SourceChronologyNode] | None = None,
 ) -> None:
     """Validate the complete identity-bound v4 facet-accountability contract."""
     if expected_node_level not in _NODE_LEVELS:
@@ -54,6 +55,10 @@ def validate_facet_accountability(
         raise ValueError("facet accountability schema or node level changed")
     _validate_no_scientific_promotion(metadata)
     _validate_aggregate(metadata, density_required=True)
+    if source_nodes is not None and not time_density_matches_nodes(
+        metadata.get("time_density"), source_nodes
+    ):
+        raise ValueError("facet time density differs from source-node incidence")
     for key in ("source_ecological_codes", "source_taxa"):
         rows = metadata.get(key)
         if not isinstance(rows, list):
