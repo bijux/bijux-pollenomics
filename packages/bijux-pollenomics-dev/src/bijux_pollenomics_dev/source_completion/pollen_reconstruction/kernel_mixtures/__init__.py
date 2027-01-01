@@ -27,6 +27,28 @@ class MixtureCertificate:
     candidate_parameter: Fraction
     second_moment_excess: Fraction
 
+    def __post_init__(self) -> None:
+        if (
+            type(self.weights) is not tuple
+            or len(self.weights) != 3
+            or any(not isinstance(value, Fraction) for value in self.weights)
+            or not isinstance(self.candidate_parameter, Fraction)
+            or not isinstance(self.second_moment_excess, Fraction)
+            or not 0 <= self.candidate_parameter <= 1
+        ):
+            raise ValueError("Mixture certificate requires exact bounded fractions")
+        first, second, third = self.weights
+        mean = self.candidate_parameter
+        if (
+            min(self.weights) < 0
+            or sum(self.weights, Fraction(0)) != 1
+            or third != 1 - mean
+            or second != mean - first
+            or self.second_moment_excess != first - mean * mean
+            or self.second_moment_excess < 0
+        ):
+            raise ValueError("Mixture certificate fields are inconsistent")
+
     @property
     def represented_by_single_kernel(self) -> bool:
         return self.second_moment_excess == 0

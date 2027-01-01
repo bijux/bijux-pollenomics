@@ -5,6 +5,7 @@ from fractions import Fraction as F
 import pytest
 
 from bijux_pollenomics_dev.source_completion.pollen_reconstruction.kernel_mixtures import (
+    MixtureCertificate,
     certify_mixture,
     convex_kernel,
     predict,
@@ -66,6 +67,11 @@ def test_invalid_source_or_kernel_refuses() -> None:
         predict((F(1), F(0), F(0)), (F(0), F(-1), F(0)))
     with pytest.raises(ValueError):
         predict((F(1), F(1), F(0)), (F(0), F(0), F(0)))
+
+
+def test_inconsistent_certificate_cannot_claim_a_single_family_member() -> None:
+    with pytest.raises(ValueError, match="inconsistent"):
+        MixtureCertificate((F(1, 2), F(0), F(1, 2)), F(1, 2), F(0))
 
 
 def test_maintained_love_configuration_selects_one_kernel_method() -> None:
