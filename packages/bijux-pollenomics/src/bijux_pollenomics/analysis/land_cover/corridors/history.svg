@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="160" role="img" aria-label="Synthetic graph with two unit-cost corridors from s through a or b to t, and a common edge from t to u">
+<rect width="540" height="160" fill="white"/>
+<g fill="none" stroke="#244b65" stroke-width="3"><path d="M40 80 L160 30 L280 80 L400 80"/><path d="M40 80 L160 130 L280 80"/></g>
+<g fill="#1b1b1b" font-family="sans-serif" font-size="18"><text x="25" y="85">s</text><text x="155" y="23">a</text><text x="155" y="153">b</text><text x="275" y="100">t</text><text x="405" y="85">u</text><text x="18" y="157">Each edge has unit cost; both paths share t→u.</text></g>
+</svg>

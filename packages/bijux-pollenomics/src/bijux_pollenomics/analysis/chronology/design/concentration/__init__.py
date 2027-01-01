@@ -1,0 +1,1 @@
+"""Conditional posterior-concentration controls."""
