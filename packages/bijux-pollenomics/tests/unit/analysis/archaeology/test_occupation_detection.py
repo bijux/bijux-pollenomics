@@ -1,0 +1,47 @@
+"""Exact synthetic seasonal/permanent occupation controls."""
+
+from fractions import Fraction as F
+
+import pytest
+
+from bijux_pollenomics.analysis.archaeology.occupation_detection import (
+    OccupationModel,
+    PhaseObservation,
+    permanent_bounds,
+)
+
+
+def model(p: F, short: F, long: F) -> OccupationModel:
+    return OccupationModel(3, 12, 12, p, short, long)
+
+
+def test_equal_detection_laws_cannot_identify_permanent_fraction() -> None:
+    seasonal = model(F(0), F(1, 2), F(1, 2))
+    permanent = model(F(1), F(1, 2), F(1, 2))
+    bounds = permanent_bounds((seasonal, permanent), observed_probability=F(1, 2))
+    assert (bounds.minimum, bounds.maximum) == (0, 1)
+    assert bounds.minimum_witness == seasonal
+    assert bounds.maximum_witness == permanent
+    assert seasonal.observation_probability == permanent.observation_probability
+
+
+def test_calibrated_detection_and_zero_detection_are_separate() -> None:
+    family = tuple(model(F(p, 2), F(1, 4), F(3, 4)) for p in range(3))
+    identified = permanent_bounds(family, observed_probability=F(1, 2))
+    assert identified.minimum == identified.maximum == F(1, 2)
+    invisible = tuple(model(F(p), F(0), F(0)) for p in range(2))
+    unresolved = permanent_bounds(invisible, observed_probability=F(0))
+    assert (unresolved.minimum, unresolved.maximum) == (0, 1)
+    with pytest.raises(ValueError, match="incompatible"):
+        permanent_bounds(invisible, observed_probability=F(1, 2))
+
+
+def test_identity_and_model_refusals_do_not_infer_occupation() -> None:
+    assert not PhaseObservation("synthetic-site", None, True).phase_qualified
+    assert PhaseObservation("synthetic-site", "phase-a", True).phase_qualified
+    with pytest.raises(ValueError, match="site"):
+        PhaseObservation("", "phase-a", True)
+    with pytest.raises(ValueError, match="duration"):
+        OccupationModel(12, 3, 12, F(1), F(0), F(1))
+    with pytest.raises(ValueError, match="detection"):
+        model(F(1, 2), F(3, 4), F(1, 4))
