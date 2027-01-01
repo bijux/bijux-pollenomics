@@ -356,3 +356,27 @@ def test_sample_identity_rejects_blank_and_preserves_literal_internal_text(
         else sample.source_record_id,
     )
     assert getattr(row, identity_field) == "Sample : Ä"
+
+
+@pytest.mark.parametrize(
+    "value", [10**400, -(10**400), True, float("inf"), float("nan")]
+)
+@pytest.mark.parametrize(
+    "field", ["value", "percentage_denominator", "source_age_value"]
+)
+def test_unrepresentable_native_values_have_governed_refusals(
+    field: str, value: object
+) -> None:
+    with pytest.raises(ValueError):
+        replace(_samples()[0], **{field: value, "source_age_unit": "cal BP"})
+
+
+def test_large_exact_count_remains_a_supported_integer() -> None:
+    sample = replace(_samples()[0], value=2**53 + 1)
+    assert sample.value == 2**53 + 1
+
+
+@pytest.mark.parametrize("field", ["younger_bp", "older_bp"])
+def test_unrepresentable_canonical_age_has_a_value_error(field: str) -> None:
+    with pytest.raises(ValueError):
+        replace(_samples()[0], **{field: 10**400})
