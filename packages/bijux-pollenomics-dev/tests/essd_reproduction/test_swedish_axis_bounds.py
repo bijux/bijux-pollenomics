@@ -11,7 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from typing import Literal
+from typing import Literal, cast
 
 import pytest
 
@@ -50,8 +50,11 @@ def test_checker_timeout_stops_descendants_and_preserves_diagnostics(
         bounds.check_weights(
             tmp_path, executable, (Fraction(1),) * 9, timeout_seconds=1
         )
-    assert caught.value.stderr == "waiting for checker\n"
-    child_pid = int(caught.value.output.strip())
+    # This exception is constructed with text returned by text-mode communicate.
+    stderr = cast(str, cast(object, caught.value.stderr))
+    stdout = cast(str, cast(object, caught.value.output))
+    assert stderr == "waiting for checker\n"
+    child_pid = int(stdout.strip())
     deadline = time.monotonic() + 2
     while True:
         status = subprocess.run(
