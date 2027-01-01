@@ -11,7 +11,8 @@ For initial 0, `a=1`, actions `{0,1}` and three periods, reaching 2 requires
 exactly two forced periods; 4 is unreachable and 0 needs no forcing.
 
 A separate switching model uses `0 ≤ a < 1`, positive amplitude `b` and
-binary actions. For any finite periodic action sequence, the code solves
+binary actions. Its state is a nonnegative dimensionless openness index, not a
+physical cover fraction, so its synthetic values may exceed one. For any finite periodic action sequence, the code solves
 `x₀ = b Σ a^(T−1−i)uᵢ/(1−aᵀ)` exactly and checks every point of the orbit
 against an explicitly chosen maintained-open threshold. Because `aᵀ<1`,
 the period map is a contraction and the orbit is globally attracting for this
