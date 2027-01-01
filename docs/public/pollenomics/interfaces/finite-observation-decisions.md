@@ -162,7 +162,8 @@ units require independent qualification.
 
 Let U be a known finite taxon universe and let each actually present taxon be
 detected independently in each of r independent replicates with probability at
-least d. The probability that any specified set of `k+1` present taxa is missed
+least d. Every observed taxon must be correctly identified as present; false
+positives invalidate the `U−observed` bound. The probability that any specified set of `k+1` present taxa is missed
 is at most `(1−d)^(r(k+1))`. A union bound over the `choose(U,k+1)` possible
 sets gives simultaneous error at most their product. Choose the smallest k
 whose product is at most α, or use the trivial bound `U−observed` when no such k

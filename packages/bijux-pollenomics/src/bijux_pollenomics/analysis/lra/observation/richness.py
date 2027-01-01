@@ -16,7 +16,8 @@ def unseen_upper_bound(
     """Bound unseen taxa under independent detection of taxa and replicates.
 
     The simultaneous union bound applies to every subset of the known finite
-    universe. The actual number of present taxa need not be known.
+    universe. Observed taxa must be correctly identified present taxa (no false
+    positives). The actual number of present taxa need not be known.
     """
     if (
         any(
