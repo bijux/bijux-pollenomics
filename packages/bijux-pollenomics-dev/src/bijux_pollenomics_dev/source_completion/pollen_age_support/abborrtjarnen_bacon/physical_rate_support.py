@@ -51,7 +51,12 @@ def innovations_to_rates(
     innovations: tuple[Fraction, ...], memory: Fraction
 ) -> tuple[Fraction, ...]:
     """Backward convex recurrence, with the last innovation as terminal rate."""
-    if not 0 < memory < 1 or not innovations or any(x <= 0 for x in innovations):
+    if (
+        type(memory) is not Fraction
+        or not 0 < memory < 1
+        or not innovations
+        or any(type(x) is not Fraction or x <= 0 for x in innovations)
+    ):
         raise ValueError(
             "Positive innovations and memory strictly between zero and one required"
         )
@@ -65,7 +70,13 @@ def rates_to_innovations(
     rates: tuple[Fraction, ...], memory: Fraction
 ) -> tuple[Fraction, ...]:
     """Invert the chart on x[j] > memory*x[j+1] and a positive terminal rate."""
-    if not 0 < memory < 1 or not rates or rates[-1] <= 0:
+    if (
+        type(memory) is not Fraction
+        or not 0 < memory < 1
+        or not rates
+        or any(type(rate) is not Fraction for rate in rates)
+        or rates[-1] <= 0
+    ):
         raise ValueError(
             "Positive terminal rate and memory strictly between zero and one required"
         )
@@ -85,7 +96,15 @@ def integrate(
     depths: tuple[Fraction, ...],
 ) -> tuple[Fraction, ...]:
     """Integrate positive rates over clipped section lengths on named depths."""
-    if not rates or width <= 0 or any(rate <= 0 for rate in rates):
+    if (
+        type(top_age) is not Fraction
+        or type(top_depth) is not Fraction
+        or type(width) is not Fraction
+        or not rates
+        or width <= 0
+        or any(type(rate) is not Fraction or rate <= 0 for rate in rates)
+        or any(type(depth) is not Fraction for depth in depths)
+    ):
         raise ValueError("Positive rates and section thickness required")
     if any(
         not top_depth <= depth <= top_depth + len(rates) * width for depth in depths
