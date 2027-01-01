@@ -179,3 +179,24 @@ there is no finite universal bound as detection tends to zero. A synthetic
 sensitivity calculation can vary d and r through `unseen_upper_bound`; it concerns
 sampled pollen taxa, not regional plant richness. Swedish detection protocols
 and independent replicates are not established here.
+
+## Expected information and the chosen target
+
+Let the full state Θ consist of two independent synthetic binary variables A
+and B. Candidate designs observe A, B, or a constant, all deterministically.
+The proper prior specifies their success probabilities; each observation costs
+one unit except the constant, which costs zero. For a deterministic readout Y,
+`I(Θ;Y)=H(Y)` in bits. For probability p, binary entropy is symmetric about
+`1/2` and strictly increasing on `[0,1/2]`, since its derivative is
+`log₂((1−p)/p)`. Thus a finite enumeration compares exact `min(p,1−p)` values;
+no numerical integration or approximate logarithm is needed.
+
+With budget one and prior probabilities `(P(A=1),P(B=1))=(1/2,1/4)`, design A
+is uniquely best for information about the full state. Reversing these prior
+probabilities selects B; `(1/2,1/2)` ties them. The constant has zero information
+and is the only feasible choice at budget zero. If the actual target is A and
+A and B are independent, the B readout has zero target-specific information
+even when it contains information about nuisance B. Thus the estimand matters.
+The finite set has an attained optimum, and all ties are retained. These are not
+qualified lake candidates, access constraints or defensible prior probabilities;
+mathematical optimality grants neither field access nor scientific validity.
