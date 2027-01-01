@@ -132,6 +132,7 @@ def test_mode_has_dedicated_truthful_controls_and_download() -> None:
     assert 'id="modeled-context-playback"' in MAP_DOCUMENT_TEMPLATE
     assert 'id="modeled-context-download"' in MAP_DOCUMENT_TEMPLATE
     assert 'id="modeled-context-legend"' in MAP_DOCUMENT_TEMPLATE
+    assert "Colors show an estimate class, not uncertainty." in MAP_DOCUMENT_TEMPLATE
     assert "context_only" in MAP_DOCUMENT_TEMPLATE
     assert "propagation_use_allowed: false" in MAP_DOCUMENT_TEMPLATE
     assert "interpolation_allowed: false" in MAP_DOCUMENT_TEMPLATE
