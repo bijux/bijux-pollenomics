@@ -105,3 +105,40 @@ def verify(
     if dual > primal:
         raise AssertionError("weak duality violated")
     return CostCertificate(primal, dual)
+
+
+def transport_2x2(
+    rows: tuple[Fraction, Fraction],
+    columns: tuple[Fraction, Fraction],
+    costs: tuple[Fraction, Fraction, Fraction, Fraction],
+) -> tuple[tuple[Fraction, Fraction], ...]:
+    """Return sharp individual-flow bounds on the exact optimal 2×2 face.
+
+    Results are in row-major order. Flows share one parameter; changing each
+    result independently is not a feasible coupling. Unequal totals conflict.
+    """
+    if (
+        not isinstance(rows, tuple)
+        or not isinstance(columns, tuple)
+        or not isinstance(costs, tuple)
+        or len(rows) != 2
+        or len(columns) != 2
+        or len(costs) != 4
+        or any(type(x) is not Fraction for x in (*rows, *columns, *costs))
+        or any(x < 0 for x in (*rows, *columns))
+        or sum(rows) != sum(columns)
+    ):
+        raise ValueError("exact nonnegative margins with equal totals are required")
+    lo = max(Fraction(0), rows[0] - columns[1], columns[0] - rows[1])
+    hi = min(rows[0], columns[0])
+    slope = costs[0] - costs[1] - costs[2] + costs[3]
+    if slope > 0:
+        hi = lo
+    elif slope < 0:
+        lo = hi
+    return (
+        (lo, hi),
+        (rows[0] - hi, rows[0] - lo),
+        (columns[0] - hi, columns[0] - lo),
+        (rows[1] - columns[0] + lo, rows[1] - columns[0] + hi),
+    )

@@ -106,3 +106,25 @@ def test_arc_identity_validation() -> None:
         Arc("x", "a", "a", Q(1), Q(1))
     with pytest.raises(ValueError):
         Arc("x", "a", "b", Q(-1), Q(1))
+
+
+def test_exact_optimal_face_bounds_identify_invariant_flows() -> None:
+    from bijux_pollenomics.analysis.land_cover.transitions.cost_flow import (
+        transport_2x2,
+    )
+
+    half = Q(1, 2)
+    ambiguous = transport_2x2((half, half), (half, half), (Q(0), Q(0), Q(0), Q(0)))
+    assert ambiguous == ((Q(0), half),) * 4
+    unique = transport_2x2((half, half), (half, half), (Q(0), Q(1), Q(1), Q(0)))
+    assert unique == ((half, half), (Q(0), Q(0)), (Q(0), Q(0)), (half, half))
+    reverse = transport_2x2((half, half), (half, half), (Q(1), Q(0), Q(0), Q(1)))
+    assert reverse == ((Q(0), Q(0)), (half, half), (half, half), (Q(0), Q(0)))
+    assert transport_2x2((Q(1), Q(0)), (half, half), (Q(0), Q(0), Q(0), Q(0))) == (
+        (half, half),
+        (half, half),
+        (Q(0), Q(0)),
+        (Q(0), Q(0)),
+    )
+    with pytest.raises(ValueError, match="equal totals"):
+        transport_2x2((Q(1), Q(0)), (half, Q(0)), (Q(0), Q(0), Q(0), Q(0)))
