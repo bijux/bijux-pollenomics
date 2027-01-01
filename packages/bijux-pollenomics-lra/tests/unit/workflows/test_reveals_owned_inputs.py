@@ -232,3 +232,22 @@ def test_snapshot_detaches_range_index_and_column_storage() -> None:
     assert not np.shares_memory(
         inputs["ppes"].columns.values, captured_params.columns.values
     )
+
+
+@pytest.mark.parametrize("precision", ["disqover-rounded-v1", "unrounded-v1"])
+def test_snapshot_preserves_draw_precision_profile_results(precision: str) -> None:
+    _, pollen, inputs, _ = load_love_example()
+    config = RevealsConfig(
+        "lake",
+        300,
+        iterations=4,
+        stochastic=True,
+        retain_samples=True,
+        seed=42,
+        draw_precision=precision,
+    )
+    borrowed = run_reveals(pollen, inputs["ppes"], config)
+    captured = run_reveals(pollen, inputs["ppes"], config, input_ownership="snapshot")
+    pd.testing.assert_frame_equal(borrowed.table, captured.table, check_exact=True)
+    np.testing.assert_array_equal(borrowed.samples, captured.samples)
+    assert borrowed.manifest.inputs == captured.manifest.inputs
