@@ -2,6 +2,34 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2907](https://github.com/bijux/bijux-pollenomics/pull/2907) — Bound ecological and evidence alternatives
+
+- [#2759](https://github.com/bijux/bijux-pollenomics/issues/2759) Compare short and sustained disturbance histories under a stated ecological response, sediment filter and observation error.
+- [#2779](https://github.com/bijux/bijux-pollenomics/issues/2779) Enumerate soil recovery, fallow and conversion schedules with explicit yield and import assumptions.
+- [#2816](https://github.com/bijux/bijux-pollenomics/issues/2816) Characterize an attracting periodic ecological model and its conditional mean.
+- [#2817](https://github.com/bijux/bijux-pollenomics/issues/2817) Evaluate two-patch stability thresholds and a nonlinear persistence counterexample.
+- [#2802](https://github.com/bijux/bijux-pollenomics/issues/2802) Bound an affine vegetation boundary and demonstrate failure at a vanishing gradient.
+- [#2823](https://github.com/bijux/bijux-pollenomics/issues/2823) Bound finite disturbance schedules under stated ecological flows.
+- [#2787](https://github.com/bijux/bijux-pollenomics/issues/2787) Calibrate a finite nuisance search and compare a regular identifiable-nuisance experiment.
+- [#2806](https://github.com/bijux/bijux-pollenomics/issues/2806) Check branch and continuous-domain coverage for finite inverse certificates.
+- [#2758](https://github.com/bijux/bijux-pollenomics/issues/2758) Enumerate admitted succession paths under declared emissions and chronology.
+- [#2755](https://github.com/bijux/bijux-pollenomics/issues/2755) Bound ancestry contrasts over a finite contamination model.
+- [#1273](https://github.com/bijux/bijux-pollenomics/issues/1273) Construct exact reachable intervals and witnesses for a one-dimensional rate-limited area trajectory.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Decompose variance under declared finite shared-input laws.
+- [#1037](https://github.com/bijux/bijux-pollenomics/issues/1037) Exercise single-taxon and zero-total boundaries of the existing pollen samplers.
+- [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Retain common-horizon alternatives under a stated shared-offset model.
+- [#2206](https://github.com/bijux/bijux-pollenomics/issues/2206) Calculate a conditional lower bound over an explicitly Cartesian trajectory relaxation.
+- [#1588](https://github.com/bijux/bijux-pollenomics/issues/1588) Retain possible first adjacent-positive observations under missing detection states.
+- [#2116](https://github.com/bijux/bijux-pollenomics/issues/2116) Reject malformed sample and chronology identities in the whole-model comparison.
+- [#1778](https://github.com/bijux/bijux-pollenomics/issues/1778) Bound a finite selected-group proportion under stated inclusion ratios.
+- [#2198](https://github.com/bijux/bijux-pollenomics/issues/2198) Preserve dependence in a finite joint genetic and pollen evidence law.
+- [#2204](https://github.com/bijux/bijux-pollenomics/issues/2204) Distinguish synthetic charcoal emission and deposition alternatives and missing channels.
+- [#1775](https://github.com/bijux/bijux-pollenomics/issues/1775) Retain matched-axis competing human and natural explanations with source ancestry markers.
+- [#1745](https://github.com/bijux/bijux-pollenomics/issues/1745) Bound represented event counts across declared joint context assignments.
+- [#2160](https://github.com/bijux/bijux-pollenomics/issues/2160) Compare finite shared-donor and independent decision laws.
+
+Synthetic examples remain conditional on their stated models. Source-qualified Swedish assessments and the older issues’ remaining acceptance are not established by these controls.
+
 ### [#2906](https://github.com/bijux/bijux-pollenomics/pull/2906) — Qualify sediment transport and dating uncertainty
 
 - [#2675](https://github.com/bijux/bijux-pollenomics/issues/2675) Compare known tracer responses and expose unidentifiable periodic modes and boundary effects.
