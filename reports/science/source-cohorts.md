@@ -411,6 +411,33 @@ admits zero source-measurement pairs. We will score vegetation accuracy only
 after matching measured targets and their sampling design.
 
 
+### Native sample-depth precision and current replay
+
+Neotoma native download JSON admits a numeric sample depth only when converting
+it to binary64 and back to its shortest decimal representation preserves the
+source decimal value. Numeric underflow and nonfinite values are refused. A
+quoted depth remains a source string; the Nordic sequence reader admits its
+finite decimal grammar and orders it with decimal arithmetic. This is a
+repository admission rule, not a claim about Neotoma's measurement precision
+or an assignment of a depth unit. The reader reports unsupported or missing
+values and duplicate finite depths rather than inventing an order.
+
+At source revision `7c9aa4f0900019e4ad4e3dd8e21edd9c96771c0e`, the maintained
+sequence producer completed on its retained, digest-checked Nordic and Swedish
+inputs. The separate observer independently checked 5,840 captured sample
+rows, 12,824 taxon/scope rows and 185,996 native observations, with no model
+fits. The 5,660 selected samples represent the existing development cohort,
+not all Swedish sites. The producer and observer remain conditional on their
+recorded source snapshot and do not establish chronology accuracy.
+
+A cross-boundary control passes exact decimal-string depths through native
+JSON decoding, relational sample projection and Nordic sequence ordering. It
+separately checks a genuine tied depth, reversed source ages, and refusal of a
+numeric token whose source decimal changes at decoding. Source years and
+physical depth units remain distinct from inferred age models or calibrated
+measurement uncertainty.
+
+
 <!-- scientific-verification-and-limits:begin -->
 ## Scientific verification and limits
 
@@ -437,29 +464,3 @@ Retained evidence: [docs/report/regions/nordic/source-capability/README.md](../.
 This account preserves the verification scope and source limitations; rendering these statements does not rerun or qualify the underlying science.
 
 <!-- scientific-verification-and-limits:end -->
-
-### Native sample-depth precision and current replay
-
-Neotoma native download JSON admits a numeric sample depth only when converting
-it to binary64 and back to its shortest decimal representation preserves the
-source decimal value. Numeric underflow and nonfinite values are refused. A
-quoted depth remains a source string; the Nordic sequence reader admits its
-finite decimal grammar and orders it with decimal arithmetic. This is a
-repository admission rule, not a claim about Neotoma's measurement precision
-or an assignment of a depth unit. The reader reports unsupported or missing
-values and duplicate finite depths rather than inventing an order.
-
-At source revision `7c9aa4f0900019e4ad4e3dd8e21edd9c96771c0e`, the maintained
-sequence producer completed on its retained, digest-checked Nordic and Swedish
-inputs. The separate observer independently checked 5,840 captured sample
-rows, 12,824 taxon/scope rows and 185,996 native observations, with no model
-fits. The 5,660 selected samples represent the existing development cohort,
-not all Swedish sites. The producer and observer remain conditional on their
-recorded source snapshot and do not establish chronology accuracy.
-
-A cross-boundary control passes exact decimal-string depths through native
-JSON decoding, relational sample projection and Nordic sequence ordering. It
-separately checks a genuine tied depth, reversed source ages, and refusal of a
-numeric token whose source decimal changes at decoding. Source years and
-physical depth units remain distinct from inferred age models or calibrated
-measurement uncertainty.
