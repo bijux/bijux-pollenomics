@@ -156,6 +156,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             if row["bin_id"] == sample["bin_id"]
         )
         eligible = []
+        exact_ages_by_sample: dict[int, dict[str, Any]] = {}
         seen = set()
         for owner, exact_owner in zip(rows, exact_rows, strict=True):
             native_id = positive_native_id(owner["sampleid"])
@@ -186,6 +187,7 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             ]
             if len(exact_ages) != 1:
                 raise ValueError("exact chronology identity differs")
+            exact_ages_by_sample[native_id] = exact_ages[0]
             exact_point = _exact(exact_ages[0]["age"])
             if (
                 isinstance(exact_point, bool)
@@ -222,6 +224,26 @@ def validate_point_source(payload: dict[str, Any], root: Path) -> None:
             ):
                 raise ValueError("point age differs")
             native_bounds = [ages[0].get("ageyounger"), ages[0].get("ageolder")]
+            exact_age = exact_ages_by_sample[sample_id]
+            exact_native_bounds = [
+                _exact(exact_age.get("ageyounger")),
+                _exact(exact_age.get("ageolder")),
+            ]
+            if bounds is not None:
+                if any(
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, Decimal))
+                    or not Decimal(value).is_finite()
+                    for value in exact_native_bounds
+                ):
+                    raise ValueError("invalid native point age bounds")
+                exact_point = Decimal(_exact(exact_age["age"]))
+                if (
+                    not Decimal(exact_native_bounds[0])
+                    <= exact_point
+                    <= Decimal(exact_native_bounds[1])
+                ):
+                    raise ValueError("native point lies outside reported bounds")
             if bounds is None:
                 if native_bounds != [None, None]:
                     raise ValueError("point age or missing bounds differ")
