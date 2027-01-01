@@ -34,3 +34,7 @@ No qualified Swedish lake roster, PPE measurements, costs, covariance,
 site-selection design or national target geometry is supplied. Those inputs
 and a defensible observation model are required before applying the result;
 allocation cannot recover a target absent from the admitted observation model.
+
+The candidate and calibration inventories needed for #2607 and #2635 are not
+established by this calculation, and #2670 retains its separate model-class
+limitations.
