@@ -5,7 +5,6 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#2903](https://github.com/bijux/bijux-pollenomics/pull/2903) — Preserve chronology and replay boundaries
 
 - [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve source-owned date claims in sample and locality exports, including overlapping intervals, and compare filtering of source and merged dates. Source conflicts and other chronology consumers remain to be qualified.
-- [#1402](https://github.com/bijux/bijux-pollenomics/issues/1402) Validate sample-date component ownership and consistency in map admission. SEAD evidence units and graph-level ownership remain to be qualified.
 - [#1360](https://github.com/bijux/bijux-pollenomics/issues/1360) Withhold dating-method classifications when merged sample rows do not support a common date and qualification. Historical output reconciliation remains open.
 - [#1511](https://github.com/bijux/bijux-pollenomics/issues/1511) Checkpoint acquisition outcome counts on interruption. Individual receipts remain authoritative after abrupt termination.
 - [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional SEAD chosen-age values at source precision in bounded projections. A general source policy and proof remain open.
