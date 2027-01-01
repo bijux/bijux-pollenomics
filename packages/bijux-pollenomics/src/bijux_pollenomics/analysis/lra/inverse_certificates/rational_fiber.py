@@ -3,6 +3,12 @@
 from fractions import Fraction
 
 
+def require_rational_model(model: str) -> None:
+    """Refuse unsupported physical or transcendental response models."""
+    if model != "synthetic_squared_fraction":
+        raise ValueError("response model is not certified")
+
+
 def response(x: Fraction) -> Fraction:
     """Evaluate x²/(1+x²) on the declared nonnegative cover interval."""
     if type(x) is not Fraction or not 0 <= x <= 1:

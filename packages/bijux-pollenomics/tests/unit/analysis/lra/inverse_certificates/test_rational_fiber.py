@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.analysis.lra.inverse_certificates.rational_fiber import (
     check_response_bound,
     check_upper_certificate,
+    require_rational_model,
     response,
     same_fiber,
 )
@@ -24,6 +25,9 @@ def test_certificate_and_corruption() -> None:
 
 
 def test_real_fiber_and_physical_boundaries() -> None:
+    require_rational_model("synthetic_squared_fraction")
+    with pytest.raises(ValueError, match="not certified"):
+        require_rational_model("transcendental_dispersal_kernel")
     assert response(Q(1)) == Q(1, 2)
     assert response(Q(1, 2)) == Q(1, 5)
     assert same_fiber(Q(1, 2), Q(1, 2))
@@ -32,3 +36,10 @@ def test_real_fiber_and_physical_boundaries() -> None:
         response(Q(-1))
     with pytest.raises(ValueError):
         response(Q(2))
+
+    # With a separately observed z=0, the real zero-dimensional fiber is (1, 0).
+    algebraic_roots = (Q(-1), Q(1))
+    admitted = [
+        (x, Q(0)) for x in algebraic_roots if 0 <= x <= 1 and response(x) == Q(1, 2)
+    ]
+    assert admitted == [(Q(1), Q(0))]
