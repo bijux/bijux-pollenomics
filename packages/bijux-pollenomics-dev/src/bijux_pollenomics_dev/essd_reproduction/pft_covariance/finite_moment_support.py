@@ -140,6 +140,7 @@ class MomentContext:
     definition: str
 
     def validate(self, dimension: int) -> None:
+        """Require a complete declared identity for the ordered moment axes."""
         if (
             not isinstance(self.source_edition, str)
             or not self.source_edition.strip()
