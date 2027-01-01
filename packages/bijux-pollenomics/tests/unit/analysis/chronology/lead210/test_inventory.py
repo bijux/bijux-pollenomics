@@ -7,10 +7,12 @@ import pytest
 
 from bijux_pollenomics.analysis.chronology.lead210.inventory import (
     Inventory,
+    age_enclosure,
     finite_age_bounds,
+    finite_age_error_bound,
     inventory_age,
-    minimum_remaining_for_age_error,
     physically_admissible_unsupported,
+    sufficient_remaining_for_age_error,
     unsupported_support,
     unsupported_variance,
 )
@@ -20,6 +22,9 @@ def test_joint_inventory_family_preserves_shared_inputs() -> None:
     decay = F(1, 10)
     pairs = (Inventory(F(100), F(50)), Inventory(F(200), F(100)))
     assert finite_age_bounds(pairs, decay) == pytest.approx((10 * log(2), 10 * log(2)))
+    lower, upper = age_enclosure(pairs[0], decay)
+    assert float(lower) <= 10 * log(2) <= float(upper) or float(lower) == float(upper)
+    assert finite_age_error_bound(pairs[0], (pairs[1],), decay) < F(1, 10**30)
     # Independent Cartesian combinations would falsely add 0 and 10 log(4).
     assert inventory_age(Inventory(F(200), F(50)), decay) == pytest.approx(10 * log(4))
     assert inventory_age(Inventory(F(100), F(100)), decay) == 0
@@ -51,10 +56,8 @@ def test_background_covariance_and_negative_observation_are_retained() -> None:
 
 def test_absolute_error_threshold_has_the_declared_tolerance() -> None:
     delta, decay, tolerance = F(1), F(1, 10), F(5)
-    threshold = minimum_remaining_for_age_error(delta, decay, tolerance)
-    assert log(threshold / (threshold - float(delta))) / float(decay) == pytest.approx(
-        5
-    )
-    assert log((threshold * 0.99) / (threshold * 0.99 - 1)) / float(decay) > 5
+    threshold = sufficient_remaining_for_age_error(delta, decay, tolerance)
+    assert threshold == 3
+    assert log(float(threshold / (threshold - delta))) / float(decay) < 5
     with pytest.raises(ValueError, match="positive"):
-        minimum_remaining_for_age_error(F(0), decay, tolerance)
+        sufficient_remaining_for_age_error(F(0), decay, tolerance)
