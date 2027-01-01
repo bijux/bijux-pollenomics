@@ -43,3 +43,8 @@ def test_disconnected_overlapping_pairs_have_independent_scales():
         for row, law in zip(coeff, laws, strict=True):
             weighted = tuple(a * b for a, b in zip(row, rho, strict=True))
             assert tuple(x / sum(weighted) for x in weighted) == law
+
+
+def test_unhashable_taxon_identity_is_refused():
+    with pytest.raises(ValueError, match="identities"):
+        identify((["a"],), ((Q(1),),), ((Q(1),),))  # type: ignore[arg-type]

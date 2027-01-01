@@ -16,8 +16,8 @@ def identify(
     """
     if (
         not taxa
-        or len(set(taxa)) != len(taxa)
         or any(not isinstance(t, str) or not t or t != t.strip() for t in taxa)
+        or len(set(taxa)) != len(taxa)
         or not coefficients
         or len(coefficients) != len(probabilities)
     ):
