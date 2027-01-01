@@ -281,7 +281,8 @@ def run_example(
     output.mkdir(parents=True, exist_ok=False)
     for name, result in results.items():
         (output / (name + ".json")).write_text(
-            json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
         )
     return {
         "law_sha256": source_sha,

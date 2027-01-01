@@ -85,8 +85,8 @@ def transform(probability: Decimal, scenario: dict[str, Any]) -> Decimal:
 def main() -> None:
     """Verify the retained counting intervals against independent arithmetic."""
     protocol_path, saved_path, output_path = map(Path, sys.argv[1:])
-    protocol: dict[str, Any] = json.loads(protocol_path.read_text())
-    saved: dict[str, Any] = json.loads(saved_path.read_text())
+    protocol: dict[str, Any] = json.loads(protocol_path.read_text(encoding="utf-8"))
+    saved: dict[str, Any] = json.loads(saved_path.read_text(encoding="utf-8"))
     if (
         saved["protocol_sha256"]
         != hashlib.sha256(protocol_path.read_bytes()).hexdigest()
@@ -328,7 +328,8 @@ def main() -> None:
             },
             indent=2,
         )
-        + "\n"
+        + "\n",
+        encoding="utf-8",
     )
 
 

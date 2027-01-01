@@ -18,7 +18,7 @@ ATOL, RTOL = 3e-10, 1e-10
 
 def numeric(path: Path, *, python: bool = False) -> tuple[tuple[str, ...], np.ndarray]:
     """Admit only original writer missing tokens; malformed cells cannot disappear."""
-    with path.open(newline="") as stream:
+    with path.open(newline="", encoding="utf-8") as stream:
         records = list(csv.reader(stream))
     if not records or not records[0] or len(set(records[0])) != len(records[0]):
         raise ValueError("LOVE output headers are absent or duplicated")
@@ -47,7 +47,9 @@ def compare(output: Path, input_dir: Path) -> dict[str, Any]:
         expected = frame(input_dir / f"{name}-hex.csv")
         actual = [
             float.fromhex(token)
-            for token in (output / f"r-input-{name}-hex.txt").read_text().splitlines()
+            for token in (output / f"r-input-{name}-hex.txt")
+            .read_text(encoding="utf-8")
+            .splitlines()
         ]
         reference = [
             float.fromhex(token) for token in expected.to_numpy().ravel(order="F")

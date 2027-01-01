@@ -111,15 +111,15 @@ def summarize(
         != CERTIFICATE_SHA256
     ):
         raise ValueError("Original certificate changed")
-    certificate = json.loads(original_certificate.read_text())
+    certificate = json.loads(original_certificate.read_text(encoding="utf-8"))
     validate_bundle(
         original,
         target_sha=certificate["source_commit"],
         expected_lock_sha256=certificate["lock_sha256"],
     )
-    receipt = json.loads((run / "receipt.json").read_text())
+    receipt = json.loads((run / "receipt.json").read_text(encoding="utf-8"))
     lock_path = repository / "configs/ci/lra-r-source-lock.v1.json"
-    lock = json.loads(lock_path.read_text())
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
     if (
         receipt.get("status") != "passed"
         or receipt.get("fresh_R_executed") is not True
@@ -170,12 +170,18 @@ def summarize(
                 or hashlib.sha256(p.read_bytes()).hexdigest() != row["sha256"]
             ):
                 raise ValueError("Private source archive changed: " + name)
-    original_core = json.loads((original / "oracle/case_manifest.json").read_text())
-    current_core = json.loads((run / "oracle/case_manifest.json").read_text())
-    original_domain = json.loads(
-        (original / "source-domains/case_manifest.json").read_text()
+    original_core = json.loads(
+        (original / "oracle/case_manifest.json").read_text(encoding="utf-8")
     )
-    current_domain = json.loads((run / "source-domains/case_manifest.json").read_text())
+    current_core = json.loads(
+        (run / "oracle/case_manifest.json").read_text(encoding="utf-8")
+    )
+    original_domain = json.loads(
+        (original / "source-domains/case_manifest.json").read_text(encoding="utf-8")
+    )
+    current_domain = json.loads(
+        (run / "source-domains/case_manifest.json").read_text(encoding="utf-8")
+    )
     outcomes = []
     current_by_name = {row["name"]: row for row in current_core}
     for row in original_core:
@@ -216,8 +222,10 @@ def summarize(
                 **compare_vectors(n, o, rtol=1e-10, atol=3e-10),
             }
         )
-    oracle = json.loads((run / "oracle/report.json").read_text())
-    domains = json.loads((run / "source-domains/report.json").read_text())
+    oracle = json.loads((run / "oracle/report.json").read_text(encoding="utf-8"))
+    domains = json.loads(
+        (run / "source-domains/report.json").read_text(encoding="utf-8")
+    )
     if (
         any(
             (x.get("status") != "passed" or x.get("failed_cases") != 0)
@@ -302,10 +310,10 @@ def summarize(
     ).strip()
     source_replay = build_source_replay(report, revision)
     (output / "report.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n"
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     (output / "source-replay.json").write_text(
-        json.dumps(source_replay, indent=2, allow_nan=False) + "\n"
+        json.dumps(source_replay, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     return report
 

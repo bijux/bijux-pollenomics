@@ -153,7 +153,7 @@ def main() -> int:
     args = parser.parse_args()
     result = build_development_evidence(args.repository)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("x") as stream:
+    with args.output.open("x", encoding="utf-8") as stream:
         stream.write(
             json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n"
         )

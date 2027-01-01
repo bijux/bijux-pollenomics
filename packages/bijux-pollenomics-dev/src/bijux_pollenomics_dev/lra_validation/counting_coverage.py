@@ -276,9 +276,12 @@ def run_counting_coverage(
             }
         )
     (out / "actual-multinomial-draws.jsonl").write_text(
-        "".join(json.dumps(d, sort_keys=True) + "\n" for d in actual_draws)
+        "".join(json.dumps(d, sort_keys=True) + "\n" for d in actual_draws),
+        encoding="utf-8",
     )
-    with (out / "replicate-taxon-results.csv").open("w", newline="") as f:
+    with (out / "replicate-taxon-results.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as f:
         writer = csv.DictWriter(f, fieldnames=list(all_rows[0]))
         writer.writeheader()
         writer.writerows(all_rows)
@@ -301,7 +304,7 @@ def run_counting_coverage(
         "replicate_rows_sha256": pin(out / "replicate-taxon-results.csv")["sha256"],
     }
     (out / "report.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n"
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     return report
 

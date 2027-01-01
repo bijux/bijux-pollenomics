@@ -337,7 +337,7 @@ def verify_counting_coverage(
         "poor_outcomes_preserved": True,
     }
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2) + "\n")
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 

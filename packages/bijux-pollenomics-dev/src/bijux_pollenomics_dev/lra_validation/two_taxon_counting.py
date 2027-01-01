@@ -15,7 +15,7 @@ import bijux_pollenomics_lra.api as api
 def main() -> None:
     """Write the declared two-taxon counting comparison and its source context."""
     protocol_path, output_path, source_root = map(Path, sys.argv[1:])
-    protocol: dict[str, Any] = json.loads(protocol_path.read_text())
+    protocol: dict[str, Any] = json.loads(protocol_path.read_text(encoding="utf-8"))
     function = api.fixed_two_taxon_counting_interval
     module_path = Path(sys.modules[function.__module__].__file__ or "").resolve()
     if not module_path.is_relative_to(source_root.resolve()):
@@ -49,7 +49,8 @@ def main() -> None:
             },
             indent=2,
         )
-        + "\n"
+        + "\n",
+        encoding="utf-8",
     )
 
 

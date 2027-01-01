@@ -148,7 +148,9 @@ def main() -> None:
     )
     args.output_root.mkdir(parents=True)
     for name, value in (("report.json", summary), ("comparison.json", comparison)):
-        (args.output_root / name).write_text(json.dumps(value, indent=2) + "\n")
+        (args.output_root / name).write_text(
+            json.dumps(value, indent=2) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":

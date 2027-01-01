@@ -413,7 +413,9 @@ def main() -> int:
     args = parser.parse_args()
     report = build_propagation_challenge()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    args.output.write_text(
+        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
     counts = cast(dict[str, int], report["denominators"])
     print(json.dumps({"output": str(args.output), **counts}))
     return (

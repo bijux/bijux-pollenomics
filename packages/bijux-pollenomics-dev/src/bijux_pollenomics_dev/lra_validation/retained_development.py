@@ -78,7 +78,8 @@ def _canonical_digest(payload: object) -> tuple[str, str]:
 
 def _inputs(root: Path) -> dict[str, Any]:
     manifest = cast(
-        dict[str, Any], json.loads((root / "input-manifest.json").read_text())
+        dict[str, Any],
+        json.loads((root / "input-manifest.json").read_text(encoding="utf-8")),
     )
     for member in manifest["files"]:
         path = root / member["name"]
@@ -108,7 +109,11 @@ def prepare(
         raise ValueError("invalid_source_candidate")
     historical = cast(
         dict[str, Any],
-        json.loads((repository / _SOURCE_FILES["historical-design.json"]).read_text()),
+        json.loads(
+            (repository / _SOURCE_FILES["historical-design.json"]).read_text(
+                encoding="utf-8"
+            )
+        ),
     )
     if (
         historical["status"] != "completed_development_evidence"
@@ -559,23 +564,25 @@ def audit(
         path = frozen / filename
         if (
             path.is_symlink()
-            or _canonical_digest(json.loads(path.read_text()))[1]
+            or _canonical_digest(json.loads(path.read_text(encoding="utf-8")))[1]
             != start["input_hashes"][input_key]
         ):
             raise ValueError("retained_development_support_changed")
     if (
-        canonical_json(json.loads((frozen / "design.json").read_text()))
+        canonical_json(json.loads((frozen / "design.json").read_text(encoding="utf-8")))
         != start["development_design"]["canonical_design_json"]
     ):
         raise ValueError("retained_development_design_changed")
     if (
-        canonical_json(json.loads((frozen / "development-cohort.json").read_text()))
+        canonical_json(
+            json.loads((frozen / "development-cohort.json").read_text(encoding="utf-8"))
+        )
         != start["evaluation_binding"]["canonical_cohort_admission_json"]
     ):
         raise ValueError("retained_development_admission_class_changed")
-    scope = json.loads((frozen / "scope.json").read_text())
+    scope = json.loads((frozen / "scope.json").read_text(encoding="utf-8"))
     taxon_names = scope["support"]["taxon_names"]
-    runtime = json.loads((frozen / "runtime-manifest.json").read_text())
+    runtime = json.loads((frozen / "runtime-manifest.json").read_text(encoding="utf-8"))
     if _canonical_digest(runtime)[1] != start["input_hashes"]["runtime_context"]:
         raise ValueError("retained_development_runtime_context_changed")
     if _hash(Path(runtime["interpreter_entry"])) != runtime["interpreter_sha256"]:
@@ -585,12 +592,14 @@ def audit(
         for row in runtime["distribution_records"]
     ):
         raise ValueError("retained_development_runtime_distribution_changed")
-    historical = json.loads((frozen / "historical-design.json").read_text())
+    historical = json.loads(
+        (frozen / "historical-design.json").read_text(encoding="utf-8")
+    )
     if fold_id not in historical["folds"] or candidate_id not in {
         row["candidate_id"] for row in historical["candidates"]
     }:
         raise ValueError("audit_choice_not_declared")
-    with (frozen / "scores.csv").open(newline="") as stream:
+    with (frozen / "scores.csv").open(newline="", encoding="utf-8") as stream:
         all_rows = list(csv.DictReader(stream))
     rows, predictions, common = _audited_panel(
         historical,
@@ -711,7 +720,7 @@ def run(output: Path) -> dict[str, object]:
     """Execute all declared audit runs; preserve every native terminal status."""
     terminals = []
     for path in sorted((output / "plans").glob("*.json")):
-        plan = json.loads(path.read_text())
+        plan = json.loads(path.read_text(encoding="utf-8"))
         code = run_development_trial(plan)
         terminals.append({"run_id": plan["spec"]["run_id"], "native_exit": code})
     rows = read_development_attempts(output / "ledger")
