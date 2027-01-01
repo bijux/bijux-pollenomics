@@ -198,6 +198,30 @@ def _replace_csv(path: Path, rows: list[dict[str, str]]) -> None:
         writer.writerows(rows)
 
 
+def test_coupled_record_changes_cannot_override_grid_and_window_identity(
+    tmp_path: Path,
+) -> None:
+    _stage_lineage_inputs(tmp_path)
+    rows = _synthesis_rows(tmp_path / SYNTHESIS)
+    original = rows[0]["landclim_record_id"]
+    foreign = "937075:999:0-100-bp"
+    for row in rows:
+        if row["landclim_record_id"] == original:
+            row["landclim_record_id"] = foreign
+    _replace_csv(tmp_path / SYNTHESIS, rows)
+    path = tmp_path / MODELED_WINDOWS
+    data = json.loads(path.read_bytes())
+    feature = next(
+        f for f in data["features"] if f["properties"]["record_id"] == original
+    )
+    feature["properties"]["record_id"] = foreign
+    path.unlink()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="window.*identity"):
+        publish(tmp_path, tmp_path / "output")
+    assert not (tmp_path / "output").exists()
+
+
 @pytest.mark.parametrize(
     "changed", ["repeat", "foreign", "coordinates", "coordinates-reversed", "omission"]
 )

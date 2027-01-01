@@ -107,6 +107,10 @@ def _modeled_target_rows(
             record = properties["record_id"]
             if not isinstance(grid, str) or not isinstance(record, str):
                 raise ValueError(f"LandClim window requires source identities: {key}")
+            if record != f"937075:{grid}:{key[1]}-{key[2]}-bp":
+                raise ValueError(
+                    f"LandClim window record identity differs from grid and bounds: {key}"
+                )
             expected[key] = (grid, record)
     seen: set[tuple[str, int, int]] = set()
     by_target: dict[str, dict[str, str]] = {}
