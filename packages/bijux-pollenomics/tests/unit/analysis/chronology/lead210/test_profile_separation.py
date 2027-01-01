@@ -14,10 +14,10 @@ from bijux_pollenomics.analysis.chronology.sediment_transport import profile
 
 
 def test_distinct_mixing_and_rate_models_share_both_sampled_values() -> None:
-    unmixed = Model((F(1, 2), F(1)), F(0), 0, F(1))
-    mixed = Model((F(1, 2), F(1, 2)), F(1, 2), 2, F(3, 4))
+    unmixed = Model((F(1, 2), F(1, 2)), F(0), 0, F(1))
+    mixed = Model((F(1, 2), F(1)), F(1, 2), 3, F(7, 9))
     control = Model((F(1, 2), F(2)), F(0), 0, F(1))
-    shared = (F(1, 3), F(1, 6))
+    shared = (F(1, 3), F(1, 9))
     assert (
         profile(
             unmixed.velocities,

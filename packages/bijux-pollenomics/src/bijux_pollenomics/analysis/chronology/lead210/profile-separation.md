@@ -22,9 +22,9 @@ centres are at distance no greater than twice their radius. The smallest rate
 contrast among separated pairs is reported only within the enumerated family;
 it is not a monotone detection threshold for other rates or models.
 
-In a two-cell synthetic control, velocities `(1/2, 1)` with no mixing and
-surface concentration `1` give `(1/3, 1/6)`. Velocities `(1/2, 1/2)` with
-diffusivity `1/2`, two mixed interfaces and surface concentration `3/4` give
+In a two-cell synthetic control, velocities `(1/2, 1/2)` with no mixing and
+surface concentration `1` give `(1/3, 1/9)`. Velocities `(1/2, 1)` with
+diffusivity `1/2`, three mixed interfaces and surface concentration `7/9` give
 the same two observations. A third admitted rate of `2` is separated from
 both by squared distance `1/324` in the zero-error model. This is an exact
 witness and exhaustive comparison for those three admitted models, not a

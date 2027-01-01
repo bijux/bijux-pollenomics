@@ -15,7 +15,7 @@ def profile(
 ) -> tuple[Fraction, ...]:
     """Solve a unit-grid upwind advection–diffusion balance exactly.
 
-    Each cell has a positive downward velocity and nonnegative decay. The
+    Each cell has a positive downward outgoing interface velocity and nonnegative decay. The
     first ``mixing_edges`` of the N+1 cell interfaces have common diffusivity;
     the others have none. Surface and bottom are fixed concentrations.
     This is a specified discretized model, not a qualified natural core.
@@ -43,7 +43,7 @@ def profile(
         diagonal = velocity + left + right + decay
         augmented[i][i] = diagonal
         if i:
-            augmented[i][i - 1] = -(velocity + left)
+            augmented[i][i - 1] = -(velocities[i - 1] + left)
         else:
             augmented[i][-1] += (velocity + left) * surface
         if i + 1 < n:
