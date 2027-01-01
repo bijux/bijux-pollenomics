@@ -29,10 +29,15 @@ def bounds(
     Identical grass and cereal response coefficients are used in both periods.
     The finite history family is the declared joint cover and response support.
     """
-    if not histories or any(not isinstance(h, History) for h in histories):
+    if (
+        not isinstance(histories, tuple)
+        or not histories
+        or any(not isinstance(h, History) for h in histories)
+    ):
         raise ValueError("a nonempty finite history family is required")
     if (
-        len(observed) != 2
+        not isinstance(observed, tuple)
+        or len(observed) != 2
         or any(not isinstance(p, tuple) or len(p) != 2 for p in observed)
         or any(type(v) is not Fraction or v < 0 for pair in observed for v in pair)
         or (

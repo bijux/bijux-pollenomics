@@ -84,3 +84,11 @@ def test_published_synthetic_table_and_figure_follow_witnesses():
     svg = ElementTree.parse(directory / "pasture-fiber.svg").getroot()
     assert "plus one eighth" in svg.attrib["aria-label"]
     assert "minus one eighth" in svg.attrib["aria-label"]
+
+
+def test_one_shot_history_and_inconsistent_observation_container_are_refused():
+    obs = ((F(1, 2), F(1, 4)),) * 2
+    with pytest.raises(ValueError):
+        bounds(iter(family()), obs)
+    with pytest.raises(ValueError):
+        bounds(family(), list(obs))
