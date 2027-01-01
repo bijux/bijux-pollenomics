@@ -160,6 +160,12 @@ def supported_kernel_overlap(
             raise ValueError("kernel identity, support, units or normalization invalid")
     if left_kernel is None or right_kernel is None:
         return None
+    if (
+        left_kernel.receiver == right_kernel.receiver
+        and left_kernel.version == right_kernel.version
+        and left_kernel.density != right_kernel.density
+    ):
+        raise ValueError("one kernel identity cannot have conflicting densities")
     return KernelOverlap(
         coefficient=kernel_overlap(areas, left_kernel.density, right_kernel.density),
         atom_ids=atom_ids,

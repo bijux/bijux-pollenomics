@@ -87,6 +87,12 @@ def test_kernel_overlap_binds_receiver_support_units_and_period():
         )
     duplicate = supported_kernel_overlap(areas, axis, west, west, left, left)
     assert duplicate is not None and duplicate.coefficient == 1
+    alternative = replace(left, density=(Q(3, 4), Q(1, 4), Q(0)))
+    with pytest.raises(ValueError, match="conflicting densities"):
+        supported_kernel_overlap(areas, axis, west, west, left, alternative)
+    distinct_version = replace(alternative, version="alternative")
+    result = supported_kernel_overlap(areas, axis, west, west, left, distinct_version)
+    assert result is not None and result.coefficient == Q(3, 4)
     tail = replace(right, version="tail", density=(Q(0), Q(1, 4), Q(3, 4)))
     short = replace(left, version="short", density=(Q(3, 4), Q(1, 4), Q(0)))
     result = supported_kernel_overlap(areas, axis, west, east, short, tail)
