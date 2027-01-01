@@ -97,6 +97,52 @@ def test_context_requires_exact_reviewed_field(kind: str, text: str) -> None:
         parse_qualification(value)
 
 
+def test_approved_quotation_is_bound_to_its_exact_reader_and_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from bijux_pollenomics.reporting.adna.foundation_outputs import reference_claims
+    from bijux_pollenomics.reporting.presentation.report_portal import (
+        scientific_qualifications,
+    )
+
+    reader = "docs/report/source.md"
+    fields = {key: "neutral" for key, _ in FIELDS}
+    fields["unsupported_claim"] = (
+        'The source quoted "reference–grade" without admitting it.'
+    )
+    digest = hashlib.sha256(fields["unsupported_claim"].encode()).hexdigest()
+    monkeypatch.setattr(
+        scientific_qualifications,
+        "REVIEWED_REFERENCE_GRADE_CONTEXTS",
+        {(reader, "unsupported_claim", "quotation", digest)},
+    )
+    qualification = parse_qualification(
+        {
+            "fields": fields,
+            "evidence_pins": [{"path": reader}],
+            "reference_grade_contexts": [
+                {"field": "unsupported_claim", "kind": "quotation", "sha256": digest}
+            ],
+        },
+        reader_path=reader,
+    )
+    assert qualification is not None
+    monkeypatch.setattr(
+        reference_claims,
+        "load_routes",
+        lambda: {reader: SimpleNamespace(qualification=qualification)},
+    )
+    label, _, text = qualification.reference_grade_contexts[0]
+    path = tmp_path / "report" / "source.md"
+    path.parent.mkdir()
+    path.write_text(f"**{label}.** {text}\n")
+    assert reference_grade_findings(tmp_path) == []
+    path.write_text(f"**{label}.** {text} It is reference grade.\n")
+    assert reference_grade_findings(tmp_path) == ["report/source.md:1"]
+
+
 def test_unreviewed_reference_grade_language_fails_closed(tmp_path: Path) -> None:
     path = tmp_path / "claim.md"
     path.write_text("This surface is reference-grade.\n")
