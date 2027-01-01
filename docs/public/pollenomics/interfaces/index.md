@@ -160,3 +160,6 @@ not by the interface used to reach it.
 
 The [finite observation and decision guide](finite-observation-decisions.md)
 records synthetic detection, information and decision controls with explicit limits.
+
+The [spatial observation certificate guide](spatial-observation-certificates.md)
+provides synthetic network, sampling and reconstruction controls with stated limits.

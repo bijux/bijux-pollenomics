@@ -12,6 +12,25 @@ last_reviewed: 2027-01-01
 All examples in this guide are synthetic. They are conditional mathematical
 controls, not source-qualified Swedish observations or historical conclusions.
 
+## Synthetic support schematics
+
+The diagrams identify the finite examples below. Their shapes are schematic and
+do not represent a geographical map.
+
+```mermaid
+flowchart LR
+  subgraph G[Connectivity support]
+    GA[A] --- GB[B] --- GC[C]
+  end
+  subgraph T[Weighted tiles]
+    TA[Tile A: area 2] --- TB[Tile B: area 1]
+  end
+  subgraph R[Regional flow]
+    RA[A] --> RB[B]
+    RC[C] --> RB
+  end
+```
+
 ## Point-sampling gaps
 
 On a compact metric domain with a nonempty finite point-sample set S, the
