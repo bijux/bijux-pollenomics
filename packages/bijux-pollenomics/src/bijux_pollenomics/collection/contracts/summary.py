@@ -275,6 +275,19 @@ def _validate_source_identity(
             raise ValueError(
                 f"collection summary legacy source versions disagree: {source}"
             )
+        optional_identity_claims = (
+            (provenance, "snapshot_root", output_root),
+            (provenance, "normalized_root", str(Path(output_root) / "normalized")),
+            (replacement, "final_output_root", output_root),
+            (traceability, "source_identity", source),
+        )
+        if any(
+            key in row and row[key] != expected
+            for row, key, expected in optional_identity_claims
+        ):
+            raise ValueError(
+                f"collection summary legacy source identity or paths disagree: {source}"
+            )
         if not _is_sha256(hashes.get("snapshot_sha256")):
             raise ValueError(
                 f"collection summary missing or invalid snapshot_sha256: {source}"
