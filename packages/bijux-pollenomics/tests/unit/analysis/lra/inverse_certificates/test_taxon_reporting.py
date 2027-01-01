@@ -28,3 +28,13 @@ def test_count_dependent_observed_law_and_missing_zero_distinction() -> None:
     assert observed_count_law(0, Q(1, 2), (Q(1),)) == ((Q(1),), Q(0))
     with pytest.raises(ValueError):
         observed_count_law(1, Q(1, 2), (Q(1),))
+
+
+def test_composition_dependent_reporting_on_both_sides_of_threshold() -> None:
+    for first, expected in (
+        (Q(1, 2), (Q(2, 3), Q(1, 3))),
+        (Q(3, 4), (Q(3, 4), Q(1, 4))),
+    ):
+        latent = (first, 1 - first)
+        q_second = Q(1, 2) if first <= Q(1, 2) else Q(1)
+        assert reported_composition(latent, (Q(1), q_second)) == expected
