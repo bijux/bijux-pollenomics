@@ -181,3 +181,50 @@ def verify_allocation(
             totals[index] += value
     if tuple(totals) != witness.target_counts:
         raise ValueError("target counts do not match source allocations")
+
+
+def reconcile_nested_categories(
+    sources: tuple[SourceCategory, ...], *, retained_ids: tuple[str, ...]
+) -> tuple[SourceCategory, ...]:
+    """Select a disjoint partition while checking excluded parent aggregates.
+
+    The caller declares which categories form the partition. Every omitted
+    aggregate must be exactly covered by selected disjoint atom sets, its count
+    must equal their sum, and their permitted targets must be permitted by the
+    aggregate. Partial or inconsistent overlaps remain unresolved.
+    """
+    if not sources or len({source.source_id for source in sources}) != len(sources):
+        raise ValueError("source category identities must be nonempty and unique")
+    if not retained_ids or len(set(retained_ids)) != len(retained_ids):
+        raise ValueError("retained category identities must be nonempty and unique")
+    indexed = {source.source_id: source for source in sources}
+    if not set(retained_ids).issubset(indexed):
+        raise ValueError("retained category is absent from the source roster")
+    retained = tuple(indexed[source_id] for source_id in retained_ids)
+    atoms = tuple(atom for source in retained for atom in source.source_atoms)
+    if len(set(atoms)) != len(atoms):
+        raise ValueError("retained categories must be disjoint")
+    for aggregate in sources:
+        if aggregate.source_id in retained_ids:
+            continue
+        aggregate_atoms = set(aggregate.source_atoms)
+        components = tuple(
+            source
+            for source in retained
+            if set(source.source_atoms).issubset(aggregate_atoms)
+        )
+        covered = {atom for source in components for atom in source.source_atoms}
+        if covered != aggregate_atoms:
+            raise ValueError(
+                "retained categories do not exactly cover the omitted aggregate"
+            )
+        if sum(source.count for source in components) != aggregate.count:
+            raise ValueError(
+                "omitted aggregate count conflicts with its retained partition"
+            )
+        if any(
+            not set(source.allowed_targets).issubset(aggregate.allowed_targets)
+            for source in components
+        ):
+            raise ValueError("retained mapping conflicts with the omitted aggregate")
+    return retained

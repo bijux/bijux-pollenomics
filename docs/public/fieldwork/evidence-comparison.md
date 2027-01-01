@@ -45,9 +45,9 @@ flowchart TD
 ```
 
 For any utility that is strictly increasing in the oriented coordinates,
-dominance gives a strictly larger utility: increasing one or more coordinates
-without decreasing any moves from the dominated vector to the dominating
-vector. A dominated candidate therefore cannot be a unique utility maximizer.
+dominance gives a strictly larger utility: replace the dominated vector’s coordinates one at a time with the
+dominating values. No replacement decreases utility, and at least one strictly
+increases it. A dominated candidate therefore cannot be a unique utility maximizer.
 This argument requires the declared orientation and complete comparable values;
 it does not assign a utility to an unknown value.
 

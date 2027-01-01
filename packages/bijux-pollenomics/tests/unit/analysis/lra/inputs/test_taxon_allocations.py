@@ -66,3 +66,33 @@ def test_independent_certificate_rejects_corrupt_lineage() -> None:
         verify_allocation((source,), targets, AllocationWitness((1, 1), ((1, 1),)))
     with pytest.raises(ValueError, match="do not match"):
         verify_allocation((source,), targets, AllocationWitness((0, 2), ((2, 0),)))
+
+
+def test_nested_aggregate_is_checked_but_not_double_counted() -> None:
+    from bijux_pollenomics.analysis.lra.inputs.taxon_allocations import (
+        reconcile_nested_categories,
+    )
+
+    parent = SourceCategory("parent", 3, ("a", "b"), ("cereal", "grass"))
+    child_a = SourceCategory("a", 1, ("a",), ("cereal", "grass"))
+    child_b = SourceCategory("b", 2, ("b",), ("grass",))
+    partition = reconcile_nested_categories(
+        (parent, child_a, child_b), retained_ids=("a", "b")
+    )
+    witnesses = enumerate_allocations(partition, ("cereal", "grass"))
+    assert {w.target_counts for w in witnesses} == {(0, 3), (1, 2)}
+    with pytest.raises(ValueError, match="count conflicts"):
+        reconcile_nested_categories(
+            (
+                SourceCategory("parent", 4, ("a", "b"), ("cereal", "grass")),
+                child_a,
+                child_b,
+            ),
+            retained_ids=("a", "b"),
+        )
+    with pytest.raises(ValueError, match="exactly cover"):
+        reconcile_nested_categories((parent, child_a, child_b), retained_ids=("a",))
+    with pytest.raises(ValueError, match="disjoint"):
+        reconcile_nested_categories(
+            (parent, child_a, child_b), retained_ids=("parent", "a")
+        )

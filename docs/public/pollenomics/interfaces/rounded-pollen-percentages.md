@@ -52,8 +52,10 @@ native counts and a source-to-target relation. It enumerates integer allocations
 retains each source-to-target row and conserves each source count. Target bounds,
 when supplied, filter this joint population; an empty result is an incompatible
 set of declared constraints, not evidence of biological absence. Source atoms
-must be disjoint: an overlapping parent and child must be reconciled before
-counting, rather than summed twice.
+must be disjoint. A caller may explicitly retain disjoint children and omit
+an overlapping parent only after `reconcile_nested_categories` verifies exact
+atom coverage, equal aggregate count and compatible target mappings. Partial
+or inconsistent overlaps are refused rather than counted twice.
 
 In a synthetic example, native group `a` contains two observations that can map
 to cereal or grass, and native group `b` contains one observation mapped only
