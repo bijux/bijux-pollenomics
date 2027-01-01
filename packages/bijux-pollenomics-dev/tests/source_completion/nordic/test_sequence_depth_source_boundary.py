@@ -61,8 +61,11 @@ def _support(source: bytes) -> dict[str, Any]:
         source_snapshot_id="controlled-source",
         build_id="controlled-build",
     )
-    claims = {row["subject_id"]: row for row in snapshot["age_claims"]}
-    assert len(claims) == len(snapshot["samples"]) == 2
+    age_claims = snapshot["age_claims"]
+    samples = snapshot["samples"]
+    assert isinstance(age_claims, list) and isinstance(samples, list)
+    claims = {row["subject_id"]: row for row in age_claims}
+    assert len(claims) == len(samples) == 2
     assert all(
         claim["source_age_type"] == "Calendar years BP"
         and claim["source_age_unit"] == "year"
@@ -78,7 +81,7 @@ def _support(source: bytes) -> dict[str, Any]:
             "chronology_id": claims[row["sample_id"]]["chronology_id"],
             "age_status": "resolved_source_age",
         }
-        for row in snapshot["samples"]
+        for row in samples
     ]
     return scope_support(records, {})
 
