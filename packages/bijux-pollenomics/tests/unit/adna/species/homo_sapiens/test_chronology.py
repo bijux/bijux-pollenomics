@@ -425,7 +425,7 @@ def test_aadr_sample_exports_retain_source_claims(
     assert json.loads(row["sample_chronology"]) == support
 
 
-def test_aadr_sample_export_omits_redundant_single_interval_claims(
+def test_aadr_sample_export_preserves_dataset_owners_for_shared_interval(
     human_sample: Callable[..., AdnaSampleRecord],
 ) -> None:
     from typing import cast
@@ -443,10 +443,9 @@ def test_aadr_sample_export_omits_redundant_single_interval_claims(
     support = cast(
         dict[str, object], serialize_sample_record(sample)["sample_chronology"]
     )
-    assert "source_date_claims" not in support
-    assert (
-        AdnaSampleChronologySupport.from_dict(support).chronology == sample.chronology
-    )
+    decoded = AdnaSampleChronologySupport.from_dict(support)
+    assert decoded.source_date_claims == sample.merged_date_claims
+    assert decoded.chronology == sample.chronology
 
 
 def test_aadr_sample_export_preserves_overlapping_interval_contract(
@@ -467,9 +466,41 @@ def test_aadr_sample_export_preserves_overlapping_interval_contract(
     support = cast(
         dict[str, object], serialize_sample_record(sample)["sample_chronology"]
     )
-    assert "source_date_claims" not in support
     decoded = AdnaSampleChronologySupport.from_dict(support)
+    assert decoded.source_date_claims == sample.merged_date_claims
     assert decoded.chronology == sample.chronology
+    assert [
+        (claim.younger_bp, claim.older_bp, claim.datasets)
+        for claim in decoded.source_date_claims
+    ] == [
+        (1000, 2000, ("1240k",)),
+        (1500, 3000, ("ho",)),
+    ]
+
+
+def test_sample_support_rejects_disjoint_claims_without_contextual_posture(
+    human_sample: Callable[..., AdnaSampleRecord],
+) -> None:
+    from typing import cast
+
+    from bijux_pollenomics.adna.domain.models.localities import (
+        AdnaSampleChronologySupport,
+    )
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        serialize_sample_record,
+    )
+
+    sample = merge_duplicate_samples(
+        human_sample(dataset="1240k", younger_bp=1000, older_bp=1000),
+        human_sample(dataset="ho", younger_bp=3000, older_bp=3000),
+    )
+    support = cast(
+        dict[str, object], serialize_sample_record(sample)["sample_chronology"]
+    )
+    chronology = cast(dict[str, object], support["chronology"])
+    chronology["precision_posture"] = "bounded_interval"
+    with pytest.raises(ValueError, match="Disjoint sample date claims"):
+        AdnaSampleChronologySupport.from_dict(support)
 
 
 def test_aadr_map_projection_retains_dataset_claim_components(

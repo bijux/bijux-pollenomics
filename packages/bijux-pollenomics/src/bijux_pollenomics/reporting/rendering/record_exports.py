@@ -130,9 +130,7 @@ def serialize_sample_record(
         normalization_status=sample.chronology_normalization_status,
         conflict_note=sample.chronology_conflict_note,
         source_date_claims=(
-            sample.merged_date_claims
-            if sample.chronology.precision_posture == "sample_coverage_envelope"
-            else ()
+            sample.merged_date_claims if len(sample.merged_date_claims) >= 2 else ()
         ),
     ).as_dict()
     payload["sample_identity"] = {
