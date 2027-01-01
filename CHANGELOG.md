@@ -24,6 +24,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Compare acquired and reconstructed AADR panel counts and reject versioned hash receipts presented as legacy. Authenticated receipt epochs and atomic publication remain open.
 - [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 for native reference configuration and receipts.
 - [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound the native compiler runtime probe and retain failure diagnostics.
+- Regenerate the fixed-site covariance reader with its verified retained evidence identity.
 
 Source-custody qualification and the remaining issue acceptance are in progress.
 
