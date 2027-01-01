@@ -32,7 +32,9 @@ def test_local_redistribution_can_differ_despite_mass_conservation() -> None:
     mean, local = lake_mass_balance((F(3), F(1)), (F(-1), F(1)), (F(1, 2), F(1, 2)))
     assert mean == 2 and local == (F(2), F(2))
     assert (local[0] - 3, local[1] - 1) == (F(-1), F(1))
-    assert "mean 2" in synthetic_focusing_svg()
+    figure = synthetic_focusing_svg()
+    assert "mean 2" in figure
+    assert "core 1: D=3, Y=2" in figure and "core 2: D=1, Y=2" in figure
     with pytest.raises(ValueError, match="conserve"):
         lake_mass_balance((F(3), F(1)), (F(-1), F(0)), (F(1, 2), F(1, 2)))
 

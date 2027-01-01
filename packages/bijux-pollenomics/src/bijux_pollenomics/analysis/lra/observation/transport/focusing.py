@@ -90,21 +90,24 @@ def lake_mass_balance(
 
 def synthetic_focusing_svg() -> str:
     """Render exact synthetic core accumulations and common atmospheric mean."""
+    deposition = (Fraction(3), Fraction(1))
     mean, local = lake_mass_balance(
-        (Fraction(3), Fraction(1)),
-        (Fraction(-1), Fraction(1)),
-        (Fraction(1, 2), Fraction(1, 2)),
+        deposition, (Fraction(-1), Fraction(1)), (Fraction(1, 2), Fraction(1, 2))
     )
     scale = 40
     bars = "".join(
-        f'<rect x="{120 + 120 * i}" y="{180 - float(value) * scale:.1f}" width="60" height="{float(value) * scale:.1f}" fill="#346b9e"/>'
-        for i, value in enumerate(local)
+        f'<rect x="{100 + 120 * i + 35 * j}" y="{180 - float(value) * scale:.1f}" width="30" height="{float(value) * scale:.1f}" fill="{color}"/>'
+        for i, pair in enumerate(zip(deposition, local, strict=True))
+        for j, (value, color) in enumerate(
+            zip(pair, ("#346b9e", "#b34433"), strict=True)
+        )
     )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240" role="img" aria-label="Synthetic sediment focusing at two cores">
-<rect width="420" height="240" fill="white"/><path d="M70 25 V180 H370" stroke="black" fill="none"/>{bars}
-<path d="M70 {180 - float(mean) * scale:.1f} H370" stroke="#b34433" stroke-dasharray="5 3"/>
-<text x="85" y="210" font-size="13">core 1: {local[0]}</text><text x="225" y="210" font-size="13">core 2: {local[1]}</text>
-<text x="80" y="20" font-size="13">synthetic core values; mean {mean}</text></svg>\n"""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="440" height="260" viewBox="0 0 440 260" role="img" aria-label="Synthetic local deposition and core accumulation">
+<rect width="440" height="260" fill="white"/><path d="M70 25 V180 H400" stroke="black" fill="none"/>{bars}
+<path d="M70 {180 - float(mean) * scale:.1f} H400" stroke="#333" stroke-dasharray="5 3"/>
+<text x="90" y="205" font-size="13">core 1: D={deposition[0]}, Y={local[0]}</text><text x="235" y="205" font-size="13">core 2: D={deposition[1]}, Y={local[1]}</text>
+<text x="80" y="20" font-size="13">Synthetic area-weighted mean {mean}</text>
+<text x="80" y="235" font-size="13" fill="#346b9e">blue: atmospheric D</text><text x="245" y="235" font-size="13" fill="#b34433">red: core Y</text></svg>\n"""
 
 
 if __name__ == "__main__":
