@@ -2,7 +2,7 @@ from fractions import Fraction as Q
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.inverse_certificates.area_bridge import (
+from bijux_pollenomics.analysis.lra.inverse_certificates.spatial.area_bridge import (
     area_means,
     error_bound,
     support_svg,

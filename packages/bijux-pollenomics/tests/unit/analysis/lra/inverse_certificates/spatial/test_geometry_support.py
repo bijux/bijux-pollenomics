@@ -2,7 +2,7 @@ from fractions import Fraction as Q
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.inverse_certificates.geometry_support import (
+from bijux_pollenomics.analysis.lra.inverse_certificates.spatial.geometry_support import (
     Geometry,
     select_geometry,
 )

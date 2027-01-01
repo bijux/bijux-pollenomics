@@ -2,7 +2,7 @@ from fractions import Fraction as Q
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.inverse_certificates.receiver_span import (
+from bijux_pollenomics.analysis.lra.inverse_certificates.spatial.receiver_span import (
     dot,
     projection_residual,
     squared_worst_error,

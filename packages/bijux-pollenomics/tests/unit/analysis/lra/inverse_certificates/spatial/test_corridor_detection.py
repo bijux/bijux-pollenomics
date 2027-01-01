@@ -2,7 +2,7 @@ from fractions import Fraction as Q
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.inverse_certificates.corridor_detection import (
+from bijux_pollenomics.analysis.lra.inverse_certificates.spatial.corridor_detection import (
     minimum_max_run,
     separation,
 )
