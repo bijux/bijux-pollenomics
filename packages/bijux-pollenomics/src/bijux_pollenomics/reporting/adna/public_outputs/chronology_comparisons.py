@@ -114,7 +114,9 @@ def _build_animal_human_chronology_overlap(
     }
 
 
-def _sample_intervals(payload: dict[str, object]) -> tuple[list[tuple[int, int]], bool]:
+def _sample_intervals(
+    payload: dict[str, object],
+) -> tuple[list[tuple[float, float]], bool]:
     """Return owned sample claims and whether every named sample has support."""
     identifiers = payload.get("sample_ids", payload.get("sample_record_ids", []))
     try:
@@ -266,8 +268,8 @@ def _normalize_interval(
 
 
 def _intervals_overlap(
-    left: tuple[int, int],
-    right: tuple[int, int],
+    left: tuple[float, float],
+    right: tuple[float, float],
 ) -> bool:
     try:
         left_interval = canonical_bp_interval(*left)
