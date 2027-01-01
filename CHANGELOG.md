@@ -21,7 +21,6 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
 - [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
 - [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows and include it in report producer identities.
-- [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Qualify BP parsing and uncertainty through chronology consumers.
 - [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Compare acquired and reconstructed AADR panel counts and reject versioned hash receipts presented as legacy. Authenticated receipt epochs and atomic publication remain open.
 - [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 for native reference configuration and receipts.
 - [#2344](https://github.com/bijux/bijux-pollenomics/issues/2344) Bound the native compiler runtime probe and retain failure diagnostics.
