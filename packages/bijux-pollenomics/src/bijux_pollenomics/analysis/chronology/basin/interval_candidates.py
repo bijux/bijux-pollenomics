@@ -51,7 +51,8 @@ def candidates(
 ) -> tuple[str, tuple[str, ...]]:
     """Classify intersecting candidates relative to an explicitly qualified frame."""
     if (
-        not basins
+        not isinstance(basins, tuple)
+        or not basins
         or any(not isinstance(b, Basin) for b in basins)
         or type(exhaustive) is not bool
     ):

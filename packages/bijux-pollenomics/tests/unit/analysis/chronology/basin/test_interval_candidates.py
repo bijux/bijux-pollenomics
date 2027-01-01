@@ -39,4 +39,6 @@ def test_invalid_and_empty_candidates_are_not_historical_absence():
     with pytest.raises(ValueError):
         candidates((Q(0), Q(1)), (), exhaustive=True)
     with pytest.raises(ValueError):
+        candidates((Q(0), Q(1)), iter((basin,)), exhaustive=True)
+    with pytest.raises(ValueError):
         distance_bounds((Q(2), Q(1)), basin)
