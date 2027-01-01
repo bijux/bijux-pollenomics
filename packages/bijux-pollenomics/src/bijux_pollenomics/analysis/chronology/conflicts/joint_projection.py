@@ -19,7 +19,9 @@ def constrain_unrelated_event(
     if (
         not joint
         or any(
-            len(pair) != 2 or any(type(value) is not Fraction for value in pair)
+            type(pair) is not tuple
+            or len(pair) != 2
+            or any(type(value) is not Fraction for value in pair)
             for pair in joint
         )
         or any(type(value) is not Fraction for value in admitted_other)

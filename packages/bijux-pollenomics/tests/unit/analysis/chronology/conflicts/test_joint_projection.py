@@ -30,3 +30,8 @@ def test_shared_support_can_narrow_and_missing_joint_is_refused() -> None:
         constrain_unrelated_event((), (F(10),))
     with pytest.raises(ValueError):
         constrain_unrelated_event(((F(1), 1.0),), (F(1),))  # type: ignore[arg-type]
+
+
+def test_malformed_joint_states_refuse_before_hashing() -> None:
+    with pytest.raises(ValueError):
+        constrain_unrelated_event(([F(1), F(2)],), (F(2),))  # type: ignore[arg-type]
