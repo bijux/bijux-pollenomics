@@ -7,6 +7,7 @@ import pytest
 from bijux_pollenomics.analysis.lra.spatial_certificates.cluster_variance import (
     cluster_model_variance,
     design_total_variance,
+    two_lake_model_variance,
 )
 
 
@@ -36,6 +37,10 @@ def test_unequal_cluster_and_shared_regional_components() -> None:
     assert sum(equal) == F(3, 8)  # (1 + (2-1)ρ)/4
     # An admissible two-unit negative-correlation model has variance 1/4,
     # below the independent value 1/2; it is outside the nested-positive model.
-    assert F(1, 4) < F(1, 2)
+    negative = two_lake_model_variance((F(1, 2), F(1, 2)), (F(1), F(1)), F(-1, 2))
+    independent = two_lake_model_variance((F(1, 2), F(1, 2)), (F(1), F(1)), F(0))
+    assert negative == F(1, 4) < independent == F(1, 2)
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        two_lake_model_variance((F(1, 2), F(1, 2)), (F(1), F(1)), F(-2))
     with pytest.raises(ValueError, match="Variance components"):
         cluster_model_variance((F(1),), ("A",), F(1), F(-1, 2), F(0))

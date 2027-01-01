@@ -95,3 +95,24 @@ def cluster_model_variance(
     cluster = (within - between) * sum((w * w for w in cluster_weights), Fraction())
     regional = between * sum(weights, Fraction()) ** 2
     return independent, cluster, regional
+
+
+def two_lake_model_variance(
+    weights: tuple[Fraction, Fraction],
+    variances: tuple[Fraction, Fraction],
+    covariance: Fraction,
+) -> Fraction:
+    """Evaluate a positive-semidefinite two-lake model, allowing negative covariance."""
+    if (
+        any(not isinstance(x, Fraction) for x in (*weights, *variances, covariance))
+        or any(v < 0 for v in variances)
+        or covariance * covariance > variances[0] * variances[1]
+    ):
+        raise ValueError(
+            "The two-lake covariance must be exact and positive semidefinite"
+        )
+    return (
+        weights[0] ** 2 * variances[0]
+        + weights[1] ** 2 * variances[1]
+        + 2 * weights[0] * weights[1] * covariance
+    )
