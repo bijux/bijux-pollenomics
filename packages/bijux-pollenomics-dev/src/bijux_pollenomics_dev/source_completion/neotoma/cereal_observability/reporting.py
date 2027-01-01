@@ -113,6 +113,8 @@ def reporting_state(
 
     if not source_permitted:
         return result("unavailable", "source_count_use_refused")
+    if not present and value is not None:
+        return result("ambiguous", "value_conflicts_with_absent_cell", _number(value))
     if not panel_present:
         return (
             result(
