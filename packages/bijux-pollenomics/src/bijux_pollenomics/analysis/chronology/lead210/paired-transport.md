@@ -45,6 +45,18 @@ between tracers, `(r,b₁,b₂) = (1/2,1/2,11/10)` reproduces both responses of
 the common-exchange setting `(r,b₁,b₂) = (1,1,1)` for decay constants 1 and 2.
 Neither observation fit establishes that the tracers share transport.
 
+The unknown-source ambiguity can also preserve the complete represented
+two-compartment profiles rather than just their deep observations. Set
+`U₁ = U₂ = 1`, `λ₁ = 1`, `λ₂ = 2`, and `q = r+b = 2`; the deep balances give
+`V₁ = 2/3` and `V₂ = 1/2`. For `(r,b) = (1,1)`, the corresponding positive
+sources are `(7/3,7/2)`. For `(r,b) = (1/2,3/2)`, they are `(2,13/4)`.
+Both pairs of source and transport settings satisfy both compartment balances
+and produce exactly the same four activities. More generally, changing `r` by
+`ε` and `b` by `-ε` keeps `q` and both profiles fixed if each unknown source
+changes by `εV_k`, provided all parameters and sources stay admissible. This
+is a nonzero null direction of the sensitivity with source fluxes treated as
+nuisance parameters. Known sources would disallow this particular change.
+
 These rational controls are synthetic; they are not a paired Swedish sediment
 record or a claim of source access. Real use requires co-located activity
 profiles, units, background subtraction, sampling support, source and

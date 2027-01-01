@@ -48,6 +48,23 @@ def test_unknown_sources_allow_distinct_rates_for_same_deep_observations() -> No
         assert alternate_source / second.inverse_response(decay) == observed_deep
 
 
+def test_unknown_sources_allow_identical_complete_two_compartment_profiles() -> None:
+    first, second = Transport(F(1), F(1)), Transport(F(1, 2), F(3, 2))
+    for decay in (F(1), F(2)):
+        surface = F(1)
+        deep = F(2) / (2 + decay)
+        sources = []
+        for transport in (first, second):
+            r, b = transport.accumulation, transport.mixing_exchange
+            source = (r + b + decay) * surface - b * deep
+            assert source > 0
+            assert source - (r + b + decay) * surface + b * deep == 0
+            assert (r + b) * surface - (r + b + decay) * deep == 0
+            assert source / deep == transport.inverse_response(decay)
+            sources.append(source)
+        assert sources[0] != sources[1]
+
+
 def test_different_exchange_by_tracer_can_mimic_common_transport() -> None:
     shared = Transport(F(1), F(1))
     for decay, alternative_exchange in ((F(1), F(1, 2)), (F(2), F(11, 10))):
