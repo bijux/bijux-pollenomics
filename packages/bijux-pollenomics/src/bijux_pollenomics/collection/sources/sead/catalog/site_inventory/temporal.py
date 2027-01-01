@@ -165,6 +165,11 @@ def sead_dating_interval(
         for field, parsed in (("low_value", low_value), ("high_value", high_value))
     ):
         return None
+    if bounded and any(
+        sead_year_loses_integer_precision(dating_range.get(field))
+        for field in ("low_value", "high_value")
+    ):
+        return None
     age_type_text = " ".join(age_type.casefold().split())
     if not legacy_historical_years and any(
         sead_invalid_historical_year(dating_range.get(field), age_type=age_type_text)
@@ -242,6 +247,18 @@ def sead_rounding_hides_negative_bp(value: object, *, age_type: str) -> bool:
     if age_type_text in _COMMON_ERA_AGE_TYPES:
         return rounded == BP_REFERENCE_YEAR and exact > BP_REFERENCE_YEAR
     return False
+
+
+def sead_year_loses_integer_precision(value: object) -> bool:
+    """Identify a finite source year changed by the legacy integer conversion."""
+    parsed = parse_optional_int(value)
+    if parsed is None:
+        return False
+    try:
+        exact = Decimal(str(value).strip())
+    except InvalidOperation:
+        return False
+    return exact.is_finite() and exact != parsed
 
 
 _RELATIVE_BP_LABEL_PATTERN = re.compile(

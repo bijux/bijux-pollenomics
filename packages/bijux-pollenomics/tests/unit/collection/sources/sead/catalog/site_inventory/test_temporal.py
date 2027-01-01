@@ -149,6 +149,40 @@ def test_positive_fractional_bp_keeps_existing_rounding_policy() -> None:
     ) == (0, 1)
 
 
+@pytest.mark.parametrize("age_type", ["cal BP", "AD", "BC"])
+@pytest.mark.parametrize("fraction", [100.4, 100.5, 100.6, "100.5"])
+def test_bounded_epoch_refuses_fractional_years_without_rounding(
+    age_type: str, fraction: object
+) -> None:
+    assert (
+        sead_dating_interval(
+            {"low_value": fraction, "high_value": 200}, age_type=age_type, bounded=True
+        )
+        is None
+    )
+    assert (
+        sead_dating_interval(
+            {"low_value": 100, "high_value": 200}, age_type=age_type, bounded=True
+        )
+        is not None
+    )
+    row = _build_dating_range_row(
+        {
+            "analysis_dating_range_id": 1,
+            "analysis_value_id": 1,
+            "low_value": fraction,
+            "high_value": 200,
+        },
+        age_type=age_type,
+        age_type_description="",
+        uncertainty={},
+        relation_identity={},
+        bounded=True,
+    )
+    assert row["low_value"] == fraction
+    assert row["time_start_bp"] is None and row["time_end_bp"] is None
+
+
 @pytest.mark.parametrize(
     "age_type",
     (
