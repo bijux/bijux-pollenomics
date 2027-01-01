@@ -48,3 +48,12 @@ def test_joint_and_location_omission_differ_with_integral() -> None:
             (1,),
             ((0, 0),),
         )
+
+
+def test_unrepresentable_values_fail_explicitly() -> None:
+    huge = State(F(1, 2), F(0), F(10**400), F(0), F(0))
+    with pytest.raises(ValueError, match="numerical range"):
+        posterior((huge,), (F(1),), (F(0),), (F(1),), (1,), ((0, 0),))
+    tiny = State(F(1, 10**400), F(0), F(0), F(0), F(0))
+    with pytest.raises(ValueError, match="numerical range"):
+        posterior((tiny,), (F(1),), (F(0),), (F(1),), (1,), ((1, 1),))

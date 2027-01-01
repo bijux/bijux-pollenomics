@@ -32,6 +32,17 @@ class State:
         )
 
 
+def _numeric(value: Fraction, *, positive: bool = False) -> float:
+    """Reject exact values that cannot be represented in this calculation."""
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("input exceeds numerical range") from exc
+    if not isfinite(result) or (positive and result <= 0):
+        raise ValueError("input exceeds numerical range")
+    return result
+
+
 def posterior(
     states: tuple[State, ...],
     prior: tuple[Fraction, ...],
@@ -71,7 +82,7 @@ def posterior(
         )
     weights = []
     for state, probability in zip(states, prior, strict=True):
-        weight = log(float(probability))
+        weight = log(_numeric(probability, positive=True))
         for g, area, count, (k, m) in zip(
             covariates, areas, counts, pollen, strict=True
         ):
@@ -83,19 +94,21 @@ def posterior(
                 break
             weight += lgamma(m + 1) - lgamma(k + 1) - lgamma(m - k + 1)
             if k:
-                weight += k * log(float(cover))
+                weight += k * log(_numeric(cover, positive=True))
             if m > k:
-                weight += (m - k) * log(float(1 - cover))
+                weight += (m - k) * log(_numeric(1 - cover, positive=True))
             if include_selection:
-                eta = float(state.log_intensity(g))
+                eta = _numeric(state.log_intensity(g))
                 try:
-                    expected = float(area) * exp(eta)
+                    expected = _numeric(area, positive=True) * exp(eta)
                 except OverflowError as exc:
                     raise ValueError("intensity exceeds numerical range") from exc
                 if not isfinite(expected):
                     raise ValueError("intensity exceeds numerical range")
                 weight += (
-                    count * (log(float(area)) + eta) - expected - lgamma(count + 1)
+                    count * (log(_numeric(area, positive=True)) + eta)
+                    - expected
+                    - lgamma(count + 1)
                 )
         weights.append(weight)
     largest = max(weights)
