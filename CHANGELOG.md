@@ -2,6 +2,31 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2910](https://github.com/bijux/bijux-pollenomics/pull/2910) — Qualify temporal and ecological evidence
+
+- [#2732](https://github.com/bijux/bijux-pollenomics/issues/2732) Certify finite forcing duration and stable periodic ecological controls.
+- [#2774](https://github.com/bijux/bijux-pollenomics/issues/2774) Optimize synthetic hiatus and slowdown dating-control designs with shared calibration.
+- [#2757](https://github.com/bijux/bijux-pollenomics/issues/2757) Bound coupled grazing and fire proxies and record a candidate Swedish evidence source.
+- [#2717](https://github.com/bijux/bijux-pollenomics/issues/2717) Bound sediment focusing and conserve lake-wide mass in a finite model.
+- [#2719](https://github.com/bijux/bijux-pollenomics/issues/2719) Separate residence-time spectral zeros from noise-sensitive nonzero modes.
+- [#2737](https://github.com/bijux/bijux-pollenomics/issues/2737) Characterize directional harmonic aliasing and a separating receiver.
+- [#2716](https://github.com/bijux/bijux-pollenomics/issues/2716) Test temporal contrast estimability under laboratory-batch confounding.
+- [#2766](https://github.com/bijux/bijux-pollenomics/issues/2766) Compare first- and second-order geometry and vegetation responses.
+- [#2807](https://github.com/bijux/bijux-pollenomics/issues/2807) Characterize cusp inverse fibers and local normal-form conditions.
+- [#2810](https://github.com/bijux/bijux-pollenomics/issues/2810) Quantify synthetic Gaussian functional contraction and shared-noise sensitivity.
+- [#1870](https://github.com/bijux/bijux-pollenomics/issues/1870) Reject Boolean and floating-point capability counts; source qualification remains open.
+- [#1872](https://github.com/bijux/bijux-pollenomics/issues/1872) Expose competing supplement absence and presence claims; source epochs and rights remain open.
+- [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Reject conflicting declared legacy receipt identities; source-byte and publication guarantees remain open.
+- [#1545](https://github.com/bijux/bijux-pollenomics/issues/1545) Preserve null external point fields as absent; pinned publication and wider source qualification remain open.
+- [#1580](https://github.com/bijux/bijux-pollenomics/issues/1580) Reject duplicate planned download identities in the reader verifier; report admission remains open.
+- [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Decode a verified PFT source receipt as UTF-8; retained replay and other interfaces remain open.
+- [#2207](https://github.com/bijux/bijux-pollenomics/issues/2207) Check focusing changes under fixed atmospheric deposition; qualified basin evidence remains open.
+- [#1763](https://github.com/bijux/bijux-pollenomics/issues/1763) Compare conditional waterborne taxon mixtures; basin and inflow qualification remain open.
+- [#2170](https://github.com/bijux/bijux-pollenomics/issues/2170) Characterize Poisson thinning and production–preservation ambiguity; empirical recovery validation remains open.
+- [#2158](https://github.com/bijux/bijux-pollenomics/issues/2158) Calculate a fixed multinomial reference for coordinated indicator residuals; held-out Swedish validation remains open.
+
+Synthetic results remain conditional on their specified models and do not establish historical cause or source qualification.
+
 ### [#2909](https://github.com/bijux/bijux-pollenomics/pull/2909) — Certify land-use and evidence uncertainty
 
 - [#2625](https://github.com/bijux/bijux-pollenomics/issues/2625) Bound distinct and persistent cultivation footprints under finite joint histories.
