@@ -124,3 +124,10 @@ The independent test enumerates the full budgeted count set and checks both
 objectives. The result is conditional on the chosen parameterization, units,
 independence and diagonal information; it does not establish real calibration
 precision, field access or sampling feasibility.
+
+For a different design objective, a maximum first-contrast variance of `1/4`
+selects `(1, 0)` as the unique least-cost design in this same finite model.
+`minimum_cost_for_first_contrast` enumerates the declared budgeted allocations
+and returns every equal-cost witness, or an empty result if none meets the
+threshold. This precision statement applies only to the first coordinate; it
+does not imply that the second coordinate is identified.

@@ -124,3 +124,30 @@ def compare_designs(
         maximin=maximin,
         first_contrast=first_contrast,
     )
+
+
+def minimum_cost_for_first_contrast(
+    options: tuple[CalibrationOption, ...],
+    *,
+    budget: Fraction,
+    maximum_variance: Fraction,
+) -> tuple[DesignWitness, ...]:
+    """Return all least-cost allocations meeting one declared precision target.
+
+    An empty result means no listed allocation meets the target. Singularity in
+    the second coordinate is permitted only because the declared target is the
+    first coordinate; zero information for that coordinate is not estimable.
+    """
+    if type(maximum_variance) is not Fraction or maximum_variance <= 0:
+        raise ValueError("maximum variance must be a positive exact fraction")
+    region = compare_designs(options, budget=budget)
+    acceptable = tuple(
+        witness
+        for witness in region.feasible
+        if witness.first_contrast_variance is not None
+        and witness.first_contrast_variance <= maximum_variance
+    )
+    if not acceptable:
+        return ()
+    minimum_cost = min(witness.cost for witness in acceptable)
+    return tuple(witness for witness in acceptable if witness.cost == minimum_cost)
