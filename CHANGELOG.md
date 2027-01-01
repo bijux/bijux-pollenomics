@@ -4,10 +4,10 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#2903](https://github.com/bijux/bijux-pollenomics/pull/2903) — Preserve chronology and replay boundaries
 
-- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve source-owned disjoint and overlapping date claims in sample exports and test source-versus-merged filtering. Locality projection of overlapping claims remains to be qualified.
+- [#1535](https://github.com/bijux/bijux-pollenomics/issues/1535) Preserve source-owned date claims in sample and locality exports, including overlapping intervals, and compare filtering of source and merged dates. Source conflicts and other chronology consumers remain to be qualified.
 - [#1881](https://github.com/bijux/bijux-pollenomics/issues/1881) Correct package test guidance and report both alias and runtime versions.
 - [#2887](https://github.com/bijux/bijux-pollenomics/issues/2887) Define the compatibility contract and preserve nested runtime imports.
-- [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows.
+- [#2893](https://github.com/bijux/bijux-pollenomics/issues/2893) Separate shared input capture from method-specific workflows and include it in report producer identities.
 - [#1910](https://github.com/bijux/bijux-pollenomics/issues/1910) Qualify BP parsing and uncertainty through chronology consumers.
 - [#1903](https://github.com/bijux/bijux-pollenomics/issues/1903) Compare acquired and reconstructed AADR panel counts.
 - [#2341](https://github.com/bijux/bijux-pollenomics/issues/2341) Specify UTF-8 for native reference configuration and receipts.
