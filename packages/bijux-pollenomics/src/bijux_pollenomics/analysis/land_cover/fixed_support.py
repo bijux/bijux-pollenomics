@@ -39,7 +39,11 @@ def bounds(cells: tuple[Cell, ...], scenarios: tuple[Scenario, ...]) -> Bound | 
     cover restriction. None denotes no feasible scenario, not a zero change.
     Bounds are sharp only for the explicitly supplied complete candidate family.
     """
-    if not cells or any(not isinstance(c, Cell) for c in cells):
+    if (
+        not isinstance(cells, tuple)
+        or not cells
+        or any(not isinstance(c, Cell) for c in cells)
+    ):
         raise ValueError("nonempty fixed frame required")
     names = tuple(c.identity for c in cells)
     if (
@@ -60,7 +64,11 @@ def bounds(cells: tuple[Cell, ...], scenarios: tuple[Scenario, ...]) -> Bound | 
                 or not 0 <= interval[0] <= interval[1] <= 1
             ):
                 raise ValueError("each cover interval must be an ordered unit interval")
-    if not scenarios or any(not isinstance(s, Scenario) for s in scenarios):
+    if (
+        not isinstance(scenarios, tuple)
+        or not scenarios
+        or any(not isinstance(s, Scenario) for s in scenarios)
+    ):
         raise ValueError("nonempty explicit scenario family required")
     scenario_names: set[str] = set()
     feasible: list[tuple[str, Fraction]] = []

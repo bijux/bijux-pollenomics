@@ -24,6 +24,10 @@ def test_different_coverage_uses_one_fixed_frame() -> None:
         F(-1, 2), F(1, 2), ("decrease",), ("increase",)
     )
     assert bounds(cells, (family[-1],)) is None
+    with pytest.raises(ValueError):
+        bounds(iter(cells), family)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        bounds(cells, iter(family))  # type: ignore[arg-type]
 
 
 def test_unobserved_support_and_zero_weight() -> None:
