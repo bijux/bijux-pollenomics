@@ -30,3 +30,22 @@ receivers integrate spatial response; they do not automatically reveal point
 values. An actual-operator bound would need two admissible fields with equal or
 statistically indistinguishable receiver outputs. Swedish land support, sampling
 locations, a defensible L and receiver properties are not established here.
+
+## Connectivity depends on the joint field
+
+Consider the synthetic three-cell land graph `A — B — C`, with named regions
+A and C. A cell is active only when its change is strictly greater than zero;
+equality is inactive. The event is a path of active cells from A to C. The
+exact finite law is a probability on complete joint field states, not a product
+of cell marginals.
+
+| Joint law | States, each probability 1/2 | Each cell's positive probability | Connection probability |
+| --- | --- | ---: | ---: |
+| Shared | `000`, `111` | 1/2 | 1/2 |
+| Alternating | `101`, `010` | 1/2 | 0 |
+
+The synthetic coverage figure above is the complete three-cell graph, not a
+Swedish land mask. Tests also check a deterministic active path, a disconnected
+graph and equality to the threshold. Independence would be an additional
+assumption, not a consequence of marginal probabilities. No source-qualified
+joint field, Swedish mask or historical corridor is asserted here.
