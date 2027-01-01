@@ -200,3 +200,53 @@ def test_ppe_covariance_rejects_impossible_correlation_across_scales(
             [1.0, 1.0],
             ppe_covariance=[[1.0, 1e-14], [1e-14, 1e-30]],
         )
+
+
+@pytest.mark.parametrize("consumer", ["fixed", "joint"])
+@pytest.mark.parametrize("field", ["counts", "deposition", "ppe"])
+def test_masked_covariance_input_reports_the_responsible_field(
+    consumer: Literal["fixed", "joint"], field: str
+) -> None:
+    """A neighbouring invalid input must not satisfy the wrong field's check."""
+    counts = np.array([30, 70])
+    deposition = np.array([1.0, 1.0])
+    ppe = np.array([1.0, 1.0])
+    measured = np.ones(2, dtype=bool)
+    if field == "counts":
+        counts = np.ma.array(counts, mask=[True, False])
+    elif field == "deposition":
+        deposition = np.ma.array(deposition, mask=[True, False])
+    else:
+        ppe = np.ma.array(ppe, mask=[True, False])
+
+    with pytest.raises(
+        ValidationError,
+        match=rf"^{field} contains masked, unresolved missing values$",
+    ) as failure:
+        if consumer == "fixed":
+            fixed_site_cover_covariance(
+                counts[None, :],
+                deposition[None, :],
+                ppe,
+                np.zeros((2, 2)),
+                taxon_measured=measured[None, :],
+            )
+        else:
+            joint_fixed_site_covariance(
+                (
+                    ConditionalResultInput(
+                        "observed-panel",
+                        CountSupport(1, 1, 1, 0, 100, "a" * 64),
+                        ("a", "b"),
+                        counts,
+                        deposition,
+                        measured,
+                    ),
+                ),
+                parameter_ids=("a", "b"),
+                ppe=ppe,
+                ppe_covariance=np.zeros((2, 2)),
+                assume_disjoint_window_count_independence=False,
+                assume_distinct_unit_count_independence=False,
+            )
+    assert failure.value.reason_code == "invalid_input"
