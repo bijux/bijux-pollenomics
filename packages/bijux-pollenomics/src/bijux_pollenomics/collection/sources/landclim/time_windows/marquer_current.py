@@ -13,6 +13,35 @@ from .marquer_inventory import inventory_marquer_workbook
 _WORKBOOK_BYTES = 401595
 _WORKBOOK_SHA256 = "d3076ebfc87a9a8f4bfa08698e49e95bf7c307a89990d1825f1d1ccddf719a05"
 
+# Taxon-axis labels in the pinned 900966 workbook's REVEALS 36GCs sheet.
+MARQUER_COVER_TAXA = (
+    "Abies",
+    "Alnus",
+    "Artemisia",
+    "Betula",
+    "Calluna vulgaris",
+    "Carpinus",
+    "Cerealia-t",
+    "Corylus",
+    "Cyperaceae",
+    "Fagus",
+    "Filipendula",
+    "Fraxinus",
+    "Gramineae",
+    "Juniperus",
+    "Picea",
+    "Pinus",
+    "Plantago lanceolata",
+    "Plantago media",
+    "Plantago montana",
+    "Quercus",
+    "Rumex acetosa-t",
+    "Salix",
+    "Secale-t",
+    "Tilia",
+    "Ulmus",
+)
+
 
 def capture_known_marquer(path: Path) -> CapturedWorkbook | None:
     """Capture the pinned Marquer workbook; leave other inputs to the legacy parser."""
