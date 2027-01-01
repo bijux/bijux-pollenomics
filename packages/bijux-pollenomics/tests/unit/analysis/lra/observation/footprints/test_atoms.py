@@ -35,3 +35,8 @@ def test_kernel_overlap_changes_with_fixed_geography():
     ) == Q(1, 4)
     with pytest.raises(ValueError, match="integrate"):
         kernel_overlap(areas, (Q(1), Q(1), Q(0)), (Q(0), Q(1, 2), Q(1, 2)))
+
+
+def test_missing_kernel_is_refused():
+    with pytest.raises(ValueError, match="kernel densities"):
+        kernel_overlap((Q(1),), None, (Q(1),))  # type: ignore[arg-type]

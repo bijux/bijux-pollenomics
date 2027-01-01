@@ -41,7 +41,9 @@ def kernel_overlap(
     if not areas or any(type(a) is not Fraction or a <= 0 for a in areas):
         raise ValueError("positive exact atom areas are required")
     if any(
-        len(k) != len(areas) or any(type(v) is not Fraction or v < 0 for v in k)
+        not isinstance(k, tuple)
+        or len(k) != len(areas)
+        or any(type(v) is not Fraction or v < 0 for v in k)
         for k in (left, right)
     ):
         raise ValueError("kernel densities must align with the atom areas")

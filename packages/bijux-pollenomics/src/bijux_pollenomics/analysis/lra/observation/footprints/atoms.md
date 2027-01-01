@@ -20,7 +20,8 @@ common pollen fraction, a covariance or an allocation of source land.
 
 `coverage` and `kernel_overlap` calculate these quantities exactly for the
 supplied atoms and densities; a missing kernel cannot be inferred from polygon
-geometry. Synthetic disjoint, duplicate, partial and triple-overlap controls
+geometry. The caller must qualify alignment with the footprint supports: the
+kernel comparison does not receive or verify a support mask. Synthetic disjoint, duplicate, partial and triple-overlap controls
 are included. Actual continuous kernels, geometry versions, support, units,
 qualified coordinates and time-specific Swedish receivers remain required for
 #2178; this fixture does not establish independence or national coverage.
