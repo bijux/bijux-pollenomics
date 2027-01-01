@@ -29,3 +29,10 @@ def test_one_sample_ambiguity_and_two_sample_rank() -> None:
         interior_jacobian_determinant(Q(0), Q(1), Q(0), Q(2))
     with pytest.raises(ValueError):
         step_response(Q(1), Q(0), Q(0))
+
+
+def test_delayed_stationary_filter_has_identical_full_covariance_law() -> None:
+    for lag in range(10):
+        assert autocovariance(lag, Q(1, 2), Q(2), (Q(1), Q(0))) == autocovariance(
+            lag, Q(1, 2), Q(2), (Q(0), Q(1))
+        )
