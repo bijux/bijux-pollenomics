@@ -20,3 +20,12 @@ This advances the common-background compatibility and sign-sensitivity
 questions in #2151. Source-qualified regional runs, physical receiver
 identity, period, axis, units, donor eligibility and the actual local model
 are still required for Swedish output; no current regional fit is asserted.
+
+For a specified reference background b₀, `minimum_displacement` projects b₀
+onto the common closed interval. The projection is itself feasible, and any
+other feasible b is at least as distant on the real line, so its returned
+absolute displacement is both a lower bound and attained optimum. With the
+common interval [2/5,3/5], b₀=1/2 has zero displacement and b₀=1/5 has
+minimum displacement 1/5, attained at 2/5. An empty intersection returns a
+conflict, not a finite displacement. This is a scalar synthetic model; it does
+not qualify an actual shared-PPE vector or a nonlinear LOVE observation.

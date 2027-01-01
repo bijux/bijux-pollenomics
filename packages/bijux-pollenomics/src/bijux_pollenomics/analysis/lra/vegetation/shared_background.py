@@ -48,3 +48,16 @@ def enrichment_bounds(
     ):
         raise ValueError("unit local cover and feasible background interval required")
     return local - interval[1], local - interval[0]
+
+
+def minimum_displacement(
+    reference: Fraction, receivers: tuple[Receiver, ...]
+) -> tuple[Fraction, Fraction] | None:
+    """Return an attaining background and distance, or None for conflict."""
+    if type(reference) is not Fraction or not 0 <= reference <= 1:
+        raise ValueError("a unit exact reference background is required")
+    interval = shared_interval(receivers)
+    if interval is None:
+        return None
+    witness = min(interval[1], max(interval[0], reference))
+    return witness, abs(witness - reference)
