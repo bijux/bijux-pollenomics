@@ -64,7 +64,17 @@ This conservative bound need not be sharp, and it accounts only for declared
 simplification errors, not reconstruction uncertainty or unmodeled overlap.
 Synthetic support is two disjoint tiles A and B with areas 2 and 1, cover 1/4
 and 3/4. The tests check unchanged, value-only, area-only and joint changes,
-as well as refusal when a positive denominator is not guaranteed. Tile identity,
+as well as refusal when a positive denominator is not guaranteed. The exact
+error budget is:
+
+| Synthetic perturbation | Actual mean error | Conservative bound |
+| --- | ---: | ---: |
+| unchanged | 0 | 0 |
+| value only | 1/15 | 1/15 |
+| area only | 1/42 | 2/15 |
+| area and value | 1/21 | 7/30 |
+
+Tile identity,
 land mask, area units and simplification errors must be qualified before this
 formula is applied to a Swedish atlas.
 
@@ -80,7 +90,8 @@ restricted routes or observed physical parcel movement.
 
 A synthetic regional bridge has `(A,B,C)` areas `(3,1,2)` before and `(1,4,1)`
 after, in common area units: A and C decrease by 2 and 1, B increases by 3,
-and the national total stays 6. The flow witness transfers 3 into B. A national
+and the national total stays 6. The synthetic support diagram is `A → B ← C`;
+the flow witness transfers 3 into B. A national
 decline such as `(2,1)→(1,1)` has unequal totals and is refused by the balanced
 model; it needs an explicit removal sink, not invented transfer. The companion
 `transfer_with_removal` adds that sink: `(4,1)→(1,3)` moves two units to the
@@ -193,8 +204,10 @@ are proportional and do not distinguish the first-source contrast; response
 `(1,0)` does, so that single height is the finite optimum. The states
 `x=(1/2,0), g=2` and `x=(1,0), g=1` remain indistinguishable under every linear
 height response although the unscaled source differs. More heights cannot
-resolve this shared-calibration ambiguity. Physical multi-height transport,
-measurement dependence, noise and source-qualified observations are not established.
+resolve this shared-calibration ambiguity. A search of the maintained Pollenomics and LRA Python/Rust source found no
+matching multi-height pollen consumer beyond this finite certificate. Physical
+multi-height transport, measurement dependence, noise and source-qualified
+observations are not established.
 
 ## Clustered lake sampling and variance
 
@@ -218,5 +231,6 @@ For four equal weights in two equal clusters and τ=0, this reduces to the usual
 `[1+(m−1)ρ/σ²]σ²/n`. Negative dependence can instead make the independent
 formula too large: two equal weights with variances 1 and covariance −1/2 have
 variance 1/4 rather than 1/2. That control is outside the nonnegative nested
-component model. Qualified Swedish inclusion probabilities, independent physical
-lake identities and spatial covariance are not established.
+component model. The synthetic support is `cluster A: lake 1, lake 2; cluster B: lake 3`.
+Qualified Swedish inclusion probabilities, independent physical lake identities
+and spatial covariance are not established.
