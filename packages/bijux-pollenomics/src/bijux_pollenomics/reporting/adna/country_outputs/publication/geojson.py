@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from bijux_pollenomics.core.geospatial.geojson import parse_position
+
 from ..models import CountryAnimalOutputBundle
 
 
@@ -14,10 +16,13 @@ def write_country_animal_localities_geojson(
     for row in bundle.localities:
         latitude = row.get("latitude")
         longitude = row.get("longitude")
-        if not isinstance(latitude, (int, float)) or not isinstance(
-            longitude, (int, float)
-        ):
+        if latitude is None or longitude is None:
             continue
+        position = parse_position([longitude, latitude])
+        if position is None or not (
+            -180 <= position[0] <= 180 and -90 <= position[1] <= 90
+        ):
+            raise ValueError("country animal locality has invalid coordinates")
         sample_record_ids = row["sample_record_ids"]
         mapped_sample_ids = (
             ", ".join(str(item) for item in sample_record_ids)
