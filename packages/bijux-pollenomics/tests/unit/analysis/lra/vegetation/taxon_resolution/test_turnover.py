@@ -70,3 +70,18 @@ def test_shared_calibration_is_not_independent_relaxation() -> None:
     relaxed = joint + ((a, a), (b, b))
     assert bounds(joint, mapping)[:2] == (F(1), F(1))
     assert bounds(relaxed, mapping)[:2] == (F(0), F(1))
+
+
+def test_shared_calibration_uncertainty_figure() -> None:
+    from xml.etree import ElementTree
+
+    from bijux_pollenomics.analysis.lra.vegetation.taxon_resolution.turnover import (
+        synthetic_uncertainty_svg,
+    )
+
+    figure = synthetic_uncertainty_svg()
+    root = ElementTree.fromstring(figure)
+    text = " ".join(root.itertext())
+    assert "Shared: [1, 1]" in text
+    assert "Relaxed: [0, 1]" in text
+    assert root.attrib["role"] == "img"

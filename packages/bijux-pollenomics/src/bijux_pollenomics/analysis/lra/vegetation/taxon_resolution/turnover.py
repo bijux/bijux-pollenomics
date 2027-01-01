@@ -78,3 +78,22 @@ def bounds(
     distances = tuple(distance(left, right, crosswalk) for left, right in pairs)
     low, high = min(distances), max(distances)
     return low, high, pairs[distances.index(low)], pairs[distances.index(high)]
+
+
+def synthetic_uncertainty_svg() -> str:
+    """Show exact shared and independently relaxed finite turnover ranges."""
+    a = Observation(("a", "b"), (Fraction(1), Fraction()), ((0,), (1,)), "synthetic")
+    b = Observation(("a", "b"), (Fraction(), Fraction(1)), ((0,), (1,)), "synthetic")
+    crosswalk = {("synthetic", "a"): "a", ("synthetic", "b"): "b"}
+    shared = bounds(((a, b), (b, a)), crosswalk)[:2]
+    relaxed = bounds(((a, b), (b, a), (a, a), (b, b)), crosswalk)[:2]
+    if shared != (Fraction(1), Fraction(1)) or relaxed != (Fraction(), Fraction(1)):
+        raise AssertionError("the illustrated exact finite family changed")
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" role="img" aria-label="Synthetic ecological turnover: shared calibration is exactly one, independent relaxation spans zero to one">
+<rect width="520" height="140" fill="white"/>
+<text x="12" y="24">Total variation, synthetic joint states</text>
+<line x1="190" y1="110" x2="470" y2="110" stroke="black"/>
+<text x="186" y="130">0</text><text x="466" y="130">1</text>
+<text x="12" y="58">Shared: [1, 1]</text><circle cx="470" cy="53" r="6" fill="#327957"/>
+<text x="12" y="92">Relaxed: [0, 1]</text><line x1="190" y1="87" x2="470" y2="87" stroke="#536f83" stroke-width="8"/>
+</svg>\n"""
