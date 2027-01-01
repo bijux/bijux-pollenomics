@@ -21,7 +21,8 @@ class Endpoint:
     def proportion(self) -> Fraction | None:
         """Calculate the source-panel fraction when its denominator is usable."""
         if len(self.sample_ids) != len(set(self.sample_ids)) or any(
-            not isinstance(value, str) or not value for value in self.sample_ids
+            not isinstance(value, str) or not value or value.strip() != value
+            for value in self.sample_ids
         ):
             raise ValueError("Endpoint sample identities must be distinct")
         for value in (self.numerator, self.denominator):
@@ -56,7 +57,7 @@ class IndicatorProfile:
 def profile_direction(profile: IndicatorProfile) -> dict[str, object]:
     """Return an exact conditional proportion change or an explicit refusal."""
     if any(
-        not isinstance(value, str) or not value
+        not isinstance(value, str) or not value or value.strip() != value
         for value in (
             profile.dataset_id,
             profile.site_id,

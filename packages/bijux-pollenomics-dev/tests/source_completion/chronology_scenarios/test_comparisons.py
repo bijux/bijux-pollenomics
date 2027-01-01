@@ -87,3 +87,13 @@ def test_two_unavailable_alternatives_are_not_called_a_loss() -> None:
         compare_alternatives(first, second)["status"]
         == "comparison_unavailable_under_both"
     )
+
+
+@pytest.mark.parametrize("identity", [" ", " model", "model "])
+def test_ambiguous_model_and_sample_identity_are_not_promoted(identity: str) -> None:
+    with pytest.raises(ValueError, match="identities"):
+        Endpoint((identity,), 1, 2).proportion()
+    with pytest.raises(ValueError, match="identities"):
+        profile_direction(
+            profile(identity, Endpoint(("old",), 1, 2), Endpoint(("young",), 1, 2))
+        )
