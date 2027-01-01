@@ -57,7 +57,7 @@ def hypotheses(
     boundaries = (0, *jumps, len(signal))
     return all(
         right - left >= minimum_segment
-        for left, right in zip(boundaries, boundaries[1:])
+        for left, right in zip(boundaries, boundaries[1:], strict=False)
     )
 
 
