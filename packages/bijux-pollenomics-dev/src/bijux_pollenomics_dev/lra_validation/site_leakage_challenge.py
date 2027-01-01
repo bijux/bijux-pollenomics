@@ -354,9 +354,7 @@ def main() -> int:
     args = parser.parse_args()
     report = build_site_leakage_challenge()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     counts = cast(dict[str, int], report["denominators"])
     print(json.dumps({"output": str(args.output), **counts}))
     return 0 if counts["contract_passed"] == counts["requested"] else 1

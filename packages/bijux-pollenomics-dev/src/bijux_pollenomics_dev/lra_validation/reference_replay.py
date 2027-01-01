@@ -251,7 +251,7 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
     certificate_path = bundle / "certificate.json"
     if hashlib.sha256(certificate_path.read_bytes()).hexdigest() != CERTIFICATE_SHA256:
         raise ValueError("Retained R certificate differs from pinned original")
-    certificate = json.loads(certificate_path.read_text(encoding="utf-8"))
+    certificate = json.loads(certificate_path.read_text())
     hashes = _replay_source_hashes(repository)
     validate_bundle(
         bundle,
@@ -267,7 +267,7 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
         core = importlib.import_module("lra_oracle.cases")
         domains = importlib.import_module("lra_oracle.run_source_domains")
         setup, cases = core.build_cases(output / "inputs")
-        script = (bundle / "oracle/oracle.R").read_text(encoding="utf-8")
+        script = (bundle / "oracle/oracle.R").read_text()
         normalized_script = normalize_r_numbers(script)
         shared_setup = []
         for statement in setup:
@@ -277,9 +277,7 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
             if normalize_r_numbers(statement) not in normalized_script:
                 raise ValueError(f"Current shared R setup differs: {name}")
             shared_setup.append(name)
-        manifest = json.loads(
-            (bundle / "oracle/case_manifest.json").read_text(encoding="utf-8")
-        )
+        manifest = json.loads((bundle / "oracle/case_manifest.json").read_text())
         results = []
         by_name = {case.name: case for case in cases}
         for row in manifest:
@@ -319,7 +317,7 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
                 }
             )
         domain_manifest = json.loads(
-            (bundle / "source-domains/case_manifest.json").read_text(encoding="utf-8")
+            (bundle / "source-domains/case_manifest.json").read_text()
         )
         specs = domains.cases()
         if [asdict(c) for c in specs] != domain_manifest:
@@ -365,9 +363,9 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
         "original_R_executed": True,
         "original_source_commit": certificate["source_commit"],
         "original_certificate_sha256": CERTIFICATE_SHA256,
-        "source_archive_sha256": json.loads(
-            (bundle / "source-lock.json").read_text(encoding="utf-8")
-        )["reference"]["sha256"],
+        "source_archive_sha256": json.loads((bundle / "source-lock.json").read_text())[
+            "reference"
+        ]["sha256"],
         "current_inputs_sha256": hashes,
         "runtime_source_identity_scope": (
             "before-and-after on-disk source and engine/oracle module path checks; "
@@ -387,7 +385,7 @@ def replay(repository: Path, bundle: Path, output: Path) -> dict[str, Any]:
         "release_certificate": False,
     }
     (output / "report.json").write_text(
-        json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        json.dumps(report, indent=2, allow_nan=False) + "\n"
     )
     return report
 
