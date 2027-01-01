@@ -83,7 +83,9 @@ def classify_donors(
             owners.update(cache[parent][0])
         cache[identity] = (
             frozenset(owners),
-            node.ancestry_complete and all(cache[parent][1] for parent in node.parents),
+            node.ancestry_complete
+            and bool(node.physical_owners or node.parents)
+            and all(cache[parent][1] for parent in node.parents),
         )
         for child in children[identity]:
             remaining[child] -= 1

@@ -36,6 +36,14 @@ def test_incomplete_parent_and_invalid_graph_are_refused() -> None:
     assert classify_donors(("target",), nodes, ("derived",))[0].status == "unresolved"
     ownerless = (SourceNode("empty", (), (), True),)
     assert classify_donors(("target",), ownerless, ("empty",))[0].status == "unresolved"
+    mixed = (
+        SourceNode("known", ("other",), (), True),
+        SourceNode("ownerless", (), (), True),
+        SourceNode("background", (), ("known", "ownerless"), True),
+    )
+    assert (
+        classify_donors(("target",), mixed, ("background",))[0].status == "unresolved"
+    )
     with pytest.raises(ValueError, match="declared"):
         classify_donors(
             ("target",), (SourceNode("broken", (), ("missing",), True),), ("broken",)
