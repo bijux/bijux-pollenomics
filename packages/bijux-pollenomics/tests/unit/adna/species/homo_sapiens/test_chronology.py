@@ -444,7 +444,9 @@ def test_aadr_sample_export_omits_redundant_single_interval_claims(
         dict[str, object], serialize_sample_record(sample)["sample_chronology"]
     )
     assert "source_date_claims" not in support
-    assert AdnaSampleChronologySupport.from_dict(support).chronology == sample.chronology
+    assert (
+        AdnaSampleChronologySupport.from_dict(support).chronology == sample.chronology
+    )
 
 
 def test_aadr_sample_export_preserves_overlapping_interval_contract(

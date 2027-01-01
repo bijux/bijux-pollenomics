@@ -108,7 +108,10 @@ def _frozen_schema(model_type: Any) -> dict[str, object]:
         )
         return schema
     optional_extension = {
-        models.AdnaSampleRecord: ("merged_date_claims", "tuple[AdnaSourceDateClaim, ...]"),
+        models.AdnaSampleRecord: (
+            "merged_date_claims",
+            "tuple[AdnaSourceDateClaim, ...]",
+        ),
         models.AdnaCoordinateProvenanceRecord: (
             "coordinate_claim_sample_ids",
             "tuple[str, ...]",

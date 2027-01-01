@@ -30,8 +30,11 @@ def test_makevars_preserves_non_ascii_paths_under_ascii_locale(tmp_path: Path) -
         check=False,
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
-    assert output.read_bytes() == (
-        "FC = /compiler/Å/fortran\n"
-        "F77 = /compiler/Å/fortran\n"
-        "FLIBS = -L/runtime/Å -lgfortran -lquadmath\n"
-    ).encode()
+    assert (
+        output.read_bytes()
+        == (
+            "FC = /compiler/Å/fortran\n"
+            "F77 = /compiler/Å/fortran\n"
+            "FLIBS = -L/runtime/Å -lgfortran -lquadmath\n"
+        ).encode()
+    )

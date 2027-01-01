@@ -147,7 +147,9 @@ def execute(
                 "fortran-runtime",
                 (str(fortran), "-print-file-name=libgfortran.dylib"),
                 timeout=30,
-            ).decode("utf-8").strip()
+            )
+            .decode("utf-8")
+            .strip()
         ).resolve()
         if not libfortran.is_file():
             raise ValueError("Fortran runtime library absent")
