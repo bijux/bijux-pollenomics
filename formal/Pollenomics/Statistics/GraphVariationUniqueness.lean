@@ -13,9 +13,17 @@ theorem unique_zero (a b target loss variation : Int)
     (hresponse : loss = 0 → a + b = target)
     (hedge : variation = 0 → a = b) :
     a = b ∧ 2 * a = target := by
-  have hz : loss = 0 ∧ variation = 0 := by omega
+  have hl' : loss ≤ 0 := by
+    simpa [ho] using (Int.le_add_of_nonneg_right hv : loss ≤ loss + variation)
+  have hv' : variation ≤ 0 := by
+    simpa [ho] using (Int.le_add_of_nonneg_left hl : variation ≤ loss + variation)
+  have hz : loss = 0 ∧ variation = 0 :=
+    ⟨Int.le_antisymm hl' hl, Int.le_antisymm hv' hv⟩
   have h1 := hresponse hz.1
   have h2 := hedge hz.2
-  omega
+  constructor
+  · exact h2
+  · rw [← h2] at h1
+    simpa [Int.two_mul] using h1
 
 end Pollenomics.Statistics.GraphVariationUniqueness
