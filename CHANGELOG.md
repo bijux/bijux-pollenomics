@@ -2,6 +2,22 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2901](https://github.com/bijux/bijux-pollenomics/pull/2901) — Certify finite spatial observation limits
+
+- [#2683](https://github.com/bijux/bijux-pollenomics/issues/2683) Bound point recovery over a declared Lipschitz class.
+- [#2687](https://github.com/bijux/bijux-pollenomics/issues/2687) Compare connectivity under dependent joint field laws.
+- [#2735](https://github.com/bijux/bijux-pollenomics/issues/2735) Bound weighted tile-summary errors from area and value changes.
+- [#2748](https://github.com/bijux/bijux-pollenomics/issues/2748) Certify regional transfer and explicit national decline.
+- [#2718](https://github.com/bijux/bijux-pollenomics/issues/2718) Compare finite weighted-lake and core-placement scenarios.
+- [#2794](https://github.com/bijux/bijux-pollenomics/issues/2794) Compare finite endpoint-compatible landscape paths.
+- [#2686](https://github.com/bijux/bijux-pollenomics/issues/2686) Certify front ambiguity and finite detectable displacement.
+- [#2796](https://github.com/bijux/bijux-pollenomics/issues/2796) Bound reconstruction error using a finite admissible packing.
+- [#2799](https://github.com/bijux/bijux-pollenomics/issues/2799) Identify source contrasts with finite multi-height responses.
+- [#2726](https://github.com/bijux/bijux-pollenomics/issues/2726) Separate clustered sampling-design and model variance.
+- Run the full documentation publication qualification on manual dispatch; deployment retains its own build and verification.
+
+The examples are synthetic; Swedish source qualification, field suitability and historical conclusions remain separate.
+
 ### [#2900](https://github.com/bijux/bijux-pollenomics/pull/2900) — Qualify finite pollen observation decisions
 
 - [#2795](https://github.com/bijux/bijux-pollenomics/issues/2795) Compare finite experiments under a checked common grouping channel.
