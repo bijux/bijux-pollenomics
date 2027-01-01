@@ -33,12 +33,18 @@ class Interval:
             for x in (self.lower, self.upper)
         ):
             raise ValueError("endpoints must be exact fractions")
-        if self.lower is not None and self.upper is not None:
-            if self.lower > self.upper or (
-                self.lower == self.upper
-                and not (self.lower_closed and self.upper_closed)
-            ):
-                raise ValueError("the interval must be nonempty")
+        if (
+            self.lower is not None
+            and self.upper is not None
+            and (
+                self.lower > self.upper
+                or (
+                    self.lower == self.upper
+                    and not (self.lower_closed and self.upper_closed)
+                )
+            )
+        ):
+            raise ValueError("the interval must be nonempty")
 
     def intersection(self, other: Interval) -> Interval | None:
         """Return the exact intersection, preserving endpoint inclusion."""
@@ -103,7 +109,7 @@ class Legend:
             or len(self.labels) != len(self.maxima)
             or len(set(self.labels)) != len(self.labels)
             or any(not isinstance(x, Fraction) or not 0 < x <= 100 for x in self.maxima)
-            or any(a >= b for a, b in zip(self.maxima, self.maxima[1:]))
+            or any(a >= b for a, b in zip(self.maxima, self.maxima[1:], strict=False))
             or self.maxima[-1] != 100
             or any(not label for label in self.labels)
             or not isinstance(self.clip, bool)

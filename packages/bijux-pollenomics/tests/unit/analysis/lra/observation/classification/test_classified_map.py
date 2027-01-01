@@ -4,7 +4,10 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.classification.classified_map import Interval, Legend
+from bijux_pollenomics.analysis.lra.observation.classification.classified_map import (
+    Interval,
+    Legend,
+)
 from bijux_pollenomics.reporting.modeled_context.manifest import _palette_contract
 
 
