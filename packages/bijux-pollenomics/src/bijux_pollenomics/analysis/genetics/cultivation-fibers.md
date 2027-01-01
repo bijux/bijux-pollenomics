@@ -17,8 +17,11 @@ genetics identifies a demographic group while both cultivation values remain
 compatible. Thus added genetic information need not identify land use. In a
 shared-noise control, a fair latent bit makes both observations equal within
 one history: each marginal is 1/2 but their joint chance is 1/2, not 1/4.
-The checker tests conditional-independence equations within each positive
-history/chronology group; it does not assume them from separate file types.
+The checker tests conditional-independence equations within each complete
+positive latent state: history, chronology, cultivation, ecological change and
+genetic continuity. A demographic history may occur with several cultivation
+states; conditioning only on the coarser history and chronology can produce
+different dependence. Independence is not assumed from separate file types.
 An incompatible observation and a mismatched chronology have empty support.
 The controls include a continuity-compatible fiber where ecological change is
 forced and another with a feasible zero-change witness.

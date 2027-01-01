@@ -34,8 +34,10 @@ def _validate(atoms: tuple[Atom, ...]) -> None:
         or any(
             not isinstance(a.history, str)
             or not a.history.strip()
+            or a.history != a.history.strip()
             or not isinstance(a.chronology, str)
             or not a.chronology.strip()
+            or a.chronology != a.chronology.strip()
             or type(a.cultivation) is not Fraction
             or type(a.ecological_change) is not Fraction
             or type(a.genetic_continuity) is not bool
@@ -58,6 +60,7 @@ def observation_fiber(
     if (
         not isinstance(chronology, str)
         or not chronology.strip()
+        or chronology != chronology.strip()
         or type(pollen) is not bool
         or (genetic is not None and type(genetic) is not bool)
     ):
@@ -80,13 +83,21 @@ def observation_fiber(
     )
 
 
+def _latent_key(atom: Atom) -> tuple[str, str, Fraction, Fraction, bool]:
+    return (
+        atom.history,
+        atom.chronology,
+        atom.cultivation,
+        atom.ecological_change,
+        atom.genetic_continuity,
+    )
+
+
 def conditionally_independent(atoms: tuple[Atom, ...]) -> bool:
-    """Check G independent of P within each positive history/chronology state."""
+    """Check G independent of P conditional on every declared latent field."""
     _validate(atoms)
-    for history, chronology in {(a.history, a.chronology) for a in atoms}:
-        group = tuple(
-            a for a in atoms if a.history == history and a.chronology == chronology
-        )
+    for state in {_latent_key(a) for a in atoms}:
+        group = tuple(a for a in atoms if _latent_key(a) == state)
         total = sum((a.mass for a in group), Fraction(0))
         if total == 0:
             continue

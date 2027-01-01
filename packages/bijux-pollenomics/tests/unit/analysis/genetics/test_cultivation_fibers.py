@@ -78,3 +78,33 @@ def test_shared_latent_noise_and_incompatible_observation() -> None:
         observation_fiber(law, chronology="shared clock", pollen=True, genetic=False)
     with pytest.raises(ValueError, match="no support"):
         observation_fiber(law, chronology="unmatched clock", pollen=True, genetic=True)
+
+
+def test_conditioning_on_full_state_is_not_conditioning_on_history_alone() -> None:
+    law = (
+        atom("same history", 0, False, False, F(1, 2), change=0, continuity=False),
+        atom("same history", 1, True, True, F(1, 2), change=1, continuity=True),
+    )
+    # Within each complete latent state both observations are deterministic.
+    assert conditionally_independent(law)
+    # At the coarser history/clock level, both share the cultivation variable.
+    assert sum((a.mass for a in law if a.genetic and a.pollen), F(0)) == F(1, 2)
+    assert sum((a.mass for a in law if a.genetic), F(0)) * sum(
+        (a.mass for a in law if a.pollen), F(0)
+    ) == F(1, 4)
+
+
+def test_padded_history_and_chronology_identities_are_refused() -> None:
+    from dataclasses import replace
+
+    valid = atom("history", 0, True, True, F(1))
+    for invalid in (
+        replace(valid, history=" history"),
+        replace(valid, chronology="shared clock "),
+    ):
+        with pytest.raises(ValueError, match="named latent"):
+            conditionally_independent((invalid,))
+    with pytest.raises(ValueError, match="named chronology"):
+        observation_fiber(
+            (valid,), chronology="shared clock ", pollen=True, genetic=True
+        )
