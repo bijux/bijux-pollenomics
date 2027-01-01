@@ -5,7 +5,7 @@ Repository changes are recorded by pull request, newest merge first.
 ### [#2872](https://github.com/bijux/bijux-pollenomics/pull/2872) — Publish scientific documentation from UI source
 
 - Use the accepted UI v1 renderer while retaining repository-owned scientific report and download admission.
-- Publication qualification remains pending reconciliation of stale report-owner fingerprints and hosted verification.
+- Preserve the historical atlas recipe and bind current scientific export and claim inputs; full hosted publication qualification remains pending.
 
 ### [#2869](https://github.com/bijux/bijux-pollenomics/pull/2869) — Preserve LRA draw support and paired uncertainty evidence
 
