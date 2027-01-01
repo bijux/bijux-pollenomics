@@ -24,7 +24,7 @@ class ContrastBounds:
     witnesses: tuple[tuple[str, ...], ...]
 
 
-def observation(
+def _observation(
     state: tuple[Fraction, ...], error: Fraction
 ) -> tuple[Fraction, Fraction]:
     """Return cereal and combined pasture/natural channels with one shared error."""
@@ -55,6 +55,11 @@ def bounds(
             raise ValueError("two exact values are required for each supplied channel")
     if observed_old is None or observed_new is None:
         raise ValueError("both observed periods are required")
+    if any(
+        proxy is not None and any(not 0 <= value <= 1 for value in proxy)
+        for proxy in (natural_proxy, other_crop_proxy)
+    ):
+        raise ValueError("proxy cover values must lie in the unit interval")
     seen: set[str] = set()
     admissible: list[tuple[str, tuple[Fraction, Fraction, Fraction]]] = []
     for h in histories:
@@ -77,8 +82,8 @@ def bounds(
             )
         seen.add(h.identity)
         if (
-            observation(h.old, h.shared_error) != observed_old
-            or observation(h.new, h.shared_error) != observed_new
+            _observation(h.old, h.shared_error) != observed_old
+            or _observation(h.new, h.shared_error) != observed_new
         ):
             continue
         if natural_proxy is not None and (h.old[4], h.new[4]) != natural_proxy:

@@ -53,6 +53,8 @@ def test_missing_invalid_and_streaming_input() -> None:
         bounds(model() + (model()[0],), obs, obs)
     with pytest.raises(ValueError):
         cereal_share(Q(1, 2), Q(0))
+    with pytest.raises(ValueError, match="unit interval"):
+        bounds(model(), obs, obs, natural_proxy=(Q(0), Q(2)))
 
 
 def test_nonlinear_pollen_law_and_cultivation_alternatives() -> None:
