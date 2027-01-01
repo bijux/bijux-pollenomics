@@ -55,3 +55,15 @@ def test_checked_figure_marks_sample_interval() -> None:
     ).getroot()
     assert root.attrib["role"] == "img"
     assert "change lies in (1,2]" in " ".join(root.itertext())
+    lines = root.findall("{http://www.w3.org/2000/svg}polyline")
+    expected_signal = (F(1, 10), F(1, 10), F(4, 5), F(4, 5))
+    expected_observed = (F(1, 5), F(0), F(7, 10), F(9, 10))
+    for line, series in zip(lines, (expected_signal, expected_observed), strict=True):
+        points = tuple(
+            tuple(F(value) for value in point.split(","))
+            for point in line.attrib["points"].split()
+        )
+        assert points == tuple(
+            (F(80 + 140 * index), F(120) - 80 * value)
+            for index, value in enumerate(series)
+        )
