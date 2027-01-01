@@ -29,7 +29,10 @@ def test_batch_and_period_confounded_until_interleaved() -> None:
     )
     assert temporal_contrast_estimable(interleaved, "A")
     assert temporal_contrast_estimable(tuple(reversed(interleaved)), "A")
-    assert "early B distinguishes" in synthetic_batch_svg()
+    assert temporal_contrast_estimable(interleaved, "B")
+    figure = synthetic_batch_svg()
+    assert 'points="80,100 170,100 260,150 350,50"' in figure
+    assert "Expected log-ratio difference" in figure
 
 
 def test_unknown_reference_and_duplicate_samples_are_refused() -> None:

@@ -76,12 +76,28 @@ def temporal_contrast_estimable(
 
 def synthetic_batch_svg() -> str:
     """Render the controlled equal-data and interleaved-design comparison."""
-    return """<svg xmlns="http://www.w3.org/2000/svg" width="480" height="190" viewBox="0 0 480 190" role="img" aria-label="Synthetic batch and temporal contrast">
-<rect width="480" height="190" fill="white"/>
-<text x="20" y="30" font-size="14">Confounded: two temporal effects, same values</text>
-<text x="20" y="70" font-size="14">early A = 0; late B = 0</text>
-<text x="20" y="110" font-size="14">Interleaved: early B distinguishes the effects</text>
-<text x="20" y="150" font-size="14">temporal effects compared: 0 and 1</text>
+    samples = (
+        Sample("s1", "lake-1", "early", "A"),
+        Sample("s2", "lake-1", "late", "B"),
+        Sample("s3", "lake-1", "early", "B"),
+        Sample("s4", "lake-1", "late", "A"),
+    )
+    rows = design_matrix(samples, "A")
+    alternative = (Fraction(0), Fraction(1), Fraction(-1))
+    differences = tuple(
+        sum((x * b for x, b in zip(row, alternative, strict=True)), Fraction())
+        for row in rows
+    )
+    points = " ".join(
+        f"{80 + 90 * i},{100 - 50 * float(y):g}" for i, y in enumerate(differences)
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200" role="img" aria-label="Synthetic batch and temporal contrast">
+<rect width="480" height="200" fill="white"/>
+<path d="M50 35 V165 H430 M50 100 H430" fill="none" stroke="black"/>
+<polyline points="{points}" fill="none" stroke="#174a8b" stroke-width="3"/>
+<text x="8" y="54" font-size="12">1</text><text x="8" y="104" font-size="12">0</text><text x="8" y="154" font-size="12">-1</text>
+<text x="65" y="185" font-size="12">early A</text><text x="157" y="185" font-size="12">late B</text><text x="242" y="185" font-size="12">early B</text><text x="332" y="185" font-size="12">late A</text>
+<text x="55" y="20" font-size="13">Expected log-ratio difference; synthetic units</text>
 </svg>\n"""
 
 
