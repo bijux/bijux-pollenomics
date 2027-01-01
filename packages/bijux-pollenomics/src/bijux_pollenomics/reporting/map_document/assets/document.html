@@ -6857,6 +6857,32 @@ __URL_STATE_CONTROLLER__
             const value = chronology[key];
             if (!Object.prototype.hasOwnProperty.call(chronology,key) || (value !== null && !Number.isSafeInteger(value)) || !Object.prototype.hasOwnProperty.call(feature,key) || feature[key] !== value) return {status:'refused',window:null};
           }
+          if (Object.prototype.hasOwnProperty.call(support,'source_date_claims')) {
+            const claims = support.source_date_claims;
+            if (feature.source_family.toLowerCase() !== 'aadr' || chronology.refusal_reason_code
+                || !Array.isArray(claims) || claims.length < 2) return {status:'refused',window:null};
+            const keys = new Set(), intervals = [];
+            for (const claim of claims) {
+              if (!claim || typeof claim !== 'object' || Array.isArray(claim)
+                  || !Number.isSafeInteger(claim.younger_bp) || !Number.isSafeInteger(claim.older_bp)
+                  || claim.younger_bp < 0 || claim.younger_bp > claim.older_bp
+                  || !Array.isArray(claim.datasets) || !claim.datasets.length
+                  || claim.datasets.some(name => typeof name !== 'string' || !name.trim())) return {status:'refused',window:null};
+              const key = JSON.stringify([claim.younger_bp,claim.older_bp,claim.datasets]);
+              if (keys.has(key)) return {status:'refused',window:null};
+              keys.add(key);
+              intervals.push({start:claim.younger_bp,end:claim.older_bp});
+            }
+            intervals.sort((left,right)=>left.start-right.start || left.end-right.end);
+            if (chronology.time_start_bp !== intervals[0].start || chronology.time_end_bp !== Math.max(...intervals.map(value=>value.end))) return {status:'refused',window:null};
+            let previousEnd = intervals[0].end, hasGap = false;
+            for (const interval of intervals.slice(1)) {
+              if (interval.start > previousEnd) hasGap = true;
+              previousEnd = Math.max(previousEnd, interval.end);
+            }
+            if ((hasGap && chronology.precision_posture !== 'sample_coverage_envelope')
+                || (chronology.precision_posture === 'sample_coverage_envelope' && chronology.time_mean_bp != null)) return {status:'refused',window:null};
+          }
           if (chronology.refusal_reason_code) return {status:'refused',window:null};
           if (chronology.time_start_bp === null && chronology.time_end_bp === null) return {status:'contextual',window:null};
           const start = finiteTimeValue(chronology.time_start_bp), end = finiteTimeValue(chronology.time_end_bp);

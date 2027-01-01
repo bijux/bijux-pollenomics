@@ -178,6 +178,8 @@ def exported_record_semantics(
         source_family = feature.get("source_family")
         if not isinstance(source_family, str):
             raise ValueError("Preferred sample export requires its source family")
+        if support.source_date_claims and source_family.casefold() != "aadr":
+            raise ValueError("Sample date claims require their AADR source owner")
         semantics = support.chronology.as_temporal_semantics(
             source_family=source_family,
             provenance_path=support.provenance_path,

@@ -318,3 +318,43 @@ def test_owned_components_do_not_infer_signed_calendar_profile() -> None:
     feature["source_calendar_support"] = {"younger_bp": 100, "older_bp": 112}
     assert feature_temporal_admission(feature) == ("refused", None)
     assert _browser(feature) == {"status": "refused", "window": None}
+
+
+@pytest.mark.parametrize(
+    "case", ["valid", "wrong-owner", "wrong-bounds", "duplicate", "gap"]
+)
+def test_sample_export_claims_require_owned_consistent_support(case: str) -> None:
+    from dataclasses import replace
+
+    from bijux_pollenomics.adna.domain.models.samples import AdnaSourceDateClaim
+    from bijux_pollenomics.reporting.rendering.record_exports import (
+        serialize_sample_record,
+    )
+    from tests.unit.adna.domain.test_adna_temporal_query import _sample_with_interval
+
+    sample = _sample_with_interval(100, 112)
+    sample = replace(
+        sample,
+        source_family="AADR",
+        chronology=replace(
+            sample.chronology, precision_posture="sample_precise_interval"
+        ),
+        merged_date_claims=(
+            AdnaSourceDateClaim(100, 106, ("dataset-a",)),
+            AdnaSourceDateClaim(105, 112, ("dataset-b",)),
+        ),
+    )
+    feature = serialize_sample_record(sample)
+    claims = feature["sample_chronology"]["source_date_claims"]
+    if case == "wrong-owner":
+        feature["source_family"] = "other"
+    elif case == "wrong-bounds":
+        claims[0]["younger_bp"] = 101
+    elif case == "duplicate":
+        claims.append(claims[0].copy())
+    elif case == "gap":
+        claims[0]["older_bp"] = 104
+    expected = "admitted" if case == "valid" else "refused"
+    browser_expected = "valid" if case == "valid" else "refused"
+    assert feature_temporal_admission(feature)[0] == expected
+    assert _browser(feature)["status"] == browser_expected
