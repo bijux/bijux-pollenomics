@@ -42,6 +42,16 @@ def test_event_and_complement_share_evidence_and_uncertainty() -> None:
     )
     assert result.total == Interval(F(1), F(2))
     assert result.posterior_event() == Interval(F(1, 3), F(2, 3))
+    # A shared multiplicative error ties the two cell integrals together.
+    for shared_scale in (F(1), F(3, 2), F(2)):
+        actual_event = shared_scale / 2
+        actual_total = shared_scale
+        posterior = actual_event / actual_total
+        assert (
+            result.posterior_event().lower
+            <= posterior
+            <= result.posterior_event().upper
+        )
     impossible = finite_evidence(
         (Cell(F(1), exact(F(1)), False),), support_covered=True
     )
