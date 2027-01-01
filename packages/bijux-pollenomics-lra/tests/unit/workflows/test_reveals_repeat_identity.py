@@ -450,3 +450,50 @@ def test_positional_object_arrays_preserve_valid_values_and_refuse_inexact_count
             ppe_draws=ppe_values,
             repeat_pairing_mode="positional",
         )
+
+
+def test_string_backends_preserve_repeat_identity_and_refusal() -> None:
+    pytest.importorskip("pyarrow")
+    results = []
+    for storage in ("python", "pyarrow"):
+        pollen, params, config, counts, ppe = inputs()
+        for frame in [pollen, params, *counts, *ppe]:
+            frame.columns = pd.Index(frame.columns, dtype=f"string[{storage}]")
+        for frame in [*counts, *ppe]:
+            frame.index = pd.Index(frame.index, dtype=f"string[{storage}]")
+        result = run_reveals(
+            pollen,
+            params,
+            config,
+            pollen_draws=counts,
+            ppe_draws=ppe,
+        )
+        results.append(result)
+        with pytest.raises(ValidationError, match="repeat labels or order"):
+            run_reveals(
+                pollen,
+                params,
+                config,
+                pollen_draws=counts,
+                ppe_draws=[ppe[0].iloc[::-1], ppe[1]],
+            )
+    np.testing.assert_array_equal(results[0].samples, results[1].samples)
+    assert (
+        results[0].manifest.parameters["typed_input_identity"]
+        == results[1].manifest.parameters["typed_input_identity"]
+    )
+
+
+def test_snapshot_string_backends_preserve_reveals_values_and_identity() -> None:
+    pytest.importorskip("pyarrow")
+    results = []
+    for storage in ("python", "pyarrow"):
+        pollen, params, config, _, _ = inputs()
+        for frame in (pollen, params):
+            frame.columns = pd.Index(frame.columns, dtype=f"string[{storage}]")
+        results.append(run_reveals(pollen, params, config, input_ownership="snapshot"))
+    np.testing.assert_array_equal(results[0].samples, results[1].samples)
+    assert (
+        results[0].manifest.parameters["typed_input_identity"]
+        == results[1].manifest.parameters["typed_input_identity"]
+    )

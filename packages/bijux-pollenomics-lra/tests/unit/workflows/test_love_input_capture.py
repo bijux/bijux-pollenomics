@@ -309,3 +309,35 @@ def test_snapshot_rejects_unsupported_draw_arrays_before_calculation(
             local_count_draws=draws,
             input_ownership="snapshot",
         )
+
+
+def test_love_snapshot_string_backends_preserve_values_and_identity() -> None:
+    pytest.importorskip("pyarrow")
+    results = []
+    for storage in ("python", "pyarrow"):
+        local, regional, data, rings = load_love_example()
+        params = data["ppes"]
+        for frame in (local, regional, params, rings):
+            frame.columns = pd.Index(frame.columns, dtype=f"string[{storage}]")
+        cfg = LoveConfig(
+            "analytical",
+            "lake",
+            300,
+            12.9,
+            10,
+            repeats=2,
+            stochastic=False,
+            analytical_cover_policy="source-raw",
+        )
+        results.append(
+            workflow.run_love(
+                local, regional, params, rings, cfg, input_ownership="snapshot"
+            )
+        )
+    pd.testing.assert_frame_equal(
+        results[0].cover["mean"], results[1].cover["mean"], check_column_type=False
+    )
+    assert (
+        results[0].manifest.parameters["typed_input_identity"]
+        == results[1].manifest.parameters["typed_input_identity"]
+    )

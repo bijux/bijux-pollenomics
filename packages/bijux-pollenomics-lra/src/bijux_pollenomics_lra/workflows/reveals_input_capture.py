@@ -42,7 +42,11 @@ def _frame(value: pd.DataFrame) -> pd.DataFrame:
     if type(value) is not pd.DataFrame:
         raise ValidationError("REVEALS snapshot requires ordinary DataFrames")
     for dtype in value.dtypes:
-        if type(dtype) is pd.StringDtype and dtype.storage == "python":
+        if type(dtype) is pd.StringDtype and dtype.storage in {
+            "python",
+            "pyarrow",
+            "pyarrow_numpy",
+        }:
             continue
         if not isinstance(dtype, np.dtype) or dtype.kind not in "biufO":
             raise ValidationError(
