@@ -1,5 +1,7 @@
 """Local synthetic radiocarbon likelihood and rate controls."""
 
+from math import exp
+
 import pytest
 
 from bijux_pollenomics.analysis.chronology.calibration_plateau import (
@@ -16,6 +18,15 @@ def test_quadratic_branches_and_regular_control() -> None:
     assert relative_likelihood(1, 1, 0.25, 1, 2) == 1
     assert relative_likelihood(-1, 1, 0.25, 1, 1) < 1e-10
     assert relative_likelihood(1, 1, 0.25, 1, 1) == 1
+
+
+def test_unattainable_observation_is_not_scaled_to_model_maximum() -> None:
+    best = relative_likelihood(0, -1, 0.25, 1, 2)
+    assert best == pytest.approx(exp(-8))
+    assert 0 < relative_likelihood(1, -1, 0.25, 1, 2) < best < 1
+    assert relative_likelihood(-1, -1, 0.25, 1, 2) == relative_likelihood(
+        1, -1, 0.25, 1, 2
+    )
 
 
 def test_noise_and_replicate_rates_are_not_confused() -> None:

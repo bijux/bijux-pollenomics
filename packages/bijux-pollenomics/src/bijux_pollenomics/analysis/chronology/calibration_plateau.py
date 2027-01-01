@@ -33,7 +33,11 @@ def relative_likelihood(
     coefficient: float,
     order: int,
 ) -> float:
-    """Gaussian likelihood relative to its maximum possible value."""
+    """Scale the Gaussian likelihood by its zero-residual value.
+
+    Zero residual may be unattainable for the specified calibration model,
+    so the returned likelihood need not attain one over the age domain.
+    """
     if not isfinite(observed_offset) or not isfinite(noise_sd) or noise_sd <= 0:
         raise ValueError("A finite observation and positive noise scale are required")
     residual = (observed_offset - local_mean(age_offset, coefficient, order)) / noise_sd

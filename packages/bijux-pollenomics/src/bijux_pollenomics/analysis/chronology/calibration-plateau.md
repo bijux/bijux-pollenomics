@@ -20,8 +20,10 @@ For `m=2`, `c=1`, observed offset 1 and standard deviation `1/4`, age offsets
 `-1` and `1` have identical maximum likelihood. Independent evidence is needed
 to select a branch. The regular `m=1` control distinguishes those offsets;
 its width is proportional to `ε` and its independent-replicate rate is
-`n^(-1/2)`. Both examples use arbitrary synthetic but consistent age and
-radiocarbon units; the Gaussian calculations are numerical, not outward
+`n^(-1/2)`. Likelihood values are scaled by the Gaussian zero-residual value; if a
+negative observation is compared with the nonnegative quadratic model, this
+value is unattainable and the maximum over ages is less than one. Both examples
+use arbitrary synthetic but consistent age and radiocarbon units; the Gaussian calculations are numerical, not outward
 interval certificates.
 
 A deterministic SVG of the quadratic likelihood can be regenerated from the
