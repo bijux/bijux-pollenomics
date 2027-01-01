@@ -294,7 +294,7 @@ def test_real_direct_scorer_selects_pooled_bins_not_individual_samples(
         lambda *args: json.dumps({"surfaces": surfaces}).encode(),
     )
     monkeypatch.setattr(direct, "_read_rows", lambda path, **kwargs: rows[path.name])
-    monkeypatch.setattr(direct, "require_neotoma_point_age", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(direct, "_claim_age_bin", lambda *args, **kwargs: (0.0, "0"))
     source_metadata = {
         "sites": [{"candidate_sample_ids": ["outside-only", "panel-positive"]}],
         "selected_age_claim_ids": {
