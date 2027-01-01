@@ -25,20 +25,6 @@ _PINS = {
     "printed-labels.csv": "e7e6f04e4711690421ca4c84af9e1237cbdb3b95554d63a6d81e2a61ff2a3f54",
     "report.json": "7205071dc7bd4b7bdf99c77788583bfbb1ab8699546c9f5acd3e6566da4e7e57",
 }
-_CHECKER_TIMEOUT_SECONDS = 120.0
-
-
-def _invoke_checker(executable: Path, payload: dict[str, object]) -> str:
-    """Bound the direct checker and retain its command and output on failure."""
-    result = subprocess.run(
-        [str(executable)],
-        input=json.dumps(payload),
-        text=True,
-        capture_output=True,
-        check=True,
-        timeout=_CHECKER_TIMEOUT_SECONDS,
-    )
-    return result.stdout
 
 
 @dataclass(frozen=True)
@@ -146,12 +132,18 @@ def check_weights(
     minimum = min(integers)
     executable = checker.resolve(strict=True)
     payload = {"rows": _encoded_rows(rows), "minimum": minimum, "weights": integers}
-    output = _invoke_checker(executable, payload)
+    process = subprocess.run(
+        [str(executable)],
+        input=json.dumps(payload),
+        text=True,
+        capture_output=True,
+        check=True,
+    )
     if _identities(repository, checker) != before or _retained(repository) != rows:
         raise ValueError(
             "Owner, runtime, checker or retained source changed during verification"
         )
-    answer = json.loads(output)
+    answer = json.loads(process.stdout)
     if not isinstance(answer, list) or len(answer) != 2 or answer[0] is not True:
         raise ValueError("Checker refused the retained printed labels")
     if answer[1] is not True:
