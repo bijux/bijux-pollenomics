@@ -96,3 +96,13 @@ def test_zero_depletion_and_zero_recovery_are_distinct() -> None:
     )
     assert len(renewable) == 1
     assert exhausted == ()
+    reserve = feasible_plans(
+        (Cell(1, True),),
+        depletion=1,
+        recovery=0,
+        max_state=1,
+        yield_by_state=(F(0), F(1)),
+        targets=(F(1),),
+        imports=(F(0),),
+    )
+    assert tuple(p.actions for p in reserve) == ((("cultivate",),),)

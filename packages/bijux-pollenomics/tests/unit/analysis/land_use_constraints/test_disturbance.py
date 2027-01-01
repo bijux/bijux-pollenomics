@@ -29,6 +29,9 @@ def test_equal_intensity_pulses_and_sustained_input_can_overlap() -> None:
     assert compare_families(
         (pulses,), (steady,), kernel, (0,), F(1, 8)
     ).error_balls_overlap
+    midpoint = F(3, 8)
+    assert abs(midpoint - F(1, 2)) == F(1, 8)
+    assert abs(midpoint - F(1, 4)) == F(1, 8)
 
 
 def test_nuisance_families_are_enumerated_jointly() -> None:
