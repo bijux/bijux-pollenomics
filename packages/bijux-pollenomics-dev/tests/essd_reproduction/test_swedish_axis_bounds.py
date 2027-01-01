@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from typing import Literal
 
 import pytest
@@ -17,6 +18,37 @@ from bijux_pollenomics_dev.essd_reproduction import swedish_axis_bounds as bound
 
 ROOT = Path(__file__).resolve().parents[4]
 CHECKER = os.environ.get("BIJUX_LRA_SWEDISH_FIGURE_CHECKER")
+
+
+def test_checker_timeout_retains_output_and_command(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executable = tmp_path / "checker"
+    executable.write_text(
+        f"#!{sys.executable}\nimport sys, time\nprint('partial', flush=True)\n"
+        "print('diagnostic', file=sys.stderr, flush=True)\ntime.sleep(5)\n",
+        encoding="utf-8",
+    )
+    executable.chmod(0o755)
+    monkeypatch.setattr(bounds, "_CHECKER_TIMEOUT_SECONDS", 1.5)
+    with pytest.raises(subprocess.TimeoutExpired) as caught:
+        bounds._invoke_checker(executable, {"weights": [1]})
+    assert caught.value.cmd == [str(executable)]
+    assert caught.value.output == b"partial\n"
+    assert caught.value.stderr == b"diagnostic\n"
+
+
+def test_checker_nonzero_exit_retains_diagnostics(tmp_path: Path) -> None:
+    executable = tmp_path / "checker"
+    executable.write_text(
+        f"#!{sys.executable}\nimport sys\nprint('refused', file=sys.stderr)\nsys.exit(7)\n",
+        encoding="utf-8",
+    )
+    executable.chmod(0o755)
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        bounds._invoke_checker(executable, {})
+    assert caught.value.returncode == 7
+    assert caught.value.stderr == "refused\n"
 
 
 @pytest.fixture
