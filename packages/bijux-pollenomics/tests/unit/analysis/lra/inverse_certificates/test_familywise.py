@@ -35,3 +35,8 @@ def test_missing_invalid_and_duplicate_primary_are_refused() -> None:
 def test_threshold_is_inclusive_and_exploratory_missing_is_retained() -> None:
     family = (Hypothesis("primary", Q(1, 20), True), Hypothesis("explore", None, False))
     assert [d.rejected for d in bonferroni(family, Q(1, 20))] == [True, None]
+
+
+def test_noncanonical_hypothesis_names_are_refused() -> None:
+    with pytest.raises(ValueError):
+        bonferroni((Hypothesis(" a ", Q(0), True),), Q(1, 20))

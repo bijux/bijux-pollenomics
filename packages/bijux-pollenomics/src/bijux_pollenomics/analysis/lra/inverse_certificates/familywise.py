@@ -31,6 +31,7 @@ def bonferroni(family: tuple[Hypothesis, ...], alpha: Fraction) -> tuple[Decisio
         not isinstance(h, Hypothesis)
         or not isinstance(h.name, str)
         or not h.name.strip()
+        or h.name != h.name.strip()
         or type(h.primary) is not bool
         or (
             h.p_value is not None
