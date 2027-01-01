@@ -82,7 +82,10 @@ A synthetic regional bridge has `(A,B,C)` areas `(3,1,2)` before and `(1,4,1)`
 after, in common area units: A and C decrease by 2 and 1, B increases by 3,
 and the national total stays 6. The flow witness transfers 3 into B. A national
 decline such as `(2,1)→(1,1)` has unequal totals and is refused by the balanced
-model; it needs an explicit removal sink, not invented transfer. Within-region
+model; it needs an explicit removal sink, not invented transfer. The companion
+`transfer_with_removal` adds that sink: `(4,1)→(1,3)` moves two units to the
+second region and removes one, attaining the two-unit deficit lower bound.
+Net increases are refused until a creation source is specified. Within-region
 turnover, crop identity and actual parcel paths are not identified. Qualified
 Swedish regional masks, temporal support and area units remain necessary.
 

@@ -41,3 +41,30 @@ def minimum_transfer(
         if not deficit[j][1]:
             j += 1
     return sum((row[2] for row in rows), Fraction()), tuple(rows)
+
+
+def transfer_with_removal(
+    before: tuple[Fraction, ...], after: tuple[Fraction, ...]
+) -> tuple[Fraction, Fraction, tuple[tuple[int, int, Fraction], ...]]:
+    """Minimize transfer when net decline may leave through an explicit sink.
+
+    The sink is the index immediately after the regional axis and is not a
+    historical claim about where removal occurred.
+    """
+    if (
+        not before
+        or len(before) != len(after)
+        or any(not isinstance(v, Fraction) or v < 0 for v in (*before, *after))
+    ):
+        raise ValueError(
+            "Regional areas must be nonnegative exact fractions on one axis"
+        )
+    removed = sum(before, Fraction()) - sum(after, Fraction())
+    if removed < 0:
+        raise ValueError("A net increase requires an explicit creation source")
+    _, flows = minimum_transfer((*before, Fraction()), (*after, removed))
+    sink = len(before)
+    regional = sum(
+        (amount for _, destination, amount in flows if destination != sink), Fraction()
+    )
+    return regional, removed, flows
