@@ -43,6 +43,8 @@ def route_sites(roster: tuple[SiteWindow, ...]) -> tuple[RoutedSite, ...]:
     Input roles are externally qualified decisions. This function does not infer
     basin identity, scientific suitability, compatible time systems or draw folds.
     """
+    if not isinstance(roster, tuple):
+        raise ValueError("site roster must be a tuple")
     keys: set[tuple[str, str]] = set()
     for item in roster:
         if not isinstance(item, SiteWindow) or any(

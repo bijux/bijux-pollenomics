@@ -63,3 +63,15 @@ def test_invalid_or_unconserved_allocations_are_refused(weights: tuple) -> None:
             window_ids=("a", "b"),
             weights=weights,
         )
+
+
+def test_iterator_weights_are_refused() -> None:
+    with pytest.raises(ValueError):
+        allocate_mass(
+            sample="s",
+            taxon="t",
+            realization="r",
+            count=1,
+            window_ids=("w",),
+            weights=iter((("w", Fraction(1)),)),
+        )

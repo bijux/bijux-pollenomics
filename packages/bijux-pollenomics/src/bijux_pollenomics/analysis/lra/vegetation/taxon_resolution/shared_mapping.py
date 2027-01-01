@@ -46,6 +46,8 @@ def paired_contrasts(
     Native concepts must be disjoint and the two denominators and period
     comparison already qualified; no mapping choice is inferred from spelling.
     """
+    if not isinstance(counts, tuple) or not isinstance(policies, tuple):
+        raise ValueError("count and policy rosters must be tuples")
     if any(type(n) is not int or n <= 0 for n in (older_total, younger_total)):
         raise ValueError("positive integer pollen denominators are required")
     if not counts or any(not isinstance(c, LabelCounts) for c in counts):

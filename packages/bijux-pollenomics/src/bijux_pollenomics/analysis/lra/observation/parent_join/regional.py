@@ -71,6 +71,8 @@ def join_parents(
     Keys are assertions supplied by the caller, not proof of source identity,
     compatible scientific populations or independently verified equivalence.
     """
+    if not isinstance(requests, tuple) or not isinstance(parents, tuple):
+        raise ValueError("request and parent rosters must be tuples")
     for key in requests:
         _key(key)
     if len(set(requests)) != len(requests):

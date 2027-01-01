@@ -12,6 +12,8 @@ def target_mean_bounds(
     value can independently attain any value in [0, 1]; dependencies or known
     values outside this product domain require a different feasible set.
     """
+    if not isinstance(frame, tuple) or not isinstance(observations, tuple):
+        raise ValueError("frame and observations must be tuples")
     if (
         not frame
         or any(type(x) is not str or not x or x != x.strip() for x in frame)
@@ -45,6 +47,8 @@ def inverse_inclusion_mean(
     particular realized sample. Higher-order rates are needed for uncertainty.
     """
     target_mean_bounds(frame, observations)
+    if not isinstance(inclusion, tuple):
+        raise ValueError("inclusion rates must be a tuple")
     names = tuple(name for name, _ in inclusion)
     if (
         len(names) != len(frame)

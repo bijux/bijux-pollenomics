@@ -37,6 +37,8 @@ def allocate_mass(
     conservation, not the chronology, weights, or mutual exclusivity of windows.
     A sample excluded before allocation must instead be recorded in its own ledger.
     """
+    if not isinstance(weights, tuple) or not isinstance(window_ids, tuple):
+        raise ValueError("window identities and weights must be tuples")
     identifiers = (sample, taxon, realization, *window_ids)
     if any(type(x) is not str or not x or x != x.strip() for x in identifiers):
         raise ValueError("sample, taxon, realization and window identities required")

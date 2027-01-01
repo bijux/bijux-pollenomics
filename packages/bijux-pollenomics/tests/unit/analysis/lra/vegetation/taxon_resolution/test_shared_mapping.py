@@ -33,3 +33,10 @@ def test_unqualified_roster_and_missing_denominators_are_refused() -> None:
         paired_contrasts(counts, (MappingPolicy("p", ("unmapped",)),), 10, 10)
     with pytest.raises(ValueError):
         paired_contrasts(counts, policy, 1, 10)
+
+
+def test_iterator_policy_roster_is_refused() -> None:
+    with pytest.raises(ValueError):
+        paired_contrasts(
+            (LabelCounts("grain", 1, 1),), iter((MappingPolicy("p", ("grain",)),)), 1, 1
+        )

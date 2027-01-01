@@ -60,3 +60,8 @@ def test_duplicate_parents_and_unknown_keys_are_refused() -> None:
         join_parents((replace(original, taxa=("grass", "grass")),), ())
     with pytest.raises(ValueError):
         join_parents((replace(original, units=""),), ())
+
+
+def test_iterator_request_roster_is_refused() -> None:
+    with pytest.raises(ValueError):
+        join_parents(iter((key(),)), ())

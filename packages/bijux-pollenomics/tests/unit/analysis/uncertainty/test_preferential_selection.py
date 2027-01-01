@@ -35,3 +35,10 @@ def test_unknown_or_invalid_units_and_rates_are_refused() -> None:
         inverse_inclusion_mean(("a", "b"), (("a", F(1)),), (("a", F(1)), ("b", F(0))))
     with pytest.raises(ValueError):
         inverse_inclusion_mean(("a", "b"), (("a", F(1)),), (("a", F(1)),))
+
+
+def test_iterator_observations_are_refused() -> None:
+    with pytest.raises(ValueError):
+        target_mean_bounds(("a",), iter((("a", F(1)),)))
+    with pytest.raises(ValueError):
+        inverse_inclusion_mean(("a",), (("a", F(1)),), iter((("a", F(1)),)))

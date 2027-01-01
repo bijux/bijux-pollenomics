@@ -31,3 +31,8 @@ def test_refuses_duplicate_or_unexplained_decisions() -> None:
         route_sites((row, row))
     with pytest.raises(ValueError, match="reason"):
         route_sites((SiteWindow("site", "w", yes, yes, yes, Decision("unknown", "")),))
+
+
+def test_iterator_roster_is_refused() -> None:
+    with pytest.raises(ValueError):
+        route_sites(iter(()))
