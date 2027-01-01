@@ -85,3 +85,29 @@ def test_shared_calibration_uncertainty_figure() -> None:
     assert "Shared: [1, 1]" in text
     assert "Relaxed: [0, 1]" in text
     assert root.attrib["role"] == "img"
+
+
+def test_different_count_denominators_and_reporting_resolutions() -> None:
+    # Same source-qualified two-concept universe, reported on distinct groupings.
+    first_counts, second_counts = (1, 1), (3, 1)
+    first = Observation(
+        ("a", "b"),
+        tuple(F(x, sum(first_counts)) for x in first_counts),
+        ((0,), (1,)),
+        "one",
+    )
+    second = Observation(
+        ("a", "b"),
+        tuple(F(x, sum(second_counts)) for x in second_counts),
+        ((0, 1),),
+        "two",
+    )
+    crosswalk = {
+        (source, concept): concept
+        for source in ("one", "two")
+        for concept in ("a", "b")
+    }
+    assert (first.reported(), second.reported()) == ((F(1, 2), F(1, 2)), (F(1),))
+    assert bounds(((first, second),), crosswalk)[:2] == (F(1, 4), F(1, 4))
+    with pytest.raises(ValueError):
+        distance(first, second, {("one", "a"): "a", ("one", "b"): "b"})
