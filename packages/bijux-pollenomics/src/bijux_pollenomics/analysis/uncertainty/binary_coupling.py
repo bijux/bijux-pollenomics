@@ -119,3 +119,37 @@ def weighted_bounds(
         lower,
         upper,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class DifferenceVariance:
+    """Attainable variance extrema and an independent-coupling comparison."""
+
+    minimum: Fraction
+    maximum: Fraction
+    independent: Fraction
+    minimum_joint: tuple[Fraction, Fraction, Fraction, Fraction]
+    maximum_joint: tuple[Fraction, Fraction, Fraction, Fraction]
+    independent_joint: tuple[Fraction, Fraction, Fraction, Fraction]
+
+
+def difference_variance_bounds(
+    first_one: Fraction, second_one: Fraction
+) -> DifferenceVariance:
+    """Bound Var(X-Y) over all joint laws with two binary marginals."""
+    lower, upper = coupling_bounds(first_one, second_one, (False, False, False, True))
+    p, q = first_one, second_one
+    independent_t = p * q
+    independent_joint = ((1 - p) * (1 - q), (1 - p) * q, p * (1 - q), independent_t)
+
+    def variance(t: Fraction) -> Fraction:
+        return p + q - 2 * t - (p - q) ** 2
+
+    return DifferenceVariance(
+        variance(upper.value),
+        variance(lower.value),
+        variance(independent_t),
+        upper.joint,
+        lower.joint,
+        independent_joint,
+    )

@@ -6,6 +6,7 @@ import pytest
 
 from bijux_pollenomics.analysis.uncertainty.binary_coupling import (
     coupling_bounds,
+    difference_variance_bounds,
     threshold_event,
     weighted_bounds,
 )
@@ -69,3 +70,28 @@ def test_fixed_model_weights_keep_conditional_witnesses() -> None:
     assert tuple(bound.value for bound in result[3]) == (F(1, 2), F(1))
     with pytest.raises(ValueError, match="model weights"):
         weighted_bounds(((F(1, 2), F(1), F(1), event),))
+
+
+def test_shared_couplings_bound_contrast_variance_with_witnesses() -> None:
+    result = difference_variance_bounds(F(1, 2), F(1, 2))
+    assert (result.minimum, result.independent, result.maximum) == (F(0), F(1, 2), F(1))
+    assert result.minimum_joint == (F(1, 2), F(0), F(0), F(1, 2))
+    assert result.maximum_joint == (F(0), F(1, 2), F(1, 2), F(0))
+    assert result.independent_joint == (F(1, 4),) * 4
+    unequal = difference_variance_bounds(F(1, 4), F(3, 4))
+    assert (unequal.minimum, unequal.independent, unequal.maximum) == (
+        F(1, 4),
+        F(3, 8),
+        F(3, 4),
+    )
+    for joint, target in (
+        (unequal.minimum_joint, unequal.minimum),
+        (unequal.maximum_joint, unequal.maximum),
+        (unequal.independent_joint, unequal.independent),
+    ):
+        a, b, c, d = joint
+        assert c + d == F(1, 4) and b + d == F(3, 4)
+        mean = c - b
+        assert b + c - mean**2 == target
+    with pytest.raises(ValueError):
+        difference_variance_bounds(F(3, 2), F(1, 2))

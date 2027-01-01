@@ -27,3 +27,13 @@ Independence or any specified covariance is an extra model assumption, not a
 consequence of marginal laws. A real Swedish statement needs qualified lake
 error distributions, a common regional estimand, model weights and justified
 dependence; these deterministic coupling bounds alone are not coverage.
+
+For a synthetic shared-calibration contrast `X-Y` with binary marginals,
+`Var(X-Y)=Var(X)+Var(Y)-2Cov(X,Y)` and, for the table above, equals
+`p+q-2t-(p-q)²`. It decreases with `t`, so the same admissible endpoint
+couplings attain its variance extrema. The independent table `t=pq` gives a
+separate counterfactual, not an assertion about the actual scientific law.
+For `p=q=1/2`, aligned, independent and opposite couplings give variance
+`0`, `1/2` and `1`, respectively. This exact control advances the shared
+uncertainty question in #2134; actual PPE draws, ownership and source-qualified
+covariances remain required.
