@@ -2,6 +2,33 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2914](https://github.com/bijux/bijux-pollenomics/pull/2914) — Certify scientific observation and inference limits
+
+- [#2569](https://github.com/bijux/bijux-pollenomics/issues/2569) Bound Monte Carlo quantiles under qualified IID sampling; refuse unqualified draw laws.
+- [#2605](https://github.com/bijux/bijux-pollenomics/issues/2605) Qualify chronology posterior concentration under a stated finite-prior design.
+- [#2612](https://github.com/bijux/bijux-pollenomics/issues/2612) Distinguish ecological persistence from sediment smoothing under synthetic observation laws.
+- [#2613](https://github.com/bijux/bijux-pollenomics/issues/2613) Characterize stable and identifiable transport functionals.
+- [#2643](https://github.com/bijux/bijux-pollenomics/issues/2643) Enumerate finite adoption corridors and certify common edges.
+- [#2674](https://github.com/bijux/bijux-pollenomics/issues/2674) Characterize clustered pollen counts and shared-event covariance.
+- [#2693](https://github.com/bijux/bijux-pollenomics/issues/2693) Bound event resolution over finite sediment and chronology families.
+- [#2724](https://github.com/bijux/bijux-pollenomics/issues/2724) Certify finite transition-flow costs and identify optimal coupling ranges.
+- [#2736](https://github.com/bijux/bijux-pollenomics/issues/2736) Qualify Mellin-domain radial transport identifiability.
+- [#2739](https://github.com/bijux/bijux-pollenomics/issues/2739) Bound deposition over declared receiver-shape families.
+- [#2743](https://github.com/bijux/bijux-pollenomics/issues/2743) Characterize identification in normalized nonlinear responses.
+- [#2132](https://github.com/bijux/bijux-pollenomics/issues/2132) Bound site decline under unresolved pairs; Swedish site-level results remain open.
+- [#2134](https://github.com/bijux/bijux-pollenomics/issues/2134) Preserve joint chronology admission; qualified uncertainty draws remain open.
+- [#2141](https://github.com/bijux/bijux-pollenomics/issues/2141) Separate common-land change from denominator changes; source-qualified coastal history remains open.
+- [#2148](https://github.com/bijux/bijux-pollenomics/issues/2148) Retain ambiguous basin candidates; actual physical basin identities remain open.
+- [#2149](https://github.com/bijux/bijux-pollenomics/issues/2149) Account for donor-roster dispositions; source-qualified Swedish donors remain open.
+- [#2153](https://github.com/bijux/bijux-pollenomics/issues/2153) Retain fixed targets across donor designs; source-qualified cross-border results remain open.
+- [#2155](https://github.com/bijux/bijux-pollenomics/issues/2155) Preserve component-specific support; qualified local reconstructions remain open.
+- [#2156](https://github.com/bijux/bijux-pollenomics/issues/2156) Separate target-excluded background contrasts; paired Swedish outputs remain open.
+- [#2161](https://github.com/bijux/bijux-pollenomics/issues/2161) Decompose changes in site weights; qualified Swedish site weights remain open.
+- [#2162](https://github.com/bijux/bijux-pollenomics/issues/2162) Bound finite evidence refinement; Swedish interpretation remains open.
+- [#2168](https://github.com/bijux/bijux-pollenomics/issues/2168) Retain source-owned radius alternatives; qualified thresholds and basin histories remain open.
+- [#2169](https://github.com/bijux/bijux-pollenomics/issues/2169) Retain unsupported receptor periods; qualified physical responses remain open.
+- [#2180](https://github.com/bijux/bijux-pollenomics/issues/2180) Bound coarse-to-fine taxon allocations; source-qualified panel support remains open.
+
 ### [#2913](https://github.com/bijux/bijux-pollenomics/pull/2913) — Bound scientific observation and inference uncertainty
 
 - [#2575](https://github.com/bijux/bijux-pollenomics/issues/2575) Characterize profile continuity and compact-fiber discontinuity.
