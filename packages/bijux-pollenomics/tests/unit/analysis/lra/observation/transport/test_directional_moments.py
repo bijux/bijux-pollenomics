@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.directional_moments import (
+from bijux_pollenomics.analysis.lra.observation.transport.directional_moments import (
     feasible_first_moments,
     linear_identification,
     observations,

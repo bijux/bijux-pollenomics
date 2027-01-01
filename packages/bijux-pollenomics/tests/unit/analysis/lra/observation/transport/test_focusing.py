@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.focusing import (
+from bijux_pollenomics.analysis.lra.observation.transport.focusing import (
     deposition_bounds,
     lake_mass_balance,
     minimum_focusing_deviation,

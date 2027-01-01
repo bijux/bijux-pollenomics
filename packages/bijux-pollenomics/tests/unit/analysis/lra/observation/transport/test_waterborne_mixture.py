@@ -4,7 +4,9 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.waterborne_mixture import Panel
+from bijux_pollenomics.analysis.lra.observation.transport.waterborne_mixture import (
+    Panel,
+)
 
 
 def test_zero_proportional_and_opposed_water_input() -> None:

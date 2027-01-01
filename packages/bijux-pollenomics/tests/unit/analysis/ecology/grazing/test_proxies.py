@@ -5,7 +5,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.ecology.grazing_proxies import (
+from bijux_pollenomics.analysis.ecology.grazing.proxies import (
     History,
     bound_histories,
     synthetic_sensitivity_svg,

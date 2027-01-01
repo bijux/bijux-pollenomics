@@ -5,7 +5,7 @@ from itertools import product
 
 import pytest
 
-from bijux_pollenomics.analysis.ecology.forcing_duration import (
+from bijux_pollenomics.analysis.ecology.forcing.maintenance import (
     minimum_forcing,
     periodic_maintenance,
 )

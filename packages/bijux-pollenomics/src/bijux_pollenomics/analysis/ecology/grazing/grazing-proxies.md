@@ -27,7 +27,7 @@ history in the stated family. Conversely, when charcoal background can vary,
 `(g,f,p,b)=(1/2,0,1,1/4)` and `(1/4,1/4,2,0)` have identical open cover,
 fungal signal and charcoal signal; independently qualifying background zero
 excludes the former. The [sensitivity figure](grazing-proxies.svg) is generated
-by `python -m bijux_pollenomics.analysis.ecology.grazing_proxies` with the
+by `python -m bijux_pollenomics.analysis.ecology.grazing.proxies` with the
 package source on `PYTHONPATH`; both endpoints come from the consumer.
 
 A [Halland county report on Långhultamyren](https://www.lansstyrelsen.se/download/18.68fbc90d193243b379e48fef/1732528432358/Reconstructing%20Ecosystem%20dynamics%2C%20Fire%20History%20and%20long-term%20anthropogenic%20impact%20at%20L%C3%A5nghultamyren%20Nature%20Reserve%2C%20Halland%2C%20Southwest%20Sweden.pdf)

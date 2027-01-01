@@ -30,7 +30,7 @@ these values can be regenerated from the repository root:
 
 ```sh
 mkdir -p artifacts
-PYTHONPATH=packages/bijux-pollenomics/src python -m bijux_pollenomics.analysis.lra.observation.focusing > artifacts/focusing.svg
+PYTHONPATH=packages/bijux-pollenomics/src python -m bijux_pollenomics.analysis.lra.observation.transport.focusing > artifacts/focusing.svg
 ```
 
 Actual representativeness requires source-qualified atmospheric inputs,

@@ -4,7 +4,7 @@ from fractions import Fraction as F
 
 import pytest
 
-from bijux_pollenomics.analysis.lra.observation.residence_time import (
+from bijux_pollenomics.analysis.lra.observation.transport.residence_time import (
     geometric_nyquist,
     minimum_resolvable_amplitude,
     sampled_response,
