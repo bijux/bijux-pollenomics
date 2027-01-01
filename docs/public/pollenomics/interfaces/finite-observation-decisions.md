@@ -138,3 +138,22 @@ calculation using `∂p=(1/2,−1/2)` gives the same contrast information. At N=
 the matrix is zero. A zero deposition component is refused because these
 log-score and regularity assumptions do not apply at that boundary. Qualified
 pollen counts and a source-bound response model remain necessary for application.
+
+## Nuisance-orthogonal linear contrasts
+
+For `y=Ac+Bη+ε`, an unbiased estimator `wᵀy` of `uᵀc` that removes η exists
+exactly when the affine equations `wᵀA=uᵀ`, `wᵀB=0` are consistent. Write
+these equations as `Cw=b`. For positive-definite Σ, row reduction first removes
+only redundant constraints and detects contradictory ones. On the full-row-rank
+basis, `w=Σ⁻¹Cᵀ(CΣ⁻¹Cᵀ)⁻¹b` minimizes `wᵀΣw`. Indeed, every feasible
+perturbation h satisfies Ch=0, so `hᵀΣw=0` and its variance adds `hᵀΣh≥0`.
+The exact implementation checks positive definiteness by LDLᵀ pivots and
+refuses unsupported singular covariance.
+
+For a synthetic two-observation design with identity covariance, constraints
+`w₁+w₂=1` and `w₁−w₂=0` give `(1/2,1/2)` and variance `1/2` in squared
+observation units. A redundant doubled first constraint is retained without
+changing the result; imposing both `w₁+w₂=1` and `w₁+w₂=0` is infeasible.
+These are linearized-model calculations, not a guarantee of nonlinear global
+identification. A Swedish receiver model, error covariance and observation
+units require independent qualification.
