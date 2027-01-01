@@ -77,6 +77,9 @@ def test_checker_timeout_must_be_positive_and_finite(tmp_path: Path) -> None:
             )
 
 
+@pytest.mark.skipif(
+    os.name != "posix", reason="synthetic executable uses a POSIX shebang"
+)
 def test_checker_success_and_nonzero_exit_remain_distinct(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
