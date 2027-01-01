@@ -10,6 +10,9 @@ from pathlib import Path
 
 import pytest
 
+from bijux_pollenomics.collection.sources.landclim.published_inventory import (
+    read_landclim_published_inventory,
+)
 from bijux_pollenomics.core.geospatial.distance import EARTH_RADIUS_KM
 from bijux_pollenomics_dev.source_completion.swedish_model_lineage import (
     COHORT,
@@ -48,6 +51,36 @@ def test_published_grid_lineage_is_replayable(tmp_path: Path) -> None:
         for row in report["targets"]
         if row["independent_model_validation"] == "unassessed"
     } == {"Finjasjön"}
+
+
+def test_target_window_roster_matches_authenticated_published_archive() -> None:
+    inventory = read_landclim_published_inventory(
+        REPOSITORY / "data/landclim/raw",
+        predecessor_receipt=REPOSITORY
+        / "data/landclim/provenance/landclim-raw-predecessor.json",
+    )
+    assert (
+        inventory.archive_sha256
+        == "c585f0691ad95342b8aba083b90fe91dc398f985b6b7fbc19561299389c4fb86"
+    )
+    rows = _synthesis_rows(REPOSITORY / SYNTHESIS)
+    by_target = {}
+    for row in rows:
+        by_target.setdefault(row["target_name"], []).append(row)
+    assert len(by_target) == 6
+    for target_rows in by_target.values():
+        grids = {row["landclim_grid_record_id"] for row in target_rows}
+        assert len(grids) == 1
+        source = [record for record in inventory.records if record.cell_id in grids]
+        assert len(source) == 25
+        published_windows = {
+            record.time_window.removesuffix(" BP") for record in source
+        }
+        projected_windows = {
+            f"{row['time_start_bp']}-{row['time_end_bp']}" for row in target_rows
+        }
+        assert len(target_rows) == len(published_windows) == 25
+        assert projected_windows == published_windows
 
 
 def test_changed_site_sample_count_refuses_identity(tmp_path: Path) -> None:
