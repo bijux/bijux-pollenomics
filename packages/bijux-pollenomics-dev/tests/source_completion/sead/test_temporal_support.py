@@ -5,6 +5,7 @@ from fractions import Fraction
 import json
 import os
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -160,6 +161,11 @@ def test_checked_from_phase_consumer(monkeypatch: pytest.MonkeyPatch) -> None:
     if not selected:
         pytest.skip("Compiled SEAD From checker was not selected")
     checker = Path(selected)
+    for raw in (b"[]", b"{", b"{}"):
+        rejected = subprocess.run(
+            [str(checker)], input=raw, capture_output=True, timeout=30, check=False
+        )
+        assert (rejected.returncode, rejected.stdout) == (1, b"rejected\n")
     for phases, year in (
         ([(-60, 2)], 2007),
         ([(82, 83), (105, 107)], 1867),
@@ -204,6 +210,15 @@ def test_checked_from_phase_consumer(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     with pytest.raises(ValueError, match="differs from checked phases"):
         checked_from_screen([], "From", 2007, checker)
+
+
+def test_empty_from_support_has_no_executable_witness() -> None:
+    false_checker = Path("/usr/bin/false")
+    assert checked_from_screens([], false_checker) == []
+    assert checked_from_screen([], "Unknown", 2007, false_checker) is None
+    assert checked_from_screen([], "From", 2007, false_checker) == from_screen(
+        [], "From", 2007
+    )
 
 
 def test_retained_source_coalescence_splits_attribution_and_from() -> None:
