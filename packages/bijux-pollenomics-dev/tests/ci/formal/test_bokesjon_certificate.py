@@ -48,8 +48,10 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
     for name in ("lean-toolchain", "lakefile.toml", "lake-manifest.json"):
         put(repo, "formal/" + name)
         put(build, name)
-    for name in ("bokesjon_certificate.py", "gate.py", "registry.py", "axioms.py"):
+    for name in ("bokesjon_certificate.py", "gate.py", "axioms.py"):
         put(repo, subject.PREFIX / "ci/formal" / name)
+    for name in gate._REGISTRY_MODULES:
+        put(repo, subject.PREFIX / "ci/formal/registry" / name)
     put(repo, subject.PREFIX / "ci/__init__.py")
     put(repo, subject.PREFIX / "ci/formal/__init__.py")
     put(repo, "formal/Tests/Time/AgeWindowAudit.lean")
@@ -69,8 +71,9 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
             return str(repo / subject.PILOT / "sample_contributions.py")
         if module is point_membership:
             return str(repo / subject.PILOT / "point_membership.py")
-        if module is registry:
-            return str(repo / subject.PREFIX / "ci/formal/registry.py")
+        for name, item in gate._REGISTRY_MODULES.items():
+            if module is item:
+                return str(repo / subject.PREFIX / "ci/formal/registry" / name)
         return str(repo / subject.PREFIX / "ci/formal/gate.py")
 
     monkeypatch.setattr(inspect, "getfile", getfile)
@@ -116,13 +119,20 @@ def test_issued_receipt_refuses_stale_inputs_and_ignores_unrelated_changes(
         )
         with pytest.raises(ValueError, match="registry.*another checkout"):
             subject.verify(repo, build, raw, digest)
+    extra = put(repo, subject.PREFIX / "ci/formal/registry/unexpected.py")
+    with pytest.raises(ValueError, match="registry source inventory"):
+        subject.verify(repo, build, raw, digest)
+    extra.unlink()
     put(repo, "unrelated.txt", b"not a dependency")
     subject.verify(repo, build, raw, digest)
     for path in (
         repo / subject.SOURCE,
         repo / subject.PROTOCOL,
         repo / "formal/lakefile.toml",
-        repo / subject.PREFIX / "ci/formal/registry.py",
+        *(
+            repo / subject.PREFIX / "ci/formal/registry" / name
+            for name in gate._REGISTRY_MODULES
+        ),
         repo / "formal" / imported,
         build / ".lake/build/bin/age-window-checker",
         build / ".formal-gate-build.json",

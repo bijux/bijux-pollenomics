@@ -22,24 +22,34 @@ from bijux_pollenomics_dev.ci.formal.axioms import check
 from bijux_pollenomics_dev.ci.formal.consumer_shards import MAX_EXPERIMENTAL_WORKERS
 from bijux_pollenomics_dev.ci.formal.registry import (
     AUDITS,
-    CHECKERS,
     CHECKER_ENV,
+    CHECKERS,
     CONSUMER_ARGS,
-    REQUIRED_CHECKER_TESTS as REQUIRED_CHECKER_TESTS,
     REQUIRED_CONSUMER_TESTS,
-    Audit as Audit,
-    Checker as Checker,
     validate_audits,
     validate_checker_ownership,
 )
+from bijux_pollenomics_dev.ci.formal.registry import (
+    REQUIRED_CHECKER_TESTS as REQUIRED_CHECKER_TESTS,
+)
+from bijux_pollenomics_dev.ci.formal.registry import Audit as Audit
+from bijux_pollenomics_dev.ci.formal.registry import Checker as Checker
 
 ROOT = Path(__file__).resolve().parents[6]
 PIN = "leanprover/lean4:v4.28.0"
 LEAN_STRICT_FLAGS = ("-DwarningAsError=true", "-Dlinter.unusedVariables=true")
 LEAN_BATCH_WORKERS = 2
-_LOADED_REGISTRY_SHA256 = hashlib.sha256(
-    Path(__file__).with_name("registry.py").read_bytes()
-).hexdigest()
+_REGISTRY_MODULES = {
+    "__init__.py": registry,
+    "audits.py": registry.audits,
+    "checkers.py": registry.checkers,
+    "consumers.py": registry.consumers,
+}
+_REGISTRY_DIRECTORY = Path(__file__).with_name("registry")
+_LOADED_REGISTRY_SHA256 = {
+    name: hashlib.sha256((_REGISTRY_DIRECTORY / name).read_bytes()).hexdigest()
+    for name in _REGISTRY_MODULES
+}
 
 
 def validate_build_sources(formal: Path, build: Path) -> None:
@@ -276,24 +286,32 @@ def _validate_lake_tree(build: Path) -> None:
 def _receipt(formal: Path, build: Path) -> dict[str, object]:
     validate_build_sources(formal, build)
     _validate_lake_tree(build)
-    registry_path = Path(__file__).with_name("registry.py")
-    registry_source = getattr(registry, "__file__", None)
-    if (
-        registry_path.is_symlink()
-        or not isinstance(registry_source, str)
-        or Path(registry_source).resolve() != registry_path.resolve()
-    ):
-        raise ValueError("Formal registry is loaded from another checkout")
-    registry_digest = _digest_file(registry_path)
-    if registry_digest != _LOADED_REGISTRY_SHA256:
-        raise ValueError("Formal registry changed after it was loaded")
+    if _REGISTRY_DIRECTORY.is_symlink() or {
+        path.relative_to(_REGISTRY_DIRECTORY).as_posix()
+        for path in _REGISTRY_DIRECTORY.rglob("*.py")
+    } != set(_REGISTRY_MODULES):
+        raise ValueError("Formal registry source inventory differs")
+    registry_digests = {}
+    for name, module in _REGISTRY_MODULES.items():
+        path = _REGISTRY_DIRECTORY / name
+        source = getattr(module, "__file__", None)
+        if (
+            path.is_symlink()
+            or not isinstance(source, str)
+            or Path(source).resolve() != path.resolve()
+        ):
+            raise ValueError("Formal registry is loaded from another checkout")
+        digest = _digest_file(path)
+        if digest != _LOADED_REGISTRY_SHA256[name]:
+            raise ValueError("Formal registry changed after it was loaded")
+        registry_digests[name] = digest
     return {
         "source": _tree_digest(formal / "Pollenomics"),
         "audits": _tree_digest(formal / "Tests"),
         "build": _tree_digest(build / ".lake/build"),
         "toolchain": toolchain_identity(build),
         "runner": _digest_file(Path(__file__)),
-        "registry_policy": registry_digest,
+        "registry_policy": registry_digests,
         "axiom_policy": _digest_file(Path(__file__).with_name("axioms.py")),
         "dependency_policy": _digest_file(
             Path(__file__).with_name("dependency_graph.py")
