@@ -9,6 +9,7 @@ import unittest
 from bijux_pollenomics.collection.contracts.models import ContextPointRecord
 from bijux_pollenomics.collection.sources.sead.catalog.discovery import (
     build_sweden_archaeology_site_discovery,
+    render_sweden_archaeology_site_discovery,
     write_sweden_archaeology_site_discovery,
 )
 
@@ -114,6 +115,51 @@ class SwedenArchaeologySiteDiscoveryTests(unittest.TestCase):
         density_role = discovery.ranking_contract["raa_density_role"]
         assert isinstance(density_role, str)
         self.assertIn("never changes rank", density_role)
+
+    def test_bibliography_units_keep_native_ids_and_historical_ranking(self) -> None:
+        sites = [_site("10", "Alpha", 17.5), _site("20", "Beta", 18.5)]
+        discovery = build_sweden_archaeology_site_discovery(
+            site_records=sites,
+            temporal_records=[],
+            raw_rows=[
+                {
+                    "site_id": 10,
+                    "bibliography_rows": [
+                        {"biblio_id": 12, "source_kind": "site_reference"},
+                        {"biblio_id": "12", "source_kind": "dataset_reference"},
+                        {"biblio_id": 13, "source_kind": "site_reference"},
+                        {"biblio_id": None},
+                    ],
+                },
+                {
+                    "site_id": 20,
+                    "bibliography_rows": [
+                        {"biblio_id": 14},
+                        {"biblio_id": 15},
+                        {"biblio_id": 16},
+                    ],
+                },
+            ],
+        )
+        first, second = discovery.site_rows
+        self.assertEqual((first["site_id"], second["site_id"]), ("10", "20"))
+        self.assertEqual(first["bibliography_count"], 4)
+        self.assertEqual(first["bibliography_relationship_count"], 4)
+        self.assertEqual(first["bibliography_distinct_native_id_count"], 2)
+        self.assertEqual(first["bibliography_native_ids"], [12, 13])
+        self.assertEqual(first["bibliography_unidentified_relationship_count"], 1)
+        self.assertEqual(second["bibliography_distinct_native_id_count"], 3)
+        self.assertIn(
+            "bibliography relationship count descending",
+            discovery.ranking_contract["within_tier_order"],
+        )
+        rendered = render_sweden_archaeology_site_discovery(discovery)
+        self.assertIn("Bibliography relationships", rendered)
+        self.assertIn("Distinct native bibliography IDs", rendered)
+        self.assertIn("may still describe the same work", rendered)
+        popup = dict(discovery.map_records[0].popup_rows)
+        self.assertEqual(popup["Bibliography relationships"], "4")
+        self.assertEqual(popup["Distinct native bibliography IDs"], "2")
 
     def test_discovery_writes_complete_companion_products(self) -> None:
         discovery = build_sweden_archaeology_site_discovery(
