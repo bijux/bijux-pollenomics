@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="170" viewBox="0 0 420 170" role="img" aria-label="Synthetic grazing-proxy sensitivity">
+<rect width="420" height="170" fill="white"/><path d="M80 20 V130 H360" fill="none" stroke="black"/>
+<path d="M180 60 H280 M280 100 H280" stroke="#275d40" stroke-width="5"/>
+<circle cx="280" cy="100" r="4" fill="#275d40"/>
+<text x="10" y="16" font-size="13">Synthetic cumulative grazing bounds</text>
+<text x="84" y="55" font-size="12">unknown productivity: 1/4–1/2</text>
+<text x="84" y="95" font-size="12">qualified charcoal: 1/2</text>
+</svg>

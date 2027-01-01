@@ -82,6 +82,20 @@ def test_complete_desktop_and_mobile_observations_are_admitted() -> None:
     verify_receipt(*observation())
 
 
+@pytest.mark.parametrize("conflicting", [False, True])
+def test_duplicate_planned_download_is_refused_before_indexing(
+    conflicting: bool,
+) -> None:
+    plan, receipt = observation()
+    duplicate = copy.deepcopy(plan["downloads"][0])
+    if conflicting:
+        duplicate["sha256"] = "f" * 64
+    # The matching original is last, so indexing alone would erase this duplicate.
+    plan["downloads"].insert(0, duplicate)
+    with pytest.raises(ValueError, match="planned download paths are duplicated"):
+        verify_receipt(plan, receipt)
+
+
 @pytest.mark.parametrize(
     "change",
     [

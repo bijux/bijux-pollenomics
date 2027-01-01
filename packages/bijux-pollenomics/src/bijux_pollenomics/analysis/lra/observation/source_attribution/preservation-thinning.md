@@ -1,0 +1,7 @@
+# Production and preservation under independent thinning
+
+For a synthetic incoming grain count N~Poisson(λ), independently retain each grain with probability s∈[0,1]. Conditional on N, the retained count has binomial probability-generating function (1−s+sz)ᴺ. Averaging over N gives exp(λs(z−1)), the generating function of Poisson(λs). The retained count law identifies λs, not λ and s separately.
+
+For an observed intensity r>0, all λ≥r with s=r/λ are compatible. For r=0, λ=0 permits every s∈[0,1], and any positive λ is compatible when s=0. For example, (λ,s)=(2,1/2) and (1,1) both give the same Poisson(1) law; a candidate λ<1 is impossible. The exact controls retain these boundaries rather than dividing by zero.
+
+If independent evidence fixes strictly positive taxon-specific survival probabilities sᵢ, the corresponding production intensities are rᵢ/sᵢ; a production ratio also requires a positive identified denominator. Alternatively, an independently qualified model that constrains the relative survival factors can identify a ratio even when their common scale is unknown. A fitted effective productivity is not an independent observation of preservation. The assumptions of Poisson incoming grains, independent retention, and external calibration require scientific justification; no historical Swedish preservation factor is inferred here. This synthetic ambiguity advances one control in #2170, not its source-qualified recovery study.

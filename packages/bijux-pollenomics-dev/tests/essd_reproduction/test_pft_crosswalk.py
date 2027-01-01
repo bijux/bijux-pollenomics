@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 from typing import cast
 import zipfile
 
@@ -25,6 +28,54 @@ from bijux_pollenomics_dev.essd_reproduction.pft_crosswalk import (
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 GOVERNED = REPOSITORY / "reports/science/publication-correspondence/pft-crosswalk"
+
+
+def test_source_receipt_reads_utf8_under_ascii_locale(tmp_path: Path) -> None:
+    repository = tmp_path / "sjö"
+    repository.mkdir()
+    receipt = {
+        "datasets": [
+            {
+                "dataset_id": "937075",
+                "doi": "https://doi.org/10.1594/PANGAEA.937075",
+                "files": [MAPPING.name, ARCHIVE.name],
+                "description": "Svenska sjöar",
+            }
+        ]
+    }
+    from bijux_pollenomics_dev.essd_reproduction.pft_crosswalk import SOURCE_RECEIPT
+
+    for path, contents in (
+        (MAPPING, b"synthetic mapping"),
+        (ARCHIVE, b"synthetic archive"),
+        (SOURCE_RECEIPT, json.dumps(receipt, ensure_ascii=False).encode("utf-8")),
+    ):
+        destination = repository / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(contents)
+    script = """
+import hashlib, locale, sys
+from pathlib import Path
+from bijux_pollenomics_dev.essd_reproduction import pft_crosswalk as module
+root = Path(sys.argv[1])
+module.PINNED = {p: hashlib.sha256((root / p).read_bytes()).hexdigest()
+                 for p in (module.MAPPING, module.ARCHIVE, module.SOURCE_RECEIPT)}
+assert locale.getpreferredencoding(False).lower() in {'ascii', 'ansi_x3.4-1968', 'us-ascii'}
+mapping, identities = module._verified_sources(root)
+assert mapping == b'synthetic mapping' and len(identities) == 3
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(repository)],
+        env={
+            **os.environ,
+            "LC_ALL": "C",
+            "PYTHONUTF8": "0",
+            "PYTHONCOERCECLOCALE": "0",
+        },
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
 
 
 def test_parameter_table_retains_twelve_source_codes_and_three_lcts() -> None:

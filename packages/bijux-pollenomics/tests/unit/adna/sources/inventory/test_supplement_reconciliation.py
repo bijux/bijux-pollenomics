@@ -80,6 +80,8 @@ def test_inventory_reconciles_roles_without_granting_completeness(
     assert not rows[auxiliary]["recovery_gap"]
     assert rows[auxiliary]["available_artifact_ids"] == ["aux-s1"]
     assert rows[absent]["confirmed_no_supplements"]
+    assert not rows[absent]["absence_claim_with_supplement_records"]
+    assert not rows[missing]["absence_claim_with_supplement_records"]
     assert result["ambiguous_storage_slugs"] == {"10.1234-a-b-c": [auxiliary, missing]}
     assert result["source_rights"] == "not_assessed_by_inventory"
 
@@ -96,3 +98,35 @@ def test_inventory_reconciles_roles_without_granting_completeness(
     )
     with pytest.raises(ValueError, match="storage identity differs"):
         reconcile_saved_supplement_inventory(tmp_path)
+
+
+def test_absence_and_recorded_supplement_claims_are_reported_without_epoch_inference(
+    tmp_path: Path,
+) -> None:
+    registry = adna_source_library_root(tmp_path)
+    doi = "10.1234/example"
+    _save(
+        registry,
+        "paper_registry.json",
+        [
+            {
+                "paper_doi": doi,
+                "expected_supplementary_artifacts": ["missing/table.xlsx"],
+            }
+        ],
+    )
+    _save(
+        registry,
+        "supplement_recovery_audit.json",
+        [{"paper_doi": doi, "recovery_status": "confirmed_absent"}],
+    )
+    _save(
+        registry,
+        "supplement_registry.json",
+        [{"artifact_id": "s1", "paper_doi": doi, "local_path": "missing/table.xlsx"}],
+    )
+    _save(registry, "source_artifact_index.json", [])
+    row = reconcile_saved_supplement_inventory(tmp_path)["rows"][0]
+    assert row["absence_claim_with_supplement_records"] is True
+    assert row["confirmed_no_supplements"] is False
+    assert row["unavailable_artifact_ids"] == ["s1"]

@@ -162,6 +162,46 @@ def test_legacy_declared_versions_cannot_disagree(
     validate_collection_summary_payload(payload)
 
 
+@pytest.mark.parametrize(
+    ("owner", "field", "expected", "conflicting"),
+    [
+        ("source_provenance", "snapshot_root", "data/aadr", "data/sead"),
+        (
+            "source_provenance",
+            "normalized_root",
+            "data/aadr/normalized",
+            "data/sead/normalized",
+        ),
+        ("source_replacement_rules", "final_output_root", "data/aadr", "data/sead"),
+        ("source_traceability", "source_identity", "aadr", "sead"),
+    ],
+)
+def test_legacy_explicit_identity_claims_must_agree(
+    tmp_path: Path, owner: str, field: str, expected: str, conflicting: str
+) -> None:
+    payload = _summary_with_counts()
+    payload.update(
+        collected_sources=["aadr"],
+        source_output_roots={"aadr": "data/aadr"},
+        source_metadata={"aadr": {"version": "v62"}},
+        source_hashes={"aadr": {"snapshot_sha256": "a" * 64}},
+        source_provenance={"aadr": {"version": "v62"}},
+        source_replacement_rules={"aadr": {}},
+        source_traceability={"aadr": {"source_version": "v62"}},
+    )
+    row = payload[owner]
+    assert isinstance(row, dict)
+    row["aadr"][field] = expected
+    validate_collection_summary_payload(payload)
+    row["aadr"][field] = conflicting
+    path = tmp_path / "collection_summary.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="legacy source identity or paths disagree"):
+        validate_collection_summary_file(path)
+    del row["aadr"][field]
+    validate_collection_summary_payload(payload)
+
+
 class CollectionSummarySchemaUnitTests(unittest.TestCase):
     def test_validate_collection_summary_payload_accepts_complete_payload(self) -> None:
         payload: dict[str, object] = {
