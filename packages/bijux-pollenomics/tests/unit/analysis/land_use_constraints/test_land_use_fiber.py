@@ -42,6 +42,9 @@ def test_joint_fiber_and_independent_proxy() -> None:
     assert result.witnesses[1] == ("natural",)
     resolved = bounds(model(), obs, obs, natural_proxy=(Q(2, 8), Q(3, 8)))
     assert resolved is not None and resolved.abandonment == (Q(1, 8), Q(1, 8))
+    cultivation = bounds(model(), obs, obs, other_crop_proxy=(Q(1, 8), Q(2, 8)))
+    assert cultivation is not None and cultivation.cultivation == (Q(1, 8), Q(1, 8))
+    assert cultivation.witnesses[-2:] == (("other-crop",), ("other-crop",))
     assert bounds(model(), obs, obs, natural_proxy=(Q(2, 8), Q(0))) is None
 
 
