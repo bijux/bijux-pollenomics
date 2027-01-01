@@ -54,10 +54,10 @@ def test_squared_mean_interval_crossing_zero_and_wide_error() -> None:
 
 @pytest.mark.parametrize("weights", [(F(1, 3), F(1, 3)), (F(-1), F(2)), (0.5, 0.5)])
 def test_invalid_or_uncertain_weights_are_not_silently_normalized(
-    weights: tuple,
+    weights: tuple[object, ...],
 ) -> None:
     with pytest.raises(ValueError, match="weights"):
-        Mixture(weights, (point(F(0)), point(F(1))))
+        Mixture(weights, (point(F(0)), point(F(1))))  # type: ignore[arg-type]
 
 
 def test_missing_tail_bounds_and_inconsistent_moments_are_refused() -> None:

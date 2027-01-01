@@ -60,7 +60,7 @@ def local_age_scale(
         raise ValueError(
             "Positive finite noise and a positive integer replicate count are required"
         )
-    return (noise_sd / (abs(coefficient) * sqrt(replicates))) ** (1 / order)
+    return float((noise_sd / (abs(coefficient) * sqrt(replicates))) ** (1 / order))
 
 
 def synthetic_likelihood_svg() -> str:

@@ -18,7 +18,7 @@ def test_shared_and_independent_pairings_have_distinct_contrast_variance() -> No
     assert contrast_variance(shared) == 0
     assert contrast_variance(independent) == F(1, 2)
     assert contrast_variance(opposite) == 1
-    assert coupling_extrema((shared, independent, opposite)) == (0, 1)
+    assert coupling_extrema((shared, independent, opposite)) == (F(0), F(1))
 
 
 def test_rejects_invalid_mass_or_changed_marginals() -> None:
