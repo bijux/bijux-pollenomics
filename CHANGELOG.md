@@ -9,6 +9,7 @@ Repository changes are recorded by pull request, newest merge first.
 - [#1643](https://github.com/bijux/bijux-pollenomics/issues/1643) Expose retained SEAD method and element definitions; a positive pollen control remains.
 - [#1650](https://github.com/bijux/bijux-pollenomics/issues/1650) Keep the recorded dataset method and abundance element separate in the pollen-name review; domain qualification remains.
 - [#1642](https://github.com/bijux/bijux-pollenomics/issues/1642) Preserve fractional relative-period and geochronology values at the bounded projection.
+- [#1481](https://github.com/bijux/bijux-pollenomics/issues/1481) Trace the retained site 4519 reconciliation through map projection and browser time filtering; deployed-reader reconciliation remains.
 - [#1742](https://github.com/bijux/bijux-pollenomics/issues/1742) Withhold closed geochronology intervals when source errors are absent; source interpretation remains.
 - [#1647](https://github.com/bijux/bijux-pollenomics/issues/1647) Account for retained geochronology uncertainty identities; calibration and provider semantics remain.
 - [#1858](https://github.com/bijux/bijux-pollenomics/issues/1858) Qualify native depth precision through relational and sequence readers and replay the retained cohort.
