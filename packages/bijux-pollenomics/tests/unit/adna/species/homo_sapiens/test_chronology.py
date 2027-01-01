@@ -343,6 +343,13 @@ def test_merged_aadr_date_filter_reads_source_claims(
     query = AdnaSampleQuery(time_start_bp=year, time_end_bp=year)
     for left, right in ((first, second), (second, first)):
         merged = merge_duplicate_samples(merge_duplicate_samples(left, undated), right)
+        independently_matching = {
+            dataset
+            for row in (left, undated, right)
+            if sample_matches_query(row, query)
+            for dataset in row.datasets
+        }
+        assert independently_matching == expected
         assert (merged.time_start_bp, merged.time_end_bp, merged.time_mean_bp) == (
             1000,
             3000,

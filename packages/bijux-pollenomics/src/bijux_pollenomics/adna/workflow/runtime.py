@@ -245,7 +245,12 @@ def _source_family_for(project: AdnaSpeciesProjectRow) -> str:
 
 
 def sample_matches_query(sample: AdnaSampleRecord, query: AdnaSampleQuery) -> bool:
-    """Return whether a sample satisfies a normalized runtime query."""
+    """Match source-owned date claims under a normalized closed BP query.
+
+    The aggregate chronology of a merged sample may describe an envelope.
+    Temporal membership follows individual source claims, not the envelope's
+    unsupported gaps. A query without a time bound retains contextual records.
+    """
     if query.political_entity:
         if sample.political_entity is None:
             return False
